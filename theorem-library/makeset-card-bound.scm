@@ -274,6 +274,7 @@
            ;; sethood of the head -- BEFORE the mac: `makeset-cons' is guarded by
            ;; it since 2026-10-13 (a guarded macete fires only on a typed head)
            (fact 'membership-implies-sethood x0 'a)
+           (dk-list-guard! m0)                    ; the tail guard (2026-11-22)
            (mac 'makeset-cons)
            ;; sethood of the singleton and the union
            (have! (list 'AND (list 'IN x0 'SET) (list 'IN x0 'SET)))

@@ -1276,15 +1276,24 @@ so a plain \\\\w+ would cut them in half and match nothing."
 ;;; that backchain the CURRENT goal, and prints into the scratch pad.  It is a
 ;;; proof aid.  This is a lookup, and it works with no proof in progress.
 
-(defcustom vnb-pdf-open-externally nil
-  "Non-nil: hand rendered PDFs to `xdg-open' instead of Emacs `doc-view-mode'.
+(defcustom vnb-pdf-open-externally t
+  "Non-nil (the default): hand rendered PDFs to the desktop viewer (`xdg-open';
+`open' on macOS)
+\(evince or whatever the desktop has), instead of Emacs `doc-view-mode'.
 A proof document runs to a hundred pages and more (`zz-bezout' is 131), and
 doc-view converts every page through ghostscript before it shows the first
 one.  An external viewer is instant and has a page slider; doc-view keeps the
 proof inside the VNB frame.  Either way a prefix argument to
-`vnb-view-proof-pdf' / `vnb-view-as-pdf-external' flips the choice for one
-call."
+`vnb-view-proof-pdf' / `vnb-display-proof' flips the choice for one
+call.  The VNB menu item \"Open PDFs in External Viewer\" toggles it."
   :type 'boolean :group 'vnb)
+
+(defun vnb-pdf-toggle-external ()
+  "Toggle `vnb-pdf-open-externally': desktop PDF viewer or Emacs `doc-view-mode'."
+  (interactive)
+  (setq vnb-pdf-open-externally (not vnb-pdf-open-externally))
+  (message "VNB: PDFs open %s" (if vnb-pdf-open-externally
+                                   "in the desktop viewer" "in Emacs (doc-view)")))
 
 (defvar vnb-thm-proof-timeout 180
   "Seconds to wait for the prover to write a proof's LaTeX.
@@ -1561,9 +1570,10 @@ buttons for its typeset proof and for its re-runnable script."
 ;;; --- PDF and script for a NAMED stored proof ----------------------------
 
 (defun vnb-thm--show-pdf (pdf what &optional external)
-  "Display PDF, in `doc-view-mode' or -- with EXTERNAL -- in the desktop viewer."
-  (if (or external vnb-pdf-open-externally)
-      (progn (call-process "xdg-open" nil 0 nil pdf)
+  "Display PDF in the desktop viewer or in `doc-view-mode', as
+`vnb-pdf-open-externally' says; a non-nil EXTERNAL (a prefix argument) flips it."
+  (if (if external (not vnb-pdf-open-externally) vnb-pdf-open-externally)
+      (progn (call-process (if (eq system-type 'darwin) "open" "xdg-open") nil 0 nil pdf)
              (message "Opened %s in the desktop PDF viewer" (file-name-nondirectory pdf)))
     (let ((buf (find-file-other-window pdf)))
       (with-current-buffer buf
@@ -1604,8 +1614,8 @@ opened, the focused node's assumptions, and the goal it leaves.  It is long
 
 Only a result with a recorded proof has one; an axiom, a PSS entry or a
 `definitional' stamp does not, and the prompt completes over the proved names
-only.  With a prefix argument, open in the desktop viewer instead of
-`doc-view-mode' (or set `vnb-pdf-open-externally' to make that the default)."
+only.  The PDF opens where `vnb-pdf-open-externally' says (by default the
+desktop viewer); a prefix argument flips that for one call."
   (interactive (list (vnb-thm--read-name "Proof of theorem"
                                          (vnb-thm--proved-names) 'confirm)
                      current-prefix-arg))
@@ -1650,8 +1660,9 @@ is run first, from its file, which may take minutes), the PDF file (default
 reader-NAME.pdf in the TeX cache), and the Definitions block -- none, the
 statement's defined heads (`with-defs'), or those plus the heads of their
 definitions (`with-defs 2'), and whether to add the implied types of the
-statement's variables (`with-types', see `vnb-implied-types').  With a prefix
-argument, open in the desktop viewer instead of `doc-view-mode'."
+statement's variables (`with-types', see `vnb-implied-types').  The PDF opens
+where `vnb-pdf-open-externally' says (by default the desktop viewer); a prefix
+argument flips that for one call."
   (interactive
    (let* ((name (vnb-thm--read-name "Display proof of" (vnb-thm--names) 'confirm))
           (_ (when (string-empty-p name) (user-error "No theorem name given")))
@@ -4121,6 +4132,8 @@ monospace font is installed.")
     ["Find Theorem..."    vnb-find-theorem      t]
     ["View Proof as PDF..." vnb-view-proof-pdf  t]
     ["Display Proof..."   vnb-display-proof     t]
+    ["Open PDFs in External Viewer" vnb-pdf-toggle-external
+     :style toggle :selected vnb-pdf-open-externally]
     ["View Proof Script..." vnb-show-proof-script t]
     ["Show Core Proof..." vnb-show-core-proof   t]
     ["Replay Core Proof..." vnb-replay-core-proof t]

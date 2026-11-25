@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\Sq}{\Longrightarrow}
+\newcommand{\ans}{\hfill\mbox{$\square$\,Y\ \ $\square$\,N\ \ $\square$\,?}}
+\newcommand{\T}[1]{\mathrm{#1}}
+\title{K1: a reading checklist}
+\author{For the manual draft of 2026-11-22, Part 2, Chapter 11 (pp.~141--150)}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{What this is}
+
+K1 says that every core rule is sound and every catalog axiom is true in
+every model $M$ of version-X (NBG with global choice), under the reading
+of \S11.1.  This sheet asks concrete questions about the parts of that
+argument most likely to be wrong.  The six earlier findings in K1 all sat
+in one kind of place: what a constructor gives at a degenerate argument
+(the empty set, the empty list, a proper class, an argument that denotes
+nothing).
+
+For each item, tick Y (the text is right), N (it is wrong) or ? (unsure,
+or the text does not say enough).  Every N and every ? goes to META to
+investigate.  Notes in the margin are welcome.
+
+Throughout, ``proper class'' means a class that is not a set, and
+``nothing'' means the term does not denote.  Atoms are strict: $t\in A$,
+$t=s$, and predicate applications are false when an argument denotes
+nothing, so $t=t$ says ``$t$ denotes''.
+
+Suggested order: A, B, C, D in one or two sittings; E and F if time
+allows.  Skip \S11.3.1 (NBG's own axioms) and Chapter 10.
+
+%% -------------------------------------------------------------
+\section*{A.\quad The term clauses (\S11.1.2, p.~141)}
+
+Test each clause at the empty set, at a proper class, and at an argument
+that denotes nothing.
+
+\begin{enumerate}[label=A\arabic*.,leftmargin=*]
+\item \emph{Lists.}  $[e_1..e_n]$ denotes exactly when every $e_i$
+  denotes a set; its value is the Kuratowski pair $(n,s)$ with
+  $s=\{(i,e_i)\}$.  For $n=0$ the value is $(0,\emptyset)=\{\{\emptyset\}\}$.
+  Is every list a set, and is $[\,]$ a well-defined set? \ans
+\item A list with a proper-class entry denotes nothing.  Is that
+  consistent with the rules def-list and def-strict-arg (\S11.2.6)? \ans
+\item \emph{LENGTH.}  $\T{LENGTH}(c)=n$ for a list of length $n$ and
+  $0$ for every other \emph{class}, proper classes included.  At an
+  argument that denotes nothing, def-strict-arg says LENGTH denotes
+  nothing.  Do the two statements together define LENGTH everywhere,
+  without conflict? \ans
+\item \emph{NTH.}  $\T{NTH}(k,c)$ is the $k$-th entry for a list $c$ and
+  $1\le k\le n$, and nothing otherwise, including $k=0$, $k>n$, and $k$
+  not a natural.  Anything missing? \ans
+\item \emph{CONS.}  $\T{CONS}(x,c)$ for a set $x$: $x$ followed by
+  the entries of $c$ when $c$ is a list, and $[x]$ when $c$ is any other
+  class (a proper class included).  For a proper class $x$: nothing.
+  Is $\T{CONS}(x,c)$ always a set when it denotes? \ans
+\item \emph{UNION, INTERSECTION, CARTESIAN, TUPLES, FUN.}  Each denotes
+  when every argument denotes, and is the class of \emph{sets} its
+  membership condition describes.  Check:
+  $\T{UNION}()=\emptyset$;
+  $\T{CARTESIAN}(\emptyset,B)=\emptyset$;
+  $\T{FUN}(\emptyset)=\{\emptyset\}$ (the empty function);
+  $\T{FUN}(A)=\emptyset$ for a proper class $A$ (a set function has a set
+  domain).  Right? \ans
+\item The nullary INTERSECTION and nullary CARTESIAN are ``fixed
+  arbitrarily, since no rule or axiom mentions them''.  Is that safe,
+  given that the kernel refuses the nullary intersection (\S11.3.2,
+  Boolean operations)? \ans
+\item \emph{succ, succ\_ORD.}  At a set $x$: $x\cup\{x\}$.  At a proper
+  class: the class itself.  So $\T{succ}(\T{ORD})=\T{ORD}$.  Does any
+  axiom of \S11.3.2 (Ordinals) become false at a proper-class argument
+  under this choice? \ans
+\item \emph{APPLY.}  $\T{APPLY}(f,x)$ is the unique $v$ with
+  $[x,v]\in f$, else nothing.  $f$ may be any class, a proper class of
+  pairs included.  $v$ is always a set, because $[x,v]$ is a list only
+  when $x$ and $v$ are sets.  Right? \ans
+\item \emph{IF.}  The value of the branch taken; the other branch may
+  denote nothing.  Fine? \ans
+\item \emph{iota.}  $\iota x.\,B$ denotes the unique \emph{class}
+  satisfying $B$ (variables range over all classes).  Fine? \ans
+\item \emph{CHOICE.}  The $W$-least member of an inhabited class, where
+  $W$ is a fixed well-ordering of the universe (global choice); nothing
+  at an empty class.  Fine at a proper class $A$? \ans
+\item \emph{Binder terms over a denoting domain $A$.}
+  SEP: the members of $A$ where $p$ holds.
+  $\bigcup x{\in}A.\,b$: the members of the \emph{denoting} values
+  $b[x]$.
+  $\lambda x{\in}A.\,b$: the pairs $[x,b[x]]$ for $x\in A$ with $b[x]$ a
+  set.  So if $b[x]$ is a proper class at some $x$, the lambda term
+  silently has no pair at $x$.
+  Each denotes ``when that class exists in $M$''.  Are these the right
+  choices, and is the silent gap in $\lambda$ harmless, given
+  lambda-type and lambda-beta-eq in \S11.2.5 (see F3, F4)? \ans
+\item ``Each other constructor is read by its defining axioms in the
+  catalog.''  Is it believable that those axioms determine each such
+  constructor and are jointly satisfiable?  (Spot-check one or two in
+  \S11.3.2, e.g.\ RES, MAKE-SET.) \ans
+\end{enumerate}
+
+%% -------------------------------------------------------------
+\section*{B.\quad The two sethood axioms (\S11.3.3, p.~147)}
+
+These are where the two false axioms were found and repaired on
+2026-11-20 (the ``only if'' halves were false).
+
+\begin{enumerate}[label=B\arabic*.,leftmargin=*]
+\item \texttt{cartesian-set-iff}, now one-way: $A,B$ sets $\Rightarrow$
+  $\T{CARTESIAN}(A,B)$ a set.  Is the replacement argument right? \ans
+\item \texttt{fun-set-iff}, now one-way: $A,B$ sets $\Rightarrow$
+  $\T{FUN}(A,B)$ a set, as a subclass of
+  $\T{POWER}(\T{CARTESIAN}(A,B))$.  Right? \ans
+\item The counterexamples to the converses:
+  $\T{CARTESIAN}(\emptyset,\T{ORD})=\emptyset$;
+  $\T{FUN}(\emptyset,\T{ORD})=\{\emptyset\}$;
+  $\T{FUN}(\T{ORD},B)=\emptyset$.  Right? \ans
+\item The converses kept as theorems: an inhabited $\T{FUN}(A,B)$ has $A$ a
+  set; $A$ an inhabited set and $\T{FUN}(A,B)$ a set $\Rightarrow$ $B$ a
+  set; $\T{CARTESIAN}(A,B)$ a set with one factor inhabited $\Rightarrow$
+  the other factor a set.  Are all three true in NBG?  (Note that $B$
+  need not be a set in the second without ``inhabited $A$''.) \ans
+\end{enumerate}
+
+%% -------------------------------------------------------------
+\section*{C.\quad Consequences under the reading (\S11.3.4, p.~148)}
+
+\begin{enumerate}[label=C\arabic*.,leftmargin=*]
+\item ``The lists over a set $A$ form a set: they are coded by finite
+  sequences from $A$.''  Right (\texttt{tuples-sethood})? \ans
+\item \texttt{length-cons} and \texttt{nth-cons-1} are unguarded in $L$.
+  At a non-list $L$: $\T{CONS}(x,L)=[x]$, $\T{LENGTH}(L)=0$, so
+  $\T{LENGTH}(\T{CONS}(x,L))=1=\T{LENGTH}(L)+1$, and
+  $\T{NTH}(1,\T{CONS}(x,L))=x$.  Do they hold at every class $L$,
+  including a proper class? \ans
+\item \texttt{nn-not-a-list}: no natural number is a list.  The argument:
+  every list is $\{\{n\},\{n,s\}\}$, no member of which is empty; $0$ is
+  empty; every natural $\ge1$ has $0$ as a member.  Check it at the
+  empty list $[\,]=\{\{\emptyset\}\}$ against $1=\{\emptyset\}$ and
+  $2=\{\emptyset,\{\emptyset\}\}$. \ans
+\item \texttt{partial-fun-binary-sethood}: the union over subsets $b$ of
+  $A$ of the sets $\T{FUN}(b,C)$.  A set when $A$ and $C$ are sets? \ans
+\item The function axioms (\texttt{dom-of-fun}, \texttt{fun-apply-type},
+  \texttt{fun-elements-are-sets}, \dots).  Spot-check one or two against
+  A6 and A9. \ans
+\end{enumerate}
+
+%% -------------------------------------------------------------
+\section*{D.\quad The number systems (\S11.3.5, p.~149)}
+
+\begin{enumerate}[label=D\arabic*.,leftmargin=*]
+\item Build $\mathbb C$ over the Dedekind reals in $M$, then recode by an
+  injection into the sets of $M$ that sends each natural to the von
+  Neumann natural, so that
+  $\T{NN}\subseteq\T{ZZ}\subseteq\T{QQ}\subseteq\T{RR}\subseteq\T{CC}$
+  literally and $0=\emptyset$.  Does such an injection exist? \ans
+\item Can the recoding make some non-natural number accidentally a list,
+  or equal to some set used elsewhere, and would that falsify an axiom?
+  (The text says no axiom says whether a non-natural number is a list.)
+  \ans
+\item $\T{recip}$ denotes nothing at $0$ (\texttt{recip-defined-nonzero}).
+  Fine? \ans
+\item $\T{RR\text{-}STAR}=\T{RR}\cup\{\T{NEG\text{-}INF},\T{POS\text{-}INF}\}$
+  with two fresh sets; $\T{CC\text{-}INF}$ a fresh set outside
+  $\T{CC}$.  Do fresh sets with the needed properties exist? \ans
+\end{enumerate}
+
+%% -------------------------------------------------------------
+\section*{E.\quad The elimination lemma (\S11.1.4, p.~142)}
+
+\begin{enumerate}[label=E\arabic*.,leftmargin=*]
+\item A formula whose quantifiers and descriptions are all confined to
+  sets (the condition NBG-OK) is equivalent in $M$ to an NBG formula
+  with set quantifiers and class parameters, so class comprehension
+  gives $\{x\in\T{SET}:p\}$.  Is the proof sketch convincing, in
+  particular the treatment of APPLY and CHOICE? \ans
+\item The substitution lemma: substituting a denoting term equals
+  assigning its value.  Believable by induction on the clauses of A? \ans
+\end{enumerate}
+
+%% -------------------------------------------------------------
+\section*{F.\quad Spot-checks of rules (\S11.2, pp.~143--146)}
+
+\begin{enumerate}[label=F\arabic*.,leftmargin=*]
+\item forall-elim and forsome-intro carry $\Gamma\Sq t=t$.  The text's
+  counterexample without it: $\forall x.\,x=x$ is true, but
+  $\iota x.\,\textsc{falsity}=\iota x.\,\textsc{falsity}$ is false.
+  Agreed, and is the rule sound with it? \ans
+\item forall-intro with $y\notin\T{FV}(\Gamma)\cup\T{FV}(B)$, and
+  forsome-elim dually.  Sound? \ans
+\item lambda-type: from $\forall x\,(x\in A\to b\in D)$, $A\in\T{SET}$,
+  $D=D$, conclude $\lambda x{\in}A.\,b\in\T{FUN}(A,D)$.  The text's
+  counterexample without $D=D$: $A=\emptyset$, $D$ nothing.  Sound? \ans
+\item lambda-beta-eq: from $t\in A$ and $b[t]\in\T{SET}$, conclude
+  $\T{APPLY}(\lambda x{\in}A.\,b,\,t)\equiv b[t]$.  Is the second
+  hypothesis exactly what A13's gap requires? \ans
+\item def-strict-pred: the reading of a defined predicate agrees with
+  its definition only at denoting arguments; this is enough because every
+  use of a definition owes the definedness of the instance.  Convincing?
+  \ans
+\item tbind-cr needs no predicativity premise, because its conclusion
+  is a quasi-equation, true when neither side denotes.  Right? \ans
+\end{enumerate}
+
+\vfill
+\hrule
+\smallskip
+{\small Return: a photo or scan of the ticked sheet, or a note naming the
+items marked N or ?, is enough.}
+\end{document}

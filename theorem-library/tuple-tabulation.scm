@@ -248,6 +248,7 @@
                           (subst (list '= q0 0))
                           (ass)))
         (subst (list '= i0 1))
+        (dk-list-guard! m0)                    ; the tail guard (2026-11-22)
         (fact 'nth-cons-1 h m0)
         (ass))
       (lambda ()                                     ; q0 = succ r, so 1 <= q0
@@ -311,6 +312,7 @@
       (tb-and! (list 'AND (list 'IN h aa) (list 'IN m0 (list 'TUPLES aa))))
       (fact 'cons-in-tuples aa h m0)
       (tb-set! h)                                    ; the guard of the CONS equations
+      (dk-list-guard! m0)                    ; the tail guard (2026-11-22)
       (fact 'length-cons h m0)
       (fact 'eq-sym (list 'LENGTH m0) nv)
       (ew (list 'CONS h m0))
@@ -642,6 +644,7 @@
                         (list 'IN m0 (list 'TUPLES (list 'TUPLES aa)))))
         (fact 'cons-in-tuples (list 'TUPLES aa) r0 m0)
         (tb-set! r0)                                 ; the guard of the CONS equations
+        (dk-list-guard! m0)                    ; the tail guard (2026-11-22)
         (fact 'length-cons r0 m0)
         (fact 'eq-sym (list 'LENGTH m0) mv)
         (ew (list 'CONS r0 m0))
@@ -660,6 +663,7 @@
                        (i0 (cadr (cadr (cadr g1)))))
                   (mtb-cases! i0 mv
                     (lambda ()
+                      (dk-list-guard! m0)                    ; the tail guard (2026-11-22)
                       (fact 'nth-cons-1 r0 m0)
                       (subst (list '= (list 'NTH 1 (list 'CONS r0 m0)) r0))
                       (ass))
@@ -677,6 +681,7 @@
                        (i0  (cadr (caddr lhs))))
                   (mtb-cases! i0 mv
                     (lambda ()
+                      (dk-list-guard! m0)                    ; the tail guard (2026-11-22)
                       (fact 'nth-cons-1 r0 m0)
                       (subst (list '= (list 'NTH 1 (list 'CONS r0 m0)) r0))
                       (mtb-and! (mtb-guard j0 nt))

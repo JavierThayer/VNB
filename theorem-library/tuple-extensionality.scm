@@ -217,7 +217,9 @@
       (lambda () (subst (list '= (list 'LENGTH cx) (list 'succ lt0))) (ass)))
     (tx-have-and! (list 'AND '(IN 1 NN) (list 'AND '(<= 1 1) (list '<= 1 (list 'LENGTH cx)))))
     (dk-apply! nthh 1)                                       ; NTH(1, cx) = NTH(1, mm)
+    (dk-list-guard! t0)                    ; the tail guard (2026-11-22)
     (fact 'nth-cons-1 x0 t0)                                 ; NTH(1, cx)  = x0
+    (dk-list-guard! t1)                    ; the tail guard (2026-11-22)
     (fact 'nth-cons-1 x1 t1)                                 ; NTH(1, cx1) = x1
     (have! (list '= x0 x1)
       (lambda ()
@@ -241,6 +243,7 @@
     (if (not (and (eq? (car g) '=) (equal? (cadr g) cx)))
         (error "tx-step-property!: unexpected goal" g))
     (tx-set! x0)                                             ; the guard of the CONS equations
+    (dk-list-guard! t0)                    ; the tail guard (2026-11-22)
     (fact 'length-cons x0 t0)                                ; LENGTH(cx) = succ LENGTH(t0)
     (fact 'length-in-nn a t0)                                ; LENGTH(t0) in NN
     (have! (list '= (list 'LENGTH mm) (list 'succ lt0))

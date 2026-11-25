@@ -625,10 +625,12 @@
                     (cond
                       ((dk-asm? g) (ass))
                       ((and (dk-head-is? g '=) (dk-head-is? (cadr g) 'LENGTH))
+                       (dk-list-guard! mm)                    ; the tail guard (2026-11-22)
                        (subst (dk-cite! 'length-cons x mm))
                        (subst `(= (LENGTH ,mm) ,len))
                        (rfl))
                       ((dk-head-is? g '=)
+                       (dk-list-guard! mm)                    ; the tail guard (2026-11-22)
                        (fact 'nth-cons-1 x mm)
                        (ass))
                       (#t

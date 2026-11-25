@@ -19,15 +19,26 @@
 %% the theindex environment and \printindex (amsbook.cls:1329,1190,1331), and
 %% makeidx re-\newcommand's \see -- "Command \see already defined", a fatal
 %% error.  \makeindex itself is in the LaTeX kernel, so this line is all that
-%% is needed.  Entries come from the generators; see \printindex at the end.
+%% is needed.  See \printindex at the end.
 \makeindex
 \usepackage{hyperref}
-\hypersetup{pdftitle={VNB Proof Checker: User Manual},pdfauthor={Claude (Anthropic), with design specifications, technical direction and review by F. J. Thayer}}
+%% DRAFT MARK.  Every page carries a light DRAFT watermark and the title page
+%% the date of the draft.  Set \VNBdraftfalse for a release.
+\newif\ifVNBdraft \VNBdrafttrue
+\ifVNBdraft
+  \usepackage{draftwatermark}
+  \SetWatermarkText{DRAFT}
+  \SetWatermarkLightness{0.92}
+  \SetWatermarkScale{1}
+\fi
+\hypersetup{pdftitle={VNB Proof Checker: Design, Soundness and Use},pdfauthor={Claude (Anthropic), with design specifications, technical direction and review by F. J. Thayer}}
 \usepackage[protrusion=true,expansion=false]{microtype}
 \usepackage{array}
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,backgrounds}
 %% List style, set ONCE here rather than per-list.  The manual had accumulated
 %% six different labels for the same thing -- $\circ$ (36 lists, in three
 %% spellings), $-$ (13), \textendash (4), $\ast$ (3), $\checkmark$ (1) -- each
@@ -108,7 +119,7 @@
 \fi
 
 \title{\textbf{VNB Proof Checker}\\[4pt]
-       \large User Manual}
+       \large Design, Soundness and Use\ifVNBdraft\\[6pt]\normalsize\mdseries Draft of \today\fi}
 \author{Claude (Anthropic)\\[6pt]
   {\normalfont\normalsize the author of the system and of this manual,\\
    with design specifications, technical direction and review\\
@@ -142,6 +153,7 @@
 \def\paragraph{\@startsection{paragraph}{4}{\z@}{\medskipamount}{-0.6em}{\normalfont\bfseries}}
 \makeatother
 
+\counterwithin{figure}{chapter}
 \begin{document}
 \maketitle
 \tableofcontents
@@ -172,7 +184,7 @@
 %% =========================================================
 \input{ch-categories}
 
-\part{Self-verification}\label{part:meta}
+\part{Soundness}\label{part:meta}
 
 %% =========================================================
 \input{ch-meta-claim}
@@ -181,10 +193,10 @@
 \input{ch-meta-k2}
 
 %% =========================================================
-\input{ch-meta-soundness}
+\input{ch-meta-functoids}
 
 %% =========================================================
-\input{ch-meta-functoids}
+\input{ch-meta-soundness}
 
 %% =========================================================
 \input{ch-meta-limits}
@@ -207,6 +219,9 @@
 \input{ch-checking}
 
 %% =========================================================
+\input{ch-llm}
+
+%% =========================================================
 \appendix
 \input{ch-source}
 
@@ -217,7 +232,7 @@
 \input{app-tests}
 
 %% =========================================================
-\input{app-glossary-generated}
+%% The glossary of every name is a separate document, glossary.tex.
 
 %% =========================================================
 
@@ -227,13 +242,19 @@
 %% investigacion matematica" (~/docs/article.pdf, 2026), supplied by the author.
 %% Bernays1937, Godel1940 and vonNeumann1925 are the BibTeX entries the author supplied in
 %% ~/docs/notes-34.txt (2026-09-20).  Farmer2023 (Springer, DOI 10.1007/978-3-031-21112-6) and LittleTheories (DOI 10.1007/3-540-55602-8_192)
-%% checked 2026-11-19 against the publisher's records.  Gentzen1935 checked 2026-11-17 against EuDML
+%% checked 2026-11-19 against the publisher's records.  Felgner1971 checked 2026-11-23 against EuDML (eudml.org/doc/214318) and IMPAN (DOI 10.4064/fm-71-1-43-62).  Gentzen1935 checked 2026-11-17 against EuDML
 %% (eudml.org/doc/168546, /168556); Godel1931 checked 2026-11-17 (DOI 10.1007/BF01700692).  Add no entry that has not been checked against its source.
 
 \bibitem{Bernays1937}
 P.~Bernays,
 A system of axiomatic set theory---Part~I,
 \textit{The Journal of Symbolic Logic}, 2(2):65--77, 1937.
+
+\bibitem{Felgner1971}
+U.~Felgner,
+Comparison of the axioms of local and universal choice,
+\textit{Fundamenta Mathematicae}, 71(1):43--62, 1971.
+DOI 10.4064/fm-71-1-43-62.
 
 \bibitem{Lean}
 L.~de~Moura, S.~Kong, J.~Avigad, F.~van~Doorn, J.~von~Raumer,
@@ -303,10 +324,13 @@ Eine Axiomatisierung der Mengenlehre,
 \end{thebibliography}
 
 %% =========================================================
-%% The index.  Entries are emitted by the GENERATORS (gen-tactics-ref.py,
-%% gen-glossary.py), one per tactic and per glossary name, so the index
-%% cannot drift from the registries the way a hand-kept one would.
+%% The index.  Entries come from the chapters' own \index tags and from
+%% the generator gen-tactics-ref.py (one per tactic).  The glossary is a
+%% separate document (glossary.tex) and adds no entries here.
 %% `make' runs makeindex between the two pdflatex passes.
+%% Cross-references of the index, kept here so that none shares a page
+%% with an ordinary entry of the same key.
+\index{PSS|see{Proof Support Set (PSS)}}\index{admissibility|see{K2}}\index{bridge|seealso{tabulation bridge}}\index{certified build|see{certified load}}\index{definedness certificate|seealso{definedness test}}\index{definedness test|seealso{definedness certificate}}\index{eliminable head|seealso{functoid}}\index{faithfulness|see{K3}}\index{head!eliminable|see{eliminable head}}\index{primitive inference kernel|see{kernel}}\index{quasi-equation|see{quasi-equality}}\index{undefined term|see{denote}}
 \printindex
 
 \end{document}

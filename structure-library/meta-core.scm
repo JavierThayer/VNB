@@ -24,7 +24,8 @@
 ;;;         11 UNION 12 INTERSECTION 13 CARTESIAN             its condition the body, so the one
 ;;;         14 TUPLES 15 NTH 16 LENGTH 17 LIST                position of mixed kind is the body)
 ;;;         18 APPLY (set-function application f(a ..))
-;;;         19 FUN; 30 and above: the named term constants (PAIR, succ, +, a functoid name ...)
+;;;         19 FUN; 30 and above: the named term constants (PAIR, succ, +, a functoid name ...);
+;;;         30 succ, 31 succ_ORD, 33-44 the fixed heads below; 32 and 45 on the functoid rows (4.10)
 ;;;    CONST codes (node [2, c]): an EVEN code 2k is the numeral k (ENC-NUM); an ODD code is a
 ;;;    named constant, 1 = SET (ENC-SETC); the others (NN, RR, EMPTY-SET ...) are the
 ;;;    translator's to assign.  An odd code is either a TERM constant or a PREDICATE NAME (the
@@ -33,6 +34,28 @@
 ;;;    The arity of the term heads >= 11 is NOT checked (TUPLES with three arguments is WF): the
 ;;;    schemas of the core name each head at its intended arity, so a mis-arity term is an
 ;;;    uninterpreted term no rule speaks of.  The connectives and relations are checked exactly.
+;;;    K2R5 (2026-11-23, the user's approval): the two definedness schemas that name a head through
+;;;    a head CLASS (CR-DEF-TOTAL through TOTAL-HEAD, CR-DEF-STRICT-ARG through STRICT-HEAD, section
+;;;    4.7) used to accept every argument list, so the core derived  => succ() = succ()  and
+;;;    => INTERSECTION() = INTERSECTION(), terms the reading gives no value.  Both now also name
+;;;    HEAD-AR(h, n) (section 4.7): the head h is applied to n arguments, n an arity its axioms are
+;;;    about (the arities of kernel formation, wff.scm make-wff, and of the kernel's total-head arity
+;;;    list).  Formation itself still checks no arity of a term head; a mis-arity term is WF and no
+;;;    definedness schema speaks of it.
+;;;    THE FIXED TERM HEADS 33-44 (K2R5, 2026-11-23; the twelve heads of the kernel's *total-term-heads*
+;;;    that had no code, approved 11-23 ~04:40Z), with their arities (HEAD-AR):
+;;;        33 COMPLEMENT-IN 2    34 POWER (the power set) 1   35 IMAGE 2        36 ORD-SEGMENT 1
+;;;        37 INJECTION 2        38 BIJECTION 2               39 MATRIX 1       40 MAKE-SET 1
+;;;        41 PARTIAL-FUN 1 or 2 42 DOM 1                     43 RES 2          44 SQN 1
+;;;    and the arities of the earlier heads: 7 IN, 8 = 2; 11 UNION, 12 INTERSECTION >= 2; 13 CARTESIAN
+;;;    >= 1; 14 TUPLES 1; 15 NTH 2; 16 LENGTH 1; 17 LIST any; 18 APPLY 2; 19 FUN 1 or 2; 30 succ,
+;;;    31 succ_ORD 1.  The codes 33-44 are FIXED heads, not rows of the functoid table FUN-DEF (4.10):
+;;;    the translator of K3 gives the functoid rows the codes 32 and 45 onward.  SQN is a def-functoid
+;;;    with a fixed code: the translator writes NO row for it, and its unfold SQN(a) == FUN(NN, a) is
+;;;    then a member of T (an encoded definitional axiom), not an instance of CR-FUNCTOID-BETA-EQ.
+;;;    POWER 34 is the one-argument power set only; the two-argument exponentiation x^n, which case
+;;;    folding spells the same, is an arithmetic head and has no code here (K3).
+;;;    The codes 33-44 are TOTAL-HEAD codes (K2R5) and STRICT-HEAD codes (STRICT12, 2026-11-23, D1).
 ;;;
 ;;; 2. WELL-FORMEDNESS (the phase-1 device: a map per stage with the KEEP clause, read at the
 ;;;    shared EXPR-RANK).  The value is a SET OF KINDS, 1 = term, 2 = formula, so that the APP and
@@ -664,9 +687,38 @@
 ;; The TOTAL class constructors (*total-term-heads*, primitive-inferences.scm): 11 UNION, 12
 ;; INTERSECTION, 13 CARTESIAN, 14 TUPLES, 19 FUN, 30 succ, 31 succ_ORD.  (Moved here from meta-def.scm,
 ;; where META-5 defined it, so that CR-DEF-TOTAL can name it.)
+;; K2R5 (2026-11-23, approved 11-23 ~04:40Z): and the twelve fixed heads 33-44 of section 1, COMPLEMENT-IN,
+;; POWER (one argument), IMAGE, ORD-SEGMENT, INJECTION, BIJECTION, MATRIX, MAKE-SET, PARTIAL-FUN, DOM, RES,
+;; SQN: at its axiom arity each denotes at denoting arguments, by class comprehension over a predicative
+;; condition of the arguments (~/prover-w2/THREAD-REPORT.md, the reading check of the twelve heads).  The new
+;; disjunct is the LAST, so that no earlier disjunct moves.
 (def-predicate 'TOTAL-HEAD '(mchd_)
-  '(OR (AND (<= 11 mchd_) (<= mchd_ 14)) (OR (= mchd_ 19) (AND (<= 30 mchd_) (<= mchd_ 31)))))
+  '(OR (AND (<= 11 mchd_) (<= mchd_ 14)) (OR (= mchd_ 19) (OR (AND (<= 30 mchd_) (<= mchd_ 31))
+                                                                 (AND (<= 33 mchd_) (<= mchd_ 44))))))
 (notation! 'TOTAL-HEAD 'kind 'predicate 'arity 1 'english "the head $1 is a total class constructor")
+
+;; THE ARITIES (K2R5, 2026-11-23; the user's approval of the arity fix).  HEAD-AR(h, n): the head h applied to
+;; n arguments is an application its axioms are about.  The table of section 1: 7 IN and 8 = at 2; 11 UNION and
+;; 12 INTERSECTION at n >= 2 (make-wff, wff.scm, refuses fewer); 13 CARTESIAN at n >= 1; 17 LIST at any n; 19 FUN
+;; and 41 PARTIAL-FUN at 1 or 2; 15 NTH, 18 APPLY, 33 COMPLEMENT-IN, 35 IMAGE, 37 INJECTION, 38 BIJECTION, 43 RES
+;; at 2; 14 TUPLES, 16 LENGTH, 30 succ, 31 succ_ORD, 34 POWER, 36 ORD-SEGMENT, 39 MATRIX, 40 MAKE-SET, 42 DOM,
+;; 44 SQN at 1.  THE CLAIM: none; it is a table.  CR-DEF-TOTAL and CR-DEF-STRICT-ARG below (and DEF-TOTAL,
+;; DEF-STRICT-ARG, STRICT-STEP of meta-def.scm) name it, so that no definedness schema speaks of an application
+;; at an arity no axiom is about (=> succ() = succ(), => INTERSECTION() = INTERSECTION(), TUPLES(a, b) =
+;; TUPLES(a, b) were instances), and the reading needs no convention for such terms.  A head that is neither
+;; total nor strict (the functoid rows, 32 and 45 on) has no row.
+(def-predicate 'HEAD-AR '(mchd_ mcn_)
+  '(OR (AND (OR (= mchd_ 7) (= mchd_ 8)) (= mcn_ 2))
+   (OR (AND (OR (= mchd_ 11) (= mchd_ 12)) (<= 2 mcn_))
+   (OR (AND (= mchd_ 13) (<= 1 mcn_))
+   (OR (= mchd_ 17)
+   (OR (AND (OR (= mchd_ 19) (= mchd_ 41)) (OR (= mcn_ 1) (= mcn_ 2)))
+   (OR (AND (OR (= mchd_ 15) (OR (= mchd_ 18) (OR (= mchd_ 33) (OR (= mchd_ 35) (OR (= mchd_ 37) (OR (= mchd_ 38) (= mchd_ 43)))))))
+            (= mcn_ 2))
+       (AND (OR (= mchd_ 14) (OR (= mchd_ 16) (OR (= mchd_ 30) (OR (= mchd_ 31) (OR (= mchd_ 34) (OR (= mchd_ 36)
+            (OR (= mchd_ 39) (OR (= mchd_ 40) (OR (= mchd_ 42) (= mchd_ 44))))))))))
+            (= mcn_ 1)))))))))
+(notation! 'HEAD-AR 'kind 'predicate 'arity 2 'english "the head $1 at $2 arguments is at an arity of its axioms")
 
 ;; (1) STRICTNESS OF IN, LEFT.  THE CLAIM: a membership t in A that holds has a DENOTING left side; in
 ;; NBG / VNB only an object (indeed a set) is a member of anything.  The kernel's clauses
@@ -685,9 +737,13 @@
 ;; operation is total, its value at a non-number an object about which the guarded axioms say nothing.
 ;; The kernel's *total-term-heads* clause (META-5 row 8).  The head list is TOTAL-HEAD above; the
 ;; translator extends it only with the codes of genuine total constructors, never a def-functoid's.
+;; K2R5 (2026-11-23): AT THE ARITY OF THE AXIOMS (HEAD-AR above): the list l has a length the head's axioms are
+;; about; and for the twelve fixed heads 33-44 as well (TOTAL-HEAD).  SQN (44) is the one def-functoid code here,
+;; by the user's approval: its body FUN(NN, a) is total (THREAD-REPORT.md).
 (mc--cr! 'CR-DEF-TOTAL "the core definedness rule total-constructor relates $2 to $3"
   (mc--ex '(mcg_ mchd_ mcl_)
     (mc--and '(= mcc_ (LIST mcg_ (ENC-EQ (EAPP mchd_ mcl_) (EAPP mchd_ mcl_)))) '(TOTAL-HEAD mchd_)
+             '(HEAD-AR mchd_ (LENGTH mcl_))
              '(= (LENGTH mchs_) (LENGTH mcl_))
              '(FORALL mci_ (IMPLIES (IN mci_ NN) (IMPLIES (<= 1 mci_) (IMPLIES (<= mci_ (LENGTH mcl_))
                 (= (NTH mci_ mchs_) (LIST mcg_ (ENC-EQ (NTH mci_ mcl_) (NTH mci_ mcl_)))))))))))
@@ -731,29 +787,44 @@
 ;; COMP IF and the binder bodies, and walks a def-functoid application through its instantiated body
 ;; since R4, 2026-10-13).  Encoded: the relations 7 IN and 8 = (their two arguments), the term heads 11-19
 ;; (UNION INTERSECTION CARTESIAN TUPLES NTH LENGTH LIST APPLY FUN), and the named constructors succ (30)
-;; and succ_ORD (31).  The translator extends the list with the codes it gives the other constructors of
-;; *total-term-heads* and the arithmetic heads; never with a def-functoid's code.  (Defined by META-5 in
+;; and succ_ORD (31); since STRICT12 (2026-11-23) the fixed heads 33-44 (below).  The translator extends the
+;; list with the codes it gives the arithmetic heads; never with a def-functoid's code (SQN, 44, the one
+;; exception, by the user's decision).  (Defined by META-5 in
 ;; meta-def.scm; moved here 2026-10-14, META-7, so that CR-DEF-STRICT-ARG can name it.)  For 7 and 8 the
 ;; premise of (6) is the definedness of a FORMULA, which is no sentence (WF-FML of ENC-EQ wants terms), so
 ;; (6) never fires at those codes; they are kept so that the relation is META-5's DEF-STRICT-ARG verbatim.
+;; K2R5 (2026-11-23) left the twelve fixed heads 33-44 out of this list: the kernel's strictness walk
+;; (pi--sob-walk) walks them as it walks every head but FORALL FORSOME IOTA COMP IF, but the reading
+;; (docs/ch-meta-soundness.tex) read them by their catalog axioms only, which do not say that an application on a
+;; non-denoting argument denotes nothing.
+;; STRICT12 (2026-11-23, the user's decision D1): the twelve fixed heads 33-44 (COMPLEMENT-IN, POWER at one
+;; argument, IMAGE, ORD-SEGMENT, INJECTION, BIJECTION, MATRIX, MAKE-SET, PARTIAL-FUN, DOM, RES, SQN) ARE strict, at
+;; the arities of HEAD-AR (CR-DEF-STRICT-ARG and STRICT-STEP name HEAD-AR), with the sentence of the reading that an
+;; application of one of them to a non-denoting argument denotes nothing.  The catalog axioms are universal and
+;; every instantiation owes the definedness of the instance (DS-19), so they constrain these heads at denoting
+;; arguments only, and the choice is free.  SQN (44) is the one def-functoid code here (as in TOTAL-HEAD, by the
+;; user's decision): its unfold SQN(a) == FUN(NN, a) holds at every a and FUN is strict, so SQN is strict under the
+;; elimination map as well; the kernel walks SQN through that body (R4-F).  The new disjunct is the LAST, so that
+;; no earlier disjunct moves.
 (def-predicate 'STRICT-HEAD '(mchd_)
-  '(OR (AND (<= 7 mchd_) (<= mchd_ 8)) (OR (AND (<= 11 mchd_) (<= mchd_ 19)) (AND (<= 30 mchd_) (<= mchd_ 31)))))
+  '(OR (AND (<= 7 mchd_) (<= mchd_ 8)) (OR (AND (<= 11 mchd_) (<= mchd_ 19)) (OR (AND (<= 30 mchd_) (<= mchd_ 31))
+                                                                              (AND (<= 33 mchd_) (<= mchd_ 44))))))
 (notation! 'STRICT-HEAD 'kind 'predicate 'arity 1 'english "an application of the head $1 is strict in its arguments")
 
 ;; (6) STRICTNESS OF THE CONSTRUCTORS IN THEIR ARGUMENTS (the user's decision, 2026-10-14).  THE CLAIM: an
 ;; application of a strict constructor that denotes has denoting arguments: UNION, INTERSECTION,
-;; CARTESIAN, TUPLES, NTH, LENGTH, LIST, APPLY, FUN, succ and succ_ORD at an argument that does not denote
-;; do not denote (the manual's "undefinedness propagates through all operations", the strictness of
-;; application in the partial logic of LUTINS that VNB's certificate adopts).  For LIST it is the "only
+;; CARTESIAN, TUPLES, NTH, LENGTH, LIST, APPLY, FUN, succ and succ_ORD (and, STRICT12 2026-11-23, the twelve
+;; fixed heads 33-44) at an argument that does not denote do not denote (the manual's "undefinedness
+;; propagates through all operations", the strictness of application in the partial logic of LUTINS that VNB's certificate adopts).  For LIST it is the "only
 ;; if" half of the list doctrine of 2026-10-01 read for definedness (a list denotes only if its entries
 ;; are sets, so only if they denote); for APPLY it is strictness in the operator and the operand.  It is
 ;; the converse of (2) for the total heads.  The kernel's clause pi--strict-hyp-certifies? walks down
 ;; these heads (META-5 row 5); one premise, the definedness of the application, one conclusion per
-;; argument position.
+;; argument position.  K2R5 (2026-11-23): at the arity of the axioms (HEAD-AR).
 (mc--cr! 'CR-DEF-STRICT-ARG "the core definedness rule strict-argument relates $2 to $3"
   (mc--ex '(mcg_ mchd_ mcl_ mci_)
     (mc--and '(= mcc_ (LIST mcg_ (ENC-EQ (NTH mci_ mcl_) (NTH mci_ mcl_))))
-             '(STRICT-HEAD mchd_) '(IN mci_ NN) '(<= 1 mci_) '(<= mci_ (LENGTH mcl_))
+             '(STRICT-HEAD mchd_) '(HEAD-AR mchd_ (LENGTH mcl_)) '(IN mci_ NN) '(<= 1 mci_) '(<= mci_ (LENGTH mcl_))
              '(= mchs_ (LIST (LIST mcg_ (ENC-EQ (EAPP mchd_ mcl_) (EAPP mchd_ mcl_))))))))
 ;; (7) STRICTNESS OF THE BINDER TERMS IN THEIR DOMAIN (the user's decision, 2026-10-14).  THE CLAIM: a
 ;; denoting SEP x A. p, BIG-UNION x A. b or VNB-LAMBDA x A. b has a denoting domain A: each is formed from
@@ -1037,14 +1108,17 @@
 ;;; UNION or INTERSECTION has at least one argument: make-wff refuses an application with no
 ;;; argument (wff.scm, the `else' arm of walk-term), which is the conjunct (<= 1 (LENGTH l)) where
 ;;; the core needs it (intersection-mem, section 4.6); union-elim does not need it.
+;;; K2R5 (2026-11-23): make-wff in fact refuses a UNION or INTERSECTION of fewer than TWO arguments (its
+;;; UNION / INTERSECTION arm), and since the arity fix (HEAD-AR, 4.7) the strictness of UNION, which union-elim
+;;; reads to owe its premises, is stated at n >= 2 only: REL-UNION-ELIM carries (<= 2 (LENGTH l)).
 
 ;; rule-checkers-logic.scm 1212-1229 (union-elim): some (IN x (UNION S1 .. Sn)) in the conclusion
 ;; context; one hypothesis per set, the same goal, the context with that membership REMOVED and
-;; (IN x S_i) added (chk-ctx-+?: concl minus {f} union {added}).
+;; (IN x S_i) added (chk-ctx-+?: concl minus {f} union {added}).  K2R5: n >= 2 (make-wff).
 (def-predicate 'REL-UNION-ELIM '(mct_ mchs_ mcc_)
   (mc--and '(IN mcc_ SEQ-SET)
     (mc--ex '(mcg_ mcf_ mcx_ mcl_)
-      (mc--and '(= mcc_ (LIST mcg_ mcf_)) '(IN (ENC-IN mcx_ (ENC-UNION mcl_)) mcg_)
+      (mc--and '(= mcc_ (LIST mcg_ mcf_)) '(IN (ENC-IN mcx_ (ENC-UNION mcl_)) mcg_) '(<= 2 (LENGTH mcl_))
                '(= (LENGTH mchs_) (LENGTH mcl_))
                '(FORALL mci_ (IMPLIES (IN mci_ NN) (IMPLIES (<= 1 mci_) (IMPLIES (<= mci_ (LENGTH mcl_))
                   (= (NTH mci_ mchs_)

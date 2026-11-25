@@ -3,21 +3,21 @@
 
 \section{Sequents and deduction graphs}\label{section:sequents}
 
-A \emph{sequent} is a pair $(L, B)$, where $L$ is a list of formulas
-called \emph{assumptions} and $B$ is a single formula called the
-\emph{assertion}.  A sequent is represented as
+A \emph{sequent}\index{sequent} is a pair $(L, B)$, where $L$ is a list of formulas
+called \emph{assumptions}\index{sequent!assumption} and $B$ is a single formula called the
+\emph{assertion}\index{sequent!assertion}.  A sequent is represented as
 \[
   A_1,\, A_2,\, \ldots,\, A_n \;\Longrightarrow\; B
 \]
 where $A_1, \ldots, A_n$ are the assumptions (or hypotheses or the context) and $B$
 is the assertion. In the course of a proof, many sequents may be created.
 
-A \emph{deduction graph} is a directed acyclic graph of
-\emph{sequent nodes} connected by \emph{inference nodes}.  An inference
+A \emph{deduction graph}\index{deduction graph} is a directed acyclic graph of
+\emph{sequent nodes}\index{deduction graph!sequent node}\index{deduction graph!inference node} connected by \emph{inference nodes}.  An inference
 node records which rule was applied, which sequent nodes are its
 hypotheses, and which sequent node is its conclusion.
 
-An inference is drawn as an \emph{inference figure}, in the notation
+An inference is drawn as an \emph{inference figure}\index{inference figure}, in the notation
 Gentzen introduced for his sequent calculus~\cite{Gentzen1935} and now standard in
 proof theory:
 \[
@@ -26,9 +26,9 @@ proof theory:
   \;\;\mbox{\textit{rule}}
 \]
 Note that $k = 0$ is a possibility: a figure with nothing above the
-line closes its conclusion outright.  Every entry is a sequent.  Below the line is the \emph{conclusion}: the
+line closes its conclusion outright.  Every entry is a sequent.  Below the line is the \emph{conclusion}\index{inference figure!conclusion}: the
 target sequent the rule is applied to.  Above the line are the
-\emph{hypotheses}: the sequents that result.  The name of the rule
+\emph{hypotheses}\index{inference figure!hypothesis}: the sequents that result.  The name of the rule
 stands to the right.
 
 Read downward, a figure is a deduction: from the hypotheses, the rule
@@ -46,17 +46,17 @@ To prove $A \wedge B$ from the assumptions $\Gamma$, prove $A$ and
 prove $B$, each from $\Gamma$.  Every rule of the kernel is stated
 this way in Section~\ref{sec:kernel-ops-detail}.
 
-A sequent node is \emph{grounded} when it has an inference node all of
+A sequent node is \emph{grounded}\index{grounded node} when it has an inference node all of
 whose hypothesis nodes are themselves grounded.  Leaf inferences (with no
 hypothesis nodes) are immediately grounded.  Grounding propagates upward.
-A proof is \emph{complete} when the root sequent node is grounded.
+A proof is \emph{complete}\index{proof!complete} when the root sequent node is grounded.
 
 \begin{remark}
-A \emph{proof state} (\texttt{<proof-state>}) is not the same thing as a
+A \emph{proof state}\index{proof state} (\texttt{<proof-state>}) is not the same thing as a
 deduction graph.  It is a thin wrapper that bundles three items together: the
-deduction graph itself, the \emph{root} sequent node (the original goal,
+deduction graph itself, the \emph{root}\index{proof state!root} sequent node (the original goal,
 fixed at \texttt{start-proof} time and checked by \texttt{qed}), and the
-\emph{focus} sequent node (the subgoal currently being worked on).  The
+\emph{focus}\index{proof state!focus} sequent node (the subgoal currently being worked on).  The
 deduction graph is the mathematical object that grows as rules are applied;
 the proof state is the navigational view into it that the interactive session
 and the \texttt{cmd-*} commands operate on.  In the interactive session,
@@ -67,7 +67,7 @@ and the \texttt{cmd-*} commands operate on.  In the interactive session,
 \section{Kernel operations}\label{sec:kernel-boundary}
 
 A proof in VNB is carried out on a deduction graph, and the graph is
-changed only by \emph{kernel operations}.  A kernel operation is applied
+changed only by \emph{kernel operations}\index{kernel operation}.  A kernel operation is applied
 to one sequent node $N$.  It adds one inference node: the conclusion is
 $N$, the rule recorded is the name of the operation, and the hypotheses
 are sequent nodes that the operation builds from $N$ in a way fixed by
@@ -79,7 +79,7 @@ produced from the list the system itself checks each time it starts
 
 \VNBkerneloptable
 
-The last \VNBkernelopcountoracle{} are \emph{oracles}.  An oracle runs a
+The last \VNBkernelopcountoracle{} are \emph{oracles}\index{oracle}.  An oracle runs a
 decision procedure, written in Scheme, on the assertion of $N$ and some
 of its assumptions.  If the procedure succeeds, the operation adds an
 inference node, with no hypotheses except in the case of
@@ -92,7 +92,7 @@ The kernel operations, together with the axioms
 (Section~\ref{sec:proof-debt}), are everything VNB assumes.  A result
 reported \texttt{modulo 0} rests on these and on nothing else.
 
-Every other proof command is a \emph{tactic}.  A tactic is a Scheme
+Every other proof command is a \emph{tactic}\index{tactic}.  A tactic is a Scheme
 procedure that calls kernel operations, possibly many, possibly after a
 search.  It has no other access to the graph.  A tactic can fail to find
 a proof.  It cannot add an inference that no kernel operation would add.
@@ -127,7 +127,7 @@ the new hypothesis nodes.  $B[x{:=}t]$ is $B$ with $t$
 substituted for the free occurrences of $x$, bound variables being
 renamed where needed to avoid capture.  $\FV(E)$ is the set of variables
 free in $E$, and $\FV(\Gamma)$ the union over the formulas of $\Gamma$.
-An operation that \emph{declines} leaves the graph unchanged.  Posting a
+An operation that \emph{declines}\index{declining operation} leaves the graph unchanged.  Posting a
 sequent that the graph already contains, up to renaming of bound
 variables, returns the existing node, so a new hypothesis may already be
 grounded.
@@ -138,11 +138,11 @@ name: the graph holds \texttt{(cartesian-elim 2)}, \texttt{(macete
 it appears in the list above, is the leading symbol.  The arguments are
 data about one application.
 
-\emph{Definedness.}  VNB terms may fail to denote, and the sign of
+\emph{Definedness.}\index{definedness}  VNB terms may fail to denote, and the sign of
 denotation is $t = t$: strict equality holds only between defined terms
 (Chapter~\ref{sec:language}).  Two operations, \texttt{forall-elim}
 and \texttt{reflexivity}, therefore consult a \emph{definedness
-certificate}, one test applied to a term and the assumptions of $N$.
+certificate}\index{definedness certificate}, one test applied to a term and the assumptions of $N$.
 $\Gamma$ certifies $t$ when $t$ is a variable or an atomic constant, a
 numeral or a ground arithmetic term, a term that $\Gamma$ types
 ($t \in X$) or equates ($t = u$), a term occurring outside every binder
@@ -161,14 +161,14 @@ function, are never certified.  The policy is
 Each operation is stated below as an inference figure.  The sequents above
 the line are the hypotheses, the sequent below it is the sequent of $N$,
 and the labelled conditions under the figure are the side conditions.  A
-figure is the relation that the operation's \emph{checker} tests before
+figure is the relation that the operation's \emph{checker}\index{checker} tests before
 the inference is written (Section~\ref{sec:inference-checked}): an
 inference of that form that meets the conditions is accepted, whichever
 procedure produced it, and any other is refused.  The operation itself
 produces one instance of its figure.  Where it has a choice to make
 (which occurrences to rewrite, what to call a new variable), the prose
 after the figure says which choice it makes.  A condition labelled
-\emph{Not checked} is imposed by the operation but not tested by its
+\emph{Not checked}\index{Not checked (figure label)} is imposed by the operation but not tested by its
 checker.
 
 The figures share five conventions.
@@ -176,28 +176,28 @@ The figures share five conventions.
 %% chk-set=? :82, chk-ctx+? :100, chk-ctx-+? :103, chk-arity? :133,
 %% chk-match-under :167, chk-adds-nothing? :126
 \begin{itemize}
-\item \emph{Contexts are sets.}  $A \aeq B$ means that $A$ and $B$ are
+\item \emph{Contexts are sets.}\index{figure convention!contexts are sets}  $A \aeq B$ means that $A$ and $B$ are
   the same formula up to renaming of bound variables.  Two contexts are
   equal when every formula of each is $\aeq$ to a formula of the other.
   $\Gamma, A$ is $\Gamma \cup \{A\}$, so it is $\Gamma$ itself when
   $\Gamma$ already contains $A$; $\Gamma - F$ is $\Gamma$ with every
   formula $\aeq F$ removed.  The order of a context carries no meaning.
-\item \emph{Arity.}  The number of hypotheses is the number drawn.  A
+\item \emph{Arity.}\index{figure convention!arity}  The number of hypotheses is the number drawn.  A
   figure with two sequents above the line refuses an inference with one
   or with three.  Where the number depends on the formula (one hypothesis
   for each component of a tuple), the figure says so.
-\item \emph{Assumption.}  ``$F \in \Gamma$'' means that some member of
+\item \emph{Assumption.}\index{figure convention!assumption}  ``$F \in \Gamma$'' means that some member of
   $\Gamma$ is $\aeq F$.  $F$ is a member of the context, never a
   subformula of one.  The operation is told which member by its argument;
   the checker is not, and searches $\Gamma$ for one that fits.
-\item \emph{Matching.}  A term that occurs in a hypothesis but not in the
+\item \emph{Matching.}\index{figure convention!matching}  A term that occurs in a hypothesis but not in the
   conclusion (the $t$ of \texttt{forall-elim}, the witness of
   \texttt{forsome-intro}, the eigenvariables of \texttt{forall-intro}
   and \texttt{forsome-elim}) is not recorded.  The checker recovers it by
   one-way matching: the conclusion's formula, with a hole in place of the
   variable, is matched against the hypothesis' formula.  A hole is never
   filled by a term that contains a variable bound inside the pattern.
-\item \emph{Weakening case.}  \texttt{forall-elim}, \texttt{forsome-elim},
+\item \emph{Weakening case.}\index{figure convention!weakening case}  \texttt{forall-elim}, \texttt{forsome-elim},
   \texttt{theorem-assumption}, \texttt{if-true} and \texttt{if-false}
   also accept a hypothesis whose assertion is $G$ and whose context is
   included in $\Gamma$.  That is what the operation produces when the
@@ -242,7 +242,7 @@ is assumed.  In a sequent that means a variable that does not occur free
 in any assumption: if $\Gamma$ said something about $x$, a proof of $B$
 from $\Gamma$ would be a proof about that particular $x$, not about every
 $x$.  A variable introduced under this condition is called an
-\emph{eigenvariable}\index{eigenvariable}, and the condition is the \emph{eigenvariable
+\emph{eigenvariable}\index{eigenvariable!condition}\index{eigenvariable}\index{eigenvariable}, and the condition is the \emph{eigenvariable
 condition}.  \texttt{forall-intro} removes a chain of leading universal
 quantifiers in one step, and collects on the way the guards $y \in A$
 that restrict them.  Write the assertion as $G_0 = G$ and, for
@@ -542,7 +542,7 @@ context equation from right to left, name it the other way round.
 \item[Definedness] $\Gamma$ certifies $t$.  The operation also accepts
   the assertion \textsc{truth}.
 \item[Verified by] The checker re-runs the definedness certificate
-  (\texttt{pi--defined?}) on $t$ in $\Gamma$, and refuses a term with an
+  (\texttt{pi-{}-defined?}) on $t$ in $\Gamma$, and refuses a term with an
   impredicative \texttt{comp}.
 \end{VNBcond}
 \phantomsection\label{kop:quasi-reflexivity}%
@@ -792,11 +792,11 @@ Write $U$ for $\mathrm{big\text{-}union}(z, A, b)$.
 \phantomsection\label{kop:big-union-sethood}%
 \VNBfigS{big-union-sethood}{\Gamma \Longrightarrow A \in \mathrm{set} \\ \Gamma \Longrightarrow \forall v.\, v \in A \Rightarrow b[z{:=}v] \in \mathrm{set}}{\Gamma \Longrightarrow U \in \mathrm{set}}
 \begin{VNBcond}
-\item[Freshness] $v = z$, or $v \notin \FV(A)$.
-\item[Not checked] That $v \notin \FV(b)$ when $v \neq z$.  Without it
-  the quantifier of the second hypothesis captures a free $v$ of $b$.
-  The operation takes $v$ new, free in none of $b$, $A$, $G$ and
-  $\Gamma$ (\texttt{pi-big-union-sethood!}, primitive-inferences.scm).
+\item[Freshness] $v = z$, or $v$ is free in neither $A$ nor $b$.
+  Without the second condition the quantifier of the second hypothesis
+  would capture a free $v$ of $b$.  The operation takes $v$ new, free
+  in none of $b$, $A$, $G$ and $\Gamma$ (\texttt{pi-big-union-sethood!},
+  primitive-inferences.scm).
 \end{VNBcond}
 %% pi-big-union-sethood!, primitive-inferences.scm:1651
 \phantomsection\label{kop:big-union-mem-intro}%
@@ -870,14 +870,14 @@ proper class, would be certified into a $\mathrm{fun}$.
 \subsubsection*{\texttt{lambda-beta}, \texttt{lambda-beta-hyp}
   (commands \texttt{lam-b}, \texttt{lam-b-h})}
 
-A \emph{redex} is a term
+A \emph{redex}\index{redex} is a term
 \[
   \mathrm{vnb\text{-}lambda}(\sigma, A, b)(u_1, \ldots, u_n),
 \]
 with $n = 1$ for a single binder and $n$ the length of $\sigma$ for a
 binder list.  It contracts to $b$ with the $u_i$ substituted in parallel
 for the variables of $\sigma$.  Write $o_1, \ldots, o_m$ for the
-\emph{obligations}, $m \geq 0$.
+\emph{obligations}\index{obligation!beta-reduction}, $m \geq 0$.
 %% rcs-lambda-beta :854, rcs-lambda-beta-hyp :881, rcs--beta-match/fuel :701,
 %% rcs--beta-licences-ok? :816, rcs--beta-licensed? :775, rule-checkers-schema.scm
 %% value sethood: rcs--rx-owed :1262, chk-value-may-be-class? check :1498
@@ -891,7 +891,7 @@ for the variables of $\sigma$.  Write $o_1, \ldots, o_m$ for the
   each taken at a position of the formula reached so far.  A redex that
   a contraction creates may be contracted in its turn.
 \item[Licence] Each redex contracted at a position $\pi$ is licensed
-  there or owed.  It is \emph{licensed} when $u \in A$ (for $n = 1$) or
+  there or owed.  It is \emph{licensed}\index{licensed position} when $u \in A$ (for $n = 1$) or
   $[u_1, \ldots, u_n] \in A$, or, when $A$ is a product
   $A_1 \times \cdots \times A_n$, every $u_i \in A_i$, is among the
   formulas known at $\pi$: the assumptions of $\Gamma$ in which no
@@ -899,7 +899,7 @@ for the variables of $\sigma$.  Write $o_1, \ldots, o_m$ for the
   the guards of the guarded universals that enclose $\pi$ and the domain
   memberships of the $\mathrm{vnb\text{-}lambda}$, $\mathrm{sep}$ and
   $\mathrm{big\text{-}union}$ binders that enclose it.  It is
-  \emph{owed} when that membership is one of the $o_j$ and contains no
+  \emph{owed}\index{owed premise} when that membership is one of the $o_j$ and contains no
   variable bound between the root and $\pi$.  The argument may be taken
   as written or with the redexes inside it contracted; in the second
   case those inner redexes count as contracted and need their own
@@ -912,7 +912,7 @@ for the variables of $\sigma$.  Write $o_1, \ldots, o_m$ for the
 \item[Obligations] Every $o_j$ is owed by some redex, as a licence or
   as the sethood of its value.
 \item[Bound] The checker's search takes at most
-  \texttt{rcs--beta-fuel-limit} contractions (\texttt{rule-checkers-schema.scm}),
+  \texttt{rcs-{}-beta-fuel-limit} contractions (\texttt{rule-checkers-schema.scm}),
   and refuses when that runs out.
 \end{VNBcond}
 \texttt{lambda-beta} takes no argument; \texttt{lambda-beta-hyp} takes
@@ -927,7 +927,7 @@ obligation would make a term denote that the library says does not.
 The obligation is posted in the context of $N$.  A redex under a binder
 that has not yet been introduced therefore owes a membership in which the
 bound variable is free, and that leaf cannot be closed.  Introducing the
-binder and typing the argument first is not a preference but the
+binder and typing the argument first is not a preference but the\index{redex!under an unintroduced binder}
 condition under which the obligation is provable.
 \end{remark}
 
@@ -936,7 +936,7 @@ condition under which the obligation is provable.
 \subsubsection*{\texttt{macete}: rewriting the assertion by a theorem
   (commands \texttt{mac}, \texttt{macm})}
 
-A \emph{macete} is a rewrite rule read off an installed theorem of the
+A \emph{macete}\index{macete} is a rewrite rule read off an installed theorem of the
 form
 \[
   \forall x_1 \ldots x_n.\; C_1 \Rightarrow (\cdots (C_k \Rightarrow L = R)),
@@ -948,7 +948,7 @@ denotes $F(\vec p) \to e$, a structure accessor with slot $k$ denotes
 $\mathrm{ACC}(s) \to \mathrm{nth}(k, s)$, and a functor projection
 \texttt{F@ACC} denotes the corresponding component of $F$'s body.
 %% rkw--macete-definition/compute, rule-checkers-rewrite.scm:593
-The \emph{local context} of a position in a formula is $\Gamma$, with
+The \emph{local context}\index{local context} of a position in a formula is $\Gamma$, with
 conjunctions split into their conjuncts, extended on the way down:
 entering $B$ in $A \Rightarrow B$ adds $A$; entering either conjunct of a
 conjunction adds the other; entering either disjunct of $A \vee B$ adds
@@ -1126,7 +1126,7 @@ The command declines when none of the three applies.
   $e_1$ or $e_2$ is one of the $x_i$ or is typed in one of these domains
   by an assumption $g \in D$ of $\Gamma$.
 \end{VNBcond}
-No arguments.  A \emph{generator} is a maximal subterm that ground
+No arguments.  A \emph{generator}\index{generator} is a maximal subterm that ground
 evaluation cannot reduce to a number, and multiplication does not
 commute.  The operation declines unless both conditions hold.  The
 generators counted are those of the two sides as written, including any
@@ -1194,7 +1194,7 @@ procedure succeeds $N$ is grounded, and otherwise the operation
 declines.
 
 The assertion and each named premise are read as linear equations or
-inequalities in their \emph{atoms}, the maximal subterms that are not
+inequalities in their \emph{atoms}\index{atom!of a linear inequality}, the maximal subterms that are not
 sums, differences, or products by a numeral.  A named premise that does
 not read this way is left out, which can only make the procedure prove
 less; an index outside the range of $\Gamma$ is an error and abandons the
@@ -1204,7 +1204,7 @@ the leading quantifiers occurs free in \emph{any} assumption of $N$.
 Fourier--Motzkin elimination is run on the premises and the negation of
 the assertion.  The procedure succeeds when the elimination reaches
 $0 < 0$.  The nonnegative combination of premises that produces it, a
-\emph{Farkas certificate}, is printed and is recorded in the graph with
+\emph{Farkas certificate}\index{certificate!Farkas}, is printed and is recorded in the graph with
 the name of the operation.
 
 \begin{remark}
@@ -1281,7 +1281,7 @@ $R$)}), or the certificate of an oracle (\texttt{(ineq $c$)},
 
 \subsubsection*{The construction and the check}
 
-An operation has two parts.  The \emph{builder} is a procedure
+An operation has two parts.  The \emph{builder}\index{builder (kernel)} is a procedure
 \texttt{pi-\ldots!}\ (in \texttt{primitive-inferences.scm},
 \texttt{macetes.scm} and the oracle files).  It reads $N$ and the
 operation's argument and \emph{constructs} the hypothesis sequents: for
@@ -1289,7 +1289,7 @@ operation's argument and \emph{constructs} the hypothesis sequents: for
 of $G$ and makes $\Gamma \Longrightarrow A$ and
 $\Gamma \Longrightarrow B$; for \texttt{forall-intro} it also chooses the
 eigenvariables; for an oracle it runs the decision procedure.  The
-\emph{checker} is a separate procedure, registered for the operation's
+\emph{checker}\index{checker} is a separate procedure, registered for the operation's
 name in one of four files (\texttt{rule-checkers-logic.scm},
 \texttt{-schema.scm}, \texttt{-rewrite.scm}, \texttt{-oracle.scm}).
 \texttt{dg-apply-rule!}\ hands it the finished result: the rule, the
@@ -1361,7 +1361,7 @@ reporting the number of inferences verified and the number refused.
 An error in a builder goes unnoticed only if the checker's relation also
 admits the inference the builder produced.  Where a figure of
 Section~\ref{sec:kernel-ops-detail} carries a condition labelled
-\emph{Not checked}, the relation is weaker than the operation, and at
+\emph{Not checked}\index{Not checked (figure label)}, the relation is weaker than the operation, and at
 that point the operation is the only safeguard.  There are four such
 places: definedness in \texttt{forall-elim} and \texttt{reflexivity}, by
 policy, since the certificate decides when an obligation may be omitted
@@ -1377,7 +1377,7 @@ An oracle has no proof to replay, so what its checker can establish
 depends on what the oracle records.  There are two cases.
 %% header of rule-checkers-oracle.scm, lines 22-62
 
-\emph{Certificate check} (\texttt{ineq}, \texttt{sos}).  The oracle
+\emph{Certificate check}\index{oracle!certificate check} (\texttt{ineq}, \texttt{sos}).  The oracle
 records, with its name, the object that shows the assertion true, and
 the checker verifies that object by arithmetic of its own, without
 elimination, search or any code of the oracle.  For \texttt{ineq} the
@@ -1391,7 +1391,7 @@ the arithmetic confirms the certificate, or the inference is refused.
 %% rco--farkas-ok? :515, rco--check-sos :956, rule-checkers-oracle.scm
 
 \begin{sloppypar}
-\emph{Second decision} (\texttt{arith-ground}, \texttt{arith-forsome},
+\emph{Second decision}\index{oracle!second decision} (\texttt{arith-ground}, \texttt{arith-forsome},
 \texttt{arith-simplify}, \texttt{comm-ring-simplify},
 \texttt{ring-simplify}).  These oracles record their name only, so the
 checker decides the same question again with a second implementation of
@@ -1474,7 +1474,7 @@ refused; checking makes the load slower.
 
 Only the kernel operations change a deduction graph
 (Section~\ref{sec:kernel-boundary}).  In the code, an inference is
-recorded by one Scheme procedure, \texttt{dg-apply-rule!}, and only the
+recorded by one Scheme procedure, \texttt{dg-apply-rule!}, and only the\index{dg-apply-rule"!@\texttt{dg-apply-rule"!}}
 files that implement the kernel operations may call it.  A tactic has no
 other way to add an inference: it must call a kernel operation.
 
@@ -1487,7 +1487,7 @@ the calls to \texttt{dg-apply-rule!}\ and any use of that procedure as a
 value --- the second being the way a file could otherwise hand the
 capability to code outside the list.  If any file not on the list records
 inferences, or if any file passes the procedure on, the system reports
-the offending files and \emph{refuses to finish starting}.  A reader is
+the offending files and \emph{refuses to finish starting}.  A reader is\index{kernel-callers-audit@\texttt{kernel-callers-audit}}
 used rather than a text search so that a mention inside a comment, a
 string or quoted data is not mistaken for code.
 
@@ -1525,7 +1525,7 @@ Chapter~\ref{ch:meta-limits}.
 
 %% =========================================================
 \section{Certificates}\label{sec:certificates}
-\index{certificate}
+\index{certificate}\index{Treasure of the Sierra Madre, The@\textit{Treasure of the Sierra Madre, The}}
 
 VNB uses the word \emph{certificate} for several distinct objects.  What
 they share is the division of labour: a certificate is evidence produced
@@ -1600,13 +1600,13 @@ in Chapter~\ref{ch:provenance}.
   $\mathbb{N}$ or $\mathbb{Z}$ does not certify: the composites
   \texttt{contra}, \texttt{supply}, \texttt{prep} and the kit's
   \texttt{dk-ineq!} land the typing lemmas (the \emph{typing
-  certificates}) before the oracle runs, by the inclusion theorems.
+  certificates}\index{certificate!typing}) before the oracle runs, by the inclusion theorems.
 \item[Form] a decision, not an object: the test
   \texttt{ineq-atom-rr-ok?} on $\Gamma$ and $a$.
 \item[Verified by] the checker, which re-decides it for every atom the
   Farkas certificate uses with a positive multiplier.
 \item[Does not] complain: a premise with an uncertified atom is dropped
-  silently, and the oracle then blames the goal.  Name the premises by
+  silently, and the oracle then blames the goal.  Name the premises by\index{ineq@\texttt{ineq}!uncertified atom dropped silently}
   formula after \texttt{keep} to see which one was dropped.
 \end{description}
 
@@ -1637,7 +1637,7 @@ in Chapter~\ref{ch:provenance}.
   is what \texttt{forall-elim} needs before instantiating a universal at
   $t$ and what \texttt{rfl} needs before closing $t = t$, since \texttt{=}
   is strict (the LUTINS rule, Section~\ref{sec:kernel-ops-detail}).
-\item[Issued by] a fixed test on $\Gamma$ and $t$, \texttt{pi--defined?}:
+\item[Issued by] a fixed test on $\Gamma$ and $t$, \texttt{pi-{}-defined?}:
   a variable or atomic constant, a ground number, a term typed or equated
   in context or occurring outside binders in a true membership, equation
   or order hypothesis, a class term on defined arguments, a lambda,
@@ -1656,8 +1656,10 @@ in Chapter~\ref{ch:provenance}.
   as its parent, and the driver discharges it by landing the typing
   (\texttt{dk-discharge-owed!}).
 \item[Verified by] the checker of \texttt{forall-elim}, which re-decides
-  whether the omitted side sequent was permitted, independently of the
-  builder.
+  whether the omitted side sequent was permitted.  For this decision it
+  falls back on the same definedness test as the builder; this is the one
+  place where checker and builder share code
+  (Section~\ref{sec:meta-shared-test}).
 \item[Does not] reach a witness: the symbol a stripped existential
   introduces is fresh and certifies nothing until it is typed.  The policy
   and its cases are \texttt{docs/definedness-instantiation-2026-09-18.md}.
@@ -1665,12 +1667,12 @@ in Chapter~\ref{ch:provenance}.
 
 \subsection{What is not a certificate}
 
-A \emph{refutation} is evidence that a goal is false: the countermodel
+A \emph{refutation}\index{refutation} is evidence that a goal is false: the countermodel
 \texttt{prop} returns when the atoms do not entail the goal, the
 counterexample the counterexample lane finds by evaluating the goal at a
 value, the non-zero numeral \texttt{zero-it} reports when a difference
 normalises to a constant.  Each is printed and none is recorded, because
-no inference is made.  A \emph{warrant} (Section~\ref{sec:warrants})
+no inference is made.  A \emph{warrant}\index{warrant} (Section~\ref{sec:warrants})
 records a claim about a support and its tier of trust; nobody verifies it,
 which is why it is debt.  A provenance stamp, \texttt{primitive} or
 \texttt{definitional}, records in the file, with its claim, the decision

@@ -20,14 +20,14 @@ typed between the corresponding carriers, and every operation and constant is
 preserved.
 
 \begin{itemize}
-\item \textbf{carrier} $c$: a map \texttt{$f$ in fun($c(a)$, $c(b)$)}.
+\item \textbf{carrier}\index{morphism!clause for each slot kind} $c$: a map \texttt{$f$ in fun($c(a)$, $c(b)$)}.
 \item \textbf{operation} \texttt{OP}: preservation ---
   \texttt{$f$(OP($a$)($x_1,\ldots$)) = OP($b$)($f(x_1),\ldots$)} for all
   arguments in their sorts (each argument mapped by its own carrier's map).
 \item \textbf{constant} \texttt{C}: \texttt{$f$(C($a$)) = C($b$)}.
 \item \textbf{substructure} \texttt{K}: agreement, \texttt{K($a$) = K($b$)} ---
   morphisms are taken between structures over the \emph{same} base.
-\item \textbf{derived} carrier: nothing.  Its value is pinned by
+\item \textbf{derived}\index{carrier!derived} carrier: nothing.  Its value is pinned by
   \texttt{is-\textit{name}} (Section~\ref{sec:declare-structure}), so it rides
   the base carrier's map and owes no map of its own.  This is why a field
   homomorphism is one map, not two.
@@ -36,7 +36,7 @@ preserved.
 \noindent A group's generated hom, for instance, is the single map \texttt{$f$
 in fun(carr($a$), carr($b$))} with \texttt{$f$(opr($a$)($x$,$y$)) =
 opr($b$)($f(x)$,$f(y)$)} and \texttt{$f$(iden($a$)) = iden($b$)} --- exactly a
-group homomorphism.  The definition is installed with \emph{definitional}
+group homomorphism.  The definition is installed with \emph{definitional}\index{stamp!definitional}
 provenance, so it costs no warrant.
 
 \subsection{Overriding the default: \texttt{declare-hom!}}
@@ -77,7 +77,7 @@ three cases its arrows are.
 
 A structure is a category: its objects are its models, its arrows the maps
 satisfying \texttt{is-hom-\textit{name}}, composed as functions.  That is the
-species' \emph{default} category, and for an algebraic species it is the right
+species' \emph{default}\index{category!default} category, and for an algebraic species it is the right
 one.  For a metric space the default is the category of isometries, which is
 not the one analysis works in: the Lipschitz maps, the uniformly continuous
 maps and the continuous maps each form a category on the same objects; on the
@@ -100,7 +100,7 @@ The body states what is characteristic of an arrow $f \colon a \to b$; the
 object typings and the carrier typing of each map are supplied, as for
 \texttt{declare-hom!}.  The declaration installs, definitionally, the arrow
 predicate \texttt{is-lipschitz-arrow}$(a, b, f)$ and the hom-set
-\texttt{hom-lipschitz}$(a, b)$, and registers three \emph{obligations} as
+\texttt{hom-lipschitz}$(a, b)$, and registers three \emph{obligations}\index{obligation!category laws} as
 statements, not as theorems: \texttt{hom-lipschitz-id} (the identity is an
 arrow), \texttt{hom-lipschitz-compose} (arrows compose) and
 \texttt{hom-lipschitz-in-set} (the hom-set is a set).  That the arrows of a
@@ -130,12 +130,12 @@ the page finds by the shape of the installed theorems.
 A ring's additive part $(\mathtt{carr}, \mathtt{add}, \mathtt{zero},
 \mathtt{neg})$ is an abelian group; its multiplicative part
 $(\mathtt{carr}, \mathtt{mul}, \mathtt{one})$ is a monoid.  A
-\emph{view-as} records such a relationship: a way of \emph{seeing} an
+\emph{view-as}\index{view} records such a relationship: a way of \emph{seeing} an
 instance of one structure as an instance of another.  The relationship
 is asymmetric (the ring's additive group forgets the multiplication;
 there is no route back) and not unique (the same ring has both an
 additive-group view and a multiplicative-monoid view).  We call these
-\emph{views}, not ``bridges'': a bridge sounds symmetric, and the
+\emph{views}\index{view}, not ``bridges'': a bridge sounds symmetric, and the
 asymmetry and the multiplicity are exactly the point.
 
 A view is a \emph{functoid} (Remark~\ref{rem:functoids-quantified}):
@@ -160,19 +160,19 @@ slot is the source's $k$-th named component.  The target list must be
 the target structure's slots in their declared order (the form checks
 this); the source list names, in that same order, which source accessor
 fills each target slot.  So a view is a \textbf{slot map written in the
-target's coordinate system}.
+target's coordinate system}\index{view!slot map}.
 
-A view-as is a \emph{forgetful functor} between structure categories, and a
+A view-as is a \emph{forgetful functor}\index{forgetful functor} between structure categories, and a
 forgetful functor does exactly one or both of two things (recall
 \S\ref{sec:shape-vs-property}: a structure is a \emph{shape} plus
 \emph{properties}):
 
 \begin{itemize}
-\item \textbf{forget shape} --- the source list keeps only a sub-list of the
+\item \textbf{forget shape}\index{forgetful functor!forget shape} --- the source list keeps only a sub-list of the
   source's slots; the rest drop.  (A ring's additive group forgets
   \texttt{mul}/\texttt{one}; a field's multiplicative group keeps the
   \texttt{non-zero} carrier slot and forgets the additive ones.)
-\item \textbf{forget properties} --- \texttt{is-\textit{target}} folds fewer laws than
+\item \textbf{forget properties}\index{forgetful functor!forget properties} --- \texttt{is-\textit{target}} folds fewer laws than
   \texttt{is-\textit{source}}, so the image satisfies less (a commutative ring viewed
   as a ring forgets commutativity).
 \end{itemize}
@@ -196,7 +196,7 @@ all.  Genuinely \emph{non}-forgetful functors --- the quotient, the completion
 \subsection{What \texttt{def-functor} installs}
 
 \begin{enumerate}
-\item \textbf{A constructor functoid} \texttt{(\textit{name} s)} whose defining
+\item \textbf{A constructor functoid}\index{def-functor@\texttt{def-functor}!constructor functoid} \texttt{(\textit{name} s)} whose defining
   equation gathers the named source components into a target-shaped list:
   \[
     \mathtt{(ring\text{-}additive\text{-}ag}\;r) \;=\;
@@ -206,7 +206,7 @@ all.  Genuinely \emph{non}-forgetful functors --- the quotient, the completion
   Inside a proof, \texttt{(mul (ring-additive-ag r))} reduces to
   \texttt{(add r)} by unfolding the functoid and the accessor.
 
-\item \textbf{A typing axiom}, named
+\item \textbf{A typing axiom}\index{def-functor@\texttt{def-functor}!typing axiom}, named
   \texttt{\textit{name}-is-\textit{target}} (here
   \texttt{ring-additive-ag-is-abelian-group}):
   \[
@@ -217,7 +217,7 @@ all.  Genuinely \emph{non}-forgetful functors --- the quotient, the completion
   (a warranted assertion, Section~\ref{sec:warrants}), not proved;
   promoting it to a theorem is a separate task.
 
-\item \textbf{Auto-specializations.}  Every theorem of the form
+\item \textbf{Auto-specializations.}\index{auto-specialization}  Every theorem of the form
   $\forall s.\; \mathit{is\text{-}target}(s) \Rightarrow P[s]$ already in
   the library is re-installed as
   $\forall r.\; \mathit{is\text{-}source}(r) \Rightarrow P[\mathit{name}(r)]$,
@@ -242,7 +242,7 @@ declared directly rather than derived.
 \end{remark}
 
 \begin{remark}
-Same-shape inclusions --- every abelian group is a group, every
+Same-shape inclusions --- every abelian group is a group, every\index{view!same-shape inclusions are not views}
 commutative ring is a ring --- are \emph{not} views.  They are recorded
 as plain $\texttt{is-}X \Rightarrow \texttt{is-}Y$ typing axioms, because
 the constructor would be a redundant identity list.  A \texttt{view-as}
@@ -251,7 +251,7 @@ constructor genuinely projects.
 \end{remark}
 
 \subsection{Constructed functors: \texttt{def-constructed-functor}}
-\label{sec:constructed-functor}
+\label{sec:constructed-functor}\index{constructed functor}
 
 A \texttt{view-as} selects the target's slots from among the source's --- its
 object map is a re-shuffling of accessors.  Some functors are not like that.
@@ -274,7 +274,7 @@ that tuple.
 
 The decisive difference from \texttt{view-as} is what it \emph{claims}.  A view's
 typing axiom is installed as a warranted assertion; a constructed functor
-\textbf{asserts nothing}.  ``An isometry is continuous'' and ``the norm-difference
+\textbf{asserts nothing}.  ``An isometry is continuous'' and ``the norm-difference\index{constructed functor!asserts nothing}
 is a metric'' are theorems with content, not free consequences of a slot
 correspondence.  So the form only \emph{records} the two obligations any functor
 owes, and \texttt{functor-obligation-audit} reports at load any still

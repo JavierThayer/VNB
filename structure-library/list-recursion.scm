@@ -64,6 +64,14 @@
         (IMPLIES (AND (IN x A) (IN L (TUPLES A)))
                  (IN (CONS x L) (TUPLES A)))))))
 
+  ;; THE TAIL GUARD `L in TUPLES(SET)' on length-cons, nth-cons-1 and makeset-cons (the
+  ;; user's decision, 2026-11-22): CONS(x, L) denotes only when x is a set and L is a list,
+  ;; and LENGTH(L) only when L is a list (the kernel certifies LENGTH(t) only for a t typed in
+  ;; tuples).  Unguarded in L, these three equations forced the reading to make LENGTH and
+  ;; CONS total off the lists (Part 2, the reading of terms).  nth-cons-succ needs no tail
+  ;; guard: its `i <= LENGTH(L)' is false when L is not a list.  `tuples-in-tuples-set'
+  ;; (theorem-library/tuples-in-set.scm) gives the guard from any `L in TUPLES(A)'.
+  ;;
   ;; THE HEAD GUARD `x in SET' on the four equations below (the user's decision,
   ;; 2026-10-13).  Each is a STRICT equation, and NTH and LENGTH are strict
   ;; (the list doctrine of 2026-10-01): unguarded, `nth-cons-1' at x := ORD made
@@ -79,11 +87,13 @@
 
   ;; length(cons(x,L)) = succ(length(L))  -- the recursion the file is named for.
   (add-axiom! *library* 'length-cons
-    '(FORALL x (FORALL L (IMPLIES (IN x SET) (= (LENGTH (CONS x L)) (succ (LENGTH L)))))))
+    '(FORALL x (FORALL L (IMPLIES (IN x SET) (IMPLIES (IN L (TUPLES SET))
+        (= (LENGTH (CONS x L)) (succ (LENGTH L))))))))
 
   ;; The head, and the shift on the tail.
   (add-axiom! *library* 'nth-cons-1
-    '(FORALL x (FORALL L (IMPLIES (IN x SET) (= (NTH 1 (CONS x L)) x)))))
+    '(FORALL x (FORALL L (IMPLIES (IN x SET) (IMPLIES (IN L (TUPLES SET))
+        (= (NTH 1 (CONS x L)) x))))))
 
   (add-axiom! *library* 'nth-cons-succ
     '(FORALL i (FORALL x (FORALL L
@@ -96,9 +106,9 @@
   ;; every cardinality argument over a literal set will meet next.
   (add-axiom! *library* 'makeset-cons
     '(FORALL x (FORALL L
-        (IMPLIES (IN x SET)
+        (IMPLIES (IN x SET) (IMPLIES (IN L (TUPLES SET))
           (= (MAKE-SET (CONS x L))
-             (UNION (PAIR x x) (MAKE-SET L)))))))
+             (UNION (PAIR x x) (MAKE-SET L))))))))
 
   )   ; end definitional
 

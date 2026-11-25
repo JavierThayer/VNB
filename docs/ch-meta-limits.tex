@@ -1,14 +1,14 @@
-%% ch-meta-limits.tex -- Part 2 (\ref{part:meta}), chapter 4: what is not claimed, and what is open.
+%% ch-meta-limits.tex -- Part 2 (\ref{part:meta}), chapter 5: what is not claimed, and what is open.
 \providecommand{\DS}[1]{\hyperref[ds:#1]{DS-#1}}
 
-\chapter{Limits of the self-verification}
+\chapter{Limits of the soundness argument}
 \label{ch:meta-limits}
 
 %% =========================================================
-\section{What is not claimed}\label{sec:meta-not-claimed}
+\section{What is not claimed}\label{sec:meta-not-claimed}\index{not claimed, what is}
 
 \begin{itemize}
-\item No absolute consistency statement of any kind (\DS{2}).
+\item No absolute consistency statement of any kind (\DS{2}).\index{soundness!versus consistency}
 \item No formal soundness theorem for the core (K1).  Within VNB, K1 could
   be a theorem only relative to set models: VNB cannot define truth over
   the class universe, and cannot prove that a model exists.  The
@@ -20,78 +20,181 @@
   \texttt{arith-ground}, \texttt{arith-forsome}, \texttt{arith-simplify},
   \texttt{comm-ring-simplify}, \texttt{ring-simplify} and \texttt{sos}
   (\DS{5}).  They are checked -- \texttt{ineq} and \texttt{sos} by a
-  certificate the checker verifies by arithmetic, the others by an
+  witness the checker verifies by arithmetic, the others by an
   independent second decision (Section~\ref{sec:oracles}) -- but the
   checks add no proving power and are not a proof of the oracle.
-\item Nothing about the certificate store and its hash, \texttt{qed} and
-  the install, the undo journal, the Scheme of the expression layer
-  (\texttt{alpha-equiv?}, \texttt{subst-free}, the matchers), or MIT
-  Scheme.  The encoded operations restate the expression layer; they do
-  not verify it.
-\item The META theorems are VNB theorems with empty bills, but most of
-  their certificates list the oracles \texttt{arith} or \texttt{ineq}.
-  They rest on the oracle assumption as every theorem does.
+\item Nothing about the infrastructure listed in
+  Section~\ref{sec:meta-infrastructure}.
+\item No proof that the kernel rules and oracles used in the META proofs
+  are sound (link~6 of Section~\ref{sec:meta-chain}), and no proof that a
+  VNB theorem $c\in\mathrm{DERIVABLE}(T)$ yields an actual finite
+  derivation (link~7, the $\Sigma_1$-soundness of version-X).
+\item The META theorems are VNB theorems with bill \texttt{modulo 0}, but
+  most of their certificates list an oracle, \texttt{ineq} or one of
+  the arithmetic oracles.  They rest on the oracle assumption as every
+  theorem does.
 \end{itemize}
 
+\subsection{The infrastructure assumption}\label{sec:meta-infrastructure}\index{infrastructure assumption}
+
+Link~5 of Section~\ref{sec:meta-chain} assumes, without proof, that the
+following behave as the manual describes them:
+\begin{itemize}
+\item the write point \texttt{dg-apply-rule!} (Section~\ref{sec:meta-base});
+\item \texttt{qed}: its test that every node of the deduction graph is
+  grounded, and its installation of the theorem;
+\item the undo journal;
+\item the certificate store and its hash (Section~\ref{sec:meta-certified});
+\item the Scheme of the expression layer: \texttt{alpha-equiv?},
+  \texttt{subst-free} and the matchers;
+\item MIT Scheme.
+\end{itemize}
+The encoded operations of Chapter~\ref{ch:meta-k2} restate the
+expression layer; they do not verify it.
+
 %% =========================================================
-\section{What is open}\label{sec:meta-open}
+\section{What is open}\label{sec:meta-open}\index{open case}
 
 \subsection{Coverage of K2}
 
 \begin{itemize}
-\item The open rows of lemma~(*): ground arithmetic and arithmetic on
-  certified numbers, $\mathrm{LENGTH}$ of a term typed in a class of
-  tuples through a \texttt{sep} domain or a functoid body, an applied
-  structure operation, and the view clause
-  (Section~\ref{sec:meta-lemma-star}).  The B* rows are proven for every
-  certificate built from the other rows; a certificate that uses an open
-  clause is not covered.
-\item The rewriting rules (PS) are proven at any finite set of positions
-  (Section~\ref{sec:meta-positions}).  The \texttt{lambda-beta} licence
-  through its binder's own scope, the binder-domain reads of the list
-  definedness checks, a macete with a chain of conditions, and the
-  numeral and successor bridge of the macete matcher are not covered.
-\item The certified omissions of the rules that owe the definedness of a
-  class (Section~\ref{sec:meta-owed}): the figure in which the kernel
-  omits the owed sequent because its certificate accepts the class is
-  open for \texttt{union-intro} at any entry and for
-  \texttt{lambda-type} at a binder list.  For the empty tuple and for
-  \texttt{lambda-type} at one binder it is covered when one member of
-  the context certifies the class, not for a composition of the rows.
+\item The open clauses of the definedness lemma
+  (Lemma~\ref{lem:meta-definedness}): ground arithmetic and arithmetic on
+  numbers the definedness test accepts, $\mathrm{LENGTH}$ of a term typed
+  in a class of tuples through a \texttt{sep} domain or a functoid body,
+  and an applied structure operation.  The B* rules are proven for every
+  acceptance by the definedness test that uses only rows of
+  $\mathrm{DEF\text{-}RULE}$; an acceptance that uses an open clause is
+  not covered.  This includes an entry of \texttt{union-intro} that the
+  test accepts through a clause that is neither a row nor one member of
+  the context, the view clause included.
+\item The rewriting rules (PS) are proven at any finite set of positions,
+  except in the cases listed in Section~\ref{sec:meta-positions}.  Among
+  them: a position whose definedness the checker certifies itself is
+  covered only modulo part~(b) of the definedness lemma, and not at all
+  when the acceptance uses an open clause.
+\item The rules that owe the definedness of a class, where the kernel
+  omits the owed sequent because the definedness test accepts the class:
+  \texttt{lambda-type} at a binder list, and a class accepted through a
+  composition of rows for the empty tuple and for \texttt{lambda-type} at
+  one binder (Section~\ref{sec:meta-owed}).  Admissible as the B* rules
+  are: the accepted class has a derivable definedness sequent, and with
+  it the owed figure is proven.
 \end{itemize}
 
-\subsection{Faithfulness (K3)}
+The B* rules are covered modulo part~(b) of the definedness lemma,
+which is K3.
 
-K3 is deferred until K2 is complete (\DS{9}).  Its obligations:
+The view clause of the definedness test has no row of
+$\mathrm{DEF\text{-}RULE}$, and none is possible; it is covered through
+its E-image (Chapter~\ref{ch:meta-functoids}).  This rests on the
+encoding of views, which is K3.
+
+\subsection{Faithfulness (K3)}\label{sec:meta-k3}\index{K3}
+
+K3 asks that each relation transcribed in Chapter~\ref{ch:meta-k2} is
+the relation its Scheme checker enforces.  It is deferred until K2 is
+complete; its route is open (\DS{9}).
+
+Its obligations fall into five groups.
+
+\paragraph{Kernel steps and their relations.}
 \begin{itemize}
-\item that each actual kernel step is a member of its transcribed
-  relation, and that each C row is faithful (named syntax against locally
-  nameless; eigenvariable and capture conditions);
-\item the rows of $\mathrm{FUN\text{-}DEF}$, with the lambda-lifting of
-  records, and of the predicate table $\mathrm{PRED\text{-}DEF}$, which has
-  no row yet; until it has, every definition in $T$ of a predicate without
-  a row must have a predicative body;
-\item the head codes still missing (\texttt{pair}, \texttt{singleton},
-  \texttt{power}, \texttt{choice}, the arithmetic heads, the structure
-  operations);
-\item that $T$ contains the encoded catalog axioms the induction and
-  class-extensionality theorems assume;
-\item that when the kernel certifies a term through clauses that are
-  rows of lemma~(*), its definedness sequent is among the sequents the
-  rows reach (Section~\ref{sec:meta-lemma-star});
-\item that the kernel's predicativity test of a \texttt{comp} condition
-  decides exactly $\mathrm{NBG\text{-}OK}$, the premise of def-comp;
-\item the encoding of a destructuring lambda over a product, with the
-  two properties argued for it: every member of a product is the list of
-  its projections, and the encoded body is predicative exactly when the
-  body is (Section~\ref{sec:meta-owed});
-\item that the chain of one-position rewrites, in the order of
-  Section~\ref{sec:meta-positions}, is the relation the rewriting
-  checkers enforce;
-\item that a value the kernel's value test accepts as a set has its
-  sethood derivable, as $\mathrm{J\text{-}LB}$ requires;
-\item the independence from the builder's certificate of the checkers
-  that re-run it (Section~\ref{sec:meta-base}; \DS{32}).
+\item Each step the kernel accepts is a member of the relation
+  transcribed for its rule.
+\item The arity of a total or strict head.  The transcribed total-term\index{HEAD-AR@$\mathrm{HEAD\text{-}AR}$}\index{arity!wrong, of a term head}
+  clause and strictness walk of the definedness test require
+  $\mathrm{HEAD\text{-}AR}$ (Section~\ref{sec:meta-encoding}); the
+  kernel's clause and walk check no arity.  The heads whose arity
+  formation fixes ($\mathrm{UNION}$, $\mathrm{INTERSECTION}$,
+  $\mathrm{CARTESIAN}$, $\mathrm{TUPLES}$, $\mathrm{NTH}$,
+  $\mathrm{LENGTH}$, $\mathrm{FUN}$) lose nothing.  An acceptance of
+  $\mathrm{succ}$, $\mathrm{succ}_{\mathrm{ORD}}$ or one of the twelve
+  fixed total heads at another arity, such as $\mathrm{succ}(a,b)$ or
+  $\mathrm{IMAGE}(a)$, is outside the transcribed relation and is not
+  covered.
+\item Each C rule (a rule whose kernel figure is a core figure,
+  Section~\ref{sec:meta-coverage}) is faithful: the kernel's figure,
+  over named syntax, is the core figure, over the locally nameless
+  encoding (\DS{10}), eigenvariable and capture conditions included.
+\end{itemize}
+
+\paragraph{The encoding.}  The codes and tables are those of
+Section~\ref{sec:meta-encoding}.
+\begin{itemize}
+\item Every atomic constant code names a denoting class.  A defined
+  constant whose definition may fail is not encoded as an atomic
+  constant.  This is hypothesis (S2) of
+  Section~\ref{sec:meta-sound-hyp}.
+\item The entries of the functoid table $\mathrm{FUN\text{-}DEF}$, which
+  holds one illustrative entry, together with the lambda-lifting of
+  anonymous records into entries (\DS{44}).  This is the
+  $\mathrm{FUN\text{-}DEF}$ part of (S3).
+\item The entries of the predicate table $\mathrm{PRED\text{-}DEF}$,
+  which holds none.  While a predicate has no entry, every definition of
+  it in $T$ must have a predicative body.  This is (S4).
+\item The head codes not yet assigned: \texttt{pair},
+  \texttt{singleton}, \texttt{power} at two arguments (the
+  exponentiation), \texttt{choice}, the other arithmetic heads and the
+  structure operations.
+\item The encoding of a destructuring lambda (one binding a list of
+  variables over a product) as a one-binder lambda over the product
+  (Section~\ref{sec:meta-owed}).  Two properties are argued for it: every
+  member of a product is the list of its projections, and the encoded
+  body is predicative exactly when the original body is.
+\item The encoding of views, on which the coverage of the view clause of
+  the definedness test rests (Chapter~\ref{ch:meta-functoids}).
+\end{itemize}
+
+\paragraph{The definedness and predicativity tests.}
+\begin{itemize}
+\item Part~(b) of the definedness lemma
+  (Lemma~\ref{lem:meta-definedness}).  When the definedness test
+  \texttt{pi-{}-defined?} accepts a term through clauses that have rows in
+  $\mathrm{DEF\text{-}RULE}$, the term's definedness sequent is among the
+  sequents the rows reach.
+\item The correctness of the Scheme code of \texttt{pi-{}-defined?}.  The
+  checkers call the same test as the builders
+  (Section~\ref{sec:meta-shared-test}), so a mistake in that code is not
+  caught by a checker.  A separately written test (\DS{32}) is not
+  adopted.
+\item The kernel's predicativity test of a \texttt{comp} condition
+  decides exactly $\mathrm{NBG\text{-}OK}$, the premise of the core rule
+  def-comp (Section~\ref{sec:meta-core}).
+\end{itemize}
+
+\paragraph{Rewriting at several positions (PS).}
+\begin{itemize}
+\item The relation the rewriting checkers enforce is the chain of
+  one-position rewrites, in the order of
+  Section~\ref{sec:meta-positions}.
+\item The PS exclusions marked K3 in Section~\ref{sec:meta-positions}.
+\item A kernel rewriting step whose figure carries owed sequents as
+  further hypotheses is an instance of the relation
+  $\mathrm{REL\text{-}}R\mathrm{\text{-}SW}$ that the theorems
+  \texttt{adm-}$R$\texttt{-sw} cover: once the owed sequents are
+  derivable, the step is an instance of the -S relation, an owed sequent
+  reaching the local context of its position by weakening.
+  Among them: a value that the value test of \texttt{lambda-beta} clears
+  (one that cannot be a proper class, \DS{30}) meets the sethood premise
+  of CR-LAMBDA-BETA-EQ, the core rule lambda-beta-eq, as
+  $\mathrm{J\text{-}LB}$ requires.
+\end{itemize}
+
+\paragraph{The theory $T$.}
+\begin{itemize}
+\item $T$ contains the encoded catalog axioms that the induction and
+  class-extensionality theorems assume, and those that the theorems of
+  Section~\ref{sec:meta-coverage} carry as hypotheses on $T$: AX-NN-IND,
+  AX-ZERO-NN, AX-SUCC-NN, AX-TFI, AX-LIMIT-IFF, AX-ORD-SUCC-ABOVE and
+  AX-MEM-SET for the induction rules, AX-MEM-SET for cartesian-intro and
+  cartesian-decompose, AX-FUN-APP and AX-LEN-NN for the rows DEF-APP and
+  DEF-LEN-TUPLES.  Each is the encoding of an axiom of the catalog, which
+  K1 makes true in the model.
+\item $T$ contains the unfolding
+  $\mathrm{SQN}(a) \equiv \mathrm{FUN}(\mathrm{NN}, a)$, an encoded
+  definitional axiom.  $\mathrm{SQN}$ has the fixed head code 44 and no
+  entry of $\mathrm{FUN\text{-}DEF}$ (Section~\ref{sec:meta-encoding}).
 \end{itemize}
 
 \subsection{Hand-written arguments}
@@ -99,13 +202,12 @@ K3 is deferred until K2 is complete (\DS{9}).  Its obligations:
 \begin{itemize}
 \item The soundness of each core rule for version-X, and the truth of
   each axiom of the catalog, under the readings of \DS{4} and \DS{7}
-  (link~3), are argued in Chapter~\ref{ch:meta-soundness} and, for
-  functoids, in Chapter~\ref{ch:meta-functoids}.  The argument is
-  conditional on the hypotheses (S1)--(S5) of
-  Section~\ref{sec:meta-sound-hyp}.
+  (link~3), are argued in Chapter~\ref{ch:meta-functoids} for functoids
+  and in Chapter~\ref{ch:meta-soundness}.  The argument is conditional on
+  the hypotheses (S1)--(S5) of Section~\ref{sec:meta-sound-hyp}.
 \item The definitions of the library are covered by their general form
-  (definitional equations of new heads, guarded definitions read as
-  descriptions), not one by one.
+  (definitional equations of new heads, and guarded definitions read as
+  descriptions, Section~\ref{sec:meta-guarded}), not one by one.
 \end{itemize}
 
 \subsection{Enforcement}

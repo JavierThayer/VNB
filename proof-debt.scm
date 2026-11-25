@@ -51,7 +51,10 @@
 ;;; rest are instantiation terms), so a forward-assembled proof (e.g.
 ;;; cauchy-subseq-proof) bills its cited supports honestly; crediting proven /
 ;;; definitional citations resolves to nothing, so only asserted leaves count.
-(define *pd-citing-verbs* '(mac mac-h ta bc* fact))
+;; 2026-11-23 (sum-expansion): `macm' (macete with minor premises, interactive.scm)
+;; cites its theorem as `mac' does; left out, the ledger missed the oracles of a
+;; theorem cited only through it.
+(define *pd-citing-verbs* '(mac mac-h macm ta bc* fact))
 
 ;;; -----------------------------------------------------------------------
 ;;; THE ORACLE INVENTORY  (2026-08-04)
@@ -123,7 +126,7 @@
 ;;; nothing.  The resolution can only redirect a name the macete table already
 ;;; redirects, so it cannot hide a real leaf.
 (define (pd-resolve-citation verb name)
-  (if (memq verb '(mac mac-h))
+  (if (memq verb '(mac mac-h macm))
       (or (resolve-macete-name name) name)
       name))
 

@@ -157,7 +157,10 @@ Accepted-without-running and skipped steps are counted in `*core-replay-last-sta
 
 ## 5. The mint map
 
-The mint map sends each page mint to the name this session minted for it. It starts empty. At a
+The mint map sends each page mint to the name this session minted for it. It starts empty.
+Only FREE occurrences are mint occurrences: a variable bound in a form (by a binder of
+`binder-shape`, expressions.scm) is neither looked up nor renamed there, even when it is
+spelled like a page mint (a cited theorem may bind `v3` in a proof that mints `v3`). At a
 step whose recorded hypotheses mention an unmapped page mint, the replayer LEARNS it: the
 candidates are the symbols free in the produced hypotheses and not free in the node the step ran
 at; the first injective assignment of the unmapped mints to candidates under which the

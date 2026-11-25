@@ -391,7 +391,7 @@ say "strict build of the merged store: every theorem installed from its certific
 # major theorems' scripts lent) unless --reference-from K named a slice; core-pages/ on
 # W1 are slice 1's only and are NOT pulled (vnb-band-pull without --band-only would).
 if [ "$REFK" = 0 ]; then
-  pull_slice 0 "$W1" 2230 reference && rsync -a --delete "$RUN/slice-0/reference/" "$DEST/reference/" \
+  pull_slice 0 "$W1" 2230 reference && rsync -a --delete --exclude K2-LEDGER.md "$RUN/slice-0/reference/" "$DEST/reference/" \
     || { say "FAIL: pull of reference/ from the strict build"; record failed "pull-ref"; exit 2; }
   say "reference/ from the strict build"
 fi

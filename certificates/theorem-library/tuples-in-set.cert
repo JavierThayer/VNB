@@ -1,0 +1,3 @@
+;;; VNB proof certificates for theorem-library/tuples-in-set.scm -- written by a load that proved them; do not edit.
+(vnb-certificate-file "theorem-library/tuples-in-set" (kernel "9ba1c24561acc9e35d118bb5cd890da2") (count 1))
+(tuples-in-tuples-set "245eae8965a2847b0a071995f16426ef" (forall a (forall l (implies (in l (tuples a)) (in l (tuples set))))) (cites (tuples-induction . "T905528741d4e4199c1c6130a24107381") (empty-in-tuples . "T23d334bd19418a4f68f53ec371ca7e82") (membership-implies-sethood . "T2ab8be059891b968520d1214802721a1") (cons-in-tuples . "T7f2c634e4756c293dd6af336f32d6692")) (defs) (uses) (own-oracles) (bill) (oracles) (kernel "9ba1c24561acc9e35d118bb5cd890da2"))

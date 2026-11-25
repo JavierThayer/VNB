@@ -1,22 +1,59 @@
 \chapter*{Preface}
 \label{ch:preface}
 
-\begin{sloppypar}The VNB Proof Checker is an interactive proof assistant implemented in
-MIT~Scheme.  Its logical foundation is a first-order set theory in the
+The VNB Proof Checker is an interactive proof assistant implemented in
+MIT~Scheme, made to be used both by a person, through an Emacs
+interface, and by a large language model, which drives it through the
+same commands; the proofs of its library were written that way.
+
+VNB is the result of the VNB project, begun in 2026.  The project is a
+proof of concept: a rigorous mathematical proof system built entirely
+by AI.  Every line of its code (the kernel, the tactics, the proofs of
+its library, the Emacs interface) and the text of this manual were
+written by Claude, a large language model made by Anthropic.  The project is an experiment, and its outcome is informative whichever
+way it falls.  VNB could have turned out a poor prover, useless in
+practice, or one that proves \textsc{falsity} at every turn; that too
+would have shown something about what language models can and cannot
+do.  The system described in this manual is the outcome, and the
+reader can judge it.
+
+F.~J.~Thayer wrote the design specifications and directed the work
+throughout.  He wrote no code.  The oversight the project needed was
+extensive: the design decisions, the choice of what to prove and how to
+state it, the review of this manual and repeated corrections of
+statements, definitions and the behaviour of the prover all came from
+him.
+
+The library holds about 14{,}000 proven theorems, resting on 199 axioms
+and about 3{,}500 definitions.  Every night an exam re-proves every theorem from
+scratch on separate machines, with every inference checked, and a
+change to the kernel enters the source tree only after such an exam
+passes.  By day the prover installs theorems from the certificates the
+exam wrote (Chapter~\ref{ch:provenance}).
+
+VNB also checks its own kernel (Part~\ref{part:meta}).  That work has
+paid for itself: more than once it produced a derivation of
+\textsc{falsity}, each traced to a false axiom or a gap in a checker
+and then repaired.  No claim is made that VNB cannot prove
+\textsc{falsity}; every consistency statement is relative to NBG
+(Section~\ref{sec:meta-relative}).
+
+\begin{sloppypar}The logical foundation of VNB is a first-order set theory in the
 style of von~Neumann--Bernays (VNB): a single-sorted universe of
-\emph{classes}, among which the \emph{sets} are distinguished as the
+\emph{classes}\index{set}\index{class}, among which the \emph{sets} are distinguished as the
 classes that are members of the class \textsc{set}.  Equality and
 membership ($\in$) are the logical core; the primitive constants and
 constructors described below (the number systems, the ordinals, function
 spaces) extend it.\end{sloppypar}
 
 The proof architecture follows the sequent-calculus approach of the
-IMPS~2.0 system~\cite{IMPS}: proofs are \emph{deduction graphs} whose
+IMPS~2.0 system~\cite{IMPS}: proofs are \emph{deduction graphs}\index{deduction graph} whose
 nodes are sequents and whose edges are inference steps.  Every
 inference step is validated by a small, auditable \emph{primitive
-inference kernel}; higher-level tactics and a form of conditional
+inference kernel}\index{kernel}; higher-level tactics and a form of conditional
 rewrite rules, called macetes in the IMPS system, are built on top of
-the inference kernel and cannot introduce unsoundness.
+the inference kernel, and every step they produce passes the kernel's
+checks.
 The deduction-graph proof structure and the use of local contexts in
 macete application are due to L.~G.~Monk~\cite{Monk1988}, whose work
 was a direct influence on IMPS.
@@ -26,7 +63,15 @@ Lean~\cite{Lean} and Rocq~\cite{Rocq} on dependent type theory,
 HOL~\cite{HOL} on higher-order logic.  VNB is built on set theory, the
 formalism in which most mathematics is written.
 
-This project is, among other things, a proof of concept: a rigorous
-mathematical proof system built entirely by AI, with design
-specifications and subsequent direction from F.~J.~Thayer
-(Section~\ref{sec:vnb-lean}, item~1).
+Section~\ref{sec:vnb-lean} compares VNB with Lean.
+
+The glossary of VNB is a separate document, \emph{VNB Proof Checker:
+Glossary}\index{glossary}\index{VNB Proof Checker: Glossary@\emph{VNB Proof Checker: Glossary}}, released with this manual.  It lists every
+name in VNB from A to Z: operators, predicates, functoids, structures,
+views and tactics.
+
+VNB is free software, released under the MIT License\index{MIT License}
+(copyright 2026 Javier Thayer; the file \texttt{LICENSE} in the
+repository \url{https://github.com/JavierThayer/VNB}).  It runs on
+MIT/GNU Scheme\index{MIT/GNU Scheme}, which is distributed separately
+under the GNU General Public License.

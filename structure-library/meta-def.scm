@@ -154,7 +154,7 @@
 (md--rel! 'DEF-STRICT-ARG "the definedness rule strict-argument relates $2 to $3"
   (md--ex '(mdg_ mdh_ mdl_ mdi_)
     (md--and '(= mdc_ (LIST mdg_ (ENC-EQ (NTH mdi_ mdl_) (NTH mdi_ mdl_))))
-             '(STRICT-HEAD mdh_) '(IN mdi_ NN) '(<= 1 mdi_) '(<= mdi_ (LENGTH mdl_))
+             '(STRICT-HEAD mdh_) '(HEAD-AR mdh_ (LENGTH mdl_)) '(IN mdi_ NN) '(<= 1 mdi_) '(<= mdi_ (LENGTH mdl_))
              '(= mdhs_ (LIST (LIST mdg_ (ENC-EQ (EAPP mdh_ mdl_) (EAPP mdh_ mdl_))))))))
 (md--rel! 'DEF-STRICT-DOM "the definedness rule strict-domain relates $2 to $3"
   (md--ex '(mdg_ mdh_ mda_ mdb_)
@@ -165,6 +165,7 @@
 (md--rel! 'DEF-TOTAL "the definedness rule total-constructor relates $2 to $3"
   (md--ex '(mdg_ mdh_ mdl_)
     (md--and '(= mdc_ (LIST mdg_ (ENC-EQ (EAPP mdh_ mdl_) (EAPP mdh_ mdl_)))) '(TOTAL-HEAD mdh_)
+             '(HEAD-AR mdh_ (LENGTH mdl_))
              '(= (LENGTH mdhs_) (LENGTH mdl_))
              '(FORALL mdi_ (IMPLIES (IN mdi_ NN) (IMPLIES (<= 1 mdi_) (IMPLIES (<= mdi_ (LENGTH mdl_))
                 (= (NTH mdi_ mdhs_) (LIST mdg_ (ENC-EQ (NTH mdi_ mdl_) (NTH mdi_ mdl_)))))))))))
@@ -256,12 +257,18 @@
 ;; THE WALK BELOW THE TOP OF AN ATOM (pi--sob-walk, 1061-1079).  One step: from an application of a strict
 ;; head to an argument, from a SEP / BIG-UNION / VNB-LAMBDA to its domain.  The kernel walks nothing else
 ;; that the encoding has a code for: not FORALL FORSOME IOTA COMP (20 21 25 23), not IF (27), not a binder's
-;; body.
+;; body.  K2R5 (2026-11-23): the step at an application requires the head's arity (HEAD-AR, meta-core.scm 4.7),
+;; as CR-DEF-STRICT-ARG, which the walk's law adm-strict-walk applies at each step, now does.  The kernel's walk
+;; checks no arity, so a certificate read through a strict head at an arity no axiom is about (succ(a, b),
+;; UNION(a)) is not a walk of this relation; kernel formation refuses UNION, INTERSECTION below two arguments,
+;; TUPLES, NTH, LENGTH, FUN, COMPLEMENT-IN, MAKE-SET at other arities (wff.scm make-wff).
+;; STRICT12 (2026-11-23, the user's decision D1): the step goes down the twelve fixed heads 33-44 as well (STRICT-HEAD,
+;; meta-core.scm 4.7), at the arities of HEAD-AR; the relation's text is unchanged.
 (def-predicate 'STRICT-STEP '(md7s_ md7t_)
   '(OR (FORSOME md7h_ (FORSOME md7l_ (FORSOME md7i_
          (AND (= md7s_ (EAPP md7h_ md7l_))
-              (AND (STRICT-HEAD md7h_)
-                   (AND (IN md7i_ NN) (AND (<= 1 md7i_) (AND (<= md7i_ (LENGTH md7l_)) (= md7t_ (NTH md7i_ md7l_))))))))))
+              (AND (STRICT-HEAD md7h_) (AND (HEAD-AR md7h_ (LENGTH md7l_))
+                   (AND (IN md7i_ NN) (AND (<= 1 md7i_) (AND (<= md7i_ (LENGTH md7l_)) (= md7t_ (NTH md7i_ md7l_)))))))))))
        (FORSOME md7k_ (FORSOME md7a_ (FORSOME md7b_
          (AND (OR (= md7k_ 22) (OR (= md7k_ 24) (= md7k_ 26)))
               (AND (= md7s_ (EBIND md7k_ 1 (LIST md7a_) md7b_)) (= md7t_ md7a_))))))))

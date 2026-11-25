@@ -19525,6 +19525,94 @@
                                         (pair? (cadr e)) (eq? (car (cadr e)) 'EXPR-OPEN))))))
   '(#t #t #t #t))
 
+;;; 2026-11-23, K2R5: THE ARITY OF THE DEFINEDNESS SCHEMAS (structure-library/meta-core.scm 4.7, HEAD-AR) and the kernel
+;;; figures of section F of structure-library/meta-nbg.scm (forall-intro at a chain, theorem-assumption in context form,
+;;; union-intro as built, the rewriting figures with owed hypotheses).  Accepted: succ at one argument is at an arity of
+;;; its axioms; the context form of theorem-assumption with S in T.  Refused: succ at no argument (=> succ() = succ() is
+;;; no instance of CR-DEF-TOTAL: the META control def-total-refuses-nullary-succ, and HEAD-AR(30, 0) does not close);
+;;; the context form with S not known to be in T; a -SW figure with no hypothesis.
+(define (k2r5--ground!)
+  (let loop ()
+    (let ((g (dk-goal)))
+      (cond ((dk-head-is? g 'OR)
+             (if (eq? #t (vnb-guard (lambda () (arith-eval-formula (cadr g))))) (oi-l) (oi-r))
+             (loop))
+            ((dk-head-is? g 'AND) (dk-conj-close! loop))
+            (#t (arith))))))
+(define (k2r5-ar-run! n)
+  (fluid-let ((*ps* #f))
+    (sp (make-wff `(HEAD-AR 30 ,n)))
+    (mac 'HEAD-AR)
+    (k2r5--ground!)
+    (proof-done? *ps*)))
+(check-true "K2R5 arity: HEAD-AR(30, 1), succ at one argument, is at an arity of its axioms"
+  (lambda () (quietly (lambda () (k2r5-ar-run! 1)))))
+(check-true "K2R5 arity CONTROL: HEAD-AR(30, 0), succ at no argument, does not close"
+  (lambda () (not (eq? #t (quietly (lambda () (vnb-guard (lambda () (k2r5-ar-run! 0)))))))))
+(check-true "K2R5 arity CONTROL: => succ() = succ() is no instance of CR-DEF-TOTAL (def-total-refuses-nullary-succ is proven)"
+  (lambda () (suite-proven? 'def-total-refuses-nullary-succ)))
+(define (k2r5-ta-run! in-t?)
+  (fluid-let ((*ps* #f))
+    (sp (make-wff `(FORALL tt (FORALL hs (FORALL g (FORALL f (FORALL s (IMPLIES (IN (LIST g f) SEQ-SET) (IMPLIES (IN s CLF)
+          (IMPLIES (= hs (LIST (LIST (CTX-ADD g s) f)))
+          ,(if in-t?
+               '(IMPLIES (IN s tt) (REL-THEOREM-ASSUMPTION-K tt hs (LIST g f)))
+               '(REL-THEOREM-ASSUMPTION-K tt hs (LIST g f)))))))))))))
+    (dk-peel!)
+    (mac 'REL-THEOREM-ASSUMPTION-K)
+    (dk-conj-close! (lambda () (if (dk-head-is? (dk-goal) 'FORSOME) (dk-meta-ex-fill! '(g f s)) (ass))))
+    (proof-done? *ps*)))
+(check-true "K2R5 theorem-assumption: the context form [g + S, f] / [g, f] with S in T is a REL-THEOREM-ASSUMPTION-K instance"
+  (lambda () (quietly (lambda () (k2r5-ta-run! #t)))))
+(check-true "K2R5 theorem-assumption CONTROL: with S not known to be in T it is not"
+  (lambda () (not (eq? #t (quietly (lambda () (vnb-guard (lambda () (k2r5-ta-run! #f)))))))))
+(define (k2r5-sw-run!)
+  (fluid-let ((*ps* #f))
+    (sp (make-wff '(FORALL tt (FORALL c (IMPLIES (IN c SEQ-SET) (REL-NTH-REDUCE-SW tt (LIST) c))))))
+    (dk-peel!)
+    (mac 'REL-NTH-REDUCE-SW)
+    (dk-conj-close! (lambda () (if (dk-head-is? (dk-goal) '<=) (begin (len-r) (arith)) (ass))))
+    (proof-done? *ps*)))
+(check-true "K2R5 -SW CONTROL: a rewriting figure with no hypothesis is no REL-NTH-REDUCE-SW instance"
+  (lambda () (not (eq? #t (quietly (lambda () (vnb-guard (lambda () (k2r5-sw-run!)))))))))
+(check-true "K2R5: the four kernel figures are admissible (adm-forall-intro-k, fi-chain, adm-theorem-assumption-k, adm-union-intro-b, the fifteen adm-*-sw)"
+  (lambda () (every suite-proven?
+                    '(fi-chain adm-forall-intro-k adm-theorem-assumption-k adm-union-intro-b
+                      adm-nth-reduce-sw adm-length-reduce-sw adm-functoid-beta-sw adm-lambda-beta-sw adm-lambda-beta-hyp-sw
+                      adm-macete-sw adm-macete-hyp-sw adm-macete-n-sw adm-macete-n-hyp-sw adm-union-decompose-sw
+                      adm-union-decompose-hyp-sw adm-intersection-decompose-sw adm-intersection-decompose-hyp-sw
+                      adm-tuple-eq-decompose-sw adm-cartesian-decompose-sw))))
+
+;;; 2026-11-23, STRICT12: THE TWELVE FIXED HEADS 33-44 ARE STRICT (structure-library/meta-core.scm 4.7, STRICT-HEAD; the
+;;; user's decision D1).  Accepted: MAKE-SET (40) is a strict head at its arity 1, and the META theorem
+;;; def-strict-arg-make-set ([g, a = a] from [g, MAKE-SET(a) = MAKE-SET(a)]) is proven.  Refused: MAKE-SET at two
+;;; arguments is no strict application (HEAD-AR(40, 2) does not close), and 45, the first functoid row code past the
+;;; fixed heads, is no strict head.
+(define (strict12--ground!)
+  (let loop ()
+    (let ((g (dk-goal)))
+      (cond ((dk-head-is? g 'OR)
+             (if (eq? #t (vnb-guard (lambda () (arith-eval-formula (cadr g))))) (oi-l) (oi-r))
+             (loop))
+            ((dk-head-is? g 'AND) (dk-conj-close! loop))
+            (#t (arith))))))
+(define (strict12-run! h n)
+  (fluid-let ((*ps* #f))
+    (sp (make-wff (if n `(AND (STRICT-HEAD ,h) (HEAD-AR ,h ,n)) `(STRICT-HEAD ,h))))
+    (if n (dk-conj-close! (lambda () (mac (car (dk-goal))) (strict12--ground!)))
+        (begin (mac 'STRICT-HEAD) (strict12--ground!)))
+    (proof-done? *ps*)))
+(check-true "STRICT12: MAKE-SET (40) at one argument is a strict application (STRICT-HEAD(40), HEAD-AR(40, 1))"
+  (lambda () (quietly (lambda () (strict12-run! 40 1)))))
+(check-true "STRICT12: all twelve fixed heads 33-44 are STRICT-HEAD codes"
+  (lambda () (every (lambda (h) (eq? #t (quietly (lambda () (strict12-run! h #f))))) '(33 34 35 36 37 38 39 40 41 42 43 44))))
+(check-true "STRICT12: def-strict-arg-make-set ([g, a = a] from [g, MAKE-SET(a) = MAKE-SET(a)]) is proven"
+  (lambda () (suite-proven? 'def-strict-arg-make-set)))
+(check-true "STRICT12 CONTROL: MAKE-SET at two arguments is no strict application (HEAD-AR(40, 2) does not close)"
+  (lambda () (not (eq? #t (quietly (lambda () (vnb-guard (lambda () (strict12-run! 40 2)))))))))
+(check-true "STRICT12 CONTROL: 45, a functoid row code, is no strict head"
+  (lambda () (not (eq? #t (quietly (lambda () (vnb-guard (lambda () (strict12-run! 45 #f)))))))))
+
 (display "=== SUMMARY: ")
 (display *pass-count*) (display " passed, ")
 (display *fail-count*) (display " failed ===\n")

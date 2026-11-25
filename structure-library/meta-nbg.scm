@@ -289,3 +289,115 @@
               '(IN mnkd_ CLT) '(IN mnkh_ mnkg_) '(IN mnkh_ (CERT-SET mnkt_ mnkg_ mnkd_))
               '(= mnkhs_ (LIST (LIST mnkg_ (ENC-ALL (ENC-IMP (ENC-IN (EBVAR 0) mnka_) (ENC-IN mnkb_ mnkd_))))
                                (LIST mnkg_ (ENC-IN mnka_ ENC-SETC)))))))
+
+;;; -----------------------------------------------------------------------
+;;; F. K2R5 (2026-11-23; the user's approval of 11-23 ~16:30Z): FOUR KERNEL FIGURES THE LEDGER FILED UNDER A CORE
+;;; FIGURE THEY ARE NOT, TRANSCRIBED AS THE CHECKERS AND BUILDERS HAVE THEM.  The laws are meta-nbg-laws.scm,
+;;; section F.  Binders: mrk*_.
+
+(define (mrk--ex vars body)
+  (if (null? vars) body `(FORSOME ,(car vars) ,(mrk--ex (cdr vars) body))))
+(define (mrk--and . fs)
+  (if (null? (cdr fs)) (car fs) `(AND ,(car fs) ,(apply mrk--and (cdr fs)))))
+(define (mrk--rel! name note body)
+  (def-predicate name '(mrkt_ mrkhs_ mrkc_) (mrk--and '(IN mrkc_ SEQ-SET) body))
+  (notation! name 'kind 'predicate 'arity 3 'english note))
+
+;; F.1 ROW 7, forall-intro AT A CHAIN (rule-checkers-logic.scm, chk-forall-intro-at, chk-forall-strip,
+;; chk-forall-eigen-ok?).  The checker removes k >= 1 leading universals in ONE step.  At the i-th link the
+;; universal FORALL x_i. B_i is opened at a name y_i that is free neither in the context nor in a guard collected
+;; at an earlier link (the AVOID list) nor in the universal itself; when the opened body is (IN y_i A_i) IMPLIES
+;; rest, the guard (IN y_i A_i) moves into the context and the chain continues into rest (a GUARDED link),
+;; otherwise it continues into the opened body (an UNGUARDED link, which adds nothing to the context or to AVOID).
+;; The hypothesis has the conclusion's context plus the guards (chk-ctx+?) and the last formula as goal.
+;; THE ENCODING: two meta-lists of length k + 1, the contexts cs and the formulas fs met along the chain: cs_1, fs_1
+;; the conclusion, cs_(k+1), fs_(k+1) the hypothesis; cs_(i+1) is cs_i (unguarded) or cs_i + the guard (guarded),
+;; so cs_i is the conclusion's context with the guards of the links before i, which is the kernel's AVOID set.  The
+;; universal at a link is ENC-ALL(b), its free names those of b.  The relation is wider than the checker in one
+;; respect, harmlessly: a link whose opened body has the guard shape may also be read as unguarded.
+(def-predicate 'FI-LINK '(mrkcs_ mrkfs_ mrki_)
+  '(FORSOME mrkb_ (FORSOME mrky_
+     (AND (= (NTH mrki_ mrkfs_) (ENC-ALL mrkb_))
+     (AND (IN mrky_ NN)
+     (AND (NOT (IN mrky_ (UNION (CTX-FV (NTH mrki_ mrkcs_)) (EXPR-FV mrkb_))))
+          (OR (AND (= (NTH (+ mrki_ 1) mrkcs_) (NTH mrki_ mrkcs_))
+                   (= (NTH (+ mrki_ 1) mrkfs_) (EXPR-OPEN mrkb_ 0 (EFVAR mrky_))))
+              (FORSOME mrka_
+                (AND (= (EXPR-OPEN mrkb_ 0 (EFVAR mrky_)) (ENC-IMP (ENC-IN (EFVAR mrky_) mrka_) (NTH (+ mrki_ 1) mrkfs_)))
+                     (= (NTH (+ mrki_ 1) mrkcs_) (CTX-ADD (NTH mrki_ mrkcs_) (ENC-IN (EFVAR mrky_) mrka_))))))))))))
+(notation! 'FI-LINK 'kind 'predicate 'arity 3
+           'english "the $3-th link of the universal chain with contexts $1 and formulas $2 is one kernel forall-intro step")
+(mrk--rel! 'REL-FORALL-INTRO-K "the kernel's forall-intro at a chain of universals relates $2 to $3"
+  (mrk--ex '(mrkcs_ mrkfs_ mrkk_)
+    (mrk--and '(IN mrkk_ NN) '(<= 1 mrkk_)
+              '(= mrkc_ (LIST (NTH 1 mrkcs_) (NTH 1 mrkfs_)))
+              '(= mrkhs_ (LIST (LIST (NTH (+ mrkk_ 1) mrkcs_) (NTH (+ mrkk_ 1) mrkfs_))))
+              '(FORALL mrki_ (IMPLIES (IN mrki_ NN) (IMPLIES (<= 1 mrki_) (IMPLIES (<= mrki_ mrkk_)
+                 (FI-LINK mrkcs_ mrkfs_ mrki_))))))))
+
+;; F.2 ROW 17, theorem-assumption (rule-checkers-logic.scm 1188-1202).  The checker's figure is the CONTEXT form:
+;; one hypothesis with the conclusion's goal and the conclusion's context plus one formula S, the statement of an
+;; installed theorem (chk-installed-theorem-name: S in T, a sentence, make-wff); or the adds-nothing arm (the
+;; hypothesis' context included in the conclusion's), which is REL-ADDS-NOTHING-K (section D).  The core's
+;; CR-THEOREM-ASSUMPTION is the GOAL form, a cut away.
+(mrk--rel! 'REL-THEOREM-ASSUMPTION-K "the kernel's theorem-assumption relates $2 to $3"
+  (mrk--ex '(mrkg_ mrkf_ mrks_)
+    (mrk--and '(= mrkc_ (LIST mrkg_ mrkf_)) '(IN mrks_ mrkt_) '(IN mrks_ CLF)
+              '(= mrkhs_ (LIST (LIST (CTX-ADD mrkg_ mrks_) mrkf_))))))
+
+;; F.3 ROW 32, union-intro AS BUILT AND CHECKED (primitive-inferences.scm pi-union-intro!, rule-checkers-logic.scm
+;; union-intro).  The tag carries k; the first hypothesis is Gamma => x in S_k; every further hypothesis is an owed
+;; definedness sequent Gamma => S_j = S_j of some entry j, in any order (the builder posts one per DISTINCT entry
+;; not certified and not S_k, in order: a repeated entry reuses one sequent); and EVERY entry i is S_k itself
+;; (chk-same?, alpha-equivalence, which is equality in the locally nameless encoding), or has its owed sequent
+;; among the further hypotheses, or is certified: the certificate's acceptance read as  [g, S_i = S_i] in
+;; DEF-DERIVABLE(T)  (the rows of lemma (*), section D) or as one context member in CERT-SET(T, g, S_i) (the -K
+;; reading of rows 8, 15, 24).  REL-UNION-INTRO (meta-core.scm 6) is the owed form with every entry's sequent.
+;; NOT COVERED (the certified omission that is not a composition of rows: case (a) of the CENSUS): an entry the
+;; kernel's certificate accepts through a clause that is no row of DEF-RULE (ground and typed arithmetic, LENGTH
+;; through a class of tuples reached through a SEP domain or a functoid body, an applied structure operation, the
+;; view clause), section D's list.
+(mrk--rel! 'REL-UNION-INTRO-B "the kernel's union-intro as built relates $2 to $3"
+  (mrk--ex '(mrkg_ mrkx_ mrkl_ mrkk_)
+    (mrk--and '(= mrkc_ (LIST mrkg_ (ENC-IN mrkx_ (ENC-UNION mrkl_)))) '(IN mrkk_ NN) '(<= 1 mrkk_)
+              '(<= mrkk_ (LENGTH mrkl_)) '(<= 1 (LENGTH mrkhs_))
+              '(= (NTH 1 mrkhs_) (LIST mrkg_ (ENC-IN mrkx_ (NTH mrkk_ mrkl_))))
+              '(FORALL mrkm_ (IMPLIES (IN mrkm_ NN) (IMPLIES (<= 2 mrkm_) (IMPLIES (<= mrkm_ (LENGTH mrkhs_))
+                 (FORSOME mrkj_ (AND (IN mrkj_ NN) (AND (<= 1 mrkj_) (AND (<= mrkj_ (LENGTH mrkl_))
+                   (= (NTH mrkm_ mrkhs_) (LIST mrkg_ (ENC-EQ (NTH mrkj_ mrkl_) (NTH mrkj_ mrkl_))))))))))))
+              '(FORALL mrki_ (IMPLIES (IN mrki_ NN) (IMPLIES (<= 1 mrki_) (IMPLIES (<= mrki_ (LENGTH mrkl_))
+                 (OR (= (NTH mrki_ mrkl_) (NTH mrkk_ mrkl_))
+                 (OR (FORSOME mrkn_ (AND (IN mrkn_ NN) (AND (<= 2 mrkn_) (AND (<= mrkn_ (LENGTH mrkhs_))
+                       (= (NTH mrkn_ mrkhs_) (LIST mrkg_ (ENC-EQ (NTH mrki_ mrkl_) (NTH mrki_ mrkl_))))))))
+                 (OR (IN (LIST mrkg_ (ENC-EQ (NTH mrki_ mrkl_) (NTH mrki_ mrkl_))) (DEF-DERIVABLE mrkt_))
+                     (FORSOME mrkh_ (AND (IN mrkh_ mrkg_) (IN mrkh_ (CERT-SET mrkt_ mrkg_ (NTH mrki_ mrkl_)))))))))))))))
+
+;; F.4 THE REWRITING FIGURES WITH OWED HYPOTHESES (rule-checkers-logic.scm chk-list-reduction: nth-reduce and
+;; length-reduce with  Gamma => L = L  per owed list; rule-checkers-rewrite.scm rkw--check-macete and the hyp
+;; side: the minor premises  Gamma => C  of macete, macete-hyp and the decompositions; the tuple-equality and
+;; cartesian explainers through the same walk).  Every such figure has its rewritten sequent FIRST and the owed
+;; sequents after it, each in the conclusion's context.  The -S relations of section E have exactly one
+;; hypothesis, the rewritten sequent, and their J sets ask the owed facts to be DERIVABLE.  REL-X-SW(T, hs, c): c is
+;; a sequent, hs has at least one entry, and once every entry of hs is derivable, [NTH(1, hs)] and c are an
+;; instance of REL-X-S.  (The further entries are the owed sequents; the conditional is the reading under which
+;; the kernel's acceptance with those sequents owed is an -S step.)
+(define mrk--sw-rows
+  '((REL-NTH-REDUCE-SW REL-NTH-REDUCE-S adm-nth-reduce-s) (REL-LENGTH-REDUCE-SW REL-LENGTH-REDUCE-S adm-length-reduce-s)
+    (REL-FUNCTOID-BETA-SW REL-FUNCTOID-BETA-S adm-functoid-beta-s)
+    (REL-LAMBDA-BETA-SW REL-LAMBDA-BETA-S adm-lambda-beta-s) (REL-LAMBDA-BETA-HYP-SW REL-LAMBDA-BETA-HYP-S adm-lambda-beta-hyp-s)
+    (REL-MACETE-SW REL-MACETE-S adm-macete-s) (REL-MACETE-HYP-SW REL-MACETE-HYP-S adm-macete-hyp-s)
+    (REL-MACETE-N-SW REL-MACETE-N-S adm-macete-n-s) (REL-MACETE-N-HYP-SW REL-MACETE-N-HYP-S adm-macete-n-hyp-s)
+    (REL-UNION-DECOMPOSE-SW REL-UNION-DECOMPOSE-S adm-union-decompose-s)
+    (REL-UNION-DECOMPOSE-HYP-SW REL-UNION-DECOMPOSE-HYP-S adm-union-decompose-hyp-s)
+    (REL-INTERSECTION-DECOMPOSE-SW REL-INTERSECTION-DECOMPOSE-S adm-intersection-decompose-s)
+    (REL-INTERSECTION-DECOMPOSE-HYP-SW REL-INTERSECTION-DECOMPOSE-HYP-S adm-intersection-decompose-hyp-s)
+    (REL-TUPLE-EQ-DECOMPOSE-SW REL-TUPLE-EQ-DECOMPOSE-S adm-tuple-eq-decompose-s)
+    (REL-CARTESIAN-DECOMPOSE-SW REL-CARTESIAN-DECOMPOSE-S adm-cartesian-decompose-s)))
+(for-each
+  (lambda (e)
+    (def-predicate (car e) '(mrkt_ mrkhs_ mrkc_)
+      `(AND (IN mrkc_ SEQ-SET) (AND (<= 1 (LENGTH mrkhs_))
+            (IMPLIES (HYPS-IN mrkhs_ (DERIVABLE mrkt_)) (,(cadr e) mrkt_ (LIST (NTH 1 mrkhs_)) mrkc_)))))
+    (notation! (car e) 'kind 'predicate 'arity 3
+               'english "the kernel rule with its owed sequents as further hypotheses relates $2 to $3"))
+  mrk--sw-rows)

@@ -3897,6 +3897,10 @@
     (dk-have! `(= ,nt ,a) (lambda () (nth-r) (rfl)))
     (dk-have! `(= (LENGTH (LIST ,a)) 1) (lambda () (len-r) (rfl)))
     (dk-have! `(<= 1 (LENGTH (LIST ,a))) (lambda () (subst `(= (LENGTH (LIST ,a)) 1)) (arith)))
+    ;; K2R5 (2026-11-23): CR-DEF-STRICT-ARG at the arity of the axioms: TUPLES at one argument
+    (dk-have! `(HEAD-AR 14 (LENGTH (LIST ,a)))
+      (lambda () (mac 'HEAD-AR) (oi-r) (oi-r) (oi-r) (oi-r) (oi-r) (oi-r)
+        (dk-conj-close! (lambda () (if (dk-head-is? (dk-goal) 'OR) (begin (oi-l) (arith)) (ass))))))
     (dk-have! `(IN ,nt CLT) (lambda () (subst `(= ,nt ,a)) (ass)))
     (dk-cite! 'clf-eq-intro nt nt)
     (dk-cite! 'clf-eq-intro ea ea)

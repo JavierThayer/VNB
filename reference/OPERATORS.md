@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2135 operators: 3 functions, 11 syntax, 1228 functoids, 889 predicates, 4 undeclared.
+2155 operators: 3 functions, 11 syntax, 1228 functoids, 909 predicates, 4 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -6552,7 +6552,7 @@ Declared by: `zz-ring-def`
 
     zz-units(n) := matof(n, 1, vnb-lambda([zua_, zub_], cartesian(interval(1, n), interval(1, 1)), vnb-lambda(zut_, interval(1, n), entry(unitrow(zz-ring, n, zua_), 1, zut_))))
 
-## Predicates  (889)
+## Predicates  (909)
 
 Proposition-valued operators.  Their defining axiom is an `iff` on the applied head.  Full definitions in `DEFINITIONS.md`.
 
@@ -7156,6 +7156,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  g agrees with f on s
 
+### `fi-link`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the mrki_-th link of the universal chain with contexts mrkcs_ and formulas mrkfs_ is one kernel forall-intro step
+
 ### `fr-cauchy`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  seq is Cauchy in (m, fam)
@@ -7243,6 +7247,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `has-zero-of-order`  — def-predicate · proposition (arity 4)
 
 > _Reads as:_  zof_ has a zero of order zom_ at zoa_ (on zou_)
+
+### `head-ar`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  the head mchd_ at mcn_ arguments is at an arity of its axioms
 
 ### `holomorphic-on`  — def-predicate · proposition (arity 2)
 
@@ -9464,6 +9472,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
 
+### `rel-cartesian-decompose-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
+
 ### `rel-cartesian-elim`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the kernel's cartesian-elim relates mihs_ to mic_
@@ -9492,6 +9504,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  the kernel's forall-elim at a term certified by the rows relates mnkhs_ to mnkc_
 
+### `rel-forall-intro-k`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel's forall-intro at a chain of universals relates mrkhs_ to mrkc_
+
 ### `rel-forsome-elim-k`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the kernel's forsome-elim relates mnkhs_ to mnkc_
@@ -9519,6 +9535,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `rel-functoid-beta-s`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
+
+### `rel-functoid-beta-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
 
 ### `rel-if-false-k`  — def-predicate · proposition (arity 3)
 
@@ -9560,9 +9580,17 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
 
+### `rel-intersection-decompose-hyp-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
+
 ### `rel-intersection-decompose-s`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
+
+### `rel-intersection-decompose-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
 
 ### `rel-intersection-elim`  — def-predicate · proposition (arity 3)
 
@@ -9596,9 +9624,17 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
 
+### `rel-lambda-beta-hyp-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
+
 ### `rel-lambda-beta-s`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
+
+### `rel-lambda-beta-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
 
 ### `rel-lambda-type-1`  — def-predicate · proposition (arity 3)
 
@@ -9636,6 +9672,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
 
+### `rel-length-reduce-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
+
 ### `rel-macete-1`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the kernel rule, at one position, relates mrhs_ to mrc_
@@ -9655,6 +9695,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `rel-macete-hyp-s`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
+
+### `rel-macete-hyp-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
 
 ### `rel-macete-n-1`  — def-predicate · proposition (arity 3)
 
@@ -9676,13 +9720,25 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
 
+### `rel-macete-n-hyp-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
+
 ### `rel-macete-n-s`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
 
+### `rel-macete-n-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
+
 ### `rel-macete-s`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
+
+### `rel-macete-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
 
 ### `rel-nn-induction`  — def-predicate · proposition (arity 3)
 
@@ -9703,6 +9759,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `rel-nth-reduce-s`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
+
+### `rel-nth-reduce-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
 
 ### `rel-or-elim-k`  — def-predicate · proposition (arity 3)
 
@@ -9764,6 +9824,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  the kernel's transfinite-induction-3cases at a predicative body relates mihs_ to mic_
 
+### `rel-theorem-assumption-k`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel's theorem-assumption relates mrkhs_ to mrkc_
+
 ### `rel-transfinite-induction`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the kernel's transfinite-induction relates mihs_ to mic_
@@ -9783,6 +9847,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `rel-tuple-eq-decompose-s`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
+
+### `rel-tuple-eq-decompose-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
 
 ### `rel-tuples-elim`  — def-predicate · proposition (arity 3)
 
@@ -9820,9 +9888,17 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
 
+### `rel-union-decompose-hyp-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
+
 ### `rel-union-decompose-s`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_
+
+### `rel-union-decompose-sw`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_
 
 ### `rel-union-elim`  — def-predicate · proposition (arity 3)
 
@@ -9831,6 +9907,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `rel-union-intro`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the kernel's union-intro relates mchs_ to mcc_
+
+### `rel-union-intro-b`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the kernel's union-intro as built relates mrkhs_ to mrkc_
 
 ### `rf-closed`  — def-predicate · proposition (arity 4)
 

@@ -36,19 +36,25 @@ before running anything (*Verifying a release*, below), then start at `cd`:
 Then, either way:
 
     cd ~/prover
-    ./VNB-with-compile                  # about 10 minutes
-    ./prover --build-band               # about 4 minutes
-    ./VNB                               # the Emacs workspace
+    make doctor                         # checks Scheme 12.1, Emacs, the optional tools
+    make setup                          # compile + saved image, one load: about 40 minutes
+    make run                            # the Emacs workspace
+
+`make setup` was timed at 37 minutes on a machine with two cores and 8 GB of
+memory (an Amazon m7i.large), starting from a fresh clone.  The manual's
+section "Installation and startup" gives the same steps in more detail,
+including how to install MIT/GNU Scheme 12.1.
 
 The archive holds two directories and they must land in the **same parent**:
 `prover` is the system, and `vnb` is a navigation view of it made of relative
 symlinks (`../prover/...`).  Nothing loads from `vnb`, so if you unpack only
 `prover` you lose nothing but that view.
 
-**The first step is not optional, and skipping it is the most common way to
+**Compiling is not optional, and skipping it is the most common way to
 form a wrong impression of this system.**  The distributed tree contains no
-compiled files, so out of the box every source file is interpreted.  Measured
-on the development machine, interpreted against compiled:
+compiled files, so out of the box every source file is interpreted.
+`make setup` compiles each file just before it loads it.  Measured on the
+development machine, interpreted against compiled:
 
 | | interpreted | compiled |
 |---|---|---|
@@ -58,15 +64,17 @@ on the development machine, interpreted against compiled:
 Nothing on screen reports this.  A load that seems inexplicably slow is almost
 always an uncompiled tree; `ls *.com` answers the question in one command.
 
-The second step saves a heap image (`vnb.band`) with the whole library already
-loaded, after which `./prover -b` starts in about 0.2 seconds instead of
+`make setup` also saves a heap image (`vnb.band`) with the whole library already
+loaded, installing each theorem from its certificate rather than re-running its
+proof, after which `./prover -b` starts in about 0.2 seconds instead of
 re-proving the library.  The image is not distributed because it is roughly
 eleven times the size of this entire source tree, and because an MIT Scheme
 band is tied to the exact Scheme build that wrote it: one built elsewhere would
-fail to load, with an error that does not explain itself.  Building it locally
-is the four minutes above.
+fail to load, with an error that does not explain itself.  `make exam` builds it
+instead by re-running every proof; it needs 16 GB of memory and takes about
+7 hours.
 
-Rebuild the band after editing any `.scm` file outside `scratchpad/`,
+Rebuild the band (`make band`) after editing any `.scm` file outside `scratchpad/`,
 `scratch/` or `prove-scripts/`; `./prover -b` warns when the band is older than
 a source file, so this is not something to remember unaided.
 
@@ -186,7 +194,7 @@ them OUT of the tree, so that a change to the tree cannot change them too:
 
 Then, once, with a key of your own (`ssh-keygen -t ed25519 -f ~/.ssh/vnb-signing`):
 
-    # first the two build steps of "First run" (VNB-with-compile, prover --build-band):
+    # first `make setup` from "First run":
     # they write the compiled files and the band, which the check covers
     vnb-trust setup ~/.ssh/vnb-signing
     vnb-trust accept ~/prover            # "this is the tree I checked, now built"

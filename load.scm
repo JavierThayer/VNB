@@ -1075,6 +1075,10 @@
     ;; The two halves that had to wait for the CARD laws.
     "theorem-library/card-singleton-proof"
     "theorem-library/rake-fin-enum"
+    ;; Cantor (no surjection A -> POWER(A), card A < card POWER(A)) and Schroeder-Bernstein
+    ;; (injections both ways give a bijection, equal card), 2026-11-24, on the user's word.
+    "theorem-library/cantor"
+    "theorem-library/schroeder-bernstein"
     ;;; ===================== end of the CARD block =========================
     ;; difference-laws -- difference-membership / difference-set, PROVEN.  They
     ;; were asserted supports in prod-of-sums (395), and were the ENTIRE residue
@@ -1363,6 +1367,8 @@
     ;; form, like nn-induction and finite-set-induction.  Placed after
     ;; makeset-basics because it is what retires that file's per-arity ladder.
     "theorem-library/tuples-induction"
+    ;; L in TUPLES(A) => L in TUPLES(SET): the tail guard of the CONS equations (2026-11-22).
+    "theorem-library/tuples-in-set"
     "theorem-library/tuple-extensionality"
     "theorem-library/la-z5-card"
     ;; The LIST TABULATION primitive and what it builds: tuple-tabulation (for every
@@ -4762,7 +4768,138 @@
     (display ";             recompile them: (compile-vnb!) from a loaded REPL.\n"))
   *vnb-stale-com*)
 
+;;; Files (compile-vnb!) always skips, independent of contents.  test-suite is
+;;; not even in *vnb-files*; it is listed here only for documentation.
+;;;
+;;; driver-kit and clobber-guard capture `(the-environment)' at top level, and
+;;; the environment a compiled block reports is not the environment its `load'
+;;; put its definitions in.  Compiling them would hand every proof file a bogus
+;;; parent environment (driver-kit) and an empty watch set (clobber-guard),
+;;; SILENTLY -- compile-file accepts the form without complaint.  They are two
+;;; small files; interpret them.
+(define *vnb-no-compile-files*
+  '("test-suite" "driver-kit" "clobber-guard"))
+
+;;; A file with a top-level (bc* ...) use must NOT be compiled.  bc* is a macro
+;;; defined in interactive.scm; MIT's compile-file processes each file in a
+;;; fresh syntactic environment that cannot see it, so it emits a bare variable
+;;; reference to bc*.  Loading that .com then aborts with
+;;;   ;Variable reference to a syntactic keyword: bc*
+;;; which strands the rest of load.scm -- every file after the offender
+;;; (suggest/scout, audit, ...) never loads.  We detect such files by source
+;;; scan rather than a hand-maintained list, so a newly added proof script that
+;;; uses bc* can never silently reintroduce the abort.  The definition site
+;;; (interactive) is exempt; it compiles fine.  Over-detection (a file that
+;;; only mentions "(bc* " in quoted data) is harmless: it just loads as source.
+;;; The same trap, a second macro: `declare-structure' (structures.scm).  A
+;;; compiled commutative-ring.scm cannot see it either, so `(declare-structure
+;;; COMMUTATIVE-RING (same-shape-as RING) (law "..."))' compiles as an
+;;; APPLICATION and the .com dies on load with
+;;;   ;Unbound variable: law
+;;; It went unnoticed because those files' .com were stale, so load.scm was
+;;; reading their source anyway -- until someone compiled them fresh (2026-07-12)
+;;; and the library stopped loading.  compile-vnb! would have done the same to
+;;; anyone.  So the scan is per-MACRO, not per-file, and adding a macro to the
+;;; list is the whole fix.  Over-detection (a file merely mentioning the form in
+;;; quoted data) is harmless: it just loads as source.
+;;;
+;;; EXCEPT IN A COMMENT, where it was not harmless at all (found 2026-08-12).
+;;; The scan used to read raw LINES, so a file that only DISCUSSES one of these
+;;; macros was skipped: `macetes.scm' mentions "(bc* " at :134 and
+;;; `interactive.scm' shows "(declare-structure " in a docstring at :2619, so
+;;; compile-vnb! silently declined to compile TWO OF THE LARGEST CORE FILES.
+;;; Nothing said so; the .com files in the tree were old ones, and the first
+;;; time they were deleted the library load went from 50 s to over ten minutes
+;;; with no diagnostic.  The scan now strips each line's comment first.  It
+;;; still errs toward skipping -- a real use anywhere in the file, at top level
+;;; or nested inside a lambda, must be caught, because compile-file cannot see a
+;;; syntactic keyword at any depth -- but a mention in prose no longer counts.
+(define *vnb-top-level-macros*
+  '((bc*               . "interactive")         ; macro . its definition site
+    (declare-structure . "structures")
+    (vlet              . "vlet")))
+
+;;; THIS CHECK IS DONE WITH THE READER, NOT BY SCANNING TEXT (2026-08-15), and
+;;; the history of the two previous attempts is the argument for it.
+;;;
+;;; The scan began as a raw per-line `substring?' for "(bc* " and friends.  That
+;;; matched COMMENTS, so macetes.scm (which mentions `(bc* ' at :134) and
+;;; interactive.scm (a docstring at :2619) were silently never compiled; fixed
+;;; 2026-08-12 by cutting each line at its first `;'.  But cutting at `;' does
+;;; not help with the two shapes that remained, both of which are DATA:
+;;;
+;;;   suggest.scm:2733   (string-append "(bc* '" ...)      -- inside a STRING
+;;;   suggest.scm:3851   (memq (car step) '(bc* fact ta))  -- QUOTED
+;;;   tactics-help.scm   (bc* . "a library theorem's ...")  -- an ALIST KEY, and
+;;;                      (bc* composite (backchain))        -- a table row
+;;;
+;;; so `suggest' and `tactics-help' -- the two copilot files, and the ones most
+;;; likely to be edited -- were skipped by compile-vnb! forever.  A line-based
+;;; scan cannot fix the last two at all: the quote that makes them data is on an
+;;; enclosing line.  Found 2026-08-15 by the user, from a fresh unpack: 31 root
+;;; .com files where this box had 33, and the two missing were exactly those.
+;;;
+;;; The failure is SILENT and it compounds: an uncompiled core file costs the
+;;; whole library load (an interpreted wff.scm once took a 24 s load to over 14
+;;; minutes), and nothing reports it.  So the check now READS the file and looks
+;;; for the macro applied in CODE position.  The reader knows what a string is,
+;;; what a comment is, and what `quote' is; a textual scan can only guess at all
+;;; three.
+
+;;; Is NAME applied anywhere inside FORM, outside quoted data?
+(define (vnb--form-uses-macro? form name)
+  (cond ((not (pair? form)) #f)
+        ((eq? (car form) 'quote) #f)            ; '(bc* ...) is data, not a use
+        ((eq? (car form) name) #t)
+        (else (let loop ((l form))
+                (cond ((not (pair? l)) #f)
+                      ((vnb--form-uses-macro? (car l) name) #t)
+                      (else (loop (cdr l))))))))
+
+(define (vnb-file-uses-bc*-macro? f)
+  (let ((macros (filter (lambda (e) (not (string=? f (cdr e))))
+                        *vnb-top-level-macros*)))
+    (and (pair? macros)
+         (call-with-input-file (string-append *prover-dir* f ".scm")
+           (lambda (port)
+             (let loop ()
+               (let ((form (read port)))
+                 (cond
+                   ((eof-object? form) #f)
+                   ;; a local scan: find-first (deduction-graphs.scm) is not yet
+                   ;; loaded when VNB_COMPILE_FIRST calls this for the first files
+                   ((let scan ((ms macros))
+                      (and (pair? ms)
+                           (or (vnb--form-uses-macro? form (car (car ms)))
+                               (scan (cdr ms)))))
+                    #t)
+                   (else (loop))))))))))
+
+;;; COMPILE FIRST (VNB_COMPILE_FIRST=1, set by `make compile', `make setup' and
+;;; VNB-with-compile).  A file whose .com is missing or stale is compiled JUST
+;;; BEFORE it is loaded, and then loads from that .com, so every later file and
+;;; every proof runs compiled.  Without it, a fresh clone (no .com files at all)
+;;; loads the whole library INTERPRETED and only then compiles: measured
+;;; 2026-11-24 on an m7i.large, more than 1 h 45 min with no .com written yet.
+;;; compile-file processes each file in a fresh syntactic environment, so
+;;; compiling before the load gives the same .com as compiling after it.  The
+;;; files compile-vnb! skips (*vnb-no-compile-files*, a top-level macro use) are
+;;; skipped here too.  These definitions sit above the load loop because the
+;;; loop calls them.
+(define *vnb-compile-first* (and (get-environment-variable "VNB_COMPILE_FIRST") #t))
+(define (vnb-compile-before-load! f)
+  (let ((base (string-append *prover-dir* f)))
+    (if (and *vnb-compile-first*
+             (file-exists? (string-append base ".scm"))
+             (not (file-fresh-com? base))
+             (not (member f *vnb-no-compile-files*))
+             (not (vnb-file-uses-bc*-macro? f)))
+        (begin
+          (display ";VNB compile-first: ") (display f) (newline)
+          (compile-file (string-append base ".scm"))))))
+
 (define (prover-load--do f)
+  (vnb-compile-before-load! f)
   (let* ((base (string-append *prover-dir* f))
          ;; ALWAYS prefer a fresh .com; fall back to .scm SOURCE when the .com is
          ;; stale (older than its .scm) or absent.  This holds in BOTH normal and
@@ -5147,109 +5284,6 @@
     (begin (display ";VNB: VNB_LOAD_LIMIT=") (display *vnb-load-limit*)
            (display " -- a CUT-DOWN load of the first ") (display *vnb-load-limit-count*)
            (display " proof file(s); not a library anyone should use.") (newline)))
-
-;;; Files (compile-vnb!) always skips, independent of contents.  test-suite is
-;;; not even in *vnb-files*; it is listed here only for documentation.
-;;;
-;;; driver-kit and clobber-guard capture `(the-environment)' at top level, and
-;;; the environment a compiled block reports is not the environment its `load'
-;;; put its definitions in.  Compiling them would hand every proof file a bogus
-;;; parent environment (driver-kit) and an empty watch set (clobber-guard),
-;;; SILENTLY -- compile-file accepts the form without complaint.  They are two
-;;; small files; interpret them.
-(define *vnb-no-compile-files*
-  '("test-suite" "driver-kit" "clobber-guard"))
-
-;;; A file with a top-level (bc* ...) use must NOT be compiled.  bc* is a macro
-;;; defined in interactive.scm; MIT's compile-file processes each file in a
-;;; fresh syntactic environment that cannot see it, so it emits a bare variable
-;;; reference to bc*.  Loading that .com then aborts with
-;;;   ;Variable reference to a syntactic keyword: bc*
-;;; which strands the rest of load.scm -- every file after the offender
-;;; (suggest/scout, audit, ...) never loads.  We detect such files by source
-;;; scan rather than a hand-maintained list, so a newly added proof script that
-;;; uses bc* can never silently reintroduce the abort.  The definition site
-;;; (interactive) is exempt; it compiles fine.  Over-detection (a file that
-;;; only mentions "(bc* " in quoted data) is harmless: it just loads as source.
-;;; The same trap, a second macro: `declare-structure' (structures.scm).  A
-;;; compiled commutative-ring.scm cannot see it either, so `(declare-structure
-;;; COMMUTATIVE-RING (same-shape-as RING) (law "..."))' compiles as an
-;;; APPLICATION and the .com dies on load with
-;;;   ;Unbound variable: law
-;;; It went unnoticed because those files' .com were stale, so load.scm was
-;;; reading their source anyway -- until someone compiled them fresh (2026-07-12)
-;;; and the library stopped loading.  compile-vnb! would have done the same to
-;;; anyone.  So the scan is per-MACRO, not per-file, and adding a macro to the
-;;; list is the whole fix.  Over-detection (a file merely mentioning the form in
-;;; quoted data) is harmless: it just loads as source.
-;;;
-;;; EXCEPT IN A COMMENT, where it was not harmless at all (found 2026-08-12).
-;;; The scan used to read raw LINES, so a file that only DISCUSSES one of these
-;;; macros was skipped: `macetes.scm' mentions "(bc* " at :134 and
-;;; `interactive.scm' shows "(declare-structure " in a docstring at :2619, so
-;;; compile-vnb! silently declined to compile TWO OF THE LARGEST CORE FILES.
-;;; Nothing said so; the .com files in the tree were old ones, and the first
-;;; time they were deleted the library load went from 50 s to over ten minutes
-;;; with no diagnostic.  The scan now strips each line's comment first.  It
-;;; still errs toward skipping -- a real use anywhere in the file, at top level
-;;; or nested inside a lambda, must be caught, because compile-file cannot see a
-;;; syntactic keyword at any depth -- but a mention in prose no longer counts.
-(define *vnb-top-level-macros*
-  '((bc*               . "interactive")         ; macro . its definition site
-    (declare-structure . "structures")
-    (vlet              . "vlet")))
-
-;;; THIS CHECK IS DONE WITH THE READER, NOT BY SCANNING TEXT (2026-08-15), and
-;;; the history of the two previous attempts is the argument for it.
-;;;
-;;; The scan began as a raw per-line `substring?' for "(bc* " and friends.  That
-;;; matched COMMENTS, so macetes.scm (which mentions `(bc* ' at :134) and
-;;; interactive.scm (a docstring at :2619) were silently never compiled; fixed
-;;; 2026-08-12 by cutting each line at its first `;'.  But cutting at `;' does
-;;; not help with the two shapes that remained, both of which are DATA:
-;;;
-;;;   suggest.scm:2733   (string-append "(bc* '" ...)      -- inside a STRING
-;;;   suggest.scm:3851   (memq (car step) '(bc* fact ta))  -- QUOTED
-;;;   tactics-help.scm   (bc* . "a library theorem's ...")  -- an ALIST KEY, and
-;;;                      (bc* composite (backchain))        -- a table row
-;;;
-;;; so `suggest' and `tactics-help' -- the two copilot files, and the ones most
-;;; likely to be edited -- were skipped by compile-vnb! forever.  A line-based
-;;; scan cannot fix the last two at all: the quote that makes them data is on an
-;;; enclosing line.  Found 2026-08-15 by the user, from a fresh unpack: 31 root
-;;; .com files where this box had 33, and the two missing were exactly those.
-;;;
-;;; The failure is SILENT and it compounds: an uncompiled core file costs the
-;;; whole library load (an interpreted wff.scm once took a 24 s load to over 14
-;;; minutes), and nothing reports it.  So the check now READS the file and looks
-;;; for the macro applied in CODE position.  The reader knows what a string is,
-;;; what a comment is, and what `quote' is; a textual scan can only guess at all
-;;; three.
-
-;;; Is NAME applied anywhere inside FORM, outside quoted data?
-(define (vnb--form-uses-macro? form name)
-  (cond ((not (pair? form)) #f)
-        ((eq? (car form) 'quote) #f)            ; '(bc* ...) is data, not a use
-        ((eq? (car form) name) #t)
-        (else (let loop ((l form))
-                (cond ((not (pair? l)) #f)
-                      ((vnb--form-uses-macro? (car l) name) #t)
-                      (else (loop (cdr l))))))))
-
-(define (vnb-file-uses-bc*-macro? f)
-  (let ((macros (filter (lambda (e) (not (string=? f (cdr e))))
-                        *vnb-top-level-macros*)))
-    (and (pair? macros)
-         (call-with-input-file (string-append *prover-dir* f ".scm")
-           (lambda (port)
-             (let loop ()
-               (let ((form (read port)))
-                 (cond
-                   ((eof-object? form) #f)
-                   ((find-first (lambda (e) (vnb--form-uses-macro? form (car e)))
-                                macros)
-                    #t)
-                   (else (loop))))))))))
 
 ;;; Recompile every file (call manually after editing sources).
 (define (compile-vnb!)

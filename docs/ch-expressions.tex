@@ -4,7 +4,7 @@
 
 The language has two syntactic layers.
 
-The \emph{internal layer} represents every expression as a plain
+The \emph{internal layer}\index{internal layer} represents every expression as a plain
 Lisp S-expression.  This representation is time-tested and deliberately
 simple: it requires no parser, supports straightforward recursive
 processing, and is directly inspectable and constructible at the Scheme
@@ -16,7 +16,7 @@ manipulating S-expressions by hand, loading axioms as quoted lists,
 or writing Scheme code that builds formulas programmatically are all
 legitimate and supported uses.
 
-The \emph{string syntax} is the surface notation accepted by
+The \emph{string syntax}\index{string syntax} is the surface notation accepted by
 \texttt{make-wff-from-string} and emitted by \texttt{wff->string}
 / \texttt{pp}: binary operators are written infix, multi-argument
 terms use functional notation, quantifiers use the binding-list form,
@@ -80,13 +80,13 @@ with well-formed formulas.
 
 \noindent
 The quantifiers \texttt{forall} and \texttt{forsome} range over \emph{all
-classes} (the system is single-sorted).  There is no restriction to sets.
+classes}\index{quantifier!range over all classes} (the system is single-sorted).  There is no restriction to sets.
 
 \subsection{Quantification}
 \label{sec:multiquant}
 
 Both \texttt{forall} and \texttt{forsome} require a bracket-enclosed
-\emph{binding list}, even for a single variable:
+\emph{binding list}\index{binding list}, even for a single variable:
 
 \begin{itemize}
 \item \texttt{forall([binding, ...], body)}
@@ -99,7 +99,7 @@ Both \texttt{forall} and \texttt{forsome} require a bracket-enclosed
 \texttt{forall([x], x = x)}.
 
 \noindent
-Each \emph{binding} in the string syntax is one of:
+Each \emph{binding}\index{binding} in the string syntax is one of:
 
 \begin{itemize}
 \item \texttt{$x$} unrestricted variable ranging over all classes, sets
@@ -111,7 +111,7 @@ Each \emph{binding} in the string syntax is one of:
 \end{itemize}
 
 \noindent
-In the \emph{S-expression syntax} a binding can additionally group
+In the \emph{S-expression syntax}\index{S-expression syntax} a binding can additionally group
 several unrestricted variables into a single spec:
 \[
   \texttt{(forall ((}x_1\ x_2\ \ldots\ x_n\texttt{) ...) body)}
@@ -131,11 +131,11 @@ longer binding list alongside restricted specs.
 Three forms of the same formula are therefore in circulation:
 
 \begin{enumerate}[label=(\arabic*),leftmargin=1.2cm]
-\item the \emph{grouped} binding list,\\
+\item the \emph{grouped}\index{binding list!grouped} binding list,\\
       \texttt{(forall ((x y z)) body)};
-\item the \emph{flat} binding list,\\
+\item the \emph{flat}\index{binding list!flat} binding list,\\
       \texttt{(forall ((x) (y) (z)) body)};
-\item the \emph{fully nested} form,\\
+\item the \emph{fully nested}\index{binding list!fully nested} form,\\
       \texttt{(forall ((x)) (forall ((y)) (forall ((z)) body)))}.
 \end{enumerate}
 
@@ -188,7 +188,7 @@ only runs of the same quantifier; a \texttt{forall} over a
 
 \noindent
 Bindings are processed left to right, outermost first.  Thus in the
-\emph{internal syntax} they expand to fully nested single-variable form
+\emph{internal syntax}\index{internal layer} they expand to fully nested single-variable form
 as follows:
 
 \begin{VNBsnip}
@@ -216,17 +216,17 @@ Such formulas are valid but confusing; users should avoid them.
 \subsection{Equality and quasi-equality}
 \label{sec:equality}
 
-Terms may be \emph{undefined} (e.g.\ an application \texttt{f(x)} when
+Terms may be \emph{undefined}\index{denote} (e.g.\ an application \texttt{f(x)} when
 \texttt{f} is not a function applicable to \texttt{x}).  The system
 provides two equality predicates:
 
-\paragraph{Strict equality \texttt{$a$ = $b$}.}
+\paragraph{Strict equality \texttt{$a$ = $b$}.}\index{strict equality}
 True iff both \texttt{a} and \texttt{b} are defined and equal.
 False if either is undefined.  In particular:
 \begin{itemize}
 \item \texttt{george(s) = 75} is \emph{false} when \texttt{george}
   is not a function.
-\item \texttt{george(s) = george(s)} is \emph{false} for the same
+\item \texttt{george(s) = george(s)} is \emph{false} for the same\index{strict equality!of an undefined term with itself}
   reason.
 \item A term $t$ is defined iff $t = t$:
   $\mathtt{DEF}(t) \;\equiv\; (t = t)$.  Section~\ref{sec:definedness}
@@ -234,7 +234,7 @@ False if either is undefined.  In particular:
 \end{itemize}
 
 
-\paragraph{Quasi-equality \texttt{$a$ == $b$}.}
+\paragraph{Quasi-equality \texttt{$a$ == $b$}.}\index{quasi-equality}
 True iff both \texttt{a} and \texttt{b} are defined and equal, \emph{or}
 both are undefined.  Key properties:
 \begin{itemize}
@@ -254,16 +254,16 @@ and \texttt{george(s) + 1 = 2} is false.
 The converse direction does not hold for the arithmetic symbols.
 \texttt{+}, \texttt{*}, \texttt{-}, \texttt{recip}, \texttt{abs},
 \texttt{conjugate}, \texttt{succ} are primitive operator symbols with
-\emph{closure} axioms only ($a, b \in \mathtt{cc} \Rightarrow a + b \in
+\emph{closure}\index{closure axiom} axioms only ($a, b \in \mathtt{cc} \Rightarrow a + b \in
 \mathtt{cc}$) and no domain: from the definedness of $a + b$ nothing follows
 about $a$ or $b$, and for two objects outside every number system the term
-$a + b$ is simply underdetermined --- not undefined, not defined, unspecified.
+$a + b$ is simply underdetermined --- not undefined, not defined, unspecified.\index{underdetermined term}
 Every proof mechanism types the arguments before it concludes anything about
 the sum, so this is invisible inside a proof; it is visible in a statement
 that applies \texttt{+} to members of an unconstrained class.  The full
 account is Section~\ref{sec:arith-symbols}.
 
-\paragraph{Definitions: \texttt{$t$ := $s$}.}
+\paragraph{Definitions: \texttt{$t$ := $s$}.}\index{defining equation!written with := not =}
 A definition is a different speech act from an equation.  Writing
 \texttt{$t$ := $s$} introduces $t$ \emph{as} $s$: $t$ is defined exactly when
 $s$ is, and then equal --- $t$ inherits its definedness from $s$, having none
@@ -285,7 +285,7 @@ values, not objects of the universe, so nothing is ever applied to them,
 and an undefined $t$ or $s$ raises no question of an application to an
 undefined argument.  (In IMPS~\cite{IMPS}, where formulas are terms of a
 sort of propositions, \texttt{==} is instead an abbreviation, a
-\emph{quasi-constructor}, which the reader expands into
+\emph{quasi-constructor}\index{quasi-constructor}, which the reader expands into
 $(t{\downarrow} \lor s{\downarrow}) \supset t = s$.)
 
 \section{Definedness}
@@ -294,7 +294,7 @@ $(t{\downarrow} \lor s{\downarrow}) \supset t = s$.)
 
 A formula always has a truth value (Remark~\ref{remark:27137-52766-301830}).
 A term need not have a value: it may fail to denote, and is then
-\emph{undefined}.  This section says which terms denote, how VNB states
+\emph{undefined}\index{denote}.  This section says which terms denote, how VNB states
 and proves that a term denotes, how that can fail, and why there is no
 separate predicate for it.
 
@@ -344,7 +344,7 @@ for; the image axiom, for instance, asks for the sethood of $f(x)$.
 
 Two pitfalls:
 \begin{itemize}
-\item $t == t$ is true for every term, defined or not, so it says nothing
+\item $t == t$ is true for every term, defined or not, so it says nothing\index{quasi-equality!says nothing about definedness}
   about $t$;
 \item a defining equation written with $=$ asserts that both sides are
   defined everywhere; use $:=$ (Section~\ref{sec:equality}).
@@ -354,12 +354,15 @@ Two pitfalls:
 
 A proof establishes $t = t$ in one of two ways.
 \begin{itemize}
-\item By the \emph{definedness certificate}
+\item By the \emph{definedness certificate}\index{definedness certificate}
   (Section~\ref{sec:definedness-certificate}), a fixed test on $t$ and
   the context.  It accepts a variable or constant, a class term on
   defined arguments, a term typed or equated in a hypothesis, $f(a)$ with
-  $f$ typed and $a$ in its domain, and a few other forms.  It never
-  accepts a choice, a description or an untyped application.
+  $f$ typed and $a$ in its domain, and a few other forms.  No clause
+  about the form of the term accepts a choice, a description or an
+  untyped application; such a term is accepted only when a hypothesis
+  types it, equates it or makes it denote, as
+  $\mathrm{CHOICE}(A) \in A$ does.
 \item By proving a typing fact $t \in A$, from which $t = t$ follows.
 \end{itemize}
 Two kernel operations need definedness and consult the certificate:
@@ -418,12 +421,12 @@ The system does not have one.
 \section{Class constructors}
 \label{sec:class-set-discipline}
 
-Proper VNB has two kinds of object: \emph{sets} (elements of
-the class $\mathtt{set}$) and \emph{proper classes} (collections that can have
+Proper VNB has two kinds of object: \emph{sets}\index{set} (elements of
+the class $\mathtt{set}$) and \emph{proper classes}\index{proper class} (collections that can have
 members but are not themselves members of anything).  We retain that
 distinction and add a third kind, \emph{functoids}.
 
-A \textbf{functoid} is an operation specified by a \emph{signature declaration},
+A \textbf{functoid}\index{signature declaration}\index{functoid} is an operation specified by a \emph{signature declaration},
 expressed as
 \[
   A_1, \ A_2, \ \cdots, \ A_n \;\to\; B
@@ -436,13 +439,13 @@ question takes $n$ arguments $a_1 \in A_1, a_2 \in A_2, \ldots, a_n
 
 \input{sec-functoids}
 
-The \textbf{primitive class constant} \texttt{set} has the following
+The \textbf{primitive class constant}\index{set@\texttt{set}} \texttt{set} has the following
 property: The formula \texttt{$a$ in set} expresses ``$a$ is a set'';
 there is no separate predicate form \texttt{set($a$)}.  The key axiom
 distinguishing VNB from typed systems: \[
   (a \in b) \;\Longrightarrow\; a \in \mathtt{set}
 \]
-Only sets can be members of anything: membership forces the \emph{left}
+Only sets can be members of anything: membership forces the \emph{left}\index{membership!left argument a set}
 argument to be a set.  The right argument---the containing class---may be
 a proper class.  ($3 \in \mathtt{ord}$ is well-formed even though the
 class of all ordinals is a proper class.)
@@ -451,6 +454,24 @@ Function application is written $f(x_1, \ldots, x_n)$ in both cases:
 for a function $f$ this abbreviates $\texttt{apply-function}(f, x_1, \ldots, x_n)$,
 and for a functoid it abbreviates $\texttt{apply-functoid}(f, x_1, \ldots, x_n)$.
 
+No application operator appears in the expression itself.  In\index{head!variable at the}
+$f(x)$ the symbol $f$ is a constant when it is registered as one (a
+kernel operator, a structure accessor, a defined function, a functoid
+or a predicate); any other symbol is a variable, and $f(x)$ is then
+the application of the function $f$ to~$x$.  (IMPS, by contrast,
+writes application with an explicit constructor.)
+
+This has one consequence worth watching for.  A misspelled constant,\index{misspelled constant}
+such as \texttt{mull(R)} for \texttt{mul(R)}, parses without complaint
+as the function variable \texttt{mull} applied to~$R$.  The resulting
+formula is well-formed and, as a rule, unprovable.  The head-registry
+sweep reports such a head in an installed theorem; nothing reports it
+in a goal typed at the prompt.
+
+An application has at least one argument.  $h()$ is refused for\index{nullary head!refused in VNB syntax}
+every head except \texttt{list()}, the empty list, and
+\texttt{set\_of()}, the empty set.
+
 The subset relation
 \[
   A \subseteq B \;\equiv\; \forall x.\; x \in A \Rightarrow x \in B
@@ -458,16 +479,16 @@ The subset relation
 is a primitive binary predicate written \texttt{A subset B}
 (\texttt{subset-def}).  An immediate corollary of
 \texttt{membership-implies-sethood} is that \emph{every class is a
-subclass of $\mathtt{set}$} (axiom \texttt{subset-set}): only sets can
+subclass of $\mathtt{set}$}\index{class!every class a subclass of \texttt{set}} (axiom \texttt{subset-set}): only sets can
 appear on the left of~$\in$.
 
-The constructors below are \emph{total} functoids: each is defined for
+The constructors below are \emph{total}\index{head!total} functoids: each is defined for
 \emph{any} class arguments and always produces a well-defined class.
-Whether the result is a set depends on a separate \emph{sethood-closure}
+Whether the result is a set depends on a separate \emph{sethood-closure}\index{sethood-closure condition}
 condition on the arguments; those conditions are listed in
 Section~\ref{sec:axioms} and Section~\ref{sec:funapp}.
 Class comprehension $\{x \mid p\}$ is the sole exception: it is a
-\emph{schema}, yielding one instance per syntactically correct formula
+\emph{schema}\index{class comprehension}, yielding one instance per syntactically correct formula
 $p$, each taking $0$ arguments.
 
 \begin{remark}
@@ -475,13 +496,13 @@ Totality is the VNB tradition: \texttt{fun($X$, $Y$)} denotes a
 well-defined class for \emph{any} classes $X, Y$.  Three properties
 must be kept separate:
 \begin{itemize}
-\item \emph{Definability} --- always.
-\item \emph{Non-emptiness} --- only when $X \in \mathtt{set}$.
+\item \emph{Definability}\index{totality} --- always.
+\item \emph{Non-emptiness}\index{fun@\texttt{fun}!at a proper-class domain} --- only when $X \in \mathtt{set}$.
   Functions in VNB are sets of ordered pairs, so a proper-class
   domain forces $\mathtt{fun}(X) = \varnothing$; the existential in
   \texttt{is-fun-def} ($\exists A \in \mathtt{set}.\; f \in
   \mathtt{fun}(A)$) is load-bearing on this point.
-\item \emph{Sethood} --- a set when $X, Y \in \mathtt{set}$
+\item \emph{Sethood}\index{sethood} --- a set when $X, Y \in \mathtt{set}$\index{fun-set-iff@\texttt{fun-set-iff}!one direction only}
   (\texttt{fun-set-iff}).  The converse fails: $\mathtt{fun}(\emptyset, Y)$
   is a set for every class $Y$.
 \end{itemize}
@@ -523,11 +544,11 @@ is a list (the argument is in the comment above the axiom).
 \begin{remark}[Variadic functoids]
 Several of the constructors that follow---\texttt{union},
 \texttt{intersection}, \texttt{cartesian}, and the type constructor
-\texttt{fun}---are \emph{variadic functoids}.  The number of arguments
+\texttt{fun}---are \emph{variadic functoids}\index{functoid!variadic}.  The number of arguments
 varies between invocations but is fixed when the expression is written:
 any \emph{finite} number is allowed.
 
-This is distinct from variadic \emph{functions} of type
+This is distinct from variadic \emph{functions}\index{function!variadic} of type
 $\mathtt{fun}(\mathtt{tuples}(A), B)$, which take a single set-level
 tuple as their one argument (see the remark on $\mathtt{tuples}$ in
 Section~\ref{sec:constructor-examples}), and from fixed-arity functoids
@@ -602,7 +623,7 @@ Section~\ref{sec:nary-proof-commands}.
   The axiom \texttt{fun-domain-apply-def} reads
   $f \in \mathtt{fun}(A) \Rightarrow ((f\,x) = (f\,x) \Leftrightarrow x \in A)$.
   Recall VNB equality is partial: $(t = t)$ is the definedness predicate
-  for $t$, so the iff says \emph{$f(x)$ is defined exactly when $x \in A$}.
+  for $t$, so the iff says \emph{$f(x)$ is defined exactly when $x \in A$}\index{domain!of a function}.
   Consequence: the witness $A$ is unique, justifying ``the'' domain of $f$.
 
 \item \texttt{is-fun($f$)}
@@ -612,7 +633,7 @@ Section~\ref{sec:nary-proof-commands}.
    f \in \mathtt{fun}(A)$.
 
 \item \texttt{dom($f$)}
-  The \emph{domain} of $f$ as a class.  Characterised by membership
+  The \emph{domain}\index{domain!of a function} of $f$ as a class.  Characterised by membership
   (\texttt{dom-membership}):
   $x \in \mathtt{dom}(f) \Leftrightarrow x \in \mathtt{set}
    \land (f\,x) = (f\,x)$, i.e.\ $x$ is a set on which $f$ is defined.
@@ -623,7 +644,7 @@ Section~\ref{sec:nary-proof-commands}.
   (\texttt{dom-of-fun}).
 
 \item \texttt{res($f$, $B$)}
-  The \emph{restriction} of $f$ to $B$.  Semantically
+  The \emph{restriction}\index{restriction} of $f$ to $B$.  Semantically
   $\mathtt{res}(f, B) = \lambda x \in B.\;f(x)$.  Total as a constructor
   (defined for all $f$ and $B$ -- bongo-style); typed by:
   \begin{itemize}
@@ -712,7 +733,7 @@ Section~\ref{sec:nary-proof-commands}.
 \item \texttt{power($A$)}, \texttt{power($A$, $B$)}
   Unary \texttt{power($A$)} is the power set: $x \in C$ iff
   $x \in \mathtt{set}$ and $x \subseteq A$ (\texttt{power-set}).
-  Binary \texttt{power($A$, $B$)} is the function-space exponentiation
+  Binary \texttt{power($A$, $B$)} is the function-space exponentiation\index{power@\texttt{power}!unary and binary}
   $A^B$, axiomatized by \texttt{power-exp}:
   \[
      \mathtt{power}(A, B) \;=\; \mathtt{fun}(B, A)
@@ -733,7 +754,7 @@ above: the binder form makes the family structure explicit.
 \section{Term constructors}
 \label{sec:choice-iota-lambda}
 
-\emph{Term constructors} build syntactic objects whose intended
+\emph{Term constructors}\index{term constructor} build syntactic objects whose intended
 representation are objects in the VNB universe.
 
 \begin{itemize}
@@ -751,7 +772,8 @@ representation are objects in the VNB universe.
   \end{itemize}
   The recursive characterisation is supplied by the constructor
   \texttt{cons}$(x,L)$ and the equation \texttt{length-cons},
-  $\texttt{length}(\texttt{cons}(x,L)) = \texttt{succ}(\texttt{length}(L))$,
+  $\texttt{length}(\texttt{cons}(x,L)) = \texttt{succ}(\texttt{length}(L))$
+  for $x \in \mathtt{set}$ and $L \in \mathtt{tuples}(\mathtt{set})$,
   in \texttt{structure-library/list-recursion.scm}; list induction over
   \texttt{tuples} is a proven theorem, \texttt{tuples-induction}, not a schema
   (Section~\ref{sec:list-recursion}).
@@ -798,14 +820,14 @@ representation are objects in the VNB universe.
 ; installs sqtwo satisfying: sqtwo * sqtwo = 2
 \end{VNBsnip}
 \item \texttt{vnb-lambda([$x_1$ in $A_1$, \ldots, $x_n$ in $A_n$], $\mathit{body}$)}
-  anonymous multi-argument \emph{set-function}; a binder.
+  anonymous multi-argument \emph{set-function}\index{set-function}; a binder.
   Each variable has its own independent domain, exactly as in quantification.
   All domains $A_i$ must belong to \texttt{set}; the result is an element
   of $\mathtt{fun}$.
 
   \begin{quote}
   \textbf{This is not the same construct as \texttt{lambdoid}, and the
-  distinction is the one most worth getting right.}  A \texttt{vnb-lambda}
+  distinction is the one most worth getting right.}\index{vnb-lambda@\texttt{vnb-lambda}!versus \texttt{lambdoid}}  A \texttt{vnb-lambda}
   denotes a \emph{set of ordered pairs} --- an element of some
   $\mathtt{fun}(A,B)$ --- and is an ordinary S-expression.  A
   \texttt{lambdoid} denotes a \emph{functoid}, a tagged record that need not
@@ -823,7 +845,7 @@ representation are objects in the VNB universe.
   Its representation is the raw S-expression
     \texttt{(vnb-lambda $x$ $A$ $\mathit{body}$)} or
     \texttt{(vnb-lambda (list $x_1\,\ldots\,x_n$) $A$ $\mathit{body}$)},
-    where $A$ is the \emph{domain} and lies outside the binder's scope
+    where $A$ is the \emph{domain}\index{domain!of a lambda} and lies outside the binder's scope
     (as in \texttt{sep} and \texttt{big-union}).  The domain is
     \emph{required}: a lambda that does not carry one does not determine
     a function, and without one the typing rule could certify one and the
@@ -863,7 +885,7 @@ representation are objects in the VNB universe.
   \end{multline*}
 
 \item \texttt{lambdoid([$x_1$ in $A_1$, \ldots, $x_n$ in $A_n$], $\mathit{body}$)}
-  the \emph{functoid} binder --- the class-domain sibling of
+  the \emph{functoid}\index{lambdoid@\texttt{lambdoid}} binder --- the class-domain sibling of
   \texttt{vnb-lambda}, and the only surface form that produces a functoid.
   The domains $A_i$ may be arbitrary classes (including proper classes such as
   \texttt{ord}).  The result is a tagged record at the meta-level; it does not
@@ -872,7 +894,7 @@ representation are objects in the VNB universe.
 \end{itemize}
 
 \begin{remark}[Functoids as meta-level objects]
-\texttt{lambdoid} produces a \emph{functoid record} at the implementation
+\texttt{lambdoid} produces a \emph{functoid record}\index{functoid record} at the implementation
 level --- a tagged Scheme structure distinct from plain S-expressions and from
 VNB sets or classes.  (\texttt{vnb-lambda} does not: it is a plain
 S-expression, and a set.)  This design follows the IMPS
@@ -907,7 +929,7 @@ For example, $\texttt{nth}(3,\,[a,b,c,c,e])$ reduces to $c$.
 \end{remark}
 
 \begin{remark}[Indexing convention: lists are 1-indexed]
-Tuples / lists in VNB are \emph{1-indexed}: \texttt{nth}$(i, L)$ is valid
+Tuples / lists in VNB are \emph{1-indexed}\index{indexing!1-based}: \texttt{nth}$(i, L)$ is valid
 for $1 \le i \le \texttt{length}(L)$, and $\texttt{nth}(1,\,[a, b, c]) = a$.
 Lists and functions on initial segments of $\mathtt{nn}$ are genuinely
 different things, and we do \emph{not} reduce one to the other.  When an
@@ -922,7 +944,7 @@ that mentions \texttt{nth} or \texttt{length} (\texttt{make-set-membership},
 \texttt{choice}, \texttt{iota}, \texttt{vnb-lambda}, and \texttt{lambdoid} all
 participate correctly in \texttt{free-vars}, \texttt{subst-free},
 \texttt{alpha-equiv?}, and macete pattern-matching.  \texttt{lambdoid} produces
-a \emph{functoid record} --- a Scheme tagged structure separate from
+a \emph{functoid record}\index{functoid record} --- a Scheme tagged structure separate from
 S-expressions --- so it is never accidentally mistaken for an ordinary term by
 the expression machinery.  \texttt{vnb-lambda} needs no such tag: it \emph{is}
 an ordinary term, and each of those walkers has an explicit
@@ -943,7 +965,7 @@ GEORGE(s)           ; syntactically valid, but may be undefined
 \begin{remark}[Curried vs.\ tupled application]
 \label{sec:curried-tupled-apply}
 The string-syntax form $f(a_1,\,\ldots,\,a_n)$ parses verbatim into the
-\emph{curried} S-expression
+\emph{curried}\index{curried application} S-expression
 \[
   (f\ a_1\ a_2\ \ldots\ a_n)
 \]
@@ -971,7 +993,7 @@ These are definitions in \texttt{theorem-library/axioms.scm}, not
 kernel rules.  No arity-4 definition exists yet; one is added by
 declaration when needed.
 
-There is none for $n = 1$, and there must not be one.  A
+There is none for $n = 1$, and there must not be one.  A\index{apply-tupling@\texttt{apply-tupling-$n$}!none for $n=1$}
 one-argument application \emph{is} the unary apply.  The equation
 \[
   (f\ a)\ \mathrel{==}\ (f\ (\textsc{list}\ a)) \quad\text{for every } f
@@ -1079,7 +1101,7 @@ not cover: $\mathtt{cartesian}(A_1, \ldots, A_n)$ fixes the arity $n$ at
 the time the expression is written, whereas $\mathtt{tuples}(A)$ lets $n$
 range over all natural numbers.
 
-This supports \emph{variadic} functions whose single argument is a tuple
+This supports \emph{variadic}\index{function!variadic} functions whose single argument is a tuple
 of any length: an element of $\mathtt{fun}(\mathtt{tuples}(A), B)$ takes
 one tuple and returns a value in $B$.  This is \emph{not} the same as a
 fixed-arity $n$-ary function, which has type
@@ -1099,15 +1121,15 @@ $\mathtt{fun}(A', B)$ with $A' = \mathtt{tuples}(A)$.
 A compound term \texttt{$h$($a_1,\ldots,a_n$)} has a head $h$ of one
 of three forms.
 \begin{itemize}
-\item A \emph{registered head}: a symbol in the constant-head registry
+\item A \emph{registered head}\index{head!registered}: a symbol in the constant-head registry
   below.  This covers the kernel operators (\texttt{cartesian},
   \texttt{union}, \texttt{in}, \ldots), structure accessors, defined
   functions, functoids and predicates.  It names something fixed and is
   never substituted for.
-\item A \emph{compound term}, as in \texttt{mul(s)(a, b)}, whose head is
+\item A \emph{compound term}\index{head!compound term as}, as in \texttt{mul(s)(a, b)}, whose head is
   \texttt{mul(s)}.  Its variables are collected and substituted like
   those of any other subterm.
-\item Any other symbol: a \emph{variable} applied as a function.  It
+\item Any other symbol: a \emph{variable}\index{head!variable at the} applied as a function.  It
   \emph{is} substituted for, and counted as free.
 \end{itemize}
 In this section ``constant'' means a registered head, not only a
@@ -1118,7 +1140,7 @@ Substitution (\texttt{subst-free}) and free-variable collection
 nothing in the S-expression \texttt{($h$ \ldots)} marks which a symbol
 $h$ is.
 
-The \emph{constant-head registry} supplies the missing information.
+The \emph{constant-head registry}\index{constant-head registry} supplies the missing information.
 Every constant head is registered with a kind tag; any head absent from
 the registry is treated as a variable.  The kinds are:
 \begin{itemize}
@@ -1136,7 +1158,7 @@ The registry is therefore not fixed: it grows as a theory is built, so
 declaring a structure or adding a definition extends the set of symbols
 that count as constant heads.
 
-\begin{remark}[The case-fold trap, and how the library forbids it]
+\begin{remark}[The case-fold trap, and how the library forbids it]\index{case folding}
 \label{rem:case-fold}
 The reader case-folds symbols.  A bound variable whose name case-folds
 to a registered constant cannot be applied as a function --- the head
@@ -1146,11 +1168,11 @@ library clean.  First, structure accessors are given \emph{distinctive}
 names (\texttt{carr}, \texttt{pts}, \texttt{dist}, \texttt{iden}, \texttt{mul},
 \texttt{vec}, \ldots) precisely so they never collide with the natural
 element variables (\texttt{a}, \texttt{x}, \texttt{d}, \texttt{e}, \ldots).
-Second, \texttt{constant-binder-audit} walks every installed formula and
+Second, \texttt{constant-binder-audit} walks every installed formula and\index{constant-binder-audit@\texttt{constant-binder-audit}}
 \emph{hard-fails the load}, with a deliberately loud banner, if any binder
 variable is named like a registered \texttt{accessor}, \texttt{operator},
 \texttt{defined-fn}, \texttt{functoid}, or \texttt{predicate}.  Its companion
-\texttt{case-fold-audit} catches the binder-over-binder case, and
+\texttt{case-fold-audit} catches the binder-over-binder case, and\index{case-fold-audit@\texttt{case-fold-audit}}
 \texttt{functoid-binder-audit} the same collision one level deeper, in a
 \texttt{def-functoid} body --- which \texttt{case-fold-audit} cannot see, since
 it walks the theorem table only.
@@ -1222,7 +1244,7 @@ Expression & Key property \\
 
 The syntax extends the bounded-variable binding form
 \texttt{[$x$ in $A$]} to allow the bound variable to be a
-\emph{tuple pattern}:
+\emph{tuple pattern}\index{tuple pattern}:
 \[
   \texttt{[[$x_1$, \ldots, $x_k$] in $A$]}
 \]

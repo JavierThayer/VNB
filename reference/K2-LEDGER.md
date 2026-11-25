@@ -37,10 +37,10 @@ DERIVABLE(T), so is the conclusion (meta-report Claim 1.2).
 | letter | meaning | what the theorem is |
 |---|---|---|
 | C | The kernel figure IS a core figure (same hypotheses, same side conditions). | the closure law `derivable-<core rule>` |
-| B | The kernel figure differs from a core figure by a small step (the BRIDGE): the kernel replaces a formula the core keeps, or omits a premise the core states. The kernel relation is transcribed (`REL-R-K`, meta-nbg.scm) and its admissibility is proven. | `adm-R-k` (meta-nbg-laws.scm section B) |
+| B | The kernel figure differs from a core figure by a small step (the BRIDGE): the kernel replaces a formula the core keeps, or omits a premise the core states. The kernel relation is transcribed (`REL-R-K`, meta-nbg.scm) and its admissibility is proven. | `adm-R-k` (meta-nbg-laws.scm section B; rows 7 and 17, section F, K2R5) |
 | B* | As B, when the omitted premise is the definedness  G => t = t  of a term the kernel certifies. Two kernel forms: `REL-R-K`, t certified by one member of the context (CERT-SET); `REL-R-KD`, [G, t = t] in DEF-DERIVABLE(T), the sequents the rows of section 3 reach. A certificate that uses an open row is not covered. | `adm-R-k`, `adm-R-kd` (meta-nbg-laws.scm sections B, D) |
 | D | Not a core rule; transcribed as REL-R and DERIVED in full over the core. For rows 30, 32 and 52 the relation is the OWED form (the definedness of a class as a hypothesis, DS-53); the certified omission is a -K form or open (section 5). | `adm-R` (a derivation template) |
-| PS | A rewriting rule admissible at ANY FINITE SET of positions of any stage (REL-R-S over REWRS(J), meta-nbg.scm section E): the kernel's simultaneous rewrite read as a chain of one-position rewrites in the order of the walk (right conjunct first at AND, left disjunct first at OR, consequent first at IMPLIES). The one-position forms `adm-R-1` (stages up to 5) and `adm-R-7` (all stages) stay. | `adm-R-s` (meta-nbg-laws.scm section E; from `adm-rewrite-s`, `adm-rewrite-hyp-s`, `crs-s`, `rewrs-*`) |
+| PS | A rewriting rule admissible at ANY FINITE SET of positions of any stage (REL-R-S over REWRS(J), meta-nbg.scm section E; with the kernel's owed sequents as further hypotheses REL-R-SW, section F.4, `adm-R-sw`, K2R5): the kernel's simultaneous rewrite read as a chain of one-position rewrites in the order of the walk (right conjunct first at AND, left disjunct first at OR, consequent first at IMPLIES). The one-position forms `adm-R-1` (stages up to 5) and `adm-R-7` (all stages) stay. | `adm-R-s` (meta-nbg-laws.scm section E; from `adm-rewrite-s`, `adm-rewrite-hyp-s`, `crs-s`, `rewrs-*`) |
 | S1 | (no row) Proven for a special case only. | -- |
 | P1 | (no row) One rewrite at one position only. | -- |
 | T | Transcribed, not proven. | none |
@@ -54,7 +54,7 @@ have their bridge stated and proven (agent METACORE, 2026-10-29; landed with W1 
 laws file of the same name. "10-22" is the form in the old ledger; its row numbers are kept (row 9 was
 truth-intro).
 
-| # | rule | 10-22 | 11-20 | relation | discharging theorem(s) | open |
+| # | rule | 10-22 | 11-23 | relation | discharging theorem(s) | open |
 |---|---|---|---|---|---|---|
 | 1 | and-intro | C | C | CR-AND-INTRO | derivable-and-intro | -- |
 | 2 | or-intro-left | C | C | CR-OR-INTRO-LEFT | derivable-or-intro-left | -- |
@@ -62,7 +62,7 @@ truth-intro).
 | 4 | implies-intro | C | C | CR-IMPLIES-INTRO | derivable-implies-intro | -- |
 | 5 | not-intro | C | C | CR-NOT-INTRO | derivable-not-intro | -- |
 | 6 | iff-intro | C | C | CR-IFF-INTRO | derivable-iff-intro | -- |
-| 7 | forall-intro | C | C | CR-FORALL-INTRO | derivable-forall-intro | eigenvariable condition in named vs locally nameless syntax (K3) |
+| 7 | forall-intro | C | B | REL-FORALL-INTRO-K (mn F.1: a chain of k >= 1 universals, guarded and unguarded links, FI-LINK); CR-FORALL-INTRO is k = 1 unguarded | adm-forall-intro-k, fi-chain (mnL F.1: implies-intro at each guard, forall-intro, innermost first); derivable-forall-intro | eigenvariable condition in named vs locally nameless syntax (K3) |
 | 8 | forsome-intro | C+ | B* | REL-FORSOME-INTRO-K, -KD (mn) | adm-forsome-intro-k (mnL; uses adm-true-walk, adm-strict-atom, adm-cert), adm-forsome-intro-kd; the owed form is CR-FORSOME-INTRO | the open rows of section 3 |
 | 9 | truth-intro | C | retired | -- | (CR-TRUTH-INTRO stays in the core; derivable-truth-intro) | -- |
 | 10 | and-elim | C+ | B | REL-AND-ELIM-K (mn) | adm-and-elim-k | -- |
@@ -72,7 +72,7 @@ truth-intro).
 | 14 | forsome-elim | C+ | B | REL-FORSOME-ELIM-K (mn), REL-ADDS-NOTHING-K | adm-forsome-elim-k, ctx-fv-minus, adm-adds-nothing-k | -- |
 | 15 | forall-elim | C+ | B* | REL-FORALL-ELIM-K, -KD (mn), REL-ADDS-NOTHING-K; the owed form is CR-FORALL-ELIM | adm-forall-elim-k, adm-forall-elim-kd, adm-adds-nothing-k; derivable-forall-elim | the open rows of section 3; checker re-runs pi--defined? (K3) |
 | 16 | assumption | C | C | CR-ASSUMPTION | derivable-assumption | -- |
-| 17 | theorem-assumption | C | C | CR-THEOREM-ASSUMPTION | derivable-theorem-assumption | that T is the installed table (K5) |
+| 17 | theorem-assumption | C | B | REL-THEOREM-ASSUMPTION-K (mn F.2: the context form, S in T a sentence), REL-ADDS-NOTHING-K; CR-THEOREM-ASSUMPTION is the goal form | adm-theorem-assumption-k (mnL F.2: CR-THEOREM-ASSUMPTION + cut), adm-adds-nothing-k; derivable-theorem-assumption | that T is the installed table (K5) |
 | 18 | cut | C | C | CR-CUT | derivable-cut | -- |
 | 19 | weakening | C | C | CR-WEAKENING | derivable-weakening | -- |
 | 20 | detach | D | D | REL-DETACH (mc 6) | adm-detach (mcL) | -- |
@@ -87,7 +87,7 @@ truth-intro).
 | 29 | cartesian-elim | T | D | REL-CARTESIAN-ELIM (mi) | adm-cartesian-elim (miL) | -- |
 | 30 | tuples-intro | D | D | REL-TUPLES-INTRO (n >= 1), REL-TUPLES-INTRO-0 (the empty tuple, owed [g, A = A]) (mc 6); REL-TUPLES-INTRO-0K (mn, A certified by a context member) | adm-tuples-intro, adm-tuples-intro-0 (mcL), adm-tuples-intro-0k (mnL) | certified omission through a composition of the rows (no -KD form) |
 | 31 | tuples-elim | D | D | REL-TUPLES-ELIM (mc 6) | adm-tuples-elim (mcL) | -- |
-| 32 | union-intro | D | D | REL-UNION-INTRO (mc 6), the OWED form: the membership, then [g, S_i = S_i] for every entry | adm-union-intro (via derivable-union-mem-c); derivable-union-mem-u | OPEN: the certified omission (the kernel omits the k-th entry and every entry its certificate accepts; not transcribed) |
+| 32 | union-intro | D | D | REL-UNION-INTRO (mc 6), the OWED form; REL-UNION-INTRO-B (mn F.3, K2R5), the form AS BUILT: no sequent for S_k, one owed sequent per distinct uncertified entry, any order, a certified entry through DEF-DERIVABLE(T) or one context member (CERT-SET) | adm-union-intro (via derivable-union-mem-c); adm-union-intro-b (mnL F.3: S_k by def-strict-in-r, the rows by def-derivable-sub, a context member by adm-cert); derivable-union-mem-u | an entry certified through a clause that is no row of DEF-RULE (section 3's open rows; CENSUS case (a)) |
 | 33 | union-elim | D | D | REL-UNION-ELIM (mc 6) | adm-union-elim | -- |
 | 34 | intersection-intro | D | D | REL-INTERSECTION-INTRO (mc 6) | adm-intersection-intro | -- |
 | 35 | intersection-elim | D | D | REL-INTERSECTION-ELIM (mc 6) | adm-intersection-elim | -- |
@@ -132,12 +132,12 @@ rows. That the kernel's acceptance through rows puts [G, t = t] in DEF-DERIVABLE
 | t in _ in context | CR-DEF-STRICT-IN-L | def-strict-in-l-admitted | core |
 | _ in t in context | CR-DEF-STRICT-IN-R | (closure law) | core |
 | t = _ / _ = t in context | DEF-STRICT-EQ-L/-R | adm-def-strict-eq-l, adm-def-strict-eq-r | derived |
-| t outside binders in a true IN / = / <= / < (and SEP conjuncts) | DEF-STRICT-HYP, STRICT-ATOM, TRUE-REACH | def-strict-hyp-derived, adm-strict-walk, adm-true-walk, adm-strict-atom | derived |
+| t outside binders in a true IN / = / <= / < (and SEP conjuncts) | DEF-STRICT-HYP, STRICT-ATOM, TRUE-REACH; the step STRICT-STEP through CR-DEF-STRICT-ARG | def-strict-hyp-derived, adm-strict-walk, adm-true-walk, adm-strict-atom; def-strict-arg-admitted, adm-def-strict-arg-holds | derived; the step goes down the codes of STRICT-HEAD (7, 8, 11-19, 30, 31 and, STRICT12 11-23, the twelve fixed heads 33-44) at the arities of HEAD-AR (K2R5) |
 | structure hypothesis IS-X(t) / t in X | DEF-STRUCT-HYP | def-struct-hyp-derived | derived |
 | predicate hypothesis, any arity, leading FORSOMEs, nested, parent chain | DEF-PRED-HYP-N, DEF-CERT-HYP, CERT-SET | def-pred-hyp-n-derived, def-cert-hyp-derived, adm-cert, adm-pred-unfold-n | derived |
 | accessor ACC(s) under IS-X(s) | DEF-PRED-HYP-N | as above | derived |
 | LIST of sets | CR-DEF-LIST | def-list-admitted | core (PAIR, SINGLETON: no head code) |
-| total class constructor on certified arguments | CR-DEF-TOTAL | def-total-admitted | core, for the codes in TOTAL-HEAD |
+| total class constructor on certified arguments | CR-DEF-TOTAL | def-total-admitted | core, for the codes in TOTAL-HEAD at the arities of HEAD-AR (K2R5; the twelve heads 33-44 added) |
 | SEP / BIG-UNION / VNB-LAMBDA over a certified domain, predicative body | CR-DEF-BINDER | def-binder-admitted | core |
 | COMP, predicative condition | CR-DEF-COMP | adm-def-comp-holds | core |
 | NTH(k, LIST l), the list certified | DEF-NTH-LIST | def-nth-list-derived | derived |
@@ -154,11 +154,11 @@ rows. That the kernel's acceptance through rows puts [G, t = t] in DEF-DERIVABLE
 
 ## 4. Changes since the ledger of 2026-10-22
 
-| form | 10-22 | 11-20 | change |
+| form | 10-22 | 11-23 | change |
 |---|---|---|---|
-| C | 20 | 19 | truth-intro retired (11-19) |
+| C | 20 | 17 | truth-intro retired (11-19); rows 7, 17 to B (K2R5, 11-23) |
 | C+ | 10 | 0 | bridges proven (METACORE, landed in 2e287dbb): 5 to B, 5 to B*; the -KD forms over DEF-DERIVABLE (BRIDGE, 11-19) |
-| B | -- | 5 | rows 10, 11, 13, 14, 51 |
+| B | -- | 7 | rows 10, 11, 13, 14, 51; 7, 17 (K2R5) |
 | B* | -- | 5 | rows 8, 15, 24, 26, 27 |
 | S1 | 1 | 0 | row 52 to D (POSN, 11-19: every length n >= 1) |
 | D | 15 | 19 | rows 28, 29 (METACORE), 49 (METACORE), 52 (POSN) |
@@ -192,8 +192,32 @@ Other changes in the relations:
 
 | item | rows | what it needs |
 |---|---|---|
-| certified omission, union-intro | 32 | a transcription of the kernel figure without the sequents of the k-th entry and of the entries the certificate accepts, and its admissibility (the k-th entry by def-strict-in-r; the others by lemma (*)) |
+| certified omission, union-intro | 32 | CLOSED for the rows (K2R5: REL-UNION-INTRO-B, adm-union-intro-b); open only for an entry certified through a clause that is no row (CENSUS case (a), section 3) |
 | certified omission, lambda-type at a binder list | 52 | a -K (and -KD) form of REL-LAMBDA-TYPE-N |
 | certified omission through a composition of the rows | 30, 52 | -KD forms of REL-TUPLES-INTRO-0K and REL-LAMBDA-TYPE-K over DEF-DERIVABLE, as for the B* rows |
 | the open rows of lemma (*) | 8, 15, 24, 26, 27 | section 3 |
 | the PS exclusions | 36-38, 53-58 | binder-scope licence of lambda-beta; binder-domain reads; chain of conditions; numeral/succ bridge |
+| PS figures with owed hypotheses | 36, 37, 55, 56, 57, 58 | CLOSED (K2R5: REL-R-SW, adm-R-sw, meta-nbg-laws.scm F.4): the owed sequents and minor premises as further hypotheses; what stays open is the reading of the kernel's acceptance as the -S instance once they are derivable (K3) |
+
+## 6. K2R5 (2026-11-23): arity and the twelve heads
+
+* HEAD-AR(h, n) (mc 4.7) names the axiom arities; CR-DEF-TOTAL, CR-DEF-STRICT-ARG, DEF-TOTAL, DEF-STRICT-ARG and
+  STRICT-STEP require it.  => succ() = succ() is no instance (def-total-refuses-nullary-succ, mcL).
+* TOTAL-HEAD (not STRICT-HEAD at K2R5: the reading did not state their strictness; added by STRICT12, section 7) gains the fixed heads 33-44 (COMPLEMENT-IN, POWER, IMAGE, ORD-SEGMENT, INJECTION,
+  BIJECTION, MATRIX, MAKE-SET, PARTIAL-FUN, DOM, RES, SQN); the functoid rows of FUN-DEF take 32 and 45 on.
+* REL-UNION-ELIM carries n >= 2 (kernel formation); derivable-union-mem-u gains the antecedent 2 <= LENGTH(l).
+
+## 7. STRICT12 (2026-11-23): the twelve fixed heads are strict (the user's decision D1)
+
+* STRICT-HEAD (mc 4.7) gains the fixed heads 33-44 (COMPLEMENT-IN, POWER at one argument, IMAGE, ORD-SEGMENT,
+  INJECTION, BIJECTION, MATRIX, MAKE-SET, PARTIAL-FUN, DOM, RES, SQN) as its last disjunct; CR-DEF-STRICT-ARG,
+  DEF-STRICT-ARG and STRICT-STEP read them at the arities of HEAD-AR.  No statement of an existing theorem changes.
+* The reading (docs/ch-meta-soundness.tex, section "Terms") needs one sentence: an application of one of these heads
+  to a non-denoting argument denotes nothing.  The catalog axioms constrain them only at denoting arguments (every
+  instantiation owes definedness, DS-19), so the choice is free; SQN is strict under the elimination map (its body
+  FUN(NN, a) is strict).
+* New theorem def-strict-arg-make-set (mcL): [g, a = a] from [g, MAKE-SET(a) = MAKE-SET(a)].
+* Kernel side: pi--sob-walk (live and the staged powerfix copy) and chk-sob walk every one of the twelve (SQN through
+  its body); the kernel is not narrower than the core for them.  Outside the core: the staged walk refuses a total
+  head at a wrong arity (agrees with HEAD-AR); the live builder walk and the live checker chk-sob check no arity
+  (K2R5's M2: wider than STRICT-STEP at a wrong arity, which the reading's "Other arities" clause covers).

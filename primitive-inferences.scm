@@ -810,6 +810,25 @@
 ;;; Class constructors that are TOTAL over classes (defined on ANY arguments,
 ;;; set or not -- library.scm): so a tree built from them over defined args is
 ;;; defined.  Conservative whitelist; extend only with genuinely-total ops.
+;; POWERARITY (2026-11-22, the user; META CENSUS finding): POWER is total only as the POWER SET,
+;; POWER(A), with one argument.  Case folding makes the exponentiation `power' (x^n, two
+;; arguments) the same symbol; x^n is partial (power-typing-nonneg: x in CC, n in NN), so the
+;; total-term clause must not certify it.  A two-argument POWER is certified from the context.
+;; HEADARITY (2026-11-23, the user; META THREAD finding B): a head is total only at the
+;; arities its axioms are about.  The heads below are certified by this clause at exactly
+;; the listed numbers of arguments; a head not listed keeps its old reading (UNION and
+;; INTERSECTION n-ary, CARTESIAN and TUPLES checked by make-wff).  SQN at another arity falls
+;; through to `pi--functoid-instance', which checks the arity itself.
+(define *pi-total-head-arities*
+  '((POWER 1) (COMPLEMENT-IN 2) (IMAGE 2) (ORD-SEGMENT 1) (INJECTION 2) (BIJECTION 2)
+    (MATRIX 1) (MAKE-SET 1) (PARTIAL-FUN 1 2) (DOM 1) (RES 2) (SQN 1)
+    ;; succ and succ_ORD: no other door checks their arity (make-wff, parser)
+    (succ 1) (succ_ORD 1)))
+(define (pi--total-head? t)
+  (and (pair? t) (symbol? (car t)) (memq (car t) *total-term-heads*) (list? t)
+       (let ((a (assq (car t) *pi-total-head-arities*)))
+         (or (not a) (and (memv (- (length t) 1) (cdr a)) #t)))))
+
 (define *total-term-heads*
   '(UNION INTERSECTION COMPLEMENT-IN CARTESIAN
     ;; LIST, PAIR and SINGLETON LEFT this list on 2026-10-01 (the user, notes-54): a
@@ -854,7 +873,7 @@
     ;; W1 (METACORE finding 1): a COMP body is total only with a PREDICATIVE condition (NBG)
     ((eq? (car body) 'COMP)
      (and (= (length body) 3) (not (pi--comp-unconfined-binder (caddr body)))))
-    ((memq (car body) *total-term-heads*)
+    ((pi--total-head? body)                                         ; POWERARITY
      (every (lambda (a) (pi--body-shape-total? a depth)) (cdr body)))
     ((and (symbol? (car body)) (pi--functoid-body (car body)))
      => (lambda (b)
@@ -889,7 +908,7 @@
   (cond
     ((not (pair? t)) #t)
     ((pi--arith-number? t) #t)
-    ((and (memq (car t) *total-term-heads*)
+    ((and (pi--total-head? t)                                       ; POWERARITY
           (every term-self-defined? (cdr t))) #t)
     ;; the binder comprehensions denote when their DOMAIN does (4a); COMP when its condition is predicative
     ((and (memq (car t) '(SEP BIG-UNION)) (= (length t) 4))
@@ -1230,6 +1249,13 @@
                                (subst-free* (map cons (map car (functoid-bindings ftd)) args)
                                             (functoid-body ftd))
                                (+ depth 1))))))
+    ;; A TOTAL HEAD AT A WRONG ARITY CERTIFIES NOTHING BELOW IT (2026-11-23, the user's decision on
+    ;; META's K2R5 note M2).  The core's STRICT-STEP requires HEAD-AR, so a strict step through such a
+    ;; term would be read by the kernel outside the core.  Same arity table as pi--total-head?.
+    ((and (symbol? (car e)) (assq (car e) *pi-total-head-arities*)
+          (not (and (list? e)
+                    (memv (- (length e) 1) (cdr (assq (car e) *pi-total-head-arities*))))))
+     #f)
     ;; every position, the HEAD included: application is strict in its operator
     (else (any (lambda (x) (pi--sob-walk t x depth)) e))))
 (declare-binder-walker! 'pi--sob-walk
@@ -1368,7 +1394,7 @@
     ;; a list, pair or singleton: every component a SET (notes-54, 2026-10-01)
     ((and (symbol? (car t)) (memq (car t) *pi-set-component-heads*))
      (pi--sets-defined? asms t depth))
-    ((and (symbol? (car t)) (memq (car t) *total-term-heads*))
+    ((pi--total-head? t)                                            ; POWERARITY
      (every (lambda (a) (pi--defined? asms a depth)) (cdr t)))
     ;; a set-building binder over a defined domain denotes -- when its condition /
     ;; body is PREDICATIVE (NBGSEP, 2026-10-25): NBG has the class {x in A | p}
@@ -1400,6 +1426,11 @@
           (every (lambda (a) (pi--number-typed? asms a)) (cdr t))) #t)
     ;; nested arithmetic over certified numbers (2026-10-09, the user's decision)
     ((and (symbol? (car t)) (memq (car t) *pi-arith-total-heads*)
+          (pi--number-class asms t 0)) #t)
+    ;; POWERARITY (2026-11-22): x ^ n, the TWO-argument POWER, is defined when n is typed in NN and
+    ;; x in a number class -- pi--number-class's POWER row (licences power-typing-nonneg,
+    ;; power-closed-at).  It is no longer certified by the total-term clause above.
+    ((and (eq? (car t) 'POWER) (= (length t) 3)
           (pi--number-class asms t 0)) #t)
     ;; LENGTH t for a t the context types in a class of TUPLES (through SEP
     ;; domains and functoid bodies: MAT -> MATRIX -> TUPLES)

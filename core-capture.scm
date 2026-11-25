@@ -459,7 +459,11 @@
           ((and (eq? cmd 'mac) (cadr (assq '*macete-spawn-conditions?* dyn)))
            (cons 'macm args))
           ((eq? cmd 'ineq) (cons 'ineq (if (list? (car args)) (car args) args)))
-          ((eq? cmd 'sos) (cons 'sos args))
+          ;; 2026-11-22: pi-sos! takes ONE argument, the list of terms to square; the
+          ;; page spreads it, as for `ineq', because the replay row reads `t*'
+          ;; (any number of terms).  Unspread, the oracle was handed a list of one
+          ;; list and declined every `sos' step on replay.
+          ((eq? cmd 'sos) (cons 'sos (if (and (pair? args) (list? (car args))) (car args) args)))
           (#t (cons cmd args)))))
 
 ;;; The kernel citations an inference makes: (ta . NAME), (macete . NAME), (oracle . VERB).
@@ -706,11 +710,16 @@
         (let* ((free (cc--free-symbols-of-steps steps))
                (mints (filter (lambda (m) (hash-table-ref/default free m #f))
                               (cc--delete-duplicates-eq (cc--mints-since dg))))
+               ;; 2026-11-23 (haar-mean-add): a canonical name vK that already occurs
+               ;; on the page as another symbol (a variable BOUND in a cited theorem,
+               ;; say `v2') is skipped: renaming a mint onto it put the mint inside
+               ;; that binder's scope, and the replayer read the occurrence as bound.
                (alist (let lp ((ms mints) (i 1) (acc '()))
                         (if (null? ms) (reverse acc)
-                            (lp (cdr ms) (+ i 1)
-                                (cons (cons (car ms) (string->symbol (string-append "v" (number->string i))))
-                                      acc))))))
+                            (let ((c (string->symbol (string-append "v" (number->string i)))))
+                              (if (and (hash-table-ref/default present c #f) (not (memq c mints)))
+                                  (lp ms (+ i 1) acc)
+                                  (lp (cdr ms) (+ i 1) (cons (cons (car ms) c) acc))))))))
           (if (any (lambda (p) (and (hash-table-ref/default present (cdr p) #f)
                                     (not (assq (cdr p) alist))))
                    alist)
@@ -773,7 +782,12 @@
     (if (cc--set-equal? bill ledger-bill)
         (set! *cc-bill-agree* (+ *cc-bill-agree* 1))
         (set! *cc-bill-differ* (cons (list name bill ledger-bill) *cc-bill-differ*)))
-    (if (not (cc--set-equal? ors lors))
+    ;; 2026-11-22 (the user): only an OMISSION is reported -- an oracle the kernel's
+    ;; proof calls that the printed list leaves out.  The printed list also counts
+    ;; the oracles of steps and citations the extracted proof does not use (it is
+    ;; computed from the whole script, as the bill is), so a printed oracle the
+    ;; kernel's list lacks is by definition, not a discrepancy.
+    (if (not (every (lambda (o) (memq o lors)) ors))
         (set! *cc-oracle-differ* (cons (list name ors lors) *cc-oracle-differ*)))
     bill))
 

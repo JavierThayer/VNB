@@ -7,13 +7,285 @@ This chapter walks through installing the system, the interactive workspace, and
 \label{sec:quickstart-chap}
 
 \section{Installation and startup}
+\label{sec:install}
 
-\subsection{Requirements}
+This section takes a new reader from an empty machine to a running VNB workspace.
+It assumes Linux or macOS and a terminal; each command is typed at the shell prompt.
+A line beginning with \texttt{\#} is a comment and is not typed.
 
-MIT/GNU~Scheme~12.1, and GNU~Emacs~\cite{Emacs} (for the interactive workspace).
-A \texttt{Makefile} at the root of the tree wraps the steps below
-(\texttt{make help} lists them).
-No other dependencies.
+\subsection{What is needed}
+\label{sec:install-needs}
+
+\begin{itemize}
+\item MIT/GNU~Scheme\index{MIT/GNU Scheme!version required} \emph{release 12.1}.
+  No other release works: the compiled files and the saved image are tied to the exact
+  Scheme build that wrote them.
+\item GNU~Emacs~\cite{Emacs}\index{GNU Emacs!installing}, for the workspace.
+  Any recent release will do (29 or later).
+\item \texttt{git}, \texttt{make} and \texttt{python3}.
+\item For printed proofs (\texttt{display-proof}) and rendered formulas in the workspace:
+  a \LaTeX{} system with \texttt{pdflatex} and \texttt{dvipng}.
+  For the structure graph: Graphviz (\texttt{dot}).
+  Without them VNB runs; only those features are missing.
+\item About 4\,GB of memory and 2\,GB of free disk space.
+\end{itemize}
+
+The first-time setup takes about 40 minutes on a recent laptop.
+It is done once.
+
+\subsection{Step 1: open a terminal}
+
+On Linux, open the terminal application of the desktop.
+On macOS, open \emph{Terminal} (in \emph{Applications}, \emph{Utilities}).
+
+On macOS, install the command-line developer tools and Homebrew\index{Homebrew} first,
+if they are not already present.  The first command opens a dialog; accept it.
+The second is the installer published at \texttt{https://brew.sh}.
+
+\begin{VNBsnip}
+xcode-select --install
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+\end{VNBsnip}
+
+\noindent
+Homebrew prints two or three lines at the end, under ``Next steps'', that add it to the
+search path.  Type them as printed.
+
+\subsection{Step 2: install MIT/GNU Scheme 12.1}
+\label{sec:install-scheme}
+\index{MIT/GNU Scheme!installing}
+
+\paragraph{Linux.}
+First ask the package manager which release it offers.  On Debian and Ubuntu:
+
+\begin{VNBsnip}
+apt policy mit-scheme
+\end{VNBsnip}
+
+\noindent
+If the line \texttt{Candidate:} shows \texttt{12.1}, install it and go to the check below:
+
+\begin{VNBsnip}
+sudo apt install mit-scheme
+\end{VNBsnip}
+
+\noindent
+Otherwise (Ubuntu 22.04, for instance, offers 11.2), build 12.1 from the GNU release.
+The build needs only a C compiler, and takes a few minutes:
+
+\begin{VNBsnip}
+sudo apt remove mit-scheme       # only if an older release is installed
+sudo apt install build-essential libncurses-dev m4 wget
+cd /tmp
+wget https://ftp.gnu.org/gnu/mit-scheme/stable.pkg/12.1/mit-scheme-12.1-x86-64.tar.gz
+tar xzf mit-scheme-12.1-x86-64.tar.gz
+cd mit-scheme-12.1/src
+./configure
+make
+sudo make install
+\end{VNBsnip}
+
+\noindent
+This installs into \texttt{/usr/local}, where the package manager does not replace it.
+On a Linux machine with an ARM processor, the file to fetch is
+\texttt{mit-scheme-12.1-aarch64le.tar.gz} instead; the other lines are the same.
+On Fedora and other distributions without a 12.1 package, use the same build;
+the first two lines become the distribution's own commands for removing a package and
+for installing a C compiler, \texttt{ncurses} development files and \texttt{m4}.
+
+\paragraph{macOS.}
+
+\begin{VNBsnip}
+brew install mit-scheme
+\end{VNBsnip}
+
+\noindent
+On a Mac with an Apple processor (M1 and later), Homebrew installs a build of
+Scheme that interprets portable byte code instead of producing native code.
+VNB has not been run on that build, and it is expected to be much slower.
+The steps in this section have been run on Linux; on macOS they are untested.
+
+\paragraph{The check.}
+Close the terminal window, open a new one, and type:
+
+\begin{VNBsnip}
+mit-scheme --version < /dev/null
+\end{VNBsnip}
+
+\noindent
+The first line must read \texttt{MIT/GNU Scheme 12.1}.  If it shows another release,
+an older Scheme is earlier on the search path: \texttt{which -a mit-scheme} lists every
+copy, and the one to remove is the one that is not 12.1.
+
+\subsection{Step 3: install GNU Emacs and the optional tools}
+\label{sec:install-emacs}
+
+\paragraph{Linux} (Debian and Ubuntu):
+
+\begin{VNBsnip}
+sudo apt install emacs git make python3
+sudo apt install texlive-latex-extra dvipng graphviz   # optional
+\end{VNBsnip}
+
+\paragraph{macOS:}
+
+\begin{VNBsnip}
+brew install --cask emacs
+brew install git graphviz
+brew install --cask mactex-no-gui                      # optional, large
+\end{VNBsnip}
+
+\noindent
+Check that the shell finds Emacs: \texttt{emacs --version} prints \texttt{GNU Emacs}
+and a release number.
+
+\subsection{Step 4: get VNB}
+\label{sec:install-clone}
+\index{git clone@\texttt{git clone}}
+
+VNB is published at \texttt{https://github.com/JavierThayer/VNB}.  Copy it into a
+directory \texttt{prover} in your home directory:
+
+\begin{VNBsnip}
+cd ~
+git clone https://github.com/JavierThayer/VNB.git prover
+cd ~/prover
+\end{VNBsnip}
+
+\noindent
+The \texttt{README.md} in that directory explains how to verify that the copy is the one
+its author published (Section ``Verifying a release'').  The rest of this section assumes
+the current directory is \texttt{\textasciitilde/prover}.
+
+\subsection{Step 5: check the machine}
+\index{make doctor@\texttt{make doctor}}
+
+\begin{VNBsnip}
+make doctor
+\end{VNBsnip}
+
+\noindent
+It prints one line per tool.  The line \texttt{scheme} must say 12.1, and \texttt{emacs}
+must be found.  On a new copy it also reports \texttt{compiled core files at the root: 0}
+and \texttt{saved image: none}; the next step makes both.
+
+\subsection{Step 6: compile and build the saved image}
+\label{sec:install-setup}
+\index{make setup@\texttt{make setup}}
+
+\begin{VNBsnip}
+make setup
+\end{VNBsnip}
+
+\noindent
+This checks the machine again (\texttt{make doctor}), then loads the whole library once.
+As each source file is reached, it is first compiled to native code if it has no current
+compiled file (Section~\ref{sec:compile-first}).
+The proofs are not re-run: each theorem is installed from the certificate that records
+its checked proof\index{certificate!installing from}.
+At the end the loaded library is saved as a heap image,
+\texttt{vnb.band}\index{band (saved image)}, from which later sessions start in seconds.
+
+\noindent
+On a machine with two processor cores and 8\,GB of memory (an Amazon \texttt{m7i.large})
+it took 37 minutes, and used at most 1.8\,GB of memory.  It ends with the line
+\texttt{setup done.}  Do not run a second Scheme program on the machine while it runs.
+
+\subsection{Step 7: start the workspace}
+
+\begin{VNBsnip}
+make run
+\end{VNBsnip}
+
+\noindent
+An Emacs window opens with the VNB menu and toolbar (Section~\ref{sec:emacs}).
+From now on this command, or \texttt{\textasciitilde/prover/VNB}, is all that is needed.
+
+\subsection{Step 8 (optional): run the test suite}
+\index{make check@\texttt{make check}}\index{test suite!running}
+
+\begin{VNBsnip}
+make check
+\end{VNBsnip}
+
+\noindent
+It takes about 45 minutes and ends with a line
+\texttt{=== SUMMARY: N passed, 0 failed ===}.  Any other ending means the installation
+is not sound; the file \texttt{test-suite.log} holds the details.
+
+\paragraph{Re-checking every proof.}
+\index{make exam@\texttt{make exam}}
+\texttt{make setup} installs each theorem from its certificate.  To re-run every proof
+instead, use
+
+\begin{VNBsnip}
+make exam
+\end{VNBsnip}
+
+\noindent
+It builds the same saved image from one load in which every proof is checked again.
+It needs a machine with 16\,GB of memory; on a machine with 16\,GB and four processor
+cores it takes about 7 hours.
+
+\subsection{When something goes wrong}
+\label{sec:install-trouble}
+
+\begin{description}
+\item[\texttt{make doctor} reports a Scheme other than 12.1.]
+  Repeat Step~2.  If compiled files were made with the other release, remove them before
+  compiling again: \texttt{make clean-binaries}, then \texttt{make setup}.
+\item[Everything is very slow.]
+  The tree is not compiled.  \texttt{make doctor} shows \texttt{compiled core files at the
+  root: 0}.  Run \texttt{make setup}.
+\item[\texttt{make setup} stops with \texttt{Aborting!: out of memory}.]
+  The machine has less memory than the build needs.  Close other programs and run it
+  again.
+\item[The workspace says the prover is still loading for minutes.]
+  There is no saved image, or it is older than a source file.  Quit Emacs, run
+  \texttt{make band}, and start again.
+\end{description}
+
+\subsection{Updating}
+\index{updating VNB}
+
+To bring in a newer version later:
+
+\begin{VNBsnip}
+cd ~/prover
+git pull
+make band
+\end{VNBsnip}
+
+\noindent
+\texttt{make band} compiles the files that changed, as \texttt{make setup} does, and
+saves a new image.
+
+\subsection{Compiled and interpreted files}
+\label{sec:compile-first}
+
+Compiled files (\texttt{.com}, \texttt{.bin}) are not in the repository, so a new copy
+is \emph{interpreted}\index{compiled file!versus interpreted} until it is compiled.
+An interpreted tree runs correctly, and nothing in its output says so; only the clock
+does.  A library load from source takes over an hour where a compiled one takes minutes.
+
+\texttt{make setup} and \texttt{make band} compile as they load: a file with no current
+compiled file is compiled just before it is loaded.  The loader compares modification
+times, so a \texttt{.com} older than its \texttt{.scm} is ignored.
+
+After editing a source file inside a session, recompile it before running anything.
+From a session that has loaded \texttt{load.scm}:
+
+\begin{VNBsnip}
+(compile-vnb!)               # incremental: skips files whose .com is current
+\end{VNBsnip}
+
+\noindent
+A stale \texttt{.com} is harmless for a proof script and costly for a core file; it is
+the usual explanation for a session that has become slow.
+A small number of files are compiled by nobody, deliberately: those that use a
+top-level macro, listed in \texttt{*vnb-no-compile-files*} or detected by the loader.
+They load from source at no measurable cost, their work being done in the compiled
+procedures they call.
 
 \subsection{Directory layout}
 
@@ -21,40 +293,6 @@ The prover lives in \texttt{\textasciitilde/prover/}: the executable
 script \texttt{prover} and the loader \texttt{load.scm} are the only
 two files you need to know about to get started.  See
 Appendix~\ref{app:source} for a per-file overview.
-
-\subsection{Compile the tree first}
-\label{sec:compile-first}
-
-Compiled binaries (\texttt{.com}, \texttt{.bin}) are excluded from both the
-repository and the distributed archive, so a freshly cloned or unpacked tree is
-\emph{interpreted}.  It will run correctly, and nothing in its output will say
-that it is doing so; only the clock will.  On a modest machine the difference is
-between a library load of seconds and one of minutes, and likewise for the
-full test suite.
-
-Compile once, after obtaining the tree.  This includes one load from source:
-
-\begin{VNBsnip}
-~/prover/VNB-with-compile    # compile every source file, then launch
-\end{VNBsnip}
-
-Thereafter recompile only what has changed.  From a session that has already
-loaded \texttt{load.scm}:
-
-\begin{VNBsnip}
-(compile-vnb!)               # incremental: skips files whose .com is current
-\end{VNBsnip}
-
-After editing a source file, recompile it before running anything.  The
-loader compares modification times: a \texttt{.com} older than its
-\texttt{.scm} is ignored and the file loads from source.  That is harmless
-for a proof script and costly for a core file, and it is the usual
-explanation for a session that has become slow.  The question to ask is
-whether \emph{that file} is compiled.  A small number of files are compiled
-by nobody, deliberately: those that use a top-level macro, which
-\texttt{compile-vnb!} lists in \texttt{*vnb-no-compile-files*} and skips.  They
-load from source at no measurable cost, their work being done in the compiled
-procedures they call.
 
 \section{Starting the checker}
 
@@ -95,28 +333,28 @@ They fall into groups; the list is not exhaustive and the workspace itself is
 the authority.
 
 \begin{itemize}
-\item \textbf{Starting work.}  \textbf{Start Proof} enters a formula in string
+\item \textbf{Starting work.}\index{VNB menu!Start Proof}  \textbf{Start Proof} enters a formula in string
   syntax, switches to the Focus Workspace and begins the proof;
-  \textbf{Load Proof Drive} runs a prepared script and stops on the leaf it
-  leaves open; \textbf{Calculator} evaluates an arithmetic expression;
-  \textbf{Build Structure} defines a new structure and saves it to a file in
+  \textbf{Load Proof Drive}\index{VNB menu!Load Proof Drive} runs a prepared script and stops on the leaf it
+  leaves open; \textbf{Calculator}\index{VNB menu!Calculator} evaluates an arithmetic expression;
+  \textbf{Build Structure}\index{VNB menu!Build Structure} defines a new structure and saves it to a file in
   \texttt{structure-library/}.
-\item \textbf{Looking things up.}  \textbf{What Is\ldots?}, \textbf{Show Theorems},
-  \textbf{Find Theorem}, \textbf{Show PSS}, \textbf{Definitions},
-  \textbf{Describe Structure}, \textbf{Structure Manual} and
-  \textbf{Notes} show a structure, a number or constant, the installed
+\item \textbf{Looking things up.}\index{VNB menu!What Is\ldots?}\index{VNB menu!Show Theorems}  \textbf{What Is\ldots?}, \textbf{Show Theorems},
+  \textbf{Find Theorem}\index{VNB menu!Show PSS}\index{VNB menu!Find Theorem}\index{VNB menu!Definitions}, \textbf{Show PSS}, \textbf{Definitions},
+  \textbf{Describe Structure}\index{VNB menu!Structure Manual}\index{VNB menu!Describe Structure}, \textbf{Structure Manual} and
+  \textbf{Notes}\index{VNB menu!Notes} show a structure, a number or constant, the installed
   theorems, the Proof Support Set, definitions, a structure card, all
-  structures in one document, or a hand-written note.  \textbf{Proof as PDF}
+  structures in one document, or a hand-written note.  \textbf{Proof as PDF}\index{VNB menu!Proof as PDF}
   typesets a stored proof.
-\item \textbf{Browsing the library.}  \textbf{Browse Library},
-  \textbf{Fingerprint Index}, \textbf{Structure Graph}, \textbf{Library
-  (HTML)} and \textbf{Browser Home} open the generated reference pages, some
+\item \textbf{Browsing the library.}\index{VNB menu!Browse Library}  \textbf{Browse Library},
+  \textbf{Fingerprint Index}\index{VNB menu!Structure Graph}\index{VNB menu!Library (HTML)}\index{VNB menu!Fingerprint Index}, \textbf{Structure Graph}, \textbf{Library
+  (HTML)} and \textbf{Browser Home}\index{VNB menu!Browser Home} open the generated reference pages, some
   of them in a browser.
-\item \textbf{Learning and scratch work.}  \textbf{Examples} steps through
-  worked example proofs; \textbf{Scratch Workspace} is a Lisp-interaction
+\item \textbf{Learning and scratch work.}\index{VNB menu!Examples}  \textbf{Examples} steps through
+  worked example proofs; \textbf{Scratch Workspace}\index{VNB menu!Scratch Workspace} is a Lisp-interaction
   sheet whose \texttt{C-j} sends an expression or region to the prover.
-\item \textbf{Session.}  \textbf{Save Session} writes every proof completed
-  in the session to one re-loadable script; \textbf{Quit} shuts down the
+\item \textbf{Session.}\index{VNB menu!Save Session}  \textbf{Save Session} writes every proof completed
+  in the session to one re-loadable script; \textbf{Quit}\index{VNB menu!Quit} shuts down the
   prover and exits.
 \end{itemize}
 
@@ -132,20 +370,20 @@ the goal you are currently focused on, with its assumptions, and, above it, a
 short row of buttons (\texttt{vnb-launch--paint-proof-1}):
 
 \begin{itemize}
-\item \textbf{What now?} --- asks the copilot what to try on the focused
+\item \textbf{What now?}\index{Focus Workspace!What now?} --- asks the copilot what to try on the focused
   goal; each suggested move can be run from there.
-\item \textbf{What is\ldots?} --- looks up a structure, number or constant.
-\item \textbf{Preamble} --- runs the editable rule file on the focused goal:
+\item \textbf{What is\ldots?}\index{Focus Workspace!What is\ldots?} --- looks up a structure, number or constant.
+\item \textbf{Preamble}\index{Focus Workspace!Preamble} --- runs the editable rule file on the focused goal:
   routine steps, then a report of what fired and where it stopped.
-\item \textbf{Graph} --- walks the deduction graph one sequent node at a
+\item \textbf{Graph}\index{Focus Workspace!Graph} --- walks the deduction graph one sequent node at a
   time, closed branches included (shown only while a proof is open).
-\item \textbf{Undo} --- rolls back the last step (shown only while a proof
+\item \textbf{Undo}\index{Focus Workspace!Undo} --- rolls back the last step (shown only while a proof
   is open).
 \end{itemize}
 
 \noindent
 The tactics themselves are not buttons.  They run from single-letter keys,
-printed at the foot of the workspace in groups: \emph{goal} (\texttt{d} direct
+printed at the foot of the workspace in groups: \emph{goal}\index{Focus Workspace!keys} (\texttt{d} direct
 inference, \texttt{u} undo), \emph{hypotheses} (\texttt{a} assume,
 \texttt{A} assume all, \texttt{D} decompose a hypothesis, \texttt{e}
 separation elimination), \emph{rewriting} (\texttt{m} on the goal,
@@ -169,7 +407,7 @@ tactic can be typed directly in the REPL described below.
 
 A bird's-eye view of every open goal in the current proof.  Each
 goal is rendered as assumptions above a sequent arrow above the
-goal formula, with a \textbf{Focus on this} button beside it.
+goal formula, with a \textbf{Focus on this}\index{Focus Workspace!Focus on this} button beside it.
 The current focus is marked with a small triangle.  Use this
 workspace to navigate large proofs or to remember which goals are
 still open.
@@ -197,18 +435,18 @@ you see.
 
 \subsection{Display preferences}
 
-The \textbf{Display} submenu of the VNB menu offers the usual
+The \textbf{Display}\index{VNB menu!Display} submenu of the VNB menu offers the usual
 adjustments: frame size, position, font family and size,
 foreground/background/cursor colours.  Any change is saved
 automatically to \texttt{\textasciitilde/.vnb-display.el}, so the
 next \texttt{VNB} launch reopens the frame exactly the way you
-left it.  \textbf{Reset to Defaults} restores the built-in
+left it.  \textbf{Reset to Defaults}\index{VNB menu!Display!Reset to Defaults} restores the built-in
 appearance and removes the saved file.
 
 \subsection{Advanced: the bare REPL}
 
 Sitting behind the styled workspaces is an ordinary MIT~Scheme
-REPL.  Open it with \textbf{Show Scratch Pad (advanced)} from the VNB
+REPL.  Open it with \textbf{Show Scratch Pad (advanced)}\index{VNB menu!Show Scratch Pad (advanced)} from the VNB
 menu, or skip the workspaces entirely:
 
 \begin{VNBsnip}
@@ -380,29 +618,29 @@ performs a position-typed walk of its argument and signals an error
 rather than wrap a malformed expression.  The checks are:
 \begin{sloppypar}
 \begin{itemize}
-\item \textbf{Numbers in wff positions} are rejected:
+\item \textbf{Numbers in wff positions}\index{wff check!number in a wff position} are rejected:
   \texttt{(make-wff-from-string "1 and 35")} $\Rightarrow$ ``number in wff
   position 1''.
-\item \textbf{Term-forming heads in wff positions} are rejected:
+\item \textbf{Term-forming heads in wff positions}\index{wff check!term-forming head in a wff position} are rejected:
   \texttt{(make-wff-from-string "choice(A)")} as a top-level wff fails because
   \texttt{choice} produces a term, not a wff.
-\item \textbf{Wff-forming heads in term positions} are rejected:
+\item \textbf{Wff-forming heads in term positions}\index{wff check!wff-forming head in a term position} are rejected:
   \texttt{(make-wff-from-string "(A and B) in C")} fails because \texttt{A and B}
   is a wff and the first argument of \texttt{in} must be a term.
-\item \textbf{Bare symbols in wff positions} are rejected.  Only
+\item \textbf{Bare symbols in wff positions}\index{wff check!bare symbol in a wff position} are rejected.  Only
   \texttt{truth} and \texttt{falsity} are valid bare-symbol wffs;
   anything else (e.g.\ \texttt{A implies B}) is an error.
-\item \textbf{Free-symbol role conflicts}: a symbol that appears free
+\item \textbf{Free-symbol role conflicts}\index{wff check!free-symbol role conflict}: a symbol that appears free
   in both wff and term positions in the same formula is rejected.
-\item \textbf{Wff-position binders}: a binder whose body uses the
+\item \textbf{Wff-position binders}\index{wff check!wff-position binder}: a binder whose body uses the
   bound variable in wff position is rejected within its scope.  This
   catches \texttt{forall([p], p implies p)}: \texttt{p} is bound as a
   class variable but the body uses it as a proposition.
-\item \textbf{Bound vs.\ free same-name use} is \emph{accepted with a
+\item \textbf{Bound vs.\ free same-name use}\index{wff check!bound and free use of one name} is \emph{accepted with a
   warning}.  In \texttt{forall([a], a in nn) implies a in zz} the
   inner \texttt{a} is bound and the outer \texttt{a} is free.  The
   validator emits a \texttt{;; warning} but does not reject.
-\item \textbf{Arities and bound-variable shapes} are checked: every
+\item \textbf{Arities and bound-variable shapes}\index{wff check!arity and bound-variable shape} are checked: every
   connective and quantifier gets the right number of arguments;
   \texttt{forall}, \texttt{forsome}, \texttt{iota}, \texttt{comp},
   \texttt{sep}, \texttt{big-union} and \texttt{vnb-lambda} bound variables must be
@@ -414,7 +652,7 @@ rather than wrap a malformed expression.  The checks are:
 %
 \begin{remark}\label{remark:27135-34761-138906}
 %
-The set-theoretic \texttt{power(A)} (power set) and arithmetic
+The set-theoretic \texttt{power(A)} (power set) and arithmetic\index{power@\texttt{power}!unary and binary}
 \texttt{x \^{} n} (exponentiation) share the same underlying symbol because
 MIT~Scheme reads identifiers case-insensitively; \texttt{make-wff}
 distinguishes them by arity (1 vs.\ 2 arguments).  All downstream

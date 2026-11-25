@@ -1,4 +1,4 @@
-%% ch-meta-k2.tex -- Part 2 (\ref{part:meta}), chapter 2: admissibility of the kernel rules over the core (K2).
+%% ch-meta-k2.tex -- Part 2 (\ref{part:meta}), its second chapter: admissibility of the kernel rules over the core (K2).
 %% Sources: structure-library/meta-*.scm, theorem-library/meta-*-laws.scm; the per-rule ledger
 %% reference/K2-LEDGER.md.  Cites the design specification as \DS{n}.
 \providecommand{\DS}[1]{\hyperref[ds:#1]{DS-#1}}
@@ -8,84 +8,320 @@
 \providecommand{\FV}{\mathrm{FV}}
 %% A core figure in a table cell: \Rl{hypotheses}{conclusion}.
 \providecommand{\Rl}[2]{$\frac{#1}{#2}$}
-\providecommand{\Sq}{\Rightarrow}
+\providecommand{\Sq}{\Longrightarrow}
 
 \chapter{Admissibility over the core}
 \label{ch:meta-k2}
 
 This chapter states what is proven, inside VNB, about the kernel's
 rules.  The route is K2 (\DS{8}): formulas and sequents are encoded as
-sets, a small system of rules called the \emph{core} is defined, and each
-non-oracle kernel rule is proven \emph{admissible} over it.  What has to
-be trusted is thereby reduced from the 57 checked relations to the core.
+sets, a small system of rules called the \emph{core}\index{core} is defined, and each
+non-oracle kernel rule is proven \emph{admissible}\index{admissible rule} over it.  For the
+cases covered (Section~\ref{sec:meta-coverage}), and given K3, what has
+to be trusted is thereby reduced from the 57 relations the checkers
+enforce to the core.
+
+The chapter runs as follows.  Section~\ref{sec:meta-encoding} encodes
+formulas and terms as sets.  Section~\ref{sec:meta-derivable} defines
+sequents and derivability over the core, and
+Section~\ref{sec:meta-core} lists the 56 core rules.
+Section~\ref{sec:meta-k2-statement} states K2, and
+Section~\ref{sec:meta-coverage} says for which rules, and in which
+cases, it is proven.
+
+The remaining sections supply the proofs that are not closure laws.
+Section~\ref{sec:meta-bridges} gives the bridges between a kernel rule
+and the core rule of the same name.
+Section~\ref{sec:meta-owed} treats the rules that owe the definedness of
+a class, and Section~\ref{sec:meta-positions} the rewriting rules at
+several positions.  Section~\ref{sec:meta-lemma-star} states the
+definedness lemma, on which the bridges of
+Section~\ref{sec:meta-bridge-defined} rest.
+
+A few words recur.  A term \emph{denotes} when it has a value
+(Section~\ref{sec:definedness}); the equation $t = t$ says that $t$
+denotes.  A \emph{quasi-equation}\index{quasi-equality} $s \equiv t$ holds when both sides
+are undefined, or both are defined and equal
+(Section~\ref{sec:equality}).  A constructor is \emph{strict}\index{head!strict} in an
+argument when the term denotes only if that argument does, and
+\emph{total}\index{head!total} when the term denotes whenever all its arguments do.  An
+atom is strict at a position when its truth requires the term there to
+denote, as $t \in A$ requires $t$.  A condition or body is
+\emph{predicative}\index{predicative} when every quantifier in it ranges over sets
+(Section~\ref{sec:meta-predicative}).
 
 The definitions are in \texttt{structure-library/meta-*.scm}, the
 theorems in the files of the same names in \texttt{theorem-library/},
 all in the library \texttt{meta}.  Every theorem bills
-\texttt{modulo 0}.
+\texttt{modulo 0}: it rests on no unproven statement
+(Chapter~\ref{ch:provenance}).  Like every theorem of the library, they are re-proven
+by the nightly exam, and their certificates depend on the definitions
+their statements use (\DS{17}): a change to a core relation
+invalidates the certificate of every META theorem that rests on it.
 
 %% =========================================================
 \section{The encoding}\label{sec:meta-encoding}
 
-The rules are schemas, and VNB has no formula variables, so formulas
-are VNB objects.  The encoding is locally nameless (\DS{10}): a bound
-variable is a de~Bruijn index, a free variable a name.
-Alpha-equivalence is then equality, and substitution for a free name is
-structural.
+The kernel's rules are \emph{schemas}\index{schema}.  A schema is not a formula: its
+letters stand for formulas ($A$, $B$, $P$), terms ($s$, $t$), variables
+($x$, $y$) or contexts ($\Gamma$), and each choice of them gives an
+\emph{instance}\index{instance!of a schema}, one inference.
 
-Every node is a literal list whose first entry is a numeral tag:
+A schema may restrict its letters, by the shape of its figure and by
+its side condition.  In \texttt{and-intro}
+(page~\pageref{core:and-intro}) $\Gamma$, $A$ and $B$ are arbitrary.
+\texttt{eq-subst} passes from $P[z:=t]$ to $P[z:=s]$ only when
+$s = t$, $t = s$ or a quasi-equation between them is in $\Gamma$;
+\texttt{forall-intro} needs a variable $y$ free in neither $\Gamma$ nor
+$B$.
+
+To state a rule as one VNB theorem would mean quantifying over its
+letters, and VNB cannot do that for formulas.  Its variables range over
+classes, and a formula is not a class: its value is \textsc{truth} or
+\textsc{falsity}, and neither is an object of the VNB universe.  (In
+the terms of IMPS~\cite{IMPS}, VNB has no sort of propositions.)
+
+So each formula, and each term, is represented by a member of
+$\mathrm{SET}$ of a special kind: a nested list of numerals, built from
+the tags below, called its \emph{encoding}\index{encoding}.  A rule becomes a relation
+between encodings, which holds of a list of hypothesis sequents and a
+conclusion sequent exactly when they form an instance of the rule
+(Section~\ref{sec:meta-derivable}).  Quantifying over encodings takes
+the place of quantifying over formulas.
+
+The encoding is \emph{locally nameless}\index{locally nameless} (\DS{10}): free variables keep
+their names, and bound variables lose theirs.  A free variable is
+encoded by its name (itself a numeral).  A bound variable is encoded by
+a \emph{de~Bruijn index}\index{de Bruijn index}: the number of bound variables introduced
+between the variable and the binder that binds it, counting from 0.
+Every binder binds one variable except \texttt{if}, which binds none, so\index{if@\texttt{if}!binds no variable}
+an \texttt{if} in between adds nothing to the count.
+
+For example, $\forall x.\,\forall y.\,(x \in y)$ and $\forall u.\,\forall
+v.\,(u \in v)$ have the same encoding, in which $x$ becomes index~1 (one
+bound variable, $y$, is introduced in between) and $y$ index~0.  In
+$\forall y.\,(x \in y)$, with $x$ free, $x$ keeps its name.
+
+Two consequences make the encoding convenient.  Formulas that differ
+only in the names of bound variables (alpha-equivalent formulas) have
+equal encodings, so no renaming relation is needed.  And substituting
+a term for a free name cannot capture a variable of the term, since the
+binders inside the formula bind no names; substitution is a plain
+recursion on the list structure.
+
+The nested list that encodes a formula or term is best read as a
+tree.  Each part of the formula or term (a variable, a constant, an
+application of a head to arguments, a binder) becomes a \emph{node}\index{encoding!node} of
+the tree, and each node is itself a list whose first entry, a numeral
+\emph{tag}\index{encoding!tag}, says which of the five kinds it is:
 \[
 \begin{gathered}
 \mathrm{EFVAR}(n)=[0,n],\quad \mathrm{EBVAR}(k)=[1,k],\quad
 \mathrm{ECONST}(c)=[2,c],\\
-\mathrm{EAPP}(h,l)=[3,h,l],\quad \mathrm{EBIND}(h,n,a,b)=[4,h,n,a,b].
+\mathrm{EAPP}(h,l)=[3,h,l],\quad \mathrm{EBIND}(h,m,a,b)=[4,h,m,a,b].
 \end{gathered}
 \]
-$h$ is a numeral head code, $l$ a list of nodes, $a$ the list of
-arguments outside a binder (the domain of \texttt{sep},
-\texttt{big-union}, \texttt{vnb-lambda}) and $b$ its body.
+Here $n$ in $\mathrm{EFVAR}(n)$ is the variable's name, $k$ a de~Bruijn
+index and $c$ the number of a constant.  An even constant code $2j$ is
+the numeral $j$; an odd code names a constant class ($1$ is
+$\mathrm{SET}$) or a predicate.  $h$ is a numeral \emph{head
+code}\index{head code}, naming the head (\hyperref[def:meta-head]{Section~\ref*{sec:meta-k1-check}}):
+the operator or predicate ($\in$, $\wedge$, \texttt{union}, \ldots), and $l$ the list of its argument nodes.  In
+$\mathrm{EBIND}$, $m$ is the number of variables bound, $a$ the list of
+arguments outside the binder (the domain of \texttt{sep},
+\texttt{big-union}, \texttt{vnb-lambda}) and $b$ the body, in which the
+indices $0, \ldots, m-1$ refer to the bound variables.
 
-$\mathrm{EXPR}$ is a union over $\mathtt{nn}$ of stages.  The free
-names $\FV$, the opening of an index $\mathrm{OPEN}$, the substitution
-$\mathrm{SUBST}$ and local closure $\mathrm{LC}$ are defined by
-recursion on the stage, with the usual substitution lemmas.  A
-well-formedness predicate separates terms from formulas by head code.
-$\mathrm{CLF}$ is the set of sentences (closed formulas), $\mathrm{CLT}$
-the set of closed terms.
+For example, $x \in y$ with $x$, $y$ free and named 5 and 6 is
+$\mathrm{EAPP}(7, [[0,5], [0,6]]) = [3, 7, [[0,5],[0,6]]]$, since the
+head code of $\in$ is 7.
 
-Predicate constants have codes ($\mathrm{PRED\text{-}CODE}$).  A
-functoid application is $\mathrm{EAPP}(h,l)$ with $h\geq 32$, read
-through a table $\mathrm{FUN\text{-}DEF}$ of rows $(h, n, b)$
-(\DS{44}).  The tables hold the rows the META theorems need; filling
-them for the whole library is the translator's task (K3).
+$\mathrm{EXPR}$, the set of all nodes, is the union over $n \in\index{EXPR@$\mathrm{EXPR}$}
+\mathrm{NN}$ of the \emph{stages}\index{encoding!stage} $\mathrm{EXPR}_n$, the nodes of depth
+at most $n$.  $\FV(e)$ is the set of free names of $e$;
+$\mathrm{OPEN}(b,k,t)$, \emph{opening}\index{opening (a body)} the body $b$ at $t$, replaces
+the index $k$ in $b$ by the term $t$;
+$\mathrm{SUBST}$ replaces a free name by a term; $\mathrm{LC}(e)$ says
+that $e$ is \emph{locally closed}\index{locally closed}, that is, has no dangling index (none
+that a binder inside $e$ does not bind).  These are defined by
+recursion on the stage, with the usual substitution lemmas.
 
-In what follows formulas are written in ordinary notation for their
-encodings: $A \wedge B$ for $\mathrm{ENC\text{-}AND}(A,B)$, $B[x:=t]$ for
-$\mathrm{OPEN}(B,0,t)$, and so on.
+A well-formedness predicate separates terms from formulas by head code.
+$\mathrm{CLF}$ is the set of locally closed well-formed formulas: free\index{CLF@$\mathrm{CLF}$, $\mathrm{CLT}$}
+names are allowed, dangling indices are not.  A free name in such a
+formula stands for a free variable of the sequent, an eigenvariable for
+example.  $\mathrm{CLT}$ is the same for terms.
+
+The head codes are these.
+\begin{center}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.46\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+codes & in an application node & in a binder node \\
+\midrule
+0--10 & a formula: \textsc{truth}, \textsc{falsity}, the connectives
+  ($\wedge$ is 3), $\in$ (7), $=$, $\equiv$; 10 a predicate application & -- \\
+11--19 & a term: \texttt{union}, \texttt{intersection},
+  \texttt{cartesian}, \texttt{tuples}, \texttt{nth}, \ldots,
+  \texttt{fun} & -- \\
+20--29 & a term & 20--27 the binders: $\forall$, $\exists$, \texttt{sep},
+  \texttt{comp}, \texttt{big-union}, $\iota$, \texttt{vnb-lambda},
+  \texttt{if} \\
+30--31 & a term: the named term constants $\mathrm{succ}$ (30) and
+  $\mathrm{succ}_{\mathrm{ORD}}$ (31) & -- \\
+32 & a term: a functoid head, the one entry of
+  $\mathrm{FUN\text{-}DEF}$ & -- \\
+33--44 & a term: the twelve fixed total heads (below) & -- \\
+45 on & a term: functoid heads & -- \\
+\bottomrule
+\end{tabular}
+\end{center}
+Every code from 11 on builds a term in an application node.  The
+twelve fixed total heads are $\mathrm{COMPLEMENT\text{-}IN}$ (33),\index{head!fixed total (the twelve)}
+$\mathrm{POWER}$, the power set (34), $\mathrm{IMAGE}$ (35),
+$\mathrm{ORD\text{-}SEGMENT}$ (36), $\mathrm{INJECTION}$ (37),
+$\mathrm{BIJECTION}$ (38), $\mathrm{MATRIX}$ (39),
+$\mathrm{MAKE\text{-}SET}$ (40), $\mathrm{PARTIAL\text{-}FUN}$ (41),
+$\mathrm{DOM}$ (42), $\mathrm{RES}$ (43) and $\mathrm{SQN}$ (44).
+$\mathrm{SQN}$ is a defined functoid with a fixed code, so it has no
+entry of $\mathrm{FUN\text{-}DEF}$; its unfolding
+$\mathrm{SQN}(a) \equiv \mathrm{FUN}(\mathrm{NN}, a)$ is a member of
+$T$, an encoded definitional axiom (K3).
+
+The well-formedness predicate does not check the number of arguments\index{arity!wrong, of a term head}
+of a term head: $\mathrm{TUPLES}$ with three arguments is a well-formed
+term.  The definedness rules check it.  The predicate
+$\mathrm{HEAD\text{-}AR}(h, n)$ says that the head $h$ applied to $n$\index{HEAD-AR@$\mathrm{HEAD\text{-}AR}$}
+arguments is at an arity its axioms are about, and def-total and
+def-strict-arg (Section~\ref{sec:meta-core}) require it.
+$\mathrm{HEAD\text{-}AR}$ holds for $\in$ and $=$ at two arguments;
+$\mathrm{UNION}$ and $\mathrm{INTERSECTION}$ at two or more;
+$\mathrm{CARTESIAN}$ at one or more; $\mathrm{LIST}$ at any number;
+$\mathrm{FUN}$ and $\mathrm{PARTIAL\text{-}FUN}$ at one or two;
+$\mathrm{NTH}$, $\mathrm{APPLY}$, $\mathrm{COMPLEMENT\text{-}IN}$,
+$\mathrm{IMAGE}$, $\mathrm{INJECTION}$, $\mathrm{BIJECTION}$ and
+$\mathrm{RES}$ at two; and $\mathrm{TUPLES}$, $\mathrm{LENGTH}$,
+$\mathrm{succ}$, $\mathrm{succ}_{\mathrm{ORD}}$, $\mathrm{POWER}$,
+$\mathrm{ORD\text{-}SEGMENT}$, $\mathrm{MATRIX}$,
+$\mathrm{MAKE\text{-}SET}$, $\mathrm{DOM}$ and $\mathrm{SQN}$ at one.
+$\mathrm{POWER}$ at two arguments, the exponentiation $x^n$, is an\index{power@\texttt{power}!unary and binary}
+arithmetic head and has no code.
+
+\texttt{if} is a binder of no variable: its condition is the body, and
+its two branches are the arguments outside the binder.  The body is
+thus the one position of an \texttt{if} term that holds a formula.
+
+A predicate atom $P(a_1,\ldots,a_n)$ is $\mathrm{EAPP}(10, [\mathrm{ECONST}(k),
+a_1, \ldots, a_n])$, where the constant code $k$ names $P$;
+$\mathrm{PRED\text{-}CODE}(k)$ says that $k$ is such a code.
+
+A functoid application is $\mathrm{EAPP}(h,l)$ with the head code
+$h = 32$ or $h\geq 45$, read through the table $\mathrm{FUN\text{-}DEF}$ (\DS{44}).\index{FUN-DEF@$\mathrm{FUN\text{-}DEF}$, $\mathrm{PRED\text{-}DEF}$}
+An entry $(h, n, b)$ of it says that the head $h$ takes $n$ arguments
+and unfolds to the body $b$, in which the $i$-th parameter is the index
+$i-1$.  Beside it, the table $\mathrm{PRED\text{-}DEF}$ gives, for a
+defined predicate, its code, the length of an atom's argument list and
+its definition body.
+
+$\mathrm{FUN\text{-}DEF}$ holds exactly one illustrative entry (code 32,
+two arguments, body $\mathrm{SEP}\,x{\in}A.\,x \in B$), and
+$\mathrm{PRED\text{-}DEF}$ none.  Filling both for the whole library is
+part of the encoding (K3).
+
+Each encoding constructor is written $\mathrm{ENC\text{-}}x$ for the\index{ENC-x@$\mathrm{ENC}\text{-}x$}
+constructor $x$ it encodes: $\mathrm{ENC\text{-}AND}(A,B)$ is
+$\mathrm{EAPP}(3,[A,B])$, 3 being the head code of $\wedge$.  In what
+follows formulas are written in ordinary notation for their encodings:
+$A \wedge B$ for $\mathrm{ENC\text{-}AND}(A,B)$, and so on.
+
+In $\forall x.\,B$ the letter $x$ only marks the binder.  $B$ is the
+body, in which $x$ is the index 0, and $B[x:=t]$ is that body opened at
+$t$, that is, $\mathrm{OPEN}(B,0,t)$.  Where $z$ is a free name, as in
+eq-subst, $P[z:=t]$ is $\mathrm{SUBST}$ of $t$ for $z$.  For a list $l$
+of arguments, $b[l]$ opens the body $b$ of a functoid entry at $l$: the
+$i$-th entry of $l$ replaces the index $i-1$.
 
 %% =========================================================
 \section{Theory, sequents and derivability}\label{sec:meta-derivable}
 
-Fix a \emph{theory} $T$: a set of encoded sentences, standing for the
-axioms of the catalog and the theorems installed at the time.  A cited
-theorem is a member of $T$ and nothing more.
+Fix a \emph{theory}\index{theory T@theory $T$} $T$: a set of encoded formulas, standing for the
+formulas of the kernel's theorem table at the time.  The kernel's
+\texttt{theorem-assumption} accepts any of them: the axioms of the
+catalog, the definitions of the library, the asserted supports and the
+proven theorems.  Citing a theorem uses only its membership in $T$; its
+proof plays no part.
+K1 needs every member of $T$ true in the model
+(Section~\ref{sec:meta-sound-hyp}).
 
-A \emph{sequent} $\Gamma \Longrightarrow A$ is a pair $[\Gamma, A]$ with
-$\Gamma$ a finite set of sentences ($\mathrm{CTX\text{-}SET}$) and $A$ a
-sentence; $\mathrm{SEQ\text{-}SET}$ is the set of sequents.  Contexts are
+A \emph{sequent}\index{sequent} $\Gamma \Longrightarrow A$ is a pair $[\Gamma, A]$ with
+$\Gamma$ a finite subset of $\mathrm{CLF}$, called a \emph{context}\index{context (of a sequent)}
+($\mathrm{CTX\text{-}SET}$ is the set of contexts), and
+$A \in \mathrm{CLF}$;
+$\mathrm{SEQ\text{-}SET}$ is the set of sequents.  Contexts are
 sets, so ``$\Gamma, A$'' is $\Gamma \cup \{A\}$.
 
-Each core rule is a relation $\mathrm{CR\text{-}}x(T, \mathit{hs}, c)$
-between a list $\mathit{hs}$ of hypothesis sequents and a conclusion
-sequent $c$.  $\mathrm{CORE\text{-}RULE}(T, \mathit{hs}, c)$ is their
-disjunction.  $\mathrm{DERIVABLE}(T)$ is the least subset of
-$\mathrm{SEQ\text{-}SET}$ closed under
-$\mathrm{CORE\text{-}RULE}(T,\cdot,\cdot)$.
+Each core rule $x$ is defined in VNB as a predicate\index{CR-x@$\mathrm{CR}\text{-}x$ (core rule predicate)}
+$\mathrm{CR\text{-}}x(T, \mathit{hs}, c)$.  Its arguments are the
+theory $T$, a list $\mathit{hs}$ of hypothesis sequents and a
+conclusion sequent $c$, all encoded.  The predicate holds when the step
+from $\mathit{hs}$ to $c$ is an instance of the rule.
+
+For example, $\mathrm{CR\text{-}AND\text{-}INTRO}(T, \mathit{hs}, c)$
+says: there are $\Gamma$, $A$, $B$ with
+$c = [\Gamma, A\wedge B]$ and
+$\mathit{hs} = [[\Gamma, A], [\Gamma, B]]$.  In Gentzen-style notation
+this is the familiar figure
+\[
+  \frac{\Gamma \Longrightarrow A \qquad \Gamma \Longrightarrow B}
+       {\Gamma \Longrightarrow A \wedge B}\;\;\texttt{and-intro}
+\]
+with the hypotheses above the line as the list $\mathit{hs}$ and the
+sequent below it as $c$.  In general a figure with hypotheses
+$h_1, \ldots, h_n$ and conclusion $c$ is an instance of rule $x$
+exactly when $\mathrm{CR\text{-}}x(T, [h_1, \ldots, h_n], c)$ holds;
+the figures of Section~\ref{sec:meta-core} are read this way.
+
+The notation is the one Chapter~\ref{ch:proofs} uses for the kernel
+operations, but the letters range over different things.  There,
+$\Gamma$, $A$, $B$ are formulas, as the program holds them, and a figure
+describes the steps a checker accepts.  Here they are encodings, sets
+of VNB, and a figure abbreviates a VNB predicate.  Each formula has one
+encoding, and two formulas have the same encoding exactly when they
+differ only in the names of bound variables, so a figure reads the same
+both ways.  This is what makes a kernel rule and a core rule
+comparable: the transcription $\mathrm{REL\text{-}}R$ of a kernel rule
+(Section~\ref{sec:meta-k2-statement}) states, over encodings, the
+relation that Chapter~\ref{ch:proofs}'s figure for $R$ describes.
+
+Most rules ignore $T$.  The core's
+\texttt{theorem-assumption} uses it: its instances are
+$\Gamma \Longrightarrow A$ with $A \in T$ and no hypotheses.  The
+kernel's rule of that name adds $A$ to the context instead
+(Section~\ref{sec:meta-two-bridges}).
+
+$\mathrm{CORE\text{-}RULE}(T, \mathit{hs}, c)$ is the disjunction of\index{CORE-RULE@$\mathrm{CORE\text{-}RULE}$}
+the 56 predicates:
+\[
+  \mathrm{CR\text{-}AND\text{-}INTRO}(T, \mathit{hs}, c) \;\vee\;
+  \mathrm{CR\text{-}AND\text{-}ELIM}(T, \mathit{hs}, c) \;\vee\; \cdots
+\]
+It says that some core rule licenses the step from $\mathit{hs}$ to
+$c$.
+
+$\mathrm{DERIVABLE}(T)$ is the least subset of\index{DERIVABLE(T)@$\mathrm{DERIVABLE}(T)$}
+$\mathrm{SEQ\text{-}SET}$ that is closed under the core rules
+$\mathrm{CORE\text{-}RULE}(T,\cdot,\cdot)$, that is: whenever
+$\mathrm{CORE\text{-}RULE}(T, \mathit{hs}, c)$ holds, every sequent of
+$\mathit{hs}$ is in the set and $c$ is a sequent
+($c \in \mathrm{SEQ\text{-}SET}$), $c$ is in the set.  (The closure
+condition is $\mathrm{CORE\text{-}CLOSED}$; the conjunct
+$c \in \mathrm{SEQ\text{-}SET}$ is stated there once, not in each rule.)  Its members are the sequents
+that a finite proof built from core rules reaches.
 
 We write $\vdash_T \Gamma \Longrightarrow A$ for
 $[\Gamma, A] \in \mathrm{DERIVABLE}(T)$.  Each core rule has a closure
 law, generated in \texttt{meta-core-laws.scm} and named
-\texttt{derivable-}$x$: if the hypotheses of an instance are derivable,
+\texttt{derivable-}$x$: if the hypotheses of an instance are derivable,\index{derivable-x@\texttt{derivable-}$x$ (closure law)}
 so is its conclusion.
 
 %% =========================================================
@@ -94,123 +330,227 @@ so is its conclusion.
 The core is chosen so that each member is a rule of natural deduction
 with its side condition, or a one-line schema that a reader checks
 against the intended meaning of a constructor (\DS{40}).  A relation
-enters the core only by a design decision, with its claim written beside
-it in \texttt{meta-core.scm} (\DS{14}).
+enters the core only by a design decision, with its soundness claim
+written beside it in \texttt{meta-core.scm} (\DS{14}).
 
-$\mathrm{CORE\text{-}RULE}$ has 56 disjuncts.  They are listed below as
-figures, hypotheses above the line.  A side condition follows in
-brackets.  In the set-formation and definedness schemas, $p$ or $b$
-carries the premise $\mathrm{NBG\text{-}OK}$ (every quantifier confined
-to sets, read through the tables), written [NBG] (\DS{39}).
+$\mathrm{CORE\text{-}RULE}$ has 56 disjuncts.  They are listed below by
+group, each with its figure, hypotheses above the line.  A side
+condition follows in brackets, or below the figure when it is long.
 
-{\small
-\begin{longtable}{@{}p{0.22\linewidth}p{\dimexpr0.78\linewidth-2\tabcolsep\relax}@{}}
-\toprule
-core rule & figure \\
-\midrule
-\endhead
-\multicolumn{2}{@{}l}{\emph{Logic} (21)} \\
-and-intro & \Rl{\Gamma\Sq A \quad \Gamma\Sq B}{\Gamma\Sq A\wedge B} \\
-and-elim & \Rl{\Gamma, A, B\Sq G}{\Gamma\Sq G}\ \ [$A\wedge B\in\Gamma$] \\
-or-intro-left, -right & \Rl{\Gamma\Sq A}{\Gamma\Sq A\vee B}\ \ \Rl{\Gamma\Sq B}{\Gamma\Sq A\vee B} \\
-or-elim & \Rl{\Gamma,A\Sq G \quad \Gamma,B\Sq G}{\Gamma\Sq G}\ \ [$A\vee B\in\Gamma$] \\
-implies-intro & \Rl{\Gamma,A\Sq B}{\Gamma\Sq A\to B} \\
-backchain & \Rl{\Gamma\Sq A}{\Gamma\Sq G}\ \ [$A\to G\in\Gamma$] \\
-not-intro & \Rl{\Gamma,A\Sq\textsc{falsity}}{\Gamma\Sq\neg A} \\
-not-elim & \Rl{\VNBnohyp}{\Gamma\Sq G}\ \ [$\neg A\in\Gamma$, $A\in\Gamma$] \\
-iff-intro & \Rl{\Gamma,A\Sq B \quad \Gamma,B\Sq A}{\Gamma\Sq A\leftrightarrow B} \\
-iff-elim & \Rl{\Gamma, A\to B, B\to A\Sq G}{\Gamma\Sq G}\ \ [$A\leftrightarrow B\in\Gamma$] \\
-forall-intro & \Rl{\Gamma\Sq B[x:=y]}{\Gamma\Sq\forall x.\,B}\ \ [$y\notin\FV(\Gamma)\cup\FV(B)$] \\
-forall-elim & \Rl{\Gamma, B[x:=t]\Sq G \quad \Gamma\Sq t=t}{\Gamma\Sq G}\ \ [$\forall x.\,B\in\Gamma$, $t\in\mathrm{CLT}$] \\
-forsome-intro & \Rl{\Gamma\Sq B[x:=t] \quad \Gamma\Sq t=t}{\Gamma\Sq\exists x.\,B}\ \ [$t\in\mathrm{CLT}$] \\
-forsome-elim & \Rl{\Gamma, B[x:=y]\Sq G}{\Gamma\Sq G}\ \ [$\exists x.\,B\in\Gamma$, $y\notin\FV(\Gamma)\cup\FV(G)$] \\
-assumption & \Rl{\VNBnohyp}{\Gamma\Sq A}\ \ [$A\in\Gamma$] \\
-theorem-assumption & \Rl{\VNBnohyp}{\Gamma\Sq A}\ \ [$A\in T$] \\
-cut & \Rl{\Gamma\Sq A \quad \Gamma,A\Sq G}{\Gamma\Sq G} \\
-weakening & \Rl{\Delta\Sq G}{\Gamma\Sq G}\ \ [$\Delta\subseteq\Gamma$] \\
-proof-by-contradiction & \Rl{\Gamma,\neg G\Sq\textsc{falsity}}{\Gamma\Sq G} \\
-truth-intro & \Rl{\VNBnohyp}{\Gamma\Sq\textsc{truth}} \\
-\midrule
-\multicolumn{2}{@{}l}{\emph{Equality} (4)} \\
-eq-subst, eq-subst-sym & \Rl{\Gamma\Sq P[z:=t]}{\Gamma\Sq P[z:=s]}\ \ [one of $s=t$, $s\equiv t$, $t=s$, $t\equiv s$ in $\Gamma$] \\
-reflexivity & \Rl{\VNBnohyp}{\Gamma\Sq t=t}\ \ [$t$ a variable or an atomic constant] \\
-quasi-reflexivity & \Rl{\VNBnohyp}{\Gamma\Sq t\equiv t} \\
-\midrule
-\multicolumn{2}{@{}l}{\emph{Structural membership and tuples} (7)} \\
-union-mem & \Rl{\Gamma\Sq S_1=S_1 \ \cdots\ \Gamma\Sq S_n=S_n}{\Gamma\Sq x\in\bigcup(S_1..S_n)\leftrightarrow x\in S_1\vee\cdots\vee x\in S_n} \\
-intersection-mem & \Rl{\VNBnohyp}{\Gamma\Sq x\in\bigcap(S_1..S_n)\leftrightarrow x\in S_1\wedge\cdots\wedge x\in S_n}\ \ [$n\geq 1$] \\
-cartesian-mem & \Rl{\VNBnohyp}{\begin{array}{@{}l@{}}\Gamma\Sq x\in\mathrm{CART}(A_1..A_n)\leftrightarrow{}\\ \quad x\in\mathrm{TUPLES}(\mathrm{SET})\wedge\mathrm{LENGTH}(x)=n\wedge{}\\ \quad\bigwedge_i\mathrm{NTH}(i,x)\in A_i\end{array}}\ \ [$n\geq1$] \\
-tuples-mem & \Rl{\Gamma\Sq A=A}{\Gamma\Sq[e_1..e_n]\in\mathrm{TUPLES}(A)\leftrightarrow\bigwedge_i e_i\in A} \\
-nth-eq & \Rl{\Gamma\Sq L=L}{\Gamma\Sq\mathrm{NTH}(k,L)\equiv e_k}\ \ [$L=[e_1..e_n]$, $1\leq k\leq n$] \\
-length-eq & \Rl{\Gamma\Sq L=L}{\Gamma\Sq\mathrm{LENGTH}(L)\equiv n} \\
-tuple-eq & \Rl{\Gamma\Sq L=L \quad \Gamma\Sq M=M}{\Gamma\Sq L=M\leftrightarrow\bigwedge_i a_i=b_i}\ \ [$L=[a_1..a_n]$, $M=[b_1..b_n]$] \\
-\midrule
-\multicolumn{2}{@{}l}{\emph{Conditional terms} (2)} \\
-if-true & \Rl{\Gamma\Sq p \quad \Gamma, \mathrm{IF}(p,a,b)\equiv a\Sq G}{\Gamma\Sq G} \\
-if-false & \Rl{\Gamma\Sq \neg p \quad \Gamma, \mathrm{IF}(p,a,b)\equiv b\Sq G}{\Gamma\Sq G} \\
-\midrule
-\multicolumn{2}{@{}l}{\emph{Set formation, descriptions, functions} (9)} \\
-sep-sethood & \Rl{\Gamma\Sq A\in\mathrm{SET}}{\Gamma\Sq\mathrm{SEP}\,x{\in}A.\,p\in\mathrm{SET}}\ \ [NBG] \\
-sep-mem & \Rl{\VNBnohyp}{\Gamma\Sq t\in\mathrm{SEP}\,x{\in}A.\,p\leftrightarrow t\in A\wedge p[x:=t]}\ \ [NBG] \\
-comp-mem & \Rl{\VNBnohyp}{\Gamma\Sq t\in\mathrm{COMP}\,x.\,p\leftrightarrow t\in\mathrm{SET}\wedge p[x:=t]}\ \ [NBG] \\
-big-union-sethood & \Rl{\Gamma\Sq A\in\mathrm{SET} \quad \Gamma\Sq\forall z.\,(z\in A\to b\in\mathrm{SET})}{\Gamma\Sq\bigcup z{\in}A.\,b\in\mathrm{SET}}\ \ [NBG] \\
-big-union-mem & \Rl{\VNBnohyp}{\Gamma\Sq x\in\bigcup z{\in}A.\,b\leftrightarrow\exists z.\,(z\in A\wedge x\in b)}\ \ [NBG] \\
-iota-def & \Rl{\Gamma\Sq\exists x.\,(B\wedge\forall y.\,(B[x:=y]\to x=y)) \quad \Gamma, B[x:=\iota x.B]\Sq G}{\Gamma\Sq G} \\
-iota-in-elim & \Rl{\Gamma\Sq\iota x.B=\iota x.B \quad \Gamma, B[x:=\iota x.B]\Sq G}{\Gamma\Sq G} \\
-lambda-type & \Rl{\Gamma\Sq\forall x.\,(x\in A\to b\in D) \quad \Gamma\Sq A\in\mathrm{SET} \quad \Gamma\Sq D=D}{\Gamma\Sq\lambda x{\in}A.\,b\in\mathrm{FUN}(A,D)}\ \ [NBG; one binder] \\
-lambda-beta-eq & \Rl{\Gamma\Sq t\in A \quad \Gamma\Sq b[x:=t]\in\mathrm{SET}}{\Gamma\Sq(\lambda x{\in}A.\,b)(t)\equiv b[x:=t]}\ \ [NBG] \\
-\midrule
-\multicolumn{2}{@{}l}{\emph{Definedness} (9; \DS{42})} \\
-def-strict-in-l, -r & \Rl{\Gamma\Sq w\in A}{\Gamma\Sq w=w}\ \ \Rl{\Gamma\Sq w\in A}{\Gamma\Sq A=A} \\
-def-total & \Rl{\Gamma\Sq t_1=t_1 \ \cdots\ \Gamma\Sq t_n=t_n}{\Gamma\Sq h(t_1..t_n)=h(t_1..t_n)}\ \ [$h$ a total constructor] \\
-def-binder & \Rl{\Gamma\Sq A=A}{\Gamma\Sq Qx{\in}A.\,b=Qx{\in}A.\,b}\ \ [$Q$ one of SEP, BIG-UNION, VNB-LAMBDA; NBG] \\
-def-comp & \Rl{\VNBnohyp}{\Gamma\Sq\mathrm{COMP}\,x.\,p=\mathrm{COMP}\,x.\,p}\ \ [NBG] \\
-def-list & \Rl{\Gamma\Sq e_1\in\mathrm{SET}\ \cdots\ \Gamma\Sq e_n\in\mathrm{SET}}{\Gamma\Sq[e_1..e_n]=[e_1..e_n]} \\
-def-strict-arg & \Rl{\Gamma\Sq h(t_1..t_n)=h(t_1..t_n)}{\Gamma\Sq t_i=t_i}\ \ [$h$ a strict constructor] \\
-def-strict-dom & \Rl{\Gamma\Sq Qx{\in}A.\,b=Qx{\in}A.\,b}{\Gamma\Sq A=A} \\
-def-strict-pred & \Rl{\Gamma\Sq P(t_1..t_n)}{\Gamma\Sq t_i=t_i}\ \ [$P$ a predicate constant] \\
-\midrule
-\multicolumn{2}{@{}l}{\emph{Congruence, functoids, tuples} (4; \DS{43}--\DS{45})} \\
-iota-cr & \Rl{\Gamma\Sq B[x:=y]\leftrightarrow C[x:=y]}{\Gamma\Sq\iota x.B\equiv\iota x.C}\ \ [$y$ fresh] \\
-tbind-cr & \Rl{\Gamma\Sq B[x:=y]\leftrightarrow C[x:=y]}{\Gamma\Sq Qx{\in}A.\,B\equiv Qx{\in}A.\,C}\ \ [$Q$ SEP or COMP; for BIG-UNION, VNB-LAMBDA the premise is $b[y]\equiv c[y]$; $y$ fresh] \\
-functoid-beta-eq & \Rl{\VNBnohyp}{\Gamma\Sq F(l)\equiv b[l]}\ \ [$(F,|l|,b)$ a row of FUN-DEF] \\
-tuple-eta & \Rl{\Gamma\Sq x\in\mathrm{CART}(A_1..A_n)}{\Gamma\Sq x=[\mathrm{NTH}(1,x)..\mathrm{NTH}(n,x)]}\ \ [$n\geq1$] \\
-\bottomrule
-\end{longtable}
-}
+[NBG] marks the side condition $\mathrm{NBG\text{-}OK}(p)$, or\index{NBG-OK@$\mathrm{NBG\text{-}OK}$}
+$\mathrm{NBG\text{-}OK}(b)$, of a set-formation or definedness schema:
+every quantifier in $p$ (or $b$) is confined to sets, with defined heads
+read through the tables $\mathrm{FUN\text{-}DEF}$ and
+$\mathrm{PRED\text{-}DEF}$ (\DS{39}).  It is the core's form of
+``predicative''.
 
-Where a strict conclusion would assert that a term denotes, the core
-concludes a quasi-equation instead: the conditional rules, lambda-beta,
-the two congruence rules and functoid beta.  Where the kernel reads the
-definedness of a term off its certificate, the core states it as a
-premise: forall-elim, forsome-intro, iota-in-elim and the list schemas.
+In the figures
+$\mathrm{CART}$ is \texttt{cartesian}, $\bigcup(S_1..S_n)$ is
+\texttt{union}, $\bigcup z{\in}A.\,b$ is \texttt{big-union}, and
+$\lambda x{\in}A.\,b$ is \texttt{vnb-lambda}.  A list written
+$S_1..S_n$ is $S_1, \ldots, S_n$.
+
+\subsection*{Logic (21 rules)}
+The rules of natural deduction, in sequent form.  An introduction rule
+builds a connective or quantifier in the goal; an elimination rule uses
+one that is in the context.
+\begin{description}[style=nextline,leftmargin=1.5em,itemsep=2pt]
+\item[\texttt{and-intro}]\phantomsection\label{core:and-intro}
+  \[ \frac{\Gamma\Sq A \quad \Gamma\Sq B}{\Gamma\Sq A\wedge B} \]
+\item[\texttt{and-elim}]
+  \[ \frac{\Gamma, A, B\Sq G}{\Gamma\Sq G} \qquad \text{[$A\wedge B\in\Gamma$]} \]
+\item[\texttt{or-intro-left, -right}]
+  \[ \frac{\Gamma\Sq A}{\Gamma\Sq A\vee B}\qquad \frac{\Gamma\Sq B}{\Gamma\Sq A\vee B} \]
+\item[\texttt{or-elim}]
+  \[ \frac{\Gamma,A\Sq G \quad \Gamma,B\Sq G}{\Gamma\Sq G} \qquad \text{[$A\vee B\in\Gamma$]} \]
+\item[\texttt{implies-intro}]
+  \[ \frac{\Gamma,A\Sq B}{\Gamma\Sq A\to B} \]
+\item[\texttt{backchain}]
+  \[ \frac{\Gamma\Sq A}{\Gamma\Sq G} \qquad \text{[$A\to G\in\Gamma$]} \]
+\item[\texttt{not-intro}]
+  \[ \frac{\Gamma,A\Sq\textsc{falsity}}{\Gamma\Sq\neg A} \]
+\item[\texttt{not-elim}]
+  \[ \frac{\VNBnohyp}{\Gamma\Sq G} \qquad \text{[$\neg A\in\Gamma$, $A\in\Gamma$]} \]
+\item[\texttt{iff-intro}]
+  \[ \frac{\Gamma,A\Sq B \quad \Gamma,B\Sq A}{\Gamma\Sq A\leftrightarrow B} \]
+\item[\texttt{iff-elim}]
+  \[ \frac{\Gamma, A\to B, B\to A\Sq G}{\Gamma\Sq G} \qquad \text{[$A\leftrightarrow B\in\Gamma$]} \]
+\item[\texttt{forall-intro}]\index{forall-intro@\texttt{forall-intro}!core rule}
+  \[ \frac{\Gamma\Sq B[x:=y]}{\Gamma\Sq\forall x.\,B} \qquad \text{[$y\notin\FV(\Gamma)\cup\FV(B)$]} \]
+\item[\texttt{forall-elim}]\index{forall-elim@\texttt{forall-elim}!core rule}
+  \[ \frac{\Gamma, B[x:=t]\Sq G \quad \Gamma\Sq t=t}{\Gamma\Sq G} \qquad \text{[$\forall x.\,B\in\Gamma$, $t\in\mathrm{CLT}$]} \]
+\item[\texttt{forsome-intro}]
+  \[ \frac{\Gamma\Sq B[x:=t] \quad \Gamma\Sq t=t}{\Gamma\Sq\exists x.\,B} \qquad \text{[$t\in\mathrm{CLT}$]} \]
+\item[\texttt{forsome-elim}]
+  \[ \frac{\Gamma, B[x:=y]\Sq G}{\Gamma\Sq G} \qquad \text{[$\exists x.\,B\in\Gamma$, $y\notin\FV(\Gamma)\cup\FV(G)$]} \]
+\item[\texttt{assumption}]
+  \[ \frac{\VNBnohyp}{\Gamma\Sq A} \qquad \text{[$A\in\Gamma$]} \]
+\item[\texttt{theorem-assumption}]\index{theorem-assumption@\texttt{theorem-assumption}!core rule}
+  \[ \frac{\VNBnohyp}{\Gamma\Sq A} \qquad \text{[$A\in T$]} \]
+\item[\texttt{cut}]
+  \[ \frac{\Gamma\Sq A \quad \Gamma,A\Sq G}{\Gamma\Sq G} \]
+\item[\texttt{weakening}]
+  \[ \frac{\Delta\Sq G}{\Gamma\Sq G} \qquad \text{[$\Delta\subseteq\Gamma$]} \]
+\item[\texttt{proof-by-contradiction}]
+  \[ \frac{\Gamma,\neg G\Sq\textsc{falsity}}{\Gamma\Sq G} \]
+\item[\texttt{truth-intro}]
+  \[ \frac{\VNBnohyp}{\Gamma\Sq\textsc{truth}} \]
+\end{description}
+
+\subsection*{Equality (4 rules)}
+\begin{description}[style=nextline,leftmargin=1.5em,itemsep=2pt]
+\item[\texttt{eq-subst, eq-subst-sym}]
+  \[ \frac{\Gamma\Sq P[z:=t]}{\Gamma\Sq P[z:=s]} \qquad \text{[one of $s=t$, $s\equiv t$, $t=s$, $t\equiv s$ in $\Gamma$]} \]
+  $z$ is a free name.  eq-subst asks for $s=t$ or $s\equiv t$ in
+  $\Gamma$, eq-subst-sym for $t=s$ or $t\equiv s$; together they are
+  the two-way rule.
+\item[\texttt{reflexivity}]
+  \[ \frac{\VNBnohyp}{\Gamma\Sq t=t} \qquad \text{[$t$ a variable or an atomic constant]} \]
+\item[\texttt{quasi-reflexivity}]
+  \[ \frac{\VNBnohyp}{\Gamma\Sq t\equiv t} \]
+\end{description}
+
+\subsection*{Structural membership and tuples (7 rules)}
+\begin{description}[style=nextline,leftmargin=1.5em,itemsep=2pt]
+\item[\texttt{union-mem}]\index{union-mem@\texttt{union-mem}, \texttt{tuples-mem}}
+  \[ \frac{\Gamma\Sq S_1=S_1 \ \cdots\ \Gamma\Sq S_n=S_n}{\Gamma\Sq x\in\bigcup(S_1..S_n)\leftrightarrow x\in S_1\vee\cdots\vee x\in S_n} \]
+\item[\texttt{intersection-mem}]
+  \[ \frac{\VNBnohyp}{\Gamma\Sq x\in\bigcap(S_1..S_n)\leftrightarrow x\in S_1\wedge\cdots\wedge x\in S_n} \qquad \text{[$n\geq 1$]} \]
+\item[\texttt{cartesian-mem}]
+  \[ \frac{\VNBnohyp}{\begin{array}{@{}l@{}}\Gamma\Sq x\in\mathrm{CART}(A_1..A_n)\leftrightarrow{}\\ \quad x\in\mathrm{TUPLES}(\mathrm{SET})\wedge\mathrm{LENGTH}(x)=n\wedge{}\\ \quad\bigwedge_i\mathrm{NTH}(i,x)\in A_i\end{array}} \qquad \text{[$n\geq1$]} \]
+\item[\texttt{tuples-mem}]
+  \[ \frac{\Gamma\Sq A=A}{\Gamma\Sq[e_1..e_n]\in\mathrm{TUPLES}(A)\leftrightarrow\bigwedge_i e_i\in A} \]
+\item[\texttt{nth-eq}]
+  \[ \frac{\Gamma\Sq L=L}{\Gamma\Sq\mathrm{NTH}(k,L)\equiv e_k} \qquad \text{[$L=[e_1..e_n]$, $1\leq k\leq n$]} \]
+\item[\texttt{length-eq}]
+  \[ \frac{\Gamma\Sq L=L}{\Gamma\Sq\mathrm{LENGTH}(L)\equiv n} \]
+\item[\texttt{tuple-eq}]
+  \[ \frac{\Gamma\Sq L=L \quad \Gamma\Sq M=M}{\Gamma\Sq L=M\leftrightarrow\bigwedge_i a_i=b_i} \qquad \text{[$L=[a_1..a_n]$, $M=[b_1..b_n]$]} \]
+\end{description}
+
+\subsection*{Conditional terms (2 rules)}
+$\mathrm{IF}(p,a,b)$ is $a$ when $p$ holds and $b$ when it fails.  Each
+rule adds the corresponding quasi-equation to the context.
+\begin{description}[style=nextline,leftmargin=1.5em,itemsep=2pt]
+\item[\texttt{if-true}]
+  \[ \frac{\Gamma\Sq p \quad \Gamma, \mathrm{IF}(p,a,b)\equiv a\Sq G}{\Gamma\Sq G} \]
+\item[\texttt{if-false}]
+  \[ \frac{\Gamma\Sq \neg p \quad \Gamma, \mathrm{IF}(p,a,b)\equiv b\Sq G}{\Gamma\Sq G} \]
+\end{description}
+
+\subsection*{Set formation, descriptions, functions (9 rules)}
+\begin{description}[style=nextline,leftmargin=1.5em,itemsep=2pt]
+\item[\texttt{sep-sethood}]
+  \[ \frac{\Gamma\Sq A\in\mathrm{SET}}{\Gamma\Sq\mathrm{SEP}\,x{\in}A.\,p\in\mathrm{SET}} \qquad \text{[NBG]} \]
+\item[\texttt{sep-mem}]
+  \[ \frac{\VNBnohyp}{\Gamma\Sq t\in\mathrm{SEP}\,x{\in}A.\,p\leftrightarrow t\in A\wedge p[x:=t]} \qquad \text{[NBG]} \]
+\item[\texttt{comp-mem}]
+  \[ \frac{\VNBnohyp}{\Gamma\Sq t\in\mathrm{COMP}\,x.\,p\leftrightarrow t\in\mathrm{SET}\wedge p[x:=t]} \qquad \text{[NBG]} \]
+\item[\texttt{big-union-sethood}]
+  \[ \frac{\Gamma\Sq A\in\mathrm{SET} \quad \Gamma\Sq\forall z.\,(z\in A\to b\in\mathrm{SET})}{\Gamma\Sq\bigcup z{\in}A.\,b\in\mathrm{SET}} \qquad \text{[NBG]} \]
+\item[\texttt{big-union-mem}]
+  \[ \frac{\VNBnohyp}{\Gamma\Sq x\in\bigcup z{\in}A.\,b\leftrightarrow\exists z.\,(z\in A\wedge x\in b)} \qquad \text{[NBG]} \]
+\item[\texttt{iota-def}]
+  \[ \frac{\Gamma\Sq\exists x.\,(B\wedge\forall y.\,(B[x:=y]\to x=y)) \quad \Gamma, B[x:=\iota x.B]\Sq G}{\Gamma\Sq G} \]
+\item[\texttt{iota-in-elim}]
+  \[ \frac{\Gamma\Sq\iota x.B=\iota x.B \quad \Gamma, B[x:=\iota x.B]\Sq G}{\Gamma\Sq G} \]
+\item[\texttt{lambda-type}]
+  \[ \frac{\Gamma\Sq\forall x.\,(x\in A\to b\in D) \quad \Gamma\Sq A\in\mathrm{SET} \quad \Gamma\Sq D=D}{\Gamma\Sq\lambda x{\in}A.\,b\in\mathrm{FUN}(A,D)} \]
+  Side condition: NBG; one binder.
+\item[\texttt{lambda-beta-eq}]\index{lambda-beta-eq@\texttt{lambda-beta-eq}}
+  \[ \frac{\Gamma\Sq t\in A \quad \Gamma\Sq b[x:=t]\in\mathrm{SET}}{\Gamma\Sq(\lambda x{\in}A.\,b)(t)\equiv b[x:=t]} \qquad \text{[NBG]} \]
+\end{description}
+
+\subsection*{Definedness (9 rules, \DS{42})}
+These rules say which terms denote: the terms of a true membership, a
+total constructor on denoting arguments, a binder term over a denoting
+domain, a predicative \texttt{comp}, a literal list of sets; and, read
+backwards, the arguments of a denoting strict term, the domain of a
+denoting binder term, and the arguments of a true predicate atom.
+\begin{description}[style=nextline,leftmargin=1.5em,itemsep=2pt]
+\item[\texttt{def-strict-in-l, -r}]
+  \[ \frac{\Gamma\Sq w\in A}{\Gamma\Sq w=w}\qquad \frac{\Gamma\Sq w\in A}{\Gamma\Sq A=A} \]
+\item[\texttt{def-total}]\index{def-total@\texttt{def-total}}
+  \[ \frac{\Gamma\Sq t_1=t_1 \ \cdots\ \Gamma\Sq t_n=t_n}{\Gamma\Sq h(t_1..t_n)=h(t_1..t_n)} \]
+  Side condition: $h$ a total constructor; $\mathrm{HEAD\text{-}AR}(h,n)$.
+\item[\texttt{def-binder}]\index{def-binder@\texttt{def-binder}}
+  \[ \frac{\Gamma\Sq A=A}{\Gamma\Sq Qx{\in}A.\,b=Qx{\in}A.\,b} \]
+  Side condition: $Q$ one of SEP, BIG-UNION, VNB-LAMBDA; NBG.
+\item[\texttt{def-comp}]\index{def-comp@\texttt{def-comp}}
+  \[ \frac{\VNBnohyp}{\Gamma\Sq\mathrm{COMP}\,x.\,p=\mathrm{COMP}\,x.\,p} \qquad \text{[NBG]} \]
+\item[\texttt{def-list}]\index{def-list@\texttt{def-list}}
+  \[ \frac{\Gamma\Sq e_1\in\mathrm{SET}\ \cdots\ \Gamma\Sq e_n\in\mathrm{SET}}{\Gamma\Sq[e_1..e_n]=[e_1..e_n]} \]
+\item[\texttt{def-strict-arg}]\index{def-strict-arg@\texttt{def-strict-arg}}
+  \[ \frac{\Gamma\Sq h(t_1..t_n)=h(t_1..t_n)}{\Gamma\Sq t_i=t_i} \]
+  Side condition: $h$ a strict constructor; $\mathrm{HEAD\text{-}AR}(h,n)$.
+\item[\texttt{def-strict-dom}]
+  \[ \frac{\Gamma\Sq Qx{\in}A.\,b=Qx{\in}A.\,b}{\Gamma\Sq A=A} \]
+\item[\texttt{def-strict-pred}]\index{def-strict-pred@\texttt{def-strict-pred}}
+  \[ \frac{\Gamma\Sq P(t_1..t_n)}{\Gamma\Sq t_i=t_i} \qquad \text{[$P$ a predicate constant]} \]
+\end{description}
+
+\subsection*{Congruence, functoids, tuples (4 rules, \DS{43}--\DS{45})}
+Terms built by one binder from equivalent bodies are quasi-equal; a
+functoid application unfolds to its body; a member of a product is the
+list of its projections.
+\begin{description}[style=nextline,leftmargin=1.5em,itemsep=2pt]
+\item[\texttt{iota-cr}]\index{iota-cr@\texttt{iota-cr}}
+  \[ \frac{\Gamma\Sq B[x:=y]\leftrightarrow C[x:=y]}{\Gamma\Sq\iota x.B\equiv\iota x.C} \qquad \text{[$y$ fresh]} \]
+\item[\texttt{tbind-cr}]\index{tbind-cr@\texttt{tbind-cr}}
+  \[ \frac{\Gamma\Sq B[x:=y]\leftrightarrow C[x:=y]}{\Gamma\Sq Qx{\in}A.\,B\equiv Qx{\in}A.\,C} \qquad \text{[$Q$ SEP or COMP; $y$ fresh]} \]
+  For COMP there is no domain, and the conclusion is
+  $\mathrm{COMP}\,x.\,B\equiv\mathrm{COMP}\,x.\,C$.  For BIG-UNION and
+  VNB-LAMBDA, whose bodies are terms, the premise is a quasi-equation:
+  \[ \frac{\Gamma\Sq b[x:=y]\equiv c[x:=y]}{\Gamma\Sq Qx{\in}A.\,b\equiv Qx{\in}A.\,c} \qquad \text{[$Q$ BIG-UNION or VNB-LAMBDA; $y$ fresh]} \]
+\item[\texttt{functoid-beta-eq}]\index{functoid-beta-eq@\texttt{functoid-beta-eq}}
+  \[ \frac{\VNBnohyp}{\Gamma\Sq F(l)\equiv b[l]} \qquad \text{[$(F,|l|,b)$ an entry of FUN-DEF]} \]
+\item[\texttt{tuple-eta}]\index{tuple-eta@\texttt{tuple-eta}}
+  \[ \frac{\Gamma\Sq x\in\mathrm{CART}(A_1..A_n)}{\Gamma\Sq x=[\mathrm{NTH}(1,x)..\mathrm{NTH}(n,x)]} \qquad \text{[$n\geq1$]} \]
+\end{description}
+
+Two choices recur in the core.  First, where an equation $s = t$ would\index{quasi-equation!in the core}
+assert that its terms denote, the core uses the quasi-equation
+$s \equiv t$, which does not.  nth-eq, length-eq, lambda-beta-eq,
+iota-cr, tbind-cr and functoid-beta-eq conclude one, and if-true and
+if-false add one to the context.
+
+Second, where the kernel decides by its definedness test that a term
+denotes, the core asks for the definedness as a premise
+$\Gamma \Sq t = t$: forall-elim, forsome-intro, and the list schemas
+nth-eq, length-eq and tuple-eq, whose premise is
+$\Gamma \Sq L = L$.  The kernel's iota-in-elim reads the definedness of
+the description off a member of the context, not off the test; the
+core states it as a premise there too.
 The differences between such a core rule and the kernel's figure are the
 bridges of Section~\ref{sec:meta-bridges}.
 
-A schema whose conclusion makes a class defined that its other premises
-do not carries that class's definedness as a premise (\DS{53}):
-tuples-mem the class $A$, union-mem every entry $S_i$, lambda-type the
-codomain $D$.  $\mathrm{TUPLES}$, $\mathrm{UNION}$ and $\mathrm{FUN}$ are
-strict in these arguments, and without the premise the schema is false
-at the empty tuple, at a non-denoting entry, or over an empty domain.
+When a schema's conclusion implies that a class is defined and none of
+its other premises does, the schema takes that class's definedness as
+an extra premise (\DS{53}): tuples-mem for the class $A$, union-mem for
+every entry $S_i$, lambda-type for the codomain $D$.  $\mathrm{TUPLES}$,
+$\mathrm{UNION}$ and $\mathrm{FUN}$ are strict in these arguments, and
+without the premise the schema has a false instance at the empty tuple,\index{union-mem@\texttt{union-mem}, \texttt{tuples-mem}!false instance without the premise}
+at a non-denoting entry, or over an empty domain.
 lambda-beta-eq carries the value's sethood, $b[x:=t]\in\mathrm{SET}$: a
 pair with a proper class as its second component does not denote.
 
-Each schema beyond the logic, equality and structural groups carries its
-claim beside it in \texttt{meta-core.scm}; where a schema is sound only
-under a precondition, the precondition is written there and pinned by a
-suite control.  The strictness of a predicate application, for example,
-is sound only because every instantiation of a definition owes the
-definedness of the instance (\DS{19}, \DS{42}).  The suite checks that
-the four schemas above carry their premises.
+Each schema beyond the logic, equality and structural groups has its
+soundness claim beside it in \texttt{meta-core.scm}.  Where a schema is
+sound only under a precondition, the claim states the precondition, and
+a check of the test suite pins it.  The strictness of a predicate
+application, for example, is sound only because every instantiation of
+a definition owes the definedness of the instance (\DS{19}, \DS{42}).
+The suite checks that the four schemas of the previous paragraph
+(tuples-mem, union-mem, lambda-type, lambda-beta-eq) carry their
+premises.
 
 %% =========================================================
 \section{The statement of K2}\label{sec:meta-k2-statement}
 
-For each non-oracle kernel rule $R$, $\mathrm{REL\text{-}}R(T,
+For each non-oracle kernel rule $R$, $\mathrm{REL\text{-}}R(T,\index{REL-R@$\mathrm{REL}\text{-}R$ (transcribed relation)}
 \mathit{hs}, c)$ is the relation its checker enforces, transcribed by
-hand into VNB.  Each transcription is kept beside the checker's line
-numbers, to be reviewed as a pair (\DS{9}).
+hand into VNB.  Each transcription names the checker it transcribes,
+so that the two can be reviewed as a pair (\DS{9}).
 
 An instance of $R$ is a figure
 \[
@@ -221,7 +561,7 @@ with $\mathrm{REL\text{-}}R(T, [\Gamma_1\Sq A_1, \ldots,
 \Gamma_n\Sq A_n], \Gamma\Sq A)$.
 
 \begin{dfn}
-$R$ is \emph{admissible over the core} of $T$ when every instance with
+$R$ is \emph{admissible over the core}\index{admissible rule}, for the theory $T$, when every instance with
 derivable hypotheses has a derivable conclusion:
 \[
   \frac{\vdash_T \Gamma_1 \Longrightarrow A_1 \qquad \cdots \qquad \vdash_T \Gamma_n \Longrightarrow A_n}
@@ -229,89 +569,130 @@ derivable hypotheses has a derivable conclusion:
 \]
 \end{dfn}
 
-\begin{claim}[K2, per rule]\label{claim:meta-k2}
+%% The one claim of the manual is named by its part, K2, not numbered.
+{\renewcommand{\theclaim}{K2}%
+\begin{claim}[per rule]\label{claim:meta-k2}\index{K2}
 Every non-oracle kernel rule is admissible over the core.  As a VNB
 theorem, for a rule $R$:
 \[
 \begin{aligned}
 &\forall T, \mathit{hs}, c.\;
-\mathrm{REL\text{-}}R(T,\mathit{hs},c) \Rightarrow{}\\
-&\qquad\bigl(\mathrm{HYPS\text{-}IN}(\mathit{hs}, \mathrm{DERIVABLE}(T)) \Rightarrow
+\mathrm{REL\text{-}}R(T,\mathit{hs},c) \to{}\\
+&\qquad\bigl(\mathrm{HYPS\text{-}IN}(\mathit{hs}, \mathrm{DERIVABLE}(T)) \to
 c \in \mathrm{DERIVABLE}(T)\bigr).
 \end{aligned}
 \]
-\end{claim}
+\end{claim}}
 
-$\mathrm{HYPS\text{-}IN}(\mathit{hs}, S)$ says that $\mathit{hs}$ is a
-list, a set, every entry of which is in $S$ (\DS{47}).
+A rule may have several transcribed forms ($\mathrm{REL\text{-}}R\mathrm{\text{-}K}$,
+$\mathrm{REL\text{-}}R\mathrm{\text{-}S}$, \ldots;
+Section~\ref{sec:meta-coverage}).  The claim is stated, and proven, for
+each form listed there.
+
+$\mathrm{HYPS\text{-}IN}(\mathit{hs}, S)$ says that $\mathit{hs}$ is a\index{HYPS-IN@$\mathrm{HYPS\text{-}IN}$}
+set (not a proper class) and that each of its entries $\mathrm{NTH}(i,\mathit{hs})$,
+$1 \leq i \leq \mathrm{LENGTH}(\mathit{hs})$, is in $S$ (\DS{47}).  It
+does not say that $\mathit{hs}$ is a list; every relation
+$\mathrm{REL\text{-}}R$ fixes $\mathit{hs}$ as a list.  For which rules,
+and in which cases, the claim is proven is the subject of
+Section~\ref{sec:meta-coverage}.  For five rules the theorem carries
+further antecedents, hypotheses on $T$; they are listed there.
 
 For a rule that is itself a core rule, the claim is its closure law.
 The content lies in the rules that are not: there the proof is a
 derivation template, built by recursion on the syntax.  What the
 theorems establish is that trusting the kernel's relations is no more
 than trusting the core.  They do not establish that the core is sound
-(link~3 of Section~\ref{sec:meta-chain}), nor that the Scheme of a
-checker computes its relation (link~2).
+(K1, Chapter~\ref{ch:meta-soundness}), nor that the Scheme of a
+checker computes its relation (K3, Section~\ref{sec:meta-k3}).
 
-\paragraph{Four kinds of proof.}
+\paragraph{Four kinds of proof.}  The rules that are not core rules are
+proven in four ways.
 \begin{enumerate}
-\item \emph{Derivation templates.}  A rule outside the core is derived
-  by a template (\texttt{adm-detach}, \texttt{adm-union-intro},
-  \texttt{adm-tuples-intro}, \ldots).
-\item \emph{Contextual rewriting.}  The rules that rewrite at an
-  arbitrary position (\texttt{macete}, \texttt{macete-hyp},
-  \texttt{lambda-beta}, \texttt{lambda-beta-hyp}, \texttt{nth-reduce},
-  \texttt{length-reduce}, \texttt{functoid-beta}, and the two
-  decompositions) are reduced to a theorem CR: a rewrite valid in the
-  local context of a position is valid at that position.  CR is proven by
-  induction on positions, by stages: stages 1--5 cover the connectives,
-  atoms, quantifiers, \texttt{if}, the arguments of a term and the domain
-  of a binder; stage~6 the bodies of \texttt{sep}, \texttt{big-union} and
-  \texttt{vnb-lambda}, through tbind-cr; stage~7 the bodies of
-  \texttt{comp} and \texttt{iota}.  A rewrite at several positions is a
-  chain of one-position rewrites, and its admissibility follows from CR
-  by induction on the length of the chain
-  (Section~\ref{sec:meta-positions}).
-\item \emph{Definedness rows.}  Each clause of the certificate
-  \texttt{pi--defined?} is transcribed as a relation
-  $\mathrm{DEF\text{-}}x$ and derived over the core or admitted as a
+\item \emph{Derivation templates.}\index{derivation template}  A fixed pattern of core steps
+  derives the rule (\texttt{adm-detach}, \texttt{adm-union-intro},\index{adm- theorems@\texttt{adm-}$R$ theorems}
+  \texttt{adm-tuples-intro}, \ldots; Sections~\ref{sec:meta-bridges}
+  and~\ref{sec:meta-owed}).
+\item \emph{Contextual rewriting.}\index{contextual rewriting}  The nine rewriting rules reduce to
+  one theorem about a rewrite at one position, and then to chains of
+  such rewrites (Section~\ref{sec:meta-positions}).
+\item \emph{Definedness rows.}\index{row (of DEF-RULE)@row (of $\mathrm{DEF\text{-}RULE}$)}  Each clause of the kernel's definedness
+  test is transcribed and derived over the core, or is itself a core
   schema (Section~\ref{sec:meta-lemma-star}).
-\item \emph{Inductions.}  The three induction rules are derived from the
+\item \emph{Inductions.}\index{induction rule!in K2}  The three induction rules are derived from the
   class-form induction axioms of the catalog and comp-mem, for a
-  predicative body.
+  predicative body (Section~\ref{sec:meta-coverage}).
 \end{enumerate}
 
 %% =========================================================
 \section{Coverage}\label{sec:meta-coverage}
 
-Each of the 57 non-oracle rules has one of the following forms.
+Each of the 57 non-oracle rules has one of the following forms.  The
+letters stand for core (C), bridged (B), bridged over the definedness
+test (B*), derived (D) and several positions (PS); a rule of form B is a
+\emph{B rule}\index{coverage form}, and so on.
 
 \begin{center}
 \small
-\begin{tabular}{@{}lp{\dimexpr0.88\linewidth-2\tabcolsep\relax}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}p{\dimexpr0.8\linewidth-2\tabcolsep\relax}@{}}
 \toprule
 form & meaning \\
 \midrule
-C & The kernel figure is a core figure.  The theorem is the closure law. \\
-B & The kernel figure differs from a core figure by a small step, the
-  \emph{bridge}: the kernel replaces a formula the core keeps, or omits a
-  premise the core states.  The kernel relation is transcribed and its
-  admissibility proven (\texttt{adm-}$R$\texttt{-k}). \\
-B* & As B, when the premise the kernel omits is the definedness
-  $\Gamma \Longrightarrow t = t$ of a term the kernel certifies.  The
-  admissibility is proven for a term certified by a member of the context
-  (\texttt{adm-}$R$\texttt{-k}) and for a term certified by any
-  composition of the definedness rows of lemma~(*)
+C (core) & The kernel figure is a core figure.  The theorem is the\index{coverage form!C (core)}
+  closure law; for sep-sethood and big-union-sethood the kernel relations
+  are transcribed (\texttt{meta-ind.scm}) and the theorems are
+  \texttt{adm-sep-sethood} and \texttt{adm-big-union-sethood}. \\
+B (bridged) & The kernel figure differs from a core figure by a small step, the\index{coverage form!B (bridged)}
+  \emph{bridge}\index{bridge}: the kernel replaces a formula the core keeps, omits a
+  premise the core states, puts in the context what the core concludes,
+  or does in one step what the core does in several.  The kernel relation
+  is transcribed and its admissibility proven
+  (\texttt{adm-}$R$\texttt{-k}; for theorem-assumption and
+  forall-intro, Section~\ref{sec:meta-two-bridges}). \\
+B* (bridged over the definedness test) & As B, when the premise the kernel omits is the definedness\index{coverage form!B* (bridged over the definedness test)}
+  $\Gamma \Longrightarrow t = t$ of a term its definedness test accepts.  The
+  admissibility is proven for a term accepted through a member of the context
+  (\texttt{adm-}$R$\texttt{-k}) and for a term accepted through any
+  composition of the rows of the definedness lemma
   (\texttt{adm-}$R$\texttt{-kd}; Section~\ref{sec:meta-lemma-star}).
-  A certificate that uses an open row is not covered. \\
-D & Not a core rule.  Transcribed and derived in full over the core
+  Both theorems speak of the sets $\mathrm{CERT\text{-}SET}$ and
+  $\mathrm{DEF\text{-}DERIVABLE}$; that these hold the terms the test
+  accepts is part~(b) of the definedness lemma, a K3 obligation, so the
+  coverage is modulo Lemma~\ref{lem:meta-definedness}(b).  An acceptance
+  that uses an open clause (a clause of the test with no row,
+  Section~\ref{sec:meta-lemma-star}) is not covered. \\
+D (derived) & Not a core rule (for lambda-type, the core has only the\index{coverage form!D (derived)}
+  one-binder form).  Transcribed and derived in full over the core
   (\texttt{adm-}$R$). \\
-PS & A rewriting rule, admissible for a rewrite at any finite set of
-  positions, at any stage of CR (\texttt{adm-}$R$\texttt{-s};
-  Section~\ref{sec:meta-positions}). \\
+PS (several positions) & A rewriting rule, admissible for a rewrite at any finite set of\index{coverage form!PS (several positions)}
+  positions, in all seven parts of the context-rewrite theorem
+  (\texttt{adm-}$R$\texttt{-s}; Section~\ref{sec:meta-positions}), with the
+  exceptions listed there. \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+The suffixes of the relation and theorem names follow one key.\index{REL-R@$\mathrm{REL}\text{-}R$ (transcribed relation)!name suffixes -K, -KD, -S, -0, -N, -KT, -CORE}
+Relation names are written in capitals and theorem names in lower case:
+$\mathrm{REL\text{-}}R\mathrm{\text{-}K}$ is discharged by\index{adm- theorems@\texttt{adm-}$R$ theorems}
+\texttt{adm-}$R$\texttt{-k}.
+\begin{itemize}
+\item -K: the kernel's form of the rule; for a B* rule and for a rule
+  that owes a class (Section~\ref{sec:meta-owed}), the form in which one
+  member of the context accepts the term or class;
+\item -KD: the kernel's form in which the term is accepted through any
+  composition of the rows of the definedness lemma;
+\item -S: a rewrite at any finite set of positions;
+\item -0: the empty tuple (-0K: the empty tuple, the class accepted
+  through a member of the context);
+\item -N: any number $n$ of bound variables (lambda-type) or of schema
+  variables (macete); -1 to -4: lambda-type at that fixed number of
+  bound variables;
+\item -KT: the reflexivity checker's figure with conclusion
+  \textsc{truth};
+\item -CORE: the form of an induction theorem without the closure
+  hypotheses on $T$ described below.
+\end{itemize}
 
 \begin{center}
 \small
@@ -319,11 +700,12 @@ PS & A rewriting rule, admissible for a rewrite at any finite set of
 \toprule
 form & count & rules \\
 \midrule
-C & 19 & and-intro, or-intro-left, or-intro-right, implies-intro,
-  not-intro, iff-intro, forall-intro, not-elim, assumption,
-  theorem-assumption, cut, weakening, backchain, proof-by-contradiction,
-  eq-subst, quasi-reflexivity, sep-sethood, big-union-sethood, iota-def \\
-B & 5 & and-elim, or-elim, iff-elim, forsome-elim, iota-in-elim \\
+C & 17 & and-intro, or-intro-left, or-intro-right, implies-intro,
+  not-intro, iff-intro, not-elim, assumption, cut, weakening, backchain,
+  proof-by-contradiction, eq-subst, quasi-reflexivity, sep-sethood,
+  big-union-sethood, iota-def \\
+B & 7 & and-elim, or-elim, iff-elim, forsome-elim, iota-in-elim,
+  theorem-assumption, forall-intro \\
 B* & 5 & forsome-intro, forall-elim, reflexivity, if-true, if-false \\
 D & 19 & detach, cartesian-intro, cartesian-elim, tuples-intro,
   tuples-elim, union-intro, union-elim, intersection-intro,
@@ -340,28 +722,57 @@ all & 57 & \\
 \end{tabular}
 \end{center}
 
-So Claim~\ref{claim:meta-k2} is proven in full for the C, B, D and PS
-rows, and for the B* rows for every certificate built from the rows of
-lemma~(*).  One qualification applies to the D rows tuples-intro,
-union-intro and lambda-type, which owe the definedness of a class
-(Section~\ref{sec:meta-owed}).  The D theorem is for the figure with
-the owed premise.  Where the kernel omits the premise because its
-certificate accepts the class, the figure is covered at the empty tuple
-and for lambda-type at one binder, for a class certified by a member of
-the context; it is open for union-intro and for lambda-type at a binder
-list.
+So Claim~\ref{claim:meta-k2} is proven for the C rules; for the B
+rules; for the D rules, with
+the qualification below; for the B* rules, for every acceptance of the
+definedness test built from the rows of the definedness lemma, modulo
+part~(b) of that lemma; and for the PS rules, except in the cases listed
+in Section~\ref{sec:meta-positions}.
 
-The ledger \texttt{reference/K2-LEDGER.md} lists, for each of the 57
+The D rules tuples-intro, union-intro and lambda-type owe the
+definedness of a class.  Their D theorem is for the figure with the owed
+premise; the figure in which the kernel omits that premise is covered
+only in part (Section~\ref{sec:meta-owed}).
+
+\paragraph{Hypotheses on $T$.}  For the following rules and rows the
+theorem is not the bare form of Claim~\ref{claim:meta-k2}: it carries,
+as further antecedents, that $T$ is a subset of $\mathrm{CLF}$ and that
+$T$ holds certain encoded axioms of the catalog.
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.44\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.56\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+theorem & encoded axioms in $T$ \\
+\midrule
+\texttt{adm-nn-induction-core} & AX-NN-IND, AX-MEM-SET, AX-ZERO-NN, AX-SUCC-NN \\
+\texttt{adm-transfinite-induction-core} & AX-TFI, AX-MEM-SET \\
+\texttt{adm-tfi-3cases-core} & AX-TFI, AX-MEM-SET, AX-LIMIT-IFF, AX-ORD-SUCC-ABOVE \\
+\texttt{adm-cartesian-intro} & AX-MEM-SET \\
+\texttt{adm-cartesian-decompose-s} & AX-MEM-SET \\
+\texttt{adm-def-app}, the row DEF-APP & AX-FUN-APP (\texttt{fun-domain-apply-def}) \\
+\texttt{adm-def-len-tuples}, the row DEF-LEN-TUPLES & AX-LEN-NN (\texttt{length-in-nn}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The two row theorems, and the forms of the three induction theorems
+without the suffix -core, carry in addition closure hypotheses on $T$
+(that $\mathrm{DERIVABLE}(T)$ is closed under certain definedness
+rows).  To chain
+these theorems with K1, $T$ must hold the encoded axioms, which is a K3
+obligation (Section~\ref{sec:meta-k3}), and the axioms must be true in
+the model, which is K1.
+
+The ledger \texttt{reference/K2-LEDGER.md} lists, for each of the 57\index{K2-LEDGER.md@\texttt{K2-LEDGER.md}}
 rules, its form, the relation, the theorems that discharge it and what
 is open.
 
 %% =========================================================
-\section{The bridged rules}\label{sec:meta-bridges}
+\section{The bridged rules}\label{sec:meta-bridges}\index{bridge}
 
 For each B and B* rule: the kernel figure, the core figure, the bridge,
 and the theorem.  The kernel relations are transcribed in
-\texttt{structure-library/meta-nbg.scm}, the theorems proven in section~B
-of \texttt{theorem-library/meta-nbg-laws.scm}.  $\Gamma'$ is the context
+\texttt{structure-library/meta-nbg.scm}, the theorems proven in part~B of
+the file \texttt{theorem-library/meta-nbg-laws.scm}.  $\Gamma'$ is the context
 with the eliminated formula removed.
 
 \subsection{The kernel replaces, the core keeps}
@@ -394,58 +805,67 @@ Theorem \texttt{adm-forsome-elim-k}.
 \subsection{The kernel reads a definedness off the context}
 
 \VNBfig{iota-in-elim (kernel)}{\Gamma, B[x:=\iota x.B] \Longrightarrow G}{\Gamma \Longrightarrow G}
-with $\iota x.B \in A$, $\iota x.B = u$ or $u = \iota x.B$ in $\Gamma$.
+with one of $\iota x.B \in A$, $\iota x.B = u$, $u = \iota x.B$ in
+$\Gamma$, for some $A$ or $u$.
 \VNBfig{iota-in-elim (core)}{\Gamma \Longrightarrow \iota x.B = \iota x.B \qquad \Gamma, B[x:=\iota x.B] \Longrightarrow G}{\Gamma \Longrightarrow G}
 Bridge: the core's first hypothesis is derived from the context member,
 by assumption and the strictness of $\in$ (def-strict-in-l) or of $=$
 (\texttt{adm-def-strict-eq-l}, \texttt{-r}).  Theorem
 \texttt{adm-iota-in-elim-k}.
 
-\subsection{The kernel omits a definedness premise it certifies}
+\subsection{The kernel omits a definedness premise its test accepts}\label{sec:meta-bridge-defined}\index{bridge!definedness premise omitted}
 
 For the five B* rules the kernel omits the premise
-$\Gamma \Longrightarrow t = t$ when its certificate accepts $t$ in
-$\Gamma$.  When the certificate declines, the kernel posts that premise
-and its figure is the core's: that case is C.
+$\Gamma \Longrightarrow t = t$ when its definedness test accepts $t$ in
+$\Gamma$.  When the test declines, forall-elim and forsome-intro add
+$\Gamma \Longrightarrow t = t$ as a further hypothesis, and the figure is
+the core's, covered by its closure law.  if-true and if-false then add
+the quasi-equation to the context, which is again the core's figure.
+reflexivity refuses the inference.
 
 Each B* rule has two transcribed kernel forms.  In the form
-$\mathrm{REL\text{-}}R\mathrm{\text{-}K}$ the term is certified by one
+$\mathrm{REL\text{-}}R\mathrm{\text{-}K}$ the term is accepted through one
 member of the context; in the form $\mathrm{REL\text{-}}R\mathrm{\text{-}KD}$
 the sequent $\Gamma \Longrightarrow t = t$ is a member of
 $\mathrm{DEF\text{-}DERIVABLE}(T)$, the sequents the definedness rows
 reach (Section~\ref{sec:meta-lemma-star}).  The theorems are
 \texttt{adm-}$R$\texttt{-k} and \texttt{adm-}$R$\texttt{-kd}.
 
-\VNBfig{forall-elim (kernel, $t$ certified)}{\Gamma, B[x:=t] \Longrightarrow G}{\Gamma \Longrightarrow G}
+\VNBfig{forall-elim (kernel, $t$ accepted)}{\Gamma, B[x:=t] \Longrightarrow G}{\Gamma \Longrightarrow G}
 \VNBfig{forall-elim (core)}{\Gamma, B[x:=t] \Longrightarrow G \qquad \Gamma \Longrightarrow t = t}{\Gamma \Longrightarrow G}
 with $\forall x.\,B \in \Gamma$.  Bridge: $\vdash_T \Gamma \Longrightarrow
-t=t$ whenever $\Gamma$ certifies $t$; this is lemma~(*).  Theorems
+t=t$ whenever the test accepts $t$ in $\Gamma$; this is
+the definedness lemma (Lemma~\ref{lem:meta-definedness}).  Theorems
 \texttt{adm-forall-elim-k} and \texttt{adm-forall-elim-kd}.
 
-\VNBfig{forsome-intro (kernel, $t$ certified)}{\Gamma \Longrightarrow B[x:=t]}{\Gamma \Longrightarrow \exists x.\,B}
+\VNBfig{forsome-intro (kernel, $t$ accepted)}{\Gamma \Longrightarrow B[x:=t]}{\Gamma \Longrightarrow \exists x.\,B}
 \VNBfig{forsome-intro (core)}{\Gamma \Longrightarrow B[x:=t] \qquad \Gamma \Longrightarrow t = t}{\Gamma \Longrightarrow \exists x.\,B}
-The kernel accepts $t$ certified by the instance itself (a strict atom
-among the sentences $B[x:=t]$ makes true) or by the context.  Bridge:
-from the instance, by cut with the walks \texttt{adm-true-walk} and
-\texttt{adm-strict-atom}; from the context or the rows, lemma~(*).  Theorems
+The kernel accepts $t$ through the instance itself or through the
+context.  Through the instance: $t$ occurs at a strict position of an
+atom that $B[x:=t]$ asserts, as in $B[x:=t] = (t \in A)$.  Bridge: from
+the instance, by a cut with the lemmas \texttt{adm-true-walk} and
+\texttt{adm-strict-atom}, which follow the formula down to that atom;
+from the context or the rows, the definedness lemma.  Theorems
 \texttt{adm-forsome-intro-k} and \texttt{adm-forsome-intro-kd}.
 
 \VNBfig{reflexivity (kernel)}{\VNBnohyp}{\Gamma \Longrightarrow t = t}
-with $\Gamma$ certifying $t$.  The core's reflexivity fires only for a
-variable or an atomic constant.  Bridge: lemma~(*).  Theorems
+with $t$ accepted in $\Gamma$.  The core's reflexivity fires only for a
+variable or an atomic constant.  Bridge: the definedness lemma.  Theorems
 \texttt{adm-reflexivity-k} and \texttt{adm-reflexivity-kd}.  The
 reflexivity checker also accepts $\Gamma \Longrightarrow \textsc{truth}$
 with no hypothesis; that figure is the core's truth-intro (theorem
-\texttt{adm-reflexivity-kt}).  The kernel has no other operation that
-concludes \textsc{truth}.
+\texttt{adm-reflexivity-kt}).  The checker of \texttt{assumption}
+accepts the same figure: the kernel's assumption is the core's
+assumption together with its truth-intro, and both are covered by
+their closure laws.
 
-\VNBfig{if-true (kernel, $a$ certified)}{\Gamma \Longrightarrow p \qquad \Gamma, \mathrm{IF}(p,a,b) = a \Longrightarrow G}{\Gamma \Longrightarrow G}
+\VNBfig{if-true (kernel, $a$ accepted)}{\Gamma \Longrightarrow p \qquad \Gamma, \mathrm{IF}(p,a,b) = a \Longrightarrow G}{\Gamma \Longrightarrow G}
 \VNBfig{if-true (core)}{\Gamma \Longrightarrow p \qquad \Gamma, \mathrm{IF}(p,a,b) \equiv a \Longrightarrow G}{\Gamma \Longrightarrow G}
-Bridge: from $\Gamma \Longrightarrow a = a$ (lemma~(*)) and the
-quasi-equation the core hands over, the strict equation (a
-strictness law of $=$), then a cut.  The kernel hands over the strict
-equation only when $a$ is certified, otherwise the quasi-equation
-(\DS{20}).  Theorems \texttt{adm-if-true-k} and
+Bridge: from $\Gamma \Longrightarrow a = a$ (the definedness lemma) and
+the quasi-equation the core adds to the context, a strictness law of
+$=$ gives the strict equation; a cut then yields the kernel's
+hypothesis.  The kernel adds the strict equation only when the test
+accepts $a$, otherwise the quasi-equation (\DS{20}).  Theorems \texttt{adm-if-true-k} and
 \texttt{adm-if-true-kd}; if-false likewise with $\neg p$ and $b$,
 \texttt{adm-if-false-k} and \texttt{adm-if-false-kd}.
 
@@ -453,103 +873,197 @@ equation only when $a$ is certified, otherwise the quasi-equation
 
 The checkers of forall-elim, forsome-elim, if-true, if-false and
 iota-in-elim also accept a hypothesis $\Delta \Longrightarrow G$ with the
-conclusion's goal and $\Delta \subseteq \Gamma$: the formula the rule
-would add is already in the context.  That figure is one weakening
+conclusion's goal and $\Delta \subseteq \Gamma$ (for iota-in-elim,
+$\Delta = \Gamma$): the formula the rule would add is already in the
+context.  That figure is one weakening
 (theorem \texttt{adm-adds-nothing-k}).
 
-When the bound variable does not occur in the body, forsome-elim imposes
-no eigenvariable condition.  That instance is an instance of the kernel
-form for any fresh $y$, since opening a vacuous body does not change it;
-the vacuous forall-elim is the kernel form at a fresh variable $y$, which
-the rows certify by reflexivity.
+\paragraph{Vacuous binders.}  When the bound variable does not occur in
+the body, three checkers
+accept an inference without the usual witness, since opening a vacuous
+body does not change it:
+\begin{itemize}
+\item forsome-elim imposes no eigenvariable condition.  The instance is
+  an instance of the kernel form for any fresh $y$.
+\item forall-elim: the instance is the kernel form at any variable $y$,
+  which the rows accept by reflexivity.
+\item forsome-intro accepts with no witness.  The instance is an
+  instance of the kernel form
+  $\mathrm{REL\text{-}FORSOME\text{-}INTRO\text{-}KD}$, with $t$ any
+  free name, which the rows accept by reflexivity.
+\end{itemize}
+
+\subsection{Two bridges}\label{sec:meta-two-bridges}\index{theorem-assumption@\texttt{theorem-assumption}!bridge}
+
+Two kernel rules have a core rule of the same name but a different
+figure.  The bridge between them is a theorem for each.
+
+\VNBfig{theorem-assumption (kernel)}{\Gamma, S \Longrightarrow G}{\Gamma \Longrightarrow G}
+\VNBfig{theorem-assumption (core)}{\VNBnohyp}{\Gamma \Longrightarrow S}
+with $S \in T$.  The kernel puts the theorem into the context; the core
+concludes it as the goal.  The kernel relation is\index{REL-THEOREM-ASSUMPTION-K@$\mathrm{REL\text{-}THEOREM\text{-}ASSUMPTION\text{-}K}$}
+$\mathrm{REL\text{-}THEOREM\text{-}ASSUMPTION\text{-}K}$, with $S$ a
+member of $T$ and a well-formed formula.  Bridge: the core figure gives
+$\Gamma \Longrightarrow S$, and a cut with the kernel's hypothesis gives
+$\Gamma \Longrightarrow G$.  Theorem \texttt{adm-theorem-assumption-k}.\index{adm-theorem-assumption-k@\texttt{adm-theorem-assumption-k}}
+The kernel's checker also accepts a hypothesis
+$\Delta \Longrightarrow G$ with $\Delta \subseteq \Gamma$, which adds
+nothing; that figure is one weakening,
+$\mathrm{REL\text{-}ADDS\text{-}NOTHING\text{-}K}$ (theorem\index{REL-ADDS-NOTHING-K@$\mathrm{REL\text{-}ADDS\text{-}NOTHING\text{-}K}$}
+\texttt{adm-adds-nothing-k}).
+
+\VNBfig{forall-intro (kernel)}{\Gamma, g_1, \ldots, g_m \Longrightarrow G_k}{\Gamma \Longrightarrow G_0}\index{forall-intro@\texttt{forall-intro}!bridge}
+as on page~\pageref{kop:forall-intro}: the kernel removes a chain of
+$k \geq 1$ universals in one step, and moves each guard $y_i \in A_i$
+of the chain into the context.  The core's forall-intro removes one
+universal and moves nothing; it is the kernel figure at $k = 1$ with no
+guard.  The kernel relation is
+$\mathrm{REL\text{-}FORALL\text{-}INTRO\text{-}K}$, at any $k \geq 1$\index{REL-FORALL-INTRO-K@$\mathrm{REL\text{-}FORALL\text{-}INTRO\text{-}K}$}
+links, each guarded or not.  At the $i$-th link the universal is opened
+at a name $y_i$ free neither in $\Gamma$, nor in a guard collected
+before it, nor in the universal itself; a guarded link adds
+$y_i \in A_i$ to the context.  Bridge: implies-intro for each guard and
+then forall-intro, one universal at a time, innermost first, by
+induction on the number of links below; the kernel's freshness
+conditions give the core's eigenvariable condition at each step.
+Theorem \texttt{adm-forall-intro-k}.\index{adm-forall-intro-k@\texttt{adm-forall-intro-k}}
 
 %% =========================================================
 \section{Rules that owe the definedness of a class}\label{sec:meta-owed}
 
 Three kernel rules conclude a membership, or a $\mathrm{FUN}$ statement,
-that makes a class defined which their other hypotheses do not
-(\DS{53}).  Each owes the definedness of that class unless its
-certificate accepts the class in $\Gamma$.
+that implies a class is defined when none of their other hypotheses
+does (\DS{53}).  Such a rule \emph{owes}\index{owed premise} the definedness of that class:
+it takes the sequent $\Gamma \Longrightarrow C = C$ for the class $C$ as
+an extra hypothesis, unless its definedness test accepts $C$ in
+$\Gamma$.
 \begin{itemize}
-\item \texttt{tuples-intro} at the empty tuple owes
+\item \texttt{tuples-intro} at the empty tuple owes\index{tuples-intro@\texttt{tuples-intro}!owed definedness}
   $\Gamma \Longrightarrow A = A$.  With $n \geq 1$ components the
   hypothesis $\Gamma \Longrightarrow a_1 \in A$ makes $A$ defined, and
   nothing is owed.
-\item \texttt{union-intro} $k$ owes $\Gamma \Longrightarrow S_j = S_j$ for
+\item \texttt{union-intro} at the entry $S_k$ owes $\Gamma \Longrightarrow S_j = S_j$ for\index{union-intro@\texttt{union-intro}!owed definedness}
   each entry $S_j$ other than $S_k$; the hypothesis
   $\Gamma \Longrightarrow x \in S_k$ makes $S_k$ defined.
-\item \texttt{lambda-type} owes $\Gamma \Longrightarrow B = B$ for the
-  codomain $B$.  Over an empty domain the typing hypothesis holds for
-  every $B$.
+\item \texttt{lambda-type} owes $\Gamma \Longrightarrow D = D$ for the\index{lambda-type@\texttt{lambda-type}!owed definedness}
+  codomain $D$.  Over an empty domain the typing hypothesis holds for
+  every $D$.
 \end{itemize}
-The owed sequents are hypotheses of the inference, and the checker
-accepts each omitted one only when \texttt{chk-elim-certified?} accepts
-the class.  The core schemas tuples-mem, union-mem and lambda-type carry
-the same premises (Section~\ref{sec:meta-core}).
+Each owed sequent is an extra hypothesis of the inference.  The checker
+lets it be left out only when \texttt{chk-elim-certified?}, the
+checkers' wrapper around the definedness test, accepts the class.  The
+core schemas tuples-mem, union-mem and lambda-type carry the same
+premises (Section~\ref{sec:meta-core}).
 
 \paragraph{The relations.}
 $\mathrm{REL\text{-}TUPLES\text{-}INTRO}$ is the figure with $n \geq 1$
 components, and $\mathrm{REL\text{-}TUPLES\text{-}INTRO\text{-}0}$ the
 empty tuple with the owed premise (\texttt{meta-core.scm}).
 $\mathrm{REL\text{-}UNION\text{-}INTRO}$ is the owed form: the
-membership, then one definedness sequent for each entry.
+membership, then one definedness sequent for each entry, $S_k$
+included.  The builder \texttt{pi-union-intro!} never posts
+$\Gamma \Longrightarrow S_k = S_k$, posts one sequent for a repeated
+entry, and leaves out every entry its definedness test accepts.
+$\mathrm{REL\text{-}UNION\text{-}INTRO\text{-}B}$ (\texttt{meta-nbg.scm})
+is the builder's form: the first hypothesis is
+$\Gamma \Longrightarrow x \in S_k$, each further hypothesis is
+$\Gamma \Longrightarrow S_j = S_j$ for some entry $S_j$, in any order,
+and every entry is $S_k$, or has its sequent among the hypotheses, or is
+accepted through rows of $\mathrm{DEF\text{-}RULE}$ or through one
+member of the context.  Its admissibility derives each entry's
+definedness: for $S_k$ from $\Gamma \Longrightarrow x \in S_k$ by
+def-strict-in-r, for an owed entry from its hypothesis, for an entry
+accepted through rows by the definedness lemma, part~(a), and for one
+accepted through a context member by assumption.  A repeated entry
+reuses one sequent.
+
 $\mathrm{REL\text{-}LAMBDA\text{-}TYPE\text{-}1}$ to
 $\text{-}4$ and $\mathrm{REL\text{-}LAMBDA\text{-}TYPE\text{-}N}$
-(\texttt{meta-ind.scm}) carry $\Gamma \Longrightarrow B = B$ as their last
-hypothesis.  The certified forms
+(\texttt{meta-ind.scm}) carry $\Gamma \Longrightarrow D = D$ as their last
+hypothesis.  The forms
 $\mathrm{REL\text{-}TUPLES\text{-}INTRO\text{-}0K}$ and
 $\mathrm{REL\text{-}LAMBDA\text{-}TYPE\text{-}K}$ (one binder;
-\texttt{meta-nbg.scm}) drop the premise for a class certified by a
+\texttt{meta-nbg.scm}) drop the premise for a class accepted through a
 member of the context, as the -K forms of the B* rules do.
 
 \paragraph{The theorems.}  \texttt{adm-tuples-intro},
 \texttt{adm-tuples-intro-0} and \texttt{adm-tuples-intro-0k};
-\texttt{adm-union-intro}; \texttt{adm-lambda-type-1} to \texttt{-4},
-\texttt{adm-lambda-type-n} and \texttt{adm-lambda-type-k}.  The closure
-law used by \texttt{adm-union-intro}, \texttt{derivable-union-mem-c},
-assumes the definedness of every entry derivable.
-\texttt{derivable-union-mem-u} obtains those premises from the
-definedness of the union itself, by the strictness of $\mathrm{UNION}$
-in its arguments.  The decomposition lemmas \texttt{der-union-decompose}
+\texttt{adm-union-intro} and \texttt{adm-union-intro-b};
+\texttt{adm-lambda-type-1} to \texttt{-4},
+\texttt{adm-lambda-type-n} and \texttt{adm-lambda-type-k}.
+
+union-mem has two closure laws.  \texttt{derivable-union-mem-c}, the
+one \texttt{adm-union-intro} uses, assumes the definedness of every
+entry derivable.  \texttt{derivable-union-mem-u} obtains those premises
+from the definedness of the union itself, by the strictness of
+$\mathrm{UNION}$ in its arguments; it assumes two or more entries,
+the arity at which def-strict-arg applies to $\mathrm{UNION}$.  The decomposition lemmas \texttt{der-union-decompose}
 and \texttt{der-union-binary} carry the same assumption.
 
-\paragraph{The rewriting rules.}  The local instances of the union
-decomposition, $\mathrm{J\text{-}UDEC}$, require each entry's definedness
-derivable in the local context.  Those of lambda-beta,
-$\mathrm{J\text{-}LB}$, require the value's sethood derivable there: the
-kernel's \texttt{lambda-beta} owes $\Gamma \Longrightarrow b[x:=u] \in
-\mathrm{SET}$ when the value may be a proper class, and the core's
-lambda-beta-eq has it as a premise.
+\paragraph{The rewriting rules.}  Two rewriting rules owe a
+definedness as well: \texttt{lambda-beta} the sethood of the value, and
+a macete by the catalog's union-decompose the definedness of each
+entry.  Their J sets carry the owed premise
+(Section~\ref{sec:meta-jsets}).
 
-\paragraph{What is open.}  The kernel omits an owed sequent that its
-certificate accepts.  For \texttt{union-intro} at any entry, and for
-\texttt{lambda-type} at a binder list, that omission is not
-transcribed.  The -K forms cover a class certified by one member of the
-context; no form covers a class certified through a composition of the
-rows of lemma~(*).
+\paragraph{The omitted sequent.}  The kernel omits an owed sequent that its
+definedness test accepts.  That omission is covered as follows:
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+rule & through a context member & through rows \\
+\midrule
+tuples-intro, empty tuple & proven (\texttt{adm-tuples-intro-0k}) & open \\
+union-intro, any entry & proven (\texttt{adm-union-intro-b}) & proven (the same) \\
+lambda-type, one binder & proven (\texttt{adm-lambda-type-k}) & open \\
+lambda-type, binder list & open & open \\
+\bottomrule
+\end{tabular}
+\end{center}
+An open case is one whose omission is not transcribed.  Each is
+admissible as the B* rules are: the accepted class has a derivable
+definedness sequent (by assumption from the context member, or by
+part~(a) of the definedness lemma from the rows), and with it the owed
+figure is proven.  For union-intro, an entry the test accepts through a
+clause that is neither a row of $\mathrm{DEF\text{-}RULE}$ nor one
+member of the context, the view clause included, is not covered: it
+is the case of the open clauses (Section~\ref{sec:meta-lemma-star}).
 
-\subsection{lambda-type at a binder list}
+\subsection{lambda-type at a binder list}\index{lambda-type@\texttt{lambda-type}!at a binder list}
 
 The core has one-binder lambdas only.  A kernel term
-$\mathrm{vnb\text{-}lambda}([x_1..x_n], A_1 \times \cdots \times A_n, b)$
-is encoded as a one-binder lambda over the product,
-$\mathrm{ENC\text{-}LAM}(\mathrm{ENC\text{-}CART}(a), c)$, where $c$ is $b$
+$\mathrm{vnb\text{-}lambda}([x_1..x_n], A_1 \times \cdots \times A_n, b)$,
+a \emph{destructuring}\index{destructuring lambda} lambda (one binding a list of variables over a
+product), is encoded as a one-binder lambda over the product,
+$\lambda z{\in}\mathrm{CART}(A_1..A_n).\,c$, where $c$ is $b$
 with each $x_i$ replaced by the projection $\mathrm{NTH}(i, \cdot)$ of the
-bound variable.  The relation fixes $c$ by the one property the rule
-needs: opened at a name $y$, $c$ is $b$ opened at the projections of $y$,
-in the order in which instantiating the $n$ guarded universals opens
-them.
+bound variable.
 
-\texttt{adm-lambda-type-n} proves the kernel figure admissible at every
+For example, at $n = 2$ the term
+$\mathrm{vnb\text{-}lambda}([x_1, x_2], A_1 \times A_2, b)$ is encoded
+as $\lambda z{\in}\mathrm{CART}(A_1, A_2).\,c$, where $c$ is $b$ with
+$\mathrm{NTH}(1,z)$ for $x_1$ and $\mathrm{NTH}(2,z)$ for $x_2$.
+
+The kernel's typing hypothesis at a binder list is a chain of
+\emph{guarded universals}\index{guarded universal},
+$\forall x_1.\,(x_1 \in A_1 \to \cdots \forall x_n.\,(x_n \in A_n \to
+b \in D)\cdots)$.  The relation fixes $c$ by the one property the rule
+needs: opened at a name $y$, $c$ is $b$ opened at the projections of
+$y$, in the order in which instantiating that chain opens them.
+
+\texttt{adm-lambda-type-n} proves the owed figure admissible, the one
+with $\Gamma \Longrightarrow D = D$ as its last hypothesis, at every
 length $n \geq 1$; the fixed lengths 1 to 4 are proven separately in
-literal form.  For a fresh $z$ in the product, the chain of guarded
+literal form.  The figure in which the kernel omits that hypothesis is
+open at a binder list (the table above).  For a fresh $z$ in the product, the chain of guarded
 universals is instantiated at the projections of $z$ by induction on the
 number of guards left (\texttt{ltch-inst}).  This gives $c$ opened at $z$
-in $B$.  Then implies-intro, forall-intro at $z$, and the core
+in $D$.  Then implies-intro, forall-intro at $z$, and the core
 lambda-type.
 
-The theorem is relative to the encoding of a destructuring lambda,
-which is the translator's (K3).  Two of its properties are argued in
+The theorem is relative to this encoding of a destructuring lambda,
+whose faithfulness is part of K3.  Two of its properties are argued in
 the file, not proven: every member of a product is the list of its
 projections (the core's tuple-eta says it), and $c$ is predicative
 exactly when $b$ is.
@@ -557,84 +1071,287 @@ exactly when $b$ is.
 %% =========================================================
 \section{Rewriting at several positions}\label{sec:meta-positions}
 
-The kernel's rewriting rules rewrite at every position their walk
-explains, in one inference.  The META relations read such an inference
-as a chain of one-position rewrites.
-$\mathrm{REWRS}(J)$ is the least set of rewrite tuples that contains
-each one-position rewrite justified by $J$ (at any stage of CR) and the
-empty rewrite, and is closed under composition.
-$\mathrm{REL\text{-}}R\mathrm{\text{-}S}$ is the rule $R$ over the $J$
-set of its one-position form, rewritten by a member of
-$\mathrm{REWRS}(J)$ (\texttt{meta-nbg.scm}).
+A formula is a tree (Section~\ref{sec:meta-encoding}): a node is a
+connective, a quantifier or an application, and its children are its
+immediate subformulas or subterms.  A \emph{position}\index{position} is a node,
+given by the path to it from the root.
+
+The checker of a kernel rewriting rule compares the formula before the
+rewrite with the formula after it by traversing the two trees together,
+from the root down; this traversal is its \emph{walk}\index{walk (of a rewriting checker)}.  At each pair of
+corresponding nodes:
+\begin{itemize}
+\item if the two subtrees are identical, up to the names of bound
+  variables, the walk goes no further there;
+\item if the second is obtained from the first by a step the rule
+  licenses at that position, the position is accepted, and the walk goes
+  no further there; if the step has the licensed form but its side
+  condition fails, the inference is refused;
+\item otherwise, if the two nodes have the same head and the same
+  number of children, the walk moves on to the children, pair by pair;
+\item otherwise the inference is refused.
+\end{itemize}
+As it moves down, the walk keeps a \emph{local context}\index{local context}: the formulas
+that may be assumed at the current position (below).
+
+Figure~\ref{fig:meta-walk} shows the walk for a rule that replaces
+$t + 0$ by $t$ (side conditions aside), applied to
+$P(y) \wedge x + 0 = g(z + 0)$.  All three cases occur.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  every node/.style={font=\small},
+  desc/.style={draw, circle, inner sep=1.5pt, minimum size=6mm},
+  same/.style={draw, rounded corners=2pt, fill=gray!25, inner sep=3pt},
+  acc/.style={draw, very thick, inner sep=3pt},
+  level distance=10mm,
+  level 1/.style={sibling distance=17mm},
+  level 2/.style={sibling distance=12mm}]
+\node[desc] (a) at (0,0) {$\wedge$}
+  child {node[same] {$P(y)$}}
+  child {node[desc] {$=$}
+    child {node[acc] {$x+0$}}
+    child {node[desc] {$g$}
+      child {node[acc] {$z+0$}}}};
+\node[desc] (b) at (0.52\linewidth,0) {$\wedge$}
+  child {node[same] {$P(y)$}}
+  child {node[desc] {$=$}
+    child {node[acc] {$x$}}
+    child {node[desc] {$g$}
+      child {node[acc] {$z$}}}};
+\node[above=2mm of a, font=\small\itshape] {before};
+\node[above=2mm of b, font=\small\itshape] {after};
+\begin{scope}[yshift=-44mm, every node/.style={font=\footnotesize}]
+\node[same, anchor=west] (l1) at (0,0) {\phantom{x}};
+\node[anchor=west] at (l1.east) {identical: the walk stops};
+\node[acc, anchor=west] (l2) at (0,-6mm) {\phantom{x}};
+\node[anchor=west] at (l2.east) {a licensed step: accepted, the walk stops};
+\node[desc, anchor=west, minimum size=4mm] (l3) at (0,-12mm) {};
+\node[anchor=west] at (l3.east) {different, same head: the walk moves to the children};
+\end{scope}
+\end{tikzpicture}
+\caption{The walk of a rewriting checker.}
+\label{fig:meta-walk}
+\end{figure}
+One inference may thus rewrite several positions.  The META relations
+read such an inference as a chain of one-position rewrites.
+
+\paragraph{The context-rewrite theorem.}  The nine rewriting rules\index{context-rewrite theorem}
+(\texttt{macete}, \texttt{macete-hyp}, \texttt{lambda-beta},
+\texttt{lambda-beta-hyp}, \texttt{nth-reduce}, \texttt{length-reduce},
+\texttt{functoid-beta}, \texttt{cartesian-decompose} and
+\texttt{tuple-equality-decompose}) reduce to one theorem: a rewrite
+valid in the local context of a position is valid at that position.
+The local context is $\Gamma$ together with the formulas the position
+lies under, such as the antecedent of an implication whose consequent
+holds the position.
+
+The theorem is proven by induction on positions, in seven parts, one
+for each kind of position:
+\begin{center}
+\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+part & positions \\
+\midrule
+1 & the connectives and the atoms \\
+2 & $\forall$, $\exists$ \\
+3 & \texttt{if} \\
+4 & the arguments of a predicate or term head \\
+5 & the domain of \texttt{sep}, \texttt{big-union}, \texttt{vnb-lambda} \\
+6 & the body of \texttt{sep}, \texttt{big-union}, \texttt{vnb-lambda} (through tbind-cr) \\
+7 & the body of \texttt{comp} and of $\iota$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{J sets.}\label{sec:meta-jsets}  A rewriting rule is
+transcribed through its \emph{J set}\index{J set}: the set of one-step rewrites the
+rule licenses.  Each is a \emph{rewrite tuple}\index{rewrite tuple} $[\kappa, \Delta, e, e']$,
+saying that $e$ may be rewritten to $e'$ in the local context $\Delta$;
+$\kappa$ is 2 for formulas, 1 for terms.  The J sets used in this part:
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+J set & rule \\
+\midrule
+$\mathrm{J\text{-}MAC}$, $\mathrm{J\text{-}MACN}$ & macete, with one or with any number of schema variables \\
+$\mathrm{J\text{-}LB}$ & lambda-beta \\
+$\mathrm{J\text{-}NTH}$, $\mathrm{J\text{-}LEN}$ & nth-reduce, length-reduce \\
+$\mathrm{J\text{-}FB}$ & functoid-beta \\
+$\mathrm{J\text{-}UDEC}$, $\mathrm{J\text{-}IDEC}$ & macete by the catalog's union-decompose, intersection-decompose \\
+$\mathrm{J\text{-}CART}$ & cartesian-decompose \\
+$\mathrm{J\text{-}TEQ}$ & tuple-equality-decompose \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Two of them carry an owed premise.  $\mathrm{J\text{-}UDEC}$ requires
+each entry's definedness derivable in the local context.
+$\mathrm{J\text{-}LB}$ requires the value's sethood derivable there: the
+kernel's \texttt{lambda-beta} owes $\Gamma \Longrightarrow b[x:=u] \in
+\mathrm{SET}$ when the value may be a proper class, and the core's
+lambda-beta-eq has it as a premise.
+
+\paragraph{Chains.}  $\mathrm{REWRS}(J)$ is the least set of rewrite\index{REWRS(J)@$\mathrm{REWRS}(J)$}
+tuples that contains each one-position rewrite justified by the J set
+$J$, at a position of any of the seven parts, and the empty rewrite
+$[2, \Delta, e, e]$, and that is closed under composition:
+$[2, \Delta, a, b]$ and $[2, \Delta, b, c]$ give $[2, \Delta, a, c]$.
+$\mathrm{REL\text{-}}R\mathrm{\text{-}S}$ holds of an inference by $R$
+whose hypothesis and conclusion differ by a member of
+$\mathrm{REWRS}(J)$, where $J$ is the J set of $R$'s one-position form
+(\texttt{meta-nbg.scm}).
 
 The chain is the kernel's relation when the positions are taken in the
-order of the kernel's walk.  The macete walk stops at the first
-explained position, so the positions are disjoint.  The local contexts
-are read off different sides at a connective: at $A \wedge B$ the right
-conjunct is rewritten under the original left, the left under the
-rewritten right; at $A \vee B$ the left disjunct under the negation of
-the original right, the right under the negation of the rewritten left;
-at $A \to B$ the consequent under the original antecedent.  Taking the
-right conjunct, the left disjunct and the consequent first, the context
-the $k$-th step computes is the walk's.  The reduction rules read no
-local context: their reachability, created redexes and contractions
-inside a contractum included, is a chain of single contractions.
+order of the kernel's walk.  The macete walk stops descending at the
+first position where the step is licensed, so the positions are
+disjoint: none lies inside another.
+
+At a connective, the walk adds to the local context a formula read off
+the other side, before or after its rewrite.  Write $A'$, $B'$ for the
+rewritten sides.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+at & rewriting & adds to the local context \\
+\midrule
+$A \wedge B$ & $B$ & $A$ \\
+$A \wedge B$ & $A$ & $B'$ \\
+$A \vee B$ & $A$ & $\neg B$ \\
+$A \vee B$ & $B$ & $\neg A'$ \\
+$A \to B$ & $B$ & $A$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+When the chain takes the right conjunct, the left disjunct and the
+consequent first, the context each step reads is the one the walk reads
+at that position.
+
+The four reduction rules (nth-reduce, length-reduce, functoid-beta,
+lambda-beta) read no local context.  Their checkers accept any term
+reachable by contractions, including contractions of redexes that
+earlier contractions created and contractions inside a contracted term;
+that reachability is by definition a chain of single contractions.
 
 \texttt{adm-rewrite-s} and \texttt{adm-rewrite-hyp-s} prove, by the
 least-set induction of $\mathrm{REWRS}$ from the one-position law, that a
 rewrite at any finite set of positions is admissible for a goal and for
-an assumption.  The rows are \texttt{adm-}$R$\texttt{-s} for nth-reduce,
-length-reduce, functoid-beta, lambda-beta and its hypothesis form,
-macete and macete-hyp (with their several-variable forms), the union and
-intersection decompositions, cartesian-decompose and
-tuple-equality-decompose.
+an assumption.  The theorems \texttt{adm-}$R$\texttt{-s} are proven for
+nth-reduce, length-reduce, functoid-beta, lambda-beta and its hypothesis
+form, macete and macete-hyp (with their several-variable forms), the
+macete instances of the catalog's union and intersection decompositions,
+cartesian-decompose and tuple-equality-decompose.
 
 Composition adds no restriction, because each step's justification is
-judged on the formula the earlier steps produced.  What stays outside
-is what the one-position forms exclude: the licence of lambda-beta
-through its binder's own scope, the binder-domain reads of the list
-definedness checks, and any justification outside the rule's $J$ set.
+judged on the formula the earlier steps produced.  What stays outside is
+what the one-position forms exclude, and any justification outside the
+rule's J set.
+
+\paragraph{What the PS theorems exclude.}  This is the one list of the\index{PS exclusions}
+cases of the PS rules that are not covered; those marked K3 wait on
+the encoding.
+\begin{itemize}
+\item nth-reduce, length-reduce, cartesian-decompose,
+  tuple-equality-decompose: the \emph{binder-domain reads}\index{binder-domain read}.  The
+  kernel's list-definedness check may read a list's definedness off the
+  domain of a binder the position lies under; under a binder the
+  clauses pass only the ambient context.
+\item functoid-beta: the entries of $\mathrm{FUN\text{-}DEF}$ and the
+  lambda-lifting of anonymous records into entries, which turns each
+  anonymous functoid record into an entry of the table, its free
+  variables becoming extra parameters (K3).
+\item lambda-beta and lambda-beta-hyp: the licence through the binder's
+  own scope (a redex inside $\lambda x{\in}A.\,\ldots$ whose argument is
+  typed only by $x \in A$); destructuring binders; that a value the
+  value test clears (one that cannot be a proper class) meets the
+  premise of CR-LAMBDA-BETA-EQ (K3).
+\item macete and macete-hyp: a chain of conditions (a macete
+  $c_1 \to (c_2 \to (l \equiv r))$; the J sets take one condition, a
+  conjunction counting as one); the numeral--successor match (the
+  matcher lets a pattern $\mathrm{succ}(P)$ match a numeral $m > 0$ by
+  matching $P$ against $m-1$); the accessor and projection kinds of
+  macete (K3).
+\item All PS rules that read a definedness at a position: the
+  \emph{certified positions}\index{certified position}.  Besides a position whose definedness is
+  owed, the kernel's rewriting checkers accept one whose definedness the
+  checker certifies itself (\texttt{rkw-{}-value-certified?}, through
+  \texttt{chk-number-class} and \texttt{pi-{}-defined?}).  Such a position
+  is covered only modulo part~(b) of the definedness lemma, which is K3,
+  and not at all when the acceptance uses an open clause, for example a
+  macete matched at a ground arithmetic term.
+\end{itemize}
+
+\paragraph{Owed hypotheses.}  Each relation
+$\mathrm{REL\text{-}}R\mathrm{\text{-}S}$ has exactly one hypothesis,
+the rewritten sequent.  The kernel figures of nth-reduce,
+length-reduce, lambda-beta, lambda-beta-hyp, macete, macete-hyp and
+tuple-equality-decompose carry the owed sequents as further
+hypotheses, after the rewritten sequent and in the conclusion's
+context: $\Gamma \Longrightarrow L = L$ for a list (the list reductions
+and tuple-equality-decompose), the value's sethood (lambda-beta) and the
+minor premises of a macete.  For each of the fifteen -S relations, the
+form $\mathrm{REL\text{-}}R\mathrm{\text{-}SW}$ (\texttt{meta-nbg.scm})
+has the rewritten sequent first and any further hypotheses after it,
+and is an instance of the -S relation at the rewritten sequent once
+every hypothesis is derivable.  Its admissibility,
+\texttt{adm-}$R$\texttt{-sw}, holds because adding derivable hypotheses\index{adm- theorems@\texttt{adm-}$R$ theorems!-sw@\texttt{-sw} (owed sequents)}
+to an admissible figure leaves it admissible.  That the kernel's
+acceptance with the sequents owed is such an instance is K3: an owed
+sequent reaches the local context of its position by weakening.
 
 %% =========================================================
-\section{The definedness lemma (*)}\label{sec:meta-lemma-star}
+\section{The definedness lemma}\label{sec:meta-lemma-star}
 
-\begin{lem}[(*)]
-If the certificate \texttt{pi--defined?} accepts the term $t$ in the
-context $\Gamma$, and every clause it uses is a row of
-$\mathrm{DEF\text{-}RULE}$, then $\vdash_T \Gamma \Longrightarrow t = t$.
-\end{lem}
+The bridge of every B* rule is that what the definedness test
+\texttt{pi-{}-defined?} accepts is derivable.  The statement splits into a
+half proven in VNB and a half that is part of K3
+(Lemma~\ref{lem:meta-definedness}).
 
-The lemma is the bridge of every B* rule.  Each clause of the
-certificate is transcribed as a relation $\mathrm{DEF\text{-}}x$
-(\texttt{structure-library/meta-def.scm}), and each relation is either a
-core schema (its closure law) or derived over the core.  A clause that
-certifies a compound term from certified parts is the corresponding
-relation applied to the parts.
+Each clause of the test is transcribed as a relation
+$\mathrm{DEF\text{-}}x$ (\texttt{structure-library/meta-def.scm}), and
+each relation is either a core schema (its closure law) or derived over
+the core.  A clause that accepts a compound term from accepted parts is
+the corresponding relation applied to the parts.
 
-$\mathrm{DEF\text{-}RULE}(T, \mathit{hs}, c)$ is the disjunction of the
-derived and admitted rows of the table below, together with the three
-core rules that start a reading: assumption (a member of the context),
+$\mathrm{DEF\text{-}RULE}(T, \mathit{hs}, c)$ is the disjunction of the\index{DEF-RULE@$\mathrm{DEF\text{-}RULE}$}
+rows of the table below, derived or core, together with the three core
+rules that start an acceptance: assumption (a member of the context),
 theorem-assumption (a member of $T$, such as a definition a predicate
 row reads) and reflexivity (an atom).  The rows $\mathrm{DEF\text{-}APP}$
-and $\mathrm{DEF\text{-}LEN\text{-}TUPLES}$ enter only when $T$ is a set of sentences
-holding the encoded axiom the row rests on.  $\mathrm{DEF\text{-}DERIVABLE}(T)$ is the
-least set of sequents closed under $\mathrm{DEF\text{-}RULE}(T,\cdot,\cdot)$,
-defined as $\mathrm{DERIVABLE}(T)$ is.
+and $\mathrm{DEF\text{-}LEN\text{-}TUPLES}$ enter only when $T$ is a
+subset of $\mathrm{CLF}$ holding the encoded axiom the row rests on.
 
-\begin{thm}[\texttt{def-derivable-sub}]
-For every $T$,
-\[
-\mathrm{DEF\text{-}DERIVABLE}(T) \subseteq \mathrm{DERIVABLE}(T).
-\]
-\end{thm}
+$\mathrm{DEF\text{-}DERIVABLE}(T)$ is the least set of sequents closed\index{DEF-DERIVABLE@$\mathrm{DEF\text{-}DERIVABLE}$}
+under $\mathrm{DEF\text{-}RULE}(T,\cdot,\cdot)$, defined as
+$\mathrm{DERIVABLE}(T)$ is.
 
-The proof is \texttt{def-closed-derivable}: $\mathrm{DERIVABLE}(T)$ is
-closed under every row of $\mathrm{DEF\text{-}RULE}$, each row citing its
-closure law.  The theorem is lemma~(*) for every composition of the
-rows.  That the kernel's acceptance of $t$, through clauses that are
-rows, puts $\Gamma \Longrightarrow t = t$ in
-$\mathrm{DEF\text{-}DERIVABLE}(T)$ is a faithfulness claim, part of K3
-(\DS{9}).
+\begin{lem}[the definedness lemma]\label{lem:meta-definedness}\index{definedness lemma}
+\begin{enumerate}
+\item[(a)] (Proven, \texttt{def-derivable-sub}.)  For every $T$,
+  $\mathrm{DEF\text{-}DERIVABLE}(T) \subseteq \mathrm{DERIVABLE}(T)$.
+\item[(b)] (K3, not proven.)  If the definedness test accepts the term
+  $t$ in the context $\Gamma$, and every clause it uses has a row in
+  $\mathrm{DEF\text{-}RULE}$, then $\Gamma \Longrightarrow t = t$ is in
+  $\mathrm{DEF\text{-}DERIVABLE}(T)$.
+\end{enumerate}
+Hence, under (b), such an acceptance gives
+$\vdash_T \Gamma \Longrightarrow t = t$.
+\end{lem}
+
+The proof of (a) is \texttt{def-closed-derivable}:
+$\mathrm{DERIVABLE}(T)$ is closed under every row of
+$\mathrm{DEF\text{-}RULE}$, each row citing its closure law.  So (a)
+holds for every composition of the rows.  Part (b) says that the
+transcription of the test's clauses as rows is exact; it is a
+faithfulness claim, part of K3 (\DS{9}).
+
+In the table, a relation in lower case is a core rule, one in capitals
+a derived relation.  A clause with no relation is \emph{open}\index{open clause} (it has
+no row yet) or has \emph{no row}\index{no-row clause} (none is possible).
 
 {\small
 \begin{longtable}{@{}p{\dimexpr0.4\linewidth-2\tabcolsep\relax}p{\dimexpr0.28\linewidth-2\tabcolsep\relax}p{0.32\linewidth}@{}}
@@ -651,45 +1368,47 @@ structure hypothesis $\mathrm{IS\text{-}X}(t)$, $t \in X$ & DEF-STRUCT-HYP & der
 predicate hypothesis (any arity, leading existentials, nested, parent
   chain); accessor under $\mathrm{IS\text{-}X}(s)$ & DEF-PRED-HYP-N, DEF-CERT-HYP & derived \\
 literal list of sets & def-list & core \\
-total class constructor on certified arguments & def-total & core \\
-\texttt{sep}, \texttt{big-union}, \texttt{vnb-lambda} over a certified
+total class constructor on accepted arguments, at an arity of
+  $\mathrm{HEAD\text{-}AR}$: $\mathrm{UNION}$,
+  $\mathrm{INTERSECTION}$, $\mathrm{CARTESIAN}$, $\mathrm{TUPLES}$,
+  $\mathrm{FUN}$, $\mathrm{succ}$, $\mathrm{succ}_{\mathrm{ORD}}$ and
+  the twelve fixed total heads 33--44
+  (Section~\ref{sec:meta-encoding}) & def-total & core \\
+\texttt{sep}, \texttt{big-union}, \texttt{vnb-lambda} over an accepted
   domain, predicative body & def-binder & core \\
 \texttt{comp}, predicative condition & def-comp & core \\
-$\mathrm{NTH}(k, L)$, $L$ certified & DEF-NTH-LIST & derived \\
-functoid with a certified instance; NTH or SEP through a functoid
+$\mathrm{NTH}(k, L)$, $L$ accepted & DEF-NTH-LIST & derived \\
+functoid with an accepted instance; NTH or SEP through a functoid
   & DEF-FUN-INST, -NTH, -SEP, -STRICT & derived \\
 $f(a)$ with $f \in \mathrm{FUN}(D,\_)$, $a \in D$ & DEF-APP & derived, $T$ holding \texttt{fun-domain-apply-def} \\
 $\mathrm{LENGTH}(t)$ with $t \in \mathrm{TUPLES}(A)$ in context & DEF-LEN-TUPLES & derived, $T$ holding \texttt{length-in-nn} \\
 $\mathrm{LENGTH}(t)$, $t$ typed in a class of tuples through a
   \texttt{sep} domain or a functoid body & -- & open \\
-ground arithmetic; arithmetic on certified numbers & -- & open \\
+ground arithmetic; arithmetic on accepted numbers & -- & open \\
 applied structure operation on typed arguments & -- & open \\
-view clause $\mathit{ACC}(V(r))$, the whole list certified (\DS{28}) & -- & no row \\
+view clause $\mathit{ACC}(V(r))$, the whole list accepted (\DS{28}) & -- & no row \\
 \bottomrule
 \end{longtable}
 }
 
-The derived rows are proven in the laws files of
-\texttt{meta-def.scm} and \texttt{meta-ind.scm}; the theorem for each is
-in the ledger.  The open rows have no theorem.  Ground arithmetic needs
-head codes for the arithmetic heads and their closure axioms in $T$; the
-applied structure operation needs an encoding of an application to
-several arguments and the slot's domain term; \texttt{LENGTH} through a
-\texttt{sep} domain or a functoid body needs the certificate's walk to a
-class of tuples transcribed.  All three are part of K3.  The view clause
-is not admissible as a row.  The retired clause for $\mathrm{NTH}$ of a
-literal list is not a row.  A certificate that uses an open clause is not
-covered by the B* theorems (Chapter~\ref{ch:meta-limits}).
+The derived rows are proven in
+\texttt{theorem-library/meta-def-laws.scm} and
+\texttt{meta-ind-laws.scm}; the theorem for each is in the ledger.  The open clauses have no row and no theorem.
+
+Ground arithmetic needs head codes for the arithmetic heads and their
+closure axioms in $T$.  The applied structure operation needs an
+encoding of an application to several arguments and the slot's domain
+term.  \texttt{LENGTH} through a \texttt{sep} domain or a functoid body
+needs the test's search for a class of tuples transcribed.  Each is
+open; each needs encoding work on the K3 list first (head codes,
+application encoding, the tuple walk).
+
+The view clause has no row, and none is possible: it is covered through
+its image under the elimination map $E$ of
+Chapter~\ref{ch:meta-functoids}, and
+this rests on the encoding of views, which is K3.  An acceptance that
+uses an open clause is not covered by the B* theorems
+(Chapter~\ref{ch:meta-limits}).
 
 %% =========================================================
-\section{Regression}\label{sec:meta-regression}
 
-The META theorems are checked as every theorem is: by the certified load
-by day and by the exam at night.  Their certificates follow the
-definitions of the statement transitively (\DS{17}), so a change to a
-core relation re-proves every META theorem that rests on it.
-
-Each kernel repair comes with a reproducer and suite controls, at least
-one of which fails on the code before the repair.  Each core schema with
-a precondition has a control for it; each congruence and beta rule has a
-control that it concludes only the quasi-equation.

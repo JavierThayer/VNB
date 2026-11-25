@@ -453,12 +453,67 @@
 ;;; context used to be copied at every step once the map was non-empty.
 (define (cr--map M x)
   (if (null? M) x
-      (let walk ((x x))
-        (cond ((pair? x)
-               (let ((a (walk (car x))) (d (walk (cdr x))))
-                 (if (and (eq? a (car x)) (eq? d (cdr x))) x (cons a d))))
-              ((and (symbol? x) (assq x M)) => cdr)
-              (#t x)))))
+      (letrec ((walk                     ; X is a form
+                (lambda (x M)
+                  (cond ((pair? x)
+                         (let ((b (cr--binder-parts x)))
+                           (if b
+                               ;; 2026-11-22: a bound variable is not a mint occurrence;
+                               ;; the map is not applied under the binder to the name it binds.
+                               (let ((Mi (cr--del-keys (car b) M)))
+                                 (cr--rebuild-binder x b (lambda (y) (walk y M)) (lambda (y) (walk y Mi))))
+                               (let ((a (walk (car x) M)) (d (tail (cdr x) M)))
+                                 (if (and (eq? a (car x)) (eq? d (cdr x))) x (cons a d))))))
+                        ((and (symbol? x) (assq x M)) => cdr)
+                        (#t x))))
+               (tail                     ; X is the rest of a form's list: never a binder
+                (lambda (x M)
+                  (if (pair? x)
+                      (let ((a (walk (car x) M)) (d (tail (cdr x) M)))
+                        (if (and (eq? a (car x)) (eq? d (cdr x))) x (cons a d)))
+                      (walk x M)))))
+        (walk x M))))
+
+;;; 2026-11-22 (flat-lemma-5-4): the walks over a recorded form must not read a
+;;; BOUND variable as an occurrence of a page mint.  A cited theorem may bind a
+;;; variable spelled like an eigenvariable the proof mints elsewhere (resp-trace-nodes
+;;; binds `v3'); counted as a mint, it sent the replay looking for a mint at a step
+;;; that minted nothing.  The shapes come from `binder-shape' (expressions.scm).
+;;; Returns #f, or (VARS OUTSIDE-INDICES INSIDE-INDICES): positions in X of the
+;;; subforms outside and inside the binder's scope.
+(define (cr--binder-parts x)
+  (let ((sh (and (symbol? (car x)) (binder-shape (car x)))))
+    (case sh
+      ((simple) (and (list? x) (= (length x) 3) (symbol? (cadr x))
+                     (list (list (cadr x)) '() '(2))))
+      ((domain) (and (list? x) (= (length x) 4) (symbol? (cadr x))
+                     (list (list (cadr x)) '(2) '(3))))
+      ((lambda) (and (list? x) (= (length x) 4)
+                     (let ((bs (cadr x)))
+                       (cond ((symbol? bs) (list (list bs) '(2) '(3)))
+                             ((and (pair? bs) (eq? (car bs) 'list) (list? bs)
+                                   (cr--all symbol? (cdr bs)))
+                              (list (cdr bs) '(2) '(3)))
+                             (#t #f)))))
+      (else #f))))
+
+(define (cr--del-keys ks M)
+  (if (cr--some (lambda (k) (assq k M)) ks)
+      (filter (lambda (p) (not (memq (car p) ks))) M)
+      M))
+
+;;; X rebuilt with OUT applied to the subforms outside the scope and IN to those
+;;; inside; the head and the binding position are kept.  Unchanged -> X itself (eq).
+(define (cr--rebuild-binder x b out in)
+  (let* ((outs (cadr b)) (ins (caddr b))
+         (new (let loop ((l x) (i 0) (acc '()))
+                (if (null? l) (reverse acc)
+                    (loop (cdr l) (+ i 1)
+                          (cons (cond ((memv i outs) (out (car l)))
+                                      ((memv i ins) (in (car l)))
+                                      (#t (car l)))
+                                acc))))))
+    (if (cr--all-eq? new x) x new)))
 
 ;;; The map applied to a recorded SEQUENT (ASMS GOAL): `equal?' to (cr--map M RS).
 ;;; CORE-GC (2026-11-11): the replay maps the sequent of every step and of every
@@ -506,10 +561,19 @@
       (cr--unmapped-walk mints M x)))
 (define (cr--unmapped-walk mints M x)
   (let ((acc '()))
-    (let walk ((x x))
-      (cond ((pair? x) (walk (car x)) (walk (cdr x)))
-            ((and (symbol? x) (memq x mints) (not (assq x M)) (not (memq x acc)))
+    (define (walk x bound)                ; X is a form
+      (cond ((pair? x)
+             (let ((b (cr--binder-parts x)))
+               (if b
+                   (let ((bi (append (car b) bound)))
+                     (for-each (lambda (i) (walk (list-ref x i) bound)) (cadr b))
+                     (for-each (lambda (i) (walk (list-ref x i) bi)) (caddr b)))
+                   (begin (walk (car x) bound) (tail (cdr x) bound)))))
+            ((and (symbol? x) (memq x mints) (not (memq x bound)) (not (assq x M)) (not (memq x acc)))
              (set! acc (cons x acc)))))
+    (define (tail x bound)                ; the rest of a form's list: never a binder
+      (if (pair? x) (begin (walk (car x) bound) (tail (cdr x) bound)) (walk x bound)))
+    (walk x '())
     (reverse acc)))
 
 ;;; CORE-GC (2026-11-11): `expand-destructuring-quantifiers' rebuilds every formula

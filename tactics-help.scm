@@ -909,6 +909,10 @@
   ;; surface: with no ghost registered, both versions behave identically.
   (let ((cmds (vnb-cmd--all-commands))
         (path (string-append *reference-dir* "../emacs/vnb-commands.lisp")))
+    ;; A session (VNB_OUTPUT_DIR) points *reference-dir* into its own copy, which is
+    ;; seeded with reference/ and printouts/ only: create the emacs/ beside it.
+    (let ((dir (string-append *reference-dir* "../emacs/")))
+      (if (not (file-directory? dir)) (make-directory dir)))
     (with-output-to-file path
       (lambda ()
         (display ";;; vnb-commands.lisp -- machine-readable VNB command registry\n")

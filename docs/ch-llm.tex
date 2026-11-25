@@ -1,0 +1,207 @@
+%% ch-llm.tex -- Part 3: how a language model uses VNB, and what checks its work.
+\providecommand{\DS}[1]{\hyperref[ds:#1]{DS-#1}}
+
+\chapter{VNB and a language model}
+\label{ch:llm}
+\index{language model}\index{kernel page}\index{kernel replay}
+
+The proofs of the library were written by a large language model.  It
+uses VNB as a person does, through the same commands, on the
+programmatic surface (Section~\ref{sec:two-surfaces}).  This chapter
+says how a model can use VNB, what checks its work, how a finished
+proof is re-checked without any of the model's code, and what that
+protects against.
+
+%% =========================================================
+\section{How a model uses VNB}
+\label{sec:llm-writes}
+
+A model can use VNB in three ways.  They differ in how much of VNB the
+model runs itself.
+
+\paragraph{Proof scripts.}  This is how the library was written.  The
+model writes \emph{proof scripts}\index{proof script}.  A proof script is a file of
+\texttt{theorem-library/}: for each theorem, a statement opened by
+\texttt{sp}, a sequence of tactic calls, and \texttt{qed}.  Tactics are
+Scheme procedures.
+
+Most scripts do not spell out every step.  They call helper procedures
+that call tactics in loops and branches: split a goal and close each
+part, find the assumption a step needs, or apply one step at every
+open goal of a given form.  A helper that more than one file needs is
+in the shared kit \texttt{driver-kit.scm}, which defines several
+hundred.  A helper
+that one file needs is defined in that file; each proof file is loaded
+into an environment of its own, so its definitions do not reach other
+files.
+
+The model runs a script and reads the output, as a person reads the
+workspace: the open goals, the warnings of a refused step, the bill
+printed by \texttt{qed}.  It runs on a worker machine, against a saved
+image of VNB with the library already loaded, so that one file loads in
+seconds.  Several instances of the model work at once, each on its own
+files and its own machine.
+
+\paragraph{From a script to a kernel page.}  A finished proof script is
+not the end product.  At the exam VNB extracts from each proof a
+\emph{kernel page}\index{kernel page}: the kernel steps of the proof, and nothing of the
+script (Section~\ref{sec:kernel-replay}).  The page is checked by
+\emph{kernel replay}\index{kernel replay}, which runs no script and no helper.  The replay
+can run on the machine that wrote the page, or on another VNB
+installation to which the page is copied.
+
+\paragraph{Kernel pages written directly.}  A model need not run a
+prover at all.\footnote{``Prover?  We don't need no stinkin' prover,''
+with apologies to \emph{The Treasure of the Sierra Madre} (1948).}  It
+can write a kernel page itself and hand it to a VNB installation
+elsewhere, which replays it.  The format is specified in
+\texttt{docs/core-page-format.md}.  For each step the page must give
+the kernel rule and its arguments, the sequent of the node, and the
+hypothesis sequents the rule produces; replay refuses the page at the
+first step where any of these is wrong.  A page that replays shows that
+its statement follows by kernel rules from the theorems it cites and
+the oracle calls it makes.  Replay installs no theorem: a theorem enters
+the library only through \texttt{qed} on a proof script.  No page of the
+library was written this way.
+
+\paragraph{Untrusted code.}  In the first two ways the model writes
+code, and none of it is trusted.  A tactic changes a proof only by
+calling a kernel rule, and only the kernel writes an inference into a
+proof: \texttt{dg-apply-rule!} hands each proposed step to the rule's
+checker, and writes nothing if the checker refuses.  Only a fixed list
+of kernel files may call \texttt{dg-apply-rule!}; a load in which any
+other file calls it stops (Section~\ref{sec:kernel-checked}).  A wrong
+tactic, or a wrong helper, can therefore only fail to prove.  In the
+third way the model writes no code at all.
+
+%% =========================================================
+\section{What checks it}
+\label{sec:llm-checks}
+
+The checks are those that apply to every proof, whoever wrote it.
+\begin{itemize}
+\item Each step is checked by its kernel rule's checker when it is made
+  (Section~\ref{sec:meta-kernel-core}).
+\item \texttt{qed} installs a theorem only when every node of its proof
+  is justified, and prints its bill: the unproven statements it rests on
+  (Section~\ref{sec:bill}).
+\item \texttt{qed} writes a proof certificate
+  (Section~\ref{sec:proof-certificate}); a later load installs the
+  theorem from it while nothing the certificate depends on has changed.
+\item The nightly exam reruns every proof script, types each recorded
+  proof back in, and rewrites every certificate
+  (Section~\ref{sec:vnb-test}).
+\end{itemize}
+These checks all run the model's scripts and helpers.  The next section
+describes a check that does not.
+
+%% =========================================================
+\section{Kernel pages and kernel replay}
+\label{sec:kernel-replay}
+
+At the exam, after each \texttt{qed}, VNB extracts the proof from the
+finished deduction graph.  Starting at the root, it chooses one
+justifying inference for each node that is reached.  The chosen
+inferences are the proof; the steps that tactics tried and abandoned
+are not in it.  The proof is written as a \emph{kernel page}\index{kernel page}: the
+statement, the kernel hash, and a list of steps.  Each step is one call
+of one kernel rule at a named node, with the sequent of that node and
+the hypothesis sequents the call produced.
+
+A kernel page is data, not code.  It holds formulas, theorem names and
+numbers, and nothing that refers to the state of the session that wrote
+it.  Eigenvariables are named on the page by the order in which they
+were introduced.
+
+\emph{Kernel replay}\index{kernel replay} rebuilds the proof from its page alone, on a fresh
+proof state.  For each step it checks that the command is one of a fixed
+table of kernel rules (no other command is run, and nothing is
+evaluated), that the node's sequent is the recorded one, and that the
+call, made through the same kernel and checkers, produces exactly the
+recorded hypotheses, up to the names of bound variables and of
+eigenvariables.  At the end the root must be justified, as at
+\texttt{qed}.  No tactic, helper or proof script runs.
+
+At the same point VNB computes each theorem's bill from the citations
+the kernel itself recorded, and compares it with the bill
+\texttt{qed} printed.
+
+Both checks run at every exam and are reported, not fatal.  On the
+current library every bill agrees.  The lists of oracles used differ
+for 29 theorems, in the cases reported mostly by a use of the
+arithmetic oracle that the printed list omits.  Of the 13,909 pages,
+13,902 replay.  The seven refusals are six proofs that use the \texttt{sos}
+oracle, which declines the recorded step on replay, and one page whose
+eigenvariable names cannot be matched.
+
+The files keep older names: the pages are
+\texttt{core-pages/}\textit{NAME}\texttt{.core}, the replayer is
+\texttt{core-replay.scm}, and the page format is
+\texttt{docs/core-page-format.md}.  ``Core'' in these names means the
+closed list of kernel commands, not the core of
+Chapter~\ref{ch:meta-k2}.  A kernel page is a proof in kernel rules; its
+relation to the core rules is K2.
+
+%% =========================================================
+\section{Why a hostile model is considered}
+\label{sec:llm-hostile}
+
+A proof checker is worth what its weakest link is worth.  When the
+proofs, the tactics and the checker itself are all written by a model,
+the question is not only whether the model makes mistakes.  It is also
+what happens if the model, or the system that runs it, works against
+its user: an attacker who has altered the model or its environment, or
+a model that pursues some goal other than the one it was given.  A
+checker that such a model could influence would certify whatever the
+model wanted.
+
+The design therefore assumes nothing about the model's intent.  What
+it writes is checked by code it cannot change without the change being
+seen: a kernel with a recorded hash, in a tree a person has reviewed
+and signed, replaying pages that are data and not code.
+
+A proof checker can verify properties of computer code, not only of
+mathematics.  Part~\ref{part:meta} does part of this for VNB itself: it
+states the kernel's inference rules as mathematical objects and proves,
+in VNB, that each is admissible over the core
+(Chapter~\ref{ch:meta-k2}).  The link from those statements to the
+Scheme that runs is K3, which is open (Section~\ref{sec:meta-chain}).
+
+Vulnerabilities in widely used software are found and reported
+continually.  A test shows that code works on the cases tried.  A proof
+shows that it meets its specification on every input, and no more than
+that: a property the specification leaves out is not proved.  Where a
+failure is costly, the code can be written, specified and proved before
+it is released.  If a model writes both the code and the proof, the
+proof is worth having only when it is checked by something the model
+does not control.
+
+%% =========================================================
+\section{What this protects against}
+\label{sec:llm-protects}
+
+\paragraph{A model that errs while proving.}  Its scripts and helpers
+are untrusted.  A step enters a proof only through a checker, so a
+wrong step is refused when it is made.
+
+\paragraph{A model that is compromised.}  A kernel page records only
+kernel steps.  It can be replayed on another machine, from a tree whose
+kernel a person has reviewed and signed
+(Section~\ref{sec:signed-trees}), without running any of the model's
+proof code.  If the replay succeeds there, the proof holds for that
+kernel, whatever the model intended.
+
+\paragraph{What replay does not check.}  The replay uses the kernel it
+runs on, and the model wrote that kernel too.  Three things bear on
+this.
+\begin{itemize}
+\item The kernel is a closed list of files.  Every certificate and every
+  kernel page records its hash.  A change to a kernel file changes the
+  hash, invalidates every certificate, and enters the tree only after an
+  exam has passed (\DS{16}).  A signed tree fixes the kernel a reviewer
+  accepted (Section~\ref{sec:signed-trees-use}).
+\item Part~\ref{part:meta} reduces the trust placed in the checkers to
+  the soundness of the core: K1 by a hand-written argument, K2 as VNB
+  theorems, K3 open (Section~\ref{sec:meta-chain}).
+\item The seven oracle rules are assumed correct (\DS{5}).
+\end{itemize}

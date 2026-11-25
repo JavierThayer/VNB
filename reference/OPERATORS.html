@@ -77,7 +77,7 @@
 <p>The VNB universe has SETS (the elements of <code>SET</code>), CLASSES, and further entities about which VNB makes no commitment.  A term-forming operator is classified by WHAT IT DENOTES:</p>
 <ul><li>A <strong>function</strong> denotes an element of a set: specifically a set-function, an element of some <code>FUN(A, B)</code> with <code>A</code>,<code>B</code> sets.  This class is DERIVED, not listed: a head appears here exactly when some installed formula states <code>head in FUN(...)</code>, and the entry names that statement.  Being <em>applicable</em> is not the criterion and never was — <a class="x" href="THEOREMS.html#t-app-graph"><code>app-graph</code></a> makes <code>f(x)</code> a well-formed term for any <code>f</code> at all, defined or not.  <code>vnb-lambda</code> is the binder that constructs a set-function.</li><li>A <strong>syntax</strong> head forms terms and denotes NOTHING itself.  <code>+</code> is not an object of the theory: there is no <code>+ in SET</code> to be had, and <code>x + y + z</code> is the flat node <code>(+ x y z)</code>, so the head is not even of fixed arity (<code>nary-plus-3/4/5</code> interpret the 3-, 4- and 5-ary forms).  When a binary addition must be NAMED as an object, that object is <code>binplus</code>, tied to the syntax by <code>x + y == binplus(x, y)</code>.  The theory characterizes the APPLICATIONS of these heads by axiom and says nothing about the heads.</li><li>A <strong>functoid</strong> denotes something that is not required to be an element of <code>SET</code>.  This is a large, somewhat amorphous category: the kernel set- and tuple-builders (<code>union</code>, <code>sep</code>, <code>power</code>, <code>fun</code>, <code>image</code>, …) whose arguments range over a proper class; every library constructor (<a class="x" href="DEFINITIONS.html#d-matmul"><code>matmul</code></a>, <a class="x" href="DEFINITIONS.html#d-mat-ring"><code>mat-ring</code></a>, the structure accessors, …); and the recursively-defined ones.  Some functoids can be regarded as functions, but a functoid is not required to be one.  <code>lambdoid</code> is the binder that constructs a functoid — the class-domain sibling of <code>vnb-lambda</code>.  Application is implicit: writing <code>f(args)</code> denotes <code>apply-functoid(f, args)</code> when <code>f</code> is a functoid and <code>apply-function(f, args)</code> when <code>f</code> is a function — these two application operators are never written by hand.  Whether an operator is a kernel primitive or a library definition is a matter of ORIGIN, recorded as metadata; it is not a VNB distinction and carries no semantic weight.  A kernel set-former is a functoid exactly as a library constructor is.</li><li>A <strong>predicate</strong> is an operator whose application to argument terms is a proposition — an entity whose value is either true or false.  The proposition and its truth value are two separate things in the mathematical universe: a predicate applied to terms always denotes a proposition, but the truth value of that proposition may not be known.</li></ul>
 <p>Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An <strong>undeclared</strong> head is a defect.</p>
-<p>2135 operators: 3 functions, 11 syntax, 1228 functoids, 889 predicates, 4 undeclared.</p>
+<p>2155 operators: 3 functions, 11 syntax, 1228 functoids, 909 predicates, 4 undeclared.</p>
 <p>&gt; <strong>⚠ Undeclared heads (mushrooms):</strong> <code>cos</code> <code>delete-at</code> <code>exp</code> <code>sin</code> — registered and usable but backed by no def or axiom.</p>
 <h3 id="OPERATORS__functions-3">Functions  (3)</h3>
 <p>A head is listed here exactly when the theory STATES that it is an element of a <code>FUN</code> set; the statement is named.  Nothing is claimed on a head&#x27;s behalf: this section was a hand-typed list until 2026-08-31, and every one of the fifteen heads on it (<code>+ - * recip abs exp sin cos sqrt</code> …) turned out to have no such statement anywhere in the theory.</p>
@@ -3346,7 +3346,7 @@
 <h4 id="OPERATORS__zz-units-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-zz-units"><code>zz-units</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the unit vectors of Z^n</p>
 <pre>zz-units(n) := matof(n, 1, vnb-lambda([zua_, zub_], cartesian(interval(1, n), interval(1, 1)), vnb-lambda(zut_, interval(1, n), entry(unitrow(zz-ring, n, zua_), 1, zut_))))</pre>
-<h3 id="OPERATORS__predicates-889">Predicates  (889)</h3>
+<h3 id="OPERATORS__predicates-909">Predicates  (909)</h3>
 <p>Proposition-valued operators.  Their defining axiom is an <code>iff</code> on the applied head.  Full definitions in <code>DEFINITIONS.md</code>.</p>
 <h4 id="OPERATORS__&lt;-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-&lt;"><code>&lt;</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  x is less than y</p>
@@ -3648,6 +3648,8 @@
 <p>&gt; _Reads as:_  the extended series x converges to l</p>
 <h4 id="OPERATORS__extends-on-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-extends-on"><code>extends-on</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  g agrees with f on s</p>
+<h4 id="OPERATORS__fi-link-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-fi-link"><code>fi-link</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the mrki_-th link of the universal chain with contexts mrkcs_ and formulas mrkfs_ is one kernel forall-intro step</p>
 <h4 id="OPERATORS__fr-cauchy-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-fr-cauchy"><code>fr-cauchy</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  seq is Cauchy in (m, fam)</p>
 <h4 id="OPERATORS__fr-conv-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-fr-conv"><code>fr-conv</code></a>  — def-predicate · proposition (arity 4)</h4>
@@ -3692,6 +3694,8 @@
 <p>&gt; _Reads as:_  f has right derivative l at x</p>
 <h4 id="OPERATORS__has-zero-of-order-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-has-zero-of-order"><code>has-zero-of-order</code></a>  — def-predicate · proposition (arity 4)</h4>
 <p>&gt; _Reads as:_  zof_ has a zero of order zom_ at zoa_ (on zou_)</p>
+<h4 id="OPERATORS__head-ar-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-head-ar"><code>head-ar</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  the head mchd_ at mcn_ arguments is at an arity of its axioms</p>
 <h4 id="OPERATORS__holomorphic-on-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-holomorphic-on"><code>holomorphic-on</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  f is holomorphic on u</p>
 <h4 id="OPERATORS__homog-equiv-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-homog-equiv"><code>homog-equiv</code></a>  — def-predicate · proposition (arity 2)</h4>
@@ -4802,6 +4806,8 @@
 <p>&gt; _Reads as:_  the kernel&#x27;s cartesian-decompose, at one position at any stage, relates mihs_ to mic_</p>
 <h4 id="OPERATORS__rel-cartesian-decompose-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-cartesian-decompose-s"><code>rel-cartesian-decompose-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-cartesian-decompose-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-cartesian-decompose-sw"><code>rel-cartesian-decompose-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-cartesian-elim-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-cartesian-elim"><code>rel-cartesian-elim</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel&#x27;s cartesian-elim relates mihs_ to mic_</p>
 <h4 id="OPERATORS__rel-cartesian-intro-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-cartesian-intro"><code>rel-cartesian-intro</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4816,6 +4822,8 @@
 <p>&gt; _Reads as:_  the kernel&#x27;s forall-elim at a certified term relates mnkhs_ to mnkc_</p>
 <h4 id="OPERATORS__rel-forall-elim-kd-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-forall-elim-kd"><code>rel-forall-elim-kd</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel&#x27;s forall-elim at a term certified by the rows relates mnkhs_ to mnkc_</p>
+<h4 id="OPERATORS__rel-forall-intro-k-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-forall-intro-k"><code>rel-forall-intro-k</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel&#x27;s forall-intro at a chain of universals relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-forsome-elim-k-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-forsome-elim-k"><code>rel-forsome-elim-k</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel&#x27;s forsome-elim relates mnkhs_ to mnkc_</p>
 <h4 id="OPERATORS__rel-forsome-intro-k-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-forsome-intro-k"><code>rel-forsome-intro-k</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4830,6 +4838,8 @@
 <p>&gt; _Reads as:_  the kernel rule, at one position of any stage, relates mrhs_ to mrc_</p>
 <h4 id="OPERATORS__rel-functoid-beta-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-functoid-beta-s"><code>rel-functoid-beta-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-functoid-beta-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-functoid-beta-sw"><code>rel-functoid-beta-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-if-false-k-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-if-false-k"><code>rel-if-false-k</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel&#x27;s if-false at a certified branch relates mnkhs_ to mnkc_</p>
 <h4 id="OPERATORS__rel-if-false-kd-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-if-false-kd"><code>rel-if-false-kd</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4850,8 +4860,12 @@
 <p>&gt; _Reads as:_  the kernel&#x27;s rewrite by the catalog&#x27;s n-ary decomposition, at one position, relates md14hs_ to md14c_</p>
 <h4 id="OPERATORS__rel-intersection-decompose-hyp-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-intersection-decompose-hyp-s"><code>rel-intersection-decompose-hyp-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-intersection-decompose-hyp-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-intersection-decompose-hyp-sw"><code>rel-intersection-decompose-hyp-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-intersection-decompose-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-intersection-decompose-s"><code>rel-intersection-decompose-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-intersection-decompose-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-intersection-decompose-sw"><code>rel-intersection-decompose-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-intersection-elim-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-intersection-elim"><code>rel-intersection-elim</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel&#x27;s intersection-elim relates mchs_ to mcc_</p>
 <h4 id="OPERATORS__rel-intersection-intro-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-intersection-intro"><code>rel-intersection-intro</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4868,8 +4882,12 @@
 <p>&gt; _Reads as:_  the kernel rule, at one position of any stage, relates mrhs_ to mrc_</p>
 <h4 id="OPERATORS__rel-lambda-beta-hyp-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-lambda-beta-hyp-s"><code>rel-lambda-beta-hyp-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-lambda-beta-hyp-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-lambda-beta-hyp-sw"><code>rel-lambda-beta-hyp-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-lambda-beta-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-lambda-beta-s"><code>rel-lambda-beta-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-lambda-beta-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-lambda-beta-sw"><code>rel-lambda-beta-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-lambda-type-1-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-lambda-type-1"><code>rel-lambda-type-1</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel&#x27;s lambda-type at a binder list of fixed length relates mihs_ to mic_</p>
 <h4 id="OPERATORS__rel-lambda-type-2-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-lambda-type-2"><code>rel-lambda-type-2</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4888,6 +4906,8 @@
 <p>&gt; _Reads as:_  the kernel rule, at one position of any stage, relates mrhs_ to mrc_</p>
 <h4 id="OPERATORS__rel-length-reduce-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-length-reduce-s"><code>rel-length-reduce-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-length-reduce-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-length-reduce-sw"><code>rel-length-reduce-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-macete-1-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-macete-1"><code>rel-macete-1</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at one position, relates mrhs_ to mrc_</p>
 <h4 id="OPERATORS__rel-macete-7-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-macete-7"><code>rel-macete-7</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4898,6 +4918,8 @@
 <p>&gt; _Reads as:_  the kernel rule, at one position of any stage, relates mrhs_ to mrc_</p>
 <h4 id="OPERATORS__rel-macete-hyp-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-macete-hyp-s"><code>rel-macete-hyp-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-macete-hyp-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-macete-hyp-sw"><code>rel-macete-hyp-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-macete-n-1-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-macete-n-1"><code>rel-macete-n-1</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel&#x27;s macete of any number of schema variables, at one position, relates md13hs_ to md13c_</p>
 <h4 id="OPERATORS__rel-macete-n-7-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-macete-n-7"><code>rel-macete-n-7</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4908,10 +4930,16 @@
 <p>&gt; _Reads as:_  the kernel&#x27;s macete of any number of schema variables, at one position, relates md13hs_ to md13c_</p>
 <h4 id="OPERATORS__rel-macete-n-hyp-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-macete-n-hyp-s"><code>rel-macete-n-hyp-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-macete-n-hyp-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-macete-n-hyp-sw"><code>rel-macete-n-hyp-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-macete-n-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-macete-n-s"><code>rel-macete-n-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-macete-n-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-macete-n-sw"><code>rel-macete-n-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-macete-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-macete-s"><code>rel-macete-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-macete-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-macete-sw"><code>rel-macete-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-nn-induction-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-nn-induction"><code>rel-nn-induction</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel&#x27;s nn-induction relates mihs_ to mic_</p>
 <h4 id="OPERATORS__rel-nn-induction-nbg-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-nn-induction-nbg"><code>rel-nn-induction-nbg</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4922,6 +4950,8 @@
 <p>&gt; _Reads as:_  the kernel rule, at one position of any stage, relates mrhs_ to mrc_</p>
 <h4 id="OPERATORS__rel-nth-reduce-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-nth-reduce-s"><code>rel-nth-reduce-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-nth-reduce-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-nth-reduce-sw"><code>rel-nth-reduce-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-or-elim-k-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-or-elim-k"><code>rel-or-elim-k</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel&#x27;s or-elim relates mnkhs_ to mnkc_</p>
 <h4 id="OPERATORS__rel-reflexivity-k-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-reflexivity-k"><code>rel-reflexivity-k</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4952,6 +4982,8 @@
 <p>&gt; _Reads as:_  the kernel&#x27;s transfinite-induction-3cases relates mihs_ to mic_</p>
 <h4 id="OPERATORS__rel-tfi-3cases-nbg-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-tfi-3cases-nbg"><code>rel-tfi-3cases-nbg</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel&#x27;s transfinite-induction-3cases at a predicative body relates mihs_ to mic_</p>
+<h4 id="OPERATORS__rel-theorem-assumption-k-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-theorem-assumption-k"><code>rel-theorem-assumption-k</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel&#x27;s theorem-assumption relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-transfinite-induction-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-transfinite-induction"><code>rel-transfinite-induction</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel&#x27;s transfinite-induction relates mihs_ to mic_</p>
 <h4 id="OPERATORS__rel-transfinite-induction-nbg-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-transfinite-induction-nbg"><code>rel-transfinite-induction-nbg</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4962,6 +4994,8 @@
 <p>&gt; _Reads as:_  the kernel&#x27;s tuple-equality-decompose, at one position at any stage, relates mihs_ to mic_</p>
 <h4 id="OPERATORS__rel-tuple-eq-decompose-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-tuple-eq-decompose-s"><code>rel-tuple-eq-decompose-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-tuple-eq-decompose-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-tuple-eq-decompose-sw"><code>rel-tuple-eq-decompose-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-tuples-elim-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-tuples-elim"><code>rel-tuples-elim</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel&#x27;s tuples-elim relates mchs_ to mcc_</p>
 <h4 id="OPERATORS__rel-tuples-intro-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-tuples-intro"><code>rel-tuples-intro</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4980,12 +5014,18 @@
 <p>&gt; _Reads as:_  the kernel&#x27;s rewrite by the catalog&#x27;s n-ary decomposition, at one position, relates md14hs_ to md14c_</p>
 <h4 id="OPERATORS__rel-union-decompose-hyp-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-union-decompose-hyp-s"><code>rel-union-decompose-hyp-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-union-decompose-hyp-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-union-decompose-hyp-sw"><code>rel-union-decompose-hyp-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-union-decompose-s-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-union-decompose-s"><code>rel-union-decompose-s</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel rule, at finitely many positions, relates mpohs_ to mpocc_</p>
+<h4 id="OPERATORS__rel-union-decompose-sw-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-union-decompose-sw"><code>rel-union-decompose-sw</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel rule with its owed sequents as further hypotheses relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rel-union-elim-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-union-elim"><code>rel-union-elim</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel&#x27;s union-elim relates mchs_ to mcc_</p>
 <h4 id="OPERATORS__rel-union-intro-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-union-intro"><code>rel-union-intro</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  the kernel&#x27;s union-intro relates mchs_ to mcc_</p>
+<h4 id="OPERATORS__rel-union-intro-b-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-rel-union-intro-b"><code>rel-union-intro-b</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the kernel&#x27;s union-intro as built relates mrkhs_ to mrkc_</p>
 <h4 id="OPERATORS__rf-closed-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-rf-closed"><code>rf-closed</code></a>  — def-predicate · proposition (arity 4)</h4>
 <p>&gt; _Reads as:_  md14s_ is closed under the right folds by md14h_ of the memberships of md14x_ in the entries of md14l_</p>
 <h4 id="OPERATORS__rm-address-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-rm-address"><code>rm-address</code></a>  — def-predicate · proposition (arity 4)</h4>

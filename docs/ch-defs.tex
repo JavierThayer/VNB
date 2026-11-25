@@ -15,7 +15,7 @@ Chapter~\ref{ch:writing-proofs}.
 \section{Constants and predicates}
 \label{sec:def-constant}
 
-A \emph{defined constant} is a new constant symbol introduced by a
+A \emph{defined constant}\index{defined constant} is a new constant symbol introduced by a
 collection of characterizing axioms.  It differs from a plain
 \texttt{add-axiom!} call only in bookkeeping: the axioms are
 recorded under a separate \texttt{definitions} slot in the library record,
@@ -34,7 +34,7 @@ The formulas are installed in the global theorem and macete tables exactly
 as \texttt{add-axiom!} would install them, so they are immediately
 available to proof commands and macetes.\end{sloppypar}
 
-\textbf{Existence and uniqueness are the user's responsibility.}  The
+\textbf{Existence and uniqueness are the user's responsibility.}\index{def-constant@\texttt{def-constant}!existence and uniqueness unchecked}  The
 system accepts the definition without checking that the described object
 exists or is unique.  For constants where this matters (e.g., a least
 element), you should prove existence and uniqueness before invoking
@@ -61,7 +61,7 @@ To display all defined constants and their characterizing axioms:
 \section{Predicates}
 \label{sec:def-predicate}
 
-An $n$-ary \emph{defined predicate} is introduced by \texttt{def-predicate}.
+An $n$-ary \emph{defined predicate}\index{defined predicate} is introduced by \texttt{def-predicate}.
 It installs a single characterising axiom --- an \texttt{iff} --- that
 unfolds the predicate in terms of its arguments.
 
@@ -163,7 +163,7 @@ standard least-counterexample argument.
 Since $\mathit{ord\text{-}segment}(n)$ is the integer interval $\{0, 1, \ldots, n-1\}$,
 the extension function $\mathcal{E}$ sees the entire history
 $f(0), f(1), \ldots, f(n-1)$ when computing $f(n)$.
-The \emph{predecessor form} --- $f(0) = b$ and
+The \emph{predecessor form}\index{recursion!predecessor form} --- $f(0) = b$ and
 $f(\mathrm{succ}(n)) = s(n,\, f(n))$ for $n \in \mathtt{nn}$ --- is the special case
 where $\mathcal{E}$ only inspects the last value; this covers sums, products,
 and most concrete recursive definitions.
@@ -228,7 +228,7 @@ $\mathrm{sum}(f, n) = \sum_{k=0}^{n} f(k)$:\end{sloppypar}
 For functions on all ordinals, use the three-clause schema
 (Proposition~\ref{prop:tfrec-class}, Section~\ref{sec:ord-recursion}):
 \begin{itemize}
-\item \textbf{Base} ($\xi = 0$):\quad $F(0) = b$
+\item \textbf{Base}\index{ordinal recursion!base, successor and limit cases} ($\xi = 0$):\quad $F(0) = b$
 \item \textbf{Successor} ($\xi = \mathrm{succ\_ord}(\alpha)$):\quad
       $F(\mathrm{succ\_ord}(\alpha)) = s(\alpha,\, F(\alpha))$
 \item \textbf{Limit} ($\mathrm{limit\text{-}ord}(\xi)$):\quad
@@ -306,13 +306,13 @@ No quoting is needed.
 \end{VNBcode}
 
 The clauses other than \texttt{property} and \texttt{law} describe the
-structure's \emph{shape} --- its components and the role each plays.  Every
+structure's \emph{shape}\index{shape} --- its components and the role each plays.  Every
 shape clause may be repeated, once per component of that kind (two operations
 are two \texttt{op} clauses); each occurrence declares one component (a
 \texttt{carriers} clause declares one per name), and contributes one typing conjunct to the
 characteristic law (two for \texttt{derived}: a typing and the equation that
 fixes the component).  The \texttt{property} and \texttt{law} clauses are
-different in kind: each names a \emph{characteristic law} the components must
+different in kind: each names a \emph{characteristic law}\index{characteristic law} the components must
 satisfy.  The distinction is developed in the remark on shape versus properties
 below.
 
@@ -328,7 +328,7 @@ below.
   exactly the same components, in the same slots.  It is the only clause that
   declares several components at once.
 
-\item \textbf{Slot numbering.}  An instance \texttt{s} of the structure is a
+\item \textbf{Slot numbering.}\index{slot!numbering}  An instance \texttt{s} of the structure is a
   list with one entry per component.  The components are numbered
   $1, 2, \ldots, n$ in the order in which their clauses are \emph{written} in
   the declaration, read left to right, whatever their kinds.  The order in which
@@ -395,7 +395,7 @@ below.
   field's carrier.
 
 \item \texttt{(derived NAME BASE EXPR)}
-  Declares a carrier \emph{carved out} of another rather than an independent
+  Declares a carrier \emph{carved out}\index{carrier!derived} of another rather than an independent
   one.  \texttt{NAME(s)} still occupies its own slot, but \texttt{is-\textit{name}}
   pins its value with an equation, \texttt{NAME(s) = EXPR}, where \texttt{EXPR}
   is a term over the other accessors --- not the bare $\in\textsc{set}$ a plain
@@ -445,7 +445,7 @@ below.
 \end{itemize}
 
 An accessor is a projection and nothing more (its index is the slot
-number defined above): $\mathtt{dist}(s)$ is $\mathtt{nth}(2, s)$ for \emph{every}
+number defined above): $\mathtt{dist}(s)$ is $\mathtt{nth}(2, s)$ for \emph{every}\index{accessor constant!is nth for every object}
 object $s$, a ring included, and no contradiction can come of writing it,
 since what the second component of a metric space \emph{is} lives in the
 characteristic law $\mathtt{is\text{-}metric\text{-}space}(s)$ and not in
@@ -454,11 +454,11 @@ library statement that applies an accessor to a variable guarded by a
 structure without that slot.
 
 Every slot name --- carrier, operation, constant, or substructure --- is
-registered as a global \emph{accessor constant} of that name.  The
+registered as a global \emph{accessor constant}\index{accessor constant} of that name.  The
 particular names are the declarer's to choose (\texttt{carr} for a ring's
 carrier, \texttt{pts} for a metric space's points, \texttt{opr} for a
 group's operation); nothing forces one spelling over another.  But once
-declared, a name is \emph{reserved}: because the reader case-folds
+declared, a name is \emph{reserved}\index{reserved name}: because the reader case-folds
 (Remark~\ref{rem:case-fold}), using it as a bound variable anywhere ---
 \texttt{forall([carr in \ldots], \ldots)} --- makes the binder read as the
 accessor rather than the variable, and the load-time
@@ -470,7 +470,7 @@ are spelled to avoid the accessor constants they stand in for.
 \texttt{declare-structure} is general.  The \texttt{carrier} clause may be
 repeated, so a structure admits any number of carriers, and operations of arbitrary signature over them,
 so an arbitrary finitary algebraic system --- many-sorted, in the sense of
-Mal'cev's \emph{algebraic systems} --- can be declared.  A module, for instance,
+Mal'cev's \emph{algebraic systems}\index{algebraic system} --- can be declared.  A module, for instance,
 has a ring of scalars (a \texttt{substructure}) beside its carrier of vectors.
 
 What the library's \emph{idiom} favours is narrower than what the form
@@ -489,9 +489,9 @@ material at hand, not a constraint the framework enforces.
 A \texttt{declare-structure} declaration involves three distinct things,
 which it is worth keeping clearly separated.
 \begin{enumerate}
-\item \textbf{The name} --- a symbol such as \texttt{ring} or
+\item \textbf{The name}\index{structure!name} --- a symbol such as \texttt{ring} or
   \texttt{metric-space}, used as a label in declarations and prose.
-\item \textbf{An instance} --- a specific VNB list, which is an
+\item \textbf{An instance}\index{instance!of a structure} --- a specific VNB list, which is an
   \emph{element of \textsc{set}} (a concrete set-theoretic object).
   For example,
   \[
@@ -502,10 +502,10 @@ which it is worth keeping clearly separated.
   is a 2-element VNB list.  Internally it is \texttt{(list cc (vnb-lambda
   (list x y) (cartesian cc cc) (magnitude (- x y))))}.  The accessors \texttt{pts(s)} and
   \texttt{dist(s)} are \texttt{nth(1,~s)} and \texttt{nth(2,~s)}.
-\item \textbf{The associated class} --- the collection
+\item \textbf{The associated class}\index{species} --- the collection
   $\{\,s : \mathit{is\text{-}name}(s)\,\}$ of \emph{all} VNB lists
   satisfying the structure's typing conditions.  \emph{This class
-  shares the structure's name}: \texttt{declare-structure \textit{name}}
+  shares the structure's name}\index{species!shares the structure's name}: \texttt{declare-structure \textit{name}}
   installs both the predicate \texttt{is-\textit{name}} and the class
   \texttt{\textit{name}}, related by the axiom \texttt{\textit{name}-class}:
   \[
@@ -554,8 +554,8 @@ in a goal.
 
 \paragraph{\texttt{is-\textit{name}} axiom.}
 The predicate \texttt{is-\textit{name}} is axiomatized as a conjunction
-of two groups of conjuncts: the \emph{shape} (a length condition plus a
-typing condition per slot) and the \emph{properties} (one conjunct per
+of two groups of conjuncts: the \emph{shape}\index{shape} (a length condition plus a
+typing condition per slot) and the \emph{properties}\index{properties (of a structure)} (one conjunct per
 \texttt{property} clause):
 \begin{align*}
   \forall s.\;\mathit{is\text{-}name}(s) \;\Leftrightarrow\; &
@@ -601,16 +601,16 @@ the predicate form $\mathit{is\text{-}name}(s)$ exactly when needed.
 \label{sec:shape-vs-property}
 
 A structure declaration says two separate things about an instance $s$.
-Its \textbf{shape} is the list of components and the role each plays: how long
+Its \textbf{shape}\index{shape} is the list of components and the role each plays: how long
 $s$ is, which slots are carriers, which are operations of which
-signature, which are constants or substructures.  Its \textbf{properties}
+signature, which are constants or substructures.  Its \textbf{properties}\index{properties (of a structure)}
 are the characteristic laws those components must obey: that the
 operation is associative, that the constant is a two-sided identity, that
 the distance function is a metric.  Shape is what \texttt{carriers},
 \texttt{op}, \texttt{constant}, and \texttt{substructure} contribute;
 properties are what \texttt{property} clauses contribute.  Both are
 conjoined into \texttt{is-\textit{name}}, so the predicate means
-\emph{``$s$ is a $\mathit{name}$,''} not merely \emph{``$s$ is
+\emph{``$s$ is a $\mathit{name}$,''} not merely \emph{``$s$ is\index{is-name@\texttt{is-\textit{name}}!a name, not name-shaped}
 $\mathit{name}$-shaped.''}
 
 \paragraph{Property predicates.}
@@ -741,7 +741,7 @@ see \texttt{reference/STRUCTURE-INDEX.md}.
 \subsection{Refinement: \texttt{same-shape-as}}
 \label{sec:same-shape-as}
 
-A \emph{refinement} is a species with the same components as another but more
+A \emph{refinement}\index{refinement} is a species with the same components as another but more
 laws: a commutative ring is a ring whose multiplication commutes; an integral
 domain, a commutative ring with no zero divisors.  Re-declaring the parent's
 every slot would be verbose and would risk drifting from it.  A
@@ -779,7 +779,7 @@ different structure, related to this one not by refinement but by a functor
 \subsection{Declaring an instance: \texttt{declare-instance!}}
 \label{sec:declare-instance}
 
-A structure \emph{species} is a class; an \emph{instance} is one concrete tuple
+A structure \emph{species}\index{species}\index{instance!of a structure} is a class; an \emph{instance} is one concrete tuple
 belonging to it --- $\mathbb{Z}$ as a ring, $\mathbb{C}$ as a metric space.
 \texttt{declare-instance!} names such a tuple, defines it, and wires it into the
 catalogue in one call:
@@ -798,7 +798,7 @@ The call:
   \texttt{is-ring};
 \item \textbf{installs the defining equation} under the given name
   (\texttt{zz-ring-def}: $\mathit{zz\text{-}ring} = \mathtt{list}(\ldots)$);
-\item \textbf{installs one per-slot value macete}, \texttt{\textit{name}@\textit{acc}},
+\item \textbf{installs one per-slot value macete}\index{value macete}, \texttt{\textit{name}@\textit{acc}},
   so \texttt{(mul zz-ring)} reduces to \texttt{bintimes} in a single
   \texttt{slot} step instead of exposing \texttt{(nth 3 zz-ring)}.  These use
   \texttt{==}, not \texttt{=}: the slot value is unconditionally that term, so no
@@ -808,7 +808,7 @@ The call:
   the structure graph, and a place in \texttt{known-structures}.
 \end{itemize}
 The instance still owes an \texttt{is-\textit{species}} theorem to be
-\emph{certified}; once that is proved, \texttt{specialize-structure} (below)
+\emph{certified}\index{instance!certified}; once that is proved, \texttt{specialize-structure} (below)
 transports the species' theorems to it.
 
 %%----------------------------------------------------------
@@ -820,7 +820,7 @@ has the generic shape
 \[
   \forall s.\;\mathit{is\text{-}name}(s) \;\Rightarrow\; P[s].
 \]
-Once a specific instance $h$ has been \emph{certified}---meaning a theorem
+Once a specific instance $h$ has been \emph{certified}\index{instance!certified}---meaning a theorem
 of the form $\mathit{is\text{-}ring}(h)$ has been proved and installed---every
 such generic statement can be specialized to $h$ by universal instantiation
 followed by modus ponens, yielding the concrete statement $P[h]$.
@@ -868,7 +868,7 @@ start of the call verifies that \textit{is-thm-name} has the expected form
 before any specialization occurs; an incorrect theorem name raises an error.
 
 \begin{remark}
-Theorems about sub-structures are \emph{not} automatically transported.
+Theorems about sub-structures are \emph{not} automatically transported.\index{substructure!theorems not transported}
 For instance, theorems of the form
 $\forall s.\;\mathit{is\text{-}group}(s)\Rightarrow\ldots$
 are not touched by \texttt{(spec 'harp 'ring ...)}.  To obtain them you

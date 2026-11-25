@@ -1,5 +1,256 @@
 \chapter{Mathematical content}
 
+\section{What the library contains}
+\label{sec:library-overview}
+
+The library holds about 29,600 named statements.  About 13,900 of them
+are theorems closed by \texttt{qed}, and every one of these bills
+\texttt{modulo 0} (\texttt{reference/PROOF-DEBT.md}).  The rest are
+axioms, definitions, and statements the system generates from them, such
+as structure projections and view companions.  The figures are those of
+the load of 24 November 2026.
+
+The theorem files are partitioned into libraries (\texttt{libraries.sexp}):
+foundations, algebra, linear algebra, analysis, complex analysis,
+measure, operator algebras, strand spaces, and the encoded kernel.  Much
+of the content follows a set of lecture notes.  The table
+\texttt{docs/major-theorems-table.sexp} maps each numbered result of the
+notes to the library, with the differences between the two statements;
+of its 785 entries, 650 have a proved library statement, 85 are proved in
+part or in a special case, and 50 have no counterpart.  The book of
+theorems and definitions, without proofs, prints the library in the
+outline of the notes (\texttt{docs/library-book.pdf}) and by library
+(\texttt{docs/library-book-by-library.pdf}).
+
+The following list gives representative results of each area, with the
+name of the library theorem for each.
+
+\begin{description}
+
+\item[Set theory]\index{set theory (library area)}
+  Zorn's lemma (\texttt{zorn-lemma}); the well-ordering principle
+  (\texttt{well-ordering-principle}); dependent choice for sequences
+  (\texttt{dc-on-nn-pred}); induction over finite sets
+  (\texttt{finite-set-induction}); Cantor's theorem, that no set maps onto
+  its power set, and $\mathtt{card}(A) < \mathtt{card}(\mathtt{power}(A))$
+  (\texttt{cantor}, \texttt{cantor-card}); the Schr\"oder-Bernstein
+  theorem (\texttt{schroeder-bernstein}).  Ordinals and transfinite induction are
+  axiomatised (Section~\ref{sec:ordinals}); cardinality is defined
+  (Section~\ref{sec:cardinality}).
+
+\item[Real analysis and calculus]\index{real analysis (library area)}
+  completeness of $\mathbb{R}$ (\texttt{rr-complete}); the intermediate
+  value theorem (\texttt{ivt}); Rolle's theorem (\texttt{rolle});
+  Bolzano-Weierstrass
+  (\texttt{rr-bolzano-weierstrass}); the mean value theorem
+  (\texttt{mvt}); Taylor's formula with Lagrange remainder
+  (\texttt{taylor-lagrange}); the Weierstrass approximation theorem, by
+  Bernstein polynomials (\texttt{weierstrass-approximation}).
+
+\item[General topology]\index{general topology (library area)}
+  Tychonoff's theorem for an arbitrary product of compact spaces, from
+  Zorn's lemma by Alexander's subbasis argument (\texttt{tychonoff});
+  Urysohn's lemma for a compact Hausdorff space
+  (\texttt{urysohn-compact-hausdorff}); the Stone-Weierstrass theorem,
+  real and complex (\texttt{bsw-stone-weierstrass-real},
+  \texttt{bsw-stone-weierstrass-complex}).
+
+\item[Topological groups]\index{topological groups (library area)}
+  existence and uniqueness of the normalised Haar integral on a compact
+  metric group (\texttt{haar-integral-is-haar},
+  \texttt{haar-integral-unique}); the Birkhoff-Kakutani theorem: a
+  Hausdorff first-countable topological group has a compatible
+  left-invariant metric (\texttt{birkhoff-kakutani}); the isometry group
+  of a compact metric space is compact (\texttt{isometry-group-compact}).
+
+\item[Metric spaces]\index{metric spaces (library area)}
+  a metric space is compact iff it is sequentially compact
+  (\texttt{compact-iff-seq-compact}); Heine-Borel for a closed interval
+  (\texttt{heine-borel-ccint}); Ascoli-Arzel\`a
+  (\texttt{ascoli-arzela-sequential}); the Baire category theorem
+  (\texttt{baire-category}); compactness of a countable product of compact
+  metric spaces (\texttt{compact-countable-product}).
+
+\item[Complex analysis]\index{complex analysis (library area)}
+  Cauchy's theorem on a convex set (\texttt{cauchy-convex-closed});
+  Laurent expansion on an annulus (\texttt{laurent-expansion}); the residue
+  theorem (\texttt{residue-theorem}); Rouch\'e's theorem
+  (\texttt{rouche-theorem}); Hurwitz's theorem (\texttt{cc-hurwitz});
+  Montel's theorem (\texttt{cc-montel}); the Weierstrass factorization
+  theorem (\texttt{theorem-6-21}); the fundamental theorem of algebra
+  (\texttt{fundamental-theorem-of-algebra}); Cauchy's integral formula on
+  a disc and Liouville's theorem (\texttt{cauchy-integral-formula-disc},
+  \texttt{liouville}); Euler's integral for $\Gamma$ equals the reciprocal
+  of the Weierstrass product, for $\operatorname{Re} z > 0$
+  (\texttt{proposition-6-29}).  The Riemann mapping theorem is not proved;
+  the library has its preliminaries.
+
+\item[Measure and integration]\index{measure theory (library area)}
+  Carath\'eodory's extension (\texttt{caratheodory-measure}); a
+  translation-invariant Borel measure on $\mathbb{R}$ is a multiple of
+  Lebesgue measure (\texttt{lebesgue-translation-invariant}); monotone and
+  dominated convergence (\texttt{monotone-convergence},
+  \texttt{dominated-convergence}); Tonelli's theorem for a nonnegative
+  measurable function (\texttt{fubini}) and Fubini's theorem for an
+  integrable one (\texttt{signed-fubini}); H\"older's inequality and
+  completeness of $L^p$ (\texttt{hoelder}, \texttt{lp-complete}); there is
+  no translation-invariant measure on all subsets of $\mathbb{R}$ giving
+  $[0,1]$ finite positive measure (\texttt{vitali-no-invariant-measure});
+  Hausdorff dimension is well defined (\texttt{hausdorff-dim-unique});
+  Radon-Nikodym
+  (\texttt{radon-nikodym}); $L^\infty$ is the dual of $L^1$ for a
+  $\sigma$-finite measure (\texttt{linf-is-l1-dual}); the existence half of
+  the Riesz-Markov theorem on a compact metric space
+  (\texttt{rmz-riesz-markov}).
+
+\item[Descriptive set theory]\index{descriptive set theory (library area)}
+  Souslin's theorem: in a Polish space a set is Borel iff it and its
+  complement are Souslin (\texttt{souslin-theorem}); the Lusin-Souslin
+  theorem: an injective continuous image of a Polish space is Borel
+  (\texttt{lusin-souslin}); Ulam's theorem: a Borel probability measure
+  on a Polish space is regular (\texttt{polish-probability-regular}).
+
+\item[Functional analysis]\index{functional analysis (library area)}
+  Hahn-Banach for a sublinear functional
+  (\texttt{hbs-hahn-banach-sublinear}); the Banach-Alaoglu theorem, from
+  Tychonoff's theorem, for the polar of a neighbourhood of $0$ in a
+  real topological vector space (\texttt{banach-alaoglu}), and its metric form
+  for a separable normed space
+  (\texttt{banach-alaoglu-separable-metrizable}); the Krein-Milman
+  theorem (\texttt{krein-milman}); the open mapping, closed graph and
+  Banach-Steinhaus theorems for Fr\'echet spaces
+  (\texttt{open-mapping-theorem}, \texttt{closed-graph-theorem},
+  \texttt{frechet-banach-steinhaus}); the orthogonal decomposition of a
+  Hilbert space along a closed subspace and the Riesz representation theorem
+  (\texttt{hilbert-projection-exists}, \texttt{riesz-representation});
+  the Riesz-Fischer theorem and Parseval's identity for an orthonormal
+  basis (\texttt{riesz-fischer}, \texttt{parseval-identity}).
+
+\item[Banach and operator algebras]\index{operator algebras (library area)}
+  the spectrum of an element of a Banach algebra is nonempty
+  (\texttt{spectrum-nonempty}); the spectral radius formula
+  (\texttt{spectral-radius-limit}); the commutative Gelfand-Naimark theorem
+  (\texttt{gelfand-star-iso}); weak* compactness of the state space
+  (\texttt{states-weak-star-compact}); the Friedrichs extension
+  (\texttt{friedrichs-extension}); von Neumann's bicommutant theorem
+  (\texttt{bicommutant-is-sot-closure}); the Gelfand-Mazur theorem
+  (\texttt{gelfand-mazur}); the GNS construction
+  (\texttt{gns-theorem}); the pure states are the extreme points of the
+  state space (\texttt{pure-state-iff-extreme}); $\operatorname{tr}(ST)
+  = \operatorname{tr}(TS)$ for Hilbert-Schmidt $S$, $T$
+  (\texttt{op-trace-comm}).
+
+\item[$p$-adic numbers and local fields]\index{p-adic numbers (library area)@$p$-adic numbers (library area)}
+  Ostrowski's theorem: every nontrivial non-archimedean valuation on
+  $\mathbb{Q}$ is equivalent to a $p$-adic one (\texttt{ccr-1-24});
+  $\mathbb{Q}_p$ is a local field (\texttt{ccr-2-18}); every element of
+  $\mathbb{Q}_p$ has a $p$-adic expansion with unique digits
+  (\texttt{ccr-4-19}); self-duality: for a local field $K$ and a
+  nontrivial character $\chi$, every additive character of $K$ is
+  $x \mapsto \chi(ax)$ (\texttt{ccr-5-13}).
+
+\item[Algebra and number theory]\index{algebra (library area)}
+  the fundamental theorem of arithmetic
+  (\texttt{prime-factorization-unique}); the Chinese remainder theorem for
+  $\mathbb{Z}$ (\texttt{zz-chinese-remainder}); a Euclidean domain is a
+  unique factorisation domain (\texttt{euclidean-domain-is-ufd}); the
+  structure theorem for finitely generated abelian groups
+  (\texttt{fg-abelian-group-structure-exists}); the field of algebraic
+  numbers is algebraically closed
+  (\texttt{algebraic-numbers-algebraically-closed}).
+
+\item[Linear algebra]\index{linear algebra (library area)}
+  the Smith normal form over a Euclidean domain
+  (\texttt{smith-normal-form}) and over $\mathbb{Z}$, with uniqueness
+  (\texttt{integer-normal-form}); multiplicativity of the determinant over
+  a commutative ring (\texttt{det-multiplicative}); over a field, a matrix
+  is invertible iff its determinant is nonzero
+  (\texttt{invertible-iff-det-nonzero}); for a submodule $F$ of nonzero
+  norm in a free $\mathbb{Z}$-module $E$ of finite rank, the order of $E/F$
+  is the norm $N_E(F)$ (\texttt{quotient-card-norm}); the
+  Cayley-Hamilton theorem for an endomorphism of a finitely generated
+  module over a commutative ring (\texttt{cayley-hamilton}).
+
+\item[Strand spaces]\index{strand spaces (library area)}
+  the responder's agreement and nonce secrecy guarantees for the
+  Needham-Schroeder-Lowe protocol (\texttt{nsl-responder-agreement},
+  \texttt{nsl-responder-secrecy}); session-key secrecy for Otway-Rees
+  (\texttt{or-session-key-secrecy}).
+
+\end{description}
+
+\section{Categories in the library}\label{sec:library-categories}\index{category!in the library}
+
+Every declared structure is a category (Chapter~\ref{ch:categories}).
+Its objects are the models of the structure's predicate
+$\mathrm{IS\text{-}}X$; its arrows are the maps $f$ with
+$\mathrm{IS\text{-}HOM\text{-}}X(a,b,f)$\index{arrow (of a category)}, composed as functions.  The
+arrows are generated from the structure's slots (every operation and
+constant preserved, a relation sent into the relation) unless the
+structure declares its own (Section~\ref{sec:declare-hom}).  A
+structure may also carry further categories on the same objects,
+declared with \texttt{declare-category!}
+(Section~\ref{sec:declare-category}).
+
+For each category the library states three laws\index{category!laws}: the identity map is an
+arrow, the composite of two arrows is an arrow, and the arrows from $a$
+to $b$ form a set.  For some categories the laws are not yet proven.
+The full list, with the status of every law, is
+\texttt{reference/CATEGORIES.md}\index{CATEGORIES.md@\texttt{CATEGORIES.md}}, written at every load.
+
+The tables below list some of the categories whose laws are proven.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.54\linewidth}@{}}
+\toprule
+structure & arrows \\
+\midrule
+\texttt{monoid}, \texttt{semigroup} & maps preserving the operation (and the identity) \\
+\texttt{group}, \texttt{abelian-group} & group homomorphisms \\
+\texttt{ring}, \texttt{commutative-ring} & unital ring homomorphisms \\
+\texttt{integral-domain}, \texttt{pid}, \texttt{euclidean-ring} & the ring homomorphisms (from \texttt{ring}) \\
+\texttt{field} & field homomorphisms \\
+\texttt{ringoid} & ring homomorphisms sending the ideal into the ideal \\
+\texttt{module}, \texttt{vector-space} & linear maps over the same scalars \\
+\texttt{normed-vector-space} & linear maps preserving the norm \\
+\texttt{setoid} & maps sending related points to related points \\
+\texttt{metric-space}, \texttt{pseudometric-space} & isometries \\
+\texttt{top-space}, \texttt{metrizable-top-space} & continuous maps \\
+\texttt{measurable-space} & measurable maps \\
+\texttt{measure-space} & measurable maps preserving the measure \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The declared categories\index{category!declared} give other arrows between the same objects.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+category & objects & arrows \\
+\midrule
+\texttt{lipschitz} & metric spaces & Lipschitz maps \\
+\texttt{uniformly-continuous} & metric spaces & uniformly continuous maps \\
+\texttt{continuous} & metric spaces & continuous maps \\
+\texttt{c-continuous} & \texttt{c-metric-space} & continuous maps \\
+\texttt{bounded-linear} & normed vector spaces & bounded linear maps \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The library proves the inclusions between them\index{category!inclusions between}\index{isometry}\index{Lipschitz map}\index{uniformly continuous map}\index{bounded linear map}: an isometry is
+Lipschitz (\texttt{hom-metric-space-is-lipschitz-arrow}), a Lipschitz
+map is uniformly continuous
+(\texttt{lipschitz-arrow-is-uniformly-continuous-arrow}), and a
+uniformly continuous map is continuous
+(\texttt{uniformly-continuous-arrow-is-continuous-arrow}).  A linear map
+preserving the norm is bounded
+(\texttt{hom-normed-vector-space-is-bounded-linear-arrow}).
+
+The rest of this chapter describes the base: the number systems, the
+ordinals, the axioms the library rests on, and a few constructions used
+throughout.
+
 \section{Number systems} \label{sec:nums}
 
 The file \texttt{number-systems.scm} declares five number systems as
@@ -74,8 +325,9 @@ $n \in \mathtt{nn}$).  A conditional equation \texttt{power-neg}
 covers negative integer exponents: $x^{-n} = \mathrm{recip}(x^n)$
 for $n \in \mathtt{nn}$, $x \neq 0$; but this does not extend the
 \texttt{fun} typing to $\mathtt{zz}$, since $0^{-1}$ is undefined.
-Complex exponentiation $x^z$ for $z \in \mathtt{cc}$ will be defined
-later via the power series for \texttt{exp}.
+The library defines no power $x^z$ with an exponent $z \in \mathtt{cc}$;
+the exponential \texttt{cc-exp} is defined by its power series
+(\texttt{structure-library/cc-elementary.scm}).
 %
 \end{remark}
 %
@@ -129,14 +381,14 @@ $\mathbb{C} \times \mathbb{C} \to \mathbb{C}$'' will be surprised by one
 consequence below.
 
 \paragraph{What kind of thing \texttt{+} is.}
-\texttt{+} is a \emph{primitive operator symbol} of the signature.  The
+\texttt{+} is a \emph{primitive operator symbol}\index{primitive operator symbol} of the signature.  The
 operator census (\texttt{reference/OPERATORS.md}) files such a head under
 ``syntax: the head denotes nothing'': it forms terms and denotes nothing itself.  It is
 registered in the constant-head registry
 (Section~\ref{sec:constant-registry}) with kind \texttt{operator} by
 \texttt{wff.scm}; it is applied syntactically, \texttt{(+ a b)}; it is never
 substituted for; and it is not an object of the theory.  In particular it is
-\emph{not} a function in the sense of Section~\ref{sec:equality} --- not an
+\emph{not} a function in the sense of Section~\ref{sec:equality} --- not an\index{+@\texttt{+}!not a function or functoid}
 element of any \texttt{fun($A$, $B$)}, not a set of ordered pairs, not built
 by \texttt{vnb-lambda}, not typed by \texttt{lam-t}, not reduced by
 \texttt{lam-b} --- and it is \emph{not} a functoid (Section~\ref{sec:def-functoid}):
@@ -146,21 +398,21 @@ not a formula anyone can establish or refute.  The same holds of every symbol
 in the list above.
 
 \paragraph{Arity.}
-The parser reads a chain \texttt{a + b + c} as the \emph{flat} node
+The parser reads a chain \texttt{a + b + c} as the \emph{flat}\index{flat node} node
 \texttt{(+ a b c)} (\texttt{parser.scm}, \texttt{p-parse-add}), while a
 parenthesised right operand \texttt{a + (b + c)} keeps its nesting; the same
 for \texttt{*}.  The supports \texttt{nary-plus-3}, \texttt{nary-plus-4},
 \texttt{nary-plus-5} and their \texttt{nary-times} siblings
 (\texttt{structure-library/numeric-instances.scm}) read the flat node as the
 left-nested binary sum.  They are deliberately asserted: they fix a
-\emph{reading} of the parser's node and carry no mathematical content.  So
+\emph{reading}\index{flat node} of the parser's node and carry no mathematical content.  So
 \texttt{+} is $n$-ary in the syntax and binary in the axioms, and nothing is
 lost in saying ``binary'' from here on.
 
 \paragraph{What the axioms say about it --- and what they do not.}
 For each number class $C$ among \texttt{nn}, \texttt{zz}, \texttt{qq},
 \texttt{rr}, \texttt{cc} the base (\texttt{number-systems.scm}) installs the
-\emph{closure} axiom
+\emph{closure}\index{closure axiom} axiom
 \[
   \forall a\,\forall b.\; (a \in C \land b \in C) \Rightarrow a + b \in C
   \qquad (\texttt{nn-add-closed}, \ldots, \texttt{cc-add-closed})
@@ -181,11 +433,11 @@ says about \texttt{+}.  It does \emph{not} say any of the following:
 \paragraph{The consequence, stated plainly.}
 For two objects $a$ and $b$ about which the context knows nothing --- two
 sets, two ordinals, a metric space and a matrix --- the term $a + b$ is
-\emph{underdetermined}: the theory does not say whether it denotes, and if it
+\emph{underdetermined}\index{underdetermined term}: the theory does not say whether it denotes, and if it
 denotes it does not say what.  Underdetermined is not the same as undefined.
 Undefinedness propagates (Section~\ref{sec:equality}): if \texttt{george(s)}
 is undefined then \texttt{george(s) + 1} is undefined.  But definedness does
-not propagate \emph{backwards} to a typing: from $a + b = a + b$ nothing
+not propagate \emph{backwards} to a typing: from $a + b = a + b$ nothing\index{definedness!does not propagate backwards}
 follows about $a$.  This is the ordinary situation of a function symbol in a
 logic of partial terms.  The symbol carries no domain; its domain is whatever
 the axioms let one derive; and here they let one derive membership of the
@@ -205,7 +457,7 @@ nothing provable distinguishes Dedekind cuts from Cauchy classes.
 Every mechanism that draws a conclusion from a term headed by \texttt{+}
 demands the arguments typed first.
 \begin{itemize}
-\item The \emph{definedness certificate} consulted by \texttt{forall-elim}
+\item The \emph{definedness certificate}\index{definedness certificate} consulted by \texttt{forall-elim}
   and \texttt{rfl} (\texttt{primitive-inferences.scm}, the heads in
   \texttt{*pi-arith-total-heads*}: \texttt{+ - * min max abs succ \^{}})
   certifies $a + b$ only when \emph{every} argument is a ground numeral or is
@@ -214,8 +466,9 @@ demands the arguments typed first.
   (\texttt{pi--number-typed?}).  Instantiating a universal at $a + b$ with
   $a$, $b$ untyped therefore posts $a + b = a + b$ as an open obligation, and
   \texttt{rfl} refuses to close it (``not certified DEFINED'').
-\item \texttt{crs} (\texttt{structure-library/comm-ring-simplify.scm},
-  \texttt{ring-vars-ok?} / \texttt{cring-vars-ok?}) declines an identity
+\item \texttt{crs} (\texttt{ring-vars-ok?} in
+  \texttt{structure-library/ring-simplify.scm}, \texttt{cring-vars-ok?} in
+  \texttt{structure-library/comm-ring-simplify.scm}) declines an identity
   unless every \emph{source} generator --- including those that cancel in the
   normal form --- is a variable of the typed universal prefix or is typed in
   the number domain, respectively in \texttt{carr($R$)}, by the context.
@@ -245,7 +498,7 @@ is unobservable from inside a proof; it is visible only in a
   \texttt{binary-divide-def} all operate on the syntactic tree
   \texttt{(+ a b)}.  An application form would have to be unfolded before
   any of them could see it.
-\item \emph{A function typing of the arithmetic operations is unsound.}  Axioms of the form
+\item \emph{A function typing of the arithmetic operations is unsound.}\index{primitive operator symbol!function typing unsound}  Axioms of the form
   \texttt{binplus in fun(cartesian(zz, zz), zz)}, one per operation and
   domain, are not closure facts.
   Membership in \texttt{fun($A$, $B$)} pins the domain \emph{exactly}
@@ -329,15 +582,13 @@ systems, no compatibility axioms between adjacent systems are needed:
 there is nothing to be compatible with.
 
 \begin{remark}
-Each of \texttt{nn}, \texttt{zz}, and \texttt{qq} carries an infinite
-family of membership axioms, one per numeral appearing in the library.
-When a positive-integer numeral $n$ is introduced, it is implicitly
-axiomatized as a iterated sum $1 + 1 + \cdots + 1$ ($n$ times), so
-$n \in \mathtt{nn}$.  For \texttt{zz}, negative numerals are similarly
-axiomatized as the additive inverse of such sums, giving $-n \in
-\mathtt{zz}$.  These axioms are generated on demand: entering a numeral
-literal in a formula automatically extends the library with the
-corresponding membership fact.
+Membership of a numeral in a number class is not an axiom.  A closed
+goal such as $3 \in \mathtt{nn}$ or $-2 \in \mathtt{zz}$ is decided by
+exact evaluation, the kernel operation \texttt{arith-ground} (command
+\texttt{arith}; \texttt{arith-eval.scm}).  The definedness certificate
+places a numeral in its least class, $\mathtt{nn}$, $\mathtt{zz}$ or
+$\mathtt{qq}$ (\texttt{pi--numeral-class},
+\texttt{primitive-inferences.scm}).
 \end{remark}
 
 \subsection{Example use in a proof}
@@ -389,7 +640,8 @@ membership.  The ordering has no required connection to $\in$.
 
 \subsection{Axioms}
 
-The following axioms are installed in \texttt{ordinals.scm}.
+The following axioms are installed, with provenance \texttt{primitive},
+in \texttt{structure-library/ordinals.scm}.
 
 \begin{itemize}
 \item \texttt{burali-forti}
@@ -433,6 +685,9 @@ The following axioms are installed in \texttt{ordinals.scm}.
 \item \texttt{ord-segment-succ}
   \[x \in \mathit{ord\text{-}segment}(\mathit{succ\_ord}(\alpha))
   \;\Leftrightarrow\; x \in \mathit{ord\text{-}segment}(\alpha) \lor x = \alpha\]
+\item \texttt{ord-segment-limit}
+  $\mathit{limit\text{-}ord}(\lambda) \land x <_O \lambda \;\Rightarrow\;
+   \exists\beta.\; x <_O \beta \land \beta <_O \lambda$
 \item \texttt{sup-ord-in}
   $A \in \mathtt{set},\; A \subseteq \mathtt{ord} \;\Rightarrow\; \mathit{sup\text{-}ord}(A) \in \mathtt{ord}$
 \item \texttt{sup-ord-upper}
@@ -441,6 +696,12 @@ The following axioms are installed in \texttt{ordinals.scm}.
   $\mathit{sup\text{-}ord}(A)$ is the least upper bound
 \item \texttt{sup-ord-empty}
   $\mathit{sup\text{-}ord}(\emptyset) = 0$
+\item \texttt{limit-ord-is-sup}
+  $\mathit{limit\text{-}ord}(\lambda) \Rightarrow
+   \mathit{sup\text{-}ord}(\mathit{ord\text{-}segment}(\lambda)) = \lambda$
+\item \texttt{sup-ord-succ-segment}
+  $\alpha \in \mathtt{ord} \Rightarrow
+   \mathit{sup\text{-}ord}(\mathit{ord\text{-}segment}(\mathit{succ\_ord}(\alpha))) = \alpha$
 \item \texttt{transfinite-induction}
   see \S\ref{sec:ord-induction}
 \end{itemize}
@@ -466,7 +727,7 @@ successor on $\mathtt{nn}$ (axiom \texttt{ord-succ-nn}), and
 
 \paragraph{The induction axiom.}
 
-\begin{sloppypar}The axiom \texttt{transfinite-induction} is the \emph{complete} (strong)
+\begin{sloppypar}The axiom \texttt{transfinite-induction} is the \emph{complete}\index{transfinite induction!complete form} (strong)
 form: a class $C$ that contains every ordinal whose strict predecessors are
 all in $C$ must contain every ordinal.\end{sloppypar}
 \[
@@ -497,7 +758,7 @@ and \texttt{(tfi)} replaces it with the single inductive-step subgoal
 \texttt{(tfi3)} splits the same goal into three subgoals matching the
 standard Peano-style cases:
 \begin{enumerate}
-\item \textbf{Base:} $P(0)$.
+\item \textbf{Base:}\index{transfinite induction!three cases} $P(0)$.
 \item \textbf{Successor:} $\forall\alpha \in \mathtt{ord}.\; P(\alpha) \Rightarrow P(\mathit{succ\_ord}(\alpha))$.
 \item \textbf{Limit:} $\forall\lambda.\;
   \mathit{limit\text{-}ord}(\lambda) \land
@@ -548,16 +809,20 @@ $\mathtt{fun}$ requires set-valued domains.  Each is nonetheless a well-defined
 class of ordered pairs with the function property.
 \end{remark}
 
-The Scheme helper \texttt{def-by-ord-recursion} implements this pattern;
-see Section~\ref{sec:recursive-defs}.
+The two propositions are the set-theoretic justification of
+transfinite recursive definitions; neither is a theorem of the library.
+The Scheme helper \texttt{def-by-ord-recursion}
+(\texttt{structure-library/ordinals.scm}) installs the three defining
+quasi-equations of a constant $f$, at $0$, at a successor and at a limit,
+stamped \texttt{definitional}; see Section~\ref{sec:recursive-defs}.
 
 %% =========================================================
 \section{The base library}
 \label{sec:axioms}
 
-The base library \texttt{VNB-LIBRARY} is loaded automatically and
-provides the following named axioms (all usable via
-\texttt{cmd-theorem-assumption}):
+The base library \texttt{VNB-LIBRARY} (\texttt{library.scm}) is loaded
+automatically.  Among its named axioms, all usable via
+\texttt{cmd-theorem-assumption}, are the following:
 
 \begin{itemize}
 \item \texttt{membership-implies-sethood}
@@ -600,17 +865,19 @@ every theorem that depends on it says so when it is installed.
 
 
 %% =========================================================
-\section{Pending axioms}
+\section{Further axioms and set-formation principles}
 \label{sec:pending-axioms}
 
-The axioms in this section are needed for full set-theoretic reasoning
-but are not yet installed.  They fall into two groups.
+Beyond the base library of Section~\ref{sec:axioms}, the trusted base
+contains a short file of first-order axioms, the set-formation operations
+of the kernel, and the axioms that give the class $\mathtt{tuples}$ its
+meaning.  This section lists them by kind and says where each lives.
 
-\subsection*{Installed in \texttt{axioms.scm}}
+\subsection*{The axioms of \texttt{theorem-library/axioms.scm}}
 
-The following are installed in \texttt{axioms.scm}.
-They are straightforward first-order statements requiring no new
-expression primitives.
+The file is loaded with provenance \texttt{primitive}
+(\texttt{load.scm}, \texttt{*primitive-files*}), so its axioms
+contribute nothing to any bill (Chapter~\ref{ch:classification}).
 
 \begin{itemize}
 
@@ -619,21 +886,26 @@ expression primitives.
 
 \item \texttt{equality-transitivity}
   $a = b \land b = c \Rightarrow a = c$.
+  The curried form, usable forward by \texttt{fact}, is the theorem
+  \texttt{eq-trans} (\texttt{theorem-library/equality-basics.scm}), beside
+  \texttt{eq-sym} and \texttt{neq-sym}.
 
 \item \texttt{fun-apply-type}
   $(f \in \mathtt{fun}(A,B)) \land (x \in A) \Rightarrow f(x) \in B$.
-  Derivable from \texttt{fun-codomain-iff} but named for direct use.
+  It follows from \texttt{fun-codomain-iff} and is stated for direct use.
+  The curried form is the theorem \texttt{fun-apply-type-c}
+  (\texttt{theorem-library/fun-apply-type-proof.scm}).
 
 \item \texttt{list-sethood}
   $A \in \mathtt{set} \land L \in \mathtt{tuples}(A) \Rightarrow L \in \mathtt{set}$.
-  Derivable from \texttt{subset-set} (elements of any class are sets)
-  but named for direct use in structure instance proofs.
+  It follows from \texttt{membership-implies-sethood} and is stated for
+  direct use.
 
 \item \texttt{eq-subst-membership}
-  $a = b \land b \in S \Rightarrow a \in S$.
-  A first-order instance of \texttt{equality-substitution} restricted to
-  membership; derivable from \texttt{equality-transitivity} and
-  extensionality, but named for direct use in type proofs.
+  $a = b \land b \in S \Rightarrow a \in S$, an instance of the
+  substitution operation \texttt{eq-subst}; and its quasi-equality
+  companion \texttt{quasi-eq-subst-membership},
+  $a \mathbin{==} b \land b \in S \Rightarrow a \in S$.
 
 \item \texttt{quasi-eq-reflexivity}\ $(a \mathbin{==} a)$.
 
@@ -648,37 +920,111 @@ expression primitives.
 
 \end{itemize}
 
-Also installed:
+The same file states \texttt{apply-tupling-2} and \texttt{apply-tupling-3},
+stamped \texttt{definitional}: they give the $n$-ary application
+$f(a_1, \ldots, a_n)$ its value as the unary application to the tuple
+$[a_1, \ldots, a_n]$ (Section~\ref{sec:apply-tupling}).
+
+The base library itself, in \texttt{library.scm}, also holds
 \texttt{fun-domain-apply-def}, \texttt{fun-domain-extensionality},
-\texttt{fun-codomain-iff} and \texttt{choice-axiom} in \texttt{library.scm};
-\texttt{nn-subset-ord} and all \texttt{ord-*} axioms in
-\texttt{structure-library/ordinals.scm}, not in \texttt{library.scm}
-(see Section~\ref{sec:ordinals}).  The ordinal axioms carry
-\texttt{primitive} provenance and so contribute nothing to any proof's bill.
+\texttt{fun-codomain-iff} and \texttt{choice-axiom}.  The ordinal axioms,
+\texttt{nn-subset-ord} among them, are in
+\texttt{structure-library/ordinals.scm} (Section~\ref{sec:ordinals}); they
+carry provenance \texttt{primitive} as well.
+
+\subsection*{Separation, comprehension, union and descriptions}
+
+Separation, class comprehension and indexed union have a formula or a
+class expression with a bound variable in their body.  A first-order
+axiom would need a variable ranging over formulas, so each is given by
+kernel operations instead (\texttt{primitive-inferences.scm}, checked by
+\texttt{rule-checkers-schema.scm}; documented in
+Section~\ref{sec:kernel-boundary}, p.~\pageref{kop:sep-sethood}).
+
+\begin{itemize}
+
+\item \emph{Separation.}  \texttt{sep-sethood} concludes
+  $\{x \in A \mid p\} \in \mathtt{set}$ from $A \in \mathtt{set}$;
+  \texttt{sep-mem-intro} and \texttt{sep-mem-elim} give
+  $y \in \{x \in A \mid p\} \Leftrightarrow y \in A \land p[x := y]$.
+
+\item \emph{Comprehension.}  \texttt{comp-mem-intro} and
+  \texttt{comp-mem-elim} give
+  $y \in \{x \mid p\} \Leftrightarrow y \in \mathtt{set} \land p[x := y]$,
+  for a predicative $p$.  There is no sethood operation for a
+  comprehension.
+
+\item \emph{Union.}  \texttt{big-union-sethood} concludes
+  $\bigcup_{z \in A} b \in \mathtt{set}$ from $A \in \mathtt{set}$ and
+  $\forall v \in A.\; b[z := v] \in \mathtt{set}$;
+  \texttt{big-union-mem-intro} and \texttt{big-union-mem-elim} give
+  $x \in \bigcup_{z \in A} b \Leftrightarrow \exists e \in A.\; x \in b[z := e]$.
+  The union $\bigcup A$ of a set of sets is the case $b = z$; its second
+  premise holds by \texttt{membership-implies-sethood}.  This is distinct
+  from the binary \texttt{union}.
+
+\item \emph{Equality, descriptions and functions.}  Substitution of equals
+  is the operation \texttt{eq-subst} (command \texttt{subst}); the
+  description operator is governed by \texttt{iota-def} and
+  \texttt{iota-in-elim}; \texttt{vnb-lambda} is typed by
+  \texttt{lambda-type} and reduced by \texttt{lambda-beta} and
+  \texttt{lambda-beta-hyp}.
+
+\end{itemize}
+
+\subsection*{Products and infinity}
+
+The binary product is the axiom \texttt{cartesian-set-iff} of
+\texttt{library.scm}, which despite its name states one direction only:
+$A, B \in \mathtt{set} \Rightarrow \mathtt{cartesian}(A, B) \in \mathtt{set}$.
+The converses, each factor a set when the product is a set and the other
+factor is inhabited, are the theorems \texttt{cartesian-set-converse-1}
+and \texttt{cartesian-set-converse-2}
+(\texttt{theorem-library/set-iff-converses.scm}).
+
+The term former \texttt{cartesian} takes any number of factors.  Sethood
+of a product of three, four and five sets is proved, as
+\texttt{cartesian3-set} (\texttt{theorem-library/pair-self-cartesian3.scm}),
+\texttt{cartesian4-set} (\texttt{theorem-library/meta-cr-laws.scm}) and
+\texttt{cartesian5-set} (\texttt{theorem-library/meta-syntax-laws.scm}).
+
+Infinity is the axiom \texttt{nn-is-set} of \texttt{number-systems.scm}:
+$\mathtt{nn}$ is a set, with $0 \in \mathtt{nn}$ (\texttt{nn-zero-in}),
+closed under \texttt{succ} (\texttt{nn-succ-closed}), and with the
+induction axiom \texttt{nn-induction}.
 
 \subsection*{List recursion and list induction}
 \label{sec:list-recursion}
 
-Both are installed.  \texttt{structure-library/list-recursion.scm} adds the
-constructor \texttt{cons}$(x, L)$ --- the name is \texttt{cons}, not
-\texttt{prepend} --- with four defining equations, stamped
-\texttt{definitional} because they constrain a new head and so add no
-consequence about the old vocabulary:
+\texttt{structure-library/list-recursion.scm} adds the constructor
+\texttt{cons}$(x, L)$, the tuple with first entry $x$ followed by the
+entries of $L$.  Two typing axioms, \texttt{empty-in-tuples} and
+\texttt{cons-in-tuples}, place $[\,]$ and \texttt{cons}$(x, L)$ in
+$\mathtt{tuples}(A)$.  Four defining equations say what \texttt{cons}
+does:
 \[
   \texttt{length}(\texttt{cons}(x,L)) = \texttt{succ}(\texttt{length}(L)),
   \qquad
   \texttt{nth}(1, \texttt{cons}(x,L)) = x,
 \]
 with \texttt{nth-cons-succ} shifting the remaining indices and
-\texttt{makeset-cons} relating \texttt{make-set} to a union with a singleton.
-Alongside them are two \emph{generation} axioms, which are claims about
-\texttt{tuples} rather than about \texttt{cons} and are therefore asserted and
-warranted: \texttt{tuple-length-zero} (a tuple of length $0$ is the empty
-tuple) and \texttt{tuple-cons-decompose} (a tuple of length $\texttt{succ}(n)$
-is $x$ prepended to a tuple of length $n$).
+\texttt{makeset-cons} relating \texttt{make-set} to a union with a
+singleton.  Each equation is guarded by $x \in \mathtt{set}$, and
+\texttt{length-cons}, \texttt{nth-cons-1} and \texttt{makeset-cons} also by
+$L \in \mathtt{tuples}(\mathtt{set})$.  The six axioms are stamped
+\texttt{definitional}: they constrain a new head and add no consequence
+about the old vocabulary.
 
-The induction principle is then a \emph{theorem}, not a schema-level primitive
-inference: \texttt{theorem-library/tuples-induction.scm} proves
+Alongside them are two \emph{generation}\index{generation axiom} axioms,
+which are claims about \texttt{tuples} rather than about \texttt{cons}:
+\texttt{tuple-length-zero} (a tuple of length $0$ is the empty tuple) and
+\texttt{tuple-cons-decompose} (a tuple of length $\texttt{succ}(n)$ is
+\texttt{cons}$(x, M)$ for a tuple $M$ of length $n$).  Together they say
+that a tuple is a finite sequence.  They carry provenance
+\texttt{primitive}, beside the ordinal axioms.
+
+The induction principle is a \emph{theorem}:
+\texttt{theorem-library/tuples-induction.scm} proves
 \[
   \forall A, C.\;
   [\,]\in C \;\wedge\;
@@ -688,59 +1034,22 @@ inference: \texttt{theorem-library/tuples-induction.scm} proves
   \forall L \in \mathtt{tuples}(A).\; L \in C
 \]
 by induction on the \emph{length}, using \texttt{nn-induction} and the two
-generation axioms.  It is stated in class form, quantifying over a class $C$
-with membership in it as the conclusion, exactly as \texttt{nn-induction} and
-\texttt{finite-set-induction} are; VNB quantifies over classes, so one theorem
-does the work a schema would do in a first-order presentation.  Its bill reads
-\texttt{modulo \{tuple-length-zero, tuple-cons-decompose\}}, which is the honest
-report: the induction is derived, and what it rests on is the statement that
-tuples are finite.
+generation axioms.  It is stated in class form, quantifying over a class
+$C$ with membership in it as the conclusion, as \texttt{nn-induction} and
+\texttt{finite-set-induction} are; VNB quantifies over classes, so one
+theorem does the work a schema would do in a first-order presentation.
+Its bill is \texttt{modulo 0}.
 
-\subsection*{Still pending}
-
-Four related facts are installed kernel rules and not pending:
-\texttt{equality-substitution} is the rule \texttt{eq-subst}
-(\texttt{pi-eq-subst!}), \texttt{lambda-type} is \texttt{pi-lambda-type!},
-\texttt{lambda-beta} is \texttt{pi-lambda-beta!} (with
-\texttt{lambda-beta-hyp} for an assumption), and \texttt{iota-def} is
-\texttt{pi-iota-def!}, all in \texttt{primitive-inferences.scm}
-(Section~\ref{sec:kernel-boundary}).
-
-The remaining items require schema-level infrastructure --- a primitive
-inference rather than a first-order axiom.  (The expression primitives
-exist: \texttt{sep},
-\texttt{comp} and \texttt{big-union} are registered term-forming heads
-(\texttt{wff.scm}) with intro/elim rules in \texttt{primitive-inferences.scm},
-and they are documented in \texttt{reference/KERNEL-RULES.md}.)
+\subsection*{Not installed}
 
 \begin{itemize}
-
-\item \texttt{separation}
-  $A \in \mathtt{set} \Rightarrow \{x \in A \mid p\} \in \mathtt{set}$.
-  Requires the \texttt{separation} expression primitive.
-
-\item \texttt{union-set} and \texttt{union-set-membership}
-  $A \in \mathtt{set} \Rightarrow \bigcup A \in \mathtt{set}$, and
-  $x \in \bigcup A \Leftrightarrow \exists a \in A.\; x \in a$.
-  Requires the \texttt{union-set} (big union) expression primitive,
-  distinct from the binary \texttt{union} constructor.
-
-\item \texttt{cartesian-n-ary-sethood}
-  All $A_i \in \mathtt{set} \Rightarrow A_1 \times \cdots \times A_n \in \mathtt{set}$.
-  The binary case is installed (\texttt{cartesian-set-iff}); no fact of this
-  name exists in the code, and the $n$-ary case is not installed under any name.
-  %% TODO(docrot): item 12b -- whether the n-ary case follows from
-  %% cartesian-set-iff by the tupling convention was not settled; no theorem found.
-
-\item \texttt{comp-membership}
-  $x \in \{y \mid p\} \Leftrightarrow p[y \mapsto x]$.
-  Requires the \texttt{comp} (class comprehension) expression primitive.
-
-\item \texttt{infinity}
-  There exists an inductive set:
-  $\exists A \in \mathtt{set}.\;\emptyset \in A \land
-   \forall x \in A.\; x \cup \{x\} \in A$.
-
+\item Sethood of an $n$-ary product for arbitrary $n$.  The cases
+  $n = 2, \ldots, 5$ are listed above; there is no statement for general
+  $n$.
+\item The axiom of infinity in von Neumann's form, a set containing
+  $\emptyset$ and closed under $x \mapsto x \cup \{x\}$.  The library does
+  not identify the numerals with von Neumann ordinals, and
+  \texttt{nn-is-set} plays the role of that axiom.
 \end{itemize}
 
 %% =========================================================
@@ -752,7 +1061,7 @@ and they are documented in \texttt{reference/KERNEL-RULES.md}.)
 \texttt{card} is a functoid (\texttt{structure-library/cardinality.scm}) defined by
 a description: $\mathtt{card}(A)$ is the least ordinal $\alpha$ such that
 $A$ bijects onto $\mathit{ord\text{-}segment}(\alpha)$, with $A$ first in
-\texttt{bijection}.  No axiom is asserted about it.  Its eight basic
+\texttt{bijection}.  No axiom is asserted about it.  Its basic
 facts are theorems: \texttt{card-segment} (\texttt{card-defined.scm}),
 \texttt{card-empty} (\texttt{card-finite.scm}), \texttt{finite-set-induction}
 (\texttt{rake-card-star-laws.scm}), and \texttt{card-in-ord},
@@ -773,7 +1082,7 @@ is syntactically well-formed, but no ordinal is exhibited that satisfies the
 description, and a description is never certified as denoting without a
 proof (Section~\ref{sec:kernel-ops-detail}).  Any equational use of
 $\mathtt{card}(A)$ outside the sethood-conditioned theorems below will
-not discharge.  Convention: only invoke $\mathtt{card}$ on a class you
+not discharge.  Convention: only invoke $\mathtt{card}$ on a class you\index{card@\texttt{card}!only on sets}
 have proven to be a set.
 \end{remark}
 
@@ -809,11 +1118,38 @@ have proven to be a set.
    \mathtt{card}(A \cup B) = \mathtt{card}(A) + \mathtt{card}(B)$.\\
   Finite additivity, with the same finiteness guard; the $+$ on the right is
   $\mathtt{nn}$ addition.
+
+\item[\texttt{card-bijection-invariant}]
+  $A, B \in \mathtt{set},\; h \in \mathtt{bijection}(A, B) \;\Rightarrow\;
+   \mathtt{card}(A) = \mathtt{card}(B)$, with no finiteness guard
+  (\texttt{schroeder-bernstein.scm}).
+
+\item[\texttt{cantor}]\index{Cantor's theorem}
+  $A \in \mathtt{set},\; f \in \mathtt{fun}(A, \mathtt{power}(A)) \;\Rightarrow\;
+   \exists S \in \mathtt{power}(A).\; \forall x \in A.\; f(x) \neq S$,
+  by the diagonal set $\{z \in A \mid z \notin f(z)\}$
+  (\texttt{cantor.scm}).  Its corollaries: no surjection, no bijection
+  from $A$ onto $\mathtt{power}(A)$ and no injection back
+  (\texttt{cantor-no-surjection}, \texttt{cantor-no-bijection},
+  \texttt{cantor-no-injection}), and
+  $\mathtt{card}(A) < \mathtt{card}(\mathtt{power}(A))$ in the order of the
+  ordinals (\texttt{cantor-card}).
+
+\item[\texttt{schroeder-bernstein}]\index{Schroeder-Bernstein theorem@Schr\"oder-Bernstein theorem}
+  $A, B \in \mathtt{set},\; f \in \mathtt{injection}(A, B),\;
+   g \in \mathtt{injection}(B, A) \;\Rightarrow\;
+   \exists h.\; h \in \mathtt{bijection}(A, B)$.  The proof takes the
+  least subset $C$ of $A$ containing $A \setminus g[B]$ and closed under
+  $g \circ f$, as an intersection over $\mathtt{power}(A)$, with no
+  recursion; $h$ is $f$ on $C$ and $g^{-1}$ off it.  With
+  \texttt{card-bijection-invariant} it gives
+  $\mathtt{card}(A) = \mathtt{card}(B)$
+  (\texttt{schroeder-bernstein-card}).
 \end{description}
 
 \subsection*{Finiteness criterion}
 
-A set $A$ is \emph{finite} iff $\mathtt{card}(A) \in \mathtt{nn}$.
+A set $A$ is \emph{finite}\index{finite set} iff $\mathtt{card}(A) \in \mathtt{nn}$.
 For finite sets, \texttt{card-segment} says
 $\mathtt{card}(\mathit{ord\text{-}segment}(n)) = n$, so the initial
 segment $\{0, 1, \ldots, n-1\}$ has cardinality exactly $n$.  The
@@ -846,19 +1182,23 @@ $\mathit{prod\text{-}ord}(m, f, n)$ where $m$ is a \textsc{Monoid},
 $f \in \mathtt{fun}(\mathtt{nn}, \mathtt{carr}(m))$, $n \in \mathtt{nn}$.
 
 \paragraph{Defining recursion.}
-Installed by \texttt{def-by-nn-recursion} as two named axioms:
+Installed by \texttt{def-by-nn-recursion}
+(\texttt{structure-library/sequences.scm}) as two named axioms, stamped
+\texttt{definitional}:
 
 \begin{align*}
 \mathtt{prod\text{-}ord\text{-}zero}: &\quad
   \forall m\, f.\;
-  \mathit{prod\text{-}ord}(m, f, 0) = \mathtt{id}(m) \\
+  \mathit{prod\text{-}ord}(m, f, 0) \simeq \mathtt{iden}(m) \\
 \mathtt{prod\text{-}ord\text{-}succ}: &\quad
   \forall m\, f\, n \in \mathtt{nn}.\;
   \mathit{prod\text{-}ord}(m, f, \mathtt{succ}(n))
-  = \mathit{prod\text{-}ord}(m, f, n) * f(n)
+  \simeq \mathit{prod\text{-}ord}(m, f, n) * f(n)
 \end{align*}
 
-where $*$ denotes $\mathtt{mul}(m)$.
+where $*$ denotes $\mathtt{opr}(m)$ and $\simeq$ is quasi-equality
+($\mathbin{==}$): the parameters are unguarded, and off a monoid both
+sides may be undefined.
 
 \paragraph{Additional theorems.}
 \begin{description}
@@ -874,8 +1214,9 @@ where $*$ denotes $\mathtt{mul}(m)$.
 \item[\texttt{prod-ord-singleton}]
   $\mathit{is\text{-}monoid}(m) \wedge f \in \mathtt{fun}(\mathtt{nn}, \mathtt{carr}(m))
   \;\Rightarrow\; \mathit{prod\text{-}ord}(m, f, 1) = f(0)$.\\
-  (Derivable from \texttt{prod-ord-succ} at $n=0$, \texttt{prod-ord-zero},
-  and \texttt{monoid-left-id}.)
+  A theorem (\texttt{theorem-library/rake-asm-2.scm}), from
+  \texttt{prod-ord-succ} at $n=0$, \texttt{prod-ord-zero} and
+  \texttt{monoid-left-id}.
 \end{description}
 
 \subsection{\texttt{sum}: ring summation}
@@ -892,12 +1233,13 @@ $f \in \mathtt{fun}(\mathtt{nn}, \mathtt{carr}(r))$, $n \in \mathtt{nn}$.
 
 \begin{align*}
 \mathtt{sum\text{-}zero}: &\quad
-  \forall r\, f.\; \mathtt{sum}(r, f, 0) = \mathtt{zero}(r) \\
+  \forall r\, f.\; \mathtt{sum}(r, f, 0) \simeq \mathtt{zero}(r) \\
 \mathtt{sum\text{-}succ}: &\quad
   \forall r\, f\, n \in \mathtt{nn}.\;
   \mathtt{sum}(r, f, \mathtt{succ}(n))
-  = \mathtt{sum}(r, f, n) + f(n)
+  \simeq \mathtt{sum}(r, f, n) + f(n)
 \end{align*}
+where $+$ denotes $\mathtt{add}(r)$.
 
 \paragraph{Additional theorems.}
 \begin{description}
@@ -918,23 +1260,25 @@ $f \in \mathtt{fun}(\mathtt{nn}, \mathtt{carr}(r))$, $n \in \mathtt{nn}$.
   \wedge n \in \mathtt{nn} \;\Rightarrow\;$\\
   $\mathtt{sum}(r,\, \lambda i.\, a \cdot f(i),\, n)
   = a \cdot \mathtt{sum}(r, f, n)$.\\
-  (Derivable by $\mathtt{nn}$-induction using \texttt{ring-left-dist}.)
+  A theorem (\texttt{theorem-library/rake-asm-2.scm}), by
+  $\mathtt{nn}$-induction using \texttt{ring-left-dist}.
 \end{description}
 
 \begin{remark}
 The unordered finite sum $\sum_{x \in S} f(x)$ over an arbitrary finite
 set $S$ (not indexed by $\mathtt{nn}$) requires commutativity of
 addition and a well-definedness proof (independence of the enumeration
-bijection from \texttt{card-finite-bij}).  This more general
-$\mathit{sum\text{-}set}$ operation is implemented (\texttt{sequences.scm}); see
+bijection from \texttt{card-finite-bij}).  This more general operation
+is $\mathit{sum\text{-}set}$, a \texttt{def-functoid} over
+\texttt{finsum} (\texttt{structure-library/finsum.scm}); see
 Section~\ref{sec:sum-set} below.
 \end{remark}
 
 \begin{remark}
-The connection $\mathtt{sum}(r, f, n) = \mathit{prod\text{-}ord}(m, f, n)$
+The equation $\mathtt{sum}(r, f, n) = \mathit{prod\text{-}ord}(m, f, n)$,
 where $m = [\mathtt{carr}(r),\, \mathtt{add}(r),\, \mathtt{zero}(r)]$ is the
-additive monoid of $r$ is a theorem (by structural induction on $n$),
-not an axiom.
+additive monoid of $r$, holds by induction on $n$.  The library does not
+state it; \texttt{sum} and \texttt{prod-ord} are defined independently.
 \end{remark}
 
 \paragraph{Typical proof pattern.}
@@ -981,10 +1325,10 @@ index sets that the theorems carry.
 \begin{description}
 \item[\texttt{sum-set-empty}]
   $\mathit{sum\text{-}set}(r,\, \emptyset,\, f) = \mathtt{zero}(r)$.
-\item[\texttt{sum-set-singleton}]
+\item[\texttt{sum-set-singleton-defined}]
   $\mathit{is\text{-}ring}(r) \Rightarrow
    \mathit{sum\text{-}set}(r,\, \{x\},\, f) = f(x)$.
-\item[\texttt{sum-set-disjoint-union}]
+\item[\texttt{sum-set-disjoint-union-defined}]
   $\mathit{is\text{-}ring}(r) \land S_1, S_2 \in \mathtt{set}
    \land S_1 \cap S_2 = \emptyset \land f \in \mathtt{fun}(S_1 \cup S_2,\, \mathtt{carr}(r))
    \Rightarrow$
@@ -993,13 +1337,13 @@ index sets that the theorems carry.
     \;=\; \mathtt{add}(r)(\mathit{sum\text{-}set}(r, S_1, f),\,
                           \mathit{sum\text{-}set}(r, S_2, f))
   \]
-\item[\texttt{sum-set-type}]
+\item[\texttt{sum-set-type-defined}]
   $\mathit{is\text{-}ring}(r) \land X \in \mathtt{set}
    \land S \subseteq X \land f \in \mathtt{fun}(X,\, \mathtt{carr}(r))
    \Rightarrow \mathit{sum\text{-}set}(r, S, f) \in \mathtt{carr}(r)$.
   \\
   The explicit superset $X$ keeps the typing applicable in the
-  disjoint-union axiom: $f$ is typed on $S_1 \cup S_2$, and the RHS
+  disjoint-union law: $f$ is typed on $S_1 \cup S_2$, and the RHS
   uses sums over $S_1, S_2$ separately --- each $S_i \subseteq X$
   with $X = S_1 \cup S_2$.
 \end{description}
@@ -1019,10 +1363,10 @@ with the same hypotheses omitted below.
 \begin{description}
 \item[\texttt{prod-set-empty}]
   $\mathit{prod\text{-}set}(\mathit{cm},\, \emptyset,\, f) = \mathtt{id}(\mathit{cm})$.
-\item[\texttt{prod-set-singleton}]
+\item[\texttt{prod-set-singleton-defined}]
   $\mathit{is\text{-}comm\text{-}monoid}(\mathit{cm}) \Rightarrow
    \mathit{prod\text{-}set}(\mathit{cm},\, \{x\},\, f) = f(x)$.
-\item[\texttt{prod-set-disjoint-union}]
+\item[\texttt{prod-set-disjoint-union-defined}]
   $\mathit{is\text{-}comm\text{-}monoid}(\mathit{cm}) \land
    S_1, S_2 \in \mathtt{set} \land S_1 \cap S_2 = \emptyset \land
    f \in \mathtt{fun}(S_1 \cup S_2,\, \mathtt{carr}(\mathit{cm})) \Rightarrow$
@@ -1031,7 +1375,7 @@ with the same hypotheses omitted below.
     \;=\; \mathtt{mul}(\mathit{cm})(\mathit{prod\text{-}set}(\mathit{cm}, S_1, f),\,
                                     \mathit{prod\text{-}set}(\mathit{cm}, S_2, f))
   \]
-\item[\texttt{prod-set-type}]
+\item[\texttt{prod-set-type-defined}]
   $\mathit{is\text{-}comm\text{-}monoid}(\mathit{cm}) \land X \in \mathtt{set}
    \land S \subseteq X \land f \in \mathtt{fun}(X,\, \mathtt{carr}(\mathit{cm}))
    \Rightarrow \mathit{prod\text{-}set}(\mathit{cm}, S, f) \in \mathtt{carr}(\mathit{cm}).$
@@ -1042,18 +1386,21 @@ The connection $\mathtt{sum}(r, f, n) =
 \mathit{sum\text{-}set}(r,\, \mathit{ord\text{-}segment}(n),\, f)$
 relates the two presentations: \texttt{sum} indexes by the canonical
 initial segment, \texttt{sum-set} by an arbitrary finite set.
-The equation is a theorem (by $\mathtt{nn}$-induction), not an axiom.
-A general unordered $\mathit{sum\text{-}set}(r, S, f)$ can be
-\emph{computed} via any enumeration $\mathit{bij}:\{0,\ldots,|S|-1\}\to S$
-(existence by \texttt{card-finite-bij}) as
-$\mathtt{sum}(r,\, \lambda i.\, f(\mathit{bij}(i)),\, |S|)$;
-independence of the enumeration is the permutation lemma, a future
-derived theorem.
+The equation holds by $\mathtt{nn}$-induction; the library does not state
+it.  \texttt{finsum} itself is computed through an enumeration:
+$\mathit{finsum}(\mathit{ag}, f, S)$ is $\mathit{sum\text{-}ag}$ of $f$
+composed with the enumeration $\mathit{fin\text{-}enum}(S)$, over
+$\mathtt{card}(S)$ terms (\texttt{structure-library/finsum.scm}).
+Independence of the enumeration is the permutation lemma, proved as
+\texttt{sum-ag-permutation-invariance} and
+\texttt{finsum-comm-monoid-permutation-invariance}; the reindexing laws
+\texttt{finsum-reindex} and \texttt{finsum-reindex-ag} are its working
+form.
 \end{remark}
 
 \begin{remark}
 The three recursive laws (\texttt{*-empty},
-\texttt{*-singleton}, \texttt{*-disjoint-union}) are stated separately so that direct
+\texttt{*-singleton-defined}, \texttt{*-disjoint-union-defined}) are stated separately so that direct
 unfolding is available in proofs.  The disjointness condition
 $S_1 \cap S_2 = \emptyset$ is essential: without it the right-hand side
 double-counts $S_1 \cap S_2$.
@@ -1063,11 +1410,11 @@ double-counts $S_1 \cap S_2$.
 \section{Ring products}
 \label{sec:ring-prod}
 
-\texttt{ring.scm} defines the binary ring product, and
-\texttt{sequences.scm} extends it to finite indexed products.
-Both follow Path~2: the operations are \emph{total} functoids, defined
-for any arguments; typing theorems fire conditionally when the inputs
-are rings.
+\texttt{structure-library/ring.scm} defines the binary ring product, and
+\texttt{structure-library/sequences.scm} extends it to finite indexed
+products.  Both operations are \emph{total} functoids, defined for any
+arguments; typing theorems fire conditionally when the inputs are
+rings.
 
 \subsection{Zero ring: \texttt{zero-ring}}
 
@@ -1076,17 +1423,19 @@ returning $0$, with $\mathtt{zero} = \mathtt{one} = 0$.
 
 \begin{VNBsnip}
 ZERO-RING = [{0},
-             lambda([p, q], 0),   ; ADD
-             lambda([p, q], 0),   ; MUL
-             lambda([p], 0),      ; NEG
-             0,                   ; ZERO
-             0]                   ; ONE
+             vnb-lambda([p, q], cartesian({0}, {0}), 0),   ; ADD
+             vnb-lambda([p, q], cartesian({0}, {0}), 0),   ; MUL
+             vnb-lambda(p, {0}, 0),                        ; NEG
+             0,                                            ; ZERO
+             0]                                            ; ONE
 \end{VNBsnip}
 
 \begin{description}
 \item[\texttt{zero-ring-def}]
   $\mathit{zero\text{-}ring} = [\{0\},\,
-   \lambda(p,q).\,0,\; \lambda(p,q).\,0,\; \lambda(p).\,0,\; 0,\; 0]$.
+   \lambda(p,q).\,0,\; \lambda(p,q).\,0,\; \lambda p.\,0,\; 0,\; 0]$,
+  installed by \texttt{def-constant} (\texttt{structure-library/ring.scm});
+  the carrier is written $\mathtt{make\text{-}set}([0])$.
 \item[\texttt{zero-ring-is-ring}]
   $\mathit{is\text{-}ring}(\mathit{zero\text{-}ring})$.
   (A theorem, proved in \texttt{theorem-library/rake-asm-1.scm}.)
@@ -1112,14 +1461,18 @@ Installed as a \texttt{def-functoid} rewrite:
 \begin{VNBsnip}
 RING-PROD(X, Y) =
   [CARTESIAN(CARR(X), CARR(Y)),
-   lambda([p, q], [ADD(X)(nth(1,p), nth(1,q)),
-                   ADD(Y)(nth(2,p), nth(2,q))]),
-   lambda([p, q], [MUL(X)(nth(1,p), nth(1,q)),
-                   MUL(Y)(nth(2,p), nth(2,q))]),
-   lambda([p],    [NEG(X)(nth(1,p)),
-                   NEG(Y)(nth(2,p))]),
+   vnb-lambda([p, q], cartesian(C, C),
+              [ADD(X)(nth(1,p), nth(1,q)),
+               ADD(Y)(nth(2,p), nth(2,q))]),
+   vnb-lambda([p, q], cartesian(C, C),
+              [MUL(X)(nth(1,p), nth(1,q)),
+               MUL(Y)(nth(2,p), nth(2,q))]),
+   vnb-lambda(p, C, [NEG(X)(nth(1,p)),
+                     NEG(Y)(nth(2,p))]),
    [ZERO(X), ZERO(Y)],
    [ONE(X),  ONE(Y)]]
+
+  where C = CARTESIAN(CARR(X), CARR(Y))
 \end{VNBsnip}
 
 Elements of $\mathtt{carr}(\mathit{ring\text{-}prod}(X,Y))$ are pairs $[a,b]$
@@ -1188,11 +1541,10 @@ Installed by \texttt{def-by-nn-recursion}:
 
 \begin{remark}
 The indexed-family product $\prod_{i \in I} f(i)$ for an arbitrary
-index set $I$ (not necessarily $\mathtt{nn}$) will use
-\texttt{big-union($i$, $I$, carr($f(i)$))} as the function codomain.
-The big-union binder is available
-(Section~\ref{sec:class-set-discipline}); the family product is not yet
-defined.
+index set $I$ (not necessarily $\mathtt{nn}$) is not defined in the
+library.  Its carrier would be a class of functions on $I$ with codomain
+\texttt{big-union($i$, $I$, carr($f(i)$))}; the big-union binder is
+described in Section~\ref{sec:class-set-discipline}.
 \end{remark}
 
 %% =========================================================
@@ -1227,11 +1579,11 @@ negation).  They are polymorphic in the sense that the \emph{same}
 
 \begin{description}
 \item[\texttt{binplus-apply}]
-  $\forall x,\, y.\;\mathtt{binplus}(x, y) = x + y$.
+  $\forall x,\, y.\;\mathtt{binplus}(x, y) \mathbin{==} x + y$.
 \item[\texttt{bintimes-apply}]
-  $\forall x,\, y.\;\mathtt{bintimes}(x, y) = x \cdot y$.
+  $\forall x,\, y.\;\mathtt{bintimes}(x, y) \mathbin{==} x \cdot y$.
 \item[\texttt{binneg-apply}]
-  $\forall x.\;\mathtt{binneg}(x) = -x$.
+  $\forall x.\;\mathtt{binneg}(x) \mathbin{==} -x$.
 \end{description}
 
 There are no per-domain typing axioms for them.  A \texttt{fun} typing
@@ -1241,21 +1593,24 @@ the instance proof by \texttt{lam-t}.
 
 \subsection{Ring instances: $\mathtt{zz}, \mathtt{qq}, \mathtt{rr}, \mathtt{cc}$ as rings}
 
-Each domain pairs with the binary operators above to form a
-\texttt{ring} instance --- a 6-element VNB list:
+Each of $\mathtt{zz}$ and $\mathtt{qq}$ forms a \texttt{ring} instance
+--- a 6-element VNB list whose operation slots hold tupled
+\texttt{vnb-lambda} terms over the domain itself:
 \[
    \mathit{zz\text{-}ring} \;=\;
-   [\,\mathtt{zz},\; \mathtt{binplus},\; \mathtt{bintimes},\;
-     \mathtt{binneg},\; 0,\; 1\,]
+   [\,\mathtt{zz},\; \lambda(x,y) \in \mathtt{zz}^2.\, x + y,\;
+     \lambda(x,y) \in \mathtt{zz}^2.\, x \cdot y,\;
+     \lambda x \in \mathtt{zz}.\, {-x},\; 0,\; 1\,]
 \]
-with definitional axiom \texttt{zz-ring-def}, and analogously
-\texttt{qq-ring-def} (also a 6-tuple).  \texttt{rr-normed-field} and \texttt{cc-normed-field}
+with definitional axiom \texttt{zz-ring-def}, installed by
+\texttt{declare-instance!} (\texttt{structure-library/numeric-instances.scm}),
+and analogously \texttt{qq-ring-def} (also a 6-tuple).  \texttt{rr-normed-field} and \texttt{cc-normed-field}
 are 7-tuples in the \texttt{normed-field} shape (norm at slot~7).
 
 A structure predicate pins \texttt{length(s) = n}, so a tuple witnesses only
-the predicates of its own shape.  The \texttt{is-ring} witnesses are thus
-installed only for the genuine 6-tuples: \texttt{zz-is-ring} and
-\texttt{qq-is-ring}.  The 7-tuples carry \texttt{rr-is-normed-field} /
+the predicates of its own shape.  The \texttt{is-ring} witnesses thus
+exist only for the genuine 6-tuples: \texttt{zz-is-ring} and
+\texttt{qq-is-ring}, theorems of \texttt{theorem-library/zz-ring-is-ring.scm}.  The 7-tuples carry \texttt{rr-is-normed-field} /
 \texttt{cc-is-normed-field} and reach the ring world through the
 \texttt{normed-field-as-*} views, not an \texttt{is-ring} assertion (that
 would assert \texttt{length}~$=6$ of a length-7 list).  \texttt{qq} as a field
@@ -1280,11 +1635,12 @@ $\mathtt{nn}$ is not a ring (no negation), but it is a commutative
 monoid under $+$ with identity $0$:
 \[
    \mathit{nn\text{-}add\text{-}monoid} \;=\; [\,\mathtt{nn},\;
-     \mathtt{binplus},\; 0\,]
+     \lambda(x,y) \in \mathtt{nn}^2.\, x + y,\; 0\,]
 \]
 with \texttt{nn-add-monoid-def} and witness
-\texttt{nn-add-monoid-is-comm-monoid}.  A multiplicative
-comm-monoid for $\mathtt{nn}$ under $\cdot$ is left for later.
+\texttt{nn-add-monoid-is-comm-monoid}, a theorem of
+\texttt{theorem-library/nn-add-monoid.scm}.  The library declares no
+multiplicative comm-monoid instance for $\mathtt{nn}$.
 
 \begin{remark}
 The $n$-ary arithmetic operators do not disappear.  Any proof can
@@ -1300,22 +1656,26 @@ mediate translation in either direction.
 \label{sec:cc-ms}
 
 The \texttt{metric-space} structure (Section~\ref{sec:declare-structure})
-is one of the basic algebraic structures.  Its sole instance shipped
-with the prover is \texttt{cc-ms}, the complex plane with the standard
-metric:
+is one of the basic algebraic structures.  Its instances include
+\texttt{rr-ms} (\texttt{structure-library/numeric-instances.scm}), the
+constructions \texttt{subspace-ms} and \texttt{discrete-ms}, and
+\texttt{cc-ms} (\texttt{structure-library/complex.scm}), the complex plane
+with the standard metric:
 \[
    \mathit{cc\text{-}ms} \;=\; \bigl[\,\mathtt{cc},\;
-     \lambda([x, y],\; \mathtt{magnitude}(x - y))\,\bigr]
+     \lambda(x, y) \in \mathtt{cc}^2.\; \mathtt{magnitude}(x - y)\,\bigr]
 \]
 i.e.\ the 2-element VNB list whose carrier is $\mathtt{cc}$ and whose
 distance function is $d(x, y) = |x - y|$: the standard Euclidean metric
-on the complex plane, expressed with the \texttt{magnitude} primitive.
+on the complex plane.  \texttt{magnitude} is defined in
+\texttt{structure-library/complex.scm}.
 
 \paragraph{Defining axiom.}
 \begin{description}
 \item[\texttt{cc-ms-def}]
-  $\mathit{cc\text{-}ms} = [\mathtt{cc},\; \lambda([x, y],\;
-   \mathtt{magnitude}(x - y))]$
+  $\mathit{cc\text{-}ms} = [\mathtt{cc},\; \mathtt{vnb\text{-}lambda}([x, y],\,
+   \mathtt{cartesian}(\mathtt{cc}, \mathtt{cc}),\, \mathtt{magnitude}(x - y))]$,
+  installed by \texttt{declare-instance!}.
 \item[\texttt{cc-is-metric-space}]
   $\mathit{is\text{-}metric\text{-}space}(\mathit{cc\text{-}ms})$.
   A theorem (\texttt{theorem-library/cc-metric-space-proof.scm}): the
@@ -1352,8 +1712,11 @@ The extended real line
 \]
 adds two new constants $\mathtt{pos\text{-}inf}$ and
 $\mathtt{neg\text{-}inf}$ at the top and bottom of the real line.  The
-file \texttt{extended-reals.scm} (loaded after \texttt{numeric-instances.scm})
-installs the carrier class and the ordering.
+file \texttt{structure-library/extended-reals.scm} (loaded after
+\texttt{numeric-instances.scm}) installs the carrier class and the
+ordering.  The facts below that are not axioms are theorems of
+\texttt{theorem-library/rake-infinity-points.scm} and
+\texttt{theorem-library/rr-star-order-minimal.scm}.
 
 \begin{remark}
 The class is spelled \texttt{rr-star}.  A spelling \texttt{RR*} cannot
@@ -1370,8 +1733,9 @@ other name.
   $\forall x.\; x \in \mathtt{rr}^{*} \;\Leftrightarrow\;
    x \in \mathtt{rr} \lor x = \mathtt{pos\text{-}inf}
                      \lor x = \mathtt{neg\text{-}inf}.$
+  An axiom; the other three are theorems that follow from it.
 \item[\texttt{rr-subset-rr-star}]
-  $\mathtt{rr} \subseteq \mathtt{rr}^{*}$ (immediate from the iff).
+  $\mathtt{rr} \subseteq \mathtt{rr}^{*}$.
 \item[\texttt{pos-inf-in-rr-star}]
   $\mathtt{pos\text{-}inf} \in \mathtt{rr}^{*}$.
 \item[\texttt{neg-inf-in-rr-star}]
@@ -1381,8 +1745,10 @@ other name.
 \subsection{Distinctness}
 
 The two infinities are distinct from each other and from every real
-number.  Without these, the membership iff could be satisfied
-vacuously --- e.g.\ \texttt{pos-inf} could coincide with $0$.
+number.  The membership iff alone does not say so: it would hold with
+\texttt{pos-inf} equal to $0$.  The three facts are theorems, derived
+from the order axioms of the next subsection and the arithmetic of
+$\mathtt{rr}$.
 \begin{description}
 \item[\texttt{pos-inf-neq-neg-inf}]
   $\mathtt{pos\text{-}inf} \neq \mathtt{neg\text{-}inf}$.
@@ -1394,27 +1760,38 @@ vacuously --- e.g.\ \texttt{pos-inf} could coincide with $0$.
 
 \subsection{Ordering}
 
-The existing $\le$ on $\mathtt{rr}$ is extended to $\mathtt{rr}^{*}$ by
-two bound axioms.  Reflexivity at the infinities ($\mathtt{pos\text{-}inf}
-\le \mathtt{pos\text{-}inf}$, etc.) follows by substituting
-$x := \mathtt{pos\text{-}inf}$ (or $\mathtt{neg\text{-}inf}$) in their
-respective bounds.
+The $\le$ of $\mathtt{rr}$ is extended to $\mathtt{rr}^{*}$ by four
+axioms, with provenance \texttt{primitive}: two bounds, antisymmetry on
+$\mathtt{rr}^{*}$, and the statement that $\le$ relates members of
+$\mathtt{rr}^{*}$ only.
 \begin{description}
 \item[\texttt{pos-inf-upper-bound}]
   $\forall x \in \mathtt{rr}^{*}.\; x \le \mathtt{pos\text{-}inf}.$
 \item[\texttt{neg-inf-lower-bound}]
   $\forall x \in \mathtt{rr}^{*}.\; \mathtt{neg\text{-}inf} \le x.$
+\item[\texttt{rr-star-leq-antisymmetric}]
+  $a, b \in \mathtt{rr}^{*} \land a \le b \land b \le a \Rightarrow a = b.$
+\item[\texttt{rr-star-leq-domain}]
+  $a \le b \Rightarrow a \in \mathtt{rr}^{*} \land b \in \mathtt{rr}^{*}.$
 \end{description}
+Reflexivity, transitivity and totality on $\mathtt{rr}^{*}$
+(\texttt{rr-star-leq-reflexive}, \texttt{-transitive}, \texttt{-total})
+and \texttt{pos-inf-above-reals}, $\forall x \in \mathtt{rr}.\;
+\lnot(\mathtt{pos\text{-}inf} \le x)$, are theorems of
+\texttt{theorem-library/rr-star-order-minimal.scm}.
 
 \begin{remark}
-Arithmetic on the extended reals is intentionally \emph{not} provided.
+No arithmetic is defined on all of $\mathtt{rr}^{*}$.\index{extended reals!no arithmetic}
 The standard pitfalls --- $\mathtt{pos\text{-}inf} + \mathtt{neg\text{-}inf}$,
-$\mathtt{pos\text{-}inf} - \mathtt{pos\text{-}inf}$,
-$0 \cdot \mathtt{pos\text{-}inf}$, \ldots --- have no canonical
-resolution, and the convergence machinery that motivates
-$\mathtt{rr}^{*}$ does not need them.  $\mathtt{rr}^{*}$ here is purely
-an \emph{ordered carrier}: a place to put limits and bounds that may
-fail to be finite.
+$\mathtt{pos\text{-}inf} - \mathtt{pos\text{-}inf}$, \ldots --- have no
+canonical resolution.  $\mathtt{rr}^{*}$ is an \emph{ordered
+carrier}\index{extended reals!as an ordered carrier}: a place to put
+limits and bounds that may fail to be finite.  Arithmetic lives on the
+nonnegative part $\mathtt{rr\text{-}pos\text{-}star} = [0, +\infty]$,
+where it is total: the extended addition \texttt{eplus} and the supremum
+\texttt{esup} (\texttt{structure-library/extended-reals-pos.scm}), and the
+product \texttt{etimes} with infima and limits of sequences
+(\texttt{structure-library/extended-arith.scm}).
 \end{remark}
 
 %% =========================================================
@@ -1424,7 +1801,7 @@ fail to be finite.
 Matrices are built in three layers, and the middle one is the point of
 the design.  A matrix is first a \emph{set-theoretic} object: a list of
 rows, of a pinned size.  Nothing is proved at that level.  All matrix
-algebra then goes through a \emph{tabulation bridge}---construct a
+algebra then goes through a \emph{tabulation bridge}\index{tabulation bridge}---construct a
 matrix by giving its entry function, prove two matrices equal by
 comparing entries---so that no proof performs list surgery.  The ring
 operations are defined on top of the bridge.
@@ -1463,7 +1840,7 @@ $\mathtt{mat}$ membership only through the lemmas of
 \texttt{mat-intro}, \texttt{nil-in-mat}, \ldots), never by unfolding the
 definition.
 
-Indices are \emph{1-based}, matching the library's $\mathtt{nth}$
+Indices are \emph{1-based}\index{indexing!1-based}, matching the library's $\mathtt{nth}$
 convention: row $i$ is $\mathtt{nth}(i, M)$, and the index range of a
 row or column is $\mathtt{interval}(1, n)$.  Because
 $\mathtt{mat}(m,n,X)$ is a $\mathtt{sep}$ over $\mathtt{matrix}(X)$ it
@@ -1540,7 +1917,7 @@ argument, the operators stay prefix:
 with $\mathtt{matneg}(A,P)$ and $\mathtt{matscale}(A,r,P)$ the same
 shape.  The dimensions are read off $\mathtt{size}(P)$ and
 $\mathtt{size}(Q)$ rather than passed: multiplication is
-\emph{total}, garbage-in/garbage-out off its typed domain, and all the
+\emph{total}, garbage-in/garbage-out off its typed domain, and all the\index{matrix!multiplication total}
 content lives in \texttt{matmul-type} and \texttt{matmul-entry}, both
 theorems.
 
@@ -1565,8 +1942,8 @@ identity laws \texttt{identmat-left-identity} and \texttt{identmat-right-identit
 are theorems of the library, proved in \texttt{theorem-library/}
 (\texttt{rake-matrix-laws.scm}, \texttt{rake-identmat.scm},
 \texttt{matmul-assoc-proof.scm}); \texttt{structure-library/matrix.scm}
-installs no support.  Whether a particular law is proved or still
-rests on an asserted fact is reported, with its bill, by
+installs no support.  The bill of each law, and so whether it rests on
+an asserted fact, is reported by
 \texttt{reference/PROOF-DEBT.md} and the browser reference; the generated
 pages are the authority.
 
@@ -1632,7 +2009,7 @@ each entry linking to the file that proves it.
 \label{sec:determinant}
 
 The determinant is defined by \emph{recursive cofactor expansion along
-the first row}---deliberately the pedestrian route.  There is no
+the first row}\index{determinant!cofactor expansion}---deliberately the pedestrian route.  There is no
 exterior algebra here, no symmetric group and no sign of a permutation:
 the Leibniz sum would have required $\mathtt{sgn}$ and a well-definedness
 proof that the library does not have, whereas cofactor expansion needs
@@ -1659,9 +2036,10 @@ $\mathtt{mat}(n, n, \mathtt{carr}(R))$.
 
 \subsection{\texttt{det}: the defining recursion}
 
-Two axioms, installed as \emph{definitional}
-(\texttt{add-definition!} under provenance \texttt{definitional}),
-so they carry no warrant and owe no proof debt:
+Two axioms, installed by \texttt{def-constant}
+(\texttt{structure-library/determinant.scm}) with provenance
+\emph{definitional}\index{stamp!definitional}, so they carry no warrant
+and owe no proof debt:
 
 \begin{align*}
 \mathtt{det\text{-}zero}: &\quad \mathtt{det}(R, 0, A) \simeq \mathtt{one}(R) \\
@@ -1729,8 +2107,10 @@ The bill of a proof that cites one is reported by \texttt{reference/PROOF-DEBT.m
 \end{description}
 
 \begin{remark}
-The following facts are deferred: Cramer's rule, the adjugate, and
-$\det(A) \ne 0 \Leftrightarrow A$ invertible.  Transposition
+The library has no Cramer's rule, no adjugate, and no theorem
+$\det(A) \ne 0 \Leftrightarrow A$ invertible; over a field,
+\texttt{det-mul-invertible} gives multiplicativity when one factor is
+invertible.  Transposition
 (\texttt{structure-library/transpose.scm}), $\det(A^{T}) = \det(A)$ and
 expansion along an arbitrary row or column are proved.
 \end{remark}

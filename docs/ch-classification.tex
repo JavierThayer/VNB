@@ -1,15 +1,15 @@
 \chapter{Classification of results}
 \label{ch:classification}
 
-Every named result carries a \emph{classification}.
+Every named result carries a \emph{classification}\index{classification of results}.
 It answers two independent questions, and keeping them apart is the whole
 point of this chapter:
 
 \begin{itemize}
-\item \textbf{What justifies the statement?} --- is it a primitive
+\item \textbf{What justifies the statement?}\index{classification of results!what justifies the statement} --- is it a primitive
   assumed as a base, a definition true by construction, a theorem with a
   machine proof, or a result trusted on a stated warrant without proof?
-\item \textbf{May the proof engine activate it unbidden?} --- whether the
+\item \textbf{May the proof engine activate it unbidden?}\index{classification of results!activation as a rewrite} --- whether the
   prover is allowed to apply the result as a rewrite rule during a proof.
 \end{itemize}
 
@@ -24,27 +24,27 @@ conflates them, and most of what follows is aimed at pulling them apart.
 \label{sec:four-kinds}
 
 \begin{itemize}
-\item \textbf{Axiom.} A primitive of VNB --- the base we build on.  The
+\item \textbf{Axiom.}\index{axiom} A primitive of VNB --- the base we build on.  The
   axiom set is small and essentially fixed; see
   Section~\ref{sec:primitives}.  The only reason to add one is the
   discovery that the existing primitives do not capture the full power of
   VNB.  An axiom is assumed, not proved.
 
-\item \textbf{Definition.} True \emph{by construction}: a defining
+\item \textbf{Definition.}\index{definition} True \emph{by construction}: a defining
   equation, or an unfolding of one.  A definition is \emph{not a theorem}
   --- there is nothing to prove, since it holds by the meaning of the
   symbol it introduces.  Consequently it is never submitted to the exam
   and is \emph{not} a member of the Proof Support Set.  It does,
-  however, still \textbf{fire as a rewrite} (Section~\ref{sec:firing}):
+  however, still \textbf{fire as a rewrite}\index{firing} (Section~\ref{sec:firing}):
   the defining equation is exactly the rule that unfolds the symbol.
 
-\item \textbf{Theorem.} Carries a machine proof.  Its proof script runs
+\item \textbf{Theorem.}\index{theorem} Carries a machine proof.  Its proof script runs
   end-to-end in the exam (Section~\ref{sec:vnb-test}), which records a
   certificate for it; an everyday load installs the theorem from that
   certificate without running the script.  This is the only kind whose truth rests
   on a checked derivation inside the system.
 
-\item \textbf{Proof Support Set (PSS).} A theorem \emph{trusted on a
+\item \textbf{Proof Support Set (PSS).}\index{Proof Support Set (PSS)} A theorem \emph{trusted on a
   warrant, without a machine proof} --- and so \emph{excused} from the
   exam.  Every PSS member carries credentials: a plain statement of what
   it says plus a short justification of why it is accepted
@@ -84,13 +84,13 @@ warrant at all is a backlog item, not a stable category.
 
 %% =========================================================
 \section{Activation versus justification}
-\label{sec:firing}
+\label{sec:firing}\index{firing}
 
 Whether the prover may apply a result as a rewrite rule is
 \emph{independent} of the four-way classification above.  Axioms,
 definitions, theorems, and PSS members can \emph{all} be rewrite rules,
 and any of them can equally be inert (cited only by name).  Activation is
-the business of the \emph{macete} mechanism, a separate registry described
+the business of the \emph{macete}\index{macete} mechanism, a separate registry described
 in Section~\ref{sec:macetes}: every installed result is also a macete,
 and fires unless it is withheld.  It is withheld either by
 \texttt{declare-named-only!}, which must precede the installation (a
@@ -100,7 +100,7 @@ stands in its place (\texttt{display-inert-macetes} lists them).
 Withholding is a decision about \emph{use}, not about what justifies the
 statement.
 
-The clearest case is the definition: it is not a PSS member, yet its
+The clearest case is the definition: it is not a PSS member, yet its\index{definition!not a PSS member, yet fires}
 defining equation is precisely the rewrite that unfolds the defined
 symbol.  Conversely, a fully proved theorem may be left inert if it is too
 specialised to be worth firing automatically.
@@ -129,7 +129,7 @@ the classification entirely.
 A definition needs no warrant: it is true by construction, so there is
 nothing to justify.  A PSS member, by contrast, is an asserted theorem ---
 something that \emph{could} be false and is not being proved here --- and
-so it must carry credentials.  A \emph{warrant} is that justification: a
+so it must carry credentials.  A \emph{warrant}\index{warrant} is that justification: a
 comprehensible statement of the fact together with at least a couple of
 lines saying why we accept it without a machine proof.
 
@@ -173,18 +173,18 @@ forward one.
 \label{sec:proof-debt}
 
 A machine proof is only as unconditional as the facts it cites.  When a
-proof reaches \texttt{QED} the system computes its \emph{bill}: the set of
-\emph{asserted} facts it ultimately rests on.  The bill is transitive.  A
+proof reaches \texttt{QED} the system computes its \emph{bill}\index{bill}: the set of
+\emph{asserted}\index{asserted fact} facts it ultimately rests on.  The bill is transitive.  A
 cited \emph{proven} lemma contributes its own bill; a \emph{primitive}
 axiom or a \emph{definition} contributes nothing (it is trusted base); an
 \emph{asserted} fact --- a PSS member, or an as-yet-unwarranted assertion
---- contributes itself.  Each fact in the bill is a \emph{leaf}.
+--- contributes itself.  Each fact in the bill is a \emph{leaf}\index{bill!leaf}.
 
 The bill is printed inline at \texttt{QED} and collected in the ledger
 \texttt{reference/PROOF-DEBT.md}:
 
 \begin{itemize}
-\item \texttt{proven modulo 0} --- the \emph{empty bill}.  The proof rests
+\item \texttt{proven modulo 0} --- the \emph{empty bill}\index{bill!empty}.  The proof rests\index{modulo 0@\texttt{modulo 0}|see{bill, empty}}
   only on the trusted base: the fixed primitive axioms, the kernel
   inference rules, and definitions.  Nothing asserted stands between the
   theorem and the kernel.  This is the strongest report a proof can make,
@@ -204,7 +204,7 @@ last ran.  Both are theorems.  When a proof used a decision procedure
 fact, and so it is named beside the bill rather than in it.
 
 \noindent
-A non-empty bill is stamped with a \emph{trust tier}
+A non-empty bill is stamped with a \emph{trust tier}\index{trust tier}
 \texttt{[trust:\ \textit{K}]}, and $K$ is the warrant of the bill's
 \emph{weakest} leaf: a single shaky citation caps the whole proof, however
 solid the rest.  The tiers are the warrant kinds of
@@ -234,10 +234,10 @@ first are read off the top.
 \label{sec:proof-cycle}
 
 The bill of Section~\ref{sec:proof-debt} is computed from a \emph{citation
-graph}: at each \texttt{QED} the system records which named results the finished
+graph}\index{citation graph}: at each \texttt{QED} the system records which named results the finished
 proof cited.  That graph carries a soundness obligation of its own, independent
 of the trust tiers: \textbf{no proven theorem may depend --- transitively,
-through its citations --- on itself.}
+through its citations --- on itself.}\index{circular proof}
 
 The failure it guards against is a circle that no single step betrays.  Assert
 $X$; prove $Y$ citing $X$; then ``prove'' $X$ citing $Y$.  Each proof is locally
@@ -245,7 +245,7 @@ valid, yet together they rest on nothing --- $X$ is believed because of $Y$, and
 $Y$ because of $X$.  A bill, a frozen snapshot taken at \texttt{QED}, cannot
 reveal such a loop, so the check walks the \emph{live} citation graph instead.
 
-\texttt{(proof-cycle-check)} returns every dependency cycle among the proven
+\texttt{(proof-cycle-check)} returns every dependency cycle among the proven\index{proof-cycle-check@\texttt{proof-cycle-check}}
 theorems --- the empty list when there are none.  \texttt{load.scm} runs it as a
 load-time gate and, on any surviving cycle, \textbf{aborts the load} rather than
 merely warn: a genuine circular proof is a soundness bug and is treated as one.
@@ -255,12 +255,12 @@ excluded when the graph is recorded.  Without the exclusion an ordinary
 well-founded induction would read as a cycle:
 
 \begin{itemize}
-\item \textbf{A proof's citation of its own name.}  A proof by induction applies
+\item \textbf{A proof's citation of its own name.}\index{circular proof!self-citation by induction}  A proof by induction applies
   its induction hypothesis --- the theorem's own statement at a smaller
   instance --- as a rewrite; likewise a structure predicate is unfolded by a
   macete bearing the very name the finished theorem will carry.  Neither is a
   dependence of the theorem on itself.
-\item \textbf{A citation that is a definition when it is recorded.}  Unfolding a
+\item \textbf{A citation that is a definition when it is recorded.}\index{circular proof!citation of a definition}  Unfolding a
   definition adds no debt (Section~\ref{sec:proof-debt}) and no dependency; a
   definitional macete that happens to share a later theorem's name is excluded
   on the same ground.

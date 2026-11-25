@@ -25,8 +25,8 @@ works by calling kernel operations; none adds an inference of its own.
 (proof-open-goals ps)
 \end{VNBcode}
 
-The variable \texttt{ps} holds the \emph{proof state}: a deduction graph
-plus the current \emph{focus} sequent node (the subgoal currently being
+The variable \texttt{ps} holds the \emph{proof state}\index{proof state}: a deduction graph
+plus the current \emph{focus}\index{proof state!focus} sequent node (the subgoal currently being
 worked on).  Every proof command returns a new proof state with an
 updated focus.
 
@@ -105,7 +105,7 @@ advances the focus to the first new ungrounded subgoal.
 
   The goal may be in either of two forms:
   \begin{itemize}
-  \item \textbf{Bare equality} \texttt{$e_1$ = $e_2$}: generators are
+  \item \textbf{Bare equality}\index{rs@\texttt{rs}!goal forms} \texttt{$e_1$ = $e_2$}: generators are
     certified by \texttt{(in $v$ $D$)} assumptions already in the sequent
     context.  Typically reached after \texttt{(di)} peels the leading
     \texttt{forall} chain.
@@ -246,7 +246,7 @@ advances the focus to the first new ungrounded subgoal.
 
 \end{itemize}
 
-\subsection{N-ary constructors}
+\subsection{N-ary constructors}\index{n-ary constructor}
 \label{sec:nary-proof-commands}
 
 \begin{itemize}
@@ -302,12 +302,12 @@ advances the focus to the first new ungrounded subgoal.
 
 Every proof step exists in two forms.
 
-The \emph{builder} \texttt{(cmd-\textit{name}\ \textit{ps}\ \textit{arg}
+The \emph{builder}\index{builder form (of a command)} \texttt{(cmd-\textit{name}\ \textit{ps}\ \textit{arg}
 \ldots)} (Section~\ref{sec:commands}) takes a proof state explicitly and
 \emph{returns} a new one; it has no side effects and never prints.  It is
 the form to call from Scheme code that manipulates proof states as values.
 
-The \emph{interactive short form} \texttt{(\textit{name}\ \textit{arg}
+The \emph{interactive short form}\index{interactive short form} \texttt{(\textit{name}\ \textit{arg}
 \ldots)} (Section~\ref{sec:interactive}) is a thin wrapper around the
 builder: it reads the global proof state \texttt{*ps*}, applies the
 builder, stores the result back in \texttt{*ps*}, and calls \texttt{(show)}
@@ -332,7 +332,7 @@ The wrapper does one more thing: it \emph{records itself}.  Each short form
 appends an entry \texttt{(\textit{name}\ .\ \textit{args})} to the global
 accumulator \texttt{*proof-script*}, which \texttt{(sp \ldots)} clears at
 the start of a proof.  So there is no separate scripting language to learn:
-\textbf{the script is the transcript} --- the very sequence of short forms
+\textbf{the script is the transcript}\index{proof script!is the transcript} --- the very sequence of short forms
 you typed.  \texttt{(qed \textit{name})} and \texttt{(save-proof
 \textit{name})} store that sequence; \texttt{(replay-proof \textit{name})}
 re-runs it (Section~\ref{sec:replay}).
@@ -344,7 +344,7 @@ A short form takes one of a few kinds of argument, and each kind is
 collected the same way wherever it appears.
 
 \begin{itemize}
-\item \textbf{Nothing.}  The structural steps --- \texttt{di}, \texttt{ass},
+\item \textbf{Nothing.}\index{command argument}  The structural steps --- \texttt{di}, \texttt{ass},
   \texttt{pbc}, \texttt{rs}, \texttt{rfl}, \texttt{ci}, \texttt{ni},
   \ldots\ --- read the focus goal and need no argument.
 
@@ -352,12 +352,12 @@ collected the same way wherever it appears.
   \texttt{cut}, \texttt{ue}, the assumption cited by \texttt{inst} and
   \texttt{mac-h}).  It may be supplied three interchangeable ways:
   \begin{itemize}
-  \item a \textbf{surface string}, parsed for you ---
+  \item a \textbf{surface string}\index{surface string}, parsed for you ---
     \texttt{"n in nn and m in nn"};
   \item a \textbf{raw S-expression} ---
     \texttt{'(and (in n nn) (in m nn))};
   \item for a command that cites an existing \emph{assumption}, a
-    \textbf{1-based assumption index}: a positive integer $k$ selects the
+    \textbf{1-based assumption index}\index{assumption index}: a positive integer $k$ selects the
     $k$-th assumption of the focus sequent, exactly as numbered in the
     display.  \texttt{(ai 1)} stands in for retyping the first assumption.
   \end{itemize}
@@ -391,7 +391,7 @@ assumption --- \texttt{ai}, \texttt{bc}, \texttt{wk}, \texttt{inst},
 \texttt{ce}, \texttt{te}, \texttt{ie}, \texttt{mac-h}.  It is recorded
 verbatim in the script, so a replay re-resolves ``assumption~1'' against
 the focus sequent it actually reaches --- robust to the formula's exact
-text, but dependent on the assumption \emph{order} being the same on
+text, but dependent on the assumption \emph{order} being the same on\index{assumption index!depends on order}
 replay.  When that is in doubt, give the formula itself.
 \end{remark}
 
@@ -400,7 +400,7 @@ replay.  When that is in doubt, give the formula itself.
 
 \texttt{bc*} (Section~\ref{sec:interactive}) matches a theorem's conclusion
 against the goal and instantiates whatever that match determines.  A schema
-variable the match leaves \emph{undetermined} must be supplied --- as a
+variable the match leaves \emph{undetermined}\index{schema variable!undetermined} must be supplied --- as a
 binding list \texttt{((\textit{v}\ \textit{val})\ \ldots)} of Scheme
 expressions.  The pure query \texttt{(bc*-undetermined '\textit{name})}
 reports exactly which variables those are, without touching the proof.
@@ -409,7 +409,7 @@ A front end uses that query to collect the values \emph{by name} instead of
 making the user write the quoted binding list: it asks for each undetermined
 variable's value as an ordinary \emph{term string} (\texttt{"ran(f)"},
 \texttt{"nn"}) and parses it.  In the Emacs Focus workspace this is the
-\texttt{B} key --- the argument \emph{builder}.  Its companion key
+\texttt{B} key --- the argument \emph{builder}\index{argument builder}.  Its companion key
 \texttt{B+} is a saturating closer: it only commits a citation it
 can first \emph{prove} will close the focus goal
 (\texttt{bc*-can-close?} matches the conclusion \emph{and} checks every
@@ -430,7 +430,7 @@ exceptions, which return a value rather than mutating state, are \texttt{sp},
 
 The reference below is \emph{generated} from the live \texttt{*tactic-help*}
 registry (through \texttt{reference/TACTICS.md}), so it lists the current commands
-with their signatures and trust \emph{kind} and cannot drift from the prover.  At
+with their signatures and trust \emph{kind}\index{tactic!trust kind} and cannot drift from the prover.  At
 the REPL, \texttt{(tactics)} prints the same menu and \texttt{(tactics 'name)} the
 full per-command help.
 
@@ -470,7 +470,7 @@ The underlying API (for use outside the interactive session) is:
 \section{Macetes}
 \label{sec:macetes}
 
-A \emph{macete} is a named, composable rewrite strategy.  When a
+A \emph{macete}\index{macete} is a named, composable rewrite strategy.  When a
 theorem is installed, its macete is automatically derived by extracting a
 source pattern and replacement pattern from the theorem's logical form:
 
@@ -569,7 +569,7 @@ preprocessing formulas, or building higher-level tools outside of proofs.
 \begin{remark}
 \texttt{apply-macete} applies the rewrite depth-first throughout the
 formula (outermost first within each subexpression).  Conditions of a
-conditional macete are checked against the \emph{local context}
+conditional macete are checked against the \emph{local context}\index{local context}
 accumulated as the rewriter descends: when descending into the
 consequent of \texttt{implies}, the antecedent is added to the local
 context; when descending into the right conjunct of \texttt{and}, the
@@ -578,6 +578,95 @@ matches a formula already present in the local context is considered
 discharged; if any condition is unmet at a candidate site, the rewrite
 is suppressed at that site.
 \end{remark}
+
+%% =========================================================
+\section{Using the Proof Support Set}\label{sec:using-pss}\index{Proof Support Set (PSS)!use of}
+
+A member of the Proof Support Set is a result accepted on a warrant,
+without a machine proof (Section~\ref{sec:warrants}).  Once installed it
+is cited and fires like any theorem.  It is excused from the exam, and
+the bill of every theorem that rests on it names it, with the trust tier
+of its warrant (Section~\ref{sec:proof-debt}).
+
+A member is entered with \texttt{support}\index{support@\texttt{support}}\index{warrant!attaching}\index{gloss"!@\texttt{gloss"!}}\index{topic"!@\texttt{topic"!}}, followed by its warrant and,
+optionally, a plain-English gloss and a topic:
+\begin{VNBsnip}
+(support 'matadd-comm
+  '(FORALL A (IMPLIES (IS-RING A) (FORALL m (FORALL n (FORALL P (FORALL Q
+     (IMPLIES (IN P (MAT m n (CARR A)))
+     (IMPLIES (IN Q (MAT m n (CARR A)))
+       (= (MATADD A P Q) (MATADD A Q P)))))))))))
+(warrant! 'matadd-comm 'reference
+  "matrix addition is commutative (entrywise, ring-add-comm).")
+(gloss! 'matadd-comm "addition of m by n matrices over a ring commutes")
+(topic! 'matadd-comm 'algebra)
+\end{VNBsnip}
+\texttt{reference/PSS.md} lists the members, with their warrants; the
+VNB menu item \textbf{Show PSS} opens it, and \texttt{(status 'name)}
+shows the standing of one result.\index{PSS.md@\texttt{PSS.md}}\index{VNB menu!Show PSS}
+
+A member is part of the theory every proof works in.  Nothing checks
+its statement\index{Proof Support Set (PSS)!false member}: if a member is false, every theorem that cites it is
+unfounded, and the library may prove \textsc{falsity}
+(Section~\ref{sec:meta-chain}).  The warrant is the only protection, so
+the statement deserves more care than a proof does.  The usual error is
+a missing hypothesis\index{missing hypothesis}, such as a fact about $1/x$ stated without
+$x \neq 0$.
+
+\subsection{Three uses}\index{Proof Support Set (PSS)!three uses}
+
+\begin{description}[style=nextline]
+\item[Well-known results with a warrant.]
+  A standard result that a development needs and that is not the
+  subject of the work: a textbook theorem from another area, or a
+  classical fact whose proof would take a development of its own.  Its
+  warrant is \texttt{reference}, citing the source
+  (\texttt{cite-book!}, Section~\ref{sec:warrants}), \texttt{informal},
+  when a rigorous paper proof is at hand, or \texttt{well-known}.
+\item[Results set aside.]\index{deferred result}
+  A result believed true but tedious to prove, or one whose proof is
+  deferred.  Its warrant says how strong the belief is:
+  \texttt{hand-wave} for a plausibility argument, \texttt{informal} for
+  a proof sketched in the comment.  The bill of every theorem that uses
+  it shows that tier, so a reader sees what the theorem waits on.
+\item[Reducing a hard theorem to lemmas.]\index{lemma!reducing a theorem to}\index{top-down proof}
+  To prove a hard theorem, state the lemmas its proof needs as members,
+  prove the theorem from them, and then prove the lemmas one at a time.
+  At \texttt{qed} the theorem reports \texttt{proven modulo \{$L_1$,
+  \ldots, $L_k$\}}: the bill is the list of what remains.  A lemma is
+  discharged\index{discharge (of a PSS member)} by replacing its \texttt{support} with a proof of the same
+  statement under the same name.  When every lemma is proven, the bill
+  of the theorem is $0$ at the next exam.  A lemma that turns out to be
+  false is found here, before the theorem is relied on.
+\end{description}
+
+\subsection{For a person}
+
+The PSS lets a development keep moving.  A proof that runs into a fact
+whose proof is long and beside the point records the fact with a
+warrant and goes on.  The ledger \texttt{reference/PROOF-DEBT.md}\index{PROOF-DEBT.md@\texttt{PROOF-DEBT.md}} ranks
+the members by how many proofs each one caps, so the debts worth
+retiring first are at the top.  \texttt{(pss-letter 'name)}
+(Section~\ref{sec:status-query}) drafts an assessment of a candidate
+member before it is added.
+
+\subsection{For a language model}\index{language model!use of the PSS}
+
+A model that drives VNB uses the PSS in the same three ways, with three
+rules.
+\begin{itemize}
+\item It reports every member it adds to the person it works for, with
+  the statement and the warrant.  It never adds one silently to make a
+  proof go through.  The bill shows the member in any case, so the rule
+  costs nothing and keeps the record readable.
+\item It checks each statement for missing hypotheses before adding it,
+  and gives it the weakest warrant that is honest: \texttt{hand-wave}
+  when it has no proof in mind.
+\item For a hard theorem it plans with the third use: it states the
+  lemmas, proves the theorem from them, and presents the lemmas as the
+  remaining work.  The person can then judge the plan from the
+  statements before any lemma is proved.
+\end{itemize}
 
 %% =========================================================
 \section{Example proofs}
@@ -667,9 +756,9 @@ at~1), then operations in declaration order.\end{sloppypar}
 
 A \texttt{declare-structure} call installs two things automatically:
 \begin{itemize}
-\item \emph{Accessor macetes}: \texttt{carr}$(s)$ rewrites to
+\item \emph{Accessor macetes}\index{accessor macete}: \texttt{carr}$(s)$ rewrites to
   \texttt{nth(1,$s$)}, \texttt{opr}$(s)$ to \texttt{nth(2,$s$)}, etc.
-\item \emph{Definitional biconditional} \texttt{is-\textit{name}}: the axiom
+\item \emph{Definitional biconditional}\index{definitional biconditional} \texttt{is-\textit{name}}: the axiom
   $\forall s.\;\texttt{is-group}(s) \Leftrightarrow
    (\texttt{carr}(s)\in\mathrm{set} \wedge \texttt{opr}(s)\in\cdots)$.
 \end{itemize}
@@ -745,7 +834,7 @@ by three different routes:
   \texttt{group-identity-in}) and \texttt{abelian-group-opr-comm} by
   \texttt{stl--project!} in \texttt{structure-library/subtype-laws.scm}.  The
   unfold is \emph{checked}, not asserted to exist.
-\item \emph{Installed and stamped \texttt{definitional}.}  The \textsc{Ring}
+\item \emph{Installed and stamped \texttt{definitional}.}\index{stamp!definitional}  The \textsc{Ring}
   laws are installed by \texttt{add-axiom!} in
   \texttt{structure-library/ring.scm} and then swept with
   \texttt{register-provenance!\ \ldots\ 'definitional} in the same file.  A
@@ -857,7 +946,7 @@ and the resulting $\top$ goal is closed with \texttt{(ass)}.
 \end{VNBcode}
 
 \begin{remark}
-The conditions of a conditional macete are silently dropped.  This
+The conditions of a conditional macete are silently dropped.  This\index{macete!conditions silently dropped}
 makes \texttt{(mac 'name)} fast for goals whose conditions are obviously
 satisfied, but it is the user's responsibility to verify them; the
 proof sketch above is technically unsound without separate proofs that
@@ -964,7 +1053,7 @@ theorem:
 \paragraph{What \texttt{subst-wff} is and is not.}
 \texttt{subst-wff} applies capture-avoiding substitution to a wff's
 underlying S-expression and returns a new \texttt{wff} (re-validated
-through \texttt{make-wff}).  It is \emph{not} a logical inference;
+through \texttt{make-wff}).  It is \emph{not} a logical inference;\index{macete!not a logical inference}
 after calling it you must reprove the result.  It is useful for
 generating related goals from a known formula:
 
@@ -1094,7 +1183,7 @@ is a compound-head mismatch; the fix is in
 \texttt{expressions.scm}'s \texttt{alpha-equiv-under?}.
 \end{remark}
 
-\begin{remark}[The curried/tupled apply convention]
+\begin{remark}[The curried/tupled apply convention]\index{curried application}
 \label{sec:apply-tupling}
 VNB's S-expression form \texttt{(f a$_1$ \ldots a$_n$)} is what the
 string-syntax parser emits from \texttt{f(a$_1$,\,\ldots,\,a$_n$)} ---
@@ -1107,7 +1196,7 @@ reconciled by the library definitions
 (f\ a_1\ \ldots\ a_n)\ \mathrel{==}\ (f\ (\texttt{list}\ a_1\ \ldots\ a_n))
 \quad\text{for each arity }n
 \end{equation*}
-(definitions for $n=2,3$ in \texttt{theorem-library/axioms.scm};
+(definitions for $n=2,3$ in \texttt{theorem-library/axioms.scm};\index{apply-tupling@\texttt{apply-tupling-$n$}!none for $n=1$}
 add more arities by declaration as needed).  There is none for $n=1$:
 $(f\ a) \mathrel{==} (f\ (\texttt{list}\ a))$ would give $a=[a]$ for every set $a$
 (Section~\ref{sec:curried-tupled-apply}), so $[\,]$ would be a list of length one.  Quasi-equality
@@ -1221,7 +1310,7 @@ choose the single number \texttt{pv} satisfying the descent guard, with
 \texttt{pv} itself as the quantity to minimise --- that is, take the
 \emph{least} numerator meeting the guard.
 
-The second argument to \texttt{minimize!} is the \textbf{guard formula} itself:
+The second argument to \texttt{minimize!} is the \textbf{guard formula}\index{guard formula} itself:
 an ordinary VNB formula, free in the variables being chosen (here \texttt{pv}),
 stating the property those values must satisfy.  \texttt{guard} is \emph{not} a
 built-in and is nothing special to \texttt{minimize!} --- it is a helper the
@@ -1275,7 +1364,7 @@ at the meta level and never forms $U$ at all.
 \texttt{obtain} and the \texttt{choice} former of \texttt{vlet} are the same
 mechanism --- eliminate an existential and read its witness off by
 free-variable difference --- but they differ in what they take.  \texttt{obtain}
-takes a \emph{lane}: it runs a forward step and names the witness that step
+takes a \emph{lane}\index{lane}: it runs a forward step and names the witness that step
 \emph{just produced}.  That is the right fit inside a descent, where the relevant
 existential is freshly landed and typically sits beside others: at the
 ``$3 \mid w$'' step the conclusion $\exists k.\,w = 3k$ coexists in context with

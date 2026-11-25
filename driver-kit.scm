@@ -9833,3 +9833,24 @@
           name))
     (view-typing-installed! view)
     name))
+
+;;; -----------------------------------------------------------------------
+;;; (dk-list-guard! L) -- land (IN L (TUPLES SET)), the tail guard of the CONS equations
+;;; length-cons, nth-cons-1 and makeset-cons (2026-11-22), from a typing (IN L (TUPLES A))
+;;; in context, by `tuples-in-tuples-set'.  Nothing to do when the guard is already there.
+;;; ERRORS when the context types L in no class of tuples: type the tail first.
+(define (dk-list-guard! ll)
+  (let ((asms (dk-asms))
+        (want (list 'IN ll '(TUPLES SET))))
+    (cond
+     ((any-pred (lambda (f) (alpha-equiv? f want)) asms) want)
+     (#t
+      (let ((h (any-pred (lambda (f)
+                           (and (pair? f) (eq? (car f) 'IN) (= (length f) 3)
+                                (alpha-equiv? (cadr f) ll)
+                                (pair? (caddr f)) (eq? (car (caddr f)) 'TUPLES)))
+                         asms)))
+        (if (not h)
+            (error "dk-list-guard!: no (IN L (TUPLES A)) in context for" ll))
+        (fact 'tuples-in-tuples-set (cadr (caddr h)) ll)
+        want)))))

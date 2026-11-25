@@ -832,6 +832,10 @@
          (list? (car reg)) (= (length (car reg)) (length (cdr e)))
          (chk-every symbol? (car reg))
          (subst-free* (map cons (car reg) (cdr e)) (cadr reg)))))
+(define chk--total-head-arities
+  '((POWER 1) (COMPLEMENT-IN 2) (IMAGE 2) (ORD-SEGMENT 1) (INJECTION 2) (BIJECTION 2)
+    (MATRIX 1) (MAKE-SET 1) (PARTIAL-FUN 1 2) (DOM 1) (RES 2) (SQN 1)
+    (succ 1) (succ_ORD 1)))
 (define (chk-sob t e depth)
   ;; T occurs in E at a position no binder encloses.  Written here, not
   ;; borrowed: a functoid record counts as a binder throughout (conservative).
@@ -863,6 +867,13 @@
      (and (< depth 8)
           (chk-functoid-redex? e)
           (chk-sob t (chk-functoid-contract e) (+ depth 1))))
+    ;; A TOTAL HEAD AT A WRONG ARITY CERTIFIES NOTHING BELOW IT (2026-11-23, the user's decision on
+    ;; META's K2R5 note M2, checker side).  The core's STRICT-STEP requires HEAD-AR.  The checker's own
+    ;; copy of the builder's *pi-total-head-arities* (primitive-inferences.scm), kept separate as the
+    ;; checker borrows nothing from the builder; the two must agree.
+    ((and (symbol? (car e)) (assq (car e) chk--total-head-arities)
+          (not (memv (- (length e) 1) (cdr (assq (car e) chk--total-head-arities)))))
+     #f)
     (else (chk-any (lambda (x) (chk-sob t x depth)) e))))
 
 (declare-binder-walker! 'chk-sob

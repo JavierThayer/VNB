@@ -7,15 +7,15 @@ reader following a cross-reference or extending the system can find the right
 place.  The layout is:
 
 \begin{itemize}
-\item \textbf{Root} (\texttt{\textasciitilde/prover/*.scm}) --- the proof
+\item \textbf{Root}\index{directories!root} (\texttt{\textasciitilde/prover/*.scm}) --- the proof
   kernel, the reader and library record, the interactive command layer, and the
   documentation, proof-printing, and proof-driving subsystems.
-\item \textbf{\texttt{structure-library/}} --- definitions, structures,
+\item \textbf{\texttt{structure-library/}}\index{directories!structure-library/@\texttt{structure-library/}} --- definitions, structures,
   vocabulary, and warranted supports: the mathematical objects the system knows
   at startup.
-\item \textbf{\texttt{theorem-library/}} --- proofs that reach \texttt{(qed
+\item \textbf{\texttt{theorem-library/}}\index{directories!theorem-library/@\texttt{theorem-library/}} --- proofs that reach \texttt{(qed
   \ldots)}, loaded, gated, and counted.
-\item \textbf{\texttt{calculus/}} --- probes and stress tests.  \emph{Mostly}
+\item \textbf{\texttt{calculus/}}\index{directories!calculus/@\texttt{calculus/}} --- probes and stress tests.  \emph{Mostly}
   outside the load path, but not wholly: \texttt{load.scm} names
   \texttt{calculus/compact-tb-proof},
   \texttt{calculus/compact-complete-proof} and
@@ -23,21 +23,21 @@ place.  The layout is:
   \texttt{calculus/} file the same fresh-environment containment it gives
   \texttt{theorem-library/} precisely because such a file can be loaded.  An
   edit here is therefore not automatically inert.
-\item \textbf{\texttt{reference/}} --- for the most part generated at every
+\item \textbf{\texttt{reference/}}\index{directories!reference/@\texttt{reference/}} --- for the most part generated at every
   load (\texttt{PSS.md}, \texttt{THEOREMS.md}, \texttt{DEFINITIONS.md},
   \texttt{PROOF-DEBT.md}, \texttt{TACTICS.md}, \ldots), and those files must
   not be edited by hand; \texttt{LIBRARY.md}, \texttt{KERNEL.md},
   \texttt{KERNEL-RULES.md}, \texttt{REVIEW.md}, \texttt{USABILITY-REVIEW.md}
   and \texttt{VNB-TEST.md} are written by hand.
-\item \textbf{\texttt{certificates/}} --- the proof-certificate store, one
+\item \textbf{\texttt{certificates/}}\index{directories!certificates/@\texttt{certificates/}} --- the proof-certificate store, one
   file per proof file.
-\item \textbf{\texttt{libraries.sexp}} --- the assignment of files to
+\item \textbf{\texttt{libraries.sexp}}\index{directories!libraries.sexp@\texttt{libraries.sexp}} --- the assignment of files to
   libraries.
-\item \textbf{\texttt{emacs/}} --- the workspace.
-\item \textbf{\texttt{preambles/}} --- the preamble rule files.
-\item \textbf{\texttt{notation/}} --- the printer tables (\texttt{base.tbl} and others).
-\item \textbf{\texttt{docs/}} --- this manual and the design notes.
-\item \textbf{\texttt{archive/}} --- retired and spliced originals.
+\item \textbf{\texttt{emacs/}}\index{directories!emacs/@\texttt{emacs/}} --- the workspace.
+\item \textbf{\texttt{preambles/}}\index{directories!preambles/@\texttt{preambles/}} --- the preamble rule files.
+\item \textbf{\texttt{notation/}}\index{directories!notation/@\texttt{notation/}} --- the printer tables (\texttt{base.tbl} and others).
+\item \textbf{\texttt{docs/}}\index{directories!docs/@\texttt{docs/}} --- this manual and the design notes.
+\item \textbf{\texttt{archive/}}\index{directories!archive/@\texttt{archive/}} --- retired and spliced originals.
 \end{itemize}
 
 \begin{remark}

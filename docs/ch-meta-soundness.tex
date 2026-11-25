@@ -1,10 +1,11 @@
-%% ch-meta-soundness.tex -- Part 2 (\ref{part:meta}), the soundness of the core for version-X (link 3).
-%% Hand-written (DS-6).  Cites the design specification as \DS{n}.  Placed after ch-meta-k2.
+%% ch-meta-soundness.tex -- Part 2 (\ref{part:meta}), chapter 4: the soundness of the core for version-X (link 3).
+%% Hand-written (DS-6).  Cites the design specification as \DS{n}.  Placed after ch-meta-functoids,
+%% whose elimination map E and hypotheses H1--H6 it uses.
 \providecommand{\DS}[1]{\hyperref[ds:#1]{DS-#1}}
-\providecommand{\Sq}{\Rightarrow}
+\providecommand{\Sq}{\Longrightarrow}
 \providecommand{\FV}{\mathrm{FV}}
 
-\chapter{Soundness of the core}
+\chapter{Soundness of the core}\index{K1}
 \label{ch:meta-soundness}
 
 This chapter is link~3 of Section~\ref{sec:meta-chain}.  It argues
@@ -13,29 +14,44 @@ for version-X, and that each axiom of the catalog holds, under one
 reading of VNB's terms and formulas.
 
 The argument is written by hand (\DS{6}).  It is not a VNB theorem
-(Section~\ref{sec:meta-not-claimed}).  The functoid part is
-Chapter~\ref{ch:meta-functoids}; here every formula is read after the
-elimination of its defined heads.
+(Section~\ref{sec:meta-not-claimed}).  The functoid part is the
+preceding Chapter~\ref{ch:meta-functoids}; here every formula is read
+after the elimination $E$ of its eliminable heads, defined there.
 
 %% =========================================================
-\section{The reading}\label{sec:meta-reading}
+\section{The reading}\label{sec:meta-reading}\index{reading}
 
 \subsection{Models}
 
-Let $M$ be a model of version-X, NBG with global choice
+Let $M$ be a model of version-X, NBG with foundation and global choice
 (\DS{3})~\cite{vonNeumann1925,Bernays1937,Godel1940}.  The objects of
 $M$ are its classes; a set is a class that is a member of a class.  Fix
-in $M$ a well-ordering $W$ of the universe.  NBG with global choice
-provides one.
+in $M$ a well-ordering $W$ of the universe, that is, a class of ordered
+pairs of sets that orders all sets linearly so that every non-empty
+class of sets has a first element in that order.  NBG with global choice
+provides one: by foundation every set lies in some level $V_\alpha$ of
+the cumulative hierarchy; global choice well-orders each level, and the
+levels are placed one after another in the order of $\alpha$.  $W$ is used once, to give $\mathrm{CHOICE}$ a value
+(Section~\ref{sec:meta-terms}): $\mathrm{CHOICE}(A)$ is the first member
+of $A$ in the order $W$.  Adding foundation does not weaken the relative claim: if NBG with
+global choice is consistent, so is NBG with foundation and global
+choice, since the well-founded part of a model, with its classes and the
+choice function restricted to it, is a model of the latter
+(von Neumann, Bernays).
 
-A VNB class is read as a class of $M$ (\DS{4}).  Free names
-(variables) range over all classes of $M$.  An \emph{assignment}
+Ordinals are von Neumann's throughout: each ordinal is the set of the
+smaller ones, so $0=\emptyset$, $1=\{0\}$, $2=\{0,1\}$, and the
+successor of $\alpha$ is $\alpha\cup\{\alpha\}$.  The natural numbers
+are the finite ordinals.
+
+A VNB class is read as a class of the model $M$ (\DS{4}).  Free names
+(variables) range over all classes of $M$.  An \emph{assignment}\index{assignment}
 $\sigma$ gives each free name a class.
 
-\subsection{Terms}
+\subsection{Terms}\label{sec:meta-terms}
 
 A term denotes a class of $M$ or nothing.  We write $[\![t]\!]\sigma$
-for the denotation, and say that $t$ \emph{denotes} when there is one.
+for the denotation, and say that $t$ \emph{denotes}\index{denote} when there is one.
 The clauses:
 \begin{itemize}
 \item A free name denotes $\sigma$ of it.  A primitive constant denotes
@@ -43,17 +59,25 @@ The clauses:
   the class of von Neumann ordinals, $\mathrm{NN}$ the von Neumann
   naturals, $\mathrm{EMPTY\text{-}SET}$ the empty set, the numerals and
   the number classes as in Section~\ref{sec:meta-numbers}.
-\item \emph{Lists.}  The list $[e_1..e_n]$ denotes when every $e_i$
+\item \emph{Lists.}\index{reading!lists}  The list $[e_1..e_n]$ denotes when every $e_i$
   denotes a set (\DS{24}).  Its value is the Kuratowski pair
   $(n, s)$, where $s$ is the set of Kuratowski pairs $(i, e_i)$,
-  $1\leq i\leq n$.  These pairs are NBG's own, not VNB's; a VNB pair
+  $1\leq i\leq n$.  The Kuratowski pair is
+  $(a,b)=\{\{a\},\{a,b\}\}$; the length $n$ and the indices $i$ are von
+  Neumann naturals.  The empty list is
+  $(0,\emptyset)=\{\{\emptyset\},\{\emptyset,\emptyset\}\}=\{\{\emptyset\}\}$.  These pairs are NBG's own, not VNB's; a VNB pair
   $[x, y]$ is the list of length 2.  Every list is a set.
 \item $\mathrm{LENGTH}(c)$ is $n$ when $c$ is a list of length $n$, and
-  $0$ for every other class.  $\mathrm{NTH}(k, c)$ is the $k$-th entry
+  nothing otherwise.  $\mathrm{NTH}(k, c)$ is the $k$-th entry
   when $c$ is a list and $1\leq k\leq n$, and nothing otherwise.
-  $\mathrm{CONS}(x, c)$, for a set $x$, is the list with first entry $x$
-  followed by the entries of $c$ when $c$ is a list, and $[x]$
-  otherwise; for a proper class $x$ it is nothing.
+  $\mathrm{CONS}(x, c)$ is the list with first entry $x$ followed by the
+  entries of $c$ when $x$ is a set and $c$ is a list, and nothing
+  otherwise.  $\mathrm{MAKE\text{-}SET}(c)$ is the set of the entries of
+  $c$ when $c$ is a list, and the empty set when $c$ denotes and is not
+  a list: it denotes whenever its argument does (the kernel's definedness test treats it as\index{MAKE-SET@$\mathrm{MAKE\text{-}SET}$!total, empty off the lists}
+  total), and \texttt{make-set-membership} gives the empty set off the
+  lists, because its $\mathrm{LENGTH}$ and $\mathrm{NTH}$ atoms are false
+  there.
 \item The class constructors $\mathrm{UNION}$, $\mathrm{INTERSECTION}$,
   $\mathrm{CARTESIAN}$, $\mathrm{TUPLES}$ and $\mathrm{FUN}$ denote
   when every argument denotes.  They are then the classes of sets that
@@ -62,34 +86,65 @@ The clauses:
   class of lists all of whose entries are in $A$; $\mathrm{FUN}(A)$ the
   class of sets $f$ of VNB pairs, single-valued, with domain exactly
   $A$; $\mathrm{FUN}(A, B)$ those members of $\mathrm{FUN}(A)$ whose
-  values lie in $B$.  $\mathrm{UNION}()$ is the empty set; the nullary
-  intersection and product are fixed arbitrarily, since no rule or
-  axiom mentions them.
+  values lie in $B$.  $\mathrm{UNION}()$ is the empty set.
 \item $\mathrm{succ}$ and $\mathrm{succ\_ORD}$ are total: at a set $x$
   the value is $x\cup\{x\}$, at a proper class the class itself.
-\item \emph{Application.}  $\mathrm{APPLY}(f, x)$ is the unique $v$ with
+\item \emph{Other arities.}\index{reading!other arities}  The core's def-total and def-strict-arg\index{nullary head}
+  apply to a head only at the arities its axioms use (the core's
+  predicate $\mathrm{HEAD\text{-}AR}$): $\mathrm{UNION}$ and
+  $\mathrm{INTERSECTION}$ at two or more arguments, $\mathrm{CARTESIAN}$
+  at one or more, $\mathrm{FUN}$ and $\mathrm{PARTIAL\text{-}FUN}$ at one
+  or two, $\mathrm{NTH}$, $\mathrm{APPLY}$,
+  $\mathrm{COMPLEMENT\text{-}IN}$, $\mathrm{IMAGE}$,
+  $\mathrm{INJECTION}$, $\mathrm{BIJECTION}$ and $\mathrm{RES}$ at two,
+  $\mathrm{LIST}$ at any number, and the other heads at one.  The
+  membership schemas reach further: $\mathrm{UNION}$ at no argument and\index{UNION@$\mathrm{UNION}$!at no argument and at one}\index{INTERSECTION@$\mathrm{INTERSECTION}$!at one argument}
+  at one, $\mathrm{INTERSECTION}$ at one.  These are read by their
+  schemas: $\mathrm{UNION}()$ is the empty set, and
+  $\mathrm{UNION}(a)$ and $\mathrm{INTERSECTION}(a)$ are $a$.  A head
+  applied at any other arity is read as the empty set when every
+  argument denotes, and nothing otherwise; def-total and def-strict-arg
+  say nothing of such a term.
+\item \emph{Application.}\index{reading!APPLY@$\mathrm{APPLY}$}  $\mathrm{APPLY}(f, x)$ is the unique $v$ with
   $[x, v]\in f$, when $f$ and $x$ denote and exactly one such $v$
   exists, and nothing otherwise.  Such a $v$ is a set.  An application
   of arity $n\geq 2$, $f(a_1,\ldots,a_n)$, is
   $\mathrm{APPLY}(f, [a_1..a_n])$.
-\item $\mathrm{IF}(p, a, b)$ is the denotation of $a$ when $p$ is true,
+\item $\mathrm{IF}(p, a, b)$ is the denotation of $a$ when $p$ is true,\index{IF@$\mathrm{IF}$!not strict}
   of $b$ otherwise, and nothing when that branch denotes nothing.
 \item $\iota x.\,B$ denotes the unique class $C$ such that $B$ holds at
   $x := C$, and nothing when there is no such class or more than one.
 \item $\mathrm{CHOICE}(A)$ denotes the $W$-least member of $A$ when $A$
-  denotes an inhabited class, and nothing otherwise (\DS{52}).
-\item \emph{Binder terms.}  Over a denoting domain $A$:
+  denotes an inhabited class, and nothing otherwise (\DS{52}); $W$ is the
+  well-ordering of the universe fixed at the start of
+  Section~\ref{sec:meta-reading}.
+\item \emph{Binder terms.}\index{reading!binder terms}  Over a denoting domain $A$:
   $\mathrm{SEP}\,x{\in}A.\,p$ is the class of the members of $A$ at which
   $p$ holds; $\bigcup x{\in}A.\,b$ the class of the members of the
   denoting values $b[x]$, $x\in A$; $\lambda x{\in}A.\,b$ the class of
   the pairs $[x, b[x]]$, $x\in A$, $b[x]$ a set.
   $\mathrm{COMP}\,x.\,p$ is the class of the sets at which $p$ holds.
-  Each denotes when that class exists in $M$, and nothing otherwise.
+  Each denotes when that class exists in the model $M$, and nothing otherwise.
   Over a non-denoting domain the binder term denotes nothing.
 \end{itemize}
 Each other constructor is read by its defining axioms in the catalog
-(Section~\ref{sec:meta-axioms}).  A guarded definition is read as a
-description: off every guard its head denotes nothing (\DS{31}).
+(Section~\ref{sec:meta-axioms}).  The axioms need not determine it: the
+axioms on $\mathrm{RES}$, for instance, constrain $\mathrm{RES}(f,b)$
+only when $f\in\mathrm{FUN}(a)$ and $b\subseteq a$.  The reading then
+chooses a total extension, a class at every denoting argument, that
+satisfies the axioms.  A guarded definition is read as a description
+(\DS{31}; Section~\ref{sec:meta-guarded}).
+
+The fixed heads $\mathrm{COMPLEMENT\text{-}IN}$, $\mathrm{POWER}$ (one
+argument), $\mathrm{IMAGE}$, $\mathrm{ORD\text{-}SEGMENT}$,
+$\mathrm{INJECTION}$, $\mathrm{BIJECTION}$, $\mathrm{MATRIX}$,
+$\mathrm{MAKE\text{-}SET}$, $\mathrm{PARTIAL\text{-}FUN}$, $\mathrm{DOM}$,
+$\mathrm{RES}$ and $\mathrm{SQN}$ are total and strict: an application
+of one of them denotes when every argument denotes, and denotes nothing
+when an argument does not.  The axioms leave the second half free,
+since each is universal and an instance owes the definedness of the
+instance (\DS{19}); for $\mathrm{SQN}$ it follows from its body
+$\mathrm{FUN}(\mathrm{NN}, a)$.
 
 \subsection{Formulas and sequents}
 
@@ -98,20 +153,23 @@ non-denoting argument is false (\DS{18}).  So $t = t$ says that $t$
 denotes.  $s\equiv t$ holds when neither side denotes, or both denote the
 same class.  A predicate application $P(t_1..t_n)$ is false when some
 $t_i$ does not denote, and otherwise holds when the values satisfy $P$.
-Primitive predicates are classes of $M$; a defined predicate is read
-through its definition.
+A primitive $n$-ary predicate is read as an $n$-ary relation on the
+classes of $M$, given by its defining axiom where it has one; a defined
+predicate is read through its definition.  (A class of $n$-entry lists
+would not do: \texttt{subset-def} speaks of proper classes, for instance
+at $a=b=\mathrm{ORD}$, and a list has only sets as entries.)
 
 The connectives are classical.  The quantifiers range over all classes
-of $M$.  A formula containing defined heads means its elimination
+of $M$.  A formula containing eliminable heads means its elimination
 (\DS{7}; Chapter~\ref{ch:meta-functoids}).
 
-A sequent $\Gamma\Sq A$ is \emph{valid in $M$} when every assignment
+A sequent $\Gamma\Sq A$ is \emph{valid in $M$}\index{valid sequent} when every assignment
 that makes each member of $\Gamma$ true makes $A$ true.  A theory $T$ is
-\emph{true in $M$} when each of its members is true at every
+\emph{true in $M$}\index{true in a model} when each of its members is true at every
 assignment.
 
 \begin{dfn}\label{dfn:meta-sound}
-A core rule $\mathrm{CR}\text{-}x$ is \emph{sound} when, for every model
+A core rule $\mathrm{CR}\text{-}x$ is \emph{sound}\index{sound rule} when, for every model
 $M$ of version-X and every theory $T$ true in $M$, each instance of
 $\mathrm{CR}\text{-}x(T, \mathit{hs}, c)$ whose hypotheses are valid in
 $M$ has a conclusion valid in $M$.
@@ -120,10 +178,11 @@ $M$ has a conclusion valid in $M$.
 A definedness side sequent $\Gamma\Sq t=t$ is an ordinary hypothesis
 under this definition.  Nothing else is needed for it.
 
-\subsection{Two lemmas}
+\subsection{Two lemmas}\label{sec:meta-lemmas}
 
-\paragraph{Substitution.}  Let $t$ be a closed term that denotes at
-$\sigma$.  Then $B[x:=t]$ is true at $\sigma$ exactly when $B$ is true
+\paragraph{Substitution.}  Let $t$ be a closed term (locally closed: no\index{substitution lemma}
+dangling index; free names are allowed) that denotes at $\sigma$.
+Then $B[x:=t]$ is true at $\sigma$ exactly when $B$ is true
 at $\sigma$ with $x$ given the value of $t$.  The same holds for the
 denotation of a term.  If $s\equiv t$ holds at $\sigma$, then $P[z:=s]$
 and $P[z:=t]$ have the same truth value at $\sigma$.  Both statements
@@ -131,24 +190,36 @@ are proven by induction on the expression.  They hold because each clause
 above reads a subterm only through its denotation or the absence of one.
 The encoding is locally nameless (\DS{10}), so no capture arises.
 
-\paragraph{Elimination.}  Let $p$ satisfy $\mathrm{NBG\text{-}OK}$: every
-quantifier and description in it is confined to sets, read through the
-tables $\mathrm{FUN\text{-}DEF}$ and $\mathrm{PRED\text{-}DEF}$ (\DS{39}).
-Then $p$ is equivalent in $M$ to a formula of NBG all of whose
-quantifiers range over sets, with class parameters: the values of its
-free names, the primitive classes and $W$.
+\paragraph{Elimination.}  A \emph{description}\index{description} is a term\index{elimination lemma}
+$\iota x.\,B$.  A quantifier or description is \emph{confined to sets}\index{confined to sets}
+when its body forces its variable into a class: $\forall x.\,B$ when
+some antecedent along the chain of implications of $B$ has a conjunct
+$x\in c$; $\exists x.\,B$ and $\iota x.\,B$ when some conjunct of $B$ is
+$x\in c$, for a term $c$.  Only sets are members, so a confined variable
+ranges over sets.  Let $p$ satisfy $\mathrm{NBG\text{-}OK}$: every\index{NBG-OK@$\mathrm{NBG\text{-}OK}$}
+quantifier and description in it, including those inside its terms, is
+confined to sets, read through the tables $\mathrm{FUN\text{-}DEF}$ and
+$\mathrm{PRED\text{-}DEF}$ (\DS{39}).  Then there is a formula $p^*$ of
+NBG, all of whose quantifiers range over sets, with the free names of
+$p$ and, as class parameters, the primitive classes and $W$, such that
+at every assignment of classes of the model $M$ to the free names, $p$
+is true exactly when $p^*$ holds in $M$.
 
-The proof replaces each atom about a compound term by its defining
-condition.  $y\in\mathrm{SEP}\,x{\in}A.\,q$ becomes
+The proof builds $p^*$ by replacing each atom about a compound term by
+its defining condition; each replacement has the same truth value as the
+atom at every assignment, including when the term denotes nothing, and
+introduces only quantifiers over sets.  $y\in\mathrm{SEP}\,x{\in}A.\,q$ becomes
 $y\in A\wedge q[x:=y]$.  $y=\mathrm{APPLY}(f,x)$ becomes
 $[x,y]\in f\wedge\forall y'\,([x,y']\in f\to y'=y)$, where $y'$ is
 confined by the membership.  $y=\mathrm{CHOICE}(A)$ becomes
-$y\in A\wedge\forall z\,(z\in A\to\neg\,zWy)$.  A list becomes its
+$y\in A\wedge\forall z\,(z\in A\to\neg\,zWy)$; this says that $y$ is the
+$W$-least member of $A$ because $W$ is strict ($zWz$ for no $z$), so
+that $y$ itself does not violate the condition.  A list becomes its
 Kuratowski code.  A confined description becomes the confined unique
 existence it abbreviates.  Hence the class $\{x\in\mathrm{SET} : p\}$
 exists in $M$, by the class comprehension of NBG.
 
-\begin{prop}[hand-written, conditional]\label{prop:meta-sound}
+\begin{prop}[hand-written, conditional]\label{prop:meta-sound}\index{sound rule}
 Assume the hypotheses of Section~\ref{sec:meta-sound-hyp}.  Every core
 rule is sound.  Consequently, if $T$ is true in a model of version-X,
 every sequent in $\mathrm{DERIVABLE}(T)$ is valid in it, and
@@ -160,18 +231,19 @@ set closed under the rules.  $\{\}\Sq\textsc{falsity}$ is valid in no
 model.  If version-X is consistent it has a model, so $T$, when true in
 one, derives no \textsc{falsity}.  Section~\ref{sec:meta-axioms} argues
 that the catalog is true in every model of version-X, with the primitive
-heads read as stated there.  A theorem enters $T$ only after it is derived
-(links~1 and~2), so by induction on the order of installation it is true
-as well.
+heads read as stated there.  Assuming links~1, 2, 6 and~7, and link~4
+for a theorem proven with an oracle, a theorem enters $T$ only after its
+sequent is derivable from the $T$ of that moment, so by induction on the
+order of installation it is true as well.
 
 %% =========================================================
 \section{The rules}\label{sec:meta-rules}
 
-The groups follow the table of Section~\ref{sec:meta-core}.  In each
+The groups follow the grouping of Section~\ref{sec:meta-core}.  In each
 argument, $\sigma$ is an assignment that makes $\Gamma$ true, and a
 hypothesis is used through its validity at $\sigma$.
 
-\subsection{Logic (21 rules)}
+\subsection{Logic (21 rules)}\label{sec:meta-rules-logic}
 
 and-intro, and-elim, or-intro-left, or-intro-right, or-elim,
 implies-intro, backchain, not-intro, not-elim, iff-intro, iff-elim,
@@ -203,7 +275,7 @@ IMPS~\cite{IMPS} and in~\cite{Farmer2023}.
 
 reflexivity concludes $t=t$ for $t$ a free name or an atomic constant.
 A free name denotes under every assignment.  An atomic constant denotes
-by hypothesis~(S2).  quasi-reflexivity holds by the definition of
+by hypothesis~(S2) (Section~\ref{sec:meta-sound-hyp}).  quasi-reflexivity holds by the definition of
 $\equiv$.
 
 eq-subst and eq-subst-sym need one of $s=t$, $s\equiv t$, $t=s$,
@@ -244,8 +316,9 @@ the arguments that may not denote.
   $\mathrm{LENGTH}(L)$ is $n$.  The conclusion is the quasi-equation.
 \item tuple-eq carries $\Gamma\Sq L=L$ and $\Gamma\Sq M=M$.  Two
   denoting lists of the same length are equal exactly when their entries
-  are, by the uniqueness of Kuratowski pairs.  This is also the claim of
-  the primitive \texttt{tuple-equality-decompose} (\DS{50}).
+  are, by the uniqueness of Kuratowski pairs.  This is also the claim
+  recorded for the kernel rule \texttt{tuple-equality-decompose}
+  (\DS{50}), which K2 covers as a PS rule.
 \end{itemize}
 
 \subsection{Conditional terms (2 rules)}
@@ -259,12 +332,15 @@ gives $G$.  if-false is the same with $\neg p$ and $b$.  The core
 concludes the quasi-equation, not the strict one: the strict equation
 would assert that the branch denotes (\DS{20}).
 
-\subsection{Set formation, descriptions, functions (9 rules)}
+\subsection{Set formation, descriptions, functions (9 rules)}\label{sec:meta-rules-sets}
 
 Every schema here that forms a class carries $\mathrm{NBG\text{-}OK}$ on
 its condition or body.  By the elimination lemma the class it names
-exists in $M$.  This is the only place where the strength of NBG, and
-not of Morse--Kelley, is at stake (\DS{38}, \DS{39}).
+exists in the model $M$.  This group, the rules def-binder and def-comp
+of the Definedness group below, and the definitional axioms
+(Section~\ref{sec:meta-axioms}) are the places where the strength of
+NBG, and not of Morse--Kelley, is at stake (\DS{38}, \DS{39}): each
+uses the elimination lemma.
 \begin{itemize}
 \item sep-mem and comp-mem are the definitions of the two classes.  At a
   non-denoting $t$ both sides are false: $t\in A$, $t\in\mathrm{SET}$
@@ -298,24 +374,26 @@ not of Morse--Kelley, is at stake (\DS{38}, \DS{39}).
   and the application denotes nothing while $b[t]$ denotes.
 \end{itemize}
 
-\subsection{Definedness (9 rules; \DS{42})}
+\subsection{Definedness (9 rules; \DS{42})}\label{sec:meta-rules-def}
 
 \begin{itemize}
 \item def-strict-in-l, def-strict-in-r: a true membership has denoting
   sides.
 \item def-total: $\mathrm{UNION}$, $\mathrm{INTERSECTION}$,
   $\mathrm{CARTESIAN}$, $\mathrm{TUPLES}$, $\mathrm{FUN}$, $\mathrm{succ}$
-  and $\mathrm{succ\_ORD}$ denote at denoting arguments.  For the class
-  constructors this is comprehension over a predicative condition of the
-  arguments.  For the two successors it is their totality.
+  and $\mathrm{succ\_ORD}$, and the twelve fixed heads of Section~\ref{sec:meta-terms},
+  denote at denoting arguments, at the arities of
+  $\mathrm{HEAD\text{-}AR}$.  For the class constructors this is
+  comprehension over a predicative condition of the arguments.  For the
+  two successors it is their totality.
 \item def-binder: $\mathrm{SEP}$, $\bigcup$ and $\lambda$ over a
   denoting domain, with an $\mathrm{NBG\text{-}OK}$ body, denote by the
   elimination lemma.  def-comp: likewise for $\mathrm{COMP}\,x.\,p$.
 \item def-list: a list of sets denotes (\DS{24}).
 \item def-strict-arg: the heads $\mathrm{UNION}$ through $\mathrm{FUN}$
   (with $\mathrm{NTH}$, $\mathrm{LENGTH}$, $\mathrm{LIST}$ and
-  $\mathrm{APPLY}$), $\mathrm{succ}$ and $\mathrm{succ\_ORD}$ denote only
-  at denoting arguments.  For $\mathrm{LIST}$ this is the other half of
+  $\mathrm{APPLY}$), $\mathrm{succ}$, $\mathrm{succ\_ORD}$ and the twelve
+  fixed heads denote only at denoting arguments.  For $\mathrm{LIST}$ this is the other half of
   \DS{24}.  def-strict-dom: a binder term denotes only over a denoting
   domain.
 \item def-strict-pred: a true predicate application has denoting
@@ -339,11 +417,11 @@ not of Morse--Kelley, is at stake (\DS{38}, \DS{39}).
   same members, or neither exists (\DS{43}).  No predicativity premise is
   needed: the conclusion is a quasi-equation, true when neither side
   denotes.
-\item functoid-beta-eq: $F(l)\equiv b[l]$ for a row $(F,|l|,b)$ of
+\item functoid-beta-eq: $F(l)\equiv b[l]$ for an entry $(F,|l|,b)$ of
   $\mathrm{FUN\text{-}DEF}$.  The meaning of $F(l)$ is that of its
   instantiated body (\DS{7}, \DS{34}), at every argument list, so the
   quasi-equation holds.  It rests on hypothesis~(S3).
-\item tuple-eta, $n\geq1$: a member $x$ of $\mathrm{CART}(A_1..A_n)$ is a
+\item tuple-eta, $n\geq1$: a member $x$ of $\mathrm{CARTESIAN}(A_1..A_n)$ is a
   list of length $n$ of sets, and a list is the list of its own entries.
   The right side denotes, being equal to $x$ (\DS{45}).
 \end{itemize}
@@ -412,13 +490,14 @@ gate checks for every definitional or primitive membership equivalence
   \texttt{complement-in-membership} and \texttt{subset-def}; and the
   schemas \texttt{union-decompose},
   \texttt{intersection-decompose}.  The two schemas are true at every
-  instance whose entries denote.  The macete door owes each entry's
-  definedness (\DS{19}), and the nullary intersection is refused.
+  instance whose entries denote.  The macete rule owes each entry's
+  definedness (\DS{19}), and the nullary intersection is refused.\index{nullary head}
 \item Constructions: \texttt{make-set-membership},
   \texttt{make-set-empty}, \texttt{partial-fun-membership},
   \texttt{partial-fun-binary-membership}, \texttt{res-apply},
   \texttt{res-typing}, \texttt{res-codomain}.  $\mathrm{RES}(f,b)$ is the
-  set of the pairs of $f$ whose first entry is in $b$.
+  class of the pairs of $f$ whose first entry is in $b$, at every
+  denoting $f$ and $b$; it is a set when $f$ is one.
 \item Quasi-equality: \texttt{quasi-eq-reflexivity}, \texttt{-symmetry},
   \texttt{-transitivity}, \texttt{quasi-eq-def},
   \texttt{quasi-eq-subst-membership}.  The last holds because $b\in S$
@@ -441,21 +520,21 @@ gate checks for every definitional or primitive membership equivalence
   morphism and hom-set definitions are definitions of new heads.
 \end{itemize}
 
-\subsection{The two sethood axioms}
+\subsection{The two sethood axioms}\label{sec:meta-sethood}
 
-\texttt{fun-set-iff} and \texttt{cartesian-set-iff} are implications.
-Their names are kept:
+Despite their names, \texttt{fun-set-iff} and \texttt{cartesian-set-iff}\index{fun-set-iff@\texttt{fun-set-iff}!one direction only}
+are one-way implications:
 \begin{itemize}
 \item \texttt{fun-set-iff}:
   \[\forall A\,\forall B\,(A\in\mathrm{SET}\wedge B\in\mathrm{SET}\to\mathrm{FUN}(A,B)\in\mathrm{SET});\]
 \item \texttt{cartesian-set-iff}:
   \[\forall A\,\forall B\,(A\in\mathrm{SET}\wedge B\in\mathrm{SET}\to\mathrm{CARTESIAN}(A,B)\in\mathrm{SET}).\]
 \end{itemize}
-\emph{cartesian-set-iff.}  The map $(a,b)\mapsto[a,b]$ is a class
+\emph{cartesian-set-iff.}\index{cartesian-set-iff@\texttt{cartesian-set-iff}}  The map $(a,b)\mapsto[a,b]$ is a class
 function on the NBG product $A\times B$, a set.  By replacement its
 range is a set, and that range is $\mathrm{CARTESIAN}(A,B)$.
 
-\emph{fun-set-iff.}  A member of $\mathrm{FUN}(A,B)$ is a set of pairs
+\emph{fun-set-iff.}\index{fun-set-iff@\texttt{fun-set-iff}}  A member of $\mathrm{FUN}(A,B)$ is a set of pairs
 $[x,y]$ with $x\in A$ and $y\in B$, so a subset of
 $\mathrm{CARTESIAN}(A,B)$.  Hence $\mathrm{FUN}(A,B)$ is a subclass of
 $\mathrm{POWER}(\mathrm{CARTESIAN}(A,B))$, a set.
@@ -464,19 +543,21 @@ The converses do not hold in general.  $\mathrm{CARTESIAN}(\mathrm{EMPTY\text{-}
 is empty, hence a set.  $\mathrm{FUN}(\mathrm{EMPTY\text{-}SET},\mathrm{ORD})$
 is $\{\mathrm{EMPTY\text{-}SET}\}$.  $\mathrm{FUN}(\mathrm{ORD},B)$ is
 empty for every $B$, since a set function has a set domain.  The
-converses that hold are theorems, proven in
-\texttt{theorem-library/set-iff-converses.scm}:
+converses that hold are theorems:
 \begin{itemize}
-\item \texttt{fun-domain-in-set}: an inhabited $\mathrm{FUN}(A,B)$ has a
-  set domain $A$;
+\item \texttt{fun-domain-in-set}, proven in
+  \texttt{theorem-library/rake-analysis2.scm}: an inhabited
+  $\mathrm{FUN}(A,B)$ has a set domain $A$;
 \item \texttt{fun-set-converse}: if $A$ is an inhabited set and
   $\mathrm{FUN}(A,B)$ is a set, then $B$ is a set;
 \item \texttt{cartesian-set-converse-1} and \texttt{-2}: if
   $\mathrm{CARTESIAN}(A,B)$ is a set and one factor is inhabited, the
   other factor is a set.
 \end{itemize}
+The last three are proven in
+\texttt{theorem-library/set-iff-converses.scm}.
 
-\subsection{Consequences under the reading}
+\subsection{Consequences under the reading}\label{sec:meta-consequences}
 
 These follow from the reading by a short argument.
 \begin{itemize}
@@ -498,20 +579,20 @@ These follow from the reading by a short argument.
   others.
 \item List construction, definitional: \texttt{empty-in-tuples},
   \texttt{cons-in-tuples}, \texttt{length-cons}, \texttt{nth-cons-1},
-  \texttt{nth-cons-succ}, \texttt{makeset-cons}.  The equations are
-  unguarded in $L$.  They hold at a non-list $L$ because
-  $\mathrm{LENGTH}(L)$ is $0$ and $\mathrm{CONS}(x,L)$ is $[x]$.  At that
-  $L$, $\mathrm{NTH}$ has no index in range and $\mathrm{MAKE\text{-}SET}(L)$
-  is empty.  A reading in which $\mathrm{LENGTH}$ or $\mathrm{CONS}$
-  denotes nothing off the lists would make \texttt{length-cons} and
-  \texttt{nth-cons-1} false.
-\item \texttt{nn-not-a-list} (\DS{49}).  Every list is a Kuratowski pair
+  \texttt{nth-cons-succ}, \texttt{makeset-cons}.  The equations of
+  \texttt{length-cons}, \texttt{nth-cons-1} and \texttt{makeset-cons}
+  carry the guards $x\in\mathrm{SET}$ and
+  $L\in\mathrm{TUPLES}(\mathrm{SET})$, under which both sides denote.
+  \texttt{nth-cons-succ} needs no guard on $L$: its antecedent
+  $i\leq\mathrm{LENGTH}(L)$ is false when $L$ is not a list.
+\item \texttt{nn-not-a-list} (\DS{49}).  Every list is a Kuratowski pair\index{nn-not-a-list@\texttt{nn-not-a-list}}
   $\{\{n\},\{n,s\}\}$, and no member of a Kuratowski pair is empty.
   $0$ is empty, and every natural $n\geq1$ has $0$ as a member.
   So no natural is a list.
-\item The primitive rule \texttt{cartesian-decompose} is tuple eta with
-  the membership condition, and \texttt{tuple-equality-decompose} is
-  tuple-eq (\DS{50}).
+\item Not an axiom: the kernel rules \texttt{cartesian-decompose} and
+  \texttt{tuple-equality-decompose}, covered by K2 as PS rules, record
+  as their claims tuple eta with the membership condition and tuple-eq
+  (\DS{50}).
 \end{itemize}
 
 \subsection{The number systems}\label{sec:meta-numbers}
@@ -520,9 +601,10 @@ The axioms of \texttt{number-systems.scm}, the order and infinity
 primitives and \texttt{recip-defined-nonzero} hold in a standard
 construction, recoded so that the inclusions are literal.
 
-Build $\mathbb{C}$ over the Dedekind reals in $M$.  Recode it by an
-injection into the sets that is the identity from the standard copy of
-$\omega$ onto the von Neumann naturals.  Then
+Build $\mathbb{C}$ over the Dedekind reals in the model $M$.  Choose an injection
+of the constructed $\mathbb{C}$ into the sets of $M$ that sends the copy
+of each natural number to the corresponding von Neumann natural, and
+replace each number by its image.  Then
 $\mathrm{NN}\subseteq\mathrm{ZZ}\subseteq\mathrm{QQ}\subseteq\mathrm{RR}\subseteq\mathrm{CC}$
 holds literally, $0$ is the empty set, and $\mathrm{succ}$ on
 $\mathrm{NN}$ is $n+1$.  The arithmetic heads, the order, $|\cdot|$,
@@ -550,26 +632,30 @@ The recoding does not disturb the reading of lists: no axiom says
 whether a number other than a natural is a list.
 
 %% =========================================================
-\section{The hypotheses}\label{sec:meta-sound-hyp}
+\section{The hypotheses}\label{sec:meta-sound-hyp}\index{hypotheses (S1)--(S5)}
 
 Proposition~\ref{prop:meta-sound} assumes the following.
 \begin{enumerate}
-\item[(S1)] Version-X is consistent.  The oracles are correct
-  (\DS{5}).
+\item[(S1)] Version-X is consistent.
 \item[(S2)] Every atomic constant code of the encoding names a
   denoting class.  A defined constant whose definition may fail is not
   encoded as an atomic constant.
-\item[(S3)] The rows of $\mathrm{FUN\text{-}DEF}$ are the eliminations
-  of the kernel's defined heads.  The hypotheses H1--H6 of
+\item[(S3)] The entries of $\mathrm{FUN\text{-}DEF}$ are the eliminations
+  of the kernel's eliminable heads.  The hypotheses H1--H6 of
   Chapter~\ref{ch:meta-functoids} hold.
-\item[(S4)] Every predicate of $T$ without a row of
+\item[(S4)] Every predicate of $T$ without an entry of
   $\mathrm{PRED\text{-}DEF}$ has a predicative definition, so the
   elimination lemma reads through it.
-\item[(S5)] $T$ consists of the catalog and of installed theorems.  The
-  argument covers the axioms of the catalog and the definitions read
-  as above.  A guarded definition is read as a description
-  (Chapter~\ref{ch:meta-functoids}, \DS{31}).
+\item[(S5)] $T$ consists of the formulas of the kernel's theorem table:
+  the catalog, the definitions of the library, the asserted supports and
+  the proven theorems.  The argument covers the axioms of the catalog
+  and the definitions read as above; a guarded definition as in
+  Section~\ref{sec:meta-guarded}.  An asserted support is true in $M$ by
+  assumption; the bill of each theorem that rests on it names it.
 \end{enumerate}
-(S2)--(S4) are obligations of the translator, K3
-(Section~\ref{sec:meta-open}).  The definitions of the library are
-covered by their general form, not one by one.
+(S2), (S4) and the $\mathrm{FUN\text{-}DEF}$ part of (S3) are K3
+obligations (Section~\ref{sec:meta-k3}).  Of H1--H6, H1--H4 and H6
+are enforced by the functoid-hypotheses gate (fatal in an ordinary
+load) and H5 by refusal, as in Chapter~\ref{ch:meta-functoids}.  The
+definitions of the library are covered by their general form, not one
+by one (Section~\ref{sec:meta-open}).

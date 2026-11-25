@@ -58,7 +58,9 @@ fi
 # and from .scm SOURCE only when stale; then compile-vnb! writes .com for the
 # stale ones.  Loads the tree ONCE, not twice.  Incremental => ~seconds for a
 # small edit instead of re-running every library proof interpreted.
-env -u INSIDE_EMACS VNB_RECOMPILE=1 $FULLENV mit-scheme --heap "$HEAP" --quiet \
+# VNB_COMPILE_FIRST=1 compiles each stale file just BEFORE it loads, so the
+# rest of the load runs compiled (a fresh clone otherwise loads interpreted).
+env -u INSIDE_EMACS VNB_RECOMPILE=1 VNB_COMPILE_FIRST=1 $FULLENV mit-scheme --heap "$HEAP" --quiet \
     --load "$LOAD" \
     --eval '(begin (compile-vnb!) (exit))' \
   || { echo "VNB-with-compile: compile step failed; aborting launch." >&2; exit 1; }

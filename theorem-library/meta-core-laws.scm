@@ -1177,12 +1177,37 @@
     (ass)))
 (qed 'derivable-union-mem-c)
 
+;; K2R5 (2026-11-23): (HEAD-AR h n) for a head code h, the disjunct of the table picked by h; a ground conjunct
+;; by arith, the arity conjunct by ARITY-CLOSER (called on the goal it is left with).
+(define (mc-harity-pick!)
+  (let loop ()
+    (let ((g (dk-goal)))
+      (if (dk-head-is? g 'OR)
+          (if (eq? #t (vnb-guard (lambda () (arith-eval-formula (cadr g))))) (begin (oi-l) (arith)) (begin (oi-r) (loop)))
+          (arith)))))
+(define (mc-head-ar! h n arity-closer)
+  (dk-have! `(HEAD-AR ,h ,n)
+    (lambda ()
+      (mac 'HEAD-AR)
+      (let ((k (cond ((memv h '(7 8)) 0) ((memv h '(11 12)) 1) ((= h 13) 2) ((= h 17) 3) ((memv h '(19 41)) 4)
+                     ((memv h '(15 18 33 35 37 38 43)) 5) (#t 6))))
+        (do ((i 0 (+ i 1))) ((= i k)) (oi-r))
+        (if (< k 6) (oi-l))
+        (if (= k 3) (arith)
+            (dk-conj-close!
+              (lambda ()
+                (if (eq? #t (vnb-guard (lambda () (arith-eval-formula (dk-goal))))) (mc-harity-pick!) (arity-closer)))))))))
+
 ;; K1FIX (2026-11-19): union-mem from the definedness of the union itself: each entry's definedness by the
 ;; strictness of UNION in its arguments (CR-DEF-STRICT-ARG at the head 11), then derivable-union-mem-c.
+;; K2R5 (2026-11-23), STATEMENT CHANGE: the antecedent (<= 2 (LENGTH l)).  CR-DEF-STRICT-ARG is stated at the arity
+;; of the axioms (HEAD-AR: UNION at n >= 2); at n = 1 the strictness of UNION is no rule.  The one citer,
+;; adm-union-elim, has n >= 2 from REL-UNION-ELIM (kernel formation).
 (sp (make-wff '(FORALL tt (FORALL g (FORALL x (FORALL l
+   (IMPLIES (<= 2 (LENGTH l))
    (IMPLIES (IN (LIST g (ENC-IFF (ENC-IN x (ENC-UNION l)) (ENC-ORL x l (LENGTH l)))) SEQ-SET)
    (IMPLIES (IN (LIST g (ENC-EQ (ENC-UNION l) (ENC-UNION l))) (DERIVABLE tt))
-            (IN (LIST g (ENC-IFF (ENC-IN x (ENC-UNION l)) (ENC-ORL x l (LENGTH l)))) (DERIVABLE tt))))))))))
+            (IN (LIST g (ENC-IFF (ENC-IN x (ENC-UNION l)) (ENC-ORL x l (LENGTH l)))) (DERIVABLE tt)))))))))))
 (dk-peel!)
 (let* ((uu '(ENC-IN x (ENC-UNION l))) (oo '(ENC-ORL x l (LENGTH l))) (ff `(ENC-IFF ,uu ,oo))
        (ea '(EAPP 11 l)))
@@ -1194,6 +1219,7 @@
   (dk-have! `(IN (LIST g (ENC-EQ ,ea ,ea)) (DERIVABLE tt))
     (lambda () (subst `(= ,ea (ENC-UNION l))) (ass)))
   (dk-have! '(STRICT-HEAD 11) (lambda () (mac 'STRICT-HEAD) (oi-r) (oi-l) (dk-conj-close! (lambda () (arith)))))
+  (mc-head-ar! 11 '(LENGTH l) (lambda () (ass)))
   (let ((mu (find-first (lambda (f) (and (dk-head-is? f 'FORALL) (dk-contains? f 'MAKE-SET))) (dk-asms))))
     (dk-have! '(FORALL mczd_ (IMPLIES (IN mczd_ NN) (IMPLIES (<= 1 mczd_) (IMPLIES (<= mczd_ (LENGTH l))
                  (IN (LIST g (ENC-EQ (NTH mczd_ l) (NTH mczd_ l))) (DERIVABLE tt))))))
@@ -1208,6 +1234,65 @@
   (dk-cite! 'derivable-union-mem-c 'tt 'g 'x 'l)
   (ass))
 (qed 'derivable-union-mem-u)
+
+;; K2R5 (2026-11-23): THE CONTROL OF THE ARITY FIX (structure-library/meta-core.scm 4.7, HEAD-AR).  No instance of
+;; CR-DEF-TOTAL concludes  => succ() = succ()  (succ is the head 30 at no argument, an arity its axioms are not about);
+;; before the fix the conclusion was an instance with no premise.
+(sp (make-wff '(FORALL tt (FORALL hs (FORALL g (IMPLIES (IN g CTX-SET) (IMPLIES (IN (EAPP 30 (LIST)) CLT)
+   (NOT (CR-DEF-TOTAL tt hs (LIST g (ENC-EQ (EAPP 30 (LIST)) (EAPP 30 (LIST)))))))))))))
+(dk-peel!)
+(if (dk-head-is? (dk-goal) 'NOT) (di))
+(let* ((e0 '(EAPP 30 (LIST)))
+       (c `(LIST g (ENC-EQ ,e0 ,e0)))
+       (ex (dk-meta-iff-r! (dk-meta-iff! 'cr-def-total 'tt 'hs c)))
+       (vs (dk-meta-unpack! ex)) (h (cadr vs)) (l (caddr vs))
+       (ceq (find-first (lambda (f) (and (dk-head-is? f '=) (equal? (cadr f) c))) (dk-asms)))
+       (c2 (caddr ceq)) (lhs (caddr c)) (rhs (caddr c2)))
+  (dk-have! `(= ,lhs ,rhs) (lambda () (dk-meta-component! c c2 2)))
+  (let* ((u1 (dk-cite! 'enc-eq-unfold e0 e0)) (q1 (caddr u1))
+         (f1 (dk-rewrite-h! `(= ,lhs ,rhs) lhs q1))
+         (u2 (dk-cite! 'enc-eq-unfold (cadr rhs) (caddr rhs))) (q2 (caddr u2))
+         (f2 (dk-rewrite-h! f1 rhs q2))
+         (p1 (dk-split! (dk-cite! 'eapp-injective 8 (caddr q1) 8 (caddr q2))))
+         (le (find-first (lambda (f) (and (dk-head-is? f '=) (equal? (cadr f) (caddr q1)))) (dk-asms))))
+    (dk-have! `(= ,e0 (EAPP ,h ,l)) (lambda () (dk-meta-component! (caddr q1) (caddr le) 1)))
+    (dk-split! (dk-cite! 'eapp-injective 30 '(LIST) h l))
+    (let* ((ar (find-first (lambda (f) (dk-head-is? f 'HEAD-AR)) (dk-asms)))
+           (a1 (dk-rewrite-h! ar h 30))
+           (a2 (dk-rewrite-h! a1 l '(LIST))))
+      (dk-have! '(= (LENGTH (LIST)) 0) (lambda () (len-r) (rfl)))
+      (let ((a3 (dk-rewrite-h! a2 '(LENGTH (LIST)) 0)))
+        (dk-meta-or-each! (dk-landed-1 (lambda () (mac-h 'head-ar a3)))
+          (lambda (d)
+            (let ((bad (if (dk-head-is? d 'AND)
+                           (find-first (lambda (f) (not (eq? #t (vnb-guard (lambda () (arith-eval-formula f)))))) (dk-split! d))
+                           d)))
+              (dk-have! `(NOT ,bad) (lambda () (arith)))
+              (ai `(NOT ,bad)))))))))
+(qed 'def-total-refuses-nullary-succ)
+
+;; STRICT12 (2026-11-23, the user's decision D1): A NEW STRICT HEAD AT WORK.  MAKE-SET (the fixed head 40, one of the
+;; twelve heads 33-44 added to STRICT-HEAD, structure-library/meta-core.scm 4.7) is strict in its one argument:
+;; [g, a = a] from [g, MAKE-SET(a) = MAKE-SET(a)] derivable, by CR-DEF-STRICT-ARG at the head 40, at its arity 1
+;; (HEAD-AR), NTH(1, [a]) = a.  The kernel's walk certifies a from a true atom about MAKE-SET(a) (pi--sob-walk).
+(sp (make-wff '(FORALL tt (FORALL g (FORALL a (IMPLIES (IN g CTX-SET) (IMPLIES (IN a CLT)
+   (IMPLIES (IN (LIST g (ENC-EQ (EAPP 40 (LIST a)) (EAPP 40 (LIST a)))) (DERIVABLE tt))
+            (IN (LIST g (ENC-EQ a a)) (DERIVABLE tt))))))))))
+(dk-peel!)
+(let ((ea '(EAPP 40 (LIST a))) (nt '(NTH 1 (LIST a))))
+  (dk-have! '(STRICT-HEAD 40) (lambda () (mac 'STRICT-HEAD) (oi-r) (oi-r) (oi-r) (dk-conj-close! (lambda () (arith)))))
+  (dk-have! '(IN 1 NN) (lambda () (arith)))
+  (dk-have! '(<= 1 1) (lambda () (arith)))
+  (dk-have! `(= ,nt a) (lambda () (nth-r) (rfl)))
+  (dk-have! '(= (LENGTH (LIST a)) 1) (lambda () (len-r) (rfl)))
+  (dk-have! '(<= 1 (LENGTH (LIST a))) (lambda () (subst '(= (LENGTH (LIST a)) 1)) (arith)))
+  (mc-head-ar! 40 '(LENGTH (LIST a)) (lambda () (ass)))
+  (dk-have! `(IN ,nt CLT) (lambda () (subst `(= ,nt a)) (ass)))
+  (dk-cite! 'clf-eq-c nt nt)
+  (dk-derive! 'tt `(def-strict-arg (g ==> (ENC-EQ ,nt ,nt)) (given (g ==> (ENC-EQ ,ea ,ea)))))
+  (dk-rewrite-h! `(IN (LIST g (ENC-EQ ,nt ,nt)) (DERIVABLE tt)) nt 'a)
+  (ass))
+(qed 'def-strict-arg-make-set)
 
 ;;; -----------------------------------------------------------------------
 ;;; H. THE FIRST THREE ADMISSIBILITY THEOREMS (design note, section 3).
@@ -2332,6 +2417,7 @@
     (dk-have! `(= ,nt ,a) (lambda () (nth-r) (rfl)))
     (dk-have! `(= (LENGTH (LIST ,a)) 1) (lambda () (len-r) (rfl)))
     (dk-have! `(<= 1 (LENGTH (LIST ,a))) (lambda () (subst `(= (LENGTH (LIST ,a)) 1)) (arith)))
+    (mc-head-ar! 14 `(LENGTH (LIST ,a)) (lambda () (ass)))
     (dk-have! `(IN ,nt CLT) (lambda () (subst `(= ,nt ,a)) (ass)))
     (dk-cite! 'clf-eq-c nt nt)
     (dk-derive! 'tt `(def-strict-arg (,g ==> (ENC-EQ ,nt ,nt)) (given (,g ==> (ENC-EQ ,ea ,ea)))))

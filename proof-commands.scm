@@ -220,7 +220,15 @@
                      (main (cadr r))            ; main branch: ante in context
                      (ps1  (cmd-arith (focus-on ps side))))
                 (and (not (vnb-warning? ps1))
-                     (focus-on ps1 main)))))))
+                     (begin
+                       ;; 2026-11-22: this `arith' step is not a command of the script,
+                       ;; so the ledger's oracle list (script-oracles, proof-debt.scm)
+                       ;; missed it: 29 theorems printed no `arith' although their
+                       ;; proofs used it (the kernel-oracles comparison of the exam).
+                       ;; The hidden list is read by the ledger only.
+                       (set! *proof-hidden-citations*
+                             (cons (list 'arith) *proof-hidden-citations*))
+                       (focus-on ps1 main))))))))
 
 (define (cmd-fact ps thm-name args)
   (let ((f0 (and (symbol? thm-name)

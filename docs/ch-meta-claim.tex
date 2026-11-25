@@ -1,34 +1,60 @@
 %% ch-meta-claim.tex -- Part 2 (\ref{part:meta}), chapter 1: the claim and the trusted base.
 %% Cites the design specification as \DS{n} (app-design-spec.tex).
-%% Uses only the manual's own preamble; the two macros below are provided here in case this
-%% chapter is built before ch-proofs.tex defines its figure macros.
+%% Uses only the manual's own preamble; the four macros below are provided here in case this
+%% chapter is built before ch-proofs.tex and ch-meta-k2.tex define them.
 \providecommand{\DS}[1]{\hyperref[ds:#1]{DS-#1}}
 \providecommand{\VNBfig}[3]{\[\frac{\displaystyle #2}{\displaystyle #3}\;\;\mbox{\texttt{#1}}\]}
 \providecommand{\VNBnohyp}{\phantom{\Gamma}}
+\providecommand{\Sq}{\Longrightarrow}
 
-\chapter{Self-verification: the claim and the trusted base}
+\chapter{Soundness: the claim and the trusted base}
 \label{ch:meta-claim}
 \index{META}\index{self-verification}
 
 This part describes what VNB does to check its own kernel, what it
 proves about it, and what it leaves to hand-written argument or to
-assumption.  The work has two purposes (\DS{1}): to make VNB credible as
+assumption.
+
+This chapter states the claim (Section~\ref{sec:meta-the-claim}), the
+code that must be trusted (Section~\ref{sec:meta-base}) and how the
+kernel stays within NBG (Section~\ref{sec:meta-predicative}).
+Chapter~\ref{ch:meta-k2} gives the formal proofs (K2 below),
+Chapter~\ref{ch:meta-functoids} the reading of functoids,
+Chapter~\ref{ch:meta-soundness} the hand-written soundness argument
+(K1), and Chapter~\ref{ch:meta-limits} what is assumed and what is open.
+
+The work follows a \emph{design specification}\index{design specification}: 53 numbered clauses
+that fix what the kernel must do and how its self-verification is to be
+carried out, from what is claimed and relative to what theory, to which
+arguments are written by hand.  They are listed in full in
+Appendix~\ref{app:design-spec}, grouped by topic.  The appendix calls
+them rules; this part calls them clauses, and keeps ``rule'' for rules
+of inference.
+
+DS-$n$ names the $n$-th clause of the design specification, and each\index{DS-n@DS-$n$ (design specification clause)}
+citation is a link to it.  A citation marks the design decision a
+passage carries out; it is not an argument for it.
+
+The work has two purposes (\DS{1}): to make VNB credible as
 a proof checker, and to show that code can be modelled formally and its
 correctness proven relative to a stated base.
 
 The operations and their checkers are described in
 Sections~\ref{sec:kernel-boundary} and~\ref{sec:inference-checked}; the
 closed list of files that may record an inference in
-Section~\ref{sec:kernel-checked}; the proof certificate in
-Section~\ref{sec:proof-certificate}.  They are not repeated here.
+Section~\ref{sec:kernel-checked}; the proof certificate (the stored
+record from which a theorem is installed without running its proof) in
+Section~\ref{sec:proof-certificate}.  They are not repeated here.  In
+this part ``certificate'' means only that stored record.\index{certificate!meaning in Part 2}
 
 %% =========================================================
 \section{The claim}\label{sec:meta-the-claim}
 
-\subsection{Consistency is relative}\label{sec:meta-relative}
+\subsection{Consistency is relative}\label{sec:meta-relative}\index{consistency!relative}
 
-VNB cannot prove its own consistency, and no check in this part can
-either.  This is G\"odel's second incompleteness theorem~\cite{Godel1931}:
+If VNB is consistent, it does not prove its own consistency, and no\index{soundness!versus consistency}
+check in this part can establish it either.  This is G\"odel's second
+incompleteness theorem~\cite{Godel1931}:
 a consistent theory with effectively listed axioms, strong enough to
 express arithmetic, does not prove its own consistency.  VNB is such a
 theory.
@@ -41,224 +67,957 @@ never proof.
 \subsection{Version-X}
 
 Every claim is relative to a fixed class theory, called
-\emph{version-X}.  Version-X is NBG with global choice (\DS{3}).  Global
-choice is needed because \texttt{choice-axiom} gives
-$\mathrm{CHOICE}(A) \in A$ for every inhabited class $A$.
-$\mathrm{CHOICE}(A)$ denotes exactly when $A$ is inhabited (\DS{52}).  The
-definedness certificate never accepts a $\mathrm{CHOICE}$ term by its
-shape: it is not a total head.
+\emph{version-X}\index{version-X}: NBG, with the axiom of foundation, and with global\index{NBG}
+choice (\DS{3}).
 
-What VNB calls a class is read as a class of version-X (\DS{4}).  The
-oracles are excluded from the formal reasoning and assumed correct
+A VNB term may fail to have a value; such a term \emph{denotes
+nothing}\index{denote}.  For instance, $\mathrm{recip}(0)$ denotes nothing.  An atom
+with an argument that denotes nothing is false, so $t=t$ says exactly
+that $t$ denotes.
+
+Global choice is needed because \texttt{choice-axiom} gives\index{global choice}
+$\mathrm{CHOICE}(A) \in A$ for every \emph{inhabited}\index{inhabited class} (non-empty)
+class $A$.  $\mathrm{CHOICE}(A)$ denotes exactly when $A$ is inhabited
+(\DS{52}).
+
+The kernel's \emph{definedness test}\index{definedness test} \texttt{pi-{}-defined?} is a test,\index{pi--defined?@\texttt{pi-{}-defined?}}\index{definedness test!not a decision procedure}
+not a decision procedure.  It is given a context $\Gamma$ (the list of
+assumptions of the current goal) and a term $t$.  It either accepts $t$
+as denoting or declines, and a term it declines may still denote.  What
+is proven of its acceptances is the definedness lemma
+(Section~\ref{sec:meta-lemma-star}).
+
+No procedure can decide in general whether a term denotes.  Whether\index{definedness test!not a decision procedure}
+$\mathrm{recip}(s)$ denotes, for instance, depends on whether $s\neq0$,
+and deciding that from $\Gamma$ is as hard as deciding whether a formula
+follows from $\Gamma$, which no algorithm does.  So the test looks only
+for patterns it can check directly: a constructor that denotes whenever
+its arguments do, a hypothesis in $\Gamma$ that places $t$ in a class,
+and the arithmetic on numbers whose class it can read off.  When it
+declines, the proof shows $t=t$ instead, as a premise.
+
+Part~1 calls this test the definedness certificate
+(Section~\ref{sec:definedness-certificate}).  That name, and the Scheme
+names ending in \texttt{-certified?}, refer to this test, not to the
+certificates of Section~\ref{sec:proof-certificate}.
+
+No constructor clause of the test accepts a $\mathrm{CHOICE}$ term:\index{CHOICE@$\mathrm{CHOICE}$!accepted only through the context}
+$\mathrm{CHOICE}$ is not among the constructors it accepts on defined
+arguments.  Its context clauses can accept one, as they can a
+$\mathrm{LENGTH}$ term, when a member of $\Gamma$ makes the term denote,
+for instance $\mathrm{CHOICE}(A) \in A$.  So the test accepts a
+$\mathrm{CHOICE}$ term only on the strength of an assumption in
+$\Gamma$, never from the shape of the term.
+
+What VNB calls a class is read as a class of version-X (\DS{4}).
+
+NBG with global choice proves exactly the statements about sets that
+ZFC proves: it is a conservative extension of ZFC (Felgner~\cite{Felgner1971}).  And\index{NBG!conservative over ZFC}
+ZFC is consistent exactly when ZF is (G\"odel~\cite{Godel1940}).  So
+version-X is consistent exactly when ZF is.  This is the sense in which
+the claim makes VNB as safe as ordinary set theory: under the
+assumptions listed below, a derivation of \textsc{falsity} in VNB would
+give a contradiction in ZF.
+
+\subsection{Kernel rules and core rules}\label{sec:meta-kernel-core}
+
+Two sets of rules appear in this part, and they must not be confused.
+A kernel rule is part of the program.  A core rule is a piece of
+mathematics.
+
+The argument that the kernel rules lead to no false theorem has three
+parts, K1, K2 and K3, set out in Section~\ref{sec:meta-three-parts}.
+K1 concerns the core, K2 compares the kernel rules with the core, and
+K3 compares that comparison with the Scheme code.
+
+Both kinds of rule act on \emph{sequents}\index{sequent}.  A sequent $\Gamma\Sq A$
+says that the formula $A$ follows from the list of assumptions
+$\Gamma$, its \emph{context}\index{context (of a sequent)}.  A rule passes from premise sequents (also
+called its hypotheses) to a conclusion sequent.
+
+A \emph{kernel rule}\index{kernel rule} is one of the 64 kernel operations of
+Section~\ref{sec:kernel-boundary}: a Scheme operation that VNB runs
+whenever a proof is built.  A tactic calls it, its checker (also
+Scheme) tests the step, and \texttt{dg-apply-rule!} writes the step
+into the proof.  The kernel rules are designed for proving.
+
+There are many kernel rules.  Some do much in one step, such as a
+rewrite at several positions or a whole set-formation schema.  Some
+omit premises that the program checks for itself, such as the
+definedness of a term.
+
+Seven kernel rules are \emph{oracle}\index{oracle} rules: each accepts a conclusion
+on the word of a decision procedure, such as the inequality prover,
+without a derivation.  The other 57 are the subject of K2.
+
+A \emph{core rule}\index{core rule}\index{core} is one of the 56 rules of the \emph{core}
+(Section~\ref{sec:meta-core}): a definition inside VNB, a relation on
+encoded sequents, written as an inference figure.  Nothing runs a core
+rule: the core exists so that there is a calculus to reason about.  It
+is designed to be inspected: each rule is a rule of
+natural deduction or a one-line schema whose soundness a reader checks
+by hand (K1).
+
+In a logician's terms, the core is the official calculus.  A rule is
+\emph{admissible}\index{admissible rule} over the core when adding it lets one derive nothing
+new: whenever its hypotheses are derivable in the core, so is its
+conclusion.  A rule is \emph{derived}\index{derived rule} when, more strongly, each instance
+is the end of a derivation in the core from its hypotheses.  K2 says
+that every non-oracle kernel rule is admissible; it is proven, for most
+rules, by exhibiting such derivations.  To compare the two sets of
+rules, a kernel rule is first restated as mathematics.
+
+Each checker of the kernel is a Scheme procedure, and the relation it
+enforces between premises and conclusion is written in Scheme.  To
+reason about that relation inside VNB, it is restated by hand as a VNB
+definition: a predicate on the encodings of sequents
+(Section~\ref{sec:meta-encoding}).  That restatement is the relation's
+\emph{transcription}\index{transcription}, and ``transcribed'' in this part always means
+restated in this way, from Scheme into a VNB definition.
+
+The two lists do not correspond one to one, and the counts need not
+agree.  Of the 57 non-oracle kernel rules, 29 have a core rule of the
+same name, such as \texttt{and-intro}; 19 are derived over the core
+(one of them, \texttt{lambda-type}, has a core namesake for a single
+bound variable only);
+and 9 are rewriting rules, proven admissible at several positions.
+Of the 56 core rules, 26 have no kernel rule of the same name; the
+derivations are built from them.  Chapter~\ref{ch:meta-k2} classifies
+the 57 (Section~\ref{sec:meta-k2-statement}).
+
+A kernel rule and a core rule of the same name, such as
+\texttt{and-elim}, are two things: Scheme code in the kernel, whose
+transcription is $\mathrm{REL\text{-}AND\text{-}ELIM\text{-}K}$, and\index{REL-R@$\mathrm{REL}\text{-}R$ (transcribed relation)}
+the inference figure $\mathrm{CR\text{-}AND\text{-}ELIM}$ of the core.\index{CR-x@$\mathrm{CR}\text{-}x$ (core rule predicate)}
+They share a name because they do the same logical work.  For 17 of the
+29 the two relations are identical, and K2 for that rule is immediate.
+For the other twelve the kernel's relation is a variant, and a short
+lemma, the \emph{bridge}\index{bridge}, shows that the variant is still admissible.
+
+The variants are these (Section~\ref{sec:meta-bridges}):
+\begin{itemize}
+\item the kernel's \texttt{and-elim}, \texttt{or-elim},
+  \texttt{iff-elim} and \texttt{forsome-elim} remove the eliminated
+  formula from the context, where the core's keep it;
+\item \texttt{iota-in-elim} reads a definedness off the context, where
+  the core asks for it as a premise;
+\item five rules, among them \texttt{forall-elim}, omit a definedness
+  premise when the kernel's definedness test accepts the term;
+\item \texttt{theorem-assumption} puts a theorem into the context, where
+  the core concludes it as the goal; the two differ by a cut;
+\item \texttt{forall-intro} removes a chain of guarded universals in one
+  step, where the core removes one unguarded universal.
+\end{itemize}
+For the last two the bridge is a theorem as well
+(Section~\ref{sec:meta-two-bridges}): \texttt{adm-theorem-assumption-k}
+for the kernel relation
+$\mathrm{REL\text{-}THEOREM\text{-}ASSUMPTION\text{-}K}$, and
+\texttt{adm-forall-intro-k} for
+$\mathrm{REL\text{-}FORALL\text{-}INTRO\text{-}K}$, a chain of any
+$k \geq 1$ universals, guarded or not.
+
+\subsection{Why a kernel rule leads to no false theorem}\label{sec:meta-three-parts}
+
+Each kernel rule $R$ has a checker, a Scheme procedure that accepts or
+refuses an inference by $R$.  The claim for $R$ is that it leads to no
+false theorem: every formula the kernel proves from the axioms of the
+\emph{catalog}\index{catalog} (the axioms listed in \texttt{reference/THEOREMS.md},
+Section~\ref{sec:meta-axioms}), with $R$ among the rules used, is true in every model of
+version-X.  The claim is not that each inference by $R$ preserves truth
+in a given model; it is about what the kernel proves.
+
+``True in every model of version-X'' has a precise sense in this part.
+A model $M$ of version-X interprets the language of NBG.  VNB's terms
+and formulas are read in $M$ by the reading of\index{reading}
+Chapter~\ref{ch:meta-soundness}, which fixes some further data: a
+well-ordering $W$ of the universe (the value of $\mathrm{CHOICE}$), a
+recoding of the number systems, and a value for each constructor at the
+arguments its axioms leave open.  ``True in $M$'' means true in $M$
+expanded by such data; ``true in every model'' means true in every
+model of version-X, expanded by any choice of such data.
+
+The argument for the claim falls into three parts:
+\begin{itemize}
+\item K1: the core, a small fixed set of rules, is sound;\index{K1}
+\item K2: the transcribed relation is admissible over the core;\index{K2}
+\item K3: the transcription is faithful, that is, it is the relation\index{K3}
+  the checker enforces.
+\end{itemize}
+Figure~\ref{fig:meta-transcription} shows how they combine;
+Section~\ref{sec:meta-chain} states each in full.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\small,
+              text width=0.34\linewidth, inner sep=4pt},
+  lab/.style={align=center, font=\footnotesize, fill=white,
+              inner sep=1pt, text width=0.22\linewidth},
+  head/.style={font=\small\scshape},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[head] (hv) at (0,0) {VNB};
+\node[head] (hs) at (0.64\linewidth,0) {Scheme (the kernel)};
+\node[box, below=3mm of hs] (chk) {Checker of rule $R$\\[1pt]
+  a Scheme procedure; it enforces a relation between premises and
+  conclusion};
+\node[box] (rel) at (hv |- chk) {$\mathrm{REL\text{-}}R(T, \mathit{hs}, c)$\\[1pt]
+  a VNB definition: a predicate on the encodings of sequents};
+\node[box, below=22mm of rel] (adm) {$R$ is admissible over the core};
+\node[box] (snd) at (hs |- adm) {every theorem the kernel proves with $R$ is
+  true in every model of version-X};
+\node[head, above=3mm of snd] (hn) {NBG (version-X)};
+\draw[arr] (chk) -- node[lab, above] {transcription, by hand}
+  node[lab, below] {K3: the same relation} (rel);
+\draw[arr] (rel) -- node[font=\footnotesize, right, fill=white, inner sep=1pt] {K2: a VNB theorem} (adm);
+\draw[arr] (adm) -- node[lab, above] {K1: the core is sound}
+  node[lab, below] {(hand-written argument)} (snd);
+\end{tikzpicture}
+\caption{From a checker to the truth of the theorems its rule proves.
+In $\mathrm{REL\text{-}}R(T, \mathit{hs}, c)$, $T$ is the theory, $\mathit{hs}$
+the list of hypothesis sequents and $c$ the conclusion.}
+\label{fig:meta-transcription}
+\end{figure}
+
+Read the figure from the checker, top right, around to the bottom right.
+K3 makes $\mathrm{REL\text{-}}R$ the relation the checker enforces.  K2
+makes $R$ admissible over the core: when the hypotheses of an inference the
+kernel accepts by $R$ are derivable in the core, so is its conclusion.
+K1 makes the core sound: whatever is derivable in the core from the
+axioms of the catalog is true in every model of version-X.  By induction
+along a kernel proof, each conclusion is derivable in the core, and so
+true in every such model.  This holds for the inferences K2 covers, that
+is, outside the open cases of Section~\ref{sec:meta-statement}, and it
+needs K3 and the further assumptions of Section~\ref{sec:meta-chain}.
+
+The seven oracle rules are not transcribed and not proven admissible.
+It is assumed that each oracle inference is admissible over the core:
+its conclusion is derivable in the core whenever its hypotheses are
 (\DS{5}).
 
-NBG proves the same statements about sets as ZF, and is consistent
-exactly when ZF is.  The claim therefore says that VNB is as safe as
-ordinary set theory, under the assumptions listed below.
+\subsection{Checking K1 by hand}\label{sec:meta-k1-check}\index{K1}
 
-\subsection{The statement}
+The argument for K1 is in Chapter~\ref{ch:meta-soundness}; this
+subsection does not repeat it.\index{K1!checklist}  Its purpose is a checklist for a reader
+who wants to verify that argument: each item below names a step of
+Chapter~\ref{ch:meta-soundness}, in that chapter's order, and says what
+has to be verified for it.  A reader who does not want to check K1 may
+skip to Section~\ref{sec:meta-statement}, ``The statement''; nothing
+later depends on the items here.
 
-The claim, in the form this part establishes it, is:
-\begin{center}
-\emph{Relative to version-X, and assuming the oracles correct, every
-inference the kernel accepts is admissible over the core.}
-\end{center}
-``Admissible over the core'' is defined in
-Chapter~\ref{ch:meta-k2}: whenever the hypotheses of the inference are
-derivable by the rules of a small, fixed system (the \emph{core}), so is
-its conclusion.
+K1 is argued by hand, not checked by machine (\DS{6}).  Checking it in
+VNB would need a definition of truth for the encoded formulas in a
+model.  The encoding of formulas as sets
+(Section~\ref{sec:meta-encoding}) provides only their syntax, which is
+all K2 needs.
 
-\subsection{From the claim to relative consistency}\label{sec:meta-chain}
+The cases that most need checking are degenerate arguments: the empty set,
+the empty list, a proper class, or an argument that denotes nothing.
 
-The step from the claim to relative consistency has five links.  Only
-the first is a VNB theorem.
-\begin{enumerate}
-\item \emph{Admissibility} (formal).  Each non-oracle kernel rule is
-  admissible over the core.  This is K2 (\DS{8}), stated rule by rule in
-  Chapter~\ref{ch:meta-k2}; its coverage is in
-  Section~\ref{sec:meta-coverage}.
-\item \emph{Faithfulness} (hand review).  Each transcribed relation is the
-  relation its Scheme checker enforces.  This is K3 (\DS{9}).
-\item \emph{Soundness of the core} (hand-written).  Each core rule is
-  sound for version-X under the reading of classes of \DS{4} and the
-  reading of functoids of Chapter~\ref{ch:meta-functoids}; each axiom of
-  the catalog holds under that reading (\DS{6}).  The argument is
-  Chapter~\ref{ch:meta-soundness}.
-\item \emph{Oracles} (assumption, \DS{5}).
-\item \emph{Infrastructure} (assumption).  The expression layer, the write
-  point and grounding, the install, the certificate store and MIT Scheme
-  behave as described.
+K1 says that the core is sound: whatever is derivable in the core from
+the axioms of the catalog is true in every model $M$ of version-X.  It
+has three parts.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item The reading is well defined: every term gets a definite value in
+  $M$ or none, and every atom a definite truth value.  Without this,
+  ``true in $M$'' has no meaning.
+\item Every axiom of the catalog is true in the model $M$, and so is
+  every definition of the library; the definitions are covered by their
+  general form, not one by one.
+\item Every core rule preserves validity: when its premises are
+  \emph{valid}\index{valid sequent} in $M$, that is, true at every assignment that makes
+  their contexts true, so is its conclusion
+  (Definition~\ref{dfn:meta-sound}).  Truth at one assignment is not\index{validity!versus truth at one assignment}
+  preserved: with $\Gamma$ empty and $B$ the formula
+  $x=\mathrm{EMPTY\text{-}SET}$, forall-intro passes from
+  $\Gamma\Sq y=\mathrm{EMPTY\text{-}SET}$, true at an assignment with
+  $y:=\emptyset$, to $\Gamma\Sq\forall x.\,x=\mathrm{EMPTY\text{-}SET}$,
+  false at every assignment.  forsome-elim, iota-cr and tbind-cr behave
+  the same way.
+\end{enumerate}
+From (1)--(3), an induction on derivations gives K1: the axioms are
+valid, and each rule passes validity from its premises to its
+conclusion.
+
+The groups of items below are a reader's guide to the cases most easily
+missed, not a complete check.  Group A concerns part (1); groups B, C
+and D concern part (2) but do not cover every axiom; group F concerns
+part (3) and checks 6 of the 56 rules, with the two lemmas of group E.
+Chapter~\ref{ch:meta-soundness} is the argument.
+
+The setting is that of Section~\ref{sec:meta-reading}.  $M$ is a model
+of version-X, that is, of NBG with foundation and global choice
+(\DS{3}).  The objects of $M$ are its classes; a \emph{set}\index{set} is a class
+that is a member of some class, and a \emph{proper class}\index{proper class} is a class
+that is not a set.  Variables range over all classes of $M$.  A term
+denotes a class or denotes nothing; an atom with an argument that
+denotes nothing is false.  Ordinals are von Neumann's: $0=\emptyset$,
+$1=\{0\}$, $2=\{0,1\}$, and the successor of $\alpha$ is
+$\alpha\cup\{\alpha\}$.  The \emph{Kuratowski pair}\index{Kuratowski pair} of $a$ and $b$ is
+$(a,b)=\{\{a\},\{a,b\}\}$.  $W$ is a fixed well-ordering of the
+universe: a class of ordered pairs of sets that orders all sets linearly
+so that every non-empty class of sets has a first element.  The
+\emph{$W$-least}\index{W-least@$W$-least member} member of a class is its first member in that order.
+
+\phantomsection\label{def:meta-head}%
+VNB writes every term and formula as a symbol applied to arguments,
+$(h\ a_1 \ldots a_n)$.  The \emph{head}\index{head} is the leading symbol $h$.  The
+head of a term is its outermost constructor or function symbol:
+$\mathrm{POWER}$ in $\mathrm{POWER}(a)$, $\mathrm{UNION}$ in $x\cup y$.
+The head of a formula is its predicate, connective or quantifier:\index{head!variable at the}
+$\in$, $\wedge$, $\forall$.  When the leading symbol is a variable $f$,
+$f(x)$ is an application, read as $\mathrm{APPLY}(f,x)$
+(Section~\ref{sec:class-set-discipline}).  A \emph{total}\index{head!total} head is one
+whose application denotes a class whenever its arguments denote.
+
+The checks in groups A--D and F are left to the reader.  The proofs of the two lemmas, E1 and E2, are sketched in
+Section~\ref{sec:meta-lemmas}.
+
+\paragraph{A.\quad The term clauses (Section~\ref{sec:meta-terms}).}
+Test each clause at the empty set, at a proper class, and at an argument
+that denotes nothing.
+\begin{enumerate}[label=A\arabic*.,leftmargin=*]
+\item \emph{Lists.}\index{reading!lists}  The list $[e_1..e_n]$ has the entries
+  $e_1,\dots,e_n$.  It denotes exactly when every $e_i$
+  denotes a set; its value is the Kuratowski pair $(n,s)$ with
+  $s=\{(i,e_i): 1\leq i\leq n\}$.  For $n=0$ the value is
+  $(0,\emptyset)=\{\{\emptyset\},\{\emptyset,\emptyset\}\}=\{\{\emptyset\}\}$.\\
+  \emph{Check} that every list is a set, and that $[\,]$ is a well-defined set.
+\item A list with a proper-class entry denotes nothing.\\
+  \emph{Check} that
+  this agrees with the rules def-list and def-strict-arg
+  (Section~\ref{sec:meta-rules-def}).
+\item \emph{LENGTH.}\index{reading!LENGTH@$\mathrm{LENGTH}$}  $\mathrm{LENGTH}(c)$ is $n$ when $c$ is a list of
+  length $n$, and denotes nothing otherwise.\\
+  \emph{Check} that this agrees with def-strict-arg, and with the
+  kernel's definedness test.  Its constructor clauses accept
+  $\mathrm{LENGTH}(t)$ only for a $t$ that the context places in a
+  $\mathrm{TUPLES}$ class;
+  its context clauses accept $\mathrm{LENGTH}(t)$ when a member of the
+  context makes it denote, such as $\mathrm{LENGTH}(t)\in\mathrm{NN}$.
+\item \emph{NTH.}\index{reading!NTH@$\mathrm{NTH}$}  $\mathrm{NTH}(k,c)$ is the $k$-th entry when $c$ is
+  a list of length $n$ and $1\leq k\leq n$, and nothing otherwise,
+  including $k=0$, $k>n$, and $k$ not a natural.\\
+  \emph{Check} that no case is
+  missing.
+\item \emph{CONS.}\index{reading!CONS@$\mathrm{CONS}$}  $\mathrm{CONS}(x,c)$ is the list with first entry
+  $x$ followed by the entries of $c$ when $x$ is a set and $c$ is a
+  list, and nothing otherwise.\\
+  \emph{Check} that $\mathrm{CONS}(x,c)$, when it
+  denotes, is a list, and so a set.
+\item \emph{UNION, INTERSECTION, CARTESIAN, TUPLES, FUN.}\index{reading!UNION, INTERSECTION, CARTESIAN, TUPLES, FUN@$\mathrm{UNION}$, $\mathrm{INTERSECTION}$, $\mathrm{CARTESIAN}$, $\mathrm{TUPLES}$, $\mathrm{FUN}$}  Each denotes
+  when every argument denotes, and nothing otherwise; when it denotes,
+  it is the class of \emph{sets} its membership condition describes.\\
+  \emph{Check} that $\mathrm{UNION}()=\emptyset$;
+  $\mathrm{CARTESIAN}(A_1..A_n)=\emptyset$ when every factor denotes
+  and some factor is empty;
+  $\mathrm{FUN}(\emptyset)=\{\emptyset\}$ (the empty function);
+  $\mathrm{FUN}(A)=\emptyset$ for a proper class $A$ (a set function has
+  a set domain).
+\item \emph{Other arities.}\index{reading!other arities}  A total head applied at an arity the\index{nullary head}
+  clauses above do not describe denotes the empty set when every
+  argument denotes, and nothing otherwise.  This covers the nullary
+  $\mathrm{INTERSECTION}$ and $\mathrm{CARTESIAN}$, $\mathrm{succ}()$,
+  $\mathrm{TUPLES}(a,b)$, $\mathrm{FUN}$ with no argument or with three
+  or more, and so on.  Such terms need a value, since formation checks
+  no arity of a term head.  The core's def-total and def-strict-arg\index{HEAD-AR@$\mathrm{HEAD\text{-}AR}$}
+  apply a head only at an arity its axioms are about (the predicate
+  $\mathrm{HEAD\text{-}AR}$), so the core does not conclude, for
+  instance, $\Sq\mathrm{INTERSECTION}()=\mathrm{INTERSECTION}()$.
+  VNB's own syntax has no nullary terms of these heads: $h()$ is
+  refused for every head but \texttt{list} and \texttt{set\_of}.  The\index{nullary head!refused in VNB syntax}
+  nullary ones occur only in the encoding.  The empty set is a uniform\index{INTERSECTION@$\mathrm{INTERSECTION}$!nullary}
+  choice, not the class of all sets that an empty intersection would
+  otherwise suggest.\\
+  \emph{Check} that no axiom or rule says more about these terms than
+  this clause.
+\item \emph{succ, succ\_ORD}\index{reading!succ@$\mathrm{succ}$, $\mathrm{succ\_ORD}$} (the two successor heads).  At a set $x$:
+  $x\cup\{x\}$.  At a proper
+  class: the class itself, so $\mathrm{succ}(\mathrm{ORD})=\mathrm{ORD}$.\\\index{succ@$\mathrm{succ}$!at a proper class}
+  \emph{Check} that no axiom about the ordinals (Section~\ref{sec:meta-axioms})
+  becomes false at a proper-class argument under this choice.
+\item \emph{APPLY.}\index{reading!APPLY@$\mathrm{APPLY}$}  $\mathrm{APPLY}(f,x)$ is the unique $v$ with
+  $[x,v]\in f$, and nothing when there is no such $v$ or more than one.
+  Here $[x,v]$ is the two-entry list, not the Kuratowski pair $(x,v)$.\index{APPLY@$\mathrm{APPLY}$!uses the VNB pair, not the Kuratowski pair}
+  $f$ may be any class, a proper class of pairs included.\\
+  \emph{Check} that
+  $v$ is always a set: $[x,v]$ is a list only when $x$ and $v$ are
+  sets.
+\item \emph{IF.}\index{reading!IF@$\mathrm{IF}$}  The value of the branch taken; the other branch may\index{IF@$\mathrm{IF}$!not strict}
+  denote nothing.\\
+  \emph{Check} that no rule needs the other branch to denote.
+\item \emph{iota.}\index{reading!iota@$\iota$}  $\iota x.\,B$ denotes the unique \emph{class}
+  satisfying $B$ (variables range over all classes), and nothing when
+  there is none or more than one.\\
+  \emph{Check} that the rules for $\iota$ hold
+  with classes, not only sets, as candidates.
+\item \emph{CHOICE.}\index{reading!CHOICE@$\mathrm{CHOICE}$}  $\mathrm{CHOICE}(A)$ is the $W$-least member of
+  an inhabited class $A$, and nothing at an empty class.\\
+  \emph{Check} that this
+  is well defined when $A$ is a proper class.
+\item \emph{Binder terms over a denoting domain $A$.}\index{reading!binder terms}
+  $\mathrm{SEP}\,x{\in}A.\,p$: the members of $A$ where $p$ holds.
+  $\bigcup x{\in}A.\,b$: the members of the \emph{denoting} values
+  $b[x]$.
+  $\lambda x{\in}A.\,b$: the pairs $[x,b[x]]$ for $x\in A$ with $b[x]$ a
+  set.  So if $b[x]$ is a proper class or denotes nothing at some $x$,
+  the lambda term has no pair at $x$.  Each of the three terms denotes
+  when the class just described exists in the model $M$.\\
+  \emph{Check} that the gap in $\lambda$ is accounted for by the hypotheses of
+  lambda-type and lambda-beta-eq (Section~\ref{sec:meta-rules-sets}; see
+  F3, F4).
+\item Each other constructor is read by its defining axioms in the
+  catalog.  The axioms need not determine it: the axioms on
+  $\mathrm{RES}$ (restriction) constrain $\mathrm{RES}(f,b)$ only when
+  $f\in\mathrm{FUN}(a)$ and $b\subseteq a$.  The reading chooses a total
+  extension, a class at every denoting argument, that satisfies the
+  axioms.\\
+  \emph{Check} that such an extension exists, spot-checking one or two
+  in Section~\ref{sec:meta-axioms}, for instance $\mathrm{RES}$ and
+  $\mathrm{MAKE\text{-}SET}$ ($\mathrm{MAKE\text{-}SET}(c)$ is the set of
+  the entries of a list $c$, and the empty set at any other denoting
+  $c$).
+\item \emph{Predicate atoms.}\index{reading!predicate atoms}  A primitive predicate is read as a
+  relation on classes, given by its defining axiom where it has one; a
+  defined predicate is read through its definition.  An atom with an
+  argument that denotes nothing is false.\\
+  \emph{Check} that the reading makes \texttt{subset-def} true at
+  proper classes, for instance at $a=b=\mathrm{ORD}$; a reading as a\index{predicate atom!read as a relation on classes}
+  class of lists would fail there, since a list has sets as entries.
 \end{enumerate}
 
-\begin{prop}[informal; conditional]\label{prop:meta-relcons}
-If version-X is consistent, links 1--5 hold, and every installed theorem
-was installed by \texttt{qed} over a grounded deduction graph whose every
-inference passed its checker, then the installed theorems do not include
-\textup{\textsc{falsity}}.
+\paragraph{B.\quad The two sethood axioms (Section~\ref{sec:meta-sethood}).}
+\begin{enumerate}[label=B\arabic*.,leftmargin=*]
+\item \texttt{cartesian-set-iff}, despite its name, states one\index{cartesian-set-iff@\texttt{cartesian-set-iff}!one direction only}
+  direction: if $A$ and $B$ are sets, then $\mathrm{CARTESIAN}(A,B)$ is a
+  set.\\
+  \emph{Check} the replacement argument.
+\item \texttt{fun-set-iff}, despite its name, states one direction: if\index{fun-set-iff@\texttt{fun-set-iff}!one direction only}
+  $A$ and $B$ are sets, then $\mathrm{FUN}(A,B)$ is a set, as a subclass of
+  $\mathrm{POWER}(\mathrm{CARTESIAN}(A,B))$.\\
+  \emph{Check} the argument.
+\item \emph{Check} the counterexamples to the converses:\index{sethood!counterexamples to the converses}
+  $\mathrm{CARTESIAN}(\emptyset,\mathrm{ORD})=\emptyset$;
+  $\mathrm{FUN}(\emptyset,\mathrm{ORD})=\{\emptyset\}$;
+  $\mathrm{FUN}(\mathrm{ORD},B)=\emptyset$.
+\item Three partial converses are theorems: if $\mathrm{FUN}(A,B)$ is
+  inhabited, then $A$ is a set; if $A$ is an inhabited set and
+  $\mathrm{FUN}(A,B)$ is a set, then $B$ is a set; if
+  $\mathrm{CARTESIAN}(A,B)$ is a set and one factor is inhabited, then the
+  other factor is a set.\\
+  \emph{Check} that all
+  three are true in NBG.  ($B$ need not be a set in the second without\index{fun-set-converse@\texttt{fun-set-converse}!needs an inhabited domain}
+  ``inhabited $A$''.)
+\end{enumerate}
+
+\paragraph{C.\quad Consequences under the reading (Section~\ref{sec:meta-consequences}).}
+\begin{enumerate}[label=C\arabic*.,leftmargin=*]
+\item The lists over a set $A$ form a set: they are coded by finite
+  sequences from $A$ (\texttt{tuples-sethood}).\\
+  \emph{Check} the argument.
+\item \texttt{length-cons}, \texttt{nth-cons-1} and
+  \texttt{makeset-cons} carry the guards $x\in\mathrm{SET}$ and
+  $L\in\mathrm{TUPLES}(\mathrm{SET})$, that is, $L$ is a list.  Under
+  them $\mathrm{CONS}(x,L)$ is a list of length $\mathrm{LENGTH}(L)+1$
+  with first entry $x$.\\
+  \emph{Check} that both sides of each equation denote
+  and agree.  \texttt{nth-cons-succ} has no guard on $L$: check that its
+  antecedent $i\leq\mathrm{LENGTH}(L)$ is false when $L$ is not a list.
+\item \texttt{nn-not-a-list}: no natural number is a list.  The\index{nn-not-a-list@\texttt{nn-not-a-list}}
+  argument: every list is $\{\{n\},\{n,s\}\}$, which is non-empty and has
+  no empty member; $0$ is empty; every natural $n\geq1$ has $0$ as a
+  member.  The same argument shows that no ordinal is a list.\\\index{ordinal!is not a list}
+  \emph{Check} that each member of $\{\{n\},\{n,s\}\}$ is non-empty, and
+  that $\emptyset\in\alpha$ for every ordinal $\alpha\geq1$.
+\item \texttt{partial-fun-binary-sethood}: the union over the subsets
+  $b$ of $A$ of the sets $\mathrm{FUN}(b,C)$.\\
+  \emph{Check} that it is a set when
+  $A$ and $C$ are sets.
+\item The function axioms (\texttt{dom-of-fun},
+  \texttt{fun-apply-type}, \texttt{fun-elements-are-sets}, \dots).\\
+  \emph{Check} one or two of them against A6 and A9.
+\end{enumerate}
+
+\paragraph{D.\quad The number systems (Section~\ref{sec:meta-numbers}).}
+\begin{enumerate}[label=D\arabic*.,leftmargin=*]
+\item Build the complex numbers $\mathrm{CC}$ over the Dedekind reals in the model $M$, then recode by
+  an injection into the sets of $M$ that sends each natural to the von
+  Neumann natural, so that
+  $\mathrm{NN}\subseteq\mathrm{ZZ}\subseteq\mathrm{QQ}\subseteq\mathrm{RR}\subseteq\mathrm{CC}$
+  literally and $0=\emptyset$.\\
+  \emph{Check} that such an injection exists.
+\item The recoding may make some non-natural number a list, or equal to
+  some set used elsewhere.\\
+  \emph{Check} that no axiom becomes false if it
+  does; no axiom says whether a non-natural number is a list.
+\item $\mathrm{recip}$ denotes nothing at $0$
+  (\texttt{recip-defined-nonzero}).\\
+  \emph{Check} that no axiom applies
+  $\mathrm{recip}$ at $0$ without a guard.
+\item $\mathrm{RR\text{-}STAR}=\mathrm{RR}\cup\{\mathrm{NEG\text{-}INF},\mathrm{POS\text{-}INF}\}$
+  with two fresh sets; $\mathrm{CC\text{-}INF}$ is a fresh set outside
+  $\mathrm{CC}$.\\
+  \emph{Check} that fresh sets with the needed properties
+  exist.
+\end{enumerate}
+
+\paragraph{E.\quad The two lemmas (Section~\ref{sec:meta-lemmas}).}
+\begin{enumerate}[label=E\arabic*.,leftmargin=*]
+\item \emph{Elimination.}\index{elimination lemma}  Let $p$ be a formula satisfying NBG-OK:
+  every quantifier and every description ($\iota$ term) in it is
+  confined to sets.  At every assignment in the model $M$, $p$ has the
+  truth value of an NBG formula with set quantifiers and class
+  parameters; so class comprehension gives $\{x\in\mathrm{SET}:p\}$.  Definitions and proof sketch in
+  Section~\ref{sec:meta-lemmas}.
+\item \emph{Substitution.}\index{substitution lemma}  Substituting a denoting term for a variable
+  gives the same truth value as assigning its value to the variable.
+  Proof sketch in Section~\ref{sec:meta-lemmas}.
+\end{enumerate}
+
+\paragraph{F.\quad Spot-checks of rules (Section~\ref{sec:meta-rules}).}
+The rules of the propositional calculus are the textbook ones, and
+their soundness is immediate; they are not listed here.  The rules
+below are those where a hypothesis is easy to miss.
+\begin{enumerate}[label=F\arabic*.,leftmargin=*]
+\item forall-elim and forsome-intro carry the hypothesis $\Gamma\Sq t=t$\index{forall-elim@\texttt{forall-elim}!definedness hypothesis}
+  ($t$ denotes).  The counterexample without it: $\forall x.\,x=x$ is
+  true, but $\iota x.\,\textsc{falsity}=\iota x.\,\textsc{falsity}$ is
+  false.\\
+  \emph{Check} the counterexample, and that the rule is sound with the
+  hypothesis.
+\item forall-intro with $y\notin\mathrm{FV}(\Gamma)\cup\mathrm{FV}(B)$,\index{forall-intro@\texttt{forall-intro}!soundness}
+  and forsome-elim dually.\\
+  \emph{Check} that both are sound.
+\item lambda-type: from $\forall x\,(x\in A\to b\in D)$,\index{lambda-type@\texttt{lambda-type}!soundness}
+  $A\in\mathrm{SET}$ and $D=D$, with $b$ satisfying
+  $\mathrm{NBG\text{-}OK}$, conclude
+  $\lambda x{\in}A.\,b\in\mathrm{FUN}(A,D)$.  The counterexample without
+  $D=D$: $A=\emptyset$ and $D$ denoting nothing.\\
+  \emph{Check} that the rule
+  is sound.
+\item lambda-beta-eq: from $t\in A$ and $b[t]\in\mathrm{SET}$, with $b$\index{lambda-beta-eq@\texttt{lambda-beta-eq}}
+  satisfying $\mathrm{NBG\text{-}OK}$, conclude
+  $\mathrm{APPLY}(\lambda x{\in}A.\,b,\,t)\equiv b[t]$.  Here
+  $s\equiv t$ (a \emph{quasi-equation}\index{quasi-equality}) says that $s$ and $t$ denote the
+  same class, or neither denotes.\\
+  \emph{Check} that the
+  second hypothesis is exactly what the gap of A13 requires.
+\item def-strict-pred: the reading of a defined predicate agrees with\index{def-strict-pred@\texttt{def-strict-pred}}
+  its definition only at denoting arguments.  This is enough because
+  every use of a definition must show that the instance denotes.\\
+  \emph{Check} that
+  every use does.
+\item tbind-cr needs no predicativity premise, because its conclusion is\index{tbind-cr@\texttt{tbind-cr}}
+  a quasi-equation (F4), true when neither side denotes.\\
+  \emph{Check} that the rule
+  is sound without it.
+\end{enumerate}
+
+\subsection{The statement}\label{sec:meta-statement}
+
+This subsection states K2\index{K2!statement}, the second of the three parts
+(Section~\ref{sec:meta-three-parts}), and lists the cases it does not
+cover.  K2 is a theorem of VNB, proved in
+Chapter~\ref{ch:meta-k2}.  K3 enters only at the one point where the
+statement depends on it.
+
+K2, in the form this part establishes it, is:
+\begin{quote}
+\emph{Every inference in the transcribed relation of a non-oracle kernel
+rule is admissible over the core, except in the open cases listed
+below.}\index{META!the claim}
+\end{quote}
+That an inference the kernel accepts lies in the transcribed relation
+of its rule is K3.  One kind of acceptance lies outside it: the
+transcribed total-term clause and strictness walk of the definedness
+test apply a head only at an arity its axioms are about (the predicate
+$\mathrm{HEAD\text{-}AR}$, Section~\ref{sec:meta-encoding}), and the\index{arity!wrong, of a term head}
+kernel's clause and walk check no arity.  An inference that relies on
+such an acceptance, for example of $\mathrm{succ}(a,b)$, is not covered
+(Section~\ref{sec:meta-k3}).
+
+Relative consistency, which needs K3, K1, the oracle
+assumption and the further assumptions of
+Section~\ref{sec:meta-chain}, is the subject of that section.
+
+``Admissible over the core'' is as defined in
+Section~\ref{sec:meta-kernel-core}: whenever the hypotheses of the
+inference are derivable in the core, so is its conclusion.  The core is
+the small, fixed system of rules of Section~\ref{sec:meta-core}.
+
+The open cases fall in three groups.  None has a formal theorem.  For\index{open case}
+group (c) a one-sentence admissibility argument is given where the case
+is described; groups (a) and (b) wait on further transcription or
+encoding work.
+
+Two terms recur in the list.  A rule \emph{owes}\index{owed premise} the definedness of a
+class $A$ when it must establish that $A$ denotes, either by a further
+premise $\Gamma\Sq A=A$ (the \emph{owed} premise) or by the
+definedness test.  A \emph{row}\index{row (of DEF-RULE)@row (of $\mathrm{DEF\text{-}RULE}$)} of $\mathrm{DEF\text{-}RULE}$ is one
+clause of the definedness test, transcribed as a VNB relation.
+\begin{enumerate}
+\item[(a)] the open clauses of the definedness lemma\index{definedness lemma}
+  (Section~\ref{sec:meta-lemma-star}): an inference that needs a term to
+  denote, where the definedness test accepts that term through an open
+  clause, is not covered.  Among them is an entry of \texttt{union-intro}\index{union-intro@\texttt{union-intro}!open case}
+  that the test accepts through a clause that is neither a row of
+  $\mathrm{DEF\text{-}RULE}$ nor one member of the context, the view
+  clause included;
+\item[(b)] the rewriting rules at the positions listed in
+  Section~\ref{sec:meta-positions}, among them a position whose
+  definedness the checker certifies itself, when the acceptance uses an
+  open clause;
+\item[(c)] the owed premises (Section~\ref{sec:meta-owed}):
+  \texttt{lambda-type} at a binder list when the kernel omits the owed
+  premise, and, for the empty tuple (the empty list) and for
+  \texttt{lambda-type} at one binder, a class the definedness test
+  accepts by composing several rows of $\mathrm{DEF\text{-}RULE}$ rather
+  than from one member of the context.
+\end{enumerate}
+Beyond the open cases, the B* rules (those whose omitted definedness
+premise the definedness test supplies, Section~\ref{sec:meta-k2-statement})
+and every position whose
+definedness the checker certifies are covered modulo part~(b) of the
+definedness lemma, a K3 obligation.
+
+\subsection{From the claim to relative consistency}\label{sec:meta-chain}\index{relative consistency}
+
+The step from the claim to relative consistency has seven links.  Links
+1, 2 and 3 are K2, K3 and K1, in that order: the link numbers are not\index{link (of the chain to relative consistency)!numbers are not K numbers}
+the K numbers.  Only link 1, K2, is a VNB theorem.
+\begin{enumerate}
+\item \emph{Admissibility}\index{link (of the chain to relative consistency)!1@1, admissibility (K2)} (K2, formal).  Each non-oracle kernel rule,
+  transcribed by hand as a VNB relation
+  (Section~\ref{sec:meta-k2-statement}), is admissible over the core,
+  except in the open cases above.  This is K2 (\DS{8}), stated rule by
+  rule in Chapter~\ref{ch:meta-k2}; its coverage is in
+  Section~\ref{sec:meta-coverage}.
+\item \emph{Faithfulness}\index{link (of the chain to relative consistency)!2@2, faithfulness (K3)} (K3, route open, \DS{9}).  Each transcribed
+  relation is the relation its Scheme checker enforces, together with
+  the other obligations listed in Section~\ref{sec:meta-k3}: hypotheses
+  (S2) and (S4) and the $\mathrm{FUN\text{-}DEF}$ part of (S3) of
+  Section~\ref{sec:meta-sound-hyp}; part~(b) of the definedness lemma
+  and the Scheme code of \texttt{pi-{}-defined?}; the encoding of views;
+  and the encoded axioms that the theorems of
+  Section~\ref{sec:meta-coverage} require in $T$.  How K3 is to be
+  established is open: by a second, independent transcription, or by
+  rewriting the checkers as VNB-definable functions run through a small
+  translator (\DS{9}).
+\item \emph{Soundness of the core}\index{link (of the chain to relative consistency)!3@3, soundness of the core (K1)} (K1, hand-written).  Each core rule is
+  sound for version-X under the reading (interpretation) of VNB classes
+  as classes of version-X (\DS{4}) and the reading of functoids of
+  Chapter~\ref{ch:meta-functoids}.  (A functoid is a head that is
+  eliminated by replacing it with its instantiated body, \DS{7}.)  Each axiom of
+  the catalog (the axioms listed in \texttt{reference/THEOREMS.md},
+  Section~\ref{sec:meta-axioms}) holds under that reading (\DS{6}), and
+  so does each definition of the library, which $T$ also contains (S5).
+  The definitions are covered by their general form, and that coverage
+  is part of K1.  The argument is Chapter~\ref{ch:meta-soundness}.
+\item \emph{Oracles}\index{link (of the chain to relative consistency)!4@4, oracles} (assumption, \DS{5}).  Each oracle inference is
+  admissible over the core.
+\item \emph{Infrastructure}\index{link (of the chain to relative consistency)!5@5, infrastructure} (assumption).  The Scheme code that is
+  neither a checker nor an oracle behaves as described: the expression
+  layer, \texttt{dg-apply-rule!}, the test of \texttt{qed} that the
+  deduction graph is grounded and its installation of the theorem, the
+  certificate store, and MIT Scheme.  The full list is in
+  Section~\ref{sec:meta-not-claimed}.
+\item \emph{The META proofs}\index{link (of the chain to relative consistency)!6@6, the META proofs} (assumption).  The kernel rules and the
+  oracles used in the proofs of the META theorems (the VNB proofs of K2,
+  below) are sound.  This is in\index{META!theorems!checked by the kernel they are about}
+  part circular: those proofs are checked by the kernel they are about.
+\item \emph{From a VNB theorem to a derivation}\index{link (of the chain to relative consistency)!7@7, from a VNB theorem to a derivation} (assumption).  Version-X
+  is $\Sigma_1$-sound (below).
+\end{enumerate}
+
+Links 6 and 7 are needed because K2 (link 1) is a theorem inside VNB.  It says
+that VNB proves ``$c\in\mathrm{DERIVABLE}(T)$''; the chain needs an
+actual, finite derivation of $c$ in the core.  The statement
+``$c\in\mathrm{DERIVABLE}(T)$'' amounts to an existential statement
+about the natural numbers: there is a number coding a finite derivation
+of $c$, a property checked by a finite computation.  A theory is
+\emph{$\Sigma_1$-sound}\index{Sigma1-soundness@$\Sigma_1$-soundness} when every such existential statement it proves
+is true of the actual natural numbers.  Mere consistency is not enough:\index{soundness!versus consistency}
+a consistent theory can prove an existential statement whose witnesses,
+in each of its models, are non-standard numbers, which code no actual
+finite derivation.  The alternative to link 7 is to read each
+derivation template of Chapter~\ref{ch:meta-k2} by hand as a recipe that
+produces an actual derivation.
+
+\begin{prop}[informal; conditional]\label{prop:meta-relcons}\index{relative consistency}
+Suppose that version-X is consistent and links 1--7 hold.  Suppose
+further that each installed theorem has, under the current kernel hash,
+a proof installed by \texttt{qed} (possibly in an earlier run, whose
+record the certificate holds) over a grounded deduction graph whose
+every inference passed its checker, with the citations among theorems
+acyclic; and that no inference in the citation closure of an installed
+theorem falls in an open case.  Then the installed theorems do not
+include \textup{\textsc{falsity}}.
 \end{prop}
 
 The proposition is stated to make the dependency explicit.  It is not a
-VNB theorem.  What is not yet established for each link is listed in
+VNB theorem.  What is open for each link is listed in
 Chapter~\ref{ch:meta-limits}.
 
-The META theorems are themselves VNB theorems.  They presuppose the
-consistency of the system they are proven in, and many of them use the
-oracles \texttt{arith} and \texttt{ineq}.
+The \emph{META theorems}\index{META!theorems} are the theorems of the library \texttt{meta}
+(Chapter~\ref{ch:meta-k2}), which prove K2.  They are VNB theorems,
+proven with the kernel they are about, and they rest on the oracle
+assumption as every theorem does (Section~\ref{sec:meta-not-claimed}).
+K2 is therefore evidence only together with K3, K1 and links 4--7,
+which are argued or assumed outside VNB.
 
 %% =========================================================
 \section{The trusted base}\label{sec:meta-base}
 
 \subsection{The write point and the check}
 
-\texttt{dg-apply-rule!} (\texttt{deduction-graphs.scm}) is the only
+\texttt{dg-apply-rule!} (\texttt{deduction-graphs.scm}) is the only\index{dg-apply-rule"!@\texttt{dg-apply-rule"!}}
 procedure that writes an inference into a deduction graph.  The
-\emph{kernel} consists of all the procedures that call it (\DS{11}).
-Before anything is written, \texttt{dg-apply-rule!} hands the proposed inference to the checker
-registered for the rule's name (\DS{12}).  A missing checker or a
-refusal is an error, and nothing reaches the graph.
+\emph{kernel}\index{kernel} consists of all the procedures that call it (\DS{11}).
+The kernel rules of Section~\ref{sec:meta-kernel-core} are the rules
+these procedures carry out.
+Each inference carries a \emph{rule name}\index{rule name}, such as \texttt{forall-elim}.
+Before recording an inference in the deduction graph,
+\texttt{dg-apply-rule!} hands it to the checker registered for its rule
+name (\DS{12}).  A missing checker or a refusal is an error, and nothing
+reaches the graph.
+
+An inference is produced by a \emph{builder}\index{builder (kernel)}: one of the kernel
+procedures (most of them in \texttt{primitive-inferences.scm}) that,
+given a goal and the rule to apply, computes the new sequents the rule
+calls for and passes them to \texttt{dg-apply-rule!}.  Tactics and all
+other code that produces proofs reach the graph only through the
+builders.
 
 Each rule is a relation between the premises of an inference, its
-conclusion and its side data.  A checker receives an inference after it
-is built and tests whether these stand in the relation of its rule; it
-builds nothing itself.  It is written
-independently of the procedure that builds the inference, and calls
-neither that procedure nor a copy of it.  So the builders and the
-tactics carry no soundness: a wrong builder can only fail to prove.
+conclusion and its \emph{side data}\index{side data}: what the rule needs beyond the
+sequents, such as the instantiating term or the name of a macete.  A
+checker receives an inference after it is built and tests whether these
+stand in the relation of its rule; it builds nothing itself.
+
+A checker is written independently of the builder, and calls neither
+the builder nor a copy of it; the one exception is the shared
+definedness test below.  So soundness does not depend on the builders
+or the tactics, except through that test: a wrong builder can only fail
+to prove.
 
 The four checker files register 64 checkers: 40 in
 \texttt{rule-checkers-logic.scm}, 13 in \texttt{-schema.scm}, 4 in
 \texttt{-rewrite.scm} and 7 in \texttt{-oracle.scm}.  The 57 that are
 not oracles are the subject of Chapter~\ref{ch:meta-k2}.
 
-No rule is accepted on trust: the checker registered for each rule
+No rule is accepted on trust: the checker registered for each rule\index{accepted on trust}
 tests the inference, and none accepts every inference.  Two procedures
-could register such an always-accepting checker: \texttt{dg-check-arm-with!}, for a documented
-tag without a checker, and \texttt{rco-trust-oracle!}.  The first
-registers nothing in a complete load, because every documented tag has
-its checker; the second has no caller.  The suite checks both.
+could register such an always-accepting checker.
+\texttt{dg-check-arm-with!}, which switches the checking on, registers
+one for each rule of a checker file absent from the load; in a load
+with all four checker files present it registers none.
+\texttt{rco-trust-oracle!} has no caller.  The end-of-load report names
+any rule accepted on trust, and the suite checks that there is none.
 
-\paragraph{One exception: the definedness test is shared.}  Several
+\paragraph{One exception: the definedness test is shared.}\index{definedness test!shared by builders and checkers}
+\label{sec:meta-shared-test}  Several
 rules are sound only when some term denotes.  For instance,
 \texttt{forall-elim} passes from $\forall x\,A$ to $A[t/x]$ only for a
 defined $t$.  When no hypothesis of the inference says that $t$ is
 defined, the checker must decide it, and for this it does not have a
-test of its own.  It calls \texttt{chk-elim-certified?}
+test of its own.  It calls \texttt{chk-elim-certified?}\index{chk-elim-certified?@\texttt{chk-elim-certified?}}
 (\texttt{rule-checkers-logic.scm}), which tries a few clauses and then
-falls back on \texttt{pi--defined?}, the same definedness test that the
+falls back on \texttt{pi-{}-defined?}, the same definedness test that the
 builders use.
 
 The checkers of \texttt{forall-elim}, \texttt{forsome-intro},
 \texttt{if-true}, \texttt{if-false}, \texttt{tuples-intro},
 \texttt{union-intro} and \texttt{lambda-type} take this route.  The
-checker of \texttt{reflexivity} and the value test of the macete door
-call \texttt{pi--defined?} directly.
+checker of \texttt{reflexivity}, and the checker of the macete rule in
+its test that a value matched to a macete variable denotes
+(\texttt{rkw-{}-value-certified?}), call \texttt{pi-{}-defined?} directly.
 
-The clauses of \texttt{pi--defined?} are themselves proven: each is
-transcribed as a VNB relation and derived over the core, so a term that
-a clause accepts does denote (Section~\ref{sec:meta-lemma-star}).  What
-the checkers share with the builders is only the Scheme code that
+The clauses of \texttt{pi-{}-defined?} are themselves proven, except the
+open clauses of Section~\ref{sec:meta-open}: each is transcribed as a
+VNB relation and derived over the core, so a term that a clause accepts
+has a derivable definedness sequent (the definedness lemma,
+Section~\ref{sec:meta-lemma-star}; its part~(b), that the transcription
+of the clauses is exact, is K3).
+What the checkers share with the builders is only the Scheme code that
 applies those clauses.  A mistake in that code, one that reports a term
 as defined when no clause covers it, would reach the builder and its
 checker alike, where elsewhere the checker would catch the builder's
-mistake.  Whether Scheme code computes its transcribed relation is the
-question K3 asks of every checker (Chapter~\ref{ch:meta-limits}).  A
+mistake.
+
+Whether Scheme code computes its transcribed relation is the
+question K3 asks of every checker (Section~\ref{sec:meta-k3}).  A
 second definedness
 test, written separately for the checkers, would remove the overlap; if
-one is adopted, it accepts no more than \texttt{pi--defined?} does
+one is adopted, it accepts no more than \texttt{pi-{}-defined?} does
 (\DS{32}).
 
 \subsection{How ``every inference is checked'' is enforced}
 
 \begin{itemize}
-\item The switch \texttt{*dg-check-inferences?*} is armed at load, after
-  the four checker files.  \texttt{VNB\_NO\_RULE\_CHECK=1} is the control
-  that turns it off.
+\item The switch \texttt{*dg-check-inferences?*} is set when the last of
+  the four checker files has loaded, before any proof file; from then on
+  every inference is checked.  \texttt{VNB\_NO\_RULE\_CHECK=1} leaves it
+  off, and the load then reports \texttt{inference checking: OFF}.
 \item A refusal prints a line beginning \texttt{;VNB RULE CHECKER
-  REFUSED}, also inside \texttt{quietly}, and is recorded.  The load ends
-  with \texttt{inference checking: $N$ verified, $M$ refusal(s)}; an
-  ordinary load (Section~\ref{sec:meta-gates}) is an error when $M>0$.
+  REFUSED}, even inside \texttt{quietly} (the form that suppresses a
+  command's output and errors), and is added to a list of refusals.  The
+  load ends with the line \texttt{;; inference checking: $N$
+  inference(s) verified, $M$ refusal(s)}, followed by
+  \texttt{; ACCEPTED ON TRUST:} and the rule names when some rule is
+  accepted on trust.  An ordinary load (Section~\ref{sec:meta-gates})
+  stops with an error when $M>0$.
 \item The suite checks that the switch is on after the load, that more
   than a thousand inferences were verified, that no rule is accepted on
-  trust, and that an unregistered tag is refused.
-\item Each checker has one accepted and one refused control, and a new
-  kernel operation comes with its checker and both controls (\DS{13}).
+  trust, and that an inference under an unregistered rule name is
+  refused.
+\item Each checker has two suite tests, an inference it must accept and
+  one it must refuse, and a new kernel operation comes with its checker
+  and both tests (\DS{13}).
 \end{itemize}
 
 \subsection{The code that may write}
 
 Only the files listed in \texttt{*cert-kernel-caller-files*}
-(\texttt{certificates.scm}) may call \texttt{dg-apply-rule!}:
-\texttt{primitive-inferences}, \texttt{macetes}, \texttt{library},
-\texttt{arith-eval} and the four oracle files.  The fatal
-\texttt{kernel-callers-audit} refuses a call, or a use as a value, of
-\texttt{dg-apply-rule!} anywhere else (\DS{11};
-Section~\ref{sec:kernel-checked}).
+(\texttt{certificates.scm}; \texttt{audit.scm} binds
+\texttt{*kernel-caller-files*} to the same list) may call
+\texttt{dg-apply-rule!}: \texttt{primitive-inferences}, \texttt{macetes},
+\texttt{library}, \texttt{arith-eval} and the four oracle files
+\texttt{comm-ring-simplify}, \texttt{ineq-oracle},
+\texttt{ring-simplify} and \texttt{sos-oracle} of
+\texttt{structure-library}.  At the end of every load,
+\texttt{kernel-callers-audit} scans the loaded source and stops the load\index{kernel-callers-audit@\texttt{kernel-callers-audit}}
+if \texttt{dg-apply-rule!} is called, or used as a value, in any other
+file (\DS{11}; Section~\ref{sec:kernel-checked}).
 
 \subsection{The axioms and the primitive shelf}
 
 The axioms are assumed.  The set and class formation schemas are kernel
-rules, not entries of the axiom table.  The shelf of primitives grows
-only by an explicit decision, one fact at a time, with its claim
-recorded in the file (\DS{15}).
+rules, not axioms of the catalog.
 
-The stamps \texttt{primitive} and \texttt{definitional} bill nothing.  A
-stamp therefore records what it assumes (\DS{15}), and a guarded
-definitional equation says nothing off its guards (\DS{31}).
+A fact stamped \texttt{primitive} is assumed in the same way; such facts
+form the \emph{primitive shelf}\index{primitive shelf}.  The shelf grows only by an explicit
+decision, one fact at a time, with its claim recorded in the file
+(\DS{15}).
+
+The \emph{bill}\index{bill} of a theorem is the list of unproven statements it rests
+on, which \texttt{qed} prints; a theorem whose bill is empty bills
+\texttt{modulo 0} (Section~\ref{sec:bill}, Chapter~\ref{ch:provenance}).
+A fact stamped \texttt{primitive} or \texttt{definitional} adds nothing
+to the bill of a theorem that cites it, so the bill cannot show what the
+fact assumes.  The stamp therefore records it (\DS{15}).
+
+A definitional equation may carry guards, hypotheses on its arguments.\index{guarded definition}
+A guarded definitional equation says nothing at arguments where no
+guard holds (\DS{31}).
 
 \subsection{The gates that stop a load}\label{sec:meta-gates}
 
-An \emph{ordinary load} is any load of VNB without the variable
-\texttt{VNB\_KEEP\_GOING=1}: the prover, the band build and the exam.
-That variable selects a development mode, the \emph{keep-going load}, in
-which an error in a proof file is recorded and the load goes on, so that
-every broken file is listed in one load.  A band built that way has holes
-in its library, and the end of the load says so.  (This is unrelated to
+An \emph{ordinary load}\index{ordinary load} is any load of VNB without the variable
+\texttt{VNB\_KEEP\_GOING=1}: the prover, the band build (the saved image\index{VNB_KEEP_GOING@\texttt{VNB\_KEEP\_GOING}}
+the prover starts from) and the exam.  That variable selects a
+development mode, the \emph{keep-going load}\index{keep-going load}, in which an error in a
+proof file is recorded and the load goes on, so that every broken file
+is listed in one load.  A band built that way has holes in its library,
+and the end of the load says so.  (This is unrelated to
 \texttt{VNB\_CERTIFIED=strict}, which concerns certificates,
 Chapter~\ref{ch:provenance}.)
 
-Among the end-of-load gates, the following stop an ordinary load and are
-only reported in a keep-going one:
+At the end of every load, VNB checks a list of conditions, called
+\emph{gates}\index{gate}.  A gate that finds a violation prints a report on the
+load's output (the terminal, or the log of a build or of the exam)
+listing what it found.  In an ordinary load it then stops the load with
+an error; in a keep-going load the report is all, and the load goes on.
+
+The library gate, the \texttt{qed}-failure gate and the after-\texttt{qed}
+gate keep the library in order; the others guard the claim of this
+part.  The gates are:
 \begin{itemize}
 \item inference checking: any refusal;
-\item the \texttt{qed}-failure gate: a \texttt{qed} that failed;
-\item the after-\texttt{qed} gate: a command run on a proof that a
+\item the \texttt{qed}-failure gate: a \texttt{qed} that failed;\index{gate!qed-failure@\texttt{qed}-failure}
+\item the after-\texttt{qed} gate: a command run on a proof that a\index{gate!after-qed@after-\texttt{qed}}
   \texttt{qed} had just closed;
-\item the guarded-definition gate: a guarded defined head in a
-  certificate table or typed in $\mathrm{FUN}(\ldots)$ (\DS{31});
-\item the view gate: a view typing installed without its proof (\DS{36});
-\item \texttt{connective-arity-audit} and \texttt{constant-binder-audit};
-\item the category obligations of \texttt{declare-category!};
-\item the predicativity gates for \texttt{comp} and for the binder terms
-  (\DS{38});
-\item the functoid-hypotheses gate: a violation of H1--H4 or H6
-  (\DS{35}; Chapter~\ref{ch:meta-functoids});
-\item the library gate;
-\item \texttt{kernel-callers-audit}.
+\item the guarded-definition gate: a head with a guarded definition\index{gate!guarded-definition}
+  (\DS{31}) listed in a definedness, sethood or value table of a builder
+  or a checker, or typed in $\mathrm{FUN}(\ldots)$ by an installed
+  theorem;
+\item the view gate: a view typing (the typing \texttt{def-functor}\index{gate!view}
+  installs for a view of one structure as another) installed without its
+  proof (\DS{36});
+\item the category obligations: a category declared by\index{gate!category obligations}
+  \texttt{declare-category!} (Section~\ref{sec:declare-category}) whose
+  identity, composition and sethood laws are not proven;
+\item the predicativity gates for \texttt{comp} and for the binder terms\index{gate!predicativity}
+  (\DS{38}; Section~\ref{sec:meta-predicative});
+\item the functoid-hypotheses gate: a violation of H1--H4 or H6, the\index{functoid-hypotheses gate}
+  hypotheses of the functoid argument, such as distinct parameters and
+  one definition per head (\DS{35}; Chapter~\ref{ch:meta-functoids});
+\item the library gate: a theorem that cites, or uses the vocabulary of,\index{gate!library}
+  a library outside its own library's imports
+  (\texttt{libraries.sexp}).
 \end{itemize}
-Under keep-going these gates report and the load continues.  The
-free-variable audit, the head-registry sweep and the duplicate audits
-warn only.
+
+The following stop every load, keep-going included:\index{gate!stopping every load}
+\begin{itemize}
+\item \texttt{kernel-callers-audit}: a call or value use of
+  \texttt{dg-apply-rule!} outside the files that may write (above);
+\item \texttt{proof-cycle-check}: a proven theorem that depends, through\index{proof-cycle-check@\texttt{proof-cycle-check}}
+  its citations, on itself (Section~\ref{sec:proof-cycle});
+\item \texttt{connective-arity-audit}: an installed formula whose\index{connective-arity-audit@\texttt{connective-arity-audit}}
+  connective (\texttt{AND}, \texttt{OR}, \texttt{IMPLIES}, \texttt{IFF})
+  does not have exactly two arguments, so that the kernel would silently
+  drop the extra ones;
+\item \texttt{constant-binder-audit}: a bound variable named like a\index{constant-binder-audit@\texttt{constant-binder-audit}}
+  registered constant (an accessor, operator, functoid, predicate or
+  defined function), which the reader would take for that constant
+  (Remark~\ref{rem:case-fold});
+\item \texttt{functoid-binder-audit}: a binder in a functoid body that\index{functoid-binder-audit@\texttt{functoid-binder-audit}}
+  coincides, after case folding, with a parameter of the functoid
+  (Remark~\ref{rem:case-fold});
+\item \texttt{binder-walker-audit}: a procedure that traverses\index{binder-walker-audit@\texttt{binder-walker-audit}}
+  expressions (free variables, substitution, alpha-equivalence, hashing)
+  and disagrees with the table of binder heads on which heads bind;
+\item \texttt{accessor-index-audit}: an accessor name claimed at two\index{accessor-index-audit@\texttt{accessor-index-audit}}
+  slot indices;
+\item \texttt{accessor-type-audit}: an accessor applied to a structure\index{accessor-type-audit@\texttt{accessor-type-audit}}
+  without that slot (Section~\ref{sec:declare-structure}).
+\end{itemize}
+The free-variable audit, the head-registry sweep and the duplicate
+audits warn only.
 
 \subsection{The certified load}\label{sec:meta-certified}
 
-The everyday load installs a theorem from its certificate without
-running its proof (Section~\ref{sec:proof-certificate}).  The inferences
+A \emph{certified load}\index{certified load} (\texttt{VNB\_CERTIFIED=on}, the default)
+installs a theorem from its certificate without running its proof
+(Section~\ref{sec:proof-certificate}).  The inferences
 of a certified theorem are therefore not re-checked in that load: they
 were checked by the run that wrote the record.
 
-The certificate key covers the statement, the definitions of its defined
-heads, followed transitively, and every definition or macete a checker
-read while accepting an inference (\DS{17}).  The kernel hash covers the
-files that may write, \texttt{deduction-graphs}, \texttt{expressions},
-\texttt{sequents} and the four checker files; a change to any of them
-invalidates every certificate.
+The certificate key covers the statement, the definitions of its defined\index{certificate key}
+heads (the heads introduced by a definition), followed transitively, and
+every definition or macete a checker read while accepting an inference
+(\DS{17}).
 
-The run in which every proof is re-executed is the nightly exam
-(Chapter~\ref{ch:checking}).  A kernel change lands only after an exam of
-a tree that contains it (\DS{16}).
+The kernel hash covers the files that may call
+\texttt{dg-apply-rule!}, together with \texttt{deduction-graphs},
+\texttt{expressions}, \texttt{sequents} and the four checker files.  A
+change to any of them invalidates every certificate.  The sliced exam
+(below) is the one run that still uses certificates written under the
+prior kernel.
+
+The \emph{sliced exam}\index{sliced exam} divides the files of the tree among slices.  Each
+slice re-executes the proofs of its own files under the new kernel and
+installs the other files from their certificates; for those files it
+accepts records of the prior kernel, whose proofs another slice re-runs.
+The build with \texttt{VNB\_CERTIFIED=strict} that follows re-proves
+nothing and accepts only records that carry the new kernel hash.
+
+The runs that re-execute every proof are the nightly exam
+(Chapter~\ref{ch:checking}), in one load, and the sliced exam, across
+its slices.  A kernel change enters
+the tree only after such an exam of a tree that contains it has passed
+(\DS{16}).
 
 %% =========================================================
-\section{Predicativity: staying within NBG}\label{sec:meta-predicative}
+\section{Predicativity: staying within NBG}\label{sec:meta-predicative}\index{predicative}
 
 NBG allows class comprehension only over conditions whose quantifiers
 range over sets.  The kernel keeps to that (\DS{38}).
@@ -266,17 +1025,20 @@ range over sets.  The kernel keeps to that (\DS{38}).
 \item The membership rules of \texttt{comp}, \texttt{sep},
   \texttt{big-union} and \texttt{vnb-lambda}, and the three induction
   rules, refuse a condition or body with a quantifier not confined to
-  sets.  The test reads through defined heads.
-\item The definedness certificate treats a \texttt{comp}, \texttt{sep},
-  \texttt{big-union} or \texttt{vnb-lambda} term as defined only when its
+  sets.  The test also looks through the definitions of the defined
+  heads the condition or body uses.
+\item The definedness test accepts a \texttt{comp}, \texttt{sep},
+  \texttt{big-union} or \texttt{vnb-lambda} term only when its
   condition or body is predicative.
-\item \texttt{comp-predicativity-audit} and
+\item \texttt{comp-predicativity-audit} and\index{comp-predicativity-audit@\texttt{comp-predicativity-audit}}
   \texttt{binder-predicativity-audit} (\texttt{proof-debt.scm}) list every
   impredicative term named by a proof, an installed formula or a functoid
   body.  Both gates stop an ordinary load.
-\item The induction census prints
-  \texttt{;; NBG induction census: $n$ impredicative induction(s)}; with
-  \texttt{*nbg-induction-fatal?*} on, $n=0$ in any load that completes.
+\item The switch \texttt{*nbg-induction-fatal?*} is on, so the three\index{nbg-induction-fatal?@\texttt{*nbg-induction-fatal?*}}
+  induction checkers refuse an impredicative induction as a refusal of
+  inference checking.  The induction census line
+  \texttt{;; NBG induction census: $n$ impredicative induction(s)}
+  therefore reports $n=0$.
 \end{itemize}
 The encoded core is NBG-strength in the same way (\DS{39}): each core
 schema that forms a class carries the premise $\mathrm{NBG\text{-}OK}$ on
