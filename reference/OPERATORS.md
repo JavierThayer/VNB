@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2155 operators: 3 functions, 11 syntax, 1228 functoids, 909 predicates, 4 undeclared.
+2206 operators: 3 functions, 11 syntax, 1270 functoids, 918 predicates, 4 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -50,7 +50,7 @@ Heads that form terms and denote nothing themselves.  There is no `+ in SET` to 
 
 ### `succ`  — syntax: the head denotes nothing
 
-## Functoids  (1228)
+## Functoids  (1270)
 
 Term-valued operators that do NOT denote an element of `SET` — the big amorphous category.  Sub-labelled by how each is declared (`kernel term-former`; `def-functoid` body; `def-by-nn-recursion`; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  `def-functor` bridges live in `STRUCTURE-INDEX.md`; `lambdoid` (the functoid binder) is a parser-level form, not a registered head.
 
@@ -242,6 +242,12 @@ Declared by: `amgm-2-sqrt` `bdd-fn-le-arg` `bdd-fn-lt-one` `bdd-fn-mono` `bdd-fn
 
 > _Reads as:_  the Baire space of sequences of naturals
 
+### `baire-sigma`  — def-functoid · element/number-valued
+
+> _Reads as:_  the Baire sets of zst_
+
+    baire-sigma(zst_) := sigma-generated(pts(zst_), zero-sets(zst_))
+
 ### `ball`  — def-functoid · set-valued
 
     ball(s, c, r) := {y in pts(s): (dist(s))(c, y) <= r and not((dist(s))(c, y) = r)}
@@ -334,6 +340,10 @@ Declared by: `amgm-2-sqrt` `bdd-fn-le-arg` `bdd-fn-lt-one` `bdd-fn-mono` `bdd-fn
 
 Declared by: `binneg-apply` `nary-minus-2` `nary-neg-1` 
 
+### `binom-rr`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  binom-rr()
+
 ### `binplus`  — characterized by axiom(s)
 
 Declared by: `binplus-apply` `eplus-def` `eplus-real-defined` `nary-minus-2` `nary-plus-2` `nary-plus-3` `nary-plus-4` `nary-plus-5` 
@@ -363,6 +373,12 @@ Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` 
 ### `block`  — def-functoid · element/number-valued
 
     block(p, k, l) := matof(k, l, vnb-lambda([i, j], cartesian(interval(1, k), interval(1, l)), entry(p, i, j)))
+
+### `bmeas`  — def-functoid · set-valued
+
+> _Reads as:_  the bounded measurable complex functions on omega with ca
+
+    bmeas(omega, ca) := {smf_ in fun(omega, cc): is-complex-measurable-fn(omega, ca, smf_) and forsome([smc_ in rr], forall([smx_ in omega], magnitude(smf_(smx_)) <= smc_))}
 
 ### `bnodes`  — structure accessor · element (slot value)
 
@@ -524,6 +540,12 @@ Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` 
 
     cayley-graph(ubv_, ubg_) := {ubp_ in cartesian(vec(ubv_), vec(ubv_)): forsome([ubq_ in ubg_], ubp_ = [(vadd(ubv_))((act(ubv_))(1i, nth(1, ubq_)), nth(2, ubq_)), (vadd(ubv_))((act(ubv_))(-1i, nth(1, ubq_)), nth(2, ubq_))])}
 
+### `cayley-inv-graph`  — def-functoid · set-valued
+
+> _Reads as:_  the inverse Cayley transform of cig_
+
+    cayley-inv-graph(civ_, cig_) := {cip_ in cartesian(vec(civ_), vec(civ_)): forsome([ciq_ in cig_], cip_ = [(act(civ_))(-1i, (vadd(civ_))(nth(1, ciq_), (vneg(civ_))(nth(2, ciq_)))), (vadd(civ_))(nth(1, ciq_), nth(2, ciq_))])}
+
 ### `cbop-comp`  — def-functoid · function-valued
 
 > _Reads as:_  cqs_ cqt_
@@ -569,6 +591,10 @@ Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` 
 ### `cbop-zero`  — def-functoid · function-valued
 
     cbop-zero(cbv_, cbw_) := vnb-lambda(cbx_, vec(cbv_), vzero(cbw_))
+
+### `cc-algebra`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  the complex numbers as a C*-algebra
 
 ### `cc-cont-fns`  — def-functoid · set-valued
 
@@ -1414,6 +1440,18 @@ Declared by: `dc-iter-zero` `dc-iter-succ`
 
     def-derivable(mnkt_) := {mnkq_ in seq-set: forall([mnks_ in power(seq-set)], def-closed(mnkt_, mnks_) implies mnkq_ in mnks_)}
 
+### `deficiency-space-minus`  — def-functoid · element/number-valued
+
+> _Reads as:_  the deficiency space N- of the graph zdg_
+
+    deficiency-space-minus(zdv_, zdg_) := perp(zdv_, graph-ran-shift(zdv_, zdg_, -1i))
+
+### `deficiency-space-plus`  — def-functoid · element/number-valued
+
+> _Reads as:_  the deficiency space N+ of the graph zdg_
+
+    deficiency-space-plus(zdv_, zdg_) := perp(zdv_, graph-ran-shift(zdv_, zdg_, 1i))
+
 ### `deg`  — def-functoid · element/number-valued
 
 > _Reads as:_  the degree of p
@@ -2164,6 +2202,12 @@ Declared by: `det-zero` `det-cofactor`
 
     ext-partial-sum(x, n) := if(forsome([epk_ in nn], epk_ < n and x(epk_) = pos-inf), pos-inf, if(forsome([epk_ in nn], epk_ < n and x(epk_) = neg-inf), neg-inf, series-partial-sum(x, n)))
 
+### `ext-rep`  — def-functoid · function-valued
+
+> _Reads as:_  the extension of hpi to the bounded Baire functions
+
+    ext-rep(s, v, hpi) := vnb-lambda(erg_, bmeas(pts(metric-top(s)), baire-sigma(metric-top(s))), choice({ert_ in bounded-ops(v, v): forall([erx_ in vec(v), ery_ in vec(v)], rep-form(s, v, hpi, erg_, erx_, ery_) = (ip(v))(ert_(erx_), ery_))}))
+
 ### `ext-sub`  — def-functoid · element/number-valued
 
 > _Reads as:_  the extended difference of esx_ and esy_
@@ -2502,6 +2546,12 @@ Declared by: `fam-of-list-apply`
 
     graph-compose(ubv_, ubg_, ubh_) := {ubp_ in cartesian(vec(ubv_), vec(ubv_)): forsome([uby_ in vec(ubv_)], [nth(1, ubp_), uby_] in ubh_ and [uby_, nth(2, ubp_)] in ubg_)}
 
+### `graph-diff-ran`  — def-functoid · set-valued
+
+> _Reads as:_  the range of I minus the graph cig_
+
+    graph-diff-ran(civ_, cig_) := {cix_ in vec(civ_): forsome([ciq_ in cig_], cix_ = (vadd(civ_))(nth(1, ciq_), (vneg(civ_))(nth(2, ciq_))))}
+
 ### `graph-dom`  — def-functoid · set-valued
 
 > _Reads as:_  the domain of the graph ubg_
@@ -2537,6 +2587,12 @@ Declared by: `fam-of-list-apply`
 > _Reads as:_  the range of the graph ubg_
 
     graph-ran(ubv_, ubg_) := {uby_ in vec(ubv_): forsome([ubx_ in vec(ubv_)], [ubx_, uby_] in ubg_)}
+
+### `graph-ran-shift`  — def-functoid · set-valued
+
+> _Reads as:_  the range of the graph zdg_ plus zdl_
+
+    graph-ran-shift(zdv_, zdg_, zdl_) := {zdy_ in vec(zdv_): forsome([zda_ in vec(zdv_), zdb_ in vec(zdv_)], [zda_, zdb_] in zdg_ and zdy_ = (vadd(zdv_))(zdb_, (act(zdv_))(zdl_, zda_)))}
 
 ### `greedy-chain`  — def-functoid · element/number-valued
 
@@ -2589,6 +2645,10 @@ Declared by: `fam-of-list-apply`
 ### `half-sq-iter`  — kernel primitive (notation-declared, no def-*)
 
 > _Reads as:_  half-sq-iter()
+
+### `half-sq-maj`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  half-sq-maj()
 
 ### `hausdorff`  — def-functoid · element/number-valued
 
@@ -2643,6 +2703,12 @@ Declared by: `fam-of-list-apply`
 > _Reads as:_  the Hilbert completion of the inner product space (md, fq)
 
     hilbert-completion(md, fq) := form-quotient(cseq-module(md, fq), limit-form(md, fq))
+
+### `hilbert-dsum`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the Hilbert direct sum of the family hh over ix
+
+    hilbert-dsum(ix, hh) := [normed-field-as-commutative-ring(cc-normed-field), hsd-vecs(ix, hh), hsd-vadd(ix, hh), hsd-vzero(ix, hh), hsd-vneg(ix, hh), hsd-act(ix, hh), hsd-ip(ix, hh)]
 
 ### `hom-abelian-group`  — def-functoid · set-valued
 
@@ -3020,6 +3086,52 @@ Declared by: `fam-of-list-apply`
 
     hs-sum(kqv_, kqw_, kqi_, kqe_, kqt_) := esum(vnb-lambda(kqk_, kqi_, ip-norm(kqw_, kqt_(kqe_(kqk_))) * ip-norm(kqw_, kqt_(kqe_(kqk_)))))
 
+### `hsd-act`  — def-functoid · function-valued
+
+    hsd-act(ix, hh) := vnb-lambda([hsdz_, hsda_], cartesian(cc, hsd-vecs(ix, hh)), vnb-lambda(hsdk_, ix, (act(hh(hsdk_)))(hsdz_, hsda_(hsdk_))))
+
+### `hsd-ip`  — def-functoid · function-valued
+
+> _Reads as:_  the inner product of the Hilbert direct sum of hh over ix
+
+    hsd-ip(ix, hh) := vnb-lambda([hsda_, hsdb_], cartesian(hsd-vecs(ix, hh), hsd-vecs(ix, hh)), cc-family-sum(vnb-lambda(hsdk_, ix, (ip(hh(hsdk_)))(hsda_(hsdk_), hsdb_(hsdk_)))))
+
+### `hsd-op`  — def-functoid · function-valued
+
+> _Reads as:_  the direct sum of the operators tt on the family hh over ix
+
+    hsd-op(ix, hh, tt) := vnb-lambda(hsdx_, hsd-vecs(ix, hh), vnb-lambda(hsdk_, ix, (tt(hsdk_))(hsdx_(hsdk_))))
+
+### `hsd-rep`  — def-functoid · function-valued
+
+> _Reads as:_  the direct sum of the representations pp of a on the family hh over ix
+
+    hsd-rep(a, ix, hh, pp) := vnb-lambda(hsdy_, vec(a), hsd-op(ix, hh, vnb-lambda(hsdk_, ix, (pp(hsdk_))(hsdy_))))
+
+### `hsd-union`  — def-functoid · set-valued
+
+> _Reads as:_  the union of the carriers of the family hh over ix
+
+    hsd-union(ix, hh) := big-union(hsdk_, ix, vec(hh(hsdk_)))
+
+### `hsd-vadd`  — def-functoid · function-valued
+
+    hsd-vadd(ix, hh) := vnb-lambda([hsda_, hsdb_], cartesian(hsd-vecs(ix, hh), hsd-vecs(ix, hh)), vnb-lambda(hsdk_, ix, (vadd(hh(hsdk_)))(hsda_(hsdk_), hsdb_(hsdk_))))
+
+### `hsd-vecs`  — def-functoid · set-valued
+
+> _Reads as:_  the square-summable families of the Hilbert spaces hh over ix
+
+    hsd-vecs(ix, hh) := {hsdc_ in fun(ix, hsd-union(ix, hh)): forall([hsdk_ in ix], hsdc_(hsdk_) in vec(hh(hsdk_))) and esum(vnb-lambda(hsdk_, ix, (ip(hh(hsdk_)))(hsdc_(hsdk_), hsdc_(hsdk_)))) in rr}
+
+### `hsd-vneg`  — def-functoid · function-valued
+
+    hsd-vneg(ix, hh) := vnb-lambda(hsda_, hsd-vecs(ix, hh), vnb-lambda(hsdk_, ix, (vneg(hh(hsdk_)))(hsda_(hsdk_))))
+
+### `hsd-vzero`  — def-functoid · function-valued
+
+    hsd-vzero(ix, hh) := vnb-lambda(hsdk_, ix, vzero(hh(hsdk_)))
+
 ### `hsum`  — def-functoid · tuple/structure-valued
 
 > _Reads as:_  the Hilbert direct sum of bov_ and bow_
@@ -3219,6 +3331,12 @@ Declared by: `fam-of-list-apply`
 ### `ip`  — structure accessor · element (slot value)
 
 > _Reads as:_  the inner product of s
+
+### `ip-family-sum`  — def-functoid · element/number-valued
+
+> _Reads as:_  the sum in hsuv_ of the family hsuf_
+
+    ip-family-sum(hsuv_, hsuf_) := choice({hsuz_ in vec(hsuv_): sums-to(ip-normed-ag(hsuv_), hsuf_, hsuz_)})
 
 ### `ip-metric-space`  — def-functoid · element/number-valued
 
@@ -3678,6 +3796,12 @@ Declared by: `limit-ord-iff`
 
 ### `list`  — kernel term-former
 
+### `lmul-norm`  — def-functoid · element/number-valued
+
+> _Reads as:_  the operator norm of left multiplication by ucu_ on uca_
+
+    lmul-norm(uca_, ucu_) := sup({ucr_ in rr: forsome([ucy_ in vec(uca_)], (vnrm(uca_))(ucy_) <= 1 and ucr_ = (vnrm(uca_))((vadd(uca_))((act(uca_))(nth(1, ucu_), ucy_), (vmul(uca_))(nth(2, ucu_), ucy_))))})
+
 ### `log`  — def-functoid · element/number-valued
 
 > _Reads as:_  the logarithm of x_
@@ -3819,6 +3943,66 @@ Declared by: `nn-max-closed` `rn-maxabs-succ` `rr-le-max-left` `rr-le-max-right`
 ### `meas`  — structure accessor · element (slot value)
 
 > _Reads as:_  the measure of s
+
+### `meas-act`  — def-functoid · function-valued
+
+> _Reads as:_  pointwise scalar multiplication on M(omega)
+
+    meas-act(omega, ca) := vnb-lambda([smc_, smf_], cartesian(cc, bmeas(omega, ca)), vnb-lambda(smp_, omega, smc_ * smf_(smp_)))
+
+### `meas-algebra`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the C*-algebra of bounded measurable complex functions on omega with ca
+
+    meas-algebra(omega, ca) := [normed-field-as-commutative-ring(cc-normed-field), bmeas(omega, ca), meas-vadd(omega, ca), meas-vzero(omega), meas-vneg(omega, ca), meas-act(omega, ca), meas-vnrm(omega, ca), meas-vmul(omega, ca), meas-vone(omega), meas-vstar(omega, ca)]
+
+### `meas-sup-norm`  — def-functoid · element/number-valued
+
+> _Reads as:_  the supremum norm of smf_ on omega
+
+    meas-sup-norm(omega, smf_) := esup(image(vnb-lambda(smp_, omega, magnitude(smf_(smp_))), omega))
+
+### `meas-vadd`  — def-functoid · function-valued
+
+> _Reads as:_  pointwise addition on M(omega)
+
+    meas-vadd(omega, ca) := vnb-lambda([smf_, smg_], cartesian(bmeas(omega, ca), bmeas(omega, ca)), vnb-lambda(smp_, omega, smf_(smp_) + smg_(smp_)))
+
+### `meas-vmul`  — def-functoid · function-valued
+
+> _Reads as:_  pointwise multiplication on M(omega)
+
+    meas-vmul(omega, ca) := vnb-lambda([smf_, smg_], cartesian(bmeas(omega, ca), bmeas(omega, ca)), vnb-lambda(smp_, omega, smf_(smp_) * smg_(smp_)))
+
+### `meas-vneg`  — def-functoid · function-valued
+
+> _Reads as:_  pointwise negation on M(omega)
+
+    meas-vneg(omega, ca) := vnb-lambda(smf_, bmeas(omega, ca), vnb-lambda(smp_, omega, -smf_(smp_)))
+
+### `meas-vnrm`  — def-functoid · function-valued
+
+> _Reads as:_  the supremum norm on M(omega)
+
+    meas-vnrm(omega, ca) := vnb-lambda(smf_, bmeas(omega, ca), meas-sup-norm(omega, smf_))
+
+### `meas-vone`  — def-functoid · function-valued
+
+> _Reads as:_  the constant function 1 on omega
+
+    meas-vone(omega) := vnb-lambda(smp_, omega, 1)
+
+### `meas-vstar`  — def-functoid · function-valued
+
+> _Reads as:_  pointwise conjugation on M(omega)
+
+    meas-vstar(omega, ca) := vnb-lambda(smf_, bmeas(omega, ca), vnb-lambda(smp_, omega, conjugate(smf_(smp_))))
+
+### `meas-vzero`  — def-functoid · function-valued
+
+> _Reads as:_  the zero function on omega
+
+    meas-vzero(omega) := vnb-lambda(smp_, omega, 0)
 
 ### `method-i-outer`  — def-functoid · function-valued
 
@@ -5124,6 +5308,12 @@ Declared by: `reduce-one` `reduce-succ`
 
     related(s, a, b) := [a, b] in rel(s)
 
+### `rep-form`  — def-functoid · element/number-valued
+
+> _Reads as:_  the integral of f against nu_(xi, eta) of hpi
+
+    rep-form(s, v, hpi, f, xi, eta) := choice({erc_ in cc: is-complex-measure-integral(pts(metric-top(s)), baire-sigma(metric-top(s)), rep-measure(s, v, hpi, xi, eta), f, erc_)})
+
 ### `rep-functional`  — def-functoid · function-valued
 
 > _Reads as:_  the functional x |-> <g4p_(x) g4e_ | g4e_>
@@ -5135,6 +5325,12 @@ Declared by: `reduce-one` `reduce-succ`
 > _Reads as:_  the image of ams_ under amf_
 
     rep-image(amv_, amw_, amf_, ams_) := {amb_ in bounded-ops(amw_, amw_): forsome([amt_ in ams_], amb_ = amf_(amt_))}
+
+### `rep-measure`  — def-functoid · element/number-valued
+
+> _Reads as:_  the complex Baire measure nu_(xi, eta) of hpi
+
+    rep-measure(s, v, hpi, xi, eta) := choice({ern_ in fun(baire-sigma(metric-top(s)), cc): is-rep-measure(s, v, hpi, xi, eta, ern_)})
 
 ### `rep-orbit`  — def-functoid · set-valued
 
@@ -5425,6 +5621,12 @@ Declared by: `rr-pos-star-add-monoid-def`
 ### `scal`  — structure accessor · element (slot value)
 
 > _Reads as:_  the scalar ring of s
+
+### `scalar-graph`  — def-functoid · set-valued
+
+> _Reads as:_  the graph of zdl_ times the identity on zds_
+
+    scalar-graph(zdv_, zds_, zdl_) := {zdp_ in cartesian(vec(zdv_), vec(zdv_)): nth(1, zdp_) in zds_ and nth(2, zdp_) = (act(zdv_))(zdl_, nth(1, zdp_))}
 
 ### `schanuel-map`  — def-functoid · function-valued
 
@@ -5774,6 +5976,12 @@ Declared by: `sent-def`
 
     spec-top(gnva_, gnvx_) := subspace-top(metric-top(cc-ms), spectrum(gnva_, gnvx_))
 
+### `spectral-measure`  — def-functoid · function-valued
+
+> _Reads as:_  the spectral measure of smf_ at smxi_ and smeta_
+
+    spectral-measure(omega, ca, v, smf_, smxi_, smeta_) := vnb-lambda(sma_, ca, (ip(v))((smf_(indicator(omega, sma_)))(smxi_), smeta_))
+
 ### `spectral-radius`  — def-functoid · element/number-valued
 
 > _Reads as:_  the spectral radius of bax_ in baa_
@@ -5813,6 +6021,10 @@ Declared by: `intersection-decompose` `union-decompose`
 > _Reads as:_  the square root of a_
 
     sqrt(a_) := iota(x_, x_ in rr and 0 <= x_ and x_ * x_ = a_)
+
+### `star-sq-sum`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  star-sq-sum()
 
 ### `states`  — def-functoid · set-valued
 
@@ -5887,6 +6099,12 @@ Declared by: `intersection-decompose` `union-decompose`
 > _Reads as:_  the norm N_E(F) of sm relative to md
 
     submodule-norm(md, sm) := if(forsome([nmn_, nmx_, nmy_, nma_], is-norm-data(md, sm, nmn_, nmx_, nmy_, nma_)), iota(nmd_, forsome([nmn_, nmx_, nmy_, nma_], is-norm-data(md, sm, nmn_, nmx_, nmy_, nma_) and nmd_ = abs(det(zz-ring, nmn_, nma_)))), 0)
+
+### `subrep`  — def-functoid · function-valued
+
+> _Reads as:_  the restriction of the representation p of a on v to the invariant subspace kk
+
+    subrep(a, v, p, kk) := vnb-lambda(hsdy_, vec(a), restrict(p(hsdy_), kk))
 
 ### `subseq`  — def-functoid · function-valued
 
@@ -6218,6 +6436,18 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     unit-istar(baa_) := vnb-lambda(bup_, unit-vec(baa_), [conjugate(nth(1, bup_)), (istar(baa_))(nth(2, bup_))])
 
+### `unit-lmul-vnrm`  — def-functoid · function-valued
+
+> _Reads as:_  the left-multiplication norm on the unitization of uca_
+
+    unit-lmul-vnrm(uca_) := vnb-lambda(ucp_, unit-vec(uca_), lmul-norm(uca_, ucp_))
+
+### `unit-max-vnrm`  — def-functoid · function-valued
+
+> _Reads as:_  the norm (l, x) |-> max(|l|, ||l uce_ + x||) on the unitization of uca_
+
+    unit-max-vnrm(uca_, uce_) := vnb-lambda(ucp_, unit-vec(uca_), max(magnitude(nth(1, ucp_)), (vnrm(uca_))((vadd(uca_))((act(uca_))(nth(1, ucp_), uce_), nth(2, ucp_)))))
+
 ### `unit-sphere-cr`  — kernel primitive (notation-declared, no def-*)
 
 > _Reads as:_  the unit sphere S^2 of C x R
@@ -6482,6 +6712,12 @@ Declared by: `zen-zero` `zen-succ` `zen-limit`
 
 Declared by: `zero-ring-def` 
 
+### `zero-sets`  — def-functoid · set-valued
+
+> _Reads as:_  the zero sets of continuous real functions on zst_
+
+    zero-sets(zst_) := {zsz_ in power(pts(zst_)): forsome([zsf_ in rcont(zst_)], zsz_ = {zsx_ in pts(zst_): zsf_(zsx_) = 0})}
+
 ### `zeromat`  — def-functoid · element/number-valued
 
     zeromat(a, m, n) := matof(m, n, vnb-lambda([i, j], cartesian(interval(1, m), interval(1, n)), zero(a)))
@@ -6552,7 +6788,7 @@ Declared by: `zz-ring-def`
 
     zz-units(n) := matof(n, 1, vnb-lambda([zua_, zub_], cartesian(interval(1, n), interval(1, 1)), vnb-lambda(zut_, interval(1, n), entry(unitrow(zz-ring, n, zua_), 1, zut_))))
 
-## Predicates  (909)
+## Predicates  (918)
 
 Proposition-valued operators.  Their defining axiom is an `iff` on the applied head.  Full definitions in `DEFINITIONS.md`.
 
@@ -7456,6 +7692,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  is-cauchy-seq(s, f)
 
+### `is-cayley-isometry-graph`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  cig_ is a linear isometry with ran(I - cig_) dense
+
 ### `is-cc-diff-at`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  g is differentiable at a as a complex-valued function of a real variable, with derivative l
@@ -7608,6 +7848,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  nu is a complex measure on the sigma-algebra ca of subsets of omega
 
+### `is-complex-measure-integral`  — def-predicate · proposition (arity 5)
+
+> _Reads as:_  smc_ is the integral of smf_ with respect to the complex measure smb_
+
 ### `is-complex-normed-algebra`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  s is a complex normed algebra
@@ -7696,6 +7940,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  vnx_ is a cyclic vector for vns_
 
+### `is-cyclic-rep`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  hsup_ is a cyclic representation of hsua_ on hsuv_
+
 ### `is-cyclic-vector`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  gcv-v_ is a cyclic vector for gcv-t_
@@ -7703,6 +7951,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-cyclic-vector-rep`  — def-predicate · proposition (arity 4)
 
 > _Reads as:_  g4e_ is a cyclic vector of g4p_
+
+### `is-dd-symmetric-graph`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  cig_ is a densely defined symmetric operator
 
 ### `is-decrypt-trace`  — def-predicate · proposition (arity 2)
 
@@ -8512,6 +8764,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  ms is a sequence of metric spaces
 
+### `is-mult-identity`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  uce_ is a multiplicative identity of uca_
+
 ### `is-multiplicative`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  f is multiplicative
@@ -8940,6 +9196,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  mrf_ has a removable singularity at mra_
 
+### `is-rep-measure`  — def-predicate · proposition (arity 6)
+
+> _Reads as:_  nu is a complex Baire measure on the compact metric space s representing <hpi(f) xi | eta> on C(X)
+
 ### `is-representation`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  g4p_ is a representation of g4a_ on g4v_
@@ -9087,6 +9347,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-souslin`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  e is a Souslin subset of s
+
+### `is-spectral-homomorphism`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  smf_ is a spectral homomorphism of the measurable space omega with ca on the Hilbert space v
 
 ### `is-square-minus-id`  — def-predicate · proposition (arity 2)
 
@@ -9280,6 +9544,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  s is an involutive Banach algebra with unit
 
+### `is-unitarily-equivalent-rep`  — def-predicate · proposition (arity 5)
+
+> _Reads as:_  the representation hsup_ of hsua_ on hsuv_ is unitarily equivalent to the representation hsuq_ on hsuw_
+
 ### `is-unitary-el`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  bax_ is unitary in baa_
@@ -9287,6 +9555,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-unitary-graph`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  ubg_ is the graph of a unitary operator
+
+### `is-unitary-op`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  hsuu_ is a unitary operator from hsuv_ onto hsuw_
 
 ### `is-upper-bound`  — def-predicate · proposition (arity 4)
 

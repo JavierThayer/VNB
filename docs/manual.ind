@@ -73,6 +73,7 @@
     \subitem flat, \hyperpage{23}
     \subitem fully nested, \hyperpage{23}
     \subitem grouped, \hyperpage{22}
+  \item Borel functional calculus, \hyperpage{173}
   \item bounded linear map, \hyperpage{174}
   \item bridge, \hyperpage{111}, \hyperpage{136}, \hyperpage{138}, 
 		\hyperxindexformat{\seealso{tabulation bridge}}{301}
@@ -100,7 +101,7 @@
   \item case folding, \hyperpage{40}, \hyperpage{254}
   \item \texttt{case-fold-audit}, \hyperpage{40}
   \item catalog, \hyperpage{112}
-  \item \texttt{CATEGORIES.md}, \hyperpage{173}
+  \item \texttt{CATEGORIES.md}, \hyperpage{174}
   \item category
     \subitem declared, \hyperpage{174}
     \subitem default, \hyperpage{14}, \hyperpage{96}
@@ -206,7 +207,7 @@
   \item defined constant, \hyperpage{79}
   \item defined predicate, \hyperpage{80}
   \item definedness, \hyperpage{24}, \hyperpage{47}
-    \subitem does not propagate backwards, \hyperpage{176}
+    \subitem does not propagate backwards, \hyperpage{177}
   \item definedness certificate, \hyperpage{25}, \hyperpage{47}, 
 		\hyperpage{177}, 
 		\hyperxindexformat{\seealso{definedness test}}{301}

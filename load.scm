@@ -4523,6 +4523,11 @@
     "theorem-library/gn-dual"    ; WAVE 2026-11-17: ba1117gn/gn-dual.scm
     "theorem-library/gn-cgen"    ; WAVE 2026-11-17: ba1117gn/gn-cgen.scm
     "theorem-library/gn-gen"    ; WAVE 2026-11-17: ba1117gn/gn-gen.scm
+    "structure-library/ba-cc-algebra-vocab"    ; WAVE 2026-11-25: ba1125a/ba-cc-algebra-vocab.scm
+    "theorem-library/ba-gm-iso"    ; WAVE 2026-11-25: ba1125a/ba-gm-iso.scm (1.10)
+    "theorem-library/ba-gelfand-hom"    ; WAVE 2026-11-25: ba1125a/ba-gelfand-hom.scm (1.15)
+    "theorem-library/ba-cfc-hom"    ; WAVE 2026-11-25: ba1125a/ba-cfc-hom.scm (1.31)
+    "theorem-library/ba-gelfand-onto"    ; WAVE 2026-11-25: ba1125a/ba-gelfand-onto.scm (1.28)
     "theorem-library/ba4-pos"    ; WAVE 2026-11-11: ba1111b/ba4-pos.scm
     "theorem-library/ba4-rep"    ; WAVE 2026-11-11: ba1111b/ba4-rep.scm
     "theorem-library/gns-unique"    ; WAVE 2026-11-17: ba1117gns2/gns-unique.scm
@@ -4551,6 +4556,55 @@
     "theorem-library/ccr4f-poly"    ; WAVE 2026-11-11: ccr1111b/ccr4f-poly.scm
     "theorem-library/ccr4g-coords"    ; WAVE 2026-11-11: ccr1111c/ccr4g-coords.scm
     "theorem-library/ccr4g-residue"    ; WAVE 2026-11-11: ccr1111c/ccr4g-residue.scm
+    "theorem-library/kv-a"    ; WAVE 2026-11-25: ba1125b/kv-a.scm
+    "theorem-library/kv-b"    ; WAVE 2026-11-25: ba1125b/kv-b.scm
+    "theorem-library/kv-c"    ; WAVE 2026-11-25: ba1125b/kv-c.scm
+    "theorem-library/kv-d"    ; WAVE 2026-11-25: ba1125b/kv-d.scm
+    "theorem-library/kv-e"    ; WAVE 2026-11-25: ba1125b/kv-e.scm
+    "theorem-library/kv-f"    ; WAVE 2026-11-25: ba1125b/kv-f.scm
+    "theorem-library/kv-g"    ; WAVE 2026-11-25: ba1125b/kv-g.scm
+    "structure-library/ba-binom-vocab"    ; WAVE 2026-11-25: ba1125b/kv-binom-vocab.scm
+    "theorem-library/kv-h"    ; WAVE 2026-11-25: ba1125b/kv-h.scm
+    "structure-library/ba-approx-vocab"    ; WAVE 2026-11-25: ba1125b/kv-ai-vocab.scm
+    "theorem-library/kv-i"    ; WAVE 2026-11-25: ba1125b/kv-i.scm
+    "theorem-library/kv-j"    ; WAVE 2026-11-25: ba1125b/kv-j.scm
+    "structure-library/ba-sqrt-majorant-vocab"    ; WAVE 2026-11-25: ba1125b/kv-k-vocab.scm
+    "theorem-library/kv-k"    ; WAVE 2026-11-25: ba1125b/kv-k.scm
+    "theorem-library/kv-l"    ; WAVE 2026-11-25: ba1125b/kv-l.scm
+    "structure-library/ba-unit-cstar-vocab"    ; WAVE 2026-11-25: ba1125d/ba-unit-cstar-vocab.scm
+    "theorem-library/ba-renorm"    ; WAVE 2026-11-25: ba1125d/ba-renorm.scm
+    "theorem-library/ba-unit-cstar"    ; WAVE 2026-11-25: ba1125d/ba-unit-cstar.scm (1.19)
+    "structure-library/ba-hsd-vocab"    ; WAVE 2026-11-25: ba1125e/hsd-vocab.scm
+    "structure-library/ba-unitary-equiv-vocab"    ; WAVE 2026-11-25: ba1125e/hsd-ue-vocab.scm
+    "theorem-library/hsd-a"    ; WAVE 2026-11-25: ba1125e/hsd-a.scm
+    "theorem-library/hsd-b"    ; WAVE 2026-11-25: ba1125e/hsd-b.scm
+    "theorem-library/hsd-c"    ; WAVE 2026-11-25: ba1125e/hsd-c.scm
+    "theorem-library/hsd-d"    ; WAVE 2026-11-25: ba1125e/hsd-d.scm + hsb-/orf- helpers copied from hsd-b, hsd-c (1.60)
+    "theorem-library/hsd-e"    ; WAVE 2026-11-25: ba1125e/hsd-e.scm + hsb-/orf- helpers copied from hsd-b, hsd-c
+    "theorem-library/ba-spec-measure"    ; WAVE 2026-11-25: ba1125c/ba-spec-measure.scm
+    "structure-library/ba-spec-vocab"    ; WAVE 2026-11-25: ba1125c/ba-spec-vocab.scm
+    "theorem-library/ba-spec1"    ; WAVE 2026-11-25: ba1125c/ba-spec1.scm
+    "theorem-library/ba-spec2"    ; WAVE 2026-11-25: ba1125c/ba-spec2.scm
+    "theorem-library/ba-spec3"    ; WAVE 2026-11-25: ba1125c/ba-spec3.scm
+    "theorem-library/ba-spec4"    ; WAVE 2026-11-25: ba1125c/ba-spec4.scm
+    "theorem-library/ba-spec5"    ; WAVE 2026-11-25: ba1125c/ba-spec5.scm
+    "theorem-library/ba-spec6"    ; WAVE 2026-11-25: ba1125c/ba-spec6.scm
+    "theorem-library/ba-spec7"    ; WAVE 2026-11-25: ba1125c/ba-spec7.scm
+    "theorem-library/ba-spec10"    ; WAVE 2026-11-25: ba1125c/ba-spec10.scm
+    "structure-library/ba-baire-vocab"    ; WAVE 2026-11-25: ba1125c/ba-baire-vocab.scm
+    "theorem-library/ba-baire"    ; WAVE 2026-11-25: ba1125c/ba-baire.scm
+    "theorem-library/ba-baire-borel"    ; WAVE 2026-11-25: ba1125c/ba-baire-borel.scm
+    "theorem-library/ba-borel-unique"    ; WAVE 2026-11-25: ba1125c/ba-borel-unique.scm
+    "theorem-library/ba-spec8"    ; WAVE 2026-11-25: ba1125c/ba-spec8.scm
+    "theorem-library/ba-spec9"    ; WAVE 2026-11-25: ba1125c/ba-spec9.scm
+    "theorem-library/ba-spec11"    ; WAVE 2026-11-25: ba1125c/ba-spec11.scm
+    "theorem-library/ba-spec12"    ; WAVE 2026-11-25: ba1125c/ba-spec12.scm
+    "theorem-library/ba-spec13"    ; WAVE 2026-11-25: ba1125c/ba-spec13.scm
+    "theorem-library/ba-spec14"    ; WAVE 2026-11-25: ba1125c/ba-spec14.scm
+    "structure-library/ba-ext-vocab"    ; WAVE 2026-11-25: ba1125c/ba-ext-vocab.scm
+    "theorem-library/ba-spec15"    ; WAVE 2026-11-25: ba1125c/ba-spec15.scm
+    "theorem-library/ba-spec16"    ; WAVE 2026-11-25: ba1125c/ba-spec16.scm
+    "theorem-library/ba-spec17"    ; WAVE 2026-11-25: ba1125c/ba-spec17.scm
     ;; page-audit -- the gate on the PRINTED PAGE.  Reads *proof-script-table*
     ;; and emits each proof through `script--write-block', so it must come after
     ;; every proof file, after `interactive' (the emitter) and after

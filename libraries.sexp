@@ -1030,6 +1030,9 @@
     "theorem-library/tvs-sub-bound"   ; wave 2026-11-11
     "structure-library/m-riesz-vocab"   ; wave 2026-11-17
     "theorem-library/m-riesz"   ; wave 2026-11-17
+    "structure-library/ba-binom-vocab"   ; wave 2026-11-25 BA-1125-B
+    "theorem-library/kv-h"   ; wave 2026-11-25 BA-1125-B
+    "structure-library/ba-sqrt-majorant-vocab"   ; wave 2026-11-25 BA-1125-B
     ))
 
 (library complex-analysis
@@ -1343,6 +1346,8 @@
     "structure-library/l2-integral-operator"   ; wave 2026-11-09/10
     "theorem-library/kernel-apply"   ; wave 2026-11-09/10
     "theorem-library/cl2-integral-operator"   ; wave 2026-11-09/10
+    "theorem-library/ba-spec-measure"   ; wave 2026-11-25 BA-1125-C
+    "structure-library/ba-baire-vocab"   ; wave 2026-11-25 BA-1125-C
     ))
 
 (library operator-algebras
@@ -1482,6 +1487,55 @@
     "theorem-library/amp-sum"   ; wave 2026-11-17
     "theorem-library/cc-separation"   ; wave 2026-11-17
     "theorem-library/ba-forms"   ; wave 2026-11-17
+    "structure-library/ba-cc-algebra-vocab"   ; wave 2026-11-25 BA-1125-A
+    "theorem-library/ba-gm-iso"   ; wave 2026-11-25 BA-1125-A
+    "theorem-library/ba-gelfand-hom"   ; wave 2026-11-25 BA-1125-A
+    "theorem-library/ba-cfc-hom"   ; wave 2026-11-25 BA-1125-A
+    "theorem-library/ba-gelfand-onto"   ; wave 2026-11-25 BA-1125-A
+    "theorem-library/kv-a"   ; wave 2026-11-25 BA-1125-B
+    "theorem-library/kv-b"   ; wave 2026-11-25 BA-1125-B
+    "theorem-library/kv-c"   ; wave 2026-11-25 BA-1125-B
+    "theorem-library/kv-d"   ; wave 2026-11-25 BA-1125-B
+    "theorem-library/kv-e"   ; wave 2026-11-25 BA-1125-B
+    "theorem-library/kv-f"   ; wave 2026-11-25 BA-1125-B
+    "theorem-library/kv-g"   ; wave 2026-11-25 BA-1125-B
+    "structure-library/ba-approx-vocab"   ; wave 2026-11-25 BA-1125-B
+    "theorem-library/kv-i"   ; wave 2026-11-25 BA-1125-B
+    "theorem-library/kv-j"   ; wave 2026-11-25 BA-1125-B
+    "theorem-library/kv-k"   ; wave 2026-11-25 BA-1125-B
+    "theorem-library/kv-l"   ; wave 2026-11-25 BA-1125-B
+    "structure-library/ba-unit-cstar-vocab"   ; wave 2026-11-25 BA-1125-D
+    "theorem-library/ba-renorm"   ; wave 2026-11-25 BA-1125-D
+    "theorem-library/ba-unit-cstar"   ; wave 2026-11-25 BA-1125-D
+    "structure-library/ba-hsd-vocab"   ; wave 2026-11-25 BA-1125-E
+    "structure-library/ba-unitary-equiv-vocab"   ; wave 2026-11-25 BA-1125-E
+    "theorem-library/hsd-a"   ; wave 2026-11-25 BA-1125-E
+    "theorem-library/hsd-b"   ; wave 2026-11-25 BA-1125-E
+    "theorem-library/hsd-c"   ; wave 2026-11-25 BA-1125-E
+    "theorem-library/hsd-d"   ; wave 2026-11-25 BA-1125-E
+    "theorem-library/hsd-e"   ; wave 2026-11-25 BA-1125-E
+    "structure-library/ba-spec-vocab"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec1"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec2"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec3"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec4"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec5"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec6"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec7"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec10"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-baire"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-baire-borel"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-borel-unique"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec8"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec9"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec11"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec12"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec13"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec14"   ; wave 2026-11-25 BA-1125-C
+    "structure-library/ba-ext-vocab"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec15"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec16"   ; wave 2026-11-25 BA-1125-C
+    "theorem-library/ba-spec17"   ; wave 2026-11-25 BA-1125-C
     ))
 
 (library strand
