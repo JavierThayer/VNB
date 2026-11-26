@@ -4321,6 +4321,10 @@
     "theorem-library/catools-hfrechet"    ; WAVE 2026-10-26/27: catools/catools-hfrechet.scm
     "theorem-library/ba-g1"    ; WAVE 2026-11-09/10: bag1-1109/ba-g1.scm
     "theorem-library/ba-g2"    ; WAVE 2026-11-09/10: bag2-1109/ba-g2.scm
+    "structure-library/ba-deficiency-vocab"    ; WAVE 2026-11-25: cay1125b/ba-deficiency-vocab.scm
+    "theorem-library/ba-deficiency"    ; WAVE 2026-11-25: cay1125b/ba-deficiency.scm (th-main 5.18, 5.19)
+    "structure-library/ba-cayley-inv-vocab"    ; WAVE 2026-11-25: cay1125a/ba-cayley-inv-vocab.scm
+    "theorem-library/ba-cayley-inv"    ; WAVE 2026-11-25: cay1125a/cay1125a.scm (th-main 5.13-5.17)
     "theorem-library/compact-margins"    ; WAVE 2026-10-26/27: ch3c/ch3c-gen.scm
     "theorem-library/mvp-holo"    ; WAVE-2 2026-10-30: calint2/mvp-holo.scm
     "structure-library/ca-homotopy-vocab"    ; WAVE 2026-10-26/27: ch3c/ch3c-vocab.scm

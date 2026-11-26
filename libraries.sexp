@@ -1403,6 +1403,10 @@
     "structure-library/ba-unbdd-vocab"   ; wave 2026-11-09/10
     "theorem-library/ba-g1"   ; wave 2026-11-09/10
     "theorem-library/ba-g2"   ; wave 2026-11-09/10
+    "structure-library/ba-deficiency-vocab"   ; wave 2026-11-25
+    "theorem-library/ba-deficiency"   ; wave 2026-11-25
+    "structure-library/ba-cayley-inv-vocab"   ; wave 2026-11-25
+    "theorem-library/ba-cayley-inv"   ; wave 2026-11-25
     "theorem-library/hilbert-separable"   ; wave 2026-11-09/10
     "theorem-library/sums-to-algebra"   ; wave 2026-11-09/10
     "theorem-library/l2-families-2"   ; wave 2026-11-09/10
