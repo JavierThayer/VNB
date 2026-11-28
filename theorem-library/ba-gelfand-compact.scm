@@ -359,4 +359,4 @@
 (dk-ass!)
 (gsc-qed! 'gelfand-space-compact)
 
-(display "\n;; GSC qed failures: ")  
+(display "\n;; GSC qed failures: ") (display *vnb-qed-failures*) (newline)

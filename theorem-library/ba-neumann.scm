@@ -726,4 +726,4 @@
                               (in-sep! (lambda () (dk-ass!)) (lambda () (dk-ass!)))))))))))))))
 (ban-qed! 'invertibles-open)
 
-(display "\n;; BAN qed failures: ")  
+(display "\n;; BAN qed failures: ") (display *vnb-qed-failures*) (newline)

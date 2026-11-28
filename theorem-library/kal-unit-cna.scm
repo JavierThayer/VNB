@@ -233,7 +233,7 @@
       (qrfl)
       (kuc-qed! (kuc-ro-name acc))))
   kuc-components)
-(display "\n;; KUC stage 4 qed failures: ")  
+(display "\n;; KUC stage 4 qed failures: ") (display *vnb-qed-failures*) (newline)
 
 ;;; ---- (5) Proposition 1.1: the unitization is a complex normed algebra ------------------------------
 ;;; the general laws a conjunct may be: each is forall a. IS-CNA(a) => BODY
@@ -312,4 +312,4 @@
                        (kuc-guard (expression->string (dk-goal-of l)) kuc-close-leaf!))))
           (dk-open-leaves))
 (kuc-qed! 'unitization-is-complex-normed-algebra)
-(display "\n;; KUC qed failures: ")  
+(display "\n;; KUC qed failures: ") (display *vnb-qed-failures*) (newline)

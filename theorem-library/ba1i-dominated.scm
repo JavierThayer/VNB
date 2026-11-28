@@ -147,4 +147,4 @@
 (dmc-close-open!)
 (qed 'complete-of-dominated-metric)
 (topic! 'complete-of-dominated-metric 'analysis)
-(display "\n;; DMC qed failures: ")  
+(display "\n;; DMC qed failures: ") (display *vnb-qed-failures*) (newline)

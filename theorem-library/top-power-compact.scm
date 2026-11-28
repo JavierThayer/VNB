@@ -232,4 +232,4 @@
   (dk-ass!))
 (tpc-qed! 'confined-closed-compact)
 
-(display "\n;; TPC qed failures: ")  
+(display "\n;; TPC qed failures: ") (display *vnb-qed-failures*) (newline)

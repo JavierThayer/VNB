@@ -440,4 +440,4 @@
                              (ai (list 'NOT (list 'IS-INVERTIBLE-EL 'a (list 'SHIFT-EL 'a w 'x))))))))))))))))))))
 (bsr-qed! 'resolvent-set-open)
 
-(display "\n;; BSR qed failures: ")  
+(display "\n;; BSR qed failures: ") (display *vnb-qed-failures*) (newline)

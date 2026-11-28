@@ -321,4 +321,4 @@
     (dk-le-chain! (bae-nr (bae-m 'x pv)) (list '* nx npv) (list '* npv nx) (list '* rv nx) (list '* nx rv))))
 (bae-qed! 'bae-el-pow-norm)
 
-(display "\n;; BAE qed failures: ")  
+(display "\n;; BAE qed failures: ") (display *vnb-qed-failures*) (newline)

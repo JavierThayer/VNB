@@ -584,4 +584,4 @@
            (if (dk-only! cy (caddr cy)) (prop))))))))
 (ctc-qed! 'cc-hom-separate)
 
-(display "\n;; CTC qed failures: ")  
+(display "\n;; CTC qed failures: ") (display *vnb-qed-failures*) (newline)

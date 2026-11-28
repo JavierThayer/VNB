@@ -77,7 +77,7 @@
 <p>The VNB universe has SETS (the elements of <code>SET</code>), CLASSES, and further entities about which VNB makes no commitment.  A term-forming operator is classified by WHAT IT DENOTES:</p>
 <ul><li>A <strong>function</strong> denotes an element of a set: specifically a set-function, an element of some <code>FUN(A, B)</code> with <code>A</code>,<code>B</code> sets.  This class is DERIVED, not listed: a head appears here exactly when some installed formula states <code>head in FUN(...)</code>, and the entry names that statement.  Being <em>applicable</em> is not the criterion and never was — <a class="x" href="THEOREMS.html#t-app-graph"><code>app-graph</code></a> makes <code>f(x)</code> a well-formed term for any <code>f</code> at all, defined or not.  <code>vnb-lambda</code> is the binder that constructs a set-function.</li><li>A <strong>syntax</strong> head forms terms and denotes NOTHING itself.  <code>+</code> is not an object of the theory: there is no <code>+ in SET</code> to be had, and <code>x + y + z</code> is the flat node <code>(+ x y z)</code>, so the head is not even of fixed arity (<code>nary-plus-3/4/5</code> interpret the 3-, 4- and 5-ary forms).  When a binary addition must be NAMED as an object, that object is <code>binplus</code>, tied to the syntax by <code>x + y == binplus(x, y)</code>.  The theory characterizes the APPLICATIONS of these heads by axiom and says nothing about the heads.</li><li>A <strong>functoid</strong> denotes something that is not required to be an element of <code>SET</code>.  This is a large, somewhat amorphous category: the kernel set- and tuple-builders (<code>union</code>, <code>sep</code>, <code>power</code>, <code>fun</code>, <code>image</code>, …) whose arguments range over a proper class; every library constructor (<a class="x" href="DEFINITIONS.html#d-matmul"><code>matmul</code></a>, <a class="x" href="DEFINITIONS.html#d-mat-ring"><code>mat-ring</code></a>, the structure accessors, …); and the recursively-defined ones.  Some functoids can be regarded as functions, but a functoid is not required to be one.  <code>lambdoid</code> is the binder that constructs a functoid — the class-domain sibling of <code>vnb-lambda</code>.  Application is implicit: writing <code>f(args)</code> denotes <code>apply-functoid(f, args)</code> when <code>f</code> is a functoid and <code>apply-function(f, args)</code> when <code>f</code> is a function — these two application operators are never written by hand.  Whether an operator is a kernel primitive or a library definition is a matter of ORIGIN, recorded as metadata; it is not a VNB distinction and carries no semantic weight.  A kernel set-former is a functoid exactly as a library constructor is.</li><li>A <strong>predicate</strong> is an operator whose application to argument terms is a proposition — an entity whose value is either true or false.  The proposition and its truth value are two separate things in the mathematical universe: a predicate applied to terms always denotes a proposition, but the truth value of that proposition may not be known.</li></ul>
 <p>Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An <strong>undeclared</strong> head is a defect.</p>
-<p>2206 operators: 3 functions, 11 syntax, 1270 functoids, 918 predicates, 4 undeclared.</p>
+<p>2211 operators: 3 functions, 11 syntax, 1275 functoids, 918 predicates, 4 undeclared.</p>
 <p>&gt; <strong>⚠ Undeclared heads (mushrooms):</strong> <code>cos</code> <code>delete-at</code> <code>exp</code> <code>sin</code> — registered and usable but backed by no def or axiom.</p>
 <h3 id="OPERATORS__functions-3">Functions  (3)</h3>
 <p>A head is listed here exactly when the theory STATES that it is an element of a <code>FUN</code> set; the statement is named.  Nothing is claimed on a head&#x27;s behalf: this section was a hand-typed list until 2026-08-31, and every one of the fifteen heads on it (<code>+ - * recip abs exp sin cos sqrt</code> …) turned out to have no such statement anywhere in the theory.</p>
@@ -95,7 +95,7 @@
 <h4 id="OPERATORS__recip-syntax-the-head-denotes-nothing"><code>recip</code>  — syntax: the head denotes nothing</h4>
 <h4 id="OPERATORS__rpow-syntax-the-head-denotes-nothing"><code>rpow</code>  — syntax: the head denotes nothing</h4>
 <h4 id="OPERATORS__succ-syntax-the-head-denotes-nothing"><code>succ</code>  — syntax: the head denotes nothing</h4>
-<h3 id="OPERATORS__functoids-1270">Functoids  (1270)</h3>
+<h3 id="OPERATORS__functoids-1275">Functoids  (1275)</h3>
 <p>Term-valued operators that do NOT denote an element of <code>SET</code> — the big amorphous category.  Sub-labelled by how each is declared (<code>kernel term-former</code>; <code>def-functoid</code> body; <code>def-by-nn-recursion</code>; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  <code>def-functor</code> bridges live in <code>STRUCTURE-INDEX.md</code>; <code>lambdoid</code> (the functoid binder) is a parser-level form, not a registered head.</p>
 <h4 id="OPERATORS__/-characterized-by-axiom-s"><code>/</code>  — characterized by axiom(s)</h4>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-amgm-2-sqrt"><code>amgm-2-sqrt</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-le-arg"><code>bdd-fn-le-arg</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-lt-one"><code>bdd-fn-lt-one</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-mono"><code>bdd-fn-mono</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-nonneg"><code>bdd-fn-nonneg</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-subadd"><code>bdd-fn-subadd</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-zero"><code>bdd-fn-zero</code></a> <a class="x" href="THEOREMS.html#t-bdd-metric-distance"><code>bdd-metric-distance</code></a></p>
@@ -186,6 +186,8 @@
 <h4 id="OPERATORS__ba-metric-space-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-ba-metric-space"><code>ba-metric-space</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the metric space of the Banach algebra baa_</p>
 <pre>ba-metric-space(baa_) := nag-metric-space(uba-as-normed-ag(baa_))</pre>
+<h4 id="OPERATORS__ba-psum-kernel-primitive-notation-declared-no-def-*"><a class="x" href="DEFINITIONS.html#d-ba-psum"><code>ba-psum</code></a>  — kernel primitive (notation-declared, no def-*)</h4>
+<p>&gt; _Reads as:_  ba-psum()</p>
 <h4 id="OPERATORS__baire-code-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-baire-code"><code>baire-code</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the sequence of naturals coded by bcm_</p>
 <pre>baire-code(bcm_) := vnb-lambda(bck_, nn, nnfst(snd-iter(bcm_, bck_)))</pre>
@@ -335,6 +337,9 @@
 <h4 id="OPERATORS__cartesian-kernel-term-former"><code>cartesian</code>  — kernel term-former</h4>
 <h4 id="OPERATORS__cauchy-setoid-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-cauchy-setoid"><code>cauchy-setoid</code></a>  — def-functoid · tuple/structure-valued</h4>
 <pre>cauchy-setoid(m) := [cseq(m), crel(m)]</pre>
+<h4 id="OPERATORS__cauchy-term-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-cauchy-term"><code>cauchy-term</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the bxn_-th Cauchy product term of bxf_ and bxg_ in bxa_</p>
+<pre>cauchy-term(bxa_, bxf_, bxg_, bxn_) := ba-psum(bxa_, vnb-lambda(bxi_, nn, (vmul(bxa_))(bxf_(bxi_), bxg_(nn-minus(bxn_, bxi_)))), succ(bxn_))</pre>
 <h4 id="OPERATORS__cayley-kernel-primitive-notation-declared-no-def-*"><a class="x" href="DEFINITIONS.html#d-cayley"><code>cayley</code></a>  — kernel primitive (notation-declared, no def-*)</h4>
 <p>&gt; _Reads as:_  the Cayley transform z |-&gt; (z - i)/(z + i)</p>
 <h4 id="OPERATORS__cayley-graph-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-cayley-graph"><code>cayley-graph</code></a>  — def-functoid · set-valued</h4>
@@ -919,6 +924,9 @@
 <h4 id="OPERATORS__einf-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-einf"><code>einf</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the infimum of s in the extended reals</p>
 <pre>einf(s) := esup(elower-bounds(s))</pre>
+<h4 id="OPERATORS__el-exp-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-el-exp"><code>el-exp</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the exponential of bxx_ in bxa_</p>
+<pre>el-exp(bxa_, bxx_) := iota(bxl_, converges-to(ba-metric-space(bxa_), vnb-lambda(bxn_, nn, ba-psum(bxa_, exp-term(bxa_, bxx_), bxn_)), bxl_))</pre>
 <h4 id="OPERATORS__el-pow-kernel-primitive-notation-declared-no-def-*"><a class="x" href="DEFINITIONS.html#d-el-pow"><code>el-pow</code></a>  — kernel primitive (notation-declared, no def-*)</h4>
 <p>&gt; _Reads as:_  el-pow()</p>
 <h4 id="OPERATORS__elem-f-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-elem-f"><code>elem-f</code></a>  — def-functoid · element/number-valued</h4>
@@ -1128,6 +1136,9 @@
 <h4 id="OPERATORS__ex-spine-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-ex-spine"><code>ex-spine</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the conjunctive spine of the body mnbb_, with depths</p>
 <pre>ex-spine(mnbb_) := {mnbz_ in cartesian(expr-set, nn): forall([mnbv_ in power(cartesian(expr-set, nn))], [mnbb_, 0] in mnbv_ implies ex-spine-closed(mnbv_) implies mnbz_ in mnbv_)}</pre>
+<h4 id="OPERATORS__exp-term-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-exp-term"><code>exp-term</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the sequence k |-&gt; bxx_^k / k! in bxa_</p>
+<pre>exp-term(bxa_, bxx_) := vnb-lambda(bxj_, nn, (act(bxa_))(recip(factorial(bxj_)), el-pow(bxa_, bxx_, bxj_)))</pre>
 <h4 id="OPERATORS__expr-fv-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-expr-fv"><code>expr-fv</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the free names of mxe_</p>
 <pre>expr-fv(mxe_) := (fv-stage(expr-rank(mxe_)))(mxe_)</pre>
@@ -2957,6 +2968,9 @@
 <h4 id="OPERATORS__seq-zero-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-seq-zero"><code>seq-zero</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the zero sequence of md</p>
 <pre>seq-zero(md) := vnb-lambda(hcn_, nn, vzero(md))</pre>
+<h4 id="OPERATORS__series-cauchy-term-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-series-cauchy-term"><code>series-cauchy-term</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the bxn_-th Cauchy product term of the real sequences bxf_ and bxg_</p>
+<pre>series-cauchy-term(bxf_, bxg_, bxn_) := series-partial-sum(vnb-lambda(bxi_, nn, bxf_(bxi_) * bxg_(nn-minus(bxn_, bxi_))), succ(bxn_))</pre>
 <h4 id="OPERATORS__series-limit-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-series-limit"><code>series-limit</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the sum of the series f</p>
 <pre>series-limit(f) := iota(lm_, lm_ in rr and series-converges-to(f, lm_))</pre>

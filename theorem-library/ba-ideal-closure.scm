@@ -369,4 +369,4 @@
     (dk-ass!)))
 (bic-qed! 'maximal-left-ideal-closed)
 
-(display "\n;; BIC qed failures: ")  
+(display "\n;; BIC qed failures: ") (display *vnb-qed-failures*) (newline)

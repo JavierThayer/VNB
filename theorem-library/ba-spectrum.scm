@@ -600,4 +600,4 @@
   (dk-ass!))
 (bas-qed! 'left-ideal-near-one)
 
-(display "\n;; BAS qed failures: ")  
+(display "\n;; BAS qed failures: ") (display *vnb-qed-failures*) (newline)

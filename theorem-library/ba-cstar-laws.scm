@@ -240,4 +240,4 @@
                           '(IN bcc RR) (list 'IN '(* 1 (+ bcc 1)) 'RR)))))))))
 (bcs-qed! 'bcs-linear-bound-zero)
 
-(display "\n;; BCS qed failures: ")  
+(display "\n;; BCS qed failures: ") (display *vnb-qed-failures*) (newline)

@@ -512,5 +512,5 @@
              (crs))))))))
 (cnf-qed! 'cc-norming-functional)
 
-(display "\n;; CNF qed failures: ")  
+(display "\n;; CNF qed failures: ") (display *vnb-qed-failures*) (newline)
 

@@ -18,6 +18,7 @@ the files at the root and the structure library by theory.
 - [ba-cc-algebra-vocab.scm](structure-library/ba-cc-algebra-vocab.scm)
 - [ba-cx-vocab.scm](structure-library/ba-cx-vocab.scm)
 - [ba-deficiency-vocab.scm](structure-library/ba-deficiency-vocab.scm)
+- [ba-exp-vocab.scm](structure-library/ba-exp-vocab.scm)
 - [ba-ext-vocab.scm](structure-library/ba-ext-vocab.scm)
 - [ba-gns-vocab.scm](structure-library/ba-gns-vocab.scm)
 - [ba-gns2-vocab.scm](structure-library/ba-gns2-vocab.scm)

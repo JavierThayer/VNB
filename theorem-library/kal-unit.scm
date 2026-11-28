@@ -183,4 +183,4 @@
 (kun-law! 'kun-vmul-act-right-pair 'unitization-vmul-act-right 1 2
   (lambda (cs ps) (let ((c (car cs)) (p (car ps)) (q (cadr ps)))
                     (cons (kun-mu p (kun-ac c q)) (kun-ac c (kun-mu p q))))))
-(display "\n;; KUN qed failures: ")  
+(display "\n;; KUN qed failures: ") (display *vnb-qed-failures*) (newline)

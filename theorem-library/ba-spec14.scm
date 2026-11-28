@@ -180,7 +180,7 @@
          (subst (dk-cite! 'meas-vmul-val 'omega 'ca (cadr t) (caddr t) x))
          (list '* (bsd-ev! (cadr t) x) (bsd-ev! (caddr t) x)))
         ((bsd-op? t 'MEAS-ACT)
-         (subst (dk-cite! 'meas-act-val 'omega 'ca (cadr t) (caddr t) x))
+         (let ((av (dk-cite! 'meas-act-val 'omega 'ca (cadr t) (caddr t) x))) (if (dk-contains? (dk-goal) (cadr av)) (subst av)))
          (list '* (cadr t) (bsd-ev! (caddr t) x)))
         ((bsd-op? t 'MEAS-VSTAR)
          (subst (dk-cite! 'meas-vstar-val 'omega 'ca (cadr t) x))

@@ -115,7 +115,7 @@
     (dk-ass!)))
 (fek-qed! 'fek-root-lt)
 
-(display "\n;; FEK part 1 qed failures: ")  
+(display "\n;; FEK part 1 qed failures: ") (display *vnb-qed-failures*) (newline)
 
 ;;; ---- al(m (p+1)) <= al(m)^(p+1) ------------------------------------------------------
 (sp (make-wff (list 'FORALL 'p (list 'IMPLIES '(IN p NN) (list 'FORALL 'al (list 'IMPLIES '(IN al (FUN NN RR))
@@ -484,4 +484,4 @@
   (dk-ass!))
 (fek-qed! 'fekete-lemma)
 
-(display "\n;; FEK qed failures: ")  
+(display "\n;; FEK qed failures: ") (display *vnb-qed-failures*) (newline)

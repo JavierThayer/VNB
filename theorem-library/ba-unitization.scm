@@ -408,4 +408,4 @@
 (bun-unit-law! 'unitization-unit-left #t)
 (bun-unit-law! 'unitization-unit-right #f)
 
-(display "\n;; BUN qed failures: ")  
+(display "\n;; BUN qed failures: ") (display *vnb-qed-failures*) (newline)

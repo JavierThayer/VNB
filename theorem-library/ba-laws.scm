@@ -187,4 +187,4 @@
 (ass)
 (bal-qed! 'bal-uba-complete)
 
-(display "\n;; BAL qed failures: ")  
+(display "\n;; BAL qed failures: ") (display *vnb-qed-failures*) (newline)

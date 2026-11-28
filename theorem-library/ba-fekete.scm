@@ -216,4 +216,4 @@
     (dk-ass!)))
 (baf-qed! 'spectral-radius-limit)
 
-(display "\n;; BAF qed failures: ")  
+(display "\n;; BAF qed failures: ") (display *vnb-qed-failures*) (newline)

@@ -118,7 +118,7 @@
 (define bsz-Bs '(BAIRE-SIGMA (METRIC-TOP s)))
 (define (bsz-val ms a) (list '+ (list '- (list (list-ref ms 0) a) (list (list-ref ms 1) a))
                                 (list '* '+i (list '- (list (list-ref ms 2) a) (list (list-ref ms 3) a)))))
-(define (bsz-nu ms) (list 'VNB-LAMBDA 'bsa_ bsz-Bs (bsz-val ms 'bsa_)))
+(define (bsz-nu-of ms) (list 'VNB-LAMBDA 'bsa_ bsz-Bs (bsz-val ms 'bsa_)))
 (define (bsz-CI m f) (list 'COMPLEX-INTEGRAL bsz-X bsz-Bs m f))
 (define (bsz-R ms f) (list '+ (list '- (bsz-CI (list-ref ms 0) f) (bsz-CI (list-ref ms 1) f))
                               (list '* '+i (list '- (bsz-CI (list-ref ms 2) f) (bsz-CI (list-ref ms 3) f)))))
@@ -158,7 +158,7 @@
 (define bsz-reps
   (map (lambda (m) (dk-pick (lambda (h) (and (dk-head-is? h 'FORALL) (dk-contains? h m) (dk-contains? h 'COMPLEX-INTEGRAL))) "rep"))
        bsz-ms))
-(define bsz-NU (bsz-nu bsz-ms))
+(define bsz-NU (bsz-nu-of bsz-ms))
 (witness! bsz-NU (lambda ()
   (dk-conj-close!
     (lambda ()

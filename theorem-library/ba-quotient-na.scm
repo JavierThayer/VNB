@@ -1656,4 +1656,4 @@
 (dk-ass!)
 (bqn-qed! 'quotient-ba-is-uba-proper)
 
-(display "\n;; BQN qed failures: ")  
+(display "\n;; BQN qed failures: ") (display *vnb-qed-failures*) (newline)

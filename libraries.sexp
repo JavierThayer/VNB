@@ -1536,6 +1536,24 @@
     "theorem-library/ba-spec15"   ; wave 2026-11-25 BA-1125-C
     "theorem-library/ba-spec16"   ; wave 2026-11-25 BA-1125-C
     "theorem-library/ba-spec17"   ; wave 2026-11-25 BA-1125-C
+    "structure-library/ba-exp-vocab"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/ba-exp-a"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/ba-exp-b"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/ba-exp-c"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/ba-exp-d"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/ba-exp-e"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/ba-exp-f"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/ba-exp-g"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/ba-exp-h"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/cps-entire-bounded"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/ba-exp-j"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/ba-exp-k"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/ba-exp-l"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/ba-exp-m"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/ba-exp-n"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/ba-exp-o"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/binom-vandermonde"   ; wave 2026-11-26 BA-1126-G
+    "theorem-library/ba-sqrt-series"   ; wave 2026-11-26 BA-1126-G
     ))
 
 (library strand

@@ -211,4 +211,4 @@
   (dk-ass!))
 (bml-qed! 'lipschitz-closure-image)
 
-(display "\n;; BML qed failures: ")  
+(display "\n;; BML qed failures: ") (display *vnb-qed-failures*) (newline)

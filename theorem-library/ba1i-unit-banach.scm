@@ -304,4 +304,4 @@
                        (b1u-guard (expression->string (dk-goal-of l)) b1u-close-leaf!))))
           (dk-open-leaves))
 (b1u-qed! 'unitization-is-unital-banach-algebra)
-(display "\n;; B1U qed failures: ")  
+(display "\n;; B1U qed failures: ") (display *vnb-qed-failures*) (newline)

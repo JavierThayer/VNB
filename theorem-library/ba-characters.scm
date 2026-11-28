@@ -1411,4 +1411,4 @@
       (dk-ass!))))
 (bch-qed! 'character-norm-one)
 
-(display "\n;; BCH qed failures: ")  
+(display "\n;; BCH qed failures: ") (display *vnb-qed-failures*) (newline)

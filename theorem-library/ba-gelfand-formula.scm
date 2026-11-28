@@ -1346,4 +1346,4 @@
   (dk-conj-close! (lambda () (dk-ass!))))
 (bgf-qed! 'gelfand-formula)
 
-(display "\n;; BGF qed failures: ")  
+(display "\n;; BGF qed failures: ") (display *vnb-qed-failures*) (newline)

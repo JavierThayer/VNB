@@ -271,9 +271,9 @@
 ;;; ---- the two sigma-algebras agree ----------------------------------------------------------------------------
 (define bbb-BA '(BAIRE-SIGMA (METRIC-TOP s)))
 (define bbb-BO '(BOREL-SETS s))
-(define bbb-ZS '(ZERO-SETS (METRIC-TOP s)))
+(define bbb-zsets '(ZERO-SETS (METRIC-TOP s)))
 (define bbb-OPS '(SEP mou_ (POWER (PTS s)) (IS-OPEN s mou_)))
-(define bbb-SGz (list 'SIGMA-GENERATED bbb-P bbb-ZS))
+(define bbb-SGz (list 'SIGMA-GENERATED bbb-P bbb-zsets))
 (define bbb-SGo (list 'SIGMA-GENERATED bbb-Ps bbb-OPS))
 (define (bbb-subset! a b mem)            ; (SUBSET a b) from MEM, called on the eigenvariable of x in a
   (dk-have! (list 'FORALL 'bbx_ (list 'IMPLIES (list 'IN 'bbx_ a) (list 'IN 'bbx_ b)))
@@ -289,11 +289,11 @@
 (dk-cite! 'baire-sigma-unfold bbb-mt)
 (dk-have! (list '== bbb-BO bbb-SGo) (lambda () (mac 'BOREL-SETS) (if (not (bbb-done?)) (qrfl))))
 ;; Baire sets are Borel
-(bbb-subset! bbb-ZS bbb-BO (lambda (z) (dk-cite! 'zero-set-borel-metric 's z) (bbb-ass!)))
+(bbb-subset! bbb-zsets bbb-BO (lambda (z) (dk-cite! 'zero-set-borel-metric 's z) (bbb-ass!)))
 (bbb-subset! bbb-BA bbb-BO
   (lambda (a)
     (dk-have! (list 'IN a bbb-SGz) (lambda () (bbb-sa! (list '== bbb-SGz bbb-BA))))
-    (dk-cite! 'sigma-generated-in-every bbb-P bbb-ZS a bbb-BO)
+    (dk-cite! 'sigma-generated-in-every bbb-P bbb-zsets a bbb-BO)
     (bbb-ass!)))
 ;; Borel sets are Baire: an open u is the complement of a closed F, and F is a zero set or empty
 (bbb-subset! bbb-OPS bbb-BA
@@ -313,8 +313,8 @@
       (use-em (list 'FORSOME 'bbz_ (list 'IN 'bbz_ F))
         (lambda ()
           (dk-cite! 'closed-zero-set-metric 's F)
-          (dk-cite! 'subset-mem-fwd bbb-ZS (list 'POWER bbb-P) F)
-          (dk-cite! 'mbp-gen-in-sigma bbb-P bbb-ZS F)
+          (dk-cite! 'subset-mem-fwd bbb-zsets (list 'POWER bbb-P) F)
+          (dk-cite! 'mbp-gen-in-sigma bbb-P bbb-zsets F)
           (dk-have! (list 'IN F bbb-BA) (lambda () (bbb-sa! (list '== bbb-BA bbb-SGz))))
           (finish!))
         (lambda ()

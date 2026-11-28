@@ -267,4 +267,4 @@
              (e2 (dk-rewrite-h! e1 (kal-st s1) kal-o)))
         (dk-rewrite-h! e2 (kal-mu s1 kal-o) s1)))))
 
-(display "\n;; KAL qed failures: ")  
+(display "\n;; KAL qed failures: ") (display *vnb-qed-failures*) (newline)

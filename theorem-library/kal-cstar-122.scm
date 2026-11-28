@@ -150,4 +150,4 @@
 (dk-cite! 'character-preserves-involution 'a 'c 'x)
 (dk-ass!)
 (kcs-qed! 'ccsa-character-preserves-involution)
-(display "\n;; KCS qed failures: ")  
+(display "\n;; KCS qed failures: ") (display *vnb-qed-failures*) (newline)

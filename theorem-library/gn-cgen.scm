@@ -179,7 +179,7 @@
                   (lambda (s)
                     (let ((c (begin
                                     (gnc-inst (gnc-clause! s 6) y))))
-                      (detach-with! (begin (dk-have! c (lambda () (dk-peel!) (dk-apply! (gnc-clause! s 6) y) (gnc-ass!))) c)
+                      (let ((gnc-ch (begin (dk-have! c (lambda () (dk-peel!) (dk-apply! (gnc-clause! s 6) y) (gnc-ass!))) c))) (detach-with! gnc-ch   ; let-bound: compiled by MIT Scheme 12.1 the (begin ...) operand read s wrong (EXAM-1127-REPORT)
                         (lambda ()
                           (let* ((ls2 (dk-peel!))
                                  (e (cadr (car (filter (lambda (h) (dk-head-is? h 'POS-RR)) ls2))))
@@ -187,7 +187,7 @@
                             (dk-split-all!)
                             (gnc-in-s! w s)
                             (ew w)
-                            (dk-conj-close! (lambda () (gnc-ass!)))))))))))))))))
+                            (dk-conj-close! (lambda () (gnc-ass!))))))))))))))))))
 (gnc-qed! 'cstar-gen-closed-star-subalgebra)
 
 ;;; ==== the commutant of a *-closed set is a norm-closed unital *-subalgebra set ===========================

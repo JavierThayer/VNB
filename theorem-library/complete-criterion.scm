@@ -212,4 +212,4 @@
   (dk-ass!))
 (cmc-qed! 'nag-complete-of-summable-increments)
 
-(display "\n;; CMC qed failures: ")  
+(display "\n;; CMC qed failures: ") (display *vnb-qed-failures*) (newline)

@@ -27315,9 +27315,41 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 \noindent\textbf{Deviation from the notes.} BINOM-RR(alpha, k) (structure-library/ba-binom-vocab) is the real binomial coefficient by recursion: BINOM-RR(alpha, k + 1) = BINOM-RR(alpha, k) (alpha - k) / (k + 1). The series is summed from k = 0 (the term 1 does not affect convergence). Not the notes' route through sqrt(1 - theta) and theta -$>$ 1: with a\_k = |binom(1/2, k)|, (k + 2) a\_(k+2) = (k + 1/2) a\_(k+1), so S\_(m+1) + 2 (m + 1) a\_(m+1) = 2 and the partial sums are bounded by 2.
 %
 \renewcommand{\thethm}{1.33}
-\begin{prop}[{Square root of 1 + a for ||a|| $<$= 1}]\label{thm:sqrt-one-plus-closed-ball}
+\begin{prop}[{Square root of 1 + a for ||a|| $<$= 1}]\label{thm:binom-sqrt-series}
 %
 \leavevmode
+\vnbpart{\texttt{binom-sqrt-series}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall a.; \forall y \in \operatorname{vec}(a). \\ \quad (\operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(a) \wedge (\operatorname{vnrm}(a)(y) \leq 1)) \Rightarrow  \\ \quad \quad \operatorname{series\text{-}converges}((\lambda k \in \mathbb{N}.\; \\ \quad \quad \quad \quad \operatorname{vnrm}(a)((\lambda \mathit{sqk} \in \mathbb{N}.\; \operatorname{act}(a)(\binom{1/2}{\mathit{sqk}}, {y}^{\mathit{sqk}}))(k)))) \wedge \\ \quad \quad \exists b \in \operatorname{vec}(a). \\ \quad \quad \quad \operatorname{converges\text{-}to}(\operatorname{ba\text{-}metric\text{-}space}(a), \\ \quad \quad \quad \quad (\lambda n \in \mathbb{N}.\; \\ \quad \quad \quad \quad \quad \sum_{k < n} {(\lambda \mathit{sqk} \in \mathbb{N}.\; \operatorname{act}(a)(\binom{1/2}{\mathit{sqk}}, {y}^{\mathit{sqk}}))}(k)), \\ \quad \quad \quad \quad b) \wedge \\ \quad \quad \quad \cdot_{a}(b, b) = \operatorname{vadd}(a)(1_{a}, y) \wedge \\ \quad \quad \quad \forall x \in \operatorname{vec}(a). \\ \quad \quad \quad \quad (\cdot_{a}(x, y) = \cdot_{a}(y, x)) \Rightarrow (\cdot_{a}(x, b) = \cdot_{a}(b, x)) \end{array}}
+\vnbpart{\texttt{binom-sqrt-series-uiba}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall b, y. \\ \quad (\operatorname{is\text{-}unital\text{-}involutive\text{-}banach\text{-}algebra}(b) \wedge (\operatorname{is\text{-}self\text{-}adjoint\text{-}el}(b, y) \wedge (\operatorname{vnrm}(b)(y) \leq 1))) \Rightarrow  \\ \quad \quad \exists \mathit{sqb} \in \operatorname{vec}(b). \\ \quad \quad \quad \operatorname{converges\text{-}to}(\operatorname{ba\text{-}metric\text{-}space}(\operatorname{uiba\text{-}as\text{-}uba}(b)), \\ \quad \quad \quad \quad (\lambda n \in \mathbb{N}.\; \\ \quad \quad \quad \quad \quad \sum_{k < n} {(\lambda k \in \mathbb{N}.\; \operatorname{act}(\operatorname{uiba\text{-}as\text{-}uba}(b))(\binom{1/2}{k}, {y}^{k}))}(k)), \\ \quad \quad \quad \quad \mathit{sqb}) \wedge \\ \quad \quad \quad \cdot_{b}(\mathit{sqb}, \mathit{sqb}) = \operatorname{vadd}(b)(1_{b}, y) \wedge \\ \quad \quad \quad \operatorname{is\text{-}self\text{-}adjoint\text{-}el}(b, \mathit{sqb}) \end{array}}
+\vnbpart{\texttt{binom-sqrt-series-self-adjoint}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall b, y, q. \\ \quad \operatorname{is\text{-}unital\text{-}involutive\text{-}banach\text{-}algebra}(b) \wedge \\ \quad \operatorname{is\text{-}self\text{-}adjoint\text{-}el}(b, y) \wedge \\ \quad \operatorname{converges\text{-}to}(\operatorname{ba\text{-}metric\text{-}space}(\operatorname{uiba\text{-}as\text{-}uba}(b)), \\ \quad \quad (\lambda n \in \mathbb{N}.\; \\ \quad \quad \quad \sum_{k < n} {(\lambda k \in \mathbb{N}.\; \operatorname{act}(\operatorname{uiba\text{-}as\text{-}uba}(b))(\binom{1/2}{k}, {y}^{k}))}(k)), \\ \quad \quad q) \Rightarrow \\ \quad \quad \operatorname{is\text{-}self\text{-}adjoint\text{-}el}(b, q) \end{array}}
+\vnbpart{\texttt{binom-sqrt-psum-self-adjoint}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall n \in \mathbb{N}, b, y. \\ \quad (\operatorname{is\text{-}unital\text{-}involutive\text{-}banach\text{-}algebra}(b) \wedge \operatorname{is\text{-}self\text{-}adjoint\text{-}el}(b, y)) \Rightarrow  \\ \quad \quad {}^{*_{b}}(\sum_{k < n} {(\lambda k \in \mathbb{N}.\; \operatorname{act}(\operatorname{uiba\text{-}as\text{-}uba}(b))(\binom{1/2}{k}, {y}^{k}))}(k)) \\ \quad \quad =\; \sum_{k < n} {(\lambda k \in \mathbb{N}.\; \operatorname{act}(\operatorname{uiba\text{-}as\text{-}uba}(b))(\binom{1/2}{k}, {y}^{k}))}(k) \end{array}}
+\vnbpart{\texttt{binom-sqrt-psum-commute}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall n \in \mathbb{N}, a.; \forall y, x \in \operatorname{vec}(a). \\ \quad (\operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(a) \wedge (\cdot_{a}(x, y) = \cdot_{a}(y, x))) \Rightarrow  \\ \quad \quad \cdot_{a}(x, \sum_{k < n} {(\lambda k \in \mathbb{N}.\; \operatorname{act}(a)(\binom{1/2}{k}, {y}^{k}))}(k)) \\ \quad \quad =\; \cdot_{a}(\sum_{k < n} {(\lambda k \in \mathbb{N}.\; \operatorname{act}(a)(\binom{1/2}{k}, {y}^{k}))}(k), x) \end{array}}
+\vnbpart{\texttt{binom-sqrt-abs-converges}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall a.; \forall y \in \operatorname{vec}(a). \\ \quad (\operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(a) \wedge (\operatorname{vnrm}(a)(y) \leq 1)) \Rightarrow  \\ \quad \quad \operatorname{series\text{-}converges}((\lambda k \in \mathbb{N}.\; \\ \quad \quad \quad \quad \operatorname{vnrm}(a)((\lambda \mathit{sqk} \in \mathbb{N}.\; \operatorname{act}(a)(\binom{1/2}{\mathit{sqk}}, {y}^{\mathit{sqk}}))(k)))) \end{array}}
+\vnbpart{\texttt{binom-sqrt-cauchy-term}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall m \in \mathbb{N}, a.; \forall y \in \operatorname{vec}(a). \\ \quad \operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(a) \Rightarrow  \\ \quad \quad \sum_{i \le m} {(\lambda k \in \mathbb{N}.\; \operatorname{act}(a)(\binom{1/2}{k}, {y}^{k}))}(i)\,{(\lambda k \in \mathbb{N}.\; \operatorname{act}(a)(\binom{1/2}{k}, {y}^{k}))}(m - i) \\ \quad \quad =\; \operatorname{act}(a)(\binom{1}{m}, {y}^{m}) \end{array}}
+\vnbpart{\texttt{binom-sqrt-cauchy-psum}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall n \in \mathbb{N}, a.; \forall y \in \operatorname{vec}(a). \\ \quad \operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(a) \Rightarrow  \\ \quad \quad \sum_{k < ((n + 1) + 1)} {(\lambda m \in \mathbb{N}.\; \sum_{i \le m} {(\lambda k \in \mathbb{N}.\; \operatorname{act}(a)(\binom{1/2}{k}, {y}^{k}))}(i)\,{(\lambda k \in \mathbb{N}.\; \operatorname{act}(a)(\binom{1/2}{k}, {y}^{k}))}(m - i))}(k) \\ \quad \quad =\; \operatorname{vadd}(a)(1_{a}, y) \end{array}}
+\vnbpart{\texttt{ba-psum-act-real}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall n \in \mathbb{N}, a.; \forall x \in \operatorname{vec}(a), d, h. \\ \quad \operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(a) \wedge \\ \quad \forall k \in \mathbb{N}.\; (d(k) \in \mathbb{R}) \wedge \\ \quad \forall k \in \mathbb{N}.\; ((k < n) \Rightarrow (h(k) = \operatorname{act}(a)(d(k), x))) \Rightarrow \\ \quad \quad \sum_{k < n} {h}(k) = \operatorname{act}(a)(\operatorname{series\text{-}partial\text{-}sum}(d, n), x) \end{array}}
+\vnbpart{\texttt{binom-rr-vandermonde}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall k \in \mathbb{N}, r, s \in \mathbb{R}. \\ \quad \binom{(r + s)}{k} \\ \quad =\; \operatorname{series\text{-}partial\text{-}sum}((\lambda j \in \mathbb{N}.\; (\binom{r}{j} \cdot \binom{s}{\operatorname{nn\text{-}minus}(k, j)})), (k + 1)) \end{array}}
+\vnbpart{\texttt{binom-rr-vandermonde-step}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall k \in \mathbb{N}, r, s \in \mathbb{R}. \\ \quad (k + 1) \cdot \operatorname{series\text{-}partial\text{-}sum}((\lambda j \in \mathbb{N}.\; (\binom{r}{j} \cdot \binom{s}{\operatorname{nn\text{-}minus}((k + 1), j)})), ((k + 1) + 1)) \\ \quad =\; ((r + s) + -k) \cdot \operatorname{series\text{-}partial\text{-}sum}((\lambda j \in \mathbb{N}.\; (\binom{r}{j} \cdot \binom{s}{\operatorname{nn\text{-}minus}(k, j)})), (k + 1)) \end{array}}
+\vnbpart{\texttt{binom-half-vandermonde}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall k \in \mathbb{N}. \\ \quad \operatorname{series\text{-}partial\text{-}sum}((\lambda j \in \mathbb{N}.\; (\binom{1/2}{j} \cdot \binom{1/2}{\operatorname{nn\text{-}minus}(k, j)})), \\ \quad \quad (k + 1)) \\ \quad =\; \binom{1}{k} \end{array}}
+\vnbpart{\texttt{binom-one-one}}
+\vnbstmt{\binom{1}{1} = 1}
+\vnbpart{\texttt{binom-one-vanish}}
+\vnbstmt{\forall k \in \mathbb{N}.\; (\binom{1}{((k + 1) + 1)} = 0)}
+\vnbpart{\texttt{cauchy-product-converges}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall a, f, g.; \forall p, q \in \operatorname{vec}(a). \\ \quad \operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(a) \wedge \\ \quad \forall k \in \mathbb{N}.\; (f(k) \in \operatorname{vec}(a)) \wedge \\ \quad \forall k \in \mathbb{N}.\; (g(k) \in \operatorname{vec}(a)) \wedge \\ \quad \operatorname{series\text{-}converges}((\lambda k \in \mathbb{N}.\; \operatorname{vnrm}(a)(f(k)))) \wedge \\ \quad \operatorname{series\text{-}converges}((\lambda k \in \mathbb{N}.\; \operatorname{vnrm}(a)(g(k)))) \wedge \\ \quad \operatorname{converges\text{-}to}(\operatorname{ba\text{-}metric\text{-}space}(a), (\lambda n \in \mathbb{N}.\; \sum_{k < n} {f}(k)), p) \wedge \\ \quad \operatorname{converges\text{-}to}(\operatorname{ba\text{-}metric\text{-}space}(a), (\lambda n \in \mathbb{N}.\; \sum_{k < n} {g}(k)), q) \Rightarrow \\ \quad \quad \operatorname{converges\text{-}to}(\operatorname{ba\text{-}metric\text{-}space}(a), \\ \quad \quad \quad (\lambda n \in \mathbb{N}.\; \sum_{k < n} {(\lambda m \in \mathbb{N}.\; \sum_{i \le m} {f}(i)\,{g}(m - i))}(k)), \\ \quad \quad \quad \cdot_{a}(p, q)) \end{array}}
+\vnbpart{\texttt{ba-abs-series-converges}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall a, f. \\ \quad \operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(a) \wedge \\ \quad \forall k \in \mathbb{N}.\; (f(k) \in \operatorname{vec}(a)) \wedge \\ \quad \operatorname{series\text{-}converges}((\lambda k \in \mathbb{N}.\; \operatorname{vnrm}(a)(f(k)))) \Rightarrow \\ \quad \quad \operatorname{converges}(\operatorname{ba\text{-}metric\text{-}space}(a), (\lambda n \in \mathbb{N}.\; \sum_{k < n} {f}(k))) \end{array}}
 \vnbpart{\texttt{sqrt-one-plus-closed-ball}}
 \vnbstmt{\begin{array}{@{}l@{}} \forall a.; \forall y \in \operatorname{vec}(a). \\ \quad (\operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(a) \wedge (\operatorname{vnrm}(a)(y) \leq 1)) \Rightarrow  \\ \quad \quad \exists q \in \operatorname{vec}(a).\; (\cdot_{a}(q, q) = \operatorname{vadd}(a)(1_{a}, y)) \end{array}}
 \vnbpart{\texttt{sqrt-one-minus-closed-ball}}
@@ -27342,12 +27374,142 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 \vnbstmt{\begin{array}{@{}l@{}} \forall a.; \forall y \in \operatorname{vec}(a). \\ \quad (\operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(a) \wedge (\operatorname{vnrm}(a)(y) < 1)) \Rightarrow  \\ \quad \quad \exists b \in \operatorname{vec}(a).\; (\cdot_{a}(b, b) = \operatorname{vadd}(a)(1_{a}, \operatorname{vneg}(a)(y))) \end{array}}
 \vnbpart{\texttt{uiba-one-minus-sa-square}}
 \vnbstmt{\begin{array}{@{}l@{}} \forall a.; \forall y \in \operatorname{vec}(a). \\ \quad (\operatorname{is\text{-}unital\text{-}involutive\text{-}banach\text{-}algebra}(a) \wedge (({}^{*_{a}}(y) = y) \wedge (\operatorname{vnrm}(a)(y) < 1))) \Rightarrow  \\ \quad \quad \exists b \in \operatorname{vec}(a). \\ \quad \quad \quad ({}^{*_{a}}(b) = b) \wedge (\cdot_{a}(b, b) = \operatorname{vadd}(a)(1_{a}, \operatorname{vneg}(a)(y))) \end{array}}
+\vnbpart{\texttt{ba-cauchy-sum}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall n \in \mathbb{N}, a, f, g. \\ \quad \operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(a) \wedge \\ \quad \forall k \in \mathbb{N}.\; (f(k) \in \operatorname{vec}(a)) \wedge \\ \quad \forall k \in \mathbb{N}.\; (g(k) \in \operatorname{vec}(a)) \Rightarrow \\ \quad \quad \sum_{k < n} {(\lambda m \in \mathbb{N}.\; \sum_{i \le m} {f}(i)\,{g}(m - i))}(k) \\ \quad \quad =\; \sum_{k < n} {(\lambda j \in \mathbb{N}.\; \cdot_{a}(f(j), \sum_{k < \operatorname{nn\text{-}minus}(n, j)} {g}(k)))}(k) \end{array}}
 %
 \end{prop}
 %
 \begin{proof}
 %
 The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{\vnbproofpart{\texttt{binom-sqrt-series}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}sqrt-\allowbreak{}series.scm} --- 157 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{ban-ms}, \texttt{binom-sqrt-abs-converges}, \texttt{binom-rr-in-rr}, \texttt{rr-subset-cc}, \texttt{bae-el-pow-type}, \texttt{kal-uba-act-in}, \texttt{ba-abs-series-converges}, \texttt{ban-pts}, \texttt{kal-uba-vone-in}, \texttt{kal-uba-vadd-in}, \texttt{kal-uba-vmul-in}, \texttt{cauchy-product-converges}, \texttt{nn-succ-closed}, \texttt{nn-in-rr}, \texttt{nn-zero-le}, \texttt{nn-succ-plus-one}, \texttt{binom-sqrt-cauchy-psum}, \texttt{limit-of-frequent-value}, \texttt{nn-is-set}, \texttt{ba-psum-type}, \texttt{ban-lmul-conv}, \texttt{binom-sqrt-psum-commute}, \texttt{ban-rmul-conv}, \texttt{metric-limit-unique}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{binom-sqrt-series-uiba}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}sqrt-\allowbreak{}series.scm} --- 83 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{bcs-uiba-is-uba}, \texttt{bcs-uu-vec}, \texttt{bcs-uu-vadd}, \texttt{bcs-uu-act}, \texttt{bcs-uu-vneg}, \texttt{bcs-uu-vnrm}, \texttt{bcs-uu-vzero}, \texttt{bcs-uu-vmul}, \texttt{bcs-uu-vone}, \texttt{binom-sqrt-series}, \texttt{binom-sqrt-series-self-adjoint}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{binom-sqrt-series-self-adjoint}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}sqrt-\allowbreak{}series.scm} --- 218 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{bcs-uiba-is-uba}, \texttt{bcs-uu-vec}, \texttt{bcs-uu-vadd}, \texttt{bcs-uu-act}, \texttt{bcs-uu-vneg}, \texttt{bcs-uu-vnrm}, \texttt{bcs-uu-vzero}, \texttt{ban-ms}, \texttt{ban-pts}, \texttt{kal-uiba-vstar-in}, \texttt{nn-is-set}, \texttt{binom-rr-in-rr}, \texttt{rr-subset-cc}, \texttt{bae-el-pow-type}, \texttt{kal-uba-act-in}, \texttt{ba-psum-type}, \texttt{binom-sqrt-psum-self-adjoint}, \texttt{ban-dist}, \texttt{kal-uiba-vneg-in}, \texttt{kal-uiba-vadd-in}, \texttt{kal-uiba-vneg-act}, \texttt{kal-uiba-act-in}, \texttt{kal-uiba-star-vadd}, \texttt{kal-uiba-star-act}, \texttt{cc-conjugate-fixes-rr}, \texttt{kal-uiba-act-one}, \texttt{bcs-uiba-star-norm}, \texttt{bcp-u-bae-vnrm-type}, \texttt{ms-converges-of-scaled}, \texttt{metric-limit-unique}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{binom-sqrt-psum-self-adjoint}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}sqrt-\allowbreak{}series.scm} --- 146 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{bcs-uiba-is-uba}, \texttt{bcs-uu-vec}, \texttt{bcs-uu-vadd}, \texttt{bcs-uu-act}, \texttt{bcs-uu-vneg}, \texttt{bcs-uu-vnrm}, \texttt{bcs-uu-vzero}, \texttt{kal-uiba-star-zero}, \texttt{binom-rr-in-rr}, \texttt{rr-subset-cc}, \texttt{bae-el-pow-type}, \texttt{kal-uba-act-in}, \texttt{ba-psum-type}, \texttt{b2r-el-pow-view}, \texttt{kal-uiba-act-in}, \texttt{kal-uiba-star-vadd}, \texttt{kal-uiba-star-act}, \texttt{cc-conjugate-of-real}, \texttt{b2r-el-pow-sa}, \texttt{kal-uiba-vadd-in}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{binom-sqrt-psum-commute}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}sqrt-\allowbreak{}series.scm} --- 85 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{binom-rr-in-rr}, \texttt{rr-subset-cc}, \texttt{bae-el-pow-type}, \texttt{kal-uba-act-in}, \texttt{kal-uba-vmul-in}, \texttt{ba-psum-lmul}, \texttt{el-pow-commute}, \texttt{kal-uba-mul-act-r}, \texttt{kal-uba-mul-act-l}, \texttt{ba-psum-rmul}, \texttt{ba-psum-type}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{binom-sqrt-abs-converges}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}sqrt-\allowbreak{}series.scm} --- 146 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{bae-vnrm-type}, \texttt{bal-uba-vnrm-nonneg}, \texttt{bal-uba-scal-pin}, \texttt{nn-is-set}, \texttt{binom-rr-in-rr}, \texttt{rr-subset-cc}, \texttt{bae-el-pow-type}, \texttt{kal-uba-act-in}, \texttt{rr-abs-closed}, \texttt{power-real-closed}, \texttt{bal-uba-vnrm-homog}, \texttt{rr-magnitude-is-abs}, \texttt{rr-abs-nonneg}, \texttt{bae-el-pow-norm}, \texttt{rr-power-le-one}, \texttt{rr-mul-le-right}, \texttt{rr-mul-in-rr}, \texttt{series-partial-sum-le-below}, \texttt{binom-half-partial-sum-bound}, \texttt{series-partial-sum-in-rr-ptwise}, \texttt{series-bounded-converges}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{binom-sqrt-cauchy-term}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}sqrt-\allowbreak{}series.scm} --- 99 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{cauchy-term-unfold}, \texttt{nn-succ-closed}, \texttt{bae-el-pow-type}, \texttt{binom-rr-in-rr}, \texttt{nn-minus-in-nn}, \texttt{rr-mul-in-rr}, \texttt{nn-lt-succ-le}, \texttt{nn-in-rr}, \texttt{nn-succ-plus-one}, \texttt{nn-minus-add-back}, \texttt{baf-el-pow-add}, \texttt{rr-subset-cc}, \texttt{kal-uba-act-in}, \texttt{kal-uba-mul-act-l}, \texttt{kal-uba-mul-act-r}, \texttt{kal-uba-vmul-in}, \texttt{kal-uba-act-mul}, \texttt{cc-mul-closed}, \texttt{ba-psum-act-real}, \texttt{binom-half-vandermonde}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{binom-sqrt-cauchy-psum}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}sqrt-\allowbreak{}series.scm} --- 120 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{nn-zero-in}, \texttt{nn-succ-closed}, \texttt{binom-sqrt-cauchy-term}, \texttt{nn-succ-plus-one}, \texttt{binom-one-one}, \texttt{bae-el-pow-one}, \texttt{kal-uba-vone-in}, \texttt{kal-uba-act-one}, \texttt{kal-uba-add-zero-l}, \texttt{kal-uba-vadd-in}, \texttt{kal-uba-act-in}, \texttt{binom-one-vanish}, \texttt{bae-el-pow-type}, \texttt{kal-uba-act-zero}, \texttt{kal-uba-add-zero-r}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{ba-psum-act-real}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}sqrt-\allowbreak{}series.scm} --- 84 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{series-partial-sum-zero}, \texttt{kal-uba-act-zero}, \texttt{nn-in-rr}, \texttt{nn-zero-le}, \texttt{nn-succ-closed}, \texttt{nn-succ-plus-one}, \texttt{series-partial-sum-in-rr-ptwise}, \texttt{series-partial-sum-succ}, \texttt{rr-subset-cc}, \texttt{kal-uba-act-add}, \texttt{cc-add-closed}, \texttt{kal-uba-act-in}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{binom-rr-vandermonde}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/binom-\allowbreak{}vandermonde.scm} --- 104 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{nn-zero-in}, \texttt{rr-add-in-rr}, \texttt{binom-rr-in-rr}, \texttt{nn-minus-in-nn}, \texttt{rr-mul-in-rr}, \texttt{series-partial-sum-in-rr-ptwise}, \texttt{series-partial-sum-succ}, \texttt{series-partial-sum-zero}, \texttt{nn-minus-self}, \texttt{nn-succ-closed}, \texttt{nn-in-rr}, \texttt{binom-rr-step}, \texttt{binom-rr-vandermonde-step}, \texttt{nn-zero-le}, \texttt{nn-succ-plus-one}, \texttt{rr-zero-in}, \texttt{rr-lt-irrefl}, \texttt{rr-cancel-mul-left}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{ineq}, \texttt{arith}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{binom-rr-vandermonde-step}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/binom-\allowbreak{}vandermonde.scm} --- 632 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{nn-succ-closed}, \texttt{nn-in-rr}, \texttt{rr-add-in-rr}, \texttt{rr-neg-closed}, \texttt{binom-rr-in-rr}, \texttt{nn-minus-in-nn}, \texttt{rr-mul-in-rr}, \texttt{series-partial-sum-scale-ptwise}, \texttt{nn-lt-succ-le}, \texttt{nn-succ-plus-one}, \texttt{nn-minus-add-back}, \texttt{vandermonde-split-identity}, \texttt{series-partial-sum-agree-below}, \texttt{series-partial-sum-add-ptwise}, \texttt{nn-is-set}, \texttt{series-partial-sum-shift}, \texttt{nn-minus-succ-both}, \texttt{binom-rr-step}, \texttt{series-partial-sum-in-rr-ptwise}, \texttt{series-partial-sum-succ}, \texttt{nn-minus-succ-left}, \texttt{vandermonde-merge-identity}, \texttt{nn-zero-in}, \texttt{nn-minus-self}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{crs}, \texttt{arith}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{binom-half-vandermonde}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/binom-\allowbreak{}vandermonde.scm} --- 24 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{binom-rr-vandermonde}, \texttt{binom-rr-in-rr}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{binom-one-one}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/binom-\allowbreak{}vandermonde.scm} --- 60 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{nn-zero-in}, \texttt{binom-rr-step}, \texttt{nn-succ-closed}, \texttt{nn-succ-plus-one}, \texttt{nn-one-in}, \texttt{binom-rr-in-rr}, \texttt{rr-leq-antisymmetric}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{binom-one-vanish}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/binom-\allowbreak{}vandermonde.scm} --- 97 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{nn-zero-in}, \texttt{nn-succ-closed}, \texttt{nn-in-rr}, \texttt{binom-rr-in-rr}, \texttt{binom-rr-step}, \texttt{rr-neg-closed}, \texttt{rr-add-in-rr}, \texttt{nn-succ-plus-one}, \texttt{nn-zero-le}, \texttt{rr-lt-irrefl}, \texttt{rr-cancel-mul-left}, \texttt{rr-zero-in}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{cauchy-product-converges}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}d.scm} --- 860 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{ban-ms}, \texttt{kal-uba-vmul-in}, \texttt{ban-pts}, \texttt{nn-is-set}, \texttt{bae-vnrm-type}, \texttt{ba-psum-type}, \texttt{kal-uba-vneg-in}, \texttt{kal-uba-vadd-in}, \texttt{bal-uba-vnrm-nonneg}, \texttt{cauchy-term-unfold}, \texttt{nn-minus-in-nn}, \texttt{nn-succ-closed}, \texttt{series-partial-sum-bounded}, \texttt{rr-add-in-rr}, \texttt{bal-uba-vnrm-triangle}, \texttt{ban-neg-norm}, \texttt{ba-psum-norm-le}, \texttt{series-partial-sum-in-rr-ptwise}, \texttt{converges-dist-null-fwd}, \texttt{ban-dist}, \texttt{rr-zero-in}, \texttt{rr-limit-ptwise-eq}, \texttt{series-convolution-null-ms}, \texttt{rr-mul-in-rr}, \texttt{ban-rmul-conv}, \texttt{rr-null-sum}, \texttt{converges-dist-null-bwd}, \texttt{kal-uba-vneg-act}, \texttt{kal-uba-act-in}, \texttt{kal-uba-add-assoc}, \texttt{kal-uba-act-one}, \texttt{kal-uba-add-comm}, \texttt{kal-uba-act-add}, \texttt{cc-add-closed}, \texttt{kal-uba-act-zero}, \texttt{kal-uba-vzero-in}, \texttt{kal-uba-add-zero-l}, \texttt{ba-cauchy-sum}, \texttt{ba-psum-rmul}, \texttt{ban-mul-sub-left}, \texttt{ba-psum-sub}, \texttt{bal-uba-vnrm-submult}, \texttt{rr-null-squeeze}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{ba-abs-series-converges}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}d.scm} --- 142 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{ban-ms}, \texttt{nn-is-set}, \texttt{ba-psum-type}, \texttt{ban-pts}, \texttt{bae-vnrm-type}, \texttt{bal-uba-complete}, \texttt{summable-bound-converges}, \texttt{nn-succ-closed}, \texttt{kal-uba-vadd-in}, \texttt{ban-dist}, \texttt{ban-dist-sym}, \texttt{kal-uba-vneg-act}, \texttt{kal-uba-act-in}, \texttt{kal-uba-add-assoc}, \texttt{kal-uba-act-one}, \texttt{kal-uba-add-comm}, \texttt{kal-uba-act-add}, \texttt{cc-add-closed}, \texttt{kal-uba-act-zero}, \texttt{kal-uba-vzero-in}, \texttt{kal-uba-add-zero-l}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
 %
 \vnbprf{\vnbproofpart{\texttt{sqrt-one-plus-closed-ball}}}
 %
@@ -27445,9 +27607,17 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 \vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
 %
+\vnbprf{\vnbproofpart{\texttt{ba-cauchy-sum}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}b.scm} --- 182 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{nn-succ-closed}, \texttt{cauchy-term-unfold}, \texttt{nn-minus-self}, \texttt{nn-minus-succ-self}, \texttt{ba-psum-one}, \texttt{nn-minus-in-nn}, \texttt{ba-psum-type}, \texttt{kal-uba-vmul-in}, \texttt{nn-in-rr}, \texttt{nn-zero-le}, \texttt{nn-minus-succ-left}, \texttt{kal-uba-mul-dist-l}, \texttt{kal-uba-act-one}, \texttt{kal-uba-vadd-in}, \texttt{kal-uba-act-in}, \texttt{ba-psum-add}, \texttt{nn-zero-in}, \texttt{kal-uba-add-assoc}, \texttt{kal-uba-add-comm}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} Existence only, in any unital Banach algebra: ||a|| $<$= 1 gives b with b b = 1 + a (sqrt-one-plus-closed-ball). Not the notes' b: b = 1 - z where z is the limit of the half-square iteration z\_(n+1) = (1/2)(-a + z\_n z\_n) of ba4-sqrt, which converges on the closed ball because ||z\_n|| $<$= q\_n and ||z\_(n+1) - z\_n|| $<$= q\_(n+1) - q\_n for the real majorant q\_(n+1) = (1/2)(||a|| + q\_n\textasciicircum{}2) $<$= 1 (HALF-SQ-MAJ). Missing: (i) b as the sum of 1 + sum\_k binom(1/2, k) a\textasciicircum{}k and its absolute convergence in A; this needs the Cauchy product of absolutely convergent series in a Banach algebra, the real Vandermonde identity sum\_(j + l = k) binom(1/2, j) binom(1/2, l) = binom(1, k) and an A-valued partial-sum recursion, none built; (ii) the clause 'if a commutes with x so does b'; (iii) the clause 'b in A\_sa when a in A\_sa' (uiba-one-minus-sa-square has it for the open ball only).
+\noindent\textbf{Deviation from the notes.} Stated for the tree's unital (complex) Banach algebras. The series is summed from k = 0 (the term k = 0 is the notes' 1): F(k) = binom(1/2, k) . a\textasciicircum{}k, partial sums BA-PSUM(A, F, n). binom-sqrt-series: for ||a|| $<$= 1, sum\_k ||F(k)|| converges (binom-sqrt-abs-converges, from 1.32's bound sum\_(k$<$n) |binom(1/2,k)| $<$= 2), and there is b in A with S\_n -$>$ b, b b = 1 + a, and x b = b x for every x with x a = a x. b b = 1 + a by the Cauchy product (cauchy-product-converges) and the real Vandermonde identity binom(r + s, k) = sum\_(j $<$= k) binom(r, j) binom(s, k - j) (binom-rr-vandermonde) at r = s = 1/2, binom(1, k) = 0 for k $>$= 2: the Cauchy partial sums are 1 + a from the second on (binom-sqrt-cauchy-psum). The involutive clause, for a unital involutive Banach algebra (IS-UNITAL-INVOLUTIVE-BANACH-ALGEBRA, isometric involution) on the closed ball: binom-sqrt-series-uiba (a* = a, ||a|| $<$= 1 gives b with S\_n -$>$ b in UIBA-AS-UBA, b b = 1 + a and b* = b); binom-sqrt-series-self-adjoint: every limit of the series is self-adjoint when a is. Declared alternative, kept: the existence proof by the half-square iteration (sqrt-one-plus-closed-ball, b = 1 - z with z the limit of z\_(n+1) = (1/2)(-a + z\_n z\_n), majorant HALF-SQ-MAJ) and the open-ball self-adjoint form uiba-one-minus-sa-square.
 %
 \renewcommand{\thethm}{1.36}
 \begin{prop}[{1 is an order unit of A\_sa}]\label{thm:order-unit-exists}
@@ -28657,11 +28827,41 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 \noindent\textbf{Deviation from the notes.} Both halves proven for T normal in BH-ALGEBRA(v) with the extra hypothesis that H has a nonzero vector (so that BH-ALGEBRA(v) is a unital C*-algebra, bh-algebra-unital-c-star, and sigma(T) is nonempty). M(sigma(T)) = BMEAS(PTS K, BAIRE-SIGMA K), K = SPEC-TOP(BH-ALGEBRA v, T); sigma(T) carries its Baire sets, which equal its Borel sets (baire-borel-metric), as the notes remark. EXISTENCE (borel-calculus-exists) is the notes' proof: BA-1125-A's continuous functional calculus cfc-n-star-hom, extended by 1.64 in its compact metric form, since K is METRIC-TOP of the metric subspace sigma(T) of CC (subspace-top-of-metric-top). UNIQUENESS (borel-calculus-unique) cites cfc-n-unique and spectral-hom-unique-continuous. Uniqueness and existence are two theorems, not one 'exists unique' statement.
 %
 \renewcommand{\thethm}{1.67}
-\begin{cor}[{Commuting with T versus commuting with f(T)}]\label{thm:banach-algebras-1.67}
+\begin{cor}[{Commuting with T versus commuting with f(T)}]\label{thm:borel-calculus-commutant-iff}
 %
-\textit{T in L(H) normal. S commutes with T iff S commutes with every f(T), f in M(sigma(T)).}
-%
-Not in the library.
+\leavevmode
+\vnbpart{\texttt{borel-calculus-commutant-iff}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, x, p, s. \\ \quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge \\ \quad \exists \mathit{bnx} \in \operatorname{vec}(v).\; \neg (\mathit{bnx} = \operatorname{vzero}(v)) \wedge \\ \quad \operatorname{is\text{-}normal\text{-}el}(L({v}), x) \wedge \\ \quad \operatorname{is\text{-}spectral\text{-}homomorphism}(\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x)), \\ \quad \quad \mathcal{B}a({\operatorname{spec\text{-}top}(L({v}), x)}), v, p) \wedge \\ \quad p((\lambda z \in \sigma({x}).\; z)) = x \wedge \\ \quad s \in L({v}, {v}) \Rightarrow \\ \quad \quad {s}{x} = {x}{s} \\ \quad \quad \Leftrightarrow\; \forall f \in M({\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x))}). \\ \quad \quad \quad {s}{p(f)} = {p(f)}{s} \end{array}}
+\vnbpart{\texttt{fuglede}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, t.; \forall s \in \operatorname{vec}(L({v})). \\ \quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge \\ \quad \exists x \in \operatorname{vec}(v).\; \neg (x = \operatorname{vzero}(v)) \wedge \\ \quad \operatorname{is\text{-}normal\text{-}el}(L({v}), t) \wedge \\ \quad \cdot_{L({v})}(s, t) = \cdot_{L({v})}(t, s) \Rightarrow \\ \quad \quad \cdot_{L({v})}(s, {}^{*_{L({v})}}(t)) \\ \quad \quad =\; \cdot_{L({v})}({}^{*_{L({v})}}(t), s) \end{array}}
+\vnbpart{\texttt{fuglede-operator}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, x, s. \\ \quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge \\ \quad \exists \mathit{bnx} \in \operatorname{vec}(v).\; \neg (\mathit{bnx} = \operatorname{vzero}(v)) \wedge \\ \quad \operatorname{is\text{-}normal\text{-}el}(L({v}), x) \wedge \\ \quad s \in L({v}, {v}) \wedge \\ \quad {s}{x} = {x}{s} \Rightarrow \\ \quad \quad {s}{{x}^{*}} = {{x}^{*}}{s} \end{array}}
+\vnbpart{\texttt{fuglede-matrix-coefficient}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v.; \forall i, a \in \operatorname{vec}(v), t.; \forall s \in \operatorname{vec}(L({v})). \\ \quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge \\ \quad \exists x \in \operatorname{vec}(v).\; \neg (x = \operatorname{vzero}(v)) \wedge \\ \quad \operatorname{is\text{-}normal\text{-}el}(L({v}), t) \wedge \\ \quad \cdot_{L({v})}(s, t) = \cdot_{L({v})}(t, s) \Rightarrow \\ \quad \quad \langle\cdot,\cdot\rangle_{v}(\operatorname{vadd}(\operatorname{uiba\text{-}as\text{-}uba}(L({v})))(\cdot_{\operatorname{uiba\text{-}as\text{-}uba}(L({v}))}(s, \operatorname{vneg}(L({v}))({}^{*_{L({v})}}(t))), \cdot_{\operatorname{uiba\text{-}as\text{-}uba}(L({v}))}({}^{*_{L({v})}}(t), s))(i), \\ \quad \quad \quad a) \\ \quad \quad =\; 0 \end{array}}
+\vnbpart{\texttt{rosenblum-bound}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall b, t.; \forall s \in \operatorname{vec}(b), z \in \mathbb{C}. \\ \quad (\operatorname{is\text{-}unital\text{-}c\text{-}star\text{-}algebra}(b) \wedge (\operatorname{is\text{-}normal\text{-}el}(b, t) \wedge (\cdot_{b}(s, t) = \cdot_{b}(t, s)))) \Rightarrow  \\ \quad \quad \operatorname{vnrm}(b)(\cdot_{\operatorname{uiba\text{-}as\text{-}uba}(b)}(\cdot_{\operatorname{uiba\text{-}as\text{-}uba}(b)}(\exp({\operatorname{act}(\operatorname{uiba\text{-}as\text{-}uba}(b))(z, {}^{*_{b}}(t))}), s), \\ \quad \quad \quad \quad \exp({\operatorname{act}(\operatorname{uiba\text{-}as\text{-}uba}(b))(z, \operatorname{vneg}(b)({}^{*_{b}}(t)))}))) \\ \quad \quad \leq\; \operatorname{vnrm}(b)(s) \end{array}}
+\vnbpart{\texttt{rosenblum-series}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall a.; \forall x, y, s \in \operatorname{vec}(a), z \in \mathbb{C}. \\ \quad \operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(a) \Rightarrow  \\ \quad \quad \operatorname{converges\text{-}to}(\operatorname{ba\text{-}metric\text{-}space}(a), \\ \quad \quad \quad (\lambda n \in \mathbb{N}.\; \\ \quad \quad \quad \quad \sum_{k < n} {(\lambda m \in \mathbb{N}.\; \operatorname{act}(a)(\operatorname{power}(z, m), \sum_{i \le m} {(\lambda i \in \mathbb{N}.\; \cdot_{a}(\left(\frac{{x}^k}{k!}\right)_k(i), s))}(i)\,{\left(\frac{{y}^k}{k!}\right)_k}(m - i)))}(k)), \\ \quad \quad \quad \cdot_{a}(\cdot_{a}(\exp({\operatorname{act}(a)(z, x)}), s), \exp({\operatorname{act}(a)(z, y)}))) \end{array}}
+\vnbpart{\texttt{cps-bounded-coefficient-one}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall f \in (\mathbb{N} \to \mathbb{C}), m \in \mathbb{R}. \\ \quad \operatorname{cps\text{-}radius}(f) = \operatorname{pos\text{-}inf} \wedge \\ \quad \forall z \in \mathbb{C}. \\ \quad \quad \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}limit}((\lambda k \in \mathbb{N}.\; (f(k) \cdot \operatorname{power}(z, k))))) \leq m \Rightarrow \\ \quad \quad f(1) = 0 \end{array}}
+\vnbpart{\texttt{cps-radius-of-everywhere}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall f \in (\mathbb{N} \to \mathbb{C}). \\ \quad \forall z \in \mathbb{C}.\; \operatorname{cc\text{-}series\text{-}converges}((\lambda k \in \mathbb{N}.\; (f(k) \cdot \operatorname{power}(z, k)))) \Rightarrow  \\ \quad \quad \operatorname{cps\text{-}radius}(f) = \operatorname{pos\text{-}inf} \end{array}}
+\vnbpart{\texttt{borel-calculus-commutant}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, x, p, s.; \forall f \in M({\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x))}). \\ \quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge \\ \quad \exists \mathit{bnx} \in \operatorname{vec}(v).\; \neg (\mathit{bnx} = \operatorname{vzero}(v)) \wedge \\ \quad \operatorname{is\text{-}normal\text{-}el}(L({v}), x) \wedge \\ \quad \operatorname{is\text{-}spectral\text{-}homomorphism}(\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x)), \\ \quad \quad \mathcal{B}a({\operatorname{spec\text{-}top}(L({v}), x)}), v, p) \wedge \\ \quad p((\lambda z \in \sigma({x}).\; z)) = x \wedge \\ \quad s \in L({v}, {v}) \wedge \\ \quad {s}{x} = {x}{s} \wedge \\ \quad {{s}^{*}}{x} = {x}{{s}^{*}} \Rightarrow \\ \quad \quad {s}{p(f)} = {p(f)}{s} \end{array}}
+\vnbpart{\texttt{cfc-n-commutant}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall b, x.; \forall s \in \operatorname{vec}(b), f \in C({\operatorname{spec\text{-}top}(b, x)}). \\ \quad \operatorname{is\text{-}unital\text{-}c\text{-}star\text{-}algebra}(b) \wedge \\ \quad \operatorname{is\text{-}normal\text{-}el}(b, x) \wedge \\ \quad \cdot_{b}(s, x) = \cdot_{b}(x, s) \wedge \\ \quad \cdot_{b}({}^{*_{b}}(s), x) = \cdot_{b}(x, {}^{*_{b}}(s)) \Rightarrow \\ \quad \quad \cdot_{b}(s, \operatorname{cfc\text{-}n}(b, x, f)) = \cdot_{b}(\operatorname{cfc\text{-}n}(b, x, f), s) \end{array}}
+\vnbpart{\texttt{commute-adjoint-of-star-commute}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall b.; \forall x, s \in \operatorname{vec}(b). \\ \quad (\operatorname{is\text{-}unital\text{-}involutive\text{-}banach\text{-}algebra}(b) \wedge (\cdot_{b}({}^{*_{b}}(s), x) = \cdot_{b}(x, {}^{*_{b}}(s)))) \Rightarrow  \\ \quad \quad \cdot_{b}(s, {}^{*_{b}}(x)) = \cdot_{b}({}^{*_{b}}(x), s) \end{array}}
+\vnbpart{\texttt{reducing-projection-borel}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, x, p, a.; \forall f \in M({\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x))}). \\ \quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge \\ \quad \exists \mathit{bnx} \in \operatorname{vec}(v).\; \neg (\mathit{bnx} = \operatorname{vzero}(v)) \wedge \\ \quad \operatorname{is\text{-}normal\text{-}el}(L({v}), x) \wedge \\ \quad \operatorname{is\text{-}spectral\text{-}homomorphism}(\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x)), \\ \quad \quad \mathcal{B}a({\operatorname{spec\text{-}top}(L({v}), x)}), v, p) \wedge \\ \quad p((\lambda z \in \sigma({x}).\; z)) = x \wedge \\ \quad a \in L({v}, {v}) \wedge \\ \quad {a}^{*} = a \wedge \\ \quad {a}{x} = {x}{a} \Rightarrow \\ \quad \quad {a}{p(f)} = {p(f)}{a} \end{array}}
+\vnbpart{\texttt{el-exp-add}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall a.; \forall x, y \in \operatorname{vec}(a). \\ \quad (\operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(a) \wedge (\cdot_{a}(x, y) = \cdot_{a}(y, x))) \Rightarrow  \\ \quad \quad \exp({\operatorname{vadd}(a)(x, y)}) = \cdot_{a}(\exp({x}), \exp({y})) \end{array}}
+\vnbpart{\texttt{el-exp-star}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall b.; \forall x \in \operatorname{vec}(b). \\ \quad \operatorname{is\text{-}unital\text{-}involutive\text{-}banach\text{-}algebra}(b) \Rightarrow  \\ \quad \quad {}^{*_{b}}(\exp({x})) = \exp({{}^{*_{b}}(x)}) \end{array}}
+\vnbpart{\texttt{el-exp-skew-unitary}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall b.; \forall k \in \operatorname{vec}(b). \\ \quad (\operatorname{is\text{-}unital\text{-}involutive\text{-}banach\text{-}algebra}(b) \wedge ({}^{*_{b}}(k) = \operatorname{vneg}(b)(k))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}unitary\text{-}el}(b, \exp({k})) \end{array}}
+\vnbpart{\texttt{el-exp-commute}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall a.; \forall x, s \in \operatorname{vec}(a). \\ \quad (\operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(a) \wedge (\cdot_{a}(s, x) = \cdot_{a}(x, s))) \Rightarrow  \\ \quad \quad \cdot_{a}(s, \exp({x})) = \cdot_{a}(\exp({x}), s) \end{array}}
 %
 \end{cor}
 %
@@ -28669,16 +28869,146 @@ Not in the library.
 %
 The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
 %
-\vnbprf{There is no library statement, and so no proof.}
+\vnbprf{\vnbproofpart{\texttt{borel-calculus-commutant-iff}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}o.scm} --- 195 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{hilbert-space-is-cips}, \texttt{bh-algebra-unital-c-star}, \texttt{bcs-ucsa-uiba}, \texttt{bh-ro-vec}, \texttt{fuglede-operator}, \texttt{bh-ro-vstar}, \texttt{bh-vstar-value}, \texttt{kal-uiba-vstar-in}, \texttt{bh-ro-vmul}, \texttt{bh-vmul-value}, \texttt{commute-adjoint-of-star-commute}, \texttt{borel-calculus-commutant}, \texttt{spec-top-compact}, \texttt{spectrum-id-in-ccont}, \texttt{ccont-in-bmeas}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{ineq}, \texttt{arith}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{fuglede}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}n.scm} --- 226 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{hilbert-space-is-cips}, \texttt{bh-algebra-unital-c-star}, \texttt{bcp-ucsa-uiba}, \texttt{bcs-uiba-is-uba}, \texttt{bcs-uu-vec}, \texttt{kal-uiba-vstar-in}, \texttt{kal-uiba-vneg-in}, \texttt{exp-term-type}, \texttt{kal-uba-vmul-in}, \texttt{kal-uba-vadd-in}, \texttt{bh-ro-vec}, \texttt{bop-fun}, \texttt{opnorm-spec}, \texttt{rr-zero-in}, \texttt{fun-apply-type-c}, \texttt{ip-norm-in-rr}, \texttt{fuglede-matrix-coefficient}, \texttt{ip-norm-zero}, \texttt{bcs-uu-vnrm}, \texttt{bh-ro-vnrm}, \texttt{bh-vnrm-value}, \texttt{bal-uba-vnrm-definite}, \texttt{bcs-uu-vadd}, \texttt{bcs-uu-vmul}, \texttt{bcs-uu-vzero}, \texttt{kal-uiba-vmul-in}, \texttt{kal-uiba-vadd-in}, \texttt{kal-uiba-vneg-act}, \texttt{kal-uiba-mul-act-r}, \texttt{kal-uiba-act-in}, \texttt{kal-uiba-act-vadd}, \texttt{kal-uiba-act-mul}, \texttt{kal-uiba-act-one}, \texttt{cc-mul-closed}, \texttt{kal-uiba-add-comm}, \texttt{kal-uiba-add-assoc}, \texttt{kal-uiba-act-add}, \texttt{cc-add-closed}, \texttt{kal-uiba-act-zero}, \texttt{kal-uiba-vzero-in}, \texttt{kal-uiba-add-zero-l}, \texttt{kal-uiba-act-vzero}, \texttt{kal-uiba-add-zero-r}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{fuglede-operator}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}o.scm} --- 111 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{hilbert-space-is-cips}, \texttt{bh-algebra-unital-c-star}, \texttt{bcs-ucsa-uiba}, \texttt{bh-ro-vec}, \texttt{bh-ro-vstar}, \texttt{bh-vstar-value}, \texttt{kal-uiba-vstar-in}, \texttt{bh-ro-vmul}, \texttt{bh-vmul-value}, \texttt{fuglede}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{ineq}, \texttt{arith}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{fuglede-matrix-coefficient}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}n.scm} --- 311 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{hilbert-space-is-cips}, \texttt{bh-algebra-unital-c-star}, \texttt{bcp-ucsa-uiba}, \texttt{bcs-uiba-is-uba}, \texttt{bcs-uu-vec}, \texttt{kal-uiba-vstar-in}, \texttt{kal-uiba-vneg-in}, \texttt{exp-term-type}, \texttt{ip-norm-in-rr}, \texttt{ip-norm-nonneg}, \texttt{cvx-mul-nonneg}, \texttt{bcp-u-bae-vnrm-type}, \texttt{rr-mul-in-rr}, \texttt{nn-is-set}, \texttt{rosenblum-term-type}, \texttt{bh-ro-vec}, \texttt{bop-fun}, \texttt{fun-apply-type-c}, \texttt{kal-uba-act-in}, \texttt{el-exp-in}, \texttt{kal-uba-vmul-in}, \texttt{power-typing-nonneg}, \texttt{cc-mul-closed}, \texttt{rosenblum-series}, \texttt{matrix-coefficient-act}, \texttt{matrix-coefficient-series-limit}, \texttt{cc-series-limit-of-converges-to}, \texttt{matrix-coefficient-bound}, \texttt{bcs-uu-vnrm}, \texttt{rosenblum-bound}, \texttt{rr-mul-le-right}, \texttt{cc-magnitude-closed}, \texttt{cps-radius-of-everywhere}, \texttt{cps-bounded-coefficient-one}, \texttt{cauchy-term-one}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{ineq}, \texttt{arith}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{rosenblum-bound}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}k.scm} --- 1520 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{bcp-ucsa-uiba}, \texttt{bcs-uiba-is-uba}, \texttt{bcs-uu-vec}, \texttt{bcs-uu-vadd}, \texttt{bcs-uu-act}, \texttt{bcs-uu-vmul}, \texttt{bcs-uu-vone}, \texttt{bcs-uu-vnrm}, \texttt{bcs-uu-vzero}, \texttt{bcs-uu-vneg}, \texttt{kal-uiba-vstar-in}, \texttt{kal-uiba-act-in}, \texttt{cc-conjugate-closed}, \texttt{kal-uiba-vneg-in}, \texttt{kal-uiba-vadd-in}, \texttt{kal-uiba-mul-act-l}, \texttt{kal-uiba-mul-act-r}, \texttt{kal-uiba-vmul-in}, \texttt{kal-uiba-act-mul}, \texttt{cc-mul-closed}, \texttt{kal-uiba-vneg-act}, \texttt{kal-uiba-mul-dist-r}, \texttt{kal-uiba-mul-dist-l}, \texttt{kal-uiba-act-vadd}, \texttt{el-exp-add}, \texttt{el-exp-commute}, \texttt{el-exp-zero}, \texttt{kal-uiba-add-assoc}, \texttt{kal-uiba-act-add}, \texttt{cc-add-closed}, \texttt{kal-uiba-act-zero}, \texttt{kal-uiba-vzero-in}, \texttt{kal-uiba-add-zero-r}, \texttt{kal-uiba-add-comm}, \texttt{el-exp-in}, \texttt{kal-uiba-mul-assoc}, \texttt{kal-uiba-mul-one-l}, \texttt{kal-uiba-vone-in}, \texttt{rr-subset-cc}, \texttt{kal-uiba-star-vadd}, \texttt{kal-uiba-star-act}, \texttt{kal-uiba-star-star}, \texttt{cc-conjugate-of-real}, \texttt{cc-conjugate-involution}, \texttt{el-exp-skew-unitary}, \texttt{el-exp-star}, \texttt{bcp-u-bae-vnrm-type}, \texttt{bcp-u-bal-uba-vnrm-submult}, \texttt{bcs-uiba-star-norm}, \texttt{bcp-ucsa-cstar}, \texttt{bcp-u-bal-uba-vone-norm}, \texttt{bcp-u-bal-uba-vnrm-nonneg}, \texttt{rr-mul-in-rr}, \texttt{rr-mul-le-right}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{arith}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{rosenblum-series}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}j.scm} --- 527 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{ban-ms}, \texttt{kal-uba-act-in}, \texttt{exp-term-type}, \texttt{exp-abs-converges}, \texttt{el-exp-spec}, \texttt{el-exp-in}, \texttt{exp-term-at}, \texttt{bae-el-pow-type}, \texttt{recip-factorial-in-rr}, \texttt{rr-subset-cc}, \texttt{kal-uba-vmul-in}, \texttt{bae-vnrm-type}, \texttt{bal-uba-vnrm-nonneg}, \texttt{nn-is-set}, \texttt{rr-mul-in-rr}, \texttt{series-scale-converges}, \texttt{nn-zero-in}, \texttt{cvx-mul-nonneg}, \texttt{bal-uba-vnrm-submult}, \texttt{series-eventually-dominated-converges}, \texttt{ba-psum-type}, \texttt{ba-psum-rmul}, \texttt{ban-rmul-conv}, \texttt{cauchy-product-converges}, \texttt{cauchy-term-unfold}, \texttt{nn-minus-in-nn}, \texttt{nn-succ-closed}, \texttt{power-typing-nonneg}, \texttt{ban-pts}, \texttt{rosenblum-cauchy-term}, \texttt{ba-psum-congr}, \texttt{converges-ptwise-eq}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{ineq}, \texttt{arith}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{cps-bounded-coefficient-one}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cps-\allowbreak{}entire-\allowbreak{}bounded.scm} --- 225 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{nn-is-set}, \texttt{nn-succ-closed}, \texttt{nn-in-rr}, \texttt{rr-subset-cc}, \texttt{fun-apply-type-c}, \texttt{cc-mul-closed}, \texttt{cps-entire-diff}, \texttt{cps-entire-converges}, \texttt{cc-plane-open}, \texttt{cc-is-set}, \texttt{power-typing-nonneg}, \texttt{cc-series-limit-in-cc}, \texttt{bounded-entire-deriv-zero}, \texttt{cc-zero-in}, \texttt{cc-is-normed-field}, \texttt{cc-nf-small-elements}, \texttt{diff-on-unique}, \texttt{cps-sum-at-zero}, \texttt{nn-zero-in}, \texttt{nn-succ-plus-one}, \texttt{nn-one-in}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{cps-radius-of-everywhere}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cps-\allowbreak{}entire-\allowbreak{}bounded.scm} --- 273 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{rr-zero-in}, \texttt{rr-mul-in-rr}, \texttt{rr-subset-cc}, \texttt{nn-is-set}, \texttt{fun-apply-type-c}, \texttt{power-typing-nonneg}, \texttt{cc-mul-closed}, \texttt{cc-magnitude-closed}, \texttt{power-closed-at}, \texttt{geometric-series-converges}, \texttt{cc-series-terms-small}, \texttt{cc-magnitude-nonneg}, \texttt{rr-power-nonneg}, \texttt{cvx-mul-nonneg}, \texttt{cc-magnitude-mul}, \texttt{rr-magnitude-is-abs}, \texttt{rr-abs-of-nonneg}, \texttt{rr-power-mul-base}, \texttt{rr-power-one}, \texttt{rr-mul-le-right}, \texttt{series-eventually-dominated-converges}, \texttt{cps-radius-pos-inf}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{borel-calculus-commutant}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}g.scm} --- 181 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{hilbert-space-is-cips}, \texttt{bh-algebra-unital-c-star}, \texttt{bcs-ucsa-uiba}, \texttt{bh-ro-vec}, \texttt{kal-uiba-vstar-in}, \texttt{bh-ro-vstar}, \texttt{bh-vstar-value}, \texttt{bh-ro-vmul}, \texttt{bh-vmul-value}, \texttt{cfc-n-commutant}, \texttt{spec-top-compact}, \texttt{spectrum-id-in-ccont}, \texttt{spectral-hom-fun}, \texttt{spectral-hom-restrict-ccont}, \texttt{cfc-n-unique}, \texttt{rcont-in-ccont}, \texttt{ccont-in-bmeas}, \texttt{fun-apply-type-c}, \texttt{cfc-n-in}, \texttt{spectral-commutant-continuous}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{ineq}, \texttt{arith}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{cfc-n-commutant}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}g.scm} --- 157 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{bcp-ucsa-uiba}, \texttt{kal-uiba-vstar-in}, \texttt{subset-def}, \texttt{kal-uiba-star-star}, \texttt{commutant-el-closed-star}, \texttt{commutant-el-unfold}, \texttt{kal-uiba-vmul-in}, \texttt{eq-sym}, \texttt{cstar-gen-least}, \texttt{cstar-gen-ucsa}, \texttt{cstar-gen-commutative-c-star}, \texttt{cstar-gen-closed-star-subalgebra}, \texttt{spectral-permanence}, \texttt{cfc-spec}, \texttt{sub-ucsa-vec}, \texttt{subset-mem-fwd}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{commute-adjoint-of-star-commute}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}g.scm} --- 43 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{kal-uiba-vstar-in}, \texttt{kal-uiba-vmul-in}, \texttt{kal-uiba-star-mul}, \texttt{kal-uiba-star-star}, \texttt{eq-sym}.}
+%
+\vnbprf{\textbf{Oracles.} none.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{reducing-projection-borel}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}g.scm} --- 18 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{borel-calculus-commutant}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{ineq}, \texttt{arith}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{el-exp-add}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}f.scm} --- 140 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{ban-ms}, \texttt{kal-uba-vadd-in}, \texttt{exp-term-type}, \texttt{exp-abs-converges}, \texttt{el-exp-spec}, \texttt{el-exp-in}, \texttt{cauchy-term-unfold}, \texttt{exp-term-at}, \texttt{bae-el-pow-type}, \texttt{recip-factorial-in-rr}, \texttt{rr-subset-cc}, \texttt{kal-uba-act-in}, \texttt{nn-minus-in-nn}, \texttt{kal-uba-vmul-in}, \texttt{nn-succ-closed}, \texttt{ba-psum-type}, \texttt{cauchy-product-converges}, \texttt{nn-is-set}, \texttt{ban-pts}, \texttt{exp-cauchy-term}, \texttt{eq-sym}, \texttt{ba-psum-congr}, \texttt{converges-ptwise-eq}, \texttt{metric-limit-unique}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{el-exp-star}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}h.scm} --- 117 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{bcs-uiba-is-uba}, \texttt{rr-one-in}, \texttt{bcs-uu-vec}, \texttt{bcs-uu-vadd}, \texttt{bcs-uu-act}, \texttt{bcs-uu-vmul}, \texttt{bcs-uu-vone}, \texttt{bcs-uu-vnrm}, \texttt{bcs-uu-vzero}, \texttt{bcs-uu-vneg}, \texttt{kal-uiba-vstar-fun}, \texttt{kal-uiba-star-vadd}, \texttt{kal-uiba-star-act}, \texttt{kal-uiba-star-mul}, \texttt{kal-uiba-star-one}, \texttt{kal-uiba-vstar-in}, \texttt{bcp-u-bae-vnrm-type}, \texttt{bcs-uiba-star-norm}, \texttt{rr-mul-in-rr}, \texttt{additive-map-el-exp}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{el-exp-skew-unitary}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}h.scm} --- 264 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{bcs-uiba-is-uba}, \texttt{el-exp-zero}, \texttt{bcs-uu-vadd}, \texttt{bcs-uu-vmul}, \texttt{bcs-uu-vone}, \texttt{bcs-uu-vzero}, \texttt{bcs-uu-vneg}, \texttt{kal-uiba-vneg-in}, \texttt{bcs-uu-vec}, \texttt{el-exp-in}, \texttt{bcs-uu-act}, \texttt{bcs-uu-vnrm}, \texttt{kal-uiba-vneg-act}, \texttt{kal-uiba-mul-act-l}, \texttt{kal-uiba-mul-act-r}, \texttt{kal-uiba-vmul-in}, \texttt{kal-uiba-act-in}, \texttt{el-exp-add}, \texttt{el-exp-star}, \texttt{kal-uiba-act-one}, \texttt{kal-uiba-vadd-in}, \texttt{kal-uiba-act-add}, \texttt{cc-add-closed}, \texttt{kal-uiba-act-zero}, \texttt{kal-uiba-vzero-in}, \texttt{kal-uiba-vone-in}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{el-exp-commute}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}e.scm} --- 57 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{ban-ms}, \texttt{el-exp-spec}, \texttt{exp-term-type}, \texttt{el-exp-in}, \texttt{nn-is-set}, \texttt{ba-psum-type}, \texttt{kal-uba-vmul-in}, \texttt{ban-lmul-conv}, \texttt{exp-psum-commute}, \texttt{ban-rmul-conv}, \texttt{metric-limit-unique}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
 %
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} The notes prove it as 'a special case of Proposition 1.65'. That needs S to commute with every continuous function of T, i.e. with T* as well as T: Fuglede's theorem (S T = T S, T normal =$>$ S T* = T* S), used silently. Fuglede is absent. Route chosen: Rosenblum's proof (Liouville on z |-$>$ $<$exp(-izT*) S exp(izT*) xi | eta$>$); the tree lacks the operator exponential and its laws, so it was not built. With Fuglede, 1.65 (proven) and 1.66 (proven) give 1.67.
+\noindent\textbf{Deviation from the notes.} Stated, as 1.66 is, for every spectral homomorphism p of M(sigma(T)) with p(h) = T (so for F\textasciitilde{}\_T, which exists by borel-calculus-exists and is unique by borel-calculus-unique), and with the hypothesis that H has a nonzero vector. The notes call 1.67 'a special case of Proposition 1.65'. That needs S to commute with T* as well, which is Fuglede's theorem (S T = T S, T normal =$>$ S T* = T* S), used silently and proven here: fuglede (in BH-ALGEBRA(v)) and fuglede-operator (bop-comp / op-adjoint). Route, Rosenblum's, in power-series form: the coefficients $<$C\_k xi | eta$>$ of exp(z T*) S exp(-z T*) = sum z\textasciicircum{}k C\_k form an everywhere convergent complex power series (rosenblum-series, matrix-coefficient-series-limit, cps-radius-of-everywhere), bounded by ||S|| ||xi|| ||eta|| because exp(z T*) S exp(-z T*) = exp(K) S exp(-K) with K = z T* - conj(z) T skew, so exp(K) unitary (rosenblum-bound, el-exp-skew-unitary, el-exp-star). Liouville (cps-bounded-coefficient-one) gives c\_1 = 0, and C\_1 = T* S - S T* (cauchy-term-one). Declared alternative, kept beside the literal statement: borel-calculus-commutant, the form used in the notes: if S and S* both commute with T then S commutes with every p(f), f bounded Borel, without Fuglede; it rests on cfc-n-commutant (continuous f, through the commutant of \{S, S*\}) and 1.65. Its corollary reducing-projection-borel: a closed subspace whose projection P commutes with T reduces every f(T).
 %
 \renewcommand{\thethm}{1.68}
-\begin{cor}[{Commuting with T versus with its spectral projections}]\label{thm:borel-commutant-projections}
+\begin{cor}[{Commuting with T versus with its spectral projections}]\label{thm:borel-commutant-projections-iff}
 %
 \leavevmode
+\vnbpart{\texttt{borel-commutant-projections-iff}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, x, p, s. \\ \quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge \\ \quad \exists \mathit{bnx} \in \operatorname{vec}(v).\; \neg (\mathit{bnx} = \operatorname{vzero}(v)) \wedge \\ \quad \operatorname{is\text{-}normal\text{-}el}(L({v}), x) \wedge \\ \quad \operatorname{is\text{-}spectral\text{-}homomorphism}(\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x)), \\ \quad \quad \mathcal{B}a({\operatorname{spec\text{-}top}(L({v}), x)}), v, p) \wedge \\ \quad p((\lambda z \in \sigma({x}).\; z)) = x \wedge \\ \quad s \in L({v}, {v}) \Rightarrow \\ \quad \quad {s}{x} = {x}{s} \\ \quad \quad \Leftrightarrow\; \forall a \in \mathcal{B}a({\operatorname{spec\text{-}top}(L({v}), x)}). \\ \quad \quad \quad {s}{p(\operatorname{indicator}(\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x)), a))} \\ \quad \quad \quad =\; {p(\operatorname{indicator}(\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x)), a))}{s} \end{array}}
+\vnbpart{\texttt{spectral-projections-commutant}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, x, p, s.; \forall a \in \mathcal{B}a({\operatorname{spec\text{-}top}(L({v}), x)}). \\ \quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge \\ \quad \exists \mathit{bnx} \in \operatorname{vec}(v).\; \neg (\mathit{bnx} = \operatorname{vzero}(v)) \wedge \\ \quad \operatorname{is\text{-}normal\text{-}el}(L({v}), x) \wedge \\ \quad \operatorname{is\text{-}spectral\text{-}homomorphism}(\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x)), \\ \quad \quad \mathcal{B}a({\operatorname{spec\text{-}top}(L({v}), x)}), v, p) \wedge \\ \quad p((\lambda z \in \sigma({x}).\; z)) = x \wedge \\ \quad s \in L({v}, {v}) \wedge \\ \quad {s}{x} = {x}{s} \Rightarrow \\ \quad \quad {s}{p(\operatorname{indicator}(\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x)), a))} \\ \quad \quad =\; {p(\operatorname{indicator}(\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x)), a))}{s} \end{array}}
 \vnbpart{\texttt{borel-commutant-projections}}
 \vnbstmt{\begin{array}{@{}l@{}} \forall v, x, p, \mathit{sop}. \\ \quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge \\ \quad \exists \mathit{bnx} \in \operatorname{vec}(v).\; \neg (\mathit{bnx} = \operatorname{vzero}(v)) \wedge \\ \quad \operatorname{is\text{-}normal\text{-}el}(L({v}), x) \wedge \\ \quad \operatorname{is\text{-}spectral\text{-}homomorphism}(\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x)), \\ \quad \quad \mathcal{B}a({\operatorname{spec\text{-}top}(L({v}), x)}), v, p) \wedge \\ \quad p((\lambda z \in \sigma({x}).\; z)) = x \wedge \\ \quad \mathit{sop} \in L({v}, {v}) \wedge \\ \quad \forall a \in \mathcal{B}a({\operatorname{spec\text{-}top}(L({v}), x)}). \\ \quad \quad {\mathit{sop}}{p(\operatorname{indicator}(\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x)), a))} \\ \quad \quad =\; {p(\operatorname{indicator}(\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x)), a))}{\mathit{sop}} \Rightarrow \\ \quad \quad {\mathit{sop}}{x} = {x}{\mathit{sop}} \end{array}}
 \vnbpart{\texttt{spectral-commutant}}
@@ -28695,6 +29025,22 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 \begin{proof}
 %
 The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{\vnbproofpart{\texttt{borel-commutant-projections-iff}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}o.scm} --- 14 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{spectral-projections-commutant}, \texttt{borel-commutant-projections}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{spectral-projections-commutant}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}exp-\allowbreak{}o.scm} --- 17 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{spectral-hom-spaces}, \texttt{borel-calculus-commutant-iff}, \texttt{indicator-in-bmeas}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
 %
 \vnbprf{\vnbproofpart{\texttt{borel-commutant-projections}}}
 %
@@ -28738,7 +29084,7 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} The 'if' direction is borel-commutant-projections: for every spectral homomorphism p of M(sigma(T)) with p(h) = T (F\textasciitilde{}\_T exists by borel-calculus-exists and is unique by borel-calculus-unique), commuting with all p(1\_E) gives commuting with T. The notes' reason (bounded Borel functions are uniform limits of linear combinations of indicators) is bmeas-simple-dense, and its consequence for commutants is spectral-commutant. The 'only if' direction needs 1.67 (Fuglede). The remark after 1.68 (1\_A(T) is a self-adjoint idempotent) is spectral-hom-indicator-projection, for every spectral homomorphism.
+\noindent\textbf{Deviation from the notes.} Stated for every spectral homomorphism p of M(sigma(T)) with p(h) = T, with H having a nonzero vector, as in 1.66 and 1.67. Both directions: borel-commutant-projections-iff. 'Only if' (spectral-projections-commutant) is 1.67 (borel-calculus-commutant-iff, through Fuglede) at f = 1\_E (indicator-in-bmeas). 'If' is borel-commutant-projections: for every such p, commuting with all p(1\_E) gives commuting with T. The notes' reason (bounded Borel functions are uniform limits of linear combinations of indicators) is bmeas-simple-dense, and its consequence for commutants is spectral-commutant. The remark after 1.68 (1\_A(T) is a self-adjoint idempotent) is spectral-hom-indicator-projection, for every spectral homomorphism.
 %
 \renewcommand{\thethm}{2.1}
 \begin{prop}[{Four characterizations of a partial isometry}]\label{thm:partial-isometry-iff-adjoint-square-projection}
@@ -33882,7 +34228,7 @@ Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.28 & Continuo
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.29 & The spectrum in a C*-subalgebra is absolute & \texttt{spectral-\allowbreak{}permanence} & proven \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.31 & Continuous functional calculus for a normal element & \texttt{cfc-\allowbreak{}n-\allowbreak{}star-\allowbreak{}hom}, \texttt{cfc-\allowbreak{}n-\allowbreak{}unique}, \texttt{star-\allowbreak{}hom-\allowbreak{}ccont-\allowbreak{}unique}, \texttt{spectrum-\allowbreak{}compact}, \texttt{spec-\allowbreak{}top-\allowbreak{}compact}, \texttt{spec-\allowbreak{}top-\allowbreak{}nonempty}, \texttt{spectrum-\allowbreak{}id-\allowbreak{}in-\allowbreak{}ccont}, \texttt{cfc-\allowbreak{}n-\allowbreak{}in}, \texttt{cfc-\allowbreak{}n-\allowbreak{}add}, \texttt{cfc-\allowbreak{}n-\allowbreak{}mul}, \texttt{cfc-\allowbreak{}n-\allowbreak{}act}, \texttt{cfc-\allowbreak{}n-\allowbreak{}star}, \texttt{cfc-\allowbreak{}n-\allowbreak{}one-\allowbreak{}id}, \texttt{cstar-\allowbreak{}gen-\allowbreak{}ucsa}, \texttt{cstar-\allowbreak{}gen-\allowbreak{}commutative-\allowbreak{}c-\allowbreak{}star}, \texttt{cfc-\allowbreak{}spec}, \texttt{cfc-\allowbreak{}unique} & proven \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.32 & The binomial series for sqrt converges absolutely at 1 & \texttt{binom-\allowbreak{}half-\allowbreak{}abs-\allowbreak{}converges}, \texttt{binom-\allowbreak{}half-\allowbreak{}converges}, \texttt{binom-\allowbreak{}half-\allowbreak{}partial-\allowbreak{}sum}, \texttt{binom-\allowbreak{}half-\allowbreak{}partial-\allowbreak{}sum-\allowbreak{}bound}, \texttt{binom-\allowbreak{}half-\allowbreak{}abs-\allowbreak{}step}, \texttt{binom-\allowbreak{}rr-\allowbreak{}step}, \texttt{binom-\allowbreak{}rr-\allowbreak{}in-\allowbreak{}rr} & proven \\
-Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.33 & Square root of 1 + a for ||a|| $<$= 1 & \texttt{sqrt-\allowbreak{}one-\allowbreak{}plus-\allowbreak{}closed-\allowbreak{}ball}, \texttt{sqrt-\allowbreak{}one-\allowbreak{}minus-\allowbreak{}closed-\allowbreak{}ball}, \texttt{half-\allowbreak{}sq-\allowbreak{}closed-\allowbreak{}fixed-\allowbreak{}point}, \texttt{half-\allowbreak{}sq-\allowbreak{}iter-\allowbreak{}majorant}, \texttt{half-\allowbreak{}sq-\allowbreak{}maj-\allowbreak{}series-\allowbreak{}converges}, \texttt{half-\allowbreak{}sq-\allowbreak{}maj-\allowbreak{}telescope}, \texttt{half-\allowbreak{}sq-\allowbreak{}maj-\allowbreak{}bounds}, \texttt{half-\allowbreak{}sq-\allowbreak{}maj-\allowbreak{}mono}, \texttt{half-\allowbreak{}sq-\allowbreak{}t-\allowbreak{}norm}, \texttt{sqrt-\allowbreak{}one-\allowbreak{}plus-\allowbreak{}open-\allowbreak{}ball}, \texttt{one-\allowbreak{}minus-\allowbreak{}square}, \texttt{uiba-\allowbreak{}one-\allowbreak{}minus-\allowbreak{}sa-\allowbreak{}square} & partial \\
+Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.33 & Square root of 1 + a for ||a|| $<$= 1 & \texttt{binom-\allowbreak{}sqrt-\allowbreak{}series}, \texttt{binom-\allowbreak{}sqrt-\allowbreak{}series-\allowbreak{}uiba}, \texttt{binom-\allowbreak{}sqrt-\allowbreak{}series-\allowbreak{}self-\allowbreak{}adjoint}, \texttt{binom-\allowbreak{}sqrt-\allowbreak{}psum-\allowbreak{}self-\allowbreak{}adjoint}, \texttt{binom-\allowbreak{}sqrt-\allowbreak{}psum-\allowbreak{}commute}, \texttt{binom-\allowbreak{}sqrt-\allowbreak{}abs-\allowbreak{}converges}, \texttt{binom-\allowbreak{}sqrt-\allowbreak{}cauchy-\allowbreak{}term}, \texttt{binom-\allowbreak{}sqrt-\allowbreak{}cauchy-\allowbreak{}psum}, \texttt{ba-\allowbreak{}psum-\allowbreak{}act-\allowbreak{}real}, \texttt{binom-\allowbreak{}rr-\allowbreak{}vandermonde}, \texttt{binom-\allowbreak{}rr-\allowbreak{}vandermonde-\allowbreak{}step}, \texttt{binom-\allowbreak{}half-\allowbreak{}vandermonde}, \texttt{binom-\allowbreak{}one-\allowbreak{}one}, \texttt{binom-\allowbreak{}one-\allowbreak{}vanish}, \texttt{cauchy-\allowbreak{}product-\allowbreak{}converges}, \texttt{ba-\allowbreak{}abs-\allowbreak{}series-\allowbreak{}converges}, \texttt{sqrt-\allowbreak{}one-\allowbreak{}plus-\allowbreak{}closed-\allowbreak{}ball}, \texttt{sqrt-\allowbreak{}one-\allowbreak{}minus-\allowbreak{}closed-\allowbreak{}ball}, \texttt{half-\allowbreak{}sq-\allowbreak{}closed-\allowbreak{}fixed-\allowbreak{}point}, \texttt{half-\allowbreak{}sq-\allowbreak{}iter-\allowbreak{}majorant}, \texttt{half-\allowbreak{}sq-\allowbreak{}maj-\allowbreak{}series-\allowbreak{}converges}, \texttt{half-\allowbreak{}sq-\allowbreak{}maj-\allowbreak{}telescope}, \texttt{half-\allowbreak{}sq-\allowbreak{}maj-\allowbreak{}bounds}, \texttt{half-\allowbreak{}sq-\allowbreak{}maj-\allowbreak{}mono}, \texttt{half-\allowbreak{}sq-\allowbreak{}t-\allowbreak{}norm}, \texttt{sqrt-\allowbreak{}one-\allowbreak{}plus-\allowbreak{}open-\allowbreak{}ball}, \texttt{one-\allowbreak{}minus-\allowbreak{}square}, \texttt{uiba-\allowbreak{}one-\allowbreak{}minus-\allowbreak{}sa-\allowbreak{}square}, \texttt{ba-\allowbreak{}cauchy-\allowbreak{}sum} & proven \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.36 & 1 is an order unit of A\_sa & \texttt{order-\allowbreak{}unit-\allowbreak{}exists}, \texttt{pos-\allowbreak{}cone-\allowbreak{}one}, \texttt{order-\allowbreak{}unit}, \texttt{order-\allowbreak{}unit-\allowbreak{}le}, \texttt{order-\allowbreak{}unit-\allowbreak{}strict}, \texttt{ccsa-\allowbreak{}order-\allowbreak{}unit-\allowbreak{}le}, \texttt{sub-\allowbreak{}order-\allowbreak{}unit-\allowbreak{}le} & proven \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.37 & Positivity in C(X) is pointwise & \texttt{ccont-\allowbreak{}positive-\allowbreak{}iff-\allowbreak{}nonneg}, \texttt{ccont-\allowbreak{}pos-\allowbreak{}cone-\allowbreak{}nonneg}, \texttt{ccont-\allowbreak{}nonneg-\allowbreak{}pos-\allowbreak{}cone} & proven \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.38 & The squares of self-adjoints form the positive cone & \texttt{pos-\allowbreak{}cone-\allowbreak{}sa-\allowbreak{}squares}, \texttt{pos-\allowbreak{}cone-\allowbreak{}antisym}, \texttt{sa-\allowbreak{}squares-\allowbreak{}closed}, \texttt{kelley-\allowbreak{}vaught}, \texttt{sasq-\allowbreak{}add-\allowbreak{}closed}, \texttt{sasq-\allowbreak{}act-\allowbreak{}nonneg}, \texttt{pos-\allowbreak{}cone-\allowbreak{}add-\allowbreak{}closed}, \texttt{pos-\allowbreak{}cone-\allowbreak{}act-\allowbreak{}nonneg}, \texttt{sa-\allowbreak{}square-\allowbreak{}pos}, \texttt{ccsa-\allowbreak{}pos-\allowbreak{}cone-\allowbreak{}sa-\allowbreak{}squares}, \texttt{ccsa-\allowbreak{}pos-\allowbreak{}cone-\allowbreak{}antisym} & proven \\
@@ -33900,8 +34246,8 @@ Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.63 & A spectr
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.64 & C(X) representations extend to M(X) & \texttt{spectral-\allowbreak{}hom-\allowbreak{}unique-\allowbreak{}continuous}, \texttt{complex-\allowbreak{}measure-\allowbreak{}unique-\allowbreak{}baire}, \texttt{baire-\allowbreak{}measure-\allowbreak{}unique}, \texttt{baire-\allowbreak{}measure-\allowbreak{}unique-\allowbreak{}pair}, \texttt{spectral-\allowbreak{}hom-\allowbreak{}restrict-\allowbreak{}ccont}, \texttt{spectral-\allowbreak{}extension-\allowbreak{}exists-\allowbreak{}metric}, \texttt{ext-\allowbreak{}rep-\allowbreak{}spectral-\allowbreak{}homomorphism}, \texttt{complex-\allowbreak{}riesz-\allowbreak{}markov-\allowbreak{}rep}, \texttt{ext-\allowbreak{}rep-\allowbreak{}spec}, \texttt{ext-\allowbreak{}rep-\allowbreak{}mul}, \texttt{ext-\allowbreak{}rep-\allowbreak{}star} & partial \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.65 & Commutant of C(X) and of M(X) agree & \texttt{spectral-\allowbreak{}commutant-\allowbreak{}continuous-\allowbreak{}iff}, \texttt{spectral-\allowbreak{}commutant-\allowbreak{}continuous}, \texttt{spectral-\allowbreak{}commutant}, \texttt{spectral-\allowbreak{}commutant-\allowbreak{}iff}, \texttt{spectral-\allowbreak{}ip-\allowbreak{}determined}, \texttt{complex-\allowbreak{}measure-\allowbreak{}unique-\allowbreak{}baire} & proven \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.66 & Borel functional calculus for a normal operator & \texttt{borel-\allowbreak{}calculus-\allowbreak{}exists}, \texttt{borel-\allowbreak{}calculus-\allowbreak{}unique}, \texttt{spectral-\allowbreak{}extension-\allowbreak{}exists-\allowbreak{}metric}, \texttt{spectral-\allowbreak{}hom-\allowbreak{}restrict-\allowbreak{}ccont}, \texttt{ccont-\allowbreak{}in-\allowbreak{}bmeas}, \texttt{rcont-\allowbreak{}in-\allowbreak{}ccont} & proven \\
-Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.67 & Commuting with T versus commuting with f(T) & --- & absent \\
-Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.68 & Commuting with T versus with its spectral projections & \texttt{borel-\allowbreak{}commutant-\allowbreak{}projections}, \texttt{spectral-\allowbreak{}commutant}, \texttt{spectral-\allowbreak{}commutant-\allowbreak{}iff}, \texttt{bmeas-\allowbreak{}simple-\allowbreak{}dense}, \texttt{spectral-\allowbreak{}hom-\allowbreak{}indicator-\allowbreak{}projection} & partial \\
+Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.67 & Commuting with T versus commuting with f(T) & \texttt{borel-\allowbreak{}calculus-\allowbreak{}commutant-\allowbreak{}iff}, \texttt{fuglede}, \texttt{fuglede-\allowbreak{}operator}, \texttt{fuglede-\allowbreak{}matrix-\allowbreak{}coefficient}, \texttt{rosenblum-\allowbreak{}bound}, \texttt{rosenblum-\allowbreak{}series}, \texttt{cps-\allowbreak{}bounded-\allowbreak{}coefficient-\allowbreak{}one}, \texttt{cps-\allowbreak{}radius-\allowbreak{}of-\allowbreak{}everywhere}, \texttt{borel-\allowbreak{}calculus-\allowbreak{}commutant}, \texttt{cfc-\allowbreak{}n-\allowbreak{}commutant}, \texttt{commute-\allowbreak{}adjoint-\allowbreak{}of-\allowbreak{}star-\allowbreak{}commute}, \texttt{reducing-\allowbreak{}projection-\allowbreak{}borel}, \texttt{el-\allowbreak{}exp-\allowbreak{}add}, \texttt{el-\allowbreak{}exp-\allowbreak{}star}, \texttt{el-\allowbreak{}exp-\allowbreak{}skew-\allowbreak{}unitary}, \texttt{el-\allowbreak{}exp-\allowbreak{}commute} & proven \\
+Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.68 & Commuting with T versus with its spectral projections & \texttt{borel-\allowbreak{}commutant-\allowbreak{}projections-\allowbreak{}iff}, \texttt{spectral-\allowbreak{}projections-\allowbreak{}commutant}, \texttt{borel-\allowbreak{}commutant-\allowbreak{}projections}, \texttt{spectral-\allowbreak{}commutant}, \texttt{spectral-\allowbreak{}commutant-\allowbreak{}iff}, \texttt{bmeas-\allowbreak{}simple-\allowbreak{}dense}, \texttt{spectral-\allowbreak{}hom-\allowbreak{}indicator-\allowbreak{}projection} & proven \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 2.1 & Four characterizations of a partial isometry & \texttt{partial-\allowbreak{}isometry-\allowbreak{}iff-\allowbreak{}adjoint-\allowbreak{}square-\allowbreak{}projection}, \texttt{adjoint-\allowbreak{}square-\allowbreak{}projection-\allowbreak{}iff}, \texttt{adjoint-\allowbreak{}partial-\allowbreak{}isometry-\allowbreak{}iff} & proven \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 2.4 & Support and range projections of a partial isometry & \texttt{partial-\allowbreak{}isometry-\allowbreak{}support-\allowbreak{}projection}, \texttt{partial-\allowbreak{}isometry-\allowbreak{}range-\allowbreak{}projection} & proven \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 2.5 & sum ||T e\_i||\textasciicircum{}2 is independent of the basis & \texttt{hs-\allowbreak{}sum-\allowbreak{}basis-\allowbreak{}independent} & proven \\
@@ -34013,7 +34359,7 @@ Algebraic numbers & 69 & 69 & 0 & 0 & 0 \\
 Compact groups & 7 & 4 & 0 & 3 & 0 \\
 Fourier integrals & 16 & 5 & 0 & 11 & 0 \\
 Ccr & 73 & 54 & 0 & 16 & 3 \\
-Banach algebras and applications (Thayer, notes), chapters 1-6 & 127 & 85 & 0 & 6 & 36 \\
+Banach algebras and applications (Thayer, notes), chapters 1-6 & 127 & 88 & 0 & 4 & 35 \\
 Operadores & 7 & 7 & 0 & 0 & 0 \\
 \hline
 \end{tabular}

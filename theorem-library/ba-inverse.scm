@@ -502,4 +502,4 @@
                                (dk-le-chain! (bbi-nr (bbi-sb bi vi)) (list '* d kk) (list '* e kk) 'eps))))))))))))))
 (bbi-qed! 'inverse-continuous)
 
-(display "\n;; BBI qed failures: ")  
+(display "\n;; BBI qed failures: ") (display *vnb-qed-failures*) (newline)

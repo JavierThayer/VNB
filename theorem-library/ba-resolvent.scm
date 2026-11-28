@@ -545,4 +545,4 @@
       (dk-ass!))))
 (brv-qed! 'resolvent-laurent)
 
-(display "\n;; BRV qed failures: ")  
+(display "\n;; BRV qed failures: ") (display *vnb-qed-failures*) (newline)

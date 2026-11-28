@@ -342,7 +342,7 @@
 (b1s-law! 'b1s-star-isom-pair 'unitization-star-isometric 0 1
   (lambda (cs ps) (cons (list '(UNIT-VNRM a) (b1s-st1 (car ps))) (list '(UNIT-VNRM a) (car ps))))
   b1s-norm-close!)
-(display "\n;; B1S stage 3 qed failures: ")  
+(display "\n;; B1S stage 3 qed failures: ") (display *vnb-qed-failures*) (newline)
 
 ;;; ---- (4) Proposition 1.18 ----------------------------------------------------------------------------
 (define b1s-Ws '(UNITIZATION-STAR a))
@@ -437,4 +437,4 @@
                        (b1s-guard (expression->string (dk-goal-of l)) b1s-close-leaf!))))
           (dk-open-leaves))
 (b1s-qed! 'unitization-is-involutive-banach-algebra)
-(display "\n;; B1S qed failures: ")  
+(display "\n;; B1S qed failures: ") (display *vnb-qed-failures*) (newline)

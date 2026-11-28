@@ -195,4 +195,4 @@
             (ai (list 'NOT (list '= cs 0)))))))))
 (bgt-qed! 'character-value-in-spectrum)
 
-(display "\n;; BGT qed failures: ")  
+(display "\n;; BGT qed failures: ") (display *vnb-qed-failures*) (newline)

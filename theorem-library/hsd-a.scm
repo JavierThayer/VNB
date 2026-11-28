@@ -24,7 +24,8 @@
   (topic! name 'analysis))
 (define (hsa-open?) (not (sequent-node-grounded? (proof-state-focus *ps*))))
 (define (hsa-close!)
-  (cond ((not (hsa-open?)) #t) ((dk-asm? (dk-goal)) (ass)) ((dk-head-is? (dk-goal) '==) (qrfl)) (#t (rfl))))
+  (cond ((not (hsa-open?)) #t) ((dk-asm? (dk-goal)) (ass)) ((dk-head-is? (dk-goal) '==) (qrfl))
+        ((or (eq? (dk-goal) 'TRUTH) (dk-head-is? (dk-goal) '=)) (rfl))))
 
 (define hsa-HF '(FORALL hsdq_ (IMPLIES (IN hsdq_ ix) (IS-HILBERT-SPACE (hh hsdq_)))))
 (define (hsa-st body) (list 'FORALL 'ix (list 'FORALL 'hh (list 'IMPLIES '(IN ix SET) (list 'IMPLIES hsa-HF body)))))
@@ -1835,7 +1836,7 @@
     (hsa-hs! k)
     (if (not (dk-asm? (list 'IN (list 'tt k) (list 'BOUNDED-OPS H H)))) (dk-apply! hsa-TF k))
     (if (not (dk-asm? (list 'IN (list 'tt k) (list 'FUN (list 'VEC H) (list 'VEC H))))) (fact 'bop-fun H H (list 'tt k)))))
-(define (hsa-tpt x px)                         ; pointer of (opl x): z -> (tt z)(x z), typed
+(define (hsa-tptr x px)                         ; pointer of (opl x): z -> (tt z)(x z), typed
   (lambda (z) (let* ((xz (px z)) (v (list (list 'tt z) xz)))
                 (hsa-tk! z)
                 (if (not (dk-asm? (list 'IN v (list 'VEC (list 'hh z))))) (fact 'fun-apply-type-c (list 'tt z) (list 'VEC (list 'hh z)) (list 'VEC (list 'hh z)) xz))
@@ -1852,14 +1853,14 @@
 (sp (make-wff (hsa-st (list 'FORALL 'tt (list 'IMPLIES hsa-TF (list 'FORALL 'x (list 'FORALL 'k (list 'IMPLIES (list 'IN 'x hsa-V) (list 'IMPLIES '(IN k ix)
   (list '= (list (list hsa-OP 'x) 'k) '((tt k) (x k))))))))))))
 (dk-peel!)
-((hsa-tpt 'x (hsa-sym-pt 'x)) 'k)
+((hsa-tptr 'x (hsa-sym-pt 'x)) 'k)
 (subst (dk-cite! 'hsd-op-value 'ix 'hh 'tt 'x))
 (hsa-beta-close!)
 (hsa-done! 'hsd-op-apply)
 
 ;;; the coordinatewise image of a square-summable family is square-summable
 (define (hsa-op-in! x)                         ; x in V in context, hypotheses of hsa-op-st in context: (opl x) in V
-  (let* ((L (hsa-opl x)) (pt (hsa-tpt x (hsa-sym-pt x))))
+  (let* ((L (hsa-opl x)) (pt (hsa-tptr x (hsa-sym-pt x))))
     (if (not (dk-asm? (list 'IN L hsa-V)))
         (begin
           (hsa-elim! x)
@@ -1950,7 +1951,7 @@
 (define (hsa-opty! x)                          ; x in V: (OP x) in V landed
   (if (not (dk-asm? (list 'IN (list hsa-OP x) hsa-V))) (fact 'hsd-op-closed 'ix 'hh 'tt 'c x)))
 (define (hsa-opval! x k)                       ; x in V, k in ix: lands (OP x) k = (tt k)(x k), returns rhs
-  ((hsa-tpt x (lambda (z) (hsa-pt! x z))) k)
+  ((hsa-tptr x (lambda (z) (hsa-pt! x z))) k)
   (let ((e (list '= (list (list hsa-OP x) k) (list (list 'tt k) (list x k)))))
     (if (not (dk-asm? e)) (fact 'hsd-op-apply 'ix 'hh 'tt x k))
     (list (list 'tt k) (list x k))))
@@ -1978,7 +1979,7 @@
             (#t
              (let* ((vs (hsa-peel-vars!)) (g2 (dk-goal)))
                (for-each (lambda (v) (if (dk-asm? (list 'IN v (list 'VEC hsa-SS))) (hsa-v-of-ss! v))) vs)
-               (subst (list '== (list 'VADD hsa-SS) hsa-VA))
+               (if (dk-contains? (dk-goal) (list 'VADD hsa-SS)) (subst (list '== (list 'VADD hsa-SS) hsa-VA)))
                (if (dk-contains? (dk-goal) (list 'ACT hsa-SS)) (subst (list '== (list 'ACT hsa-SS) hsa-AC)))
                (let* ((g3 (dk-goal)) (L (cadr g3)) (R (caddr g3)) (inner (cadr L)))
                  (hsa-ty! inner)

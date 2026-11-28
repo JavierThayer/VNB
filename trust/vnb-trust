@@ -72,6 +72,32 @@ cmd_setup() {
   echo "vnb-trust: signed manifests will be kept in $STORE"
 }
 
+# Sign FILE in namespace NS.  When an ssh-agent holds the trusted key (pull-prover adds it at
+# the start of a pull), sign through the agent: no passphrase prompt.  The key is recognised
+# by its public blob in the allowed-signers file, so no .pub file is needed.  Otherwise
+# ssh-keygen asks for the passphrase in this terminal; DISPLAY and SSH_ASKPASS are removed so
+# no desktop dialog can open (a dialog can grab the keyboard and refuse a paste).
+agent_pub() {   # print the agent's public-key line for the trusted key, if the agent has it
+  local blob
+  blob=$(awk '!/^#/ && NF { for (i = 1; i <= NF; i++) if ($i ~ /^(ssh-|ecdsa-|sk-)/) { print $(i+1); exit } }' "$SIGNERS" 2>/dev/null)
+  [ -n "$blob" ] && ssh-add -L 2>/dev/null | awk -v b="$blob" '$2 == b { print; exit }'
+}
+sign_file() {
+  local line tmp rc
+  # Only pull-prover's own private agent is used (VNB_PRIVATE_AGENT=1).  A desktop agent such
+  # as GNOME's lists every key in ~/.ssh even while it is locked, and signing through it opens
+  # an unlock dialog that grabs the keyboard.
+  line=
+  [ "${VNB_PRIVATE_AGENT:-}" = 1 ] && line=$(agent_pub || true)
+  if [ -n "$line" ]; then
+    tmp=$(mktemp); printf '%s\n' "$line" > "$tmp"
+    rc=0; ssh-keygen -Y sign -f "$tmp" -n "$2" "$1" >/dev/null || rc=$?
+    rm -f "$tmp" "$tmp.pub"; return $rc
+  fi
+  env -u DISPLAY -u WAYLAND_DISPLAY -u SSH_ASKPASS SSH_ASKPASS_REQUIRE=never \
+    ssh-keygen -Y sign -f "$KEY" -n "$2" "$1" < /dev/tty >/dev/null
+}
+
 # Verify one signed manifest; exit status of ssh-keygen.
 sig_ok() {
   ssh-keygen -Y verify -f "$SIGNERS" -I "$ID" -n "$NS" -s "$1.sig" < "$1" >/dev/null 2>&1
@@ -91,6 +117,8 @@ cmd_verify() {
   [ -r "$SIGNERS" ] || die "not set up: run  vnb-trust setup KEY"
   local now; now=$(mktemp)
   body "$dir" > "$now"
+  # pull-prover hands the same body to `accept', so the tree is hashed once per pull.
+  [ -n "${VNB_TRUST_BODY_OUT:-}" ] && cp "$now" "$VNB_TRUST_BODY_OUT"
   local m
   for m in $(ls -1r "$STORE"/*.manifest 2>/dev/null); do
     [ -f "$m.sig" ] || continue
@@ -137,7 +165,11 @@ cmd_accept() {
     else
       echo "# exam: (no exam information was supplied)"
     fi
-    body "$dir"
+    if [ -n "${VNB_TRUST_BODY_IN:-}" ] && [ -s "$VNB_TRUST_BODY_IN" ]; then
+      cat "$VNB_TRUST_BODY_IN"      # hashed moments ago by `verify' on the same DIR
+    else
+      body "$dir"
+    fi
   } > "$m.tmp"
   local nfiles; nfiles=$(grep -vc '^#' "$m.tmp")
   echo "----------------------------------------------------------------"
@@ -152,7 +184,7 @@ cmd_accept() {
   read -r -p "Accept and sign this tree? [y/N] " ans
   case "$ans" in y|Y|yes) ;; *) rm -f "$m.tmp"; echo "vnb-trust: not accepted"; return 1 ;; esac
   mv "$m.tmp" "$m"
-  ssh-keygen -Y sign -f "$KEY" -n "$NS" "$m" >/dev/null
+  sign_file "$m" "$NS"
   sig_ok "$m" || die "the signature just made does not verify -- check $SIGNERS"
   echo "vnb-trust: accepted and signed: $m"
 }
@@ -199,7 +231,7 @@ cmd_release_sign() {
   read -r -p "Sign this release? [y/N] " ans
   case "$ans" in y|Y|yes) ;; *) echo "vnb-trust: not signed"; return 1 ;; esac
   rm -f "$m.sig"
-  ssh-keygen -Y sign -f "$KEY" -n vnb-release "$m" >/dev/null
+  sign_file "$m" vnb-release
   ssh-keygen -Y verify -f "$SIGNERS" -I "$ID" -n vnb-release -s "$m.sig" < "$m" >/dev/null 2>&1 \
     || die "the signature just made does not verify"
   echo "vnb-trust: signed: $m.sig   -- send it back:  push-file.sh $m.sig prover/releases/"

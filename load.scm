@@ -4605,6 +4605,24 @@
     "theorem-library/ba-spec15"    ; WAVE 2026-11-25: ba1125c/ba-spec15.scm
     "theorem-library/ba-spec16"    ; WAVE 2026-11-25: ba1125c/ba-spec16.scm
     "theorem-library/ba-spec17"    ; WAVE 2026-11-25: ba1125c/ba-spec17.scm
+    "structure-library/ba-exp-vocab"    ; WAVE 2026-11-26: ba1126f/bxp-vocab.scm
+    "theorem-library/ba-exp-a"    ; WAVE 2026-11-26: ba1126f/bxp-a.scm
+    "theorem-library/ba-exp-b"    ; WAVE 2026-11-26: ba1126f/bxp-b.scm
+    "theorem-library/ba-exp-c"    ; WAVE 2026-11-26: ba1126f/bxp-c.scm
+    "theorem-library/ba-exp-d"    ; WAVE 2026-11-26: ba1126f/bxp-d.scm
+    "theorem-library/ba-exp-e"    ; WAVE 2026-11-26: ba1126f/bxp-e.scm
+    "theorem-library/ba-exp-f"    ; WAVE 2026-11-26: ba1126f/bxp-f.scm
+    "theorem-library/ba-exp-g"    ; WAVE 2026-11-26: ba1126f/bxp-g.scm
+    "theorem-library/ba-exp-h"    ; WAVE 2026-11-26: ba1126f/bxp-h.scm
+    "theorem-library/cps-entire-bounded"    ; WAVE 2026-11-26: ba1126f/bxp-i.scm
+    "theorem-library/ba-exp-j"    ; WAVE 2026-11-26: ba1126f/bxp-j.scm
+    "theorem-library/ba-exp-k"    ; WAVE 2026-11-26: ba1126f/bxp-k.scm
+    "theorem-library/ba-exp-l"    ; WAVE 2026-11-26: ba1126f/bxp-l.scm
+    "theorem-library/ba-exp-m"    ; WAVE 2026-11-26: ba1126f/bxp-m.scm
+    "theorem-library/ba-exp-n"    ; WAVE 2026-11-26: ba1126f/bxp-n.scm
+    "theorem-library/ba-exp-o"    ; WAVE 2026-11-26: ba1126f/bxp-o.scm
+    "theorem-library/binom-vandermonde"    ; WAVE 2026-11-26: ba1126g/bvg-a.scm
+    "theorem-library/ba-sqrt-series"    ; WAVE 2026-11-26: ba1126g/bvg-b.scm
     ;; page-audit -- the gate on the PRINTED PAGE.  Reads *proof-script-table*
     ;; and emits each proof through `script--write-block', so it must come after
     ;; every proof file, after `interactive' (the emitter) and after

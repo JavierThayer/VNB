@@ -174,4 +174,4 @@
     (dk-ass!)))
 (baq-qed! 'quot-norm-one)
 
-(display "\n;; BAQ qed failures: ")  
+(display "\n;; BAQ qed failures: ") (display *vnb-qed-failures*) (newline)

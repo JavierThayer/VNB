@@ -154,4 +154,4 @@
   (dk-conj-close! (lambda () (dk-ass!))))
 (bgm-qed! 'gelfand-mazur-from-nonempty-spectrum)
 
-(display "\n;; BGM qed failures: ")  
+(display "\n;; BGM qed failures: ") (display *vnb-qed-failures*) (newline)

@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2206 operators: 3 functions, 11 syntax, 1270 functoids, 918 predicates, 4 undeclared.
+2211 operators: 3 functions, 11 syntax, 1275 functoids, 918 predicates, 4 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -50,7 +50,7 @@ Heads that form terms and denote nothing themselves.  There is no `+ in SET` to 
 
 ### `succ`  — syntax: the head denotes nothing
 
-## Functoids  (1270)
+## Functoids  (1275)
 
 Term-valued operators that do NOT denote an element of `SET` — the big amorphous category.  Sub-labelled by how each is declared (`kernel term-former`; `def-functoid` body; `def-by-nn-recursion`; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  `def-functor` bridges live in `STRUCTURE-INDEX.md`; `lambdoid` (the functoid binder) is a parser-level form, not a registered head.
 
@@ -231,6 +231,10 @@ Declared by: `amgm-2-sqrt` `bdd-fn-le-arg` `bdd-fn-lt-one` `bdd-fn-mono` `bdd-fn
 > _Reads as:_  the metric space of the Banach algebra baa_
 
     ba-metric-space(baa_) := nag-metric-space(uba-as-normed-ag(baa_))
+
+### `ba-psum`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  ba-psum()
 
 ### `baire-code`  — def-functoid · function-valued
 
@@ -529,6 +533,12 @@ Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` 
 ### `cauchy-setoid`  — def-functoid · tuple/structure-valued
 
     cauchy-setoid(m) := [cseq(m), crel(m)]
+
+### `cauchy-term`  — def-functoid · element/number-valued
+
+> _Reads as:_  the bxn_-th Cauchy product term of bxf_ and bxg_ in bxa_
+
+    cauchy-term(bxa_, bxf_, bxg_, bxn_) := ba-psum(bxa_, vnb-lambda(bxi_, nn, (vmul(bxa_))(bxf_(bxi_), bxg_(nn-minus(bxn_, bxi_)))), succ(bxn_))
 
 ### `cayley`  — kernel primitive (notation-declared, no def-*)
 
@@ -1698,6 +1708,12 @@ Declared by: `det-zero` `det-cofactor`
 
     einf(s) := esup(elower-bounds(s))
 
+### `el-exp`  — def-functoid · element/number-valued
+
+> _Reads as:_  the exponential of bxx_ in bxa_
+
+    el-exp(bxa_, bxx_) := iota(bxl_, converges-to(ba-metric-space(bxa_), vnb-lambda(bxn_, nn, ba-psum(bxa_, exp-term(bxa_, bxx_), bxn_)), bxl_))
+
 ### `el-pow`  — kernel primitive (notation-declared, no def-*)
 
 > _Reads as:_  el-pow()
@@ -2115,6 +2131,12 @@ Declared by: `det-zero` `det-cofactor`
 > _Reads as:_  the conjunctive spine of the body mnbb_, with depths
 
     ex-spine(mnbb_) := {mnbz_ in cartesian(expr-set, nn): forall([mnbv_ in power(cartesian(expr-set, nn))], [mnbb_, 0] in mnbv_ implies ex-spine-closed(mnbv_) implies mnbz_ in mnbv_)}
+
+### `exp-term`  — def-functoid · function-valued
+
+> _Reads as:_  the sequence k |-> bxx_^k / k! in bxa_
+
+    exp-term(bxa_, bxx_) := vnb-lambda(bxj_, nn, (act(bxa_))(recip(factorial(bxj_)), el-pow(bxa_, bxx_, bxj_)))
 
 ### `expr-fv`  — def-functoid · element/number-valued
 
@@ -5773,6 +5795,12 @@ Declared by: `sent-def`
 > _Reads as:_  the zero sequence of md
 
     seq-zero(md) := vnb-lambda(hcn_, nn, vzero(md))
+
+### `series-cauchy-term`  — def-functoid · element/number-valued
+
+> _Reads as:_  the bxn_-th Cauchy product term of the real sequences bxf_ and bxg_
+
+    series-cauchy-term(bxf_, bxg_, bxn_) := series-partial-sum(vnb-lambda(bxi_, nn, bxf_(bxi_) * bxg_(nn-minus(bxn_, bxi_))), succ(bxn_))
 
 ### `series-limit`  — def-functoid · element/number-valued
 
