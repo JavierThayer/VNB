@@ -15262,7 +15262,11 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 \renewcommand{\thethm}{6.22}
 \begin{thm}[{Uniqueness in Riesz-Markov (separable case)}]\label{thm:construction-of-measures-6.22}
 %
+\leavevmode
+\vnbpart{\texttt{rmz-riesz-markov}}
 \vnbstmt{\begin{array}{@{}l@{}} \forall s, a. \\ \quad (\operatorname{is\text{-}compact}(s) \wedge (\exists x.\; (x \in \operatorname{pts}(s)) \wedge \operatorname{is\text{-}positive\text{-}functional}(s, a))) \Rightarrow  \\ \quad \quad \exists u. \\ \quad \quad \quad \operatorname{is\text{-}measure}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), u) \wedge \\ \quad \quad \quad \forall f \in \operatorname{cont\text{-}fns}(s). \\ \quad \quad \quad \quad (\operatorname{is\text{-}integrable}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), u, f) \wedge (\operatorname{rintegral}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), u, f) = a(f))) \end{array}}
+\vnbpart{\texttt{borel-measure-unique-metric}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall s, a, b.; \forall e \in \operatorname{borel\text{-}sets}(s). \\ \quad \operatorname{is\text{-}compact}(s) \wedge \\ \quad \operatorname{is\text{-}finite\text{-}measure}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), a) \wedge \\ \quad \operatorname{is\text{-}finite\text{-}measure}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), b) \wedge \\ \quad \forall h \in \operatorname{cont\text{-}fns}(s). \\ \quad \quad \operatorname{rintegral}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), a, h) = \operatorname{rintegral}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), b, h) \Rightarrow \\ \quad \quad a(e) = b(e) \end{array}}
 %
 \end{thm}
 %
@@ -15270,15 +15274,25 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
 %
+\vnbprf{\vnbproofpart{\texttt{rmz-riesz-markov}}}
+%
 \vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/riesz-\allowbreak{}markov-\allowbreak{}compact.scm} --- 8 recorded steps.}
 %
 \vnbprf{\textbf{Lemmas.} \texttt{rmm-dense-seq-exists}, \texttt{rmz-riesz-markov-dense}.}
 %
 \vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
 %
+\vnbprf{\vnbproofpart{\texttt{borel-measure-unique-metric}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}borel-\allowbreak{}unique.scm} --- 103 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{ck-compact-is-ms}, \texttt{pfw-borel-sigma-algebra}, \texttt{eq-sym}, \texttt{borel-measure-le-metric}, \texttt{sigma-algebra-member-subset}, \texttt{measure-finite-subset}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} REWRITE-HEADS: INTEGRAL, CLOSURE. Existence is proven for compact metric spaces only (rmz-riesz-markov); uniqueness of the Borel measure is not stated anywhere; locally compact separable case absent.
+\noindent\textbf{Deviation from the notes.} REWRITE-HEADS: INTEGRAL, CLOSURE. Proven for a COMPACT metric space s: existence (rmz-riesz-markov) and uniqueness (borel-measure-unique-metric: two finite measures on BOREL-SETS(s) with the same integral of every continuous function agree on every Borel set). The locally compact separable case of the statement is absent.
 %
 \renewcommand{\thethm}{7.6}
 \begin{cor}[{Separability when r0 is infinite}]\label{thm:measure-ball-separable}
@@ -15405,7 +15419,11 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 \renewcommand{\thethm}{8.32}
 \begin{thm}[{Riesz-Markov for bounded functionals on C\_0}]\label{thm:construction-of-measures-8.32}
 %
+\leavevmode
+\vnbpart{\texttt{rmz-riesz-markov}}
 \vnbstmt{\begin{array}{@{}l@{}} \forall s, a. \\ \quad (\operatorname{is\text{-}compact}(s) \wedge (\exists x.\; (x \in \operatorname{pts}(s)) \wedge \operatorname{is\text{-}positive\text{-}functional}(s, a))) \Rightarrow  \\ \quad \quad \exists u. \\ \quad \quad \quad \operatorname{is\text{-}measure}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), u) \wedge \\ \quad \quad \quad \forall f \in \operatorname{cont\text{-}fns}(s). \\ \quad \quad \quad \quad (\operatorname{is\text{-}integrable}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), u, f) \wedge (\operatorname{rintegral}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), u, f) = a(f))) \end{array}}
+\vnbpart{\texttt{borel-measure-unique-metric}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall s, a, b.; \forall e \in \operatorname{borel\text{-}sets}(s). \\ \quad \operatorname{is\text{-}compact}(s) \wedge \\ \quad \operatorname{is\text{-}finite\text{-}measure}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), a) \wedge \\ \quad \operatorname{is\text{-}finite\text{-}measure}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), b) \wedge \\ \quad \forall h \in \operatorname{cont\text{-}fns}(s). \\ \quad \quad \operatorname{rintegral}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), a, h) = \operatorname{rintegral}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), b, h) \Rightarrow \\ \quad \quad a(e) = b(e) \end{array}}
 %
 \end{thm}
 %
@@ -15413,15 +15431,25 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
 %
+\vnbprf{\vnbproofpart{\texttt{rmz-riesz-markov}}}
+%
 \vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/riesz-\allowbreak{}markov-\allowbreak{}compact.scm} --- 8 recorded steps.}
 %
 \vnbprf{\textbf{Lemmas.} \texttt{rmm-dense-seq-exists}, \texttt{rmz-riesz-markov-dense}.}
 %
 \vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
 %
+\vnbprf{\vnbproofpart{\texttt{borel-measure-unique-metric}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}borel-\allowbreak{}unique.scm} --- 103 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{ck-compact-is-ms}, \texttt{pfw-borel-sigma-algebra}, \texttt{eq-sym}, \texttt{borel-measure-le-metric}, \texttt{sigma-algebra-member-subset}, \texttt{measure-finite-subset}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} REWRITE-HEADS: INTEGRAL. Only the compact metric existence case is proven (rmz-riesz-markov); locally compact spaces, C\_omega(X), Baire sets, sigma-bounded carriers and uniqueness are absent.
+\noindent\textbf{Deviation from the notes.} REWRITE-HEADS: INTEGRAL. Only the compact metric case is proven: existence (rmz-riesz-markov) and uniqueness among finite Borel measures (borel-measure-unique-metric). Locally compact spaces, C\_omega(X), Baire sets and sigma-bounded carriers are absent.
 %
 \renewcommand{\thethm}{10.14}
 \begin{lem}[{Extension from a dense set via Cauchy nets}]\label{thm:construction-of-measures-10.14}
@@ -16900,6 +16928,8 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 \vnbstmt{\begin{array}{@{}l@{}} \forall s, q, m, g. \\ \quad (\operatorname{is\text{-}positive\text{-}functional}(\operatorname{rm\text{-}kms}(s, q), m) \wedge (g \in \operatorname{cont\text{-}fns}(\operatorname{rm\text{-}kms}(s, q)))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}integrable}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), \\ \quad \quad \quad \operatorname{caratheodory\text{-}sets}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), \\ \quad \quad \quad \quad \operatorname{method\text{-}i\text{-}outer}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), \operatorname{clopen\text{-}sets}(\operatorname{rm\text{-}kms}(s, q)), \\ \quad \quad \quad \quad \quad (\lambda u \in \operatorname{clopen\text{-}sets}(\operatorname{rm\text{-}kms}(s, q)).\; m(\operatorname{indicator}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), u))))), \\ \quad \quad \quad \operatorname{res}(\operatorname{method\text{-}i\text{-}outer}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), \operatorname{clopen\text{-}sets}(\operatorname{rm\text{-}kms}(s, q)), \\ \quad \quad \quad \quad \quad (\lambda u \in \operatorname{clopen\text{-}sets}(\operatorname{rm\text{-}kms}(s, q)).\; m(\operatorname{indicator}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), u)))), \\ \quad \quad \quad \quad \operatorname{caratheodory\text{-}sets}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), \\ \quad \quad \quad \quad \quad \operatorname{method\text{-}i\text{-}outer}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), \operatorname{clopen\text{-}sets}(\operatorname{rm\text{-}kms}(s, q)), \\ \quad \quad \quad \quad \quad \quad (\lambda u \in \operatorname{clopen\text{-}sets}(\operatorname{rm\text{-}kms}(s, q)).\; m(\operatorname{indicator}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), u)))))), \\ \quad \quad \quad g) \wedge \\ \quad \quad \operatorname{rintegral}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), \\ \quad \quad \quad \operatorname{caratheodory\text{-}sets}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), \\ \quad \quad \quad \quad \operatorname{method\text{-}i\text{-}outer}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), \operatorname{clopen\text{-}sets}(\operatorname{rm\text{-}kms}(s, q)), \\ \quad \quad \quad \quad \quad (\lambda u \in \operatorname{clopen\text{-}sets}(\operatorname{rm\text{-}kms}(s, q)).\; m(\operatorname{indicator}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), u))))), \\ \quad \quad \quad \operatorname{res}(\operatorname{method\text{-}i\text{-}outer}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), \operatorname{clopen\text{-}sets}(\operatorname{rm\text{-}kms}(s, q)), \\ \quad \quad \quad \quad \quad (\lambda u \in \operatorname{clopen\text{-}sets}(\operatorname{rm\text{-}kms}(s, q)).\; m(\operatorname{indicator}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), u)))), \\ \quad \quad \quad \quad \operatorname{caratheodory\text{-}sets}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), \\ \quad \quad \quad \quad \quad \operatorname{method\text{-}i\text{-}outer}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), \operatorname{clopen\text{-}sets}(\operatorname{rm\text{-}kms}(s, q)), \\ \quad \quad \quad \quad \quad \quad (\lambda u \in \operatorname{clopen\text{-}sets}(\operatorname{rm\text{-}kms}(s, q)).\; m(\operatorname{indicator}(\operatorname{pts}(\operatorname{rm\text{-}kms}(s, q)), u)))))), \\ \quad \quad \quad g) \\ \quad \quad =\; m(g) \end{array}}
 \vnbpart{\texttt{pex-positive-extension}}
 \vnbstmt{\begin{array}{@{}l@{}} \forall s, a.; \forall \ell \in (a \to \mathbb{R}). \\ \quad \operatorname{is\text{-}metric\text{-}space}(s) \wedge \\ \quad \operatorname{is\text{-}compact}(s) \wedge \\ \quad a \subseteq \operatorname{cont\text{-}fns}(s) \wedge \\ \quad \forall f, g \in a.\; ((\lambda x \in \operatorname{pts}(s).\; (f(x) + g(x))) \in a) \wedge \\ \quad \forall c \in \mathbb{R}, f \in a.\; ((\lambda x \in \operatorname{pts}(s).\; (c \cdot f(x))) \in a) \wedge \\ \quad (\lambda x \in \operatorname{pts}(s).\; 1) \in a \wedge \\ \quad \forall f, g \in a. \\ \quad \quad \ell((\lambda x \in \operatorname{pts}(s).\; (f(x) + g(x)))) = (\ell(f) + \ell(g)) \wedge \\ \quad \forall c \in \mathbb{R}, f \in a.\; (\ell((\lambda x \in \operatorname{pts}(s).\; (c \cdot f(x)))) = (c \cdot \ell(f))) \wedge \\ \quad \forall f \in a.\; (\forall b \in \operatorname{pts}(s).\; (0 \leq f(b)) \Rightarrow (0 \leq \ell(f))) \Rightarrow \\ \quad \quad \exists m.\; (\operatorname{is\text{-}positive\text{-}functional}(s, m) \wedge \operatorname{extends\text{-}on}(a, m, \ell)) \end{array}}
+\vnbpart{\texttt{borel-measure-unique-metric}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall s, a, b.; \forall e \in \operatorname{borel\text{-}sets}(s). \\ \quad \operatorname{is\text{-}compact}(s) \wedge \\ \quad \operatorname{is\text{-}finite\text{-}measure}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), a) \wedge \\ \quad \operatorname{is\text{-}finite\text{-}measure}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), b) \wedge \\ \quad \forall h \in \operatorname{cont\text{-}fns}(s). \\ \quad \quad \operatorname{rintegral}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), a, h) = \operatorname{rintegral}(\operatorname{pts}(s), \operatorname{borel\text{-}sets}(s), b, h) \Rightarrow \\ \quad \quad a(e) = b(e) \end{array}}
 %
 \end{thm}
 %
@@ -16931,9 +16961,17 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 \vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
 %
+\vnbprf{\vnbproofpart{\texttt{borel-measure-unique-metric}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ba-\allowbreak{}borel-\allowbreak{}unique.scm} --- 103 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{ck-compact-is-ms}, \texttt{pfw-borel-sigma-algebra}, \texttt{eq-sym}, \texttt{borel-measure-le-metric}, \texttt{sigma-algebra-member-subset}, \texttt{measure-finite-subset}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} The user's route of notes-63, form (b): the Cantor model K of X (consistent 0-1 sequences over a countable family of closed balls), pi : K -$>$ X continuous onto, Riesz-Markov on K, the positive (M. Riesz) extension, push-forward. Uniqueness and regularity of the measure are not stated.
+\noindent\textbf{Deviation from the notes.} The user's route of notes-63, form (b): the Cantor model K of X (consistent 0-1 sequences over a countable family of closed balls), pi : K -$>$ X continuous onto, Riesz-Markov on K, the positive (M. Riesz) extension, push-forward. The measure is unique among finite Borel measures (borel-measure-unique-metric); its regularity is not stated.
 %
 \section{Topological vector spaces (Thayer, notes)}
 %
@@ -22280,6 +22318,301 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 \noindent\textbf{Deviation from the notes.} Proven 2026-10-27 (CG-1); see scratchpad/triage/CG-1-REPORT.md.
 %
+\renewcommand{\thethm}{1.9}
+\begin{thm}[{Existence and uniqueness of the Haar probability measure; right invariance}]\label{thm:haar-measure-exists}
+%
+\leavevmode
+\vnbpart{\texttt{haar-measure-exists}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \exists u.\; \operatorname{is\text{-}haar\text{-}measure}(g, u) \end{array}}
+\vnbpart{\texttt{haar-measure-unique}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, u, a. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge (\operatorname{is\text{-}haar\text{-}measure}(g, u) \wedge \operatorname{is\text{-}haar\text{-}measure}(g, a))) \Rightarrow  \\ \quad \quad u = a \end{array}}
+\vnbpart{\texttt{haar-measure-is-haar}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}haar\text{-}measure}(g, \mu_{g}) \end{array}}
+\vnbpart{\texttt{haar-measure-iff}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, u. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}haar\text{-}measure}(g, u) \Leftrightarrow (u = \mu_{g}) \end{array}}
+\vnbpart{\texttt{haar-measure-integrals}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, u.; \forall f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)). \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}haar\text{-}measure}(g, u)) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}integrable}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), u, f) \wedge \\ \quad \quad \operatorname{rintegral}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), u, f) = \operatorname{haar\text{-}integral}(g)(f) \end{array}}
+\vnbpart{\texttt{haar-measure-integral}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g.; \forall f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)). \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}integrable}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), \mu_{g}, f) \wedge \\ \quad \quad \operatorname{rintegral}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), \mu_{g}, f) \\ \quad \quad =\; \operatorname{haar\text{-}integral}(g)(f) \end{array}}
+\vnbpart{\texttt{haar-measure-left-inv}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, u, a.; \forall e \in \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)). \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge (\operatorname{is\text{-}haar\text{-}measure}(g, u) \wedge (a \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g))))) \Rightarrow  \\ \quad \quad u({a}{e}) = u(e) \end{array}}
+\vnbpart{\texttt{haar-measure-right-inv}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, u.; \forall b \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), e \in \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)). \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}haar\text{-}measure}(g, u)) \Rightarrow  \\ \quad \quad u({e}{b}) = u(e) \end{array}}
+\vnbpart{\texttt{haar-riesz-measure-exists}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \exists u. \\ \quad \quad \quad \operatorname{is\text{-}measure}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), u) \wedge \\ \quad \quad \quad u(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g))) = 1 \wedge \\ \quad \quad \quad \forall f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)). \\ \quad \quad \quad \quad \operatorname{is\text{-}integrable}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), u, f) \wedge \\ \quad \quad \quad \quad \operatorname{rintegral}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), u, f) = \operatorname{haar\text{-}integral}(g)(f) \end{array}}
+\vnbpart{\texttt{haar-mean-is-haar-integral}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}haar\text{-}integral}(g, (\lambda m \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; \int_{g} {m})) \end{array}}
+\vnbpart{\texttt{haar-integral-is-haar}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}haar\text{-}integral}(g, \operatorname{haar\text{-}integral}(g)) \end{array}}
+\vnbpart{\texttt{haar-integral-unique}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, u, f. \\ \quad \operatorname{is\text{-}metric\text{-}group}(g) \wedge \\ \quad \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad \operatorname{is\text{-}haar\text{-}integral}(g, u) \wedge \\ \quad f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)) \Rightarrow \\ \quad \quad u(f) = \int_{g} {f} \end{array}}
+\vnbpart{\texttt{haar-integral-value}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, f. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge (\operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge (f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g))))) \Rightarrow  \\ \quad \quad \operatorname{haar\text{-}integral}(g)(f) = \int_{g} {f} \end{array}}
+\vnbpart{\texttt{haar-integral-right-inv}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, u, b, f. \\ \quad \operatorname{is\text{-}metric\text{-}group}(g) \wedge \\ \quad \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad \operatorname{is\text{-}haar\text{-}integral}(g, u) \wedge \\ \quad b \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)) \Rightarrow \\ \quad \quad u((\lambda x \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; f(\operatorname{opr}(g)(x, b)))) = u(f) \end{array}}
+\vnbpart{\texttt{haar-mean-spec}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, f. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge (\operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge (f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g))))) \Rightarrow  \\ \quad \quad \int_{g} {f} \in \mathbb{R} \wedge \\ \quad \quad (\lambda x \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; \int_{g} {f}) \\ \quad \quad \in\; \operatorname{closure}(\operatorname{nvs\text{-}metric\text{-}space}(C({\operatorname{metric\text{-}group\text{-}ms}(g)})), \\ \quad \quad \quad \operatorname{conv\text{-}hull}(C({\operatorname{metric\text{-}group\text{-}ms}(g)}), \\ \quad \quad \quad \quad \operatorname{image}((\lambda a \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; (\lambda x \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; f(\operatorname{opr}(g)(a, x)))), \\ \quad \quad \quad \quad \quad \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g))))) \end{array}}
+\vnbpart{\texttt{haar-constants-agree}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, f, c, d. \\ \quad \operatorname{is\text{-}metric\text{-}group}(g) \wedge \\ \quad \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad c \in \mathbb{R} \wedge \\ \quad d \in \mathbb{R} \wedge \\ \quad (\lambda x \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; c) \\ \quad \in\; \operatorname{closure}(\operatorname{nvs\text{-}metric\text{-}space}(C({\operatorname{metric\text{-}group\text{-}ms}(g)})), \\ \quad \quad \operatorname{conv\text{-}hull}(C({\operatorname{metric\text{-}group\text{-}ms}(g)}), \\ \quad \quad \quad \operatorname{image}((\lambda a \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; (\lambda x \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; f(\operatorname{opr}(g)(a, x)))), \\ \quad \quad \quad \quad \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g))))) \wedge \\ \quad (\lambda x \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; d) \\ \quad \in\; \operatorname{closure}(\operatorname{nvs\text{-}metric\text{-}space}(C({\operatorname{metric\text{-}group\text{-}ms}(g)})), \\ \quad \quad \operatorname{conv\text{-}hull}(C({\operatorname{metric\text{-}group\text{-}ms}(g)}), \\ \quad \quad \quad \operatorname{image}((\lambda a \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; \\ \quad \quad \quad \quad \quad (\lambda x \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; f(\operatorname{opr}({g}^{\mathrm{op}})(a, x)))), \\ \quad \quad \quad \quad \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g))))) \Rightarrow \\ \quad \quad c = d \end{array}}
+%
+\end{thm}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{\vnbproofpart{\texttt{haar-measure-exists}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cg-\allowbreak{}haar.scm} --- 29 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{mg-iden-in}, \texttt{haar-riesz-measure-exists}, \texttt{haar-riesz-left-inv}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-measure-unique}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cg-\allowbreak{}haar.scm} --- 206 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{mg-iden-in}, \texttt{ck-compact-is-ms}, \texttt{pfw-borel-sigma-algebra}, \texttt{sigma-algebra-whole-in}, \texttt{rr-one-in}, \texttt{haar-measure-integrals}, \texttt{borel-measure-unique-metric}, \texttt{fun-codomain-iff}, \texttt{fun-domain-extensionality}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-measure-is-haar}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cg-\allowbreak{}haar.scm} --- 22 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{mg-iden-in}, \texttt{haar-measure-exists}, \texttt{haar-measure-unique}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-measure-iff}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cg-\allowbreak{}haar.scm} --- 95 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{mg-iden-in}, \texttt{haar-measure-is-haar}, \texttt{ck-compact-is-ms}, \texttt{pfw-borel-sigma-algebra}, \texttt{sigma-algebra-whole-in}, \texttt{rr-one-in}, \texttt{haar-measure-unique}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-measure-integrals}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cg-\allowbreak{}haar.scm} --- 597 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{mg-iden-in}, \texttt{ck-compact-is-ms}, \texttt{pfw-borel-sigma-algebra}, \texttt{sigma-algebra-whole-in}, \texttt{rr-one-in}, \texttt{ck-cont-fns-is-set}, \texttt{rr-zero-in}, \texttt{ck-cont-bounded}, \texttt{rr-pos-star-is-set}, \texttt{cont-fns-borel-measurable}, \texttt{rintegral-bounded}, \texttt{rmc-cont-fns-parts}, \texttt{rintegral-in-rr}, \texttt{ck-vadd-in}, \texttt{ck-vadd-readoff}, \texttt{rintegral-add}, \texttt{ck-act-in}, \texttt{ck-act-readoff}, \texttt{rintegral-scale}, \texttt{ck-const-cont}, \texttt{rintegral-zero-fn}, \texttt{rintegral-monotone}, \texttt{rintegral-of-nonneg}, \texttt{indicator-simple}, \texttt{indicator-value-in}, \texttt{integral-congruence-ptwise}, \texttt{integral-indicator}, \texttt{mg-lmul-continuous}, \texttt{pfw-continuous-borel-measurable}, \texttt{pfw-push-forward-measure}, \texttt{mg-inv-in}, \texttt{fun-codomain-iff}, \texttt{pfw-push-forward-value}, \texttt{sigma-algebra-member-subset}, \texttt{left-translate-preimage}, \texttt{fun-domain-extensionality}, \texttt{mg-ltrans-cont}, \texttt{pfw-change-of-variables-real}, \texttt{mg-ltrans-precomp}, \texttt{haar-integral-unique}, \texttt{haar-integral-value}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-measure-integral}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cg-\allowbreak{}haar.scm} --- 97 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{mg-iden-in}, \texttt{haar-measure-is-haar}, \texttt{ck-compact-is-ms}, \texttt{pfw-borel-sigma-algebra}, \texttt{sigma-algebra-whole-in}, \texttt{rr-one-in}, \texttt{haar-measure-integrals}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-measure-left-inv}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cg-\allowbreak{}haar.scm} --- 100 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{mg-iden-in}, \texttt{ck-compact-is-ms}, \texttt{pfw-borel-sigma-algebra}, \texttt{sigma-algebra-whole-in}, \texttt{rr-one-in}.}
+%
+\vnbprf{\textbf{Oracles.} none.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-measure-right-inv}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cg-\allowbreak{}haar.scm} --- 101 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{mg-iden-in}, \texttt{ck-compact-is-ms}, \texttt{pfw-borel-sigma-algebra}, \texttt{sigma-algebra-whole-in}, \texttt{rr-one-in}, \texttt{haar-measure-integrals}, \texttt{haar-riesz-right-inv}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-riesz-measure-exists}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cg-\allowbreak{}haar.scm} --- 155 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{mg-iden-in}, \texttt{haar-integral-is-haar}, \texttt{rmz-riesz-markov}, \texttt{pfw-borel-sigma-algebra}, \texttt{sigma-algebra-whole-in}, \texttt{rr-one-in}, \texttt{ck-const-cont}, \texttt{rintegral-of-nonneg}, \texttt{indicator-simple}, \texttt{indicator-value-in}, \texttt{integral-congruence-ptwise}, \texttt{integral-indicator}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-mean-is-haar-integral}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/haar-\allowbreak{}c3.scm} --- 107 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{ck-nvs-is-normed-vector-space}, \texttt{nvs-metric-is-ms}, \texttt{nvs-ms-pts}, \texttt{ck-nvs-vec}, \texttt{ck-cont-fns-is-set}, \texttt{haar-mean-spec}, \texttt{rmc-cont-fns-add}, \texttt{ck-vadd-readoff}, \texttt{ck-vadd-in}, \texttt{haar-mean-add}, \texttt{rmc-cont-fns-scale}, \texttt{ck-act-readoff}, \texttt{ck-act-in}, \texttt{haar-mean-act}, \texttt{haar-mean-nonneg}, \texttt{ck-const-cont}, \texttt{haar-mean-const}, \texttt{mg-ltrans-cont}, \texttt{haar-mean-left-inv}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-integral-is-haar}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/haar-\allowbreak{}c3.scm} --- 75 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{ck-nvs-is-normed-vector-space}, \texttt{nvs-metric-is-ms}, \texttt{nvs-ms-pts}, \texttt{ck-nvs-vec}, \texttt{ck-cont-fns-is-set}, \texttt{haar-mean-is-haar-integral}, \texttt{fun-codomain-iff}, \texttt{haar-mean-spec}, \texttt{haar-integral-unique}, \texttt{fun-domain-extensionality}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-integral-unique}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/haar-\allowbreak{}c3.scm} --- 45 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{ck-nvs-is-normed-vector-space}, \texttt{nvs-metric-is-ms}, \texttt{nvs-ms-pts}, \texttt{ck-nvs-vec}, \texttt{haar-mean-spec}, \texttt{ck-const-cont}, \texttt{haar-integral-closure-const}, \texttt{haar-integral-const}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-integral-value}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/haar-\allowbreak{}c3.scm} --- 26 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{ck-nvs-is-normed-vector-space}, \texttt{nvs-metric-is-ms}, \texttt{nvs-ms-pts}, \texttt{ck-nvs-vec}, \texttt{haar-integral-is-haar}, \texttt{haar-integral-unique}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-integral-right-inv}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/haar-\allowbreak{}c3.scm} --- 32 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{ck-nvs-is-normed-vector-space}, \texttt{nvs-metric-is-ms}, \texttt{nvs-ms-pts}, \texttt{ck-nvs-vec}, \texttt{mg-rtrans-cont}, \texttt{haar-integral-unique}, \texttt{haar-mean-right-inv}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-mean-spec}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/haar-\allowbreak{}c3.scm} --- 55 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{ck-nvs-is-normed-vector-space}, \texttt{nvs-metric-is-ms}, \texttt{nvs-ms-pts}, \texttt{ck-nvs-vec}, \texttt{opp-mg-is-metric-group}, \texttt{opp-mg-ms}, \texttt{opp-mg-compact}, \texttt{mg-hull-has-constant}, \texttt{haar-constants-agree}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-constants-agree}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/haar-\allowbreak{}c3.scm} --- 270 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{ck-nvs-is-normed-vector-space}, \texttt{nvs-metric-is-ms}, \texttt{nvs-ms-pts}, \texttt{ck-nvs-vec}, \texttt{opp-mg-is-metric-group}, \texttt{opp-mg-ms}, \texttt{opp-mg-compact}, \texttt{ck-const-cont}, \texttt{mg-orbit-sub-vec}, \texttt{conv-hull-sub-vec}, \texttt{metric-dist-real}, \texttt{rr-pos-rr-in-rr}, \texttt{rr-lt-of-pos-rr}, \texttt{rr-pos-halvable}, \texttt{rr-pos-rr-of-lt}, \texttt{ms-closure-near}, \texttt{subset-mem-fwd}, \texttt{haar-hull-rep}, \texttt{haar-avg-elim}, \texttt{fun-apply-type-c}, \texttt{haar-avg-transport-opp}, \texttt{metric-triangle}, \texttt{metric-sym}, \texttt{rr-le-all-pos-nonpos}, \texttt{metric-pos}, \texttt{mg-iden-in}, \texttt{ck-dist-upper}, \texttt{rr-sub-in-rr}, \texttt{rr-abs-closed}, \texttt{rr-abs-le-parts}, \texttt{rr-leq-antisymmetric}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Stated for a compact METRIC-GROUP G only (decision D1: metrizable compact groups). MISSING: the statement for a non-metrizable compact topological group (its route needs Riesz-Markov existence for Baire measures on a compact Hausdorff space and a Haar integral defined without a metric). For metrizable G, Baire = Borel by baire-borel-metric (Remark 1.8), so the notes' Baire measure is a measure on BOREL-SETS(METRIC-GROUP-MS G). MEASURE FORM: IS-HAAR-MEASURE(G, nu) says nu is a countably additive measure on the Borel sets with nu(G) = 1 and nu(aE) = nu(E) for a in G, E Borel (Def. 1.7). Existence: haar-measure-exists (Riesz-Markov at the Haar integral, haar-riesz-measure-exists, and invariance on sets by push-forward and borel-measure-unique-metric); uniqueness: haar-measure-unique; HAAR-MEASURE(G) by IOTA (haar-measure-is-haar), haar-measure-iff. Every Haar measure integrates continuous functions by the Haar integral (haar-measure-integrals). FUNCTIONAL FORM, kept: IS-HAAR-INTEGRAL(G, nu) on CONT-FNS (real continuous functions), HAAR-MEAN (the notes' route through 1.11), haar-integral-unique, HAAR-INTEGRAL by IOTA.
+%
+\renewcommand{\thethm}{1.10}
+\begin{cor}[{A left invariant Haar probability measure is right invariant}]\label{thm:haar-measure-right-inv}
+%
+\leavevmode
+\vnbpart{\texttt{haar-measure-right-inv}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, u.; \forall b \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), e \in \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)). \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}haar\text{-}measure}(g, u)) \Rightarrow  \\ \quad \quad u({e}{b}) = u(e) \end{array}}
+\vnbpart{\texttt{haar-measure-pushforward-right}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, u, a. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge (\operatorname{is\text{-}haar\text{-}measure}(g, u) \wedge (a \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g))))) \Rightarrow  \\ \quad \quad \operatorname{push\text{-}forward}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), u, \\ \quad \quad \quad (\lambda x \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; \operatorname{opr}(g)(x, a))) \\ \quad \quad =\; u \end{array}}
+\vnbpart{\texttt{haar-riesz-right-inv}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, u.; \forall b \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), e \in \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)). \\ \quad \operatorname{is\text{-}metric\text{-}group}(g) \wedge \\ \quad \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad \operatorname{is\text{-}measure}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), u) \wedge \\ \quad u(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g))) = 1 \wedge \\ \quad \forall f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)). \\ \quad \quad \operatorname{is\text{-}integrable}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), u, f) \wedge \\ \quad \quad \operatorname{rintegral}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), u, f) = \operatorname{haar\text{-}integral}(g)(f) \Rightarrow \\ \quad \quad u({e}{b}) = u(e) \end{array}}
+\vnbpart{\texttt{haar-integral-right-inv}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, u, b, f. \\ \quad \operatorname{is\text{-}metric\text{-}group}(g) \wedge \\ \quad \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad \operatorname{is\text{-}haar\text{-}integral}(g, u) \wedge \\ \quad b \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)) \Rightarrow \\ \quad \quad u((\lambda x \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; f(\operatorname{opr}(g)(x, b)))) = u(f) \end{array}}
+\vnbpart{\texttt{haar-mean-right-inv}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, b, f. \\ \quad \operatorname{is\text{-}metric\text{-}group}(g) \wedge \\ \quad \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad b \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)) \Rightarrow \\ \quad \quad \int_{g} {(\lambda x \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; f(\operatorname{opr}(g)(x, b)))} = \int_{g} {f} \end{array}}
+%
+\end{cor}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{\vnbproofpart{\texttt{haar-measure-right-inv}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cg-\allowbreak{}haar.scm} --- 101 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{mg-iden-in}, \texttt{ck-compact-is-ms}, \texttt{pfw-borel-sigma-algebra}, \texttt{sigma-algebra-whole-in}, \texttt{rr-one-in}, \texttt{haar-measure-integrals}, \texttt{haar-riesz-right-inv}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-measure-pushforward-right}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cg-\allowbreak{}haar.scm} --- 155 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{mg-iden-in}, \texttt{ck-compact-is-ms}, \texttt{pfw-borel-sigma-algebra}, \texttt{sigma-algebra-whole-in}, \texttt{rr-one-in}, \texttt{haar-measure-right-inv}, \texttt{mg-rmul-continuous}, \texttt{pfw-continuous-borel-measurable}, \texttt{pfw-push-forward-measure}, \texttt{mg-inv-in}, \texttt{fun-codomain-iff}, \texttt{pfw-push-forward-value}, \texttt{sigma-algebra-member-subset}, \texttt{right-translate-preimage}, \texttt{fun-domain-extensionality}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-riesz-right-inv}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cg-\allowbreak{}haar.scm} --- 68 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{mg-iden-in}, \texttt{pfw-borel-sigma-algebra}, \texttt{haar-integral-is-haar}, \texttt{mg-inv-in}, \texttt{mg-rmul-continuous}, \texttt{rmc-cont-fns-parts}, \texttt{mg-rtrans-precomp}, \texttt{haar-integral-right-inv}, \texttt{haar-riesz-pushforward-inv}, \texttt{sigma-algebra-member-subset}, \texttt{right-translate-preimage}, \texttt{mg-inv-inv}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-integral-right-inv}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/haar-\allowbreak{}c3.scm} --- 32 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{ck-nvs-is-normed-vector-space}, \texttt{nvs-metric-is-ms}, \texttt{nvs-ms-pts}, \texttt{ck-nvs-vec}, \texttt{mg-rtrans-cont}, \texttt{haar-integral-unique}, \texttt{haar-mean-right-inv}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-mean-right-inv}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/haar-\allowbreak{}c3.scm} --- 53 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{ck-nvs-is-normed-vector-space}, \texttt{nvs-metric-is-ms}, \texttt{nvs-ms-pts}, \texttt{ck-nvs-vec}, \texttt{opp-mg-is-metric-group}, \texttt{opp-mg-ms}, \texttt{opp-mg-compact}, \texttt{haar-mean-left-inv}, \texttt{rmc-cont-fns-parts}, \texttt{opp-mg-ltrans-eq}, \texttt{mg-rtrans-cont}, \texttt{haar-mean-opp}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Stated for a compact METRIC-GROUP G only (decision D1: metrizable compact groups). MISSING: the statement for a non-metrizable compact topological group (its route needs Riesz-Markov existence for Baire measures on a compact Hausdorff space and a Haar integral defined without a metric). For metrizable G, Borel = Baire. Set form: every nu with IS-HAAR-MEASURE(G, nu) (left invariant by definition) satisfies nu(Eb) = nu(E) for b in G and E Borel (haar-measure-right-inv, RIGHT-TRANSLATE(G, E, b)), equivalently PUSH-FORWARD(nu, x |-$>$ x b) = nu (haar-measure-pushforward-right); proof by Riesz-Markov uniqueness (borel-measure-unique-metric) and the right invariance of the Haar integral. Functional form, kept: haar-integral-right-inv, through uniqueness and haar-mean-right-inv.
+%
+\renewcommand{\thethm}{1.11}
+\begin{thm}[{A group of affine isometries of a compact convex set has a common fixed point}]\label{thm:affine-isometry-fixed-point}
+%
+\leavevmode
+\vnbpart{\texttt{affine-isometry-fixed-point}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall m, a, s. \\ \quad \operatorname{is\text{-}normed\text{-}vector\text{-}space}(m) \wedge \\ \quad a \subseteq \operatorname{vec}(m) \wedge \\ \quad \operatorname{is\text{-}convex\text{-}subset}(m, a) \wedge \\ \quad \operatorname{is\text{-}compact}(\operatorname{subspace\text{-}ms}(\operatorname{nvs\text{-}metric\text{-}space}(m), a)) \wedge \\ \quad \exists z.\; (z \in a) \wedge \\ \quad \operatorname{is\text{-}affine\text{-}isometry\text{-}group}(m, a, s) \Rightarrow \\ \quad \quad \exists w \in a.\; \forall g \in s.\; (g(w) = w) \end{array}}
+\vnbpart{\texttt{invariant-ccs-minimal}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall m, a, s. \\ \quad \operatorname{is\text{-}normed\text{-}vector\text{-}space}(m) \wedge \\ \quad a \subseteq \operatorname{vec}(m) \wedge \\ \quad \operatorname{is\text{-}compact}(\operatorname{subspace\text{-}ms}(\operatorname{nvs\text{-}metric\text{-}space}(m), a)) \wedge \\ \quad \operatorname{is\text{-}invariant\text{-}ccs}(m, a, s, a) \Rightarrow \\ \quad \quad \exists b. \\ \quad \quad \quad \operatorname{is\text{-}invariant\text{-}ccs}(m, a, s, b) \wedge \\ \quad \quad \quad \forall c.\; ((\operatorname{is\text{-}invariant\text{-}ccs}(m, a, s, c) \wedge (c \subseteq b)) \Rightarrow (b \subseteq c)) \end{array}}
+\vnbpart{\texttt{invariant-ccs-minimal-diameter-zero}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall m, a, s, b.; \forall x, y \in b. \\ \quad \operatorname{is\text{-}normed\text{-}vector\text{-}space}(m) \wedge \\ \quad a \subseteq \operatorname{vec}(m) \wedge \\ \quad \operatorname{is\text{-}compact}(\operatorname{subspace\text{-}ms}(\operatorname{nvs\text{-}metric\text{-}space}(m), a)) \wedge \\ \quad \operatorname{is\text{-}affine\text{-}isometry\text{-}group}(m, a, s) \wedge \\ \quad \operatorname{is\text{-}invariant\text{-}ccs}(m, a, s, b) \wedge \\ \quad \forall c.\; ((\operatorname{is\text{-}invariant\text{-}ccs}(m, a, s, c) \wedge (c \subseteq b)) \Rightarrow (b \subseteq c)) \Rightarrow \\ \quad \quad \operatorname{dist}(\operatorname{nvs\text{-}metric\text{-}space}(m))(x, y) \leq 0 \end{array}}
+\vnbpart{\texttt{nvs-net-average}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall m, b, a, d.; \forall s \in \mathbf{Set}. \\ \quad \operatorname{is\text{-}normed\text{-}vector\text{-}space}(m) \wedge \\ \quad b \subseteq \operatorname{vec}(m) \wedge \\ \quad \operatorname{is\text{-}convex\text{-}subset}(m, b) \wedge \\ \quad \exists z.\; (z \in b) \wedge \\ \quad a \in \mathbb{R} \wedge \\ \quad d \in \mathbb{R} \wedge \\ \quad d < a \wedge \\ \quad \forall x, y \in b.\; (\operatorname{dist}(\operatorname{nvs\text{-}metric\text{-}space}(m))(x, y) \leq a) \wedge \\ \quad |s| \in \mathbb{N} \wedge \\ \quad s \subseteq b \Rightarrow \\ \quad \quad \exists u \in b, \mathit{hvd} \in \mathbb{R}. \\ \quad \quad \quad 0 < \mathit{hvd} \wedge \\ \quad \quad \quad \mathit{hvd} \leq (a - d) \wedge \\ \quad \quad \quad \forall c \in s, \mathit{hvy} \in b. \\ \quad \quad \quad \quad (\operatorname{dist}(\operatorname{nvs\text{-}metric\text{-}space}(m))(c, \mathit{hvy}) \leq d) \Rightarrow  \\ \quad \quad \quad \quad \quad \operatorname{dist}(\operatorname{nvs\text{-}metric\text{-}space}(m))(u, \mathit{hvy}) \leq (a - \mathit{hvd}) \end{array}}
+%
+\end{thm}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{\vnbproofpart{\texttt{affine-isometry-fixed-point}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/haar-\allowbreak{}fixed-\allowbreak{}point.scm} --- 192 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{nvs-metric-is-ms}, \texttt{nvs-ms-pts}, \texttt{vec-is-set}, \texttt{subclass-of-set-is-set}, \texttt{subspace-is-metric-space}, \texttt{subspace-pts}, \texttt{subset-refl}, \texttt{carrier-is-closed}, \texttt{subset-mem-fwd}, \texttt{fun-apply-type-c}, \texttt{invariant-ccs-minimal}, \texttt{invariant-ccs-minimal-diameter-zero}, \texttt{metric-dist-real}, \texttt{metric-pos}, \texttt{rr-zero-in}, \texttt{rr-leq-antisymmetric}, \texttt{metric-zero-eq}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{invariant-ccs-minimal}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/haar-\allowbreak{}fixed-\allowbreak{}point.scm} --- 805 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{nvs-metric-is-ms}, \texttt{nvs-ms-pts}, \texttt{vec-is-set}, \texttt{subclass-of-set-is-set}, \texttt{power-set}, \texttt{subspace-is-metric-space}, \texttt{subspace-pts}, \texttt{subset-refl}, \texttt{subset-mem-fwd}, \texttt{power-mem-intro}, \texttt{cartesian-set-iff}, \texttt{subset-def}, \texttt{power-mem-in}, \texttt{pair-in-cartesian}, \texttt{class-extensionality}, \texttt{subset-trans}, \texttt{compact-chain-meet-metric}, \texttt{convex-meet}, \texttt{metric-closed-meet}, \texttt{zorn-lemma}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{invariant-ccs-minimal-diameter-zero}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/haar-\allowbreak{}fixed-\allowbreak{}point.scm} --- 484 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{nvs-metric-is-ms}, \texttt{nvs-ms-pts}, \texttt{vec-is-set}, \texttt{subclass-of-set-is-set}, \texttt{subspace-is-metric-space}, \texttt{subspace-pts}, \texttt{subset-mem-fwd}, \texttt{metric-dist-real}, \texttt{rr-zero-in}, \texttt{rr-not-le-lt}, \texttt{subset-trans}, \texttt{nvs-diameter-sup}, \texttt{rr-mul-closed}, \texttt{nvs-compact-subset-net}, \texttt{nvs-net-average}, \texttt{rr-sub-in-rr}, \texttt{subset-def}, \texttt{nvs-dist-convex-ball}, \texttt{nvs-dist-cap-closed}, \texttt{power-mem-intro}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{nvs-net-average}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/haar-\allowbreak{}fixed-\allowbreak{}point.scm} --- 319 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{nvs-metric-is-ms}, \texttt{nvs-ms-pts}, \texttt{empty-set-is-set}, \texttt{rr-sub-in-rr}, \texttt{empty-set-has-no-members}, \texttt{pairing}, \texttt{union-set-closure}, \texttt{pair-self-member}, \texttt{union-membership}, \texttt{subset-mem-fwd}, \texttt{subset-def}, \texttt{rr-mul-closed}, \texttt{nvs-act-in-vec}, \texttt{nvs-vadd-in-vec}, \texttt{metric-dist-real}, \texttt{nvs-dist-convex-combination}, \texttt{pair-self-eq}, \texttt{finite-set-induction}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Real normed vector space m (completeness not used), A a nonempty convex subset of VEC m compact in the subspace metric, gs a set of maps of A into A that preserve convex combinations and distance and have inverses in gs (IS-AFFINE-ISOMETRY-GROUP; the notes' 'linear isometric mappings on A' read as affine, since they act on A only). Route: DeMarr's normal-structure argument (minimal invariant closed convex set by Zorn, diameter shrinking by averaging over a finite net), not the notes' Krein-Milman and Lemma 1.13. The final sentence of the notes ('This fixed point is unique') is not stated: it is false (gs = \{identity\}, A = [0, 1]); what the Haar existence proof uses is uniqueness of the CONSTANT in the closed convex hull of an orbit, which is haar-mean-spec / haar-constants-agree.
+%
 \renewcommand{\thethm}{1.12}
 \begin{lem}[{Convex hull of a totally bounded set is totally bounded}]\label{thm:conv-hull-totally-bounded}
 %
@@ -22335,6 +22668,725 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 \end{proof}
 %
 \noindent\textbf{Deviation from the notes.} The closure-free core (eqs. (10)-(11)): every extreme point of CONV-HULL(m, E) lies in E. The closed set and the closed convex hull of the statement are SKIPPED (CLOSURE).
+%
+\renewcommand{\thethm}{2.5}
+\begin{prop}[{The orthocomplement of an invariant subspace of a symmetric operator is closed and invariant}]\label{thm:sa-perp-invariant}
+%
+\leavevmode
+\vnbpart{\texttt{sa-perp-invariant}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, k, t.; \forall x \in {k}^{\perp}. \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge \\ \quad k \subseteq \operatorname{vec}(v) \wedge \\ \quad \operatorname{is\text{-}self\text{-}adjoint\text{-}op}(v, t) \wedge \\ \quad \forall x \in k.\; (t(x) \in k) \Rightarrow \\ \quad \quad t(x) \in {k}^{\perp} \end{array}}
+\vnbpart{\texttt{perp-is-closed}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, s. \\ \quad (\operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge (s \subseteq \operatorname{vec}(v))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}closed}(\operatorname{ip\text{-}metric\text{-}space}(v), {s}^{\perp}) \end{array}}
+\vnbpart{\texttt{perp-is-submodule}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, s. \\ \quad (\operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge (s \subseteq \operatorname{vec}(v))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}submodule}(v, {s}^{\perp}) \end{array}}
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{\vnbproofpart{\texttt{sa-perp-invariant}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/th3a2-\allowbreak{}compact.scm} --- 39 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{bop-fun}, \texttt{perp-membership}, \texttt{fun-apply-type-c}, \texttt{subset-mem-fwd}, \texttt{perp-orth}.}
+%
+\vnbprf{\textbf{Oracles.} none.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{perp-is-closed}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/hilbert-\allowbreak{}projection.scm} --- 54 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{ip-metric-space-is-metric-space}, \texttt{ip-metric-space-pts}, \texttt{perp-subset}, \texttt{subset-def}, \texttt{closure-in-carrier}, \texttt{subset-mem-fwd}, \texttt{perp-orth}, \texttt{ip-orth-closure}, \texttt{perp-membership}, \texttt{closure-subset-closed}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{perp-is-submodule}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/hilbert-\allowbreak{}projection.scm} --- 145 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{perp-subset}, \texttt{subset-mem-fwd}, \texttt{cips-ip-zero-left}, \texttt{perp-membership}, \texttt{perp-orth}, \texttt{cips-vneg-type}, \texttt{cips-ip-neg-left}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Symmetric is read as IS-SELF-ADJOINT-OP (a bounded operator with $<$T x | y$>$ = $<$x | T y$>$), on a complex inner product space v; K any subset of VEC v with T K inside K (sa-perp-invariant). Closedness and linearity of PERP(v, K) are perp-is-closed and perp-is-submodule. Stated as three theorems, not one conjunction.
+%
+\renewcommand{\thethm}{2.6}
+\begin{thm}[{Spectral theorem for compact symmetric operators}]\label{thm:sa-eigen-expansion}
+%
+\leavevmode
+\vnbpart{\texttt{sa-eigen-expansion}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, t. \\ \quad (\operatorname{is\text{-}hilbert\text{-}space}(v) \wedge (\operatorname{is\text{-}compact\text{-}op}(v, v, t) \wedge \operatorname{is\text{-}self\text{-}adjoint\text{-}op}(v, t))) \Rightarrow  \\ \quad \quad \exists \mathit{tfix}, e, m. \\ \quad \quad \quad \operatorname{is\text{-}orthonormal\text{-}basis}(v, \mathit{tfix}, e) \wedge \\ \quad \quad \quad m \in (\mathit{tfix} \to \mathbb{C}) \wedge \\ \quad \quad \quad \forall i \in \mathit{tfix}.\; ((m(i) = \operatorname{conjugate}(m(i))) \wedge (t(e(i)) = \operatorname{act}(v)(m(i), e(i)))) \wedge \\ \quad \quad \quad \forall x \in \operatorname{vec}(v). \\ \quad \quad \quad \quad \operatorname{sums\text{-}to}(\operatorname{ip\text{-}normed\text{-}ag}(v), (\lambda k \in \mathit{tfix}.\; \operatorname{act}(v)((m(k) \cdot \langle\cdot,\cdot\rangle_{v}(x, e(k))), e(k))), t(x)) \wedge \\ \quad \quad \quad \forall d.\; (\operatorname{pos\text{-}rr}(d) \Rightarrow (|\{z \in \mathit{tfix} : (d \leq \operatorname{magnitude}(m(z)))\}| \in \mathbb{N})) \wedge \\ \quad \quad \quad \operatorname{is\text{-}countable}(\{z \in \mathit{tfix} : \neg (m(z) = 0)\}) \end{array}}
+\vnbpart{\texttt{sa-eigen-normalized}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, t. \\ \quad (\operatorname{is\text{-}hilbert\text{-}space}(v) \wedge (\operatorname{is\text{-}compact\text{-}op}(v, v, t) \wedge \operatorname{is\text{-}self\text{-}adjoint\text{-}op}(v, t))) \Rightarrow  \\ \quad \quad \exists \mathit{tnix}, e, m. \\ \quad \quad \quad \operatorname{is\text{-}orthonormal\text{-}basis}(v, \mathit{tnix}, e) \wedge \\ \quad \quad \quad m \in (\mathit{tnix} \to \mathbb{C}) \wedge \\ \quad \quad \quad \forall i \in \mathit{tnix}.\; ((m(i) = \operatorname{conjugate}(m(i))) \wedge (t(e(i)) = \operatorname{act}(v)(m(i), e(i)))) \wedge \\ \quad \quad \quad \forall x \in \operatorname{vec}(v). \\ \quad \quad \quad \quad \operatorname{sums\text{-}to}(\operatorname{ip\text{-}normed\text{-}ag}(v), (\lambda k \in \mathit{tnix}.\; \operatorname{act}(v)((m(k) \cdot \langle\cdot,\cdot\rangle_{v}(x, e(k))), e(k))), t(x)) \wedge \\ \quad \quad \quad |\{i \in \mathit{tnix} : (0 < \operatorname{magnitude}(m(i)))\}| \in \mathbb{N} \wedge \\ \quad \quad \quad \exists h \in \mathrm{Bij}(\mathrm{OS}(|\{i \in \mathit{tnix} : (0 < \operatorname{magnitude}(m(i)))\}|), \{i \in \mathit{tnix} : (0 < \operatorname{magnitude}(m(i)))\}). \forall n \in \mathbb{N}. \\ \quad \quad \quad \quad ((n + 1) < |\{i \in \mathit{tnix} : (0 < \operatorname{magnitude}(m(i)))\}|) \Rightarrow  \\ \quad \quad \quad \quad \quad \operatorname{magnitude}(m(h((n + 1)))) \leq \operatorname{magnitude}(m(h(n))) \vee \\ \quad \quad \quad \neg (|\{i \in \mathit{tnix} : (0 < \operatorname{magnitude}(m(i)))\}| \in \mathbb{N}) \wedge \\ \quad \quad \quad \exists h \in \mathrm{Bij}(\mathbb{N}, \{i \in \mathit{tnix} : (0 < \operatorname{magnitude}(m(i)))\}). \\ \quad \quad \quad \quad \forall n \in \mathbb{N}.\; (\operatorname{magnitude}(m(h((n + 1)))) \leq \operatorname{magnitude}(m(h(n)))) \wedge \\ \quad \quad \quad \quad \forall d. \\ \quad \quad \quad \quad \quad \operatorname{pos\text{-}rr}(d) \Rightarrow  \\ \quad \quad \quad \quad \quad \quad \exists j \in \mathbb{N}.\; \forall n \in \mathbb{N}.\; ((j \leq n) \Rightarrow (\operatorname{magnitude}(m(h(n))) < d)) \end{array}}
+\vnbpart{\texttt{sa-eigen-onb}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, t. \\ \quad (\operatorname{is\text{-}hilbert\text{-}space}(v) \wedge (\operatorname{is\text{-}compact\text{-}op}(v, v, t) \wedge \operatorname{is\text{-}self\text{-}adjoint\text{-}op}(v, t))) \Rightarrow  \\ \quad \quad \exists x, e. \\ \quad \quad \quad (\operatorname{is\text{-}orthonormal\text{-}basis}(v, x, e) \wedge \forall i \in x.\; (t(e(i)) = \operatorname{act}(v)(\langle\cdot,\cdot\rangle_{v}(t(e(i)), e(i)), e(i)))) \end{array}}
+\vnbpart{\texttt{sa-norm-eigenvalue}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, t. \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge \\ \quad \operatorname{is\text{-}compact\text{-}op}(v, v, t) \wedge \\ \quad \operatorname{is\text{-}self\text{-}adjoint\text{-}op}(v, t) \wedge \\ \quad \neg (t = 0) \Rightarrow \\ \quad \quad \exists l. \\ \quad \quad \quad \operatorname{is\text{-}eigenvalue}(v, t, l) \wedge ((l = \lVert {t} \rVert) \vee (l = -\lVert {t} \rVert)) \end{array}}
+\vnbpart{\texttt{eigenspace-onb-finite}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, t, c. \\ \quad (\operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge (\operatorname{is\text{-}compact\text{-}op}(v, v, t) \wedge ((c \in \mathbb{C}) \wedge \neg (c = 0)))) \Rightarrow  \\ \quad \quad |\operatorname{canon\text{-}onb}(\operatorname{sub\text{-}cips}(v, N_{c}({t})))| \in \mathbb{N} \end{array}}
+\vnbpart{\texttt{compact-eigen-large-finite}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, t, x, e, \ell, d. \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge \\ \quad \operatorname{is\text{-}compact\text{-}op}(v, v, t) \wedge \\ \quad \operatorname{is\text{-}orthonormal\text{-}family}(v, x, e) \wedge \\ \quad \ell \in (x \to \mathbb{C}) \wedge \\ \quad \forall i \in x.\; (t(e(i)) = \operatorname{act}(v)(\ell(i), e(i))) \wedge \\ \quad \operatorname{pos\text{-}rr}(d) \Rightarrow \\ \quad \quad |\{z \in x : (d \leq \operatorname{magnitude}(\ell(z)))\}| \in \mathbb{N} \end{array}}
+\vnbpart{\texttt{compact-eigen-nonzero-countable}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, t, x, e, \ell. \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge \\ \quad \operatorname{is\text{-}compact\text{-}op}(v, v, t) \wedge \\ \quad \operatorname{is\text{-}orthonormal\text{-}family}(v, x, e) \wedge \\ \quad \ell \in (x \to \mathbb{C}) \wedge \\ \quad \forall i \in x.\; (t(e(i)) = \operatorname{act}(v)(\ell(i), e(i))) \Rightarrow \\ \quad \quad \operatorname{is\text{-}countable}(\{z \in x : \neg (\ell(z) = 0)\}) \end{array}}
+%
+\end{thm}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{\vnbproofpart{\texttt{sa-eigen-expansion}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/th3a4-\allowbreak{}spectral.scm} --- 128 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{bop-fun}, \texttt{sa-eigen-onb}, \texttt{fun-domain-in-set}, \texttt{fun-apply-type-c}, \texttt{op-eigen-expansion}, \texttt{compact-eigen-nonzero-countable}, \texttt{compact-eigen-large-finite}, \texttt{cips-ip-zero-left}, \texttt{rr-zero-in}, \texttt{rr-lt-irrefl}, \texttt{sa-eigenvalue-real}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{crs}, \texttt{arith}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{sa-eigen-normalized}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/th3-\allowbreak{}eigen-\allowbreak{}normalized.scm} --- 367 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{sa-eigen-expansion}, \texttt{fun-domain-in-set}, \texttt{fun-apply-type-c}, \texttt{cc-magnitude-closed}, \texttt{fun-elements-are-sets}, \texttt{card-subset-nn}, \texttt{srt-sort-finite}, \texttt{bijection-in-fun}, \texttt{nn-succ-closed}, \texttt{nn-in-rr}, \texttt{nn-zero-le}, \texttt{nn-succ-plus-one}, \texttt{seg-mem-lt}, \texttt{srt-sort-infinite}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{crs}, \texttt{arith}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{sa-eigen-onb}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/th3a4-\allowbreak{}spectral.scm} --- 621 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{bop-fun}, \texttt{subset-def}, \texttt{eigen-canon-onb}, \texttt{eigenspace-submodule}, \texttt{sub-cips-is-cips}, \texttt{canon-onb-is-onb}, \texttt{subset-mem-fwd}, \texttt{eigenspace-membership}, \texttt{cips-ip-zero-left}, \texttt{rr-zero-in}, \texttt{rr-lt-irrefl}, \texttt{sa-eigenvalue-real}, \texttt{sa-eigenvectors-orthogonal}, \texttt{fun-apply-type-c}, \texttt{cc-mul-closed}, \texttt{bop-act}, \texttt{cips-vneg-type}, \texttt{cips-ip-add-right}, \texttt{cips-ip-conj-homog-right}, \texttt{cips-ip-neg-right}, \texttt{cips-ip-neg-left}, \texttt{cc-conjugate-mul}, \texttt{cc-conjugate-closed}, \texttt{cips-eq-of-dist-sq-zero}, \texttt{perp-membership}, \texttt{sa-perp-invariant}, \texttt{perp-is-submodule}, \texttt{perp-is-closed}, \texttt{sub-cips-restrict-compact}, \texttt{sub-cips-perp-self-adjoint}, \texttt{sub-cips-vec}, \texttt{sub-cips-vzero}, \texttt{sa-has-eigenvector}, \texttt{restrict-apply}, \texttt{sub-cips-act-apply}, \texttt{cc-conjugate-fixes-rr}, \texttt{perp-orth}, \texttt{onb-of-complete-orthonormal-set}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{crs}, \texttt{arith}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{sa-norm-eigenvalue}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/th3a3-\allowbreak{}spectral.scm} --- 639 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{bop-fun}, \texttt{opnorm-in-rr}, \texttt{opnorm-nonneg}, \texttt{ip-metric-space-is-metric-space}, \texttt{opnorm-zero-imp}, \texttt{rr-le-ne-lt}, \texttt{rr-pos-rr-of-lt}, \texttt{rr-mul-in-rr}, \texttt{rr-sq-nonneg}, \texttt{rr-leq-mul-nonneg}, \texttt{rr-add-closed}, \texttt{rr-lt-irrefl}, \texttt{rr-recip-closed}, \texttt{rr-recip-pos}, \texttt{rr-recip-inverse}, \texttt{opnorm-approx-seq}, \texttt{compact-op-seq}, \texttt{fun-apply-type-c}, \texttt{nn-is-set}, \texttt{ip-metric-space-pts}, \texttt{rr-recip-succ-converges-to-zero}, \texttt{nn-recip-succ-pos}, \texttt{rr-pos-rr-in-rr}, \texttt{rr-lt-of-pos-rr}, \texttt{r7q-rr-pts}, \texttt{converges-reindex-ptwise}, \texttt{ipc-op}, \texttt{rr-subset-cc}, \texttt{sa-max-defect-bound}, \texttt{metric-triangle}, \texttt{metric-sym}, \texttt{ipms-dist-norm}, \texttt{cips-vneg-type}, \texttt{ip-norm-in-rr}, \texttt{ip-norm-nonneg}, \texttt{rr-ms-dist}, \texttt{rr-neg-closed}, \texttt{rr-abs-of-nonneg}, \texttt{ms-converges-of-dominated-sum}, \texttt{bop-act}, \texttt{ipc-act}, \texttt{metric-limit-unique}, \texttt{rr-pos-halvable}, \texttt{nn-le-refl}, \texttt{cips-ip-add-right}, \texttt{cips-ip-neg-right}, \texttt{cips-ip-zero-right}, \texttt{cips-ip-neg-left}, \texttt{cips-ip-zero-left}, \texttt{cips-eq-of-dist-sq-zero}, \texttt{sq-eigen-split}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{eigenspace-onb-finite}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/th3a4-\allowbreak{}spectral.scm} --- 161 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{compact-op-bounded}, \texttt{bop-fun}, \texttt{eigen-canon-onb}, \texttt{eigenspace-submodule}, \texttt{sub-cips-is-cips}, \texttt{canon-onb-is-onb}, \texttt{subset-mem-fwd}, \texttt{cips-vec-set}, \texttt{subclass-of-set-is-set}, \texttt{fun-domain-in-set}, \texttt{eigenspace-membership}, \texttt{cc-magnitude-closed}, \texttt{cc-magnitude-nonneg}, \texttt{cc-magnitude-zero-iff}, \texttt{compact-eigen-large-finite}, \texttt{card-subset-nn}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{crs}, \texttt{arith}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{compact-eigen-large-finite}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/th3a4-\allowbreak{}spectral.scm} --- 192 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{fun-domain-in-set}, \texttt{nn-is-set}, \texttt{infinite-set-nn-injection}, \texttt{fun-apply-type-c}, \texttt{ip-unit-norm-one}, \texttt{nn-in-rr}, \texttt{rr-zero-in}, \texttt{rr-lt-irrefl}, \texttt{compact-op-eigen-not-separated}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{compact-eigen-nonzero-countable}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/th3a4-\allowbreak{}spectral.scm} --- 151 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{fun-domain-in-set}, \texttt{nn-in-rr}, \texttt{rr-add-closed}, \texttt{nn-zero-le}, \texttt{rr-zero-in}, \texttt{rr-lt-irrefl}, \texttt{rr-recip-closed}, \texttt{rr-recip-pos}, \texttt{rr-pos-rr-of-lt}, \texttt{compact-eigen-large-finite}, \texttt{finite-implies-countable}, \texttt{fun-apply-type-c}, \texttt{cc-magnitude-closed}, \texttt{cc-magnitude-nonneg}, \texttt{cc-magnitude-zero-iff}, \texttt{recip-succ-small}, \texttt{countable-union-nn}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} th-main Teorema 3.1 / Corolario 3.3 form (TH3-A4, TH3-SORT), T compact (IS-COMPACT-OP) and self-adjoint on a Hilbert space v: an orthonormal BASIS (ix, e) of eigenvectors with real eigenvalues lm, T x = sum\_i lm\_i $<$x | e\_i$>$ e\_i (unordered sum), the indices with lm\_i /= 0 countable and, by sa-eigen-normalized, listed in nonincreasing modulus by NN or by a finite segment (the notes' M). Items (1) (H0 = closed span of the e\_i with lm\_i /= 0 is invariant) and (2) (T = 0 on H0-perp) are one step from the expansion and are not stated separately. Also: ||T|| or -||T|| is an eigenvalue (sa-norm-eigenvalue); each eigenspace of a nonzero eigenvalue is finite dimensional (eigenspace-onb-finite); finitely many eigenvalues of modulus $>$= r (compact-eigen-large-finite).
+%
+\renewcommand{\thethm}{2.7}
+\begin{thm}[{Peter-Weyl: L\textasciicircum{}2(G) is a Hilbert sum of finite-dimensional irreducible invariant subspaces}]\label{thm:compact-groups-2.7}
+%
+\textit{There is a family of pairwise orthogonal finite-dimensional subspaces \{H\_kappa\} of L\textasciicircum{}2(G, mu) such that (1) L\textasciicircum{}2(G, mu) is the Hilbert direct sum of the H\_kappa and (2) each H\_kappa is an irreducible invariant subspace for the left regular representation L of G on L\textasciicircum{}2(G, mu).}
+%
+Not in the library.
+%
+\end{thm}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Present (CG-1): the Haar measure HAAR-MEASURE(G) and L\textasciicircum{}2(G, mu) = HAAR-L2(G) (haar-measure-is-haar, haar-l2-hilbert), density of the continuous functions in it (haar-l2-cont-dense), invariance of the Haar measure on Borel sets (haar-measure-left-inv, haar-measure-right-inv) and of its integral under translation (haar-rintegral-left-translate, haar-rintegral-right-translate). Missing: the left regular representation (Example 2.3) and the unitary-representation vocabulary (CG-REP), the convolution operator K\_f as an instance of CL2-INT-OP (bounded: cl2-int-op-norm-bound) with its self-adjointness (TH3-L2C finding F2, open) and compactness (norm limit of finite-rank operators: compact-op-norm-limit, finite-rank-op-compact), a Hilbert direct sum of a FAMILY of closed subspaces (now IS-HILBERT-SUM-FAMILY, hilbert-sum-family-unitary; CG-FD), and the splitting of a finite-dimensional invariant subspace into irreducibles (th-main Prop. 3.63; uses 3.3). The spectral theorem it needs exists (2.6). Statement (2) asks for IRREDUCIBLE H\_kappa; the notes' proof gives finite-dimensional invariant ones and needs the splitting step for (2).
+%
+\renewcommand{\thethm}{2.8}
+\begin{cor}[{Finite-dimensional unitary representations separate the points of G}]\label{thm:compact-groups-2.8}
+%
+\textit{Any compact group G has a separating set of finite-dimensional unitary representations.}
+%
+Not in the library.
+%
+\end{cor}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs 2.7 and the restriction of the left regular representation to an invariant subspace (CG-REP). The proof's last step (L(g) = id implies g = e) needs a continuous f with f(e) /= f(g\textasciicircum{}-1) (metric-urysohn-type bump from pt-set-dist, exists) and the injectivity of C(G) into L\textasciicircum{}2 (a continuous function vanishing a.e. for a measure charging every open ball vanishes; the support statement is part of CG-1).
+%
+\renewcommand{\thethm}{2.9}
+\begin{cor}[{A compact group is a closed subgroup of a product of finite-dimensional unitary groups}]\label{thm:compact-groups-2.9}
+%
+\textit{Any compact group is a closed subgroup of a product of finite-dimensional unitary groups.}
+%
+Not in the library.
+%
+\end{cor}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs 2.8, the unitary group U(n) as a compact METRIC-GROUP (absent; notes Prop. 1.1 is not mapped), a product of metric groups (group-family-product has the group part; a COUNTABLE product metric is needed under decision D1: th-main Obs. 3.68), and the fact that a continuous injective homomorphism of a compact group is a homeomorphism onto a closed image (compact-image exists). Under D1 the product is countable: L\textasciicircum{}2(G) is separable (hilbert-separable-l2 route), so countably many H\_kappa.
+%
+\renewcommand{\thethm}{3.1}
+\begin{prop}[{An irreducible unitary representation of a compact group is finite dimensional}]\label{thm:compact-groups-3.1}
+%
+\textit{If pi is an irreducible representation of a compact group G, H\_pi is finite-dimensional.}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} The notes cite Prop. 2.11 (Banach representations, ch. 2 s.3, outside the scope). Proposed route (CG-DEC): th-main Teorema 3.65 -- for xi /= 0 the weak integral S\_xi f = int f(g) pi(g) xi dmu intertwines L and pi and has dense range in the cyclic subspace, so pi contains a finite-dimensional invariant subspace by 2.7, which is all of H\_pi by irreducibility. Weak integrals: bounded-sesquilinear-form-operator (ba-sesq.scm) exists. Needs 2.7, CG-REP.
+%
+\renewcommand{\thethm}{3.3}
+\begin{prop}[{The orthocomplement of a closed invariant subspace of a unitary representation is invariant}]\label{thm:compact-groups-3.3}
+%
+\textit{Suppose pi is a unitary representation of G. If W is a closed invariant subspace of H\_pi, then so is W-perp.}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs only the unitary-representation vocabulary (IS-UREP, UREP-INVARIANT; CG-REP). The proof is sa-perp-invariant's with pi(g)* = pi(g\textasciicircum{}-1) in place of T* = T; perp-is-closed gives closedness.
+%
+\renewcommand{\thethm}{3.4}
+\begin{prop}[{Every unitary representation is a Hilbert sum of irreducible invariant subspaces}]\label{thm:compact-groups-3.4}
+%
+\textit{For any unitary representation pi of G there is a direct sum decomposition H\_pi = (+)\_(i in T) W\_i such that each W\_i is an invariant irreducible subspace.}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs a nontrivial finite-dimensional invariant subspace of any H\_pi /= \{0\} (the notes cite 2.11; route of 3.1 through 2.7), 3.3, and Zorn (zorn-lemma) over orthogonal families of irreducible invariant subspaces. The Hilbert direct sum of a family of closed subspaces now exists (CG-FD): IS-HILBERT-SUM-FAMILY(v, ix, kf) := pairwise orthogonal closed subspaces whose finite sums are dense, with hilbert-sum-family-perp-zero (a vector orthogonal to every kf(i) is 0, which is the maximality test for Zorn) and hilbert-sum-family-unitary (the internal sum is unitarily the external HILBERT-DSUM). H\_pi = \{0\} is the empty family.
+%
+\renewcommand{\thethm}{3.7}
+\begin{prop}[{Characters of direct sum, tensor product, HS product, conjugate and trivial representation}]\label{thm:compact-groups-3.7}
+%
+\textit{For finite-dimensional representations pi, pi': (1) char(pi (+) pi') = char pi + char pi'; (2) char(pi (x) pi') = char pi . char pi'; (3) char(pi (.) pi') = conj(char pi) . char pi'; (4) char(conj pi) = conj(char pi); (5) char(1\_G) = 1.}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Prerequisites now present (CG-FD): IS-FINITE-DIM-CIPS, CIPS-DIM with cips-dim-invariant; fd-cips-hilbert; fd-cips-trace-class, fd-cips-linear-bounded, fd-bounded-finite-rank; the trace as a finite sum (op-trace-finite, fd-cips-op-trace-finite) and its similarity invariance (op-trace-similarity, fd-cips-op-trace-similarity); the conjugate space CONJ-CIPS (conj-cips-is-cips, conj-cips-hilbert) and the HS space HS-CIPS (hs-cips-is-cips). Still missing: characters and the representation constructions (CG-REP), an ONB of HSUM(v, w) for the block formula (1), and the rank-one ONB of HS(v, w) for (3). Proposed: the tensor product pi (x) pi' DEFINED as conj(pi) (.) pi' on HS(conj H\_pi, H\_pi'), so (2) is (3) plus (4).
+%
+\renewcommand{\thethm}{3.8}
+\begin{cor}[{Character functions are closed under sum, product and conjugation}]\label{thm:compact-groups-3.8}
+%
+\textit{The set of character functions on a compact group is closed under addition, multiplication and involution.}
+%
+Not in the library.
+%
+\end{cor}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs 3.7. 'Character function' = UREP-CHAR of SOME finite-dimensional unitary representation: an existential over representations; stated with the representation space ranging over a SET (CG-REP: finite-dimensional representations are realised on L2-CIPS(ORD-SEGMENT n), so the quantifier is over a set).
+%
+\renewcommand{\thethm}{3.9}
+\begin{lem}[{P\_pi is the orthogonal projection onto the fixed vectors}]\label{thm:compact-groups-3.9}
+%
+\textit{P\_pi is an idempotent linear self-adjoint operator onto the space of vectors fixed by all pi(g).}
+%
+Not in the library.
+%
+\end{lem}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} P\_pi is defined by $<$P\_pi xi | eta$>$ = int $<$pi(g) xi | eta$>$ dmu(g), a bounded sesquilinear form (bounded-sesquilinear-form-operator, bounded-sesquilinear-form-unique exist) of a CONTINUOUS function of g, so only the complex Haar INTEGRAL of continuous functions is needed (HAAR-CINT, CG-ORTH; the real HAAR-INTEGRAL exists), not the measure. Needs CG-REP. Any unitary representation, not only finite-dimensional.
+%
+\renewcommand{\thethm}{3.10}
+\begin{prop}[{The integral of a character is the dimension of the fixed space}]\label{thm:compact-groups-3.10}
+%
+\textit{If pi is a finite-dimensional representation of G, int\_G char pi(g) dmu(g) = dim ran P\_pi.}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs 3.9 and linearity of the Haar integral (haar-integral-add, haar-integral-act, complexified). Present (CG-FD): the trace of an operator on a finite-dimensional space as the finite sum over an orthonormal basis (op-trace-finite, fd-cips-op-trace-finite) and the dimension as the CARD of any orthonormal basis (CIPS-DIM, cips-dim-invariant).
+%
+\renewcommand{\thethm}{3.12}
+\begin{prop}[{Fixed vectors of pi (.) pi' are the intertwiners}]\label{thm:compact-groups-3.12}
+%
+\textit{Suppose pi, pi' are representations of G. Then S : H\_pi -$>$ H\_pi' is fixed under pi (.) pi' if and only if S is in L\_G(pi, pi').}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs the HS product representation pi (.) pi' on HS(H\_pi, H\_pi') (CG-REP, CG-FD: HS-OPS and the composition laws hs-comp-left / hs-comp-right exist) and UREP-INTERTWINERS. An identity of sets once the vocabulary exists. In finite dimension every operator is HS, so the set is all of L\_G(pi, pi').
+%
+\renewcommand{\thethm}{3.13}
+\begin{prop}[{dim L\_G(pi, pi') = $<$char pi | char pi'$>$}]\label{thm:compact-groups-3.13}
+%
+\textit{Suppose pi, pi' are finite-dimensional representations of G. Then dim L\_G(pi, pi') = $<$char pi | char pi'$>$.}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs 3.7 (3), 3.9, 3.10, 3.12 and the dimension of the space of intertwiners as a sub-CIPS of HS(H\_pi, H\_pi') (the space HS-CIPS and CIPS-DIM are present, hs-cips-is-cips and cips-dim-invariant, CG-FD; the intertwiners as a sub-CIPS are not). $<$phi | psi$>$ is the Haar integral of phi conj(psi) (Formula 42) for continuous phi, psi: no L\textasciicircum{}2 needed.
+%
+\renewcommand{\thethm}{3.14}
+\begin{thm}[{Orthogonality relations for irreducible characters}]\label{thm:compact-groups-3.14}
+%
+\textit{Suppose pi, pi' are irreducible representations of G. Then int\_G char pi(g) conj(char pi'(g)) dmu(g) is 1 if pi, pi' are equivalent and 0 otherwise.}
+%
+Not in the library.
+%
+\end{thm}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs 3.13 and Schur 3.15. Irreducible representations are finite dimensional by 3.1; until 3.1 lands the statement carries the hypothesis 'finite-dimensional'. Irreducible requires H\_pi /= \{0\} (IS-IRREDUCIBLE-UREP; the relation is false for the zero representation). The notes' left side is int char pi conj(char pi').
+%
+\renewcommand{\thethm}{3.15}
+\begin{lem}[{Schur's lemma}]\label{thm:compact-groups-3.15}
+%
+\textit{Suppose pi, pi' are irreducible representations of a compact group G. If S : H\_pi -$>$ H\_pi' is an intertwining linear operator, then S = 0 or S is invertible. If pi = pi', then S = r I for some r in C.}
+%
+Not in the library.
+%
+\end{lem}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs CG-REP and an eigenvector of an operator on a finite-dimensional space. Proposed route (no determinant, no fundamental theorem of algebra): for unitary representations S* is an intertwiner from pi' to pi, so S + S* and i(S* - S) are SELF-ADJOINT intertwiners of pi; on a finite-dimensional space they are finite rank, hence compact (finite-rank-op-compact), so sa-has-eigenvector gives an eigenvalue, and the eigenspace is invariant. The first half (S = 0 or invertible) uses that ker S and ran S are invariant (ran S closed in finite dimension).
+%
+\renewcommand{\thethm}{3.16}
+\begin{cor}[{Irreducible representations are determined by their characters}]\label{thm:compact-groups-3.16}
+%
+\textit{Suppose pi, pi' are irreducible representations of G. Then pi \textasciitilde{} pi' if and only if char pi = char pi'.}
+%
+Not in the library.
+%
+\end{cor}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs 3.14 and invariance of the character under equivalence (trace similarity invariance is present: op-trace-similarity, fd-cips-op-trace-similarity; CG-FD).
+%
+\renewcommand{\thethm}{3.17}
+\begin{cor}[{Equivalent irreducible unitary representations are unitarily equivalent}]\label{thm:compact-groups-3.17}
+%
+\textit{Suppose pi, pi' are irreducible unitary representations of a compact group G. If pi, pi' are algebraically equivalent then they are unitarily equivalent.}
+%
+Not in the library.
+%
+\end{cor}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs Schur 3.15 (R*R = r I, r $>$ 0), OP-ADJOINT and IS-UNITARY-OP (exist), and the scalar multiple of an intertwiner (BOP-SCALE).
+%
+\renewcommand{\thethm}{3.21}
+\begin{lem}[{Irreducible unitary representations of a compact abelian group are one-dimensional}]\label{thm:compact-groups-3.21}
+%
+\textit{Suppose G is a compact abelian group. Then any irreducible unitary representation pi of G is one-dimensional, pi(g) = chi(g) I for a group character chi uniquely determined by pi; chi is the character function of pi.}
+%
+Not in the library.
+%
+\end{lem}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs Schur 3.15 (every pi(g) is an intertwiner when G is abelian) and 3.1 (finite dimension), the group character vocabulary (continuous homomorphisms into the unit circle, CG-DUAL) and the identification of a one-dimensional representation with its character function (UREP-CHAR).
+%
+\renewcommand{\thethm}{3.22}
+\begin{cor}[{The continuous characters of a compact abelian group separate its points}]\label{thm:compact-groups-3.22}
+%
+\textit{The continuous characters of a compact abelian group separate the points of G.}
+%
+Not in the library.
+%
+\end{cor}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs 2.8, 3.4 (finite-dimensional case: decomposition into irreducibles) and 3.21. The notes' 'separate the characters of G' is read as 'separate the points of G' (the proof and 3.29 use that).
+%
+\renewcommand{\thethm}{3.23}
+\begin{prop}[{A self-adjoint point-separating set of characters is all of them}]\label{thm:compact-groups-3.23}
+%
+\textit{If a set S of continuous characters on a compact abelian group is closed under multiplication and conjugation and separates every g /= e from e, then S is the set of all characters of G.}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs 3.14 for one-dimensional representations (orthogonality of distinct characters: a direct Haar-integral computation, th-main Prop. 3.71's first step), complex Stone-Weierstrass (bsw-stone-weierstrass-complex exists, on IS-COMPACT-T t, here METRIC-TOP of the group), density of C(G) in L\textasciicircum{}2 and the inclusion of uniform into L\textasciicircum{}2 convergence (CG-1), and 'an orthonormal set with dense span is a basis' (IS-ORTHONORMAL-BASIS, perp-perp-closure exist). The hypothesis 'closed under multiplication and conjugation' must include the trivial character (or S nonempty) so that the span is a unital algebra: Stone-Weierstrass needs the constants.
+%
+\renewcommand{\thethm}{3.26}
+\begin{prop}[{Pontryagin duality for a discrete abelian group}]\label{thm:compact-groups-3.26}
+%
+\textit{Suppose H is a discrete abelian group and G its character group. For h in H let Phi\_h(chi) = chi(h). Then h |-$>$ Phi\_h is an isomorphism of discrete abelian groups H -$>$ G-hat.}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs the character group of a discrete abelian group H with the topology of pointwise convergence (a closed subset of a product of circles: TPRODUCT-TOP and tychonoff exist; GELFAND-SPACE is the model), Remark 3.25 (extension of characters from a subgroup: Zorn, divisibility of the circle -- cc-nth-root-exists exists), 3.23 and 3.22. Under decision D1 (metrizable groups only) the dual of H is a METRIC-GROUP only for COUNTABLE H; the statement then carries 'H countable'.
+%
+\renewcommand{\thethm}{3.29}
+\begin{prop}[{Pontryagin duality for a compact abelian group}]\label{thm:compact-groups-3.29}
+%
+\textit{Suppose G is a compact abelian group and H its character group. For g in G and chi in H let Psi\_g(chi) = chi(g). Then g |-$>$ Psi\_g is an isomorphism of compact groups G -$>$ H-hat.}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs 3.26 (at the countable discrete group H = G-hat; G-hat is countable when G is a compact metric group, since its characters are orthonormal in the separable L\textasciicircum{}2(G)), 3.22, and 'a continuous bijective homomorphism of compact groups is a homeomorphism'.
+%
+\renewcommand{\thethm}{3.31}
+\begin{prop}[{Naturality of the bidual embedding}]\label{thm:compact-groups-3.31}
+%
+\textit{If Phi : E -$>$ F is a continuous homomorphism of compact abelian groups or a homomorphism of discrete abelian groups, then iota\_F o Phi = Phi-hat-hat o iota\_E.}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs the dual of a homomorphism (Phi-hat(chi) = chi o Phi) and the maps iota\_E of 3.26 / 3.29 (CG-DUAL). A pointwise identity once the vocabulary exists.
+%
+\renewcommand{\thethm}{3.32}
+\begin{prop}[{kappa\_G : G -$>$ (G*)-hat is the universal Bohr map}]\label{thm:compact-groups-3.32}
+%
+\textit{Suppose G is an abelian topological group. The mapping kappa\_G : G -$>$ (G*)-hat is the universal Bohr map: every continuous homomorphism of G into a compact group factors through it.}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs 3.29, 3.31, the character group G* of an abelian TOPOLOGICAL group with the discrete topology and its compact dual. (G*)-hat is metrizable only when G* is countable, so under decision D1 the statement is restricted to G with countably many continuous characters; recommended held (CG-MAP-REPORT, D1).
+%
+\renewcommand{\thethm}{3.34}
+\begin{prop}[{Multiplicities are inner products with characters; finite decompositions are unique}]\label{thm:compact-groups-3.34}
+%
+\textit{If pi = (+)\_(gamma in G-hat) m\_gamma I\_gamma is a finite direct sum, then m\_gamma = $<$char pi | gamma$>$ for all gamma; in particular the decomposition of a finite-dimensional representation into irreducibles is unique.}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs G-hat and the representatives I\_gamma (Def. 3.33; proposed: I\_gamma CHOSEN among the representations on L2-CIPS(ORD-SEGMENT n), n = gamma(e), a set, so no class choice), finite direct sums of representations (CG-REP), 3.7 (1) and 3.14. A finite direct sum (+)\_gamma m\_gamma I\_gamma is read as a finite family of (gamma, multiplicity) and its HSUM.
+%
+\renewcommand{\thethm}{3.35}
+\begin{cor}[{Finite-dimensional representations with the same character are equivalent}]\label{thm:compact-groups-3.35}
+%
+\textit{If pi, pi' are finite-dimensional representations of G with char pi = char pi', then pi \textasciitilde{} pi'.}
+%
+Not in the library.
+%
+\end{cor}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs 3.34 and 3.4 in finite dimension (every finite-dimensional representation is a finite direct sum of irreducibles: th-main Prop. 3.63, induction on the dimension with 3.3).
+%
+\renewcommand{\thethm}{3.36}
+\begin{cor}[{Irreducible subrepresentations of m I\_lambda are equivalent to I\_lambda}]\label{thm:compact-groups-3.36}
+%
+\textit{Suppose pi = m I\_lambda for lambda in G-hat. Then any irreducible subrepresentation of pi is unitarily equivalent to I\_lambda.}
+%
+Not in the library.
+%
+\end{cor}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs 3.34 (or Schur 3.15 on the coordinate projections) and subrepresentations (UREP-RESTRICT, CG-REP).
+%
+\renewcommand{\thethm}{3.38}
+\begin{prop}[{Primary decomposition}]\label{thm:compact-groups-3.38}
+%
+\textit{For any representation pi, pi = (+)\_(lambda in G-hat) Prim\_lambda(pi).}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs Def. 3.37 (Prim\_lambda(pi), the closed span of the invariant irreducible subspaces equivalent to I\_lambda; the notes' sum is read as the CLOSED span), 3.4, 3.36, orthogonality of distinct primary components (Schur), and the Hilbert direct sum of a family of closed subspaces (absent).
+%
+\renewcommand{\thethm}{3.39}
+\begin{prop}[{Irreducibility criterion: ||char pi||\_2 = 1}]\label{thm:compact-groups-3.39}
+%
+\textit{A finite-dimensional representation pi of a compact group G is irreducible if and only if int\_G |char pi(g)|\textasciicircum{}2 dmu(g) = 1.}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs 3.34, 3.35 and the expansion ||char pi||\textasciicircum{}2 = sum m\_gamma\textasciicircum{}2 (a FINITE sum by the orthogonality relations; the notes' Parseval is not needed, nor L\textasciicircum{}2: the norm is the Haar integral of |char pi|\textasciicircum{}2, a continuous function).
+%
+\renewcommand{\thethm}{3.40}
+\begin{cor}[{The outer tensor product of irreducibles is irreducible}]\label{thm:compact-groups-3.40}
+%
+\textit{Suppose pi, rho are irreducible representations of the compact groups G, H respectively. Then the outer tensor product pi (x)-hat rho is an irreducible representation of G x H.}
+%
+Not in the library.
+%
+\end{cor}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs the product of two compact metric groups (product2-ms gives the metric; a METRIC-GROUP instance is absent), the Haar measure (or integral) of G x H as the product of the Haar measures (th-main Exercise 3.30; Fubini and borel-sets-product exist; uniqueness of the Haar integral gives it at the functional level), the outer tensor product of representations (CG-REP, through the HS model), and 3.39.
+%
+\renewcommand{\thethm}{3.41}
+\begin{cor}[{Outer tensor products of inequivalent irreducibles are inequivalent}]\label{thm:compact-groups-3.41}
+%
+\textit{Suppose G, H are compact groups, pi, pi' inequivalent irreducible representations of G and rho, rho' irreducible representations of H. Then pi (x)-hat rho and pi' (x)-hat rho' are inequivalent.}
+%
+Not in the library.
+%
+\end{cor}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Needs what 3.40 needs and 3.14. The notes' hypothesis is read as (pi, rho) and (pi', rho') with pi, pi' inequivalent (the proof uses only that factor).
+%
+\renewcommand{\thethm}{3.42}
+\begin{prop}[{Irreducible characters span the class functions densely}]\label{thm:compact-groups-3.42}
+%
+\textit{The closed linear span in L\textasciicircum{}2(G, mu) of the character functions of irreducible (finite-dimensional) representations of G is L\textasciicircum{}2\_Class(G, mu).}
+%
+Not in the library.
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{There is no library statement, and so no proof.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Present (CG-1): L\textasciicircum{}2(G, mu) = HAAR-L2(G) with the invariance of the Haar measure on Borel sets (haar-measure-left-inv, haar-measure-right-inv), and 'f orthogonal to every continuous function is 0' (cl2-perp-cont-pairs-zero, haar-l2-cont-dense). Needs the class functions L\textasciicircum{}2\_Class(G) (fixed by f |-$>$ f(g\textasciicircum{}-1 . g) as a.e.-classes), the weak integral int f(g) pi(g) dmu for f in L\textasciicircum{}2 (bounded-sesquilinear-form-operator), Schur 3.15, 3.4, 2.7 (the left regular representation), and continuity of the convolution of an L\textasciicircum{}1 (here L\textasciicircum{}2) function with a continuous one. The notes treat a REAL-valued f first; the complex case is its real and imaginary parts (class functions are closed under conjugation).
 %
 \renewcommand{\thethm}{5.7}
 \begin{lem}[{Connected component of a topological group is a closed normal subgroup}]\label{thm:top-group-component-normal-subgroup}
@@ -33923,12 +34975,12 @@ Construction of measures (Thayer, notes) & 5.52 & Regularity on complete spaces 
 Construction of measures (Thayer, notes) & 6.8 & Borel sets are rho*-measurable & \texttt{borel-\allowbreak{}sets-\allowbreak{}caratheodory-\allowbreak{}measurable} & partial \\
 Construction of measures (Thayer, notes) & 6.12 & Splitting a compact set across two open sets & \texttt{compact-\allowbreak{}split-\allowbreak{}open-\allowbreak{}cover} & proven \\
 Construction of measures (Thayer, notes) & 6.21 & Riesz-Markov on locally compact metric spaces & \texttt{rmz-\allowbreak{}riesz-\allowbreak{}markov}, \texttt{rmz-\allowbreak{}riesz-\allowbreak{}markov-\allowbreak{}dense}, \texttt{rmk-\allowbreak{}riesz-\allowbreak{}markov-\allowbreak{}from-\allowbreak{}k} & partial \\
-Construction of measures (Thayer, notes) & 6.22 & Uniqueness in Riesz-Markov (separable case) & \texttt{rmz-\allowbreak{}riesz-\allowbreak{}markov} & partial \\
+Construction of measures (Thayer, notes) & 6.22 & Uniqueness in Riesz-Markov (separable case) & \texttt{rmz-\allowbreak{}riesz-\allowbreak{}markov}, \texttt{borel-\allowbreak{}measure-\allowbreak{}unique-\allowbreak{}metric} & partial \\
 Construction of measures (Thayer, notes) & 7.6 & Separability when r0 is infinite & \texttt{measure-\allowbreak{}ball-\allowbreak{}separable}, \texttt{ball-\allowbreak{}greedy-\allowbreak{}net}, \texttt{ball-\allowbreak{}packing-\allowbreak{}bounded} & proven \\
 Construction of measures (Thayer, notes) & 7.7 & Sigma-finiteness & \texttt{ball-\allowbreak{}finite-\allowbreak{}sigma-\allowbreak{}finite} & proven \\
 Construction of measures (Thayer, notes) & 7.38 & Self-similar dimension equation & \texttt{self-\allowbreak{}similar-\allowbreak{}dimension} & partial \\
 Construction of measures (Thayer, notes) & 8.24 & Riesz-Markov for compact spaces & \texttt{rmz-\allowbreak{}riesz-\allowbreak{}markov}, \texttt{rmz-\allowbreak{}riesz-\allowbreak{}markov-\allowbreak{}dense} & partial \\
-Construction of measures (Thayer, notes) & 8.32 & Riesz-Markov for bounded functionals on C\_0 & \texttt{rmz-\allowbreak{}riesz-\allowbreak{}markov} & partial \\
+Construction of measures (Thayer, notes) & 8.32 & Riesz-Markov for bounded functionals on C\_0 & \texttt{rmz-\allowbreak{}riesz-\allowbreak{}markov}, \texttt{borel-\allowbreak{}measure-\allowbreak{}unique-\allowbreak{}metric} & partial \\
 Construction of measures (Thayer, notes) & 10.14 & Extension from a dense set via Cauchy nets & \texttt{uniformly-\allowbreak{}continuous-\allowbreak{}extension-\allowbreak{}from-\allowbreak{}dense} & partial \\
 Construction of measures (Thayer, notes) & A.6 & Compact and disjoint closed sets are at positive distance & \texttt{compact-\allowbreak{}closed-\allowbreak{}positive-\allowbreak{}distance} & proven \\
 Construction of measures (Thayer, notes) & A.8 & Lipschitz comparison via balls & \texttt{lipschitz-\allowbreak{}bound-\allowbreak{}iff-\allowbreak{}balls}, \texttt{lipschitz-\allowbreak{}lower-\allowbreak{}iff-\allowbreak{}balls}, \texttt{lipschitz-\allowbreak{}equivalent-\allowbreak{}iff-\allowbreak{}balls} & proven \\
@@ -33971,7 +35023,7 @@ Functional analysis (Thayer, Analise Funcional e Teoria Espectral; Riesz-Markov 
 Functional analysis (Thayer, Analise Funcional e Teoria Espectral; Riesz-Markov from notes-63) & 8.36 & Bounded sets of holomorphic functions are relatively compact (Montel) & \texttt{cc-\allowbreak{}montel}, \texttt{cc-\allowbreak{}hol-\allowbreak{}bounded-\allowbreak{}equicontinuous}, \texttt{cc-\allowbreak{}montel-\allowbreak{}pointwise-\allowbreak{}limit} & partial \\
 Functional analysis (Thayer, Analise Funcional e Teoria Espectral; Riesz-Markov from notes-63) & 8.37 & A(Omega) is a Frechet space & \texttt{cc-\allowbreak{}hol-\allowbreak{}fns-\allowbreak{}closed}, \texttt{cc-\allowbreak{}cont-\allowbreak{}fns-\allowbreak{}frechet}, \texttt{cc-\allowbreak{}hol-\allowbreak{}fn-\allowbreak{}module-\allowbreak{}is-\allowbreak{}module} & partial \\
 Functional analysis (Thayer, Analise Funcional e Teoria Espectral; Riesz-Markov from notes-63) & Hahn-Banach & Hahn-Banach for a sublinear functional & \texttt{hbs-\allowbreak{}hahn-\allowbreak{}banach-\allowbreak{}sublinear}, \texttt{hahn-\allowbreak{}banach-\allowbreak{}seminorm-\allowbreak{}rr}, \texttt{hahn-\allowbreak{}banach-\allowbreak{}seminorm} & proven \\
-Functional analysis (Thayer, Analise Funcional e Teoria Espectral; Riesz-Markov from notes-63) & Riesz-Markov (notes-63) & Riesz-Markov on a compact metric space & \texttt{rmz-\allowbreak{}riesz-\allowbreak{}markov}, \texttt{rmc-\allowbreak{}riesz-\allowbreak{}markov-\allowbreak{}k}, \texttt{pex-\allowbreak{}positive-\allowbreak{}extension} & proven \\
+Functional analysis (Thayer, Analise Funcional e Teoria Espectral; Riesz-Markov from notes-63) & Riesz-Markov (notes-63) & Riesz-Markov on a compact metric space & \texttt{rmz-\allowbreak{}riesz-\allowbreak{}markov}, \texttt{rmc-\allowbreak{}riesz-\allowbreak{}markov-\allowbreak{}k}, \texttt{pex-\allowbreak{}positive-\allowbreak{}extension}, \texttt{borel-\allowbreak{}measure-\allowbreak{}unique-\allowbreak{}metric} & proven \\
 Topological vector spaces (Thayer, notes) & 1.4 & A separating family of seminorms defines a vector space topology & \texttt{seminorm-\allowbreak{}top-\allowbreak{}is-\allowbreak{}tvs}, \texttt{sntop-\allowbreak{}is-\allowbreak{}top-\allowbreak{}space}, \texttt{sntop-\allowbreak{}hausdorff}, \texttt{sntop-\allowbreak{}add-\allowbreak{}continuous}, \texttt{sntop-\allowbreak{}scal-\allowbreak{}continuous}, \texttt{sntop-\allowbreak{}open-\allowbreak{}basic} & proven \\
 Topological vector spaces (Thayer, notes) & 1.5 & R\textasciicircum{}n is a topological vector space & \texttt{rn-\allowbreak{}is-\allowbreak{}tvs}, \texttt{nvs-\allowbreak{}norm-\allowbreak{}top-\allowbreak{}is-\allowbreak{}tvs}, \texttt{nvs-\allowbreak{}norm-\allowbreak{}is-\allowbreak{}seminorm}, \texttt{nvs-\allowbreak{}norm-\allowbreak{}family} & proven \\
 Topological vector spaces (Thayer, notes) & 1.8 & The C\textasciicircum{}k(U) seminorms and convergence uniformly on compacta & \texttt{cc-\allowbreak{}exhaust-\allowbreak{}seminorms-\allowbreak{}family}, \texttt{cc-\allowbreak{}fr-\allowbreak{}conv-\allowbreak{}iff-\allowbreak{}unif-\allowbreak{}on-\allowbreak{}compacta} & partial \\
@@ -34113,8 +35165,44 @@ Algebraic numbers & 4.26 & theta algebraic over Q iff theta in the fractions of 
 Algebraic numbers & 5.44 & Finite abelian group with at most d elements of order dividing d is cyclic & \texttt{finite-\allowbreak{}group-\allowbreak{}cyclic-\allowbreak{}criterion} & proven \\
 Compact groups & 1.5 & Isom(X): convergence is pointwise, compact & \texttt{isometry-\allowbreak{}group-\allowbreak{}uniform-\allowbreak{}iff-\allowbreak{}ptwise}, \texttt{isometry-\allowbreak{}group-\allowbreak{}compact}, \texttt{isometry-\allowbreak{}group-\allowbreak{}compact-\allowbreak{}metric-\allowbreak{}group} & proven \\
 Compact groups & 1.6 & Isom(X) is a topological group & \texttt{isometry-\allowbreak{}group-\allowbreak{}is-\allowbreak{}top-\allowbreak{}group}, \texttt{metric-\allowbreak{}group-\allowbreak{}is-\allowbreak{}top-\allowbreak{}group} & proven \\
+Compact groups & 1.9 & Existence and uniqueness of the Haar probability measure; right invariance & \texttt{haar-\allowbreak{}measure-\allowbreak{}exists}, \texttt{haar-\allowbreak{}measure-\allowbreak{}unique}, \texttt{haar-\allowbreak{}measure-\allowbreak{}is-\allowbreak{}haar}, \texttt{haar-\allowbreak{}measure-\allowbreak{}iff}, \texttt{haar-\allowbreak{}measure-\allowbreak{}integrals}, \texttt{haar-\allowbreak{}measure-\allowbreak{}integral}, \texttt{haar-\allowbreak{}measure-\allowbreak{}left-\allowbreak{}inv}, \texttt{haar-\allowbreak{}measure-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}riesz-\allowbreak{}measure-\allowbreak{}exists}, \texttt{haar-\allowbreak{}mean-\allowbreak{}is-\allowbreak{}haar-\allowbreak{}integral}, \texttt{haar-\allowbreak{}integral-\allowbreak{}is-\allowbreak{}haar}, \texttt{haar-\allowbreak{}integral-\allowbreak{}unique}, \texttt{haar-\allowbreak{}integral-\allowbreak{}value}, \texttt{haar-\allowbreak{}integral-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}mean-\allowbreak{}spec}, \texttt{haar-\allowbreak{}constants-\allowbreak{}agree} & partial \\
+Compact groups & 1.10 & A left invariant Haar probability measure is right invariant & \texttt{haar-\allowbreak{}measure-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}measure-\allowbreak{}pushforward-\allowbreak{}right}, \texttt{haar-\allowbreak{}riesz-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}integral-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}mean-\allowbreak{}right-\allowbreak{}inv} & partial \\
+Compact groups & 1.11 & A group of affine isometries of a compact convex set has a common fixed point & \texttt{affine-\allowbreak{}isometry-\allowbreak{}fixed-\allowbreak{}point}, \texttt{invariant-\allowbreak{}ccs-\allowbreak{}minimal}, \texttt{invariant-\allowbreak{}ccs-\allowbreak{}minimal-\allowbreak{}diameter-\allowbreak{}zero}, \texttt{nvs-\allowbreak{}net-\allowbreak{}average} & proven \\
 Compact groups & 1.12 & Convex hull of a totally bounded set is totally bounded & \texttt{conv-\allowbreak{}hull-\allowbreak{}totally-\allowbreak{}bounded}, \texttt{conv-\allowbreak{}hull-\allowbreak{}finite-\allowbreak{}totally-\allowbreak{}bounded} & proven \\
 Compact groups & 1.13 & Extreme points of a compact convex set lie in a generating closed set & \texttt{extreme-\allowbreak{}points-\allowbreak{}of-\allowbreak{}hull-\allowbreak{}in-\allowbreak{}set} & partial \\
+Compact groups & 2.5 & The orthocomplement of an invariant subspace of a symmetric operator is closed and invariant & \texttt{sa-\allowbreak{}perp-\allowbreak{}invariant}, \texttt{perp-\allowbreak{}is-\allowbreak{}closed}, \texttt{perp-\allowbreak{}is-\allowbreak{}submodule} & proven \\
+Compact groups & 2.6 & Spectral theorem for compact symmetric operators & \texttt{sa-\allowbreak{}eigen-\allowbreak{}expansion}, \texttt{sa-\allowbreak{}eigen-\allowbreak{}normalized}, \texttt{sa-\allowbreak{}eigen-\allowbreak{}onb}, \texttt{sa-\allowbreak{}norm-\allowbreak{}eigenvalue}, \texttt{eigenspace-\allowbreak{}onb-\allowbreak{}finite}, \texttt{compact-\allowbreak{}eigen-\allowbreak{}large-\allowbreak{}finite}, \texttt{compact-\allowbreak{}eigen-\allowbreak{}nonzero-\allowbreak{}countable} & proven \\
+Compact groups & 2.7 & Peter-Weyl: L\textasciicircum{}2(G) is a Hilbert sum of finite-dimensional irreducible invariant subspaces & --- & absent \\
+Compact groups & 2.8 & Finite-dimensional unitary representations separate the points of G & --- & absent \\
+Compact groups & 2.9 & A compact group is a closed subgroup of a product of finite-dimensional unitary groups & --- & absent \\
+Compact groups & 3.1 & An irreducible unitary representation of a compact group is finite dimensional & --- & absent \\
+Compact groups & 3.3 & The orthocomplement of a closed invariant subspace of a unitary representation is invariant & --- & absent \\
+Compact groups & 3.4 & Every unitary representation is a Hilbert sum of irreducible invariant subspaces & --- & absent \\
+Compact groups & 3.7 & Characters of direct sum, tensor product, HS product, conjugate and trivial representation & --- & absent \\
+Compact groups & 3.8 & Character functions are closed under sum, product and conjugation & --- & absent \\
+Compact groups & 3.9 & P\_pi is the orthogonal projection onto the fixed vectors & --- & absent \\
+Compact groups & 3.10 & The integral of a character is the dimension of the fixed space & --- & absent \\
+Compact groups & 3.12 & Fixed vectors of pi (.) pi' are the intertwiners & --- & absent \\
+Compact groups & 3.13 & dim L\_G(pi, pi') = $<$char pi | char pi'$>$ & --- & absent \\
+Compact groups & 3.14 & Orthogonality relations for irreducible characters & --- & absent \\
+Compact groups & 3.15 & Schur's lemma & --- & absent \\
+Compact groups & 3.16 & Irreducible representations are determined by their characters & --- & absent \\
+Compact groups & 3.17 & Equivalent irreducible unitary representations are unitarily equivalent & --- & absent \\
+Compact groups & 3.21 & Irreducible unitary representations of a compact abelian group are one-dimensional & --- & absent \\
+Compact groups & 3.22 & The continuous characters of a compact abelian group separate its points & --- & absent \\
+Compact groups & 3.23 & A self-adjoint point-separating set of characters is all of them & --- & absent \\
+Compact groups & 3.26 & Pontryagin duality for a discrete abelian group & --- & absent \\
+Compact groups & 3.29 & Pontryagin duality for a compact abelian group & --- & absent \\
+Compact groups & 3.31 & Naturality of the bidual embedding & --- & absent \\
+Compact groups & 3.32 & kappa\_G : G -$>$ (G*)-hat is the universal Bohr map & --- & absent \\
+Compact groups & 3.34 & Multiplicities are inner products with characters; finite decompositions are unique & --- & absent \\
+Compact groups & 3.35 & Finite-dimensional representations with the same character are equivalent & --- & absent \\
+Compact groups & 3.36 & Irreducible subrepresentations of m I\_lambda are equivalent to I\_lambda & --- & absent \\
+Compact groups & 3.38 & Primary decomposition & --- & absent \\
+Compact groups & 3.39 & Irreducibility criterion: ||char pi||\_2 = 1 & --- & absent \\
+Compact groups & 3.40 & The outer tensor product of irreducibles is irreducible & --- & absent \\
+Compact groups & 3.41 & Outer tensor products of inequivalent irreducibles are inequivalent & --- & absent \\
+Compact groups & 3.42 & Irreducible characters span the class functions densely & --- & absent \\
 Compact groups & 5.7 & Connected component of a topological group is a closed normal subgroup & \texttt{top-\allowbreak{}group-\allowbreak{}component-\allowbreak{}normal-\allowbreak{}subgroup}, \texttt{top-\allowbreak{}group-\allowbreak{}open-\allowbreak{}subgroup-\allowbreak{}complement-\allowbreak{}open}, \texttt{top-\allowbreak{}group-\allowbreak{}open-\allowbreak{}connected-\allowbreak{}subgroup-\allowbreak{}is-\allowbreak{}component}, \texttt{connected-\allowbreak{}component-\allowbreak{}connected}, \texttt{connected-\allowbreak{}component-\allowbreak{}intro} & partial \\
 Compact groups & 5.33 & Open normal subgroup of a compact metric group has finite index & \texttt{top-\allowbreak{}group-\allowbreak{}compact-\allowbreak{}finitely-\allowbreak{}many-\allowbreak{}cosets} & proven \\
 Compact groups & 5.36 & One-parameter group segments extend & \texttt{one-\allowbreak{}parameter-\allowbreak{}group-\allowbreak{}extension-\allowbreak{}unique} & partial \\
@@ -34356,7 +35444,7 @@ Functional analysis (Thayer, Analise Funcional e Teoria Espectral; Riesz-Markov 
 Topological vector spaces (Thayer, notes) & 39 & 32 & 0 & 7 & 0 \\
 Galois theory & 31 & 26 & 0 & 5 & 0 \\
 Algebraic numbers & 69 & 69 & 0 & 0 & 0 \\
-Compact groups & 7 & 4 & 0 & 3 & 0 \\
+Compact groups & 43 & 7 & 0 & 5 & 31 \\
 Fourier integrals & 16 & 5 & 0 & 11 & 0 \\
 Ccr & 73 & 54 & 0 & 16 & 3 \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 127 & 88 & 0 & 4 & 35 \\

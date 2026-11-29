@@ -77,7 +77,7 @@
 <p>The VNB universe has SETS (the elements of <code>SET</code>), CLASSES, and further entities about which VNB makes no commitment.  A term-forming operator is classified by WHAT IT DENOTES:</p>
 <ul><li>A <strong>function</strong> denotes an element of a set: specifically a set-function, an element of some <code>FUN(A, B)</code> with <code>A</code>,<code>B</code> sets.  This class is DERIVED, not listed: a head appears here exactly when some installed formula states <code>head in FUN(...)</code>, and the entry names that statement.  Being <em>applicable</em> is not the criterion and never was — <a class="x" href="THEOREMS.html#t-app-graph"><code>app-graph</code></a> makes <code>f(x)</code> a well-formed term for any <code>f</code> at all, defined or not.  <code>vnb-lambda</code> is the binder that constructs a set-function.</li><li>A <strong>syntax</strong> head forms terms and denotes NOTHING itself.  <code>+</code> is not an object of the theory: there is no <code>+ in SET</code> to be had, and <code>x + y + z</code> is the flat node <code>(+ x y z)</code>, so the head is not even of fixed arity (<code>nary-plus-3/4/5</code> interpret the 3-, 4- and 5-ary forms).  When a binary addition must be NAMED as an object, that object is <code>binplus</code>, tied to the syntax by <code>x + y == binplus(x, y)</code>.  The theory characterizes the APPLICATIONS of these heads by axiom and says nothing about the heads.</li><li>A <strong>functoid</strong> denotes something that is not required to be an element of <code>SET</code>.  This is a large, somewhat amorphous category: the kernel set- and tuple-builders (<code>union</code>, <code>sep</code>, <code>power</code>, <code>fun</code>, <code>image</code>, …) whose arguments range over a proper class; every library constructor (<a class="x" href="DEFINITIONS.html#d-matmul"><code>matmul</code></a>, <a class="x" href="DEFINITIONS.html#d-mat-ring"><code>mat-ring</code></a>, the structure accessors, …); and the recursively-defined ones.  Some functoids can be regarded as functions, but a functoid is not required to be one.  <code>lambdoid</code> is the binder that constructs a functoid — the class-domain sibling of <code>vnb-lambda</code>.  Application is implicit: writing <code>f(args)</code> denotes <code>apply-functoid(f, args)</code> when <code>f</code> is a functoid and <code>apply-function(f, args)</code> when <code>f</code> is a function — these two application operators are never written by hand.  Whether an operator is a kernel primitive or a library definition is a matter of ORIGIN, recorded as metadata; it is not a VNB distinction and carries no semantic weight.  A kernel set-former is a functoid exactly as a library constructor is.</li><li>A <strong>predicate</strong> is an operator whose application to argument terms is a proposition — an entity whose value is either true or false.  The proposition and its truth value are two separate things in the mathematical universe: a predicate applied to terms always denotes a proposition, but the truth value of that proposition may not be known.</li></ul>
 <p>Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An <strong>undeclared</strong> head is a defect.</p>
-<p>2211 operators: 3 functions, 11 syntax, 1275 functoids, 918 predicates, 4 undeclared.</p>
+<p>2230 operators: 3 functions, 11 syntax, 1290 functoids, 922 predicates, 4 undeclared.</p>
 <p>&gt; <strong>⚠ Undeclared heads (mushrooms):</strong> <code>cos</code> <code>delete-at</code> <code>exp</code> <code>sin</code> — registered and usable but backed by no def or axiom.</p>
 <h3 id="OPERATORS__functions-3">Functions  (3)</h3>
 <p>A head is listed here exactly when the theory STATES that it is an element of a <code>FUN</code> set; the statement is named.  Nothing is claimed on a head&#x27;s behalf: this section was a hand-typed list until 2026-08-31, and every one of the fifteen heads on it (<code>+ - * recip abs exp sin cos sqrt</code> …) turned out to have no such statement anywhere in the theory.</p>
@@ -95,7 +95,7 @@
 <h4 id="OPERATORS__recip-syntax-the-head-denotes-nothing"><code>recip</code>  — syntax: the head denotes nothing</h4>
 <h4 id="OPERATORS__rpow-syntax-the-head-denotes-nothing"><code>rpow</code>  — syntax: the head denotes nothing</h4>
 <h4 id="OPERATORS__succ-syntax-the-head-denotes-nothing"><code>succ</code>  — syntax: the head denotes nothing</h4>
-<h3 id="OPERATORS__functoids-1275">Functoids  (1275)</h3>
+<h3 id="OPERATORS__functoids-1290">Functoids  (1290)</h3>
 <p>Term-valued operators that do NOT denote an element of <code>SET</code> — the big amorphous category.  Sub-labelled by how each is declared (<code>kernel term-former</code>; <code>def-functoid</code> body; <code>def-by-nn-recursion</code>; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  <code>def-functor</code> bridges live in <code>STRUCTURE-INDEX.md</code>; <code>lambdoid</code> (the functoid binder) is a parser-level form, not a registered head.</p>
 <h4 id="OPERATORS__/-characterized-by-axiom-s"><code>/</code>  — characterized by axiom(s)</h4>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-amgm-2-sqrt"><code>amgm-2-sqrt</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-le-arg"><code>bdd-fn-le-arg</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-lt-one"><code>bdd-fn-lt-one</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-mono"><code>bdd-fn-mono</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-nonneg"><code>bdd-fn-nonneg</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-subadd"><code>bdd-fn-subadd</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-zero"><code>bdd-fn-zero</code></a> <a class="x" href="THEOREMS.html#t-bdd-metric-distance"><code>bdd-metric-distance</code></a></p>
@@ -539,6 +539,9 @@
 <h4 id="OPERATORS__cips-cnvs-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-cips-cnvs"><code>cips-cnvs</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  w as a complex normed vector space</p>
 <pre>cips-cnvs(w) := cmod-cnvs(complex-inner-product-space-as-module(w), cips-vnrm(w))</pre>
+<h4 id="OPERATORS__cips-dim-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-cips-dim"><code>cips-dim</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the dimension of cfov_</p>
+<pre>cips-dim(cfov_) := card(canon-onb(cfov_))</pre>
 <h4 id="OPERATORS__cips-j-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-cips-j"><code>cips-j</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  multiplication by i on w</p>
 <pre>cips-j(w) := vnb-lambda(cxx_, vec(w), (act(w))(1i, cxx_))</pre>
@@ -577,6 +580,9 @@
 <h4 id="OPERATORS__cl2-space-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-cl2-space"><code>cl2-space</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the complex L^2 space of mu on omega</p>
 <pre>cl2-space(omega, ca, mu) := complexify(l2-space(omega, ca, mu))</pre>
+<h4 id="OPERATORS__cl2-vec-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-cl2-vec"><code>cl2-vec</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the vector of complex L^2 of cvm_ carried by cvf_</p>
+<pre>cl2-vec(cvo_, cva_, cvm_, cvf_) := [class(sip-setoid(l2-space(cvo_, cva_, cvm_)), vnb-lambda(cvx_, cvo_, real-part(cvf_(cvx_)))), class(sip-setoid(l2-space(cvo_, cva_, cvm_)), vnb-lambda(cvx_, cvo_, imag-part(cvf_(cvx_))))]</pre>
 <h4 id="OPERATORS__clamp-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-clamp"><code>clamp</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  x clamped to [a, b]</p>
 <pre>clamp(a, b, x) := min(max(x, a), b)</pre>
@@ -677,6 +683,15 @@
 <pre>complexify(v) := [scal(v), cartesian(vec(v), vec(v)), cx-vadd(v), [vzero(v), vzero(v)], cx-vneg(v), cx-act(v), cx-rip(v), cx-j(v)]</pre>
 <h4 id="OPERATORS__compose-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-compose"><code>compose</code></a>  — def-functoid · function-valued</h4>
 <pre>compose(f, g) := vnb-lambda(z_, dom(g), f(g(z_)))</pre>
+<h4 id="OPERATORS__conj-act-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-conj-act"><code>conj-act</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the conjugate action of cfjv_</p>
+<pre>conj-act(cfjv_) := vnb-lambda([cfjc_, cfjx_], cartesian(cc, vec(cfjv_)), (act(cfjv_))(conjugate(cfjc_), cfjx_))</pre>
+<h4 id="OPERATORS__conj-cips-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-conj-cips"><code>conj-cips</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the conjugate space of cfjv_</p>
+<pre>conj-cips(cfjv_) := [normed-field-as-commutative-ring(cc-normed-field), vec(cfjv_), vadd(cfjv_), vzero(cfjv_), vneg(cfjv_), conj-act(cfjv_), conj-ip(cfjv_)]</pre>
+<h4 id="OPERATORS__conj-ip-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-conj-ip"><code>conj-ip</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the reversed inner product of cfjv_</p>
+<pre>conj-ip(cfjv_) := vnb-lambda([cfjx_, cfjy_], cartesian(vec(cfjv_), vec(cfjv_)), (ip(cfjv_))(cfjy_, cfjx_))</pre>
 <h4 id="OPERATORS__conj-reach-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-conj-reach"><code>conj-reach</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the conjuncts of mnbx_</p>
 <pre>conj-reach(mnbx_) := {mnbz_ in expr-set: forall([mnbv_ in power(expr-set)], mnbx_ in mnbv_ implies conj-closed(mnbv_) implies mnbz_ in mnbv_)}</pre>
@@ -1203,6 +1218,9 @@
 <p>Declared by: <a class="x" href="THEOREMS.html#t-falling-zero"><code>falling-zero</code></a> <a class="x" href="THEOREMS.html#t-falling-succ"><code>falling-succ</code></a></p>
 <h4 id="OPERATORS__fam-of-list-characterized-by-axioms-def-constant"><a class="x" href="DEFINITIONS.html#d-fam-of-list"><code>fam-of-list</code></a>  — characterized by axioms (def-constant)</h4>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-fam-of-list-apply"><code>fam-of-list-apply</code></a></p>
+<h4 id="OPERATORS__family-span-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-family-span"><code>family-span</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the span of the family cfok_ in cfov_</p>
+<pre>family-span(cfov_, cfoi_, cfok_) := {cfox_ in vec(cfov_): forsome([cfos_ in set], card(cfos_) in nn and cfos_ subset cfoi_ and forsome([cfof_ in fun(cfos_, vec(cfov_))], forall([cfoa_ in cfos_], cfof_(cfoa_) in cfok_(cfoa_)) and cfox_ = finsum(module-vector-ag(complex-inner-product-space-as-module(cfov_)), cfof_, cfos_)))}</pre>
 <h4 id="OPERATORS__fin-enum-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-fin-enum"><code>fin-enum</code></a>  — def-functoid · element/number-valued</h4>
 <pre>fin-enum(s) := choice(bijection(ord-segment(card(s)), s))</pre>
 <h4 id="OPERATORS__fin-subset-monoid-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-fin-subset-monoid"><code>fin-subset-monoid</code></a>  — def-functoid · tuple/structure-valued</h4>
@@ -1399,9 +1417,15 @@
 <h4 id="OPERATORS__haar-integral-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-haar-integral"><code>haar-integral</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the Haar integral of the compact metric group hng_</p>
 <pre>haar-integral(hng_) := iota(hnu_, is-haar-integral(hng_, hnu_))</pre>
+<h4 id="OPERATORS__haar-l2-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-haar-l2"><code>haar-l2</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the space L^2 of the Haar measure of hlg_</p>
+<pre>haar-l2(hlg_) := cl2-hilbert(pts(metric-group-ms(hlg_)), borel-sets(metric-group-ms(hlg_)), haar-measure(hlg_))</pre>
 <h4 id="OPERATORS__haar-mean-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-haar-mean"><code>haar-mean</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the Haar mean of hmf_ on the compact metric group hmg_</p>
 <pre>haar-mean(hmg_, hmf_) := iota(hmc_, hmc_ in rr and vnb-lambda(hix_, pts(metric-group-ms(hmg_)), hmc_) in closure(nvs-metric-space(ck-nvs(metric-group-ms(hmg_))), conv-hull(ck-nvs(metric-group-ms(hmg_)), image(vnb-lambda(hqa_, pts(metric-group-ms(hmg_)), vnb-lambda(hix_, pts(metric-group-ms(hmg_)), hmf_((opr(hmg_))(hqa_, hix_)))), pts(metric-group-ms(hmg_))))))</pre>
+<h4 id="OPERATORS__haar-measure-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-haar-measure"><code>haar-measure</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the Haar measure of hlg_</p>
+<pre>haar-measure(hlg_) := iota(hmsm_, is-haar-measure(hlg_, hmsm_))</pre>
 <h4 id="OPERATORS__half-sq-iter-kernel-primitive-notation-declared-no-def-*"><a class="x" href="DEFINITIONS.html#d-half-sq-iter"><code>half-sq-iter</code></a>  — kernel primitive (notation-declared, no def-*)</h4>
 <p>&gt; _Reads as:_  half-sq-iter()</p>
 <h4 id="OPERATORS__half-sq-maj-kernel-primitive-notation-declared-no-def-*"><a class="x" href="DEFINITIONS.html#d-half-sq-maj"><code>half-sq-maj</code></a>  — kernel primitive (notation-declared, no def-*)</h4>
@@ -1612,6 +1636,9 @@
 <pre>hopf-map(w) := [2 * (nth(1, w) * conjugate(nth(2, w))), magnitude(nth(1, w)) * magnitude(nth(1, w)) - magnitude(nth(2, w)) * magnitude(nth(2, w))]</pre>
 <h4 id="OPERATORS__hopf-quotient-map-kernel-primitive-notation-declared-no-def-*"><a class="x" href="DEFINITIONS.html#d-hopf-quotient-map"><code>hopf-quotient-map</code></a>  — kernel primitive (notation-declared, no def-*)</h4>
 <p>&gt; _Reads as:_  the bijection S^2 -&gt; C u {oo} through which the Hopf map factors</p>
+<h4 id="OPERATORS__hs-cips-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-hs-cips"><code>hs-cips</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the Hilbert-Schmidt space of cfhv_ and cfhw_</p>
+<pre>hs-cips(cfhv_, cfhw_) := [normed-field-as-commutative-ring(cc-normed-field), hs-ops(cfhv_, cfhw_), hsops-vadd(cfhv_, cfhw_), bop-zero(cfhv_, cfhw_), hsops-vneg(cfhv_, cfhw_), hsops-act(cfhv_, cfhw_), hsops-ip(cfhv_, cfhw_)]</pre>
 <h4 id="OPERATORS__hs-ip-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-hs-ip"><code>hs-ip</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the Hilbert-Schmidt inner product of kqu_ and kqt_</p>
 <pre>hs-ip(kqv_, kqw_, kqu_, kqt_) := cc-family-sum(vnb-lambda(kqe_, canon-onb(kqv_), (ip(kqw_))(kqu_(kqe_), kqt_(kqe_))))</pre>
@@ -1647,6 +1674,18 @@
 <pre>hsd-vneg(ix, hh) := vnb-lambda(hsda_, hsd-vecs(ix, hh), vnb-lambda(hsdk_, ix, (vneg(hh(hsdk_)))(hsda_(hsdk_))))</pre>
 <h4 id="OPERATORS__hsd-vzero-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-hsd-vzero"><code>hsd-vzero</code></a>  — def-functoid · function-valued</h4>
 <pre>hsd-vzero(ix, hh) := vnb-lambda(hsdk_, ix, vzero(hh(hsdk_)))</pre>
+<h4 id="OPERATORS__hsops-act-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-hsops-act"><code>hsops-act</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the scalar action on HS(cfhv_, cfhw_)</p>
+<pre>hsops-act(cfhv_, cfhw_) := vnb-lambda([cfhc_, cfht_], cartesian(cc, hs-ops(cfhv_, cfhw_)), bop-scale(cfhv_, cfhw_, cfhc_, cfht_))</pre>
+<h4 id="OPERATORS__hsops-ip-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-hsops-ip"><code>hsops-ip</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the Hilbert-Schmidt inner product on HS(cfhv_, cfhw_)</p>
+<pre>hsops-ip(cfhv_, cfhw_) := vnb-lambda([cfhs_, cfht_], cartesian(hs-ops(cfhv_, cfhw_), hs-ops(cfhv_, cfhw_)), hs-ip(cfhv_, cfhw_, cfhs_, cfht_))</pre>
+<h4 id="OPERATORS__hsops-vadd-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-hsops-vadd"><code>hsops-vadd</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the sum on HS(cfhv_, cfhw_)</p>
+<pre>hsops-vadd(cfhv_, cfhw_) := vnb-lambda([cfhs_, cfht_], cartesian(hs-ops(cfhv_, cfhw_), hs-ops(cfhv_, cfhw_)), bop-sum(cfhv_, cfhw_, cfhs_, cfht_))</pre>
+<h4 id="OPERATORS__hsops-vneg-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-hsops-vneg"><code>hsops-vneg</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the negation on HS(cfhv_, cfhw_)</p>
+<pre>hsops-vneg(cfhv_, cfhw_) := vnb-lambda(cfht_, hs-ops(cfhv_, cfhw_), bop-neg(cfhv_, cfhw_, cfht_))</pre>
 <h4 id="OPERATORS__hsum-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-hsum"><code>hsum</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  the Hilbert direct sum of bov_ and bow_</p>
 <pre>hsum(bov_, bow_) := [normed-field-as-commutative-ring(cc-normed-field), cartesian(vec(bov_), vec(bow_)), hsum-vadd(bov_, bow_), [vzero(bov_), vzero(bow_)], hsum-vneg(bov_, bow_), hsum-act(bov_, bow_), hsum-ip(bov_, bow_)]</pre>
@@ -1946,6 +1985,9 @@
 <h4 id="OPERATORS__left-cosets-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-left-cosets"><code>left-cosets</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the set of left cosets of gch_ in gcg_</p>
 <pre>left-cosets(gcg_, gch_) := {gcc_ in power(carr(gcg_)): forsome([gca_ in carr(gcg_)], gcc_ = left-coset(gcg_, gca_, gch_))}</pre>
+<h4 id="OPERATORS__left-translate-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-left-translate"><code>left-translate</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the left translate by lta_ of the set lte_ in ltg_</p>
+<pre>left-translate(ltg_, lta_, lte_) := {lty_ in pts(metric-group-ms(ltg_)): forsome([ltx_ in lte_], lty_ = (opr(ltg_))(lta_, ltx_))}</pre>
 <h4 id="OPERATORS__length-kernel-term-former"><code>length</code>  — kernel term-former</h4>
 <h4 id="OPERATORS__lft-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-lft"><code>lft</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the linear fractional map z |-&gt; (a z + b)/(c z + d) of the extended plane</p>
@@ -2784,6 +2826,9 @@
 <h4 id="OPERATORS__rfn-top-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-rfn-top"><code>rfn-top</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the topology of pointwise convergence on the complex functions on g4hu_</p>
 <pre>rfn-top(g4hu_) := seminorm-top(rfn-module(g4hu_), g4hu_, eval-seminorms(g4hu_))</pre>
+<h4 id="OPERATORS__right-translate-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-right-translate"><code>right-translate</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the right translate by rtb_ of the set rte_ in rtg_</p>
+<pre>right-translate(rtg_, rte_, rtb_) := {rty_ in pts(metric-group-ms(rtg_)): forsome([rtx_ in rte_], rty_ = (opr(rtg_))(rtx_, rtb_))}</pre>
 <h4 id="OPERATORS__ring-as-module-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-ring-as-module"><code>ring-as-module</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  r as a module over itself</p>
 <pre>ring-as-module(r) := [r, carr(r), add(r), zero(r), neg(r), mul(r)]</pre>
@@ -3478,7 +3523,7 @@
 <h4 id="OPERATORS__zz-units-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-zz-units"><code>zz-units</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the unit vectors of Z^n</p>
 <pre>zz-units(n) := matof(n, 1, vnb-lambda([zua_, zub_], cartesian(interval(1, n), interval(1, 1)), vnb-lambda(zut_, interval(1, n), entry(unitrow(zz-ring, n, zua_), 1, zut_))))</pre>
-<h3 id="OPERATORS__predicates-918">Predicates  (918)</h3>
+<h3 id="OPERATORS__predicates-922">Predicates  (922)</h3>
 <p>Proposition-valued operators.  Their defining axiom is an <code>iff</code> on the applied head.  Full definitions in <code>DEFINITIONS.md</code>.</p>
 <h4 id="OPERATORS__&lt;-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-&lt;"><code>&lt;</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  x is less than y</p>
@@ -4148,6 +4193,8 @@
 <p>&gt; _Reads as:_  x4f_ is an extension of x4k_ of degree x4n_ with basis x4u_ (the scalar action x4md_)</p>
 <h4 id="OPERATORS__is-finite-cover-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-finite-cover"><code>is-finite-cover</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  c is a finite cover of a</p>
+<h4 id="OPERATORS__is-finite-dim-cips-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-finite-dim-cips"><code>is-finite-dim-cips</code></a>  — def-predicate · proposition (arity 1)</h4>
+<p>&gt; _Reads as:_  cfov_ is a finite-dimensional inner product space</p>
 <h4 id="OPERATORS__is-finite-dimensional-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-finite-dimensional"><code>is-finite-dimensional</code></a>  — def-predicate · proposition (arity 1)</h4>
 <p>&gt; _Reads as:_  m is finite dimensional</p>
 <h4 id="OPERATORS__is-finite-measure-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-finite-measure"><code>is-finite-measure</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4188,6 +4235,8 @@
 <p>&gt; _Reads as:_  tgs_ is a group topology for the group tgg_</p>
 <h4 id="OPERATORS__is-haar-integral-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-haar-integral"><code>is-haar-integral</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  hiu_ is a Haar integral of the compact metric group hig_</p>
+<h4 id="OPERATORS__is-haar-measure-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-haar-measure"><code>is-haar-measure</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  hmsn_ is a Haar probability measure of hmsg_</p>
 <h4 id="OPERATORS__is-hausdorff-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-hausdorff"><code>is-hausdorff</code></a>  — def-predicate · proposition (arity 1)</h4>
 <p>&gt; _Reads as:_  s is Hausdorff</p>
 <h4 id="OPERATORS__is-hausdorff-dim-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-hausdorff-dim"><code>is-hausdorff-dim</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4200,6 +4249,8 @@
 <p>&gt; _Reads as:_  kqt_ is a Hilbert-Schmidt operator from kqv_ to kqw_</p>
 <h4 id="OPERATORS__is-hilbert-space-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-hilbert-space"><code>is-hilbert-space</code></a>  — def-predicate · proposition (arity 1)</h4>
 <p>&gt; _Reads as:_  v is a Hilbert space</p>
+<h4 id="OPERATORS__is-hilbert-sum-family-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-hilbert-sum-family"><code>is-hilbert-sum-family</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  cfov_ is the Hilbert sum of the family cfok_</p>
 <h4 id="OPERATORS__is-holomorphic-automorphism-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-holomorphic-automorphism"><code>is-holomorphic-automorphism</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  hap_ is an automorphism of hau_</p>
 <h4 id="OPERATORS__is-hom-abelian-group-def-predicate-proposition-arity-3"><code>is-hom-abelian-group</code>  — def-predicate · proposition (arity 3)</h4>
@@ -4564,6 +4615,8 @@
 <p>&gt; _Reads as:_  oisf_ is an order isomorphism of oisa_ onto oisb_</p>
 <h4 id="OPERATORS__is-orthogonal-projection-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-orthogonal-projection"><code>is-orthogonal-projection</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  pk is the orthogonal projection of v onto ks</p>
+<h4 id="OPERATORS__is-orthogonal-subspaces-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-orthogonal-subspaces"><code>is-orthogonal-subspaces</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  cfok_ is a family of mutually orthogonal closed subspaces of cfov_ indexed by cfoi_</p>
 <h4 id="OPERATORS__is-orthonormal-basis-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-orthonormal-basis"><code>is-orthonormal-basis</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  e is an orthonormal basis of v indexed by ix</p>
 <h4 id="OPERATORS__is-orthonormal-family-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-orthonormal-family"><code>is-orthonormal-family</code></a>  — def-predicate · proposition (arity 3)</h4>

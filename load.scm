@@ -4581,6 +4581,8 @@
     "theorem-library/hsd-c"    ; WAVE 2026-11-25: ba1125e/hsd-c.scm
     "theorem-library/hsd-d"    ; WAVE 2026-11-25: ba1125e/hsd-d.scm + hsb-/orf- helpers copied from hsd-b, hsd-c (1.60)
     "theorem-library/hsd-e"    ; WAVE 2026-11-25: ba1125e/hsd-e.scm + hsb-/orf- helpers copied from hsd-b, hsd-c
+    "structure-library/cg-fd-vocab"    ; WIRE-1129 2026-11-29: CG-FD, scratchpad/cgfd/cg-fd-vocab.scm
+    "theorem-library/cgfd-cips"    ; WIRE-1129 2026-11-29: CG-FD, scratchpad/cgfd/cgfd-final.scm
     "theorem-library/ba-spec-measure"    ; WAVE 2026-11-25: ba1125c/ba-spec-measure.scm
     "structure-library/ba-spec-vocab"    ; WAVE 2026-11-25: ba1125c/ba-spec-vocab.scm
     "theorem-library/ba-spec1"    ; WAVE 2026-11-25: ba1125c/ba-spec1.scm
@@ -4595,6 +4597,10 @@
     "theorem-library/ba-baire"    ; WAVE 2026-11-25: ba1125c/ba-baire.scm
     "theorem-library/ba-baire-borel"    ; WAVE 2026-11-25: ba1125c/ba-baire-borel.scm
     "theorem-library/ba-borel-unique"    ; WAVE 2026-11-25: ba1125c/ba-borel-unique.scm
+    "structure-library/cl2-vec-vocab"    ; WIRE-1129 2026-11-29: CG-1, scratchpad/cg1/cl2-vec-vocab.scm
+    "structure-library/cg-haar-vocab"    ; WIRE-1129 2026-11-29: CG-1, scratchpad/cg1/cg-haar-vocab.scm
+    "theorem-library/cont-dense-cl2"    ; WIRE-1129 2026-11-29: CG-1, scratchpad/cg1/final/cont-dense-cl2.scm
+    "theorem-library/cg-haar"    ; WIRE-1129 2026-11-29: CG-1, scratchpad/cg1/final/cg-haar.scm
     "theorem-library/ba-spec8"    ; WAVE 2026-11-25: ba1125c/ba-spec8.scm
     "theorem-library/ba-spec9"    ; WAVE 2026-11-25: ba1125c/ba-spec9.scm
     "theorem-library/ba-spec11"    ; WAVE 2026-11-25: ba1125c/ba-spec11.scm

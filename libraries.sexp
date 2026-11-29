@@ -1348,6 +1348,7 @@
     "theorem-library/cl2-integral-operator"   ; wave 2026-11-09/10
     "theorem-library/ba-spec-measure"   ; wave 2026-11-25 BA-1125-C
     "structure-library/ba-baire-vocab"   ; wave 2026-11-25 BA-1125-C
+    "structure-library/cl2-vec-vocab"   ; WIRE-1129 2026-11-29 CG-1
     ))
 
 (library operator-algebras
@@ -1554,6 +1555,18 @@
     "theorem-library/ba-exp-o"   ; wave 2026-11-26 BA-1126-F
     "theorem-library/binom-vandermonde"   ; wave 2026-11-26 BA-1126-G
     "theorem-library/ba-sqrt-series"   ; wave 2026-11-26 BA-1126-G
+    "structure-library/cg-fd-vocab"   ; WIRE-1129 2026-11-29 CG-FD
+    "theorem-library/cgfd-cips"   ; WIRE-1129 2026-11-29 CG-FD
+    "theorem-library/cont-dense-cl2"   ; WIRE-1129 2026-11-29 CG-1 (cites operator-algebras and complex-analysis theorems)
+    ))
+
+(library compact-groups
+  (title "Compact Groups")
+  (about "Compact metric groups and their Haar measure: the left and right translates of a set, the Haar probability measure from the Haar integral by Riesz-Markov, its uniqueness and invariance, change of variables under translation, and the space L^2 of the Haar measure (F. J. Thayer, Compact Groups and their Representations, notes; chapter 1, section 4).")
+  (imports operator-algebras)
+  (files
+    "structure-library/cg-haar-vocab"   ; WIRE-1129 2026-11-29 CG-1
+    "theorem-library/cg-haar"   ; WIRE-1129 2026-11-29 CG-1
     ))
 
 (library strand

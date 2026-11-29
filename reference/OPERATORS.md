@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2211 operators: 3 functions, 11 syntax, 1275 functoids, 918 predicates, 4 undeclared.
+2230 operators: 3 functions, 11 syntax, 1290 functoids, 922 predicates, 4 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -50,7 +50,7 @@ Heads that form terms and denote nothing themselves.  There is no `+ in SET` to 
 
 ### `succ`  — syntax: the head denotes nothing
 
-## Functoids  (1275)
+## Functoids  (1290)
 
 Term-valued operators that do NOT denote an element of `SET` — the big amorphous category.  Sub-labelled by how each is declared (`kernel term-former`; `def-functoid` body; `def-by-nn-recursion`; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  `def-functor` bridges live in `STRUCTURE-INDEX.md`; `lambdoid` (the functoid binder) is a parser-level form, not a registered head.
 
@@ -938,6 +938,12 @@ Declared by: `cc-of-pair-def`
 
     cips-cnvs(w) := cmod-cnvs(complex-inner-product-space-as-module(w), cips-vnrm(w))
 
+### `cips-dim`  — def-functoid · element/number-valued
+
+> _Reads as:_  the dimension of cfov_
+
+    cips-dim(cfov_) := card(canon-onb(cfov_))
+
 ### `cips-j`  — def-functoid · function-valued
 
 > _Reads as:_  multiplication by i on w
@@ -1013,6 +1019,12 @@ Declared by: `cc-of-pair-def`
 > _Reads as:_  the complex L^2 space of mu on omega
 
     cl2-space(omega, ca, mu) := complexify(l2-space(omega, ca, mu))
+
+### `cl2-vec`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the vector of complex L^2 of cvm_ carried by cvf_
+
+    cl2-vec(cvo_, cva_, cvm_, cvf_) := [class(sip-setoid(l2-space(cvo_, cva_, cvm_)), vnb-lambda(cvx_, cvo_, real-part(cvf_(cvx_)))), class(sip-setoid(l2-space(cvo_, cva_, cvm_)), vnb-lambda(cvx_, cvo_, imag-part(cvf_(cvx_))))]
 
 ### `clamp`  — def-functoid · element/number-valued
 
@@ -1213,6 +1225,24 @@ Declared by: `comb-kk-zero` `comb-kk-succ`
 ### `compose`  — def-functoid · function-valued
 
     compose(f, g) := vnb-lambda(z_, dom(g), f(g(z_)))
+
+### `conj-act`  — def-functoid · function-valued
+
+> _Reads as:_  the conjugate action of cfjv_
+
+    conj-act(cfjv_) := vnb-lambda([cfjc_, cfjx_], cartesian(cc, vec(cfjv_)), (act(cfjv_))(conjugate(cfjc_), cfjx_))
+
+### `conj-cips`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the conjugate space of cfjv_
+
+    conj-cips(cfjv_) := [normed-field-as-commutative-ring(cc-normed-field), vec(cfjv_), vadd(cfjv_), vzero(cfjv_), vneg(cfjv_), conj-act(cfjv_), conj-ip(cfjv_)]
+
+### `conj-ip`  — def-functoid · function-valued
+
+> _Reads as:_  the reversed inner product of cfjv_
+
+    conj-ip(cfjv_) := vnb-lambda([cfjx_, cfjy_], cartesian(vec(cfjv_), vec(cfjv_)), (ip(cfjv_))(cfjy_, cfjx_))
 
 ### `conj-reach`  — def-functoid · set-valued
 
@@ -2266,6 +2296,12 @@ Declared by: `falling-zero` `falling-succ`
 
 Declared by: `fam-of-list-apply` 
 
+### `family-span`  — def-functoid · set-valued
+
+> _Reads as:_  the span of the family cfok_ in cfov_
+
+    family-span(cfov_, cfoi_, cfok_) := {cfox_ in vec(cfov_): forsome([cfos_ in set], card(cfos_) in nn and cfos_ subset cfoi_ and forsome([cfof_ in fun(cfos_, vec(cfov_))], forall([cfoa_ in cfos_], cfof_(cfoa_) in cfok_(cfoa_)) and cfox_ = finsum(module-vector-ag(complex-inner-product-space-as-module(cfov_)), cfof_, cfos_)))}
+
 ### `fin-enum`  — def-functoid · element/number-valued
 
     fin-enum(s) := choice(bijection(ord-segment(card(s)), s))
@@ -2658,11 +2694,23 @@ Declared by: `fam-of-list-apply`
 
     haar-integral(hng_) := iota(hnu_, is-haar-integral(hng_, hnu_))
 
+### `haar-l2`  — def-functoid · element/number-valued
+
+> _Reads as:_  the space L^2 of the Haar measure of hlg_
+
+    haar-l2(hlg_) := cl2-hilbert(pts(metric-group-ms(hlg_)), borel-sets(metric-group-ms(hlg_)), haar-measure(hlg_))
+
 ### `haar-mean`  — def-functoid · element/number-valued
 
 > _Reads as:_  the Haar mean of hmf_ on the compact metric group hmg_
 
     haar-mean(hmg_, hmf_) := iota(hmc_, hmc_ in rr and vnb-lambda(hix_, pts(metric-group-ms(hmg_)), hmc_) in closure(nvs-metric-space(ck-nvs(metric-group-ms(hmg_))), conv-hull(ck-nvs(metric-group-ms(hmg_)), image(vnb-lambda(hqa_, pts(metric-group-ms(hmg_)), vnb-lambda(hix_, pts(metric-group-ms(hmg_)), hmf_((opr(hmg_))(hqa_, hix_)))), pts(metric-group-ms(hmg_))))))
+
+### `haar-measure`  — def-functoid · element/number-valued
+
+> _Reads as:_  the Haar measure of hlg_
+
+    haar-measure(hlg_) := iota(hmsm_, is-haar-measure(hlg_, hmsm_))
 
 ### `half-sq-iter`  — kernel primitive (notation-declared, no def-*)
 
@@ -3084,6 +3132,12 @@ Declared by: `fam-of-list-apply`
 
 > _Reads as:_  the bijection S^2 -> C u {oo} through which the Hopf map factors
 
+### `hs-cips`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the Hilbert-Schmidt space of cfhv_ and cfhw_
+
+    hs-cips(cfhv_, cfhw_) := [normed-field-as-commutative-ring(cc-normed-field), hs-ops(cfhv_, cfhw_), hsops-vadd(cfhv_, cfhw_), bop-zero(cfhv_, cfhw_), hsops-vneg(cfhv_, cfhw_), hsops-act(cfhv_, cfhw_), hsops-ip(cfhv_, cfhw_)]
+
 ### `hs-ip`  — def-functoid · element/number-valued
 
 > _Reads as:_  the Hilbert-Schmidt inner product of kqu_ and kqt_
@@ -3153,6 +3207,30 @@ Declared by: `fam-of-list-apply`
 ### `hsd-vzero`  — def-functoid · function-valued
 
     hsd-vzero(ix, hh) := vnb-lambda(hsdk_, ix, vzero(hh(hsdk_)))
+
+### `hsops-act`  — def-functoid · function-valued
+
+> _Reads as:_  the scalar action on HS(cfhv_, cfhw_)
+
+    hsops-act(cfhv_, cfhw_) := vnb-lambda([cfhc_, cfht_], cartesian(cc, hs-ops(cfhv_, cfhw_)), bop-scale(cfhv_, cfhw_, cfhc_, cfht_))
+
+### `hsops-ip`  — def-functoid · function-valued
+
+> _Reads as:_  the Hilbert-Schmidt inner product on HS(cfhv_, cfhw_)
+
+    hsops-ip(cfhv_, cfhw_) := vnb-lambda([cfhs_, cfht_], cartesian(hs-ops(cfhv_, cfhw_), hs-ops(cfhv_, cfhw_)), hs-ip(cfhv_, cfhw_, cfhs_, cfht_))
+
+### `hsops-vadd`  — def-functoid · function-valued
+
+> _Reads as:_  the sum on HS(cfhv_, cfhw_)
+
+    hsops-vadd(cfhv_, cfhw_) := vnb-lambda([cfhs_, cfht_], cartesian(hs-ops(cfhv_, cfhw_), hs-ops(cfhv_, cfhw_)), bop-sum(cfhv_, cfhw_, cfhs_, cfht_))
+
+### `hsops-vneg`  — def-functoid · function-valued
+
+> _Reads as:_  the negation on HS(cfhv_, cfhw_)
+
+    hsops-vneg(cfhv_, cfhw_) := vnb-lambda(cfht_, hs-ops(cfhv_, cfhw_), bop-neg(cfhv_, cfhw_, cfht_))
 
 ### `hsum`  — def-functoid · tuple/structure-valued
 
@@ -3751,6 +3829,12 @@ Declared by: `fam-of-list-apply`
 > _Reads as:_  the set of left cosets of gch_ in gcg_
 
     left-cosets(gcg_, gch_) := {gcc_ in power(carr(gcg_)): forsome([gca_ in carr(gcg_)], gcc_ = left-coset(gcg_, gca_, gch_))}
+
+### `left-translate`  — def-functoid · set-valued
+
+> _Reads as:_  the left translate by lta_ of the set lte_ in ltg_
+
+    left-translate(ltg_, lta_, lte_) := {lty_ in pts(metric-group-ms(ltg_)): forsome([ltx_ in lte_], lty_ = (opr(ltg_))(lta_, ltx_))}
 
 ### `length`  — kernel term-former
 
@@ -5428,6 +5512,12 @@ Declared by: `intersection-decompose` `union-decompose`
 
     rfn-top(g4hu_) := seminorm-top(rfn-module(g4hu_), g4hu_, eval-seminorms(g4hu_))
 
+### `right-translate`  — def-functoid · set-valued
+
+> _Reads as:_  the right translate by rtb_ of the set rte_ in rtg_
+
+    right-translate(rtg_, rte_, rtb_) := {rty_ in pts(metric-group-ms(rtg_)): forsome([rtx_ in rte_], rty_ = (opr(rtg_))(rtx_, rtb_))}
+
 ### `ring-as-module`  — def-functoid · tuple/structure-valued
 
 > _Reads as:_  r as a module over itself
@@ -6816,7 +6906,7 @@ Declared by: `zz-ring-def`
 
     zz-units(n) := matof(n, 1, vnb-lambda([zua_, zub_], cartesian(interval(1, n), interval(1, 1)), vnb-lambda(zut_, interval(1, n), entry(unitrow(zz-ring, n, zua_), 1, zut_))))
 
-## Predicates  (918)
+## Predicates  (922)
 
 Proposition-valued operators.  Their defining axiom is an `iff` on the applied head.  Full definitions in `DEFINITIONS.md`.
 
@@ -8156,6 +8246,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  c is a finite cover of a
 
+### `is-finite-dim-cips`  — def-predicate · proposition (arity 1)
+
+> _Reads as:_  cfov_ is a finite-dimensional inner product space
+
 ### `is-finite-dimensional`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  m is finite dimensional
@@ -8236,6 +8330,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  hiu_ is a Haar integral of the compact metric group hig_
 
+### `is-haar-measure`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  hmsn_ is a Haar probability measure of hmsg_
+
 ### `is-hausdorff`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  s is Hausdorff
@@ -8259,6 +8357,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-hilbert-space`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  v is a Hilbert space
+
+### `is-hilbert-sum-family`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  cfov_ is the Hilbert sum of the family cfok_
 
 ### `is-holomorphic-automorphism`  — def-predicate · proposition (arity 2)
 
@@ -8987,6 +9089,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-orthogonal-projection`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  pk is the orthogonal projection of v onto ks
+
+### `is-orthogonal-subspaces`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  cfok_ is a family of mutually orthogonal closed subspaces of cfov_ indexed by cfoi_
 
 ### `is-orthonormal-basis`  — def-predicate · proposition (arity 3)
 

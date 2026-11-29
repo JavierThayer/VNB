@@ -49,8 +49,18 @@ if [ "$REST" = 1 ]; then
   # core proof" reads.  Only when the worker has them (an exam with VNB_CORE_REPLAY=on).
   # The test is SUMMARY.txt, not the directory (2026-11-13): a certified build leaves an EMPTY
   # core-pages/ on the worker, and --delete then wiped the primary's pages of the last exam.
+  # The page COUNT is tested too (2026-11-29): an exam slice's worker holds only that slice's
+  # pages, and a pull from it after the exam replaced the primary's merged set (14709 pages)
+  # with one slice's 2713.  The pages are pulled only when the worker holds at least as many.
   if $SSH ubuntu@127.0.0.1 test -f /home/ubuntu/prover/core-pages/SUMMARY.txt; then
-    rsync -az --delete -e "$SSH" "$SRC/core-pages/" ~/prover/core-pages/ || rc=$?
+    WPAGES=$($SSH ubuntu@127.0.0.1 'ls /home/ubuntu/prover/core-pages/ | grep -c "\.core\.gz$"' 2>/dev/null)
+    LPAGES=$(ls ~/prover/core-pages/ 2>/dev/null | grep -c '\.core\.gz$')
+    case "$WPAGES" in ''|*[!0-9]*) WPAGES=-1 ;; esac
+    if [ "$WPAGES" -ge "$LPAGES" ]; then
+      rsync -az --delete -e "$SSH" "$SRC/core-pages/" ~/prover/core-pages/ || rc=$?
+    else
+      echo "vnb-band-pull: core-pages/ NOT pulled: $WORKER has $WPAGES pages, the primary $LPAGES" >&2
+    fi
   fi
 fi
 if [ "$BAND" = 1 ]; then

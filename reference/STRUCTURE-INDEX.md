@@ -90,7 +90,7 @@ Flat theorem listing in `THEOREMS.md`.
 
 Adjacency-list view of the view-as directed graph: each target structure with the source structures pointing into it.  Anchors link to per-structure detail sections.
 
-- [`abelian-group`](#abelian-group) ← `ring`, `normed-field`, `normed-ag`, `module`, `commutative-ring`, `field`
+- [`abelian-group`](#abelian-group) ← `ring`, `normed-field`, `normed-ag`, `commutative-ring`, `module`, `field`
 - [`comm-monoid`](#comm-monoid) ← `commutative-ring`
 - [`commutative-ring`](#commutative-ring) ← `normed-field`
 - [`complex-banach-algebra`](#complex-banach-algebra) ← `unital-banach-algebra`, `nu-involutive-banach-algebra`
@@ -98,7 +98,7 @@ Adjacency-list view of the view-as directed graph: each target structure with th
 - [`group`](#group) ← `field`
 - [`integral-domain`](#integral-domain) ← `field`, `normed-field`
 - [`measurable-space`](#measurable-space) ← `measure-space`
-- [`module`](#module) ← `complex-normed-vector-space`, `complex-inner-product-space`, `semi-inner-product-space`, `complex-normed-algebra`, `unital-banach-algebra`, `normed-vector-space`
+- [`module`](#module) ← `complex-inner-product-space`, `complex-normed-vector-space`, `semi-inner-product-space`, `complex-normed-algebra`, `unital-banach-algebra`, `normed-vector-space`
 - [`monoid`](#monoid) ← `ring`, `abelian-group`
 - [`normed-ag`](#normed-ag) ← `complex-normed-vector-space`, `unital-banach-algebra`, `normed-vector-space`, `complex-normed-algebra`
 - [`normed-vector-space`](#normed-vector-space) ← `complex-normed-vector-space`
@@ -327,8 +327,8 @@ Adjacency-list view of the view-as directed graph: each target structure with th
 - `ring-additive-ag` — from `ring`: (carr add zero neg) ↦ (carr opr iden inv)
 - `normed-field-additive-ag` — from `normed-field`: (carr add zero neg) ↦ (carr opr iden inv)
 - `normed-ag-as-abelian-group` — from `normed-ag`: (carr opr iden inv) ↦ (carr opr iden inv)
-- `module-vector-ag` — from `module`: (vec vadd vzero vneg) ↦ (carr opr iden inv)
 - `commutative-ring-additive-ag` — from `commutative-ring`: (carr add zero neg) ↦ (carr opr iden inv)
+- `module-vector-ag` — from `module`: (vec vadd vzero vneg) ↦ (carr opr iden inv)
 - `field-additive-ag` — from `field`: (carr add zero neg) ↦ (carr opr iden inv)
 
 *Views from `abelian-group`.*
@@ -1373,6 +1373,7 @@ _(no membership witness installed)_
 - `cips-scal-carrier-rev` — forall([v], is-complex-inner-product-space(v) implies cc = carr(scal(v)))
 - `cips-scal-pin` — forall([w], is-complex-inner-product-space(w) implies scal(w) = normed-field-as-commutative-ring(cc-normed-field))
 - `cips-scal-pin-rev` — forall([w], is-complex-inner-product-space(w) implies normed-field-as-commutative-ring(cc-normed-field) = scal(w))
+- `cips-submodule-module-view` — forall([v], is-complex-inner-product-space(v) implies forall([q], is-submodule(v, q) implies is-submodule(complex-inner-product-space-as-module(v), q)))
 - `cips-vadd-fun` — forall([w], is-complex-inner-product-space(w) implies vadd(w) in fun(cartesian(vec(w), vec(w)), vec(w)))
 - `cips-vadd-type` — forall([v], is-complex-inner-product-space(v) implies forall([x_ in vec(v), y_ in vec(v)], (vadd(v))(x_, y_) in vec(v)))
 - `cips-vadd-vneg` — forall([v], is-complex-inner-product-space(v) implies forall([x_ in vec(v)], (vadd(v))(x_, (vneg(v))(x_)) = vzero(v)))
@@ -1389,9 +1390,56 @@ _(no membership witness installed)_
 - `cips-vnrm-value-rev` — forall([w], is-complex-inner-product-space(w) implies forall([x_ in vec(w)], ip-norm(w, x_) = (cips-vnrm(w))(x_)))
 - `cips-vzero-in` — forall([v], is-complex-inner-product-space(v) implies vzero(v) in vec(v))
 - `complex-inner-product-space-as-module-is-module` — forall([r], is-complex-inner-product-space(r) implies is-module(complex-inner-product-space-as-module(r)))
+- `conj-act-fun` — forall([v], is-complex-inner-product-space(v) implies conj-act(v) in fun(cartesian(cc, vec(v)), vec(v)))
+- `conj-act-value` — forall([v], is-complex-inner-product-space(v) implies forall([a in cc, x in vec(v)], (conj-act(v))(a, x) = (act(v))(conjugate(a), x)))
+- `conj-act-value-rev` — forall([v], is-complex-inner-product-space(v) implies forall([a in cc, x in vec(v)], (act(v))(conjugate(a), x) = (conj-act(v))(a, x)))
+- `conj-cips-act` — forall([v], is-complex-inner-product-space(v) implies act(conj-cips(v)) == conj-act(v))
+- `conj-cips-act-rev` — forall([v], is-complex-inner-product-space(v) implies conj-act(v) == act(conj-cips(v)))
+- `conj-cips-act-value` — forall([v], is-complex-inner-product-space(v) implies forall([c in cc, x in vec(v)], (act(conj-cips(v)))(c, x) = (act(v))(conjugate(c), x)))
+- `conj-cips-act-value-rev` — forall([v], is-complex-inner-product-space(v) implies forall([c in cc, x in vec(v)], (act(v))(conjugate(c), x) = (act(conj-cips(v)))(c, x)))
+- `conj-cips-ip` — forall([v], is-complex-inner-product-space(v) implies ip(conj-cips(v)) == conj-ip(v))
+- `conj-cips-ip-metric-space` — forall([v], is-complex-inner-product-space(v) implies ip-metric-space(conj-cips(v)) == ip-metric-space(v))
+- `conj-cips-ip-metric-space-rev` — forall([v], is-complex-inner-product-space(v) implies ip-metric-space(v) == ip-metric-space(conj-cips(v)))
+- `conj-cips-ip-norm` — forall([v], is-complex-inner-product-space(v) implies forall([x in vec(v)], ip-norm(conj-cips(v), x) = ip-norm(v, x)))
+- `conj-cips-ip-norm-rev` — forall([v], is-complex-inner-product-space(v) implies forall([x in vec(v)], ip-norm(v, x) = ip-norm(conj-cips(v), x)))
+- `conj-cips-ip-normed-ag` — forall([v], is-complex-inner-product-space(v) implies ip-normed-ag(conj-cips(v)) == ip-normed-ag(v))
+- `conj-cips-ip-normed-ag-rev` — forall([v], is-complex-inner-product-space(v) implies ip-normed-ag(v) == ip-normed-ag(conj-cips(v)))
+- `conj-cips-ip-rev` — forall([v], is-complex-inner-product-space(v) implies conj-ip(v) == ip(conj-cips(v)))
+- `conj-cips-ip-value` — forall([v], is-complex-inner-product-space(v) implies forall([x in vec(v), y in vec(v)], (ip(conj-cips(v)))(x, y) = (ip(v))(y, x)))
+- `conj-cips-ip-value-rev` — forall([v], is-complex-inner-product-space(v) implies forall([x in vec(v), y in vec(v)], (ip(v))(y, x) = (ip(conj-cips(v)))(x, y)))
+- `conj-cips-is-cips` — forall([v], is-complex-inner-product-space(v) implies is-complex-inner-product-space(conj-cips(v)))
+- `conj-cips-scal` — forall([v], is-complex-inner-product-space(v) implies scal(conj-cips(v)) == normed-field-as-commutative-ring(cc-normed-field))
+- `conj-cips-scal-rev` — forall([v], is-complex-inner-product-space(v) implies normed-field-as-commutative-ring(cc-normed-field) == scal(conj-cips(v)))
+- `conj-cips-vadd` — forall([v], is-complex-inner-product-space(v) implies vadd(conj-cips(v)) == vadd(v))
+- `conj-cips-vadd-rev` — forall([v], is-complex-inner-product-space(v) implies vadd(v) == vadd(conj-cips(v)))
+- `conj-cips-vec` — forall([v], is-complex-inner-product-space(v) implies vec(conj-cips(v)) == vec(v))
+- `conj-cips-vec-rev` — forall([v], is-complex-inner-product-space(v) implies vec(v) == vec(conj-cips(v)))
+- `conj-cips-vneg` — forall([v], is-complex-inner-product-space(v) implies vneg(conj-cips(v)) == vneg(v))
+- `conj-cips-vneg-rev` — forall([v], is-complex-inner-product-space(v) implies vneg(v) == vneg(conj-cips(v)))
+- `conj-cips-vzero` — forall([v], is-complex-inner-product-space(v) implies vzero(conj-cips(v)) == vzero(v))
+- `conj-cips-vzero-rev` — forall([v], is-complex-inner-product-space(v) implies vzero(v) == vzero(conj-cips(v)))
+- `conj-ip-fun` — forall([v], is-complex-inner-product-space(v) implies conj-ip(v) in fun(cartesian(vec(v), vec(v)), cc))
+- `conj-ip-value` — forall([v], is-complex-inner-product-space(v) implies forall([x in vec(v), y in vec(v)], (conj-ip(v))(x, y) = (ip(v))(y, x)))
+- `conj-ip-value-rev` — forall([v], is-complex-inner-product-space(v) implies forall([x in vec(v), y in vec(v)], (ip(v))(y, x) = (conj-ip(v))(x, y)))
+- `fd-bounded-finite-rank` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-basis(v, ix, e) implies card(ix) in nn implies forall([w], is-complex-inner-product-space(w) implies forall([t in bounded-ops(v, w)], is-finite-rank-op(v, w, t)))))
+- `fd-bounded-hs` — forall([v], is-complex-inner-product-space(v) implies forall([w], is-complex-inner-product-space(w) implies forall([ix, e], is-orthonormal-basis(v, ix, e) implies card(ix) in nn implies forall([t in bounded-ops(v, w)], hs-sum(v, w, ix, e, t) in rr and is-hilbert-schmidt(v, w, t)))))
+- `fd-bounded-trace-class` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-basis(v, ix, e) implies card(ix) in nn implies forall([t in bounded-ops(v, v)], is-trace-class(v, t))))
+- `fd-cips-intro` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-basis(v, ix, e) implies card(ix) in nn implies is-finite-dim-cips(v)))
+- `fd-linear-bounded` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-basis(v, ix, e) implies card(ix) in nn implies forall([w], is-complex-inner-product-space(w) implies forall([t], is-linear-op(v, w, t) implies t in bounded-ops(v, w)))))
+- `fd-onb-expansion` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-basis(v, ix, e) implies card(ix) in nn implies forall([x in vec(v)], x = finsum(normed-ag-as-abelian-group(ip-normed-ag(v)), vnb-lambda(onk_, ix, (act(v))((ip(v))(x, e(onk_)), e(onk_))), ix))))
+- `fd-onb-expansion-rev` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-basis(v, ix, e) implies card(ix) in nn implies forall([x in vec(v)], finsum(normed-ag-as-abelian-group(ip-normed-ag(v)), vnb-lambda(onk_, ix, (act(v))((ip(v))(x, e(onk_)), e(onk_))), ix) = x)))
+- `fd-onb-hilbert` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-basis(v, ix, e) implies card(ix) in nn implies is-hilbert-space(v)))
+- `fd-onb-residual-zero` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-basis(v, ix, e) implies card(ix) in nn implies forall([x in vec(v)], (vadd(v))(x, (vneg(v))(finsum(normed-ag-as-abelian-group(ip-normed-ag(v)), vnb-lambda(onk_, ix, (act(v))((ip(v))(x, e(onk_)), e(onk_))), ix))) = vzero(v))))
+- `fd-onb-residual-zero-rev` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-basis(v, ix, e) implies card(ix) in nn implies forall([x in vec(v)], vzero(v) = (vadd(v))(x, (vneg(v))(finsum(normed-ag-as-abelian-group(ip-normed-ag(v)), vnb-lambda(onk_, ix, (act(v))((ip(v))(x, e(onk_)), e(onk_))), ix))))))
+- `fd-parseval` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-basis(v, ix, e) implies card(ix) in nn implies forall([x in vec(v)], (ip(v))(x, x) = finsum(rr-pos-star-add-monoid, vnb-lambda(onk_, ix, magnitude((ip(v))(x, e(onk_))) * magnitude((ip(v))(x, e(onk_)))), ix))))
+- `fd-parseval-rev` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-basis(v, ix, e) implies card(ix) in nn implies forall([x in vec(v)], finsum(rr-pos-star-add-monoid, vnb-lambda(onk_, ix, magnitude((ip(v))(x, e(onk_))) * magnitude((ip(v))(x, e(onk_)))), ix) = (ip(v))(x, x))))
 - `form-ms-cips-module` — forall([v], is-complex-inner-product-space(v) implies form-ms(complex-inner-product-space-as-module(v), ip(v)) == ip-metric-space(v))
 - `form-ms-cips-module-rev` — forall([v], is-complex-inner-product-space(v) implies ip-metric-space(v) == form-ms(complex-inner-product-space-as-module(v), ip(v)))
+- `hilbert-sum-family-perp-zero` — forall([v], is-complex-inner-product-space(v) implies forall([ix, kf], is-hilbert-sum-family(v, ix, kf) implies forall([z in vec(v)], forall([hsee_ in ix, hsep_ in kf(hsee_)], (ip(v))(z, hsep_) = 0) implies z = vzero(v))))
+- `hilbert-sum-family-perp-zero-rev` — forall([v], is-complex-inner-product-space(v) implies forall([ix, kf], is-hilbert-sum-family(v, ix, kf) implies forall([z in vec(v)], forall([hsee_ in ix, hsep_ in kf(hsee_)], (ip(v))(z, hsep_) = 0) implies vzero(v) = z)))
 - `hom-complex-inner-product-space-id` — forall([a], is-complex-inner-product-space(a) implies is-hom-complex-inner-product-space(a, a, id-fun(vec(a))))
+- `hs-sum-bop-id-ones` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-family(v, ix, e) implies hs-sum(v, v, ix, e, bop-id(v)) = esum(vnb-lambda(kqk_, ix, 1))))
+- `hs-sum-bop-id-ones-rev` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-family(v, ix, e) implies esum(vnb-lambda(kqk_, ix, 1)) = hs-sum(v, v, ix, e, bop-id(v))))
 - `hsd-cl-act-add` — forall([w], is-complex-inner-product-space(w) implies forall([r in cc, s in cc, x in vec(w)], (act(w))(r + s, x) = (vadd(w))((act(w))(r, x), (act(w))(s, x))))
 - `hsd-cl-act-add-rev` — forall([w], is-complex-inner-product-space(w) implies forall([r in cc, s in cc, x in vec(w)], (vadd(w))((act(w))(r, x), (act(w))(s, x)) = (act(w))(r + s, x)))
 - `hsd-cl-act-mul` — forall([w], is-complex-inner-product-space(w) implies forall([r in cc, s in cc, x in vec(w)], (act(w))(r * s, x) = (act(w))(r, (act(w))(s, x))))
@@ -1434,6 +1482,7 @@ _(no membership witness installed)_
 - `ip-normed-ag-opr` — forall([v], is-complex-inner-product-space(v) implies opr(ip-normed-ag(v)) == vadd(v))
 - `ip-normed-ag-opr-rev` — forall([v], is-complex-inner-product-space(v) implies vadd(v) == opr(ip-normed-ag(v)))
 - `is-complex-inner-product-space-is-set` — forall([s], is-complex-inner-product-space(s) implies s in set)
+- `linear-op-hom-ag` — forall([v], is-complex-inner-product-space(v) implies forall([w], is-complex-inner-product-space(w) implies forall([t], is-linear-op(v, w, t) implies is-hom-abelian-group(normed-ag-as-abelian-group(ip-normed-ag(v)), normed-ag-as-abelian-group(ip-normed-ag(w)), t))))
 - `module-act-distrib-scalar-complex-inner-product-space-as-module` — forall([r], is-complex-inner-product-space(r) implies forall([r_ in carr(scal(r)), s_ in carr(scal(r)), x_ in vec(r)], (act(r))((add(scal(r)))(r_, s_), x_) = (vadd(r))((act(r))(r_, x_), (act(r))(s_, x_))))
 - `module-act-distrib-scalar-complex-inner-product-space-as-module-rev` — forall([r], is-complex-inner-product-space(r) implies forall([r_ in carr(scal(r)), s_ in carr(scal(r)), x_ in vec(r)], (vadd(r))((act(r))(r_, x_), (act(r))(s_, x_)) = (act(r))((add(scal(r)))(r_, s_), x_)))
 - `module-act-distrib-scalar-rev-complex-inner-product-space-as-module` — forall([r], is-complex-inner-product-space(r) implies forall([r_ in carr(scal(r)), s_ in carr(scal(r)), x_ in vec(r)], (vadd(r))((act(r))(r_, x_), (act(r))(s_, x_)) = (act(r))((add(scal(r)))(r_, s_), x_)))
@@ -5942,7 +5991,16 @@ _(no membership witness installed)_
 *Theorems quantifying over `is-metric-group`.*
 
 - `haar-integral-is-haar` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies is-haar-integral(g, haar-integral(g)))
+- `haar-l2-cont-closure` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies closure(ip-metric-space(haar-l2(g)), {cgw_ in vec(cl2-hilbert(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))): forsome([cgu_ in cont-fns(metric-group-ms(g)), cgv_ in cont-fns(metric-group-ms(g))], cgw_ = [class(sip-setoid(l2-space(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))), cgu_), class(sip-setoid(l2-space(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))), cgv_)])}) = vec(haar-l2(g)))
+- `haar-l2-cont-closure-rev` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies vec(haar-l2(g)) = closure(ip-metric-space(haar-l2(g)), {cgw_ in vec(cl2-hilbert(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))): forsome([cgu_ in cont-fns(metric-group-ms(g)), cgv_ in cont-fns(metric-group-ms(g))], cgw_ = [class(sip-setoid(l2-space(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))), cgu_), class(sip-setoid(l2-space(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))), cgv_)])}))
+- `haar-l2-cont-dense` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies is-dense(ip-metric-space(haar-l2(g)), {cgw_ in vec(cl2-hilbert(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))): forsome([cgu_ in cont-fns(metric-group-ms(g)), cgv_ in cont-fns(metric-group-ms(g))], cgw_ = [class(sip-setoid(l2-space(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))), cgu_), class(sip-setoid(l2-space(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))), cgv_)])}))
+- `haar-l2-hilbert` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies is-hilbert-space(haar-l2(g)))
 - `haar-mean-is-haar-integral` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies is-haar-integral(g, vnb-lambda(hrm_, cont-fns(metric-group-ms(g)), haar-mean(g, hrm_))))
+- `haar-measure-exists` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies forsome([nu], is-haar-measure(g, nu)))
+- `haar-measure-finite` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies is-finite-measure(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g)))
+- `haar-measure-integral` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies forall([f in cont-fns(metric-group-ms(g))], is-integrable(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g), f) and rintegral(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g), f) = (haar-integral(g))(f)))
+- `haar-measure-is-haar` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies is-haar-measure(g, haar-measure(g)))
+- `haar-riesz-measure-exists` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies forsome([nu], is-measure(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), nu) and nu(pts(metric-group-ms(g))) = 1 and forall([f in cont-fns(metric-group-ms(g))], is-integrable(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), nu, f) and rintegral(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), nu, f) = (haar-integral(g))(f))))
 - `is-metric-group-is-set` — forall([s], is-metric-group(s) implies s in set)
 - `metric-group-group-is-group` — forall([g], is-metric-group(g) implies is-group(metric-group-group(g)))
 - `metric-group-group-metric` — forall([g], is-metric-group(g) implies is-group-metric(metric-group-ms(g), metric-group-group(g)))
