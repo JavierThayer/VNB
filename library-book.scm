@@ -763,9 +763,50 @@
                (display (mt--join (map mt--tt (lbn--e-defs v)) ", "))
                (display "."))
               ((pair? (lbn--e-names v))
-               (display "Not in the book: ")
-               (display (mt--join (map mt--tt (lbn--e-names v)) ", "))
-               (display " (status ") (display (mt--as-string (lbn--e-status v))) (display ")."))
+               ;; 2026-11-29: say WHERE such a name is printed, read off the same placement
+               ;; the book is written from (`lbn--by-place'): under another row, as a lemma
+               ;; of one, among a document's tools, or in its library part.  "Not in the
+               ;; book" is kept for a name that has no place (none installed).
+               (let* ((place (lbn--plan-ref plan 'place))
+                      (floored (lbn--plan-ref plan 'floored))
+                      (where (lambda (n)
+                               (let ((p (hash-table-ref/default place n #f)))
+                                 (cond ((not p) #f)
+                                       ((and (not (hash-table-ref/default floored n #f))
+                                             (memq (car p) '(major owned)))
+                                        (string-append "Printed with "
+                                                       (lbn--ref-text (vector-ref ev (cadr p)) doc)))
+                                       ((and (not (hash-table-ref/default floored n #f))
+                                             (eq? (car p) 'tools))
+                                        (let ((d (car (caddr p))))
+                                          (if (string=? d doc)
+                                              "Printed among the tools of this document"
+                                              (string-append "Printed among the tools of "
+                                                             (mt--escape-tex (mt--doc-title d))))))
+                                       ((library-of-name n)
+                                        => (lambda (lib)
+                                             (string-append "Printed in the "
+                                                            (mt--escape-tex (library-title lib)) " part")))
+                                       (#t #f))))))
+                 (let loop ((ns (lbn--e-names v)) (groups '()) (none '()))
+                   (if (pair? ns)
+                       (let ((w (where (car ns))))
+                         (if w
+                             (let ((g (assoc w groups)))
+                               (if g (begin (set-cdr! g (append (cdr g) (list (car ns))))
+                                            (loop (cdr ns) groups none))
+                                   (loop (cdr ns) (append groups (list (list w (car ns)))) none)))
+                             (loop (cdr ns) groups (append none (list (car ns))))))
+                       (display
+                        (mt--join
+                         (append
+                          (map (lambda (g) (string-append (car g) ": " (mt--join (map mt--tt (cdr g)) ", ") "."))
+                               groups)
+                          (if (pair? none)
+                              (list (string-append "Not in the book: " (mt--join (map mt--tt none) ", ")
+                                                   " (status " (mt--as-string (lbn--e-status v)) ")."))
+                              '()))
+                         " "))))))
               (#t (display "Not in the library (status ")
                   (display (mt--as-string (lbn--e-status v))) (display ").")))
         (display "}\n"))))))

@@ -77,7 +77,7 @@
 <p>The VNB universe has SETS (the elements of <code>SET</code>), CLASSES, and further entities about which VNB makes no commitment.  A term-forming operator is classified by WHAT IT DENOTES:</p>
 <ul><li>A <strong>function</strong> denotes an element of a set: specifically a set-function, an element of some <code>FUN(A, B)</code> with <code>A</code>,<code>B</code> sets.  This class is DERIVED, not listed: a head appears here exactly when some installed formula states <code>head in FUN(...)</code>, and the entry names that statement.  Being <em>applicable</em> is not the criterion and never was — <a class="x" href="THEOREMS.html#t-app-graph"><code>app-graph</code></a> makes <code>f(x)</code> a well-formed term for any <code>f</code> at all, defined or not.  <code>vnb-lambda</code> is the binder that constructs a set-function.</li><li>A <strong>syntax</strong> head forms terms and denotes NOTHING itself.  <code>+</code> is not an object of the theory: there is no <code>+ in SET</code> to be had, and <code>x + y + z</code> is the flat node <code>(+ x y z)</code>, so the head is not even of fixed arity (<code>nary-plus-3/4/5</code> interpret the 3-, 4- and 5-ary forms).  When a binary addition must be NAMED as an object, that object is <code>binplus</code>, tied to the syntax by <code>x + y == binplus(x, y)</code>.  The theory characterizes the APPLICATIONS of these heads by axiom and says nothing about the heads.</li><li>A <strong>functoid</strong> denotes something that is not required to be an element of <code>SET</code>.  This is a large, somewhat amorphous category: the kernel set- and tuple-builders (<code>union</code>, <code>sep</code>, <code>power</code>, <code>fun</code>, <code>image</code>, …) whose arguments range over a proper class; every library constructor (<a class="x" href="DEFINITIONS.html#d-matmul"><code>matmul</code></a>, <a class="x" href="DEFINITIONS.html#d-mat-ring"><code>mat-ring</code></a>, the structure accessors, …); and the recursively-defined ones.  Some functoids can be regarded as functions, but a functoid is not required to be one.  <code>lambdoid</code> is the binder that constructs a functoid — the class-domain sibling of <code>vnb-lambda</code>.  Application is implicit: writing <code>f(args)</code> denotes <code>apply-functoid(f, args)</code> when <code>f</code> is a functoid and <code>apply-function(f, args)</code> when <code>f</code> is a function — these two application operators are never written by hand.  Whether an operator is a kernel primitive or a library definition is a matter of ORIGIN, recorded as metadata; it is not a VNB distinction and carries no semantic weight.  A kernel set-former is a functoid exactly as a library constructor is.</li><li>A <strong>predicate</strong> is an operator whose application to argument terms is a proposition — an entity whose value is either true or false.  The proposition and its truth value are two separate things in the mathematical universe: a predicate applied to terms always denotes a proposition, but the truth value of that proposition may not be known.</li></ul>
 <p>Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An <strong>undeclared</strong> head is a defect.</p>
-<p>2230 operators: 3 functions, 11 syntax, 1290 functoids, 922 predicates, 4 undeclared.</p>
+<p>2248 operators: 3 functions, 11 syntax, 1303 functoids, 927 predicates, 4 undeclared.</p>
 <p>&gt; <strong>⚠ Undeclared heads (mushrooms):</strong> <code>cos</code> <code>delete-at</code> <code>exp</code> <code>sin</code> — registered and usable but backed by no def or axiom.</p>
 <h3 id="OPERATORS__functions-3">Functions  (3)</h3>
 <p>A head is listed here exactly when the theory STATES that it is an element of a <code>FUN</code> set; the statement is named.  Nothing is claimed on a head&#x27;s behalf: this section was a hand-typed list until 2026-08-31, and every one of the fifteen heads on it (<code>+ - * recip abs exp sin cos sqrt</code> …) turned out to have no such statement anywhere in the theory.</p>
@@ -95,7 +95,7 @@
 <h4 id="OPERATORS__recip-syntax-the-head-denotes-nothing"><code>recip</code>  — syntax: the head denotes nothing</h4>
 <h4 id="OPERATORS__rpow-syntax-the-head-denotes-nothing"><code>rpow</code>  — syntax: the head denotes nothing</h4>
 <h4 id="OPERATORS__succ-syntax-the-head-denotes-nothing"><code>succ</code>  — syntax: the head denotes nothing</h4>
-<h3 id="OPERATORS__functoids-1290">Functoids  (1290)</h3>
+<h3 id="OPERATORS__functoids-1303">Functoids  (1303)</h3>
 <p>Term-valued operators that do NOT denote an element of <code>SET</code> — the big amorphous category.  Sub-labelled by how each is declared (<code>kernel term-former</code>; <code>def-functoid</code> body; <code>def-by-nn-recursion</code>; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  <code>def-functor</code> bridges live in <code>STRUCTURE-INDEX.md</code>; <code>lambdoid</code> (the functoid binder) is a parser-level form, not a registered head.</p>
 <h4 id="OPERATORS__/-characterized-by-axiom-s"><code>/</code>  — characterized by axiom(s)</h4>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-amgm-2-sqrt"><code>amgm-2-sqrt</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-le-arg"><code>bdd-fn-le-arg</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-lt-one"><code>bdd-fn-lt-one</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-mono"><code>bdd-fn-mono</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-nonneg"><code>bdd-fn-nonneg</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-subadd"><code>bdd-fn-subadd</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-zero"><code>bdd-fn-zero</code></a> <a class="x" href="THEOREMS.html#t-bdd-metric-distance"><code>bdd-metric-distance</code></a></p>
@@ -3331,6 +3331,12 @@
 <p>&gt; _Reads as:_  the truncated metric space of s</p>
 <pre>trunc-metric(s) := [pts(s), vnb-lambda([u, v], cartesian(pts(s), pts(s)), min(1, (dist(s))(u, v)))]</pre>
 <h4 id="OPERATORS__tuples-kernel-term-former"><code>tuples</code>  — kernel term-former</h4>
+<h4 id="OPERATORS__ug-inv-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-ug-inv"><code>ug-inv</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the adjoint on the unitary operators of cgrv_</p>
+<pre>ug-inv(cgrv_) := vnb-lambda(cgrt_, unitary-ops(cgrv_), op-adjoint(cgrv_, cgrv_, cgrt_))</pre>
+<h4 id="OPERATORS__ug-opr-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-ug-opr"><code>ug-opr</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  composition on the unitary operators of cgrv_</p>
+<pre>ug-opr(cgrv_) := vnb-lambda([cgrs_, cgrt_], cartesian(unitary-ops(cgrv_), unitary-ops(cgrv_)), bop-comp(cgrv_, cgrs_, cgrt_))</pre>
 <h4 id="OPERATORS__ultra-dual-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-ultra-dual"><code>ultra-dual</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the ultrastrongly continuous linear functionals on the bounded operators on otv_</p>
 <pre>ultra-dual(otv_) := op-dual(otv_, ust(otv_))</pre>
@@ -3365,6 +3371,12 @@
 <pre>unit-vneg(baa_) := vnb-lambda(bup_, unit-vec(baa_), [-nth(1, bup_), (vneg(baa_))(nth(2, bup_))])</pre>
 <h4 id="OPERATORS__unit-vnrm-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-unit-vnrm"><code>unit-vnrm</code></a>  — def-functoid · function-valued</h4>
 <pre>unit-vnrm(baa_) := vnb-lambda(bup_, unit-vec(baa_), magnitude(nth(1, bup_)) + (vnrm(baa_))(nth(2, bup_)))</pre>
+<h4 id="OPERATORS__unitary-group-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-unitary-group"><code>unitary-group</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the unitary group of cgrv_</p>
+<pre>unitary-group(cgrv_) := [unitary-ops(cgrv_), ug-opr(cgrv_), bop-id(cgrv_), ug-inv(cgrv_)]</pre>
+<h4 id="OPERATORS__unitary-ops-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-unitary-ops"><code>unitary-ops</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the unitary operators on cgrv_</p>
+<pre>unitary-ops(cgrv_) := {cgru_ in bounded-ops(cgrv_, cgrv_): is-unitary-op(cgrv_, cgrv_, cgru_)}</pre>
 <h4 id="OPERATORS__unitization-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-unitization"><code>unitization</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  the unitization of baa_</p>
 <pre>unitization(baa_) := [normed-field-as-commutative-ring(cc-normed-field), unit-vec(baa_), unit-vadd(baa_), [0, vzero(baa_)], unit-vneg(baa_), unit-act(baa_), unit-vnrm(baa_), unit-vmul(baa_), [1, vzero(baa_)]]</pre>
@@ -3381,6 +3393,33 @@
 <pre>upd(upw_, upn_, upm_) := vnb-lambda(upj_, nn, if(upj_ &lt; upn_, upw_(upj_), upm_))</pre>
 <h4 id="OPERATORS__upper-half-plane-kernel-primitive-notation-declared-no-def-*"><a class="x" href="DEFINITIONS.html#d-upper-half-plane"><code>upper-half-plane</code></a>  — kernel primitive (notation-declared, no def-*)</h4>
 <p>&gt; _Reads as:_  the upper half plane {z : Im z &gt; 0}</p>
+<h4 id="OPERATORS__urep-char-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-urep-char"><code>urep-char</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the character of cgrp_</p>
+<pre>urep-char(cgrg_, cgrv_, cgrp_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), op-trace(cgrv_, cgrp_(cgra_)))</pre>
+<h4 id="OPERATORS__urep-coeff-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-urep-coeff"><code>urep-coeff</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the matrix coefficient of cgrp_ at cgrx_ and cgry_</p>
+<pre>urep-coeff(cgrg_, cgrv_, cgrp_, cgrx_, cgry_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), (ip(cgrv_))((cgrp_(cgra_))(cgrx_), cgry_))</pre>
+<h4 id="OPERATORS__urep-conj-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-urep-conj"><code>urep-conj</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the conjugate of cgrp_</p>
+<pre>urep-conj(cgrg_, cgrv_, cgrp_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), cgrp_(cgra_))</pre>
+<h4 id="OPERATORS__urep-hsprod-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-urep-hsprod"><code>urep-hsprod</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the Hilbert-Schmidt product of cgrp_ and cgrq_</p>
+<pre>urep-hsprod(cgrg_, cgrv_, cgrp_, cgrw_, cgrq_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), vnb-lambda(cgrr_, hs-ops(cgrv_, cgrw_), bop-comp(cgrv_, cgrq_(cgra_), bop-comp(cgrv_, cgrr_, cgrp_((inv(cgrg_))(cgra_))))))</pre>
+<h4 id="OPERATORS__urep-intertwiners-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-urep-intertwiners"><code>urep-intertwiners</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the intertwiners of cgrp_ and cgrq_</p>
+<pre>urep-intertwiners(cgrg_, cgrv_, cgrp_, cgrw_, cgrq_) := {cgrs_ in bounded-ops(cgrv_, cgrw_): forall([cgra_ in pts(metric-group-ms(cgrg_))], bop-comp(cgrv_, cgrs_, cgrp_(cgra_)) = bop-comp(cgrv_, cgrq_(cgra_), cgrs_))}</pre>
+<h4 id="OPERATORS__urep-restrict-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-urep-restrict"><code>urep-restrict</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the restriction of cgrp_ to cgrk_</p>
+<pre>urep-restrict(cgrg_, cgrv_, cgrp_, cgrk_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), restrict(cgrp_(cgra_), cgrk_))</pre>
+<h4 id="OPERATORS__urep-sum-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-urep-sum"><code>urep-sum</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the direct sum of cgrp_ and cgrq_</p>
+<pre>urep-sum(cgrg_, cgrv_, cgrp_, cgrw_, cgrq_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), hsum-diag(cgrv_, cgrw_, cgrp_(cgra_), cgrq_(cgra_)))</pre>
+<h4 id="OPERATORS__urep-tensor-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-urep-tensor"><code>urep-tensor</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the tensor product of cgrp_ and cgrq_</p>
+<pre>urep-tensor(cgrg_, cgrv_, cgrp_, cgrw_, cgrq_) := urep-hsprod(cgrg_, conj-cips(cgrv_), urep-conj(cgrg_, cgrv_, cgrp_), cgrw_, cgrq_)</pre>
+<h4 id="OPERATORS__urep-trivial-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-urep-trivial"><code>urep-trivial</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the trivial representation of cgrg_ on cgrv_</p>
+<pre>urep-trivial(cgrg_, cgrv_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), bop-id(cgrv_))</pre>
 <h4 id="OPERATORS__ury-apx-kernel-primitive-notation-declared-no-def-*"><a class="x" href="DEFINITIONS.html#d-ury-apx"><code>ury-apx</code></a>  — kernel primitive (notation-declared, no def-*)</h4>
 <p>&gt; _Reads as:_  ury-apx()</p>
 <h4 id="OPERATORS__ury-k-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-ury-k"><code>ury-k</code></a>  — def-functoid · element/number-valued</h4>
@@ -3523,7 +3562,7 @@
 <h4 id="OPERATORS__zz-units-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-zz-units"><code>zz-units</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the unit vectors of Z^n</p>
 <pre>zz-units(n) := matof(n, 1, vnb-lambda([zua_, zub_], cartesian(interval(1, n), interval(1, 1)), vnb-lambda(zut_, interval(1, n), entry(unitrow(zz-ring, n, zua_), 1, zut_))))</pre>
-<h3 id="OPERATORS__predicates-922">Predicates  (922)</h3>
+<h3 id="OPERATORS__predicates-927">Predicates  (927)</h3>
 <p>Proposition-valued operators.  Their defining axiom is an <code>iff</code> on the applied head.  Full definitions in <code>DEFINITIONS.md</code>.</p>
 <h4 id="OPERATORS__&lt;-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-&lt;"><code>&lt;</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  x is less than y</p>
@@ -4391,6 +4430,8 @@
 <p>&gt; _Reads as:_  the n-by-n matrix tm over k is irreducible</p>
 <h4 id="OPERATORS__is-irreducible-rep-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-irreducible-rep"><code>is-irreducible-rep</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  g4p_ is an irreducible representation of g4a_ on g4v_</p>
+<h4 id="OPERATORS__is-irreducible-urep-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-irreducible-urep"><code>is-irreducible-urep</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  cgrp_ is an irreducible unitary representation of cgrg_ on cgrv_</p>
 <h4 id="OPERATORS__is-iso-group-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-iso-group"><code>is-iso-group</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  azk_ is an isomorphism of the group qag_ onto the group qah_</p>
 <h4 id="OPERATORS__is-iso-module-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-iso-module"><code>is-iso-module</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4921,6 +4962,12 @@
 <p>&gt; _Reads as:_  b is an upper bound of ch in grd under porel</p>
 <h4 id="OPERATORS__is-upper-triangular-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-upper-triangular"><code>is-upper-triangular</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  d is an upper triangular n-by-n matrix over a</p>
+<h4 id="OPERATORS__is-urep-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-urep"><code>is-urep</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  cgrp_ is a unitary representation of cgrg_ on cgrv_</p>
+<h4 id="OPERATORS__is-urep-equivalent-def-predicate-proposition-arity-5"><a class="x" href="THEOREMS.html#t-is-urep-equivalent"><code>is-urep-equivalent</code></a>  — def-predicate · proposition (arity 5)</h4>
+<p>&gt; _Reads as:_  the representations cgrp_ and cgrq_ are equivalent</p>
+<h4 id="OPERATORS__is-urep-unitarily-equivalent-def-predicate-proposition-arity-5"><a class="x" href="THEOREMS.html#t-is-urep-unitarily-equivalent"><code>is-urep-unitarily-equivalent</code></a>  — def-predicate · proposition (arity 5)</h4>
+<p>&gt; _Reads as:_  the representations cgrp_ and cgrq_ are unitarily equivalent</p>
 <h4 id="OPERATORS__is-vector-space-def-predicate-proposition-arity-1"><code>is-vector-space</code>  — def-predicate · proposition (arity 1)</h4>
 <p>&gt; _Reads as:_  s is a vector space</p>
 <h4 id="OPERATORS__is-von-neumann-algebra-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-von-neumann-algebra"><code>is-von-neumann-algebra</code></a>  — def-predicate · proposition (arity 2)</h4>
@@ -5351,6 +5398,8 @@
 <p>&gt; _Reads as:_  fam converges to f uniformly on the compact subsets of u</p>
 <h4 id="OPERATORS__uniquely-originates-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-uniquely-originates"><code>uniquely-originates</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  ssu_ originates uniquely in the strand space ssp_</p>
+<h4 id="OPERATORS__urep-invariant-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-urep-invariant"><code>urep-invariant</code></a>  — def-predicate · proposition (arity 4)</h4>
+<p>&gt; _Reads as:_  cgrk_ is a closed subspace invariant under the representation cgrp_</p>
 <h4 id="OPERATORS__wf-fml-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-wf-fml"><code>wf-fml</code></a>  — def-predicate · proposition (arity 1)</h4>
 <p>&gt; _Reads as:_  mce_ is a well-formed formula</p>
 <h4 id="OPERATORS__wf-term-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-wf-term"><code>wf-term</code></a>  — def-predicate · proposition (arity 1)</h4>

@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2230 operators: 3 functions, 11 syntax, 1290 functoids, 922 predicates, 4 undeclared.
+2248 operators: 3 functions, 11 syntax, 1303 functoids, 927 predicates, 4 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -50,7 +50,7 @@ Heads that form terms and denote nothing themselves.  There is no `+ in SET` to 
 
 ### `succ`  — syntax: the head denotes nothing
 
-## Functoids  (1290)
+## Functoids  (1303)
 
 Term-valued operators that do NOT denote an element of `SET` — the big amorphous category.  Sub-labelled by how each is declared (`kernel term-former`; `def-functoid` body; `def-by-nn-recursion`; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  `def-functor` bridges live in `STRUCTURE-INDEX.md`; `lambdoid` (the functoid binder) is a parser-level form, not a registered head.
 
@@ -6522,6 +6522,18 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
 ### `tuples`  — kernel term-former
 
+### `ug-inv`  — def-functoid · function-valued
+
+> _Reads as:_  the adjoint on the unitary operators of cgrv_
+
+    ug-inv(cgrv_) := vnb-lambda(cgrt_, unitary-ops(cgrv_), op-adjoint(cgrv_, cgrv_, cgrt_))
+
+### `ug-opr`  — def-functoid · function-valued
+
+> _Reads as:_  composition on the unitary operators of cgrv_
+
+    ug-opr(cgrv_) := vnb-lambda([cgrs_, cgrt_], cartesian(unitary-ops(cgrv_), unitary-ops(cgrv_)), bop-comp(cgrv_, cgrs_, cgrt_))
+
 ### `ultra-dual`  — def-functoid · element/number-valued
 
 > _Reads as:_  the ultrastrongly continuous linear functionals on the bounded operators on otv_
@@ -6590,6 +6602,18 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     unit-vnrm(baa_) := vnb-lambda(bup_, unit-vec(baa_), magnitude(nth(1, bup_)) + (vnrm(baa_))(nth(2, bup_)))
 
+### `unitary-group`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the unitary group of cgrv_
+
+    unitary-group(cgrv_) := [unitary-ops(cgrv_), ug-opr(cgrv_), bop-id(cgrv_), ug-inv(cgrv_)]
+
+### `unitary-ops`  — def-functoid · set-valued
+
+> _Reads as:_  the unitary operators on cgrv_
+
+    unitary-ops(cgrv_) := {cgru_ in bounded-ops(cgrv_, cgrv_): is-unitary-op(cgrv_, cgrv_, cgru_)}
+
 ### `unitization`  — def-functoid · tuple/structure-valued
 
 > _Reads as:_  the unitization of baa_
@@ -6621,6 +6645,60 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 ### `upper-half-plane`  — kernel primitive (notation-declared, no def-*)
 
 > _Reads as:_  the upper half plane {z : Im z > 0}
+
+### `urep-char`  — def-functoid · function-valued
+
+> _Reads as:_  the character of cgrp_
+
+    urep-char(cgrg_, cgrv_, cgrp_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), op-trace(cgrv_, cgrp_(cgra_)))
+
+### `urep-coeff`  — def-functoid · function-valued
+
+> _Reads as:_  the matrix coefficient of cgrp_ at cgrx_ and cgry_
+
+    urep-coeff(cgrg_, cgrv_, cgrp_, cgrx_, cgry_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), (ip(cgrv_))((cgrp_(cgra_))(cgrx_), cgry_))
+
+### `urep-conj`  — def-functoid · function-valued
+
+> _Reads as:_  the conjugate of cgrp_
+
+    urep-conj(cgrg_, cgrv_, cgrp_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), cgrp_(cgra_))
+
+### `urep-hsprod`  — def-functoid · function-valued
+
+> _Reads as:_  the Hilbert-Schmidt product of cgrp_ and cgrq_
+
+    urep-hsprod(cgrg_, cgrv_, cgrp_, cgrw_, cgrq_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), vnb-lambda(cgrr_, hs-ops(cgrv_, cgrw_), bop-comp(cgrv_, cgrq_(cgra_), bop-comp(cgrv_, cgrr_, cgrp_((inv(cgrg_))(cgra_))))))
+
+### `urep-intertwiners`  — def-functoid · set-valued
+
+> _Reads as:_  the intertwiners of cgrp_ and cgrq_
+
+    urep-intertwiners(cgrg_, cgrv_, cgrp_, cgrw_, cgrq_) := {cgrs_ in bounded-ops(cgrv_, cgrw_): forall([cgra_ in pts(metric-group-ms(cgrg_))], bop-comp(cgrv_, cgrs_, cgrp_(cgra_)) = bop-comp(cgrv_, cgrq_(cgra_), cgrs_))}
+
+### `urep-restrict`  — def-functoid · function-valued
+
+> _Reads as:_  the restriction of cgrp_ to cgrk_
+
+    urep-restrict(cgrg_, cgrv_, cgrp_, cgrk_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), restrict(cgrp_(cgra_), cgrk_))
+
+### `urep-sum`  — def-functoid · function-valued
+
+> _Reads as:_  the direct sum of cgrp_ and cgrq_
+
+    urep-sum(cgrg_, cgrv_, cgrp_, cgrw_, cgrq_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), hsum-diag(cgrv_, cgrw_, cgrp_(cgra_), cgrq_(cgra_)))
+
+### `urep-tensor`  — def-functoid · element/number-valued
+
+> _Reads as:_  the tensor product of cgrp_ and cgrq_
+
+    urep-tensor(cgrg_, cgrv_, cgrp_, cgrw_, cgrq_) := urep-hsprod(cgrg_, conj-cips(cgrv_), urep-conj(cgrg_, cgrv_, cgrp_), cgrw_, cgrq_)
+
+### `urep-trivial`  — def-functoid · function-valued
+
+> _Reads as:_  the trivial representation of cgrg_ on cgrv_
+
+    urep-trivial(cgrg_, cgrv_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), bop-id(cgrv_))
 
 ### `ury-apx`  — kernel primitive (notation-declared, no def-*)
 
@@ -6906,7 +6984,7 @@ Declared by: `zz-ring-def`
 
     zz-units(n) := matof(n, 1, vnb-lambda([zua_, zub_], cartesian(interval(1, n), interval(1, 1)), vnb-lambda(zut_, interval(1, n), entry(unitrow(zz-ring, n, zua_), 1, zut_))))
 
-## Predicates  (922)
+## Predicates  (927)
 
 Proposition-valued operators.  Their defining axiom is an `iff` on the applied head.  Full definitions in `DEFINITIONS.md`.
 
@@ -8642,6 +8720,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  g4p_ is an irreducible representation of g4a_ on g4v_
 
+### `is-irreducible-urep`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  cgrp_ is an irreducible unitary representation of cgrg_ on cgrv_
+
 ### `is-iso-group`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  azk_ is an isomorphism of the group qag_ onto the group qah_
@@ -9702,6 +9784,18 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  d is an upper triangular n-by-n matrix over a
 
+### `is-urep`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  cgrp_ is a unitary representation of cgrg_ on cgrv_
+
+### `is-urep-equivalent`  — def-predicate · proposition (arity 5)
+
+> _Reads as:_  the representations cgrp_ and cgrq_ are equivalent
+
+### `is-urep-unitarily-equivalent`  — def-predicate · proposition (arity 5)
+
+> _Reads as:_  the representations cgrp_ and cgrq_ are unitarily equivalent
+
 ### `is-vector-space`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  s is a vector space
@@ -10561,6 +10655,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `uniquely-originates`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  ssu_ originates uniquely in the strand space ssp_
+
+### `urep-invariant`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  cgrk_ is a closed subspace invariant under the representation cgrp_
 
 ### `wf-fml`  — def-predicate · proposition (arity 1)
 

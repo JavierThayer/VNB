@@ -22491,7 +22491,7 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} Stated for a compact METRIC-GROUP G only (decision D1: metrizable compact groups). MISSING: the statement for a non-metrizable compact topological group (its route needs Riesz-Markov existence for Baire measures on a compact Hausdorff space and a Haar integral defined without a metric). For metrizable G, Baire = Borel by baire-borel-metric (Remark 1.8), so the notes' Baire measure is a measure on BOREL-SETS(METRIC-GROUP-MS G). MEASURE FORM: IS-HAAR-MEASURE(G, nu) says nu is a countably additive measure on the Borel sets with nu(G) = 1 and nu(aE) = nu(E) for a in G, E Borel (Def. 1.7). Existence: haar-measure-exists (Riesz-Markov at the Haar integral, haar-riesz-measure-exists, and invariance on sets by push-forward and borel-measure-unique-metric); uniqueness: haar-measure-unique; HAAR-MEASURE(G) by IOTA (haar-measure-is-haar), haar-measure-iff. Every Haar measure integrates continuous functions by the Haar integral (haar-measure-integrals). FUNCTIONAL FORM, kept: IS-HAAR-INTEGRAL(G, nu) on CONT-FNS (real continuous functions), HAAR-MEAN (the notes' route through 1.11), haar-integral-unique, HAAR-INTEGRAL by IOTA.
+\noindent\textbf{Deviation from the notes.} Proven for compact METRIC groups (decision D1, 2026-11-28: metrizable compact groups; accepted as the statement of record 2026-11-29). Not covered: a non-metrizable compact topological group (that route needs Riesz-Markov existence for Baire measures on a compact Hausdorff space and a Haar integral defined without a metric). For metrizable G, Baire = Borel by baire-borel-metric (Remark 1.8), so the notes' Baire measure is a measure on BOREL-SETS(METRIC-GROUP-MS G). MEASURE FORM: IS-HAAR-MEASURE(G, nu) says nu is a countably additive measure on the Borel sets with nu(G) = 1 and nu(aE) = nu(E) for a in G, E Borel (Def. 1.7). Existence: haar-measure-exists (Riesz-Markov at the Haar integral, haar-riesz-measure-exists, and invariance on sets by push-forward and borel-measure-unique-metric); uniqueness: haar-measure-unique; HAAR-MEASURE(G) by IOTA (haar-measure-is-haar), haar-measure-iff. Every Haar measure integrates continuous functions by the Haar integral (haar-measure-integrals). FUNCTIONAL FORM, kept: IS-HAAR-INTEGRAL(G, nu) on CONT-FNS (real continuous functions), HAAR-MEAN (the notes' route through 1.11), haar-integral-unique, HAAR-INTEGRAL by IOTA.
 %
 \renewcommand{\thethm}{1.10}
 \begin{cor}[{A left invariant Haar probability measure is right invariant}]\label{thm:haar-measure-right-inv}
@@ -22556,7 +22556,7 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} Stated for a compact METRIC-GROUP G only (decision D1: metrizable compact groups). MISSING: the statement for a non-metrizable compact topological group (its route needs Riesz-Markov existence for Baire measures on a compact Hausdorff space and a Haar integral defined without a metric). For metrizable G, Borel = Baire. Set form: every nu with IS-HAAR-MEASURE(G, nu) (left invariant by definition) satisfies nu(Eb) = nu(E) for b in G and E Borel (haar-measure-right-inv, RIGHT-TRANSLATE(G, E, b)), equivalently PUSH-FORWARD(nu, x |-$>$ x b) = nu (haar-measure-pushforward-right); proof by Riesz-Markov uniqueness (borel-measure-unique-metric) and the right invariance of the Haar integral. Functional form, kept: haar-integral-right-inv, through uniqueness and haar-mean-right-inv.
+\noindent\textbf{Deviation from the notes.} Proven for compact METRIC groups (decision D1, 2026-11-28: metrizable compact groups; accepted as the statement of record 2026-11-29). Not covered: a non-metrizable compact topological group (that route needs Riesz-Markov existence for Baire measures on a compact Hausdorff space and a Haar integral defined without a metric). For metrizable G, Borel = Baire. Set form: every nu with IS-HAAR-MEASURE(G, nu) (left invariant by definition) satisfies nu(Eb) = nu(E) for b in G and E Borel (haar-measure-right-inv, RIGHT-TRANSLATE(G, E, b)), equivalently PUSH-FORWARD(nu, x |-$>$ x b) = nu (haar-measure-pushforward-right); proof by Riesz-Markov uniqueness (borel-measure-unique-metric) and the right invariance of the Haar integral. Functional form, kept: haar-integral-right-inv, through uniqueness and haar-mean-right-inv.
 %
 \renewcommand{\thethm}{1.11}
 \begin{thm}[{A group of affine isometries of a compact convex set has a common fixed point}]\label{thm:affine-isometry-fixed-point}
@@ -22873,14 +22873,12 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} The notes cite Prop. 2.11 (Banach representations, ch. 2 s.3, outside the scope). Proposed route (CG-DEC): th-main Teorema 3.65 -- for xi /= 0 the weak integral S\_xi f = int f(g) pi(g) xi dmu intertwines L and pi and has dense range in the cyclic subspace, so pi contains a finite-dimensional invariant subspace by 2.7, which is all of H\_pi by irreducibility. Weak integrals: bounded-sesquilinear-form-operator (ba-sesq.scm) exists. Needs 2.7, CG-REP.
+\noindent\textbf{Deviation from the notes.} The notes cite Prop. 2.11 (Banach representations, ch. 2 s.3, outside the scope). Proposed route (CG-DEC): th-main Teorema 3.65 -- for xi /= 0 the weak integral S\_xi f = int f(g) pi(g) xi dmu intertwines L and pi and has dense range in the cyclic subspace, so pi contains a finite-dimensional invariant subspace by 2.7, which is all of H\_pi by irreducibility. Weak integrals: bounded-sesquilinear-form-operator (ba-sesq.scm) exists. Needs 2.7. CG-REP done: IS-UREP, UREP-INVARIANT, UREP-RESTRICT (urep-restrict-is-urep), urep-perp-invariant (3.3), UREP-INTERTWINERS.
 %
 \renewcommand{\thethm}{3.3}
-\begin{prop}[{The orthocomplement of a closed invariant subspace of a unitary representation is invariant}]\label{thm:compact-groups-3.3}
+\begin{prop}[{The orthocomplement of a closed invariant subspace of a unitary representation is invariant}]\label{thm:urep-perp-invariant}
 %
-\textit{Suppose pi is a unitary representation of G. If W is a closed invariant subspace of H\_pi, then so is W-perp.}
-%
-Not in the library.
+\vnbmissing{urep-perp-invariant}
 %
 \end{prop}
 %
@@ -22888,11 +22886,11 @@ Not in the library.
 %
 The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
 %
-\vnbprf{There is no library statement, and so no proof.}
+\vnbprf{No theorem named \texttt{urep-perp-invariant} is installed in the library.}
 %
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} Needs only the unitary-representation vocabulary (IS-UREP, UREP-INVARIANT; CG-REP). The proof is sa-perp-invariant's with pi(g)* = pi(g\textasciicircum{}-1) in place of T* = T; perp-is-closed gives closedness.
+\noindent\textbf{Deviation from the notes.} For a unitary strongly continuous representation of a METRIC group (IS-UREP; decision D1 as in 1.9; compactness is not needed). UREP-INVARIANT is a closed invariant submodule.
 %
 \renewcommand{\thethm}{3.4}
 \begin{prop}[{Every unitary representation is a Hilbert sum of irreducible invariant subspaces}]\label{thm:compact-groups-3.4}
@@ -22911,7 +22909,7 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} Needs a nontrivial finite-dimensional invariant subspace of any H\_pi /= \{0\} (the notes cite 2.11; route of 3.1 through 2.7), 3.3, and Zorn (zorn-lemma) over orthogonal families of irreducible invariant subspaces. The Hilbert direct sum of a family of closed subspaces now exists (CG-FD): IS-HILBERT-SUM-FAMILY(v, ix, kf) := pairwise orthogonal closed subspaces whose finite sums are dense, with hilbert-sum-family-perp-zero (a vector orthogonal to every kf(i) is 0, which is the maximality test for Zorn) and hilbert-sum-family-unitary (the internal sum is unitarily the external HILBERT-DSUM). H\_pi = \{0\} is the empty family.
+\noindent\textbf{Deviation from the notes.} Needs a nontrivial finite-dimensional invariant subspace of any H\_pi /= \{0\} (the notes cite 2.11; route of 3.1 through 2.7), 3.3, and Zorn (zorn-lemma) over orthogonal families of irreducible invariant subspaces. The Hilbert direct sum of a family of closed subspaces now exists (CG-FD): IS-HILBERT-SUM-FAMILY(v, ix, kf) := pairwise orthogonal closed subspaces whose finite sums are dense, with hilbert-sum-family-perp-zero (a vector orthogonal to every kf(i) is 0, which is the maximality test for Zorn) and hilbert-sum-family-unitary (the internal sum is unitarily the external HILBERT-DSUM). H\_pi = \{0\} is the empty family. CG-REP done: IS-UREP, UREP-INVARIANT, IS-IRREDUCIBLE-UREP, UREP-RESTRICT (urep-restrict-is-urep), and 3.3 (urep-perp-invariant).
 %
 \renewcommand{\thethm}{3.7}
 \begin{prop}[{Characters of direct sum, tensor product, HS product, conjugate and trivial representation}]\label{thm:compact-groups-3.7}
@@ -22930,7 +22928,7 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} Prerequisites now present (CG-FD): IS-FINITE-DIM-CIPS, CIPS-DIM with cips-dim-invariant; fd-cips-hilbert; fd-cips-trace-class, fd-cips-linear-bounded, fd-bounded-finite-rank; the trace as a finite sum (op-trace-finite, fd-cips-op-trace-finite) and its similarity invariance (op-trace-similarity, fd-cips-op-trace-similarity); the conjugate space CONJ-CIPS (conj-cips-is-cips, conj-cips-hilbert) and the HS space HS-CIPS (hs-cips-is-cips). Still missing: characters and the representation constructions (CG-REP), an ONB of HSUM(v, w) for the block formula (1), and the rank-one ONB of HS(v, w) for (3). Proposed: the tensor product pi (x) pi' DEFINED as conj(pi) (.) pi' on HS(conj H\_pi, H\_pi'), so (2) is (3) plus (4).
+\noindent\textbf{Deviation from the notes.} CG-REP defines the representations: UREP-SUM (urep-sum-is-urep), UREP-CONJ (urep-conj-is-urep), UREP-TRIVIAL (urep-trivial-is-urep), UREP-HSPROD and UREP-TENSOR = UREP-HSPROD(CONJ-CIPS v, UREP-CONJ, w, q) (well defined, unitary, multiplicative; strong continuity in the HS norm open). UREP-CHAR is defined for finite-dimensional v, and urep-char-class-function holds. The five trace formulas are CG-ORTH's.
 %
 \renewcommand{\thethm}{3.8}
 \begin{cor}[{Character functions are closed under sum, product and conjugation}]\label{thm:compact-groups-3.8}
@@ -30240,9 +30238,11 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 \noindent\textbf{Deviation from the notes.} TH3 (wired). HS-SUM(v, w, ix, e, t) is ESUM over [0, +inf] of ||t(e\_i)||\textasciicircum{}2, so the infinite value is included; stated for t in BOUNDED-OPS(v, w) and two IS-ORTHONORMAL-BASIS families (ix, e), (kx, e2).
 %
 \renewcommand{\thethm}{2.7}
-\begin{prop}[{HS(H) is an inner product space}]\label{thm:hs-add}
+\begin{prop}[{HS(H) is an inner product space}]\label{thm:hs-cips-is-cips}
 %
 \leavevmode
+\vnbpart{\texttt{hs-cips-is-cips}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, w. \\ \quad (\operatorname{is\text{-}hilbert\text{-}space}(v) \wedge \operatorname{is\text{-}hilbert\text{-}space}(w)) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(HS({v}, {w})) \end{array}}
 \vnbpart{\texttt{hs-add}}
 \vnbstmt{\begin{array}{@{}l@{}} \forall v, w, s, t. \\ \quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge \\ \quad \operatorname{is\text{-}hilbert\text{-}space}(w) \wedge \\ \quad \operatorname{is\text{-}hilbert\text{-}schmidt}(v, w, s) \wedge \\ \quad \operatorname{is\text{-}hilbert\text{-}schmidt}(v, w, t) \Rightarrow \\ \quad \quad \operatorname{is\text{-}hilbert\text{-}schmidt}(v, w, {s} + {t}) \end{array}}
 \vnbpart{\texttt{hs-scale}}
@@ -30271,6 +30271,14 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 \begin{proof}
 %
 The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{\vnbproofpart{\texttt{hs-cips-is-cips}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cgfd-\allowbreak{}cips.scm} --- 515 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{hilbert-space-is-cips}, \texttt{cc-is-set}, \texttt{cips-of-components}, \texttt{hs-ops-is-set}, \texttt{hsops-vadd-fun}, \texttt{hs-ops-zero-in}, \texttt{hsops-vneg-fun}, \texttt{hsops-act-fun}, \texttt{hsops-ip-fun}, \texttt{hs-ops-membership}, \texttt{bop-fun}, \texttt{membership-implies-sethood}, \texttt{hsops-vadd-value}, \texttt{hs-ops-sum-in}, \texttt{bop-sum-assoc}, \texttt{bop-sum-comm}, \texttt{bop-sum-zero-left}, \texttt{bop-sum-zero-right}, \texttt{hsops-vneg-value}, \texttt{hs-ops-neg-in}, \texttt{bop-sum-neg-left}, \texttt{bop-sum-neg-right}, \texttt{hsops-act-value}, \texttt{hs-ops-scale-in}, \texttt{bop-scale-sum}, \texttt{cc-add-closed}, \texttt{bop-scale-add}, \texttt{cc-mul-closed}, \texttt{bop-scale-mul}, \texttt{bop-scale-one}, \texttt{hsops-ip-value}, \texttt{hs-ip-add-left}, \texttt{hs-ip-homog-left}, \texttt{hs-ip-conj-sym}, \texttt{hs-ip-self-nonneg}, \texttt{hs-ip-definite}, \texttt{bop-zero-bounded}, \texttt{cips-vec-set}, \texttt{fun-codomain-iff}, \texttt{bop-zero-apply}, \texttt{fun-domain-extensionality}, \texttt{hs-ip-bop-zero}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
 %
 \vnbprf{\vnbproofpart{\texttt{hs-add}}}
 %
@@ -30362,7 +30370,7 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} Stated as the axioms one by one, not as an instance of IS-COMPLEX-INNER-PRODUCT-SPACE on HS(H): closure under sum and scalar (hs-add, hs-scale); the family $<$S e\_i | T e\_i$>$ is summable for every ONB (hs-ip-family-sums, which carries the absolute convergence) and its sum is basis independent (hs-ip-basis-independent, hs-ip-any-basis); additivity and homogeneity in the first slot, conjugate symmetry, $<$T|T$>$ = HS-SUM real and $>$= 0, and definiteness. Definiteness concludes T x = 0 for every x rather than T = 0 (one function-extensionality step).
+\noindent\textbf{Deviation from the notes.} For Hilbert spaces v, w: HS-CIPS(v, w), the Hilbert-Schmidt operators with $<$S|T$>$\_HS, is a complex inner product space (hs-cips-is-cips, 2026-11-28). Kept beside it, the axioms one by one: closure under sum and scalar (hs-add, hs-scale); the family $<$S e\_i | T e\_i$>$ is summable for every ONB (hs-ip-family-sums, which carries the absolute convergence) and its sum is basis independent (hs-ip-basis-independent, hs-ip-any-basis); additivity and homogeneity in the first slot, conjugate symmetry, $<$T|T$>$ = HS-SUM real and $>$= 0, and definiteness. Definiteness concludes T x = 0 for every x rather than T = 0 (one function-extensionality step).
 %
 \renewcommand{\thethm}{2.9}
 \begin{prop}[{HS(H) is a two-sided ideal}]\label{thm:hs-comp-left}
@@ -35165,8 +35173,8 @@ Algebraic numbers & 4.26 & theta algebraic over Q iff theta in the fractions of 
 Algebraic numbers & 5.44 & Finite abelian group with at most d elements of order dividing d is cyclic & \texttt{finite-\allowbreak{}group-\allowbreak{}cyclic-\allowbreak{}criterion} & proven \\
 Compact groups & 1.5 & Isom(X): convergence is pointwise, compact & \texttt{isometry-\allowbreak{}group-\allowbreak{}uniform-\allowbreak{}iff-\allowbreak{}ptwise}, \texttt{isometry-\allowbreak{}group-\allowbreak{}compact}, \texttt{isometry-\allowbreak{}group-\allowbreak{}compact-\allowbreak{}metric-\allowbreak{}group} & proven \\
 Compact groups & 1.6 & Isom(X) is a topological group & \texttt{isometry-\allowbreak{}group-\allowbreak{}is-\allowbreak{}top-\allowbreak{}group}, \texttt{metric-\allowbreak{}group-\allowbreak{}is-\allowbreak{}top-\allowbreak{}group} & proven \\
-Compact groups & 1.9 & Existence and uniqueness of the Haar probability measure; right invariance & \texttt{haar-\allowbreak{}measure-\allowbreak{}exists}, \texttt{haar-\allowbreak{}measure-\allowbreak{}unique}, \texttt{haar-\allowbreak{}measure-\allowbreak{}is-\allowbreak{}haar}, \texttt{haar-\allowbreak{}measure-\allowbreak{}iff}, \texttt{haar-\allowbreak{}measure-\allowbreak{}integrals}, \texttt{haar-\allowbreak{}measure-\allowbreak{}integral}, \texttt{haar-\allowbreak{}measure-\allowbreak{}left-\allowbreak{}inv}, \texttt{haar-\allowbreak{}measure-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}riesz-\allowbreak{}measure-\allowbreak{}exists}, \texttt{haar-\allowbreak{}mean-\allowbreak{}is-\allowbreak{}haar-\allowbreak{}integral}, \texttt{haar-\allowbreak{}integral-\allowbreak{}is-\allowbreak{}haar}, \texttt{haar-\allowbreak{}integral-\allowbreak{}unique}, \texttt{haar-\allowbreak{}integral-\allowbreak{}value}, \texttt{haar-\allowbreak{}integral-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}mean-\allowbreak{}spec}, \texttt{haar-\allowbreak{}constants-\allowbreak{}agree} & partial \\
-Compact groups & 1.10 & A left invariant Haar probability measure is right invariant & \texttt{haar-\allowbreak{}measure-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}measure-\allowbreak{}pushforward-\allowbreak{}right}, \texttt{haar-\allowbreak{}riesz-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}integral-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}mean-\allowbreak{}right-\allowbreak{}inv} & partial \\
+Compact groups & 1.9 & Existence and uniqueness of the Haar probability measure; right invariance & \texttt{haar-\allowbreak{}measure-\allowbreak{}exists}, \texttt{haar-\allowbreak{}measure-\allowbreak{}unique}, \texttt{haar-\allowbreak{}measure-\allowbreak{}is-\allowbreak{}haar}, \texttt{haar-\allowbreak{}measure-\allowbreak{}iff}, \texttt{haar-\allowbreak{}measure-\allowbreak{}integrals}, \texttt{haar-\allowbreak{}measure-\allowbreak{}integral}, \texttt{haar-\allowbreak{}measure-\allowbreak{}left-\allowbreak{}inv}, \texttt{haar-\allowbreak{}measure-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}riesz-\allowbreak{}measure-\allowbreak{}exists}, \texttt{haar-\allowbreak{}mean-\allowbreak{}is-\allowbreak{}haar-\allowbreak{}integral}, \texttt{haar-\allowbreak{}integral-\allowbreak{}is-\allowbreak{}haar}, \texttt{haar-\allowbreak{}integral-\allowbreak{}unique}, \texttt{haar-\allowbreak{}integral-\allowbreak{}value}, \texttt{haar-\allowbreak{}integral-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}mean-\allowbreak{}spec}, \texttt{haar-\allowbreak{}constants-\allowbreak{}agree} & proven \\
+Compact groups & 1.10 & A left invariant Haar probability measure is right invariant & \texttt{haar-\allowbreak{}measure-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}measure-\allowbreak{}pushforward-\allowbreak{}right}, \texttt{haar-\allowbreak{}riesz-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}integral-\allowbreak{}right-\allowbreak{}inv}, \texttt{haar-\allowbreak{}mean-\allowbreak{}right-\allowbreak{}inv} & proven \\
 Compact groups & 1.11 & A group of affine isometries of a compact convex set has a common fixed point & \texttt{affine-\allowbreak{}isometry-\allowbreak{}fixed-\allowbreak{}point}, \texttt{invariant-\allowbreak{}ccs-\allowbreak{}minimal}, \texttt{invariant-\allowbreak{}ccs-\allowbreak{}minimal-\allowbreak{}diameter-\allowbreak{}zero}, \texttt{nvs-\allowbreak{}net-\allowbreak{}average} & proven \\
 Compact groups & 1.12 & Convex hull of a totally bounded set is totally bounded & \texttt{conv-\allowbreak{}hull-\allowbreak{}totally-\allowbreak{}bounded}, \texttt{conv-\allowbreak{}hull-\allowbreak{}finite-\allowbreak{}totally-\allowbreak{}bounded} & proven \\
 Compact groups & 1.13 & Extreme points of a compact convex set lie in a generating closed set & \texttt{extreme-\allowbreak{}points-\allowbreak{}of-\allowbreak{}hull-\allowbreak{}in-\allowbreak{}set} & partial \\
@@ -35176,7 +35184,7 @@ Compact groups & 2.7 & Peter-Weyl: L\textasciicircum{}2(G) is a Hilbert sum of f
 Compact groups & 2.8 & Finite-dimensional unitary representations separate the points of G & --- & absent \\
 Compact groups & 2.9 & A compact group is a closed subgroup of a product of finite-dimensional unitary groups & --- & absent \\
 Compact groups & 3.1 & An irreducible unitary representation of a compact group is finite dimensional & --- & absent \\
-Compact groups & 3.3 & The orthocomplement of a closed invariant subspace of a unitary representation is invariant & --- & absent \\
+Compact groups & 3.3 & The orthocomplement of a closed invariant subspace of a unitary representation is invariant & \texttt{urep-\allowbreak{}perp-\allowbreak{}invariant} & proven \\
 Compact groups & 3.4 & Every unitary representation is a Hilbert sum of irreducible invariant subspaces & --- & absent \\
 Compact groups & 3.7 & Characters of direct sum, tensor product, HS product, conjugate and trivial representation & --- & absent \\
 Compact groups & 3.8 & Character functions are closed under sum, product and conjugation & --- & absent \\
@@ -35339,7 +35347,7 @@ Banach algebras and applications (Thayer, notes), chapters 1-6 & 1.68 & Commutin
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 2.1 & Four characterizations of a partial isometry & \texttt{partial-\allowbreak{}isometry-\allowbreak{}iff-\allowbreak{}adjoint-\allowbreak{}square-\allowbreak{}projection}, \texttt{adjoint-\allowbreak{}square-\allowbreak{}projection-\allowbreak{}iff}, \texttt{adjoint-\allowbreak{}partial-\allowbreak{}isometry-\allowbreak{}iff} & proven \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 2.4 & Support and range projections of a partial isometry & \texttt{partial-\allowbreak{}isometry-\allowbreak{}support-\allowbreak{}projection}, \texttt{partial-\allowbreak{}isometry-\allowbreak{}range-\allowbreak{}projection} & proven \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 2.5 & sum ||T e\_i||\textasciicircum{}2 is independent of the basis & \texttt{hs-\allowbreak{}sum-\allowbreak{}basis-\allowbreak{}independent} & proven \\
-Banach algebras and applications (Thayer, notes), chapters 1-6 & 2.7 & HS(H) is an inner product space & \texttt{hs-\allowbreak{}add}, \texttt{hs-\allowbreak{}scale}, \texttt{hs-\allowbreak{}ip-\allowbreak{}family-\allowbreak{}sums}, \texttt{hs-\allowbreak{}ip-\allowbreak{}basis-\allowbreak{}independent}, \texttt{hs-\allowbreak{}ip-\allowbreak{}any-\allowbreak{}basis}, \texttt{hs-\allowbreak{}ip-\allowbreak{}self}, \texttt{hs-\allowbreak{}ip-\allowbreak{}add-\allowbreak{}left}, \texttt{hs-\allowbreak{}ip-\allowbreak{}homog-\allowbreak{}left}, \texttt{hs-\allowbreak{}ip-\allowbreak{}conj-\allowbreak{}sym}, \texttt{hs-\allowbreak{}ip-\allowbreak{}self-\allowbreak{}nonneg}, \texttt{hs-\allowbreak{}ip-\allowbreak{}definite} & proven \\
+Banach algebras and applications (Thayer, notes), chapters 1-6 & 2.7 & HS(H) is an inner product space & \texttt{hs-\allowbreak{}cips-\allowbreak{}is-\allowbreak{}cips}, \texttt{hs-\allowbreak{}add}, \texttt{hs-\allowbreak{}scale}, \texttt{hs-\allowbreak{}ip-\allowbreak{}family-\allowbreak{}sums}, \texttt{hs-\allowbreak{}ip-\allowbreak{}basis-\allowbreak{}independent}, \texttt{hs-\allowbreak{}ip-\allowbreak{}any-\allowbreak{}basis}, \texttt{hs-\allowbreak{}ip-\allowbreak{}self}, \texttt{hs-\allowbreak{}ip-\allowbreak{}add-\allowbreak{}left}, \texttt{hs-\allowbreak{}ip-\allowbreak{}homog-\allowbreak{}left}, \texttt{hs-\allowbreak{}ip-\allowbreak{}conj-\allowbreak{}sym}, \texttt{hs-\allowbreak{}ip-\allowbreak{}self-\allowbreak{}nonneg}, \texttt{hs-\allowbreak{}ip-\allowbreak{}definite} & proven \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 2.9 & HS(H) is a two-sided ideal & \texttt{hs-\allowbreak{}comp-\allowbreak{}left}, \texttt{hs-\allowbreak{}comp-\allowbreak{}right}, \texttt{hs-\allowbreak{}sum-\allowbreak{}comp-\allowbreak{}left} & proven \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 2.10 & The HS norm dominates the operator norm & \texttt{hs-\allowbreak{}opnorm-\allowbreak{}le} & proven \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 2.11 & HS norm of a compact self-adjoint operator & \texttt{hs-\allowbreak{}sum-\allowbreak{}compact-\allowbreak{}sa}, \texttt{hs-\allowbreak{}sum-\allowbreak{}eigenbasis} & proven \\
@@ -35444,7 +35452,7 @@ Functional analysis (Thayer, Analise Funcional e Teoria Espectral; Riesz-Markov 
 Topological vector spaces (Thayer, notes) & 39 & 32 & 0 & 7 & 0 \\
 Galois theory & 31 & 26 & 0 & 5 & 0 \\
 Algebraic numbers & 69 & 69 & 0 & 0 & 0 \\
-Compact groups & 43 & 7 & 0 & 5 & 31 \\
+Compact groups & 43 & 10 & 0 & 3 & 30 \\
 Fourier integrals & 16 & 5 & 0 & 11 & 0 \\
 Ccr & 73 & 54 & 0 & 16 & 3 \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 127 & 88 & 0 & 4 & 35 \\

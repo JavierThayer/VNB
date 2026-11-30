@@ -90,7 +90,7 @@ Flat theorem listing in `THEOREMS.md`.
 
 Adjacency-list view of the view-as directed graph: each target structure with the source structures pointing into it.  Anchors link to per-structure detail sections.
 
-- [`abelian-group`](#abelian-group) ← `ring`, `normed-field`, `normed-ag`, `commutative-ring`, `module`, `field`
+- [`abelian-group`](#abelian-group) ← `ring`, `normed-field`, `normed-ag`, `module`, `commutative-ring`, `field`
 - [`comm-monoid`](#comm-monoid) ← `commutative-ring`
 - [`commutative-ring`](#commutative-ring) ← `normed-field`
 - [`complex-banach-algebra`](#complex-banach-algebra) ← `unital-banach-algebra`, `nu-involutive-banach-algebra`
@@ -98,7 +98,7 @@ Adjacency-list view of the view-as directed graph: each target structure with th
 - [`group`](#group) ← `field`
 - [`integral-domain`](#integral-domain) ← `field`, `normed-field`
 - [`measurable-space`](#measurable-space) ← `measure-space`
-- [`module`](#module) ← `complex-inner-product-space`, `complex-normed-vector-space`, `semi-inner-product-space`, `complex-normed-algebra`, `unital-banach-algebra`, `normed-vector-space`
+- [`module`](#module) ← `complex-normed-vector-space`, `complex-inner-product-space`, `semi-inner-product-space`, `complex-normed-algebra`, `unital-banach-algebra`, `normed-vector-space`
 - [`monoid`](#monoid) ← `ring`, `abelian-group`
 - [`normed-ag`](#normed-ag) ← `complex-normed-vector-space`, `unital-banach-algebra`, `normed-vector-space`, `complex-normed-algebra`
 - [`normed-vector-space`](#normed-vector-space) ← `complex-normed-vector-space`
@@ -327,8 +327,8 @@ Adjacency-list view of the view-as directed graph: each target structure with th
 - `ring-additive-ag` — from `ring`: (carr add zero neg) ↦ (carr opr iden inv)
 - `normed-field-additive-ag` — from `normed-field`: (carr add zero neg) ↦ (carr opr iden inv)
 - `normed-ag-as-abelian-group` — from `normed-ag`: (carr opr iden inv) ↦ (carr opr iden inv)
-- `commutative-ring-additive-ag` — from `commutative-ring`: (carr add zero neg) ↦ (carr opr iden inv)
 - `module-vector-ag` — from `module`: (vec vadd vzero vneg) ↦ (carr opr iden inv)
+- `commutative-ring-additive-ag` — from `commutative-ring`: (carr add zero neg) ↦ (carr opr iden inv)
 - `field-additive-ag` — from `field`: (carr add zero neg) ↦ (carr opr iden inv)
 
 *Views from `abelian-group`.*
@@ -1161,6 +1161,7 @@ _(no membership witness installed)_
 - `bh-vnrm-zero-iff-rev` — forall([v], is-complex-inner-product-space(v) implies forall([x_ in bounded-ops(v, v)], x_ = bop-zero(v, v) iff (bh-vnrm(v))(x_) = 0))
 - `bo2-onf-dist-gt-one` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-family(v, ix, e) implies forall([bsi_ in ix, bsj_ in ix], not(bsi_ = bsj_) implies 1 < (dist(ip-metric-space(v)))(e(bsi_), e(bsj_)))))
 - `bop-id-bounded` — forall([v], is-complex-inner-product-space(v) implies bop-id(v) in bounded-ops(v, v))
+- `bop-id-unitary` — forall([v], is-complex-inner-product-space(v) implies bop-id(v) in unitary-ops(v))
 - `bounded-forms-closed-in-product` — forall([v], is-complex-inner-product-space(v) implies is-top-closed(tproduct-top(cartesian(vec(v), vec(v)), vnb-lambda(bgx_, cartesian(vec(v), vec(v)), metric-top(cc-ms))), {wkh_ in tprod-pts(cartesian(vec(v), vec(v)), vnb-lambda(bgx_, cartesian(vec(v), vec(v)), metric-top(cc-ms))): forall([wka_ in vec(v), wky_ in vec(v)], magnitude(wkh_([wka_, wky_])) <= ip-norm(v, wka_) * ip-norm(v, wky_)) and forall([wka_ in vec(v), wkb_ in vec(v), wky_ in vec(v)], wkh_([(vadd(v))(wka_, wkb_), wky_]) = wkh_([wka_, wky_]) + wkh_([wkb_, wky_])) and forall([wkk_ in cc, wka_ in vec(v), wky_ in vec(v)], wkh_([(act(v))(wkk_, wka_), wky_]) = wkk_ * wkh_([wka_, wky_])) and forall([wka_ in vec(v), wkb_ in vec(v), wky_ in vec(v)], wkh_([wka_, (vadd(v))(wkb_, wky_)]) = wkh_([wka_, wkb_]) + wkh_([wka_, wky_])) and forall([wkk_ in cc, wka_ in vec(v), wky_ in vec(v)], wkh_([wka_, (act(v))(wkk_, wky_)]) = conjugate(wkk_) * wkh_([wka_, wky_]))}))
 - `bounded-forms-compact` — forall([v], is-complex-inner-product-space(v) implies is-compact-t(subspace-top(tproduct-top(cartesian(vec(v), vec(v)), vnb-lambda(bgx_, cartesian(vec(v), vec(v)), metric-top(cc-ms))), {wkh_ in tprod-pts(cartesian(vec(v), vec(v)), vnb-lambda(bgx_, cartesian(vec(v), vec(v)), metric-top(cc-ms))): forall([wka_ in vec(v), wky_ in vec(v)], magnitude(wkh_([wka_, wky_])) <= ip-norm(v, wka_) * ip-norm(v, wky_)) and forall([wka_ in vec(v), wkb_ in vec(v), wky_ in vec(v)], wkh_([(vadd(v))(wka_, wkb_), wky_]) = wkh_([wka_, wky_]) + wkh_([wkb_, wky_])) and forall([wkk_ in cc, wka_ in vec(v), wky_ in vec(v)], wkh_([(act(v))(wkk_, wka_), wky_]) = wkk_ * wkh_([wka_, wky_])) and forall([wka_ in vec(v), wkb_ in vec(v), wky_ in vec(v)], wkh_([wka_, (vadd(v))(wkb_, wky_)]) = wkh_([wka_, wkb_]) + wkh_([wka_, wky_])) and forall([wkk_ in cc, wka_ in vec(v), wky_ in vec(v)], wkh_([wka_, (act(v))(wkk_, wky_)]) = conjugate(wkk_) * wkh_([wka_, wky_]))})))
 - `canon-onb-is-onb` — forall([v], is-complex-inner-product-space(v) implies is-orthonormal-basis(v, canon-onb(v), vnb-lambda(kqe_, canon-onb(v), kqe_)))
@@ -6291,6 +6292,7 @@ _(no membership witness installed)_
 - `ms-const-continuous-at` — forall([mss_], is-metric-space(mss_) implies forall([mst_], is-metric-space(mst_) implies forall([msc_ in pts(mst_), msa_ in pts(mss_)], is-continuous-at(mss_, mst_, vnb-lambda(msz_, pts(mss_), msc_), msa_))))
 - `ms-const-lam-in-fun` — forall([mss_], is-metric-space(mss_) implies forall([mst_, msc_ in pts(mst_)], vnb-lambda(msz_, pts(mss_), msc_) in fun(pts(mss_), pts(mst_))))
 - `ms-ident-lam-in-fun` — forall([mss_], is-metric-space(mss_) implies vnb-lambda(msz_, pts(mss_), msz_) in fun(pts(mss_), pts(mss_)))
+- `ms-identity-continuous` — forall([s], is-metric-space(s) implies is-continuous(s, s, vnb-lambda(cgri_, pts(s), cgri_)))
 - `ms-identity-continuous-at` — forall([mss_], is-metric-space(mss_) implies forall([msa_ in pts(mss_)], is-continuous-at(mss_, mss_, vnb-lambda(msz_, pts(mss_), msz_), msa_)))
 - `ms-pts-is-set` — forall([mss_], is-metric-space(mss_) implies pts(mss_) in set)
 - `ms-tb-in-subspace-tb` — forall([s], is-metric-space(s) implies forall([kk], kk subset pts(s) implies is-totally-bounded-in(s, kk) implies totally-bounded(subspace-ms(s, kk))))

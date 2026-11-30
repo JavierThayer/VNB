@@ -77,6 +77,7 @@ the files at the root and the structure library by theory.
 - [ccr6e-vocab.scm](structure-library/ccr6e-vocab.scm)
 - [cg-fd-vocab.scm](structure-library/cg-fd-vocab.scm)
 - [cg-haar-vocab.scm](structure-library/cg-haar-vocab.scm)
+- [cg-rep-vocab.scm](structure-library/cg-rep-vocab.scm)
 - [cg1-vocab.scm](structure-library/cg1-vocab.scm)
 - [cg2-vocab.scm](structure-library/cg2-vocab.scm)
 - [cg4-vocab.scm](structure-library/cg4-vocab.scm)

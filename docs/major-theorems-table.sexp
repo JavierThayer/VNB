@@ -6281,7 +6281,7 @@
        (title "An irreducible unitary representation of a compact group is finite dimensional")
        (names)
        (status absent)
-       (deviation "The notes cite Prop. 2.11 (Banach representations, ch. 2 s.3, outside the scope). Proposed route (CG-DEC): th-main Teorema 3.65 -- for xi /= 0 the weak integral S_xi f = int f(g) pi(g) xi dmu intertwines L and pi and has dense range in the cyclic subspace, so pi contains a finite-dimensional invariant subspace by 2.7, which is all of H_pi by irreducibility. Weak integrals: bounded-sesquilinear-form-operator (ba-sesq.scm) exists. Needs 2.7, CG-REP.")
+       (deviation "The notes cite Prop. 2.11 (Banach representations, ch. 2 s.3, outside the scope). Proposed route (CG-DEC): th-main Teorema 3.65 -- for xi /= 0 the weak integral S_xi f = int f(g) pi(g) xi dmu intertwines L and pi and has dense range in the cyclic subspace, so pi contains a finite-dimensional invariant subspace by 2.7, which is all of H_pi by irreducibility. Weak integrals: bounded-sesquilinear-form-operator (ba-sesq.scm) exists. Needs 2.7. CG-REP done: IS-UREP, UREP-INVARIANT, UREP-RESTRICT (urep-restrict-is-urep), urep-perp-invariant (3.3), UREP-INTERTWINERS.")
        (notes-statement "If pi is an irreducible representation of a compact group G, H_pi is finite-dimensional."))
 
 (entry (doc "compact-groups")
@@ -6289,9 +6289,9 @@
        (section "3.0")
        (kind proposition)
        (title "The orthocomplement of a closed invariant subspace of a unitary representation is invariant")
-       (names)
-       (status absent)
-       (deviation "Needs only the unitary-representation vocabulary (IS-UREP, UREP-INVARIANT; CG-REP). The proof is sa-perp-invariant's with pi(g)* = pi(g^-1) in place of T* = T; perp-is-closed gives closedness.")
+       (names "urep-perp-invariant")
+       (status proven)
+       (deviation "For a unitary strongly continuous representation of a METRIC group (IS-UREP; decision D1 as in 1.9; compactness is not needed). UREP-INVARIANT is a closed invariant submodule.")
        (notes-statement "Suppose pi is a unitary representation of G. If W is a closed invariant subspace of H_pi, then so is W-perp."))
 
 (entry (doc "compact-groups")
@@ -6301,7 +6301,7 @@
        (title "Every unitary representation is a Hilbert sum of irreducible invariant subspaces")
        (names)
        (status absent)
-       (deviation "Needs a nontrivial finite-dimensional invariant subspace of any H_pi /= {0} (the notes cite 2.11; route of 3.1 through 2.7), 3.3, and Zorn (zorn-lemma) over orthogonal families of irreducible invariant subspaces. The Hilbert direct sum of a family of closed subspaces now exists (CG-FD): IS-HILBERT-SUM-FAMILY(v, ix, kf) := pairwise orthogonal closed subspaces whose finite sums are dense, with hilbert-sum-family-perp-zero (a vector orthogonal to every kf(i) is 0, which is the maximality test for Zorn) and hilbert-sum-family-unitary (the internal sum is unitarily the external HILBERT-DSUM). H_pi = {0} is the empty family.")
+       (deviation "Needs a nontrivial finite-dimensional invariant subspace of any H_pi /= {0} (the notes cite 2.11; route of 3.1 through 2.7), 3.3, and Zorn (zorn-lemma) over orthogonal families of irreducible invariant subspaces. The Hilbert direct sum of a family of closed subspaces now exists (CG-FD): IS-HILBERT-SUM-FAMILY(v, ix, kf) := pairwise orthogonal closed subspaces whose finite sums are dense, with hilbert-sum-family-perp-zero (a vector orthogonal to every kf(i) is 0, which is the maximality test for Zorn) and hilbert-sum-family-unitary (the internal sum is unitarily the external HILBERT-DSUM). H_pi = {0} is the empty family. CG-REP done: IS-UREP, UREP-INVARIANT, IS-IRREDUCIBLE-UREP, UREP-RESTRICT (urep-restrict-is-urep), and 3.3 (urep-perp-invariant).")
        (notes-statement "For any unitary representation pi of G there is a direct sum decomposition H_pi = (+)_(i in T) W_i such that each W_i is an invariant irreducible subspace."))
 
 ;;; ===================== Chapter 3, section 2: Characters =====================
@@ -6313,7 +6313,7 @@
        (title "Characters of direct sum, tensor product, HS product, conjugate and trivial representation")
        (names)
        (status absent)
-       (deviation "Prerequisites now present (CG-FD): IS-FINITE-DIM-CIPS, CIPS-DIM with cips-dim-invariant; fd-cips-hilbert; fd-cips-trace-class, fd-cips-linear-bounded, fd-bounded-finite-rank; the trace as a finite sum (op-trace-finite, fd-cips-op-trace-finite) and its similarity invariance (op-trace-similarity, fd-cips-op-trace-similarity); the conjugate space CONJ-CIPS (conj-cips-is-cips, conj-cips-hilbert) and the HS space HS-CIPS (hs-cips-is-cips). Still missing: characters and the representation constructions (CG-REP), an ONB of HSUM(v, w) for the block formula (1), and the rank-one ONB of HS(v, w) for (3). Proposed: the tensor product pi (x) pi' DEFINED as conj(pi) (.) pi' on HS(conj H_pi, H_pi'), so (2) is (3) plus (4).")
+       (deviation "CG-REP defines the representations: UREP-SUM (urep-sum-is-urep), UREP-CONJ (urep-conj-is-urep), UREP-TRIVIAL (urep-trivial-is-urep), UREP-HSPROD and UREP-TENSOR = UREP-HSPROD(CONJ-CIPS v, UREP-CONJ, w, q) (well defined, unitary, multiplicative; strong continuity in the HS norm open). UREP-CHAR is defined for finite-dimensional v, and urep-char-class-function holds. The five trace formulas are CG-ORTH's.")
        (notes-statement "For finite-dimensional representations pi, pi': (1) char(pi (+) pi') = char pi + char pi'; (2) char(pi (x) pi') = char pi . char pi'; (3) char(pi (.) pi') = conj(char pi) . char pi'; (4) char(conj pi) = conj(char pi); (5) char(1_G) = 1."))
 
 (entry (doc "compact-groups")
@@ -8118,9 +8118,9 @@
        (section "2.2" prefilled)
        (kind proposition)
        (title "HS(H) is an inner product space")
-       (names hs-add hs-scale hs-ip-family-sums hs-ip-basis-independent hs-ip-any-basis hs-ip-self hs-ip-add-left hs-ip-homog-left hs-ip-conj-sym hs-ip-self-nonneg hs-ip-definite)
+       (names hs-cips-is-cips hs-add hs-scale hs-ip-family-sums hs-ip-basis-independent hs-ip-any-basis hs-ip-self hs-ip-add-left hs-ip-homog-left hs-ip-conj-sym hs-ip-self-nonneg hs-ip-definite)
        (status proven)
-       (deviation "Stated as the axioms one by one, not as an instance of IS-COMPLEX-INNER-PRODUCT-SPACE on HS(H): closure under sum and scalar (hs-add, hs-scale); the family <S e_i | T e_i> is summable for every ONB (hs-ip-family-sums, which carries the absolute convergence) and its sum is basis independent (hs-ip-basis-independent, hs-ip-any-basis); additivity and homogeneity in the first slot, conjugate symmetry, <T|T> = HS-SUM real and >= 0, and definiteness. Definiteness concludes T x = 0 for every x rather than T = 0 (one function-extensionality step).")
+       (deviation "For Hilbert spaces v, w: HS-CIPS(v, w), the Hilbert-Schmidt operators with <S|T>_HS, is a complex inner product space (hs-cips-is-cips, 2026-11-28). Kept beside it, the axioms one by one: closure under sum and scalar (hs-add, hs-scale); the family <S e_i | T e_i> is summable for every ONB (hs-ip-family-sums, which carries the absolute convergence) and its sum is basis independent (hs-ip-basis-independent, hs-ip-any-basis); additivity and homogeneity in the first slot, conjugate symmetry, <T|T> = HS-SUM real and >= 0, and definiteness. Definiteness concludes T x = 0 for every x rather than T = 0 (one function-extensionality step).")
        (notes-statement "HS(H) is a vector space; for an orthonormal basis, <T | S>_HS = sum_i <T e_i | S e_i> converges absolutely, is an inner product on HS(H), and does not depend on the basis."))
 
 (entry (doc "banach-algebras")

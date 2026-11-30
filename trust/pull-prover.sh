@@ -54,6 +54,33 @@ done
 # localhost:2222 gets a different host key whenever the box changes, so do not pin it.
 SSH="ssh -i $KEY -o IdentitiesOnly=yes -p $PORT -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
 
+# A STALE BAND (2026-11-29).  When a library .scm on the primary is newer than its band -- an
+# integration in progress, or edits not yet built -- the start after the pull is a full load
+# from source, which on the laptop takes a very long time.  Ask before pulling such a tree.
+# The test is the prover's own (`band_newer_scm_all' in ./prover, read from the primary's copy),
+# so it agrees with what the start will decide.  VNB_PULL_STALE_OK=1 skips the question.
+STALE=$($SSH ubuntu@127.0.0.1 'cd prover || exit 0
+  [ -f vnb.band ] || { echo "(no vnb.band on the primary)"; exit 0; }
+  PROVER_DIR=$PWD; BAND=$PWD/vnb.band
+  eval "$(sed -n "/^band_newer_scm_all() {/,/^}/p; /^band_newer_scm_raw() {/,/^}/p" prover)"
+  band_newer_scm_all | sed "s#^$PROVER_DIR/##"' 2>/dev/null) || STALE="(the band check could not run on the primary)"
+if [ -n "$STALE" ] && [ "${VNB_PULL_STALE_OK:-}" != 1 ]; then
+  echo
+  case "$STALE" in
+    "("*) echo "$STALE" ;;
+    *) N=$(printf '%s\n' "$STALE" | wc -l)
+       echo "The primary's band is OLDER than $N of its source file(s):"
+       printf '%s\n' "$STALE" | head -10 | sed 's/^/    /'
+       if [ "$N" -gt 10 ]; then echo "    ..."; fi
+       echo "Work is probably in progress there.  Pulling now means a full load from source at the start." ;;
+  esac
+  read -r -p "Pull anyway? [y/N]: " ans < /dev/tty || ans=
+  case "$ans" in
+    y|Y) ;;
+    *) echo "Nothing was pulled; ~/prover is unchanged."; exit 1 ;;
+  esac
+fi
+
 # ONE rsync, and it carries the band.  -a preserves the remote mtime, which is when the
 # band was BUILT -- the quantity `prover --band-if-fresh' compares against every .scm.
 # Copying the band separately with scp stamped it with the local time of the copy, so it

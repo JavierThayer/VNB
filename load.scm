@@ -4583,6 +4583,8 @@
     "theorem-library/hsd-e"    ; WAVE 2026-11-25: ba1125e/hsd-e.scm + hsb-/orf- helpers copied from hsd-b, hsd-c
     "structure-library/cg-fd-vocab"    ; WIRE-1129 2026-11-29: CG-FD, scratchpad/cgfd/cg-fd-vocab.scm
     "theorem-library/cgfd-cips"    ; WIRE-1129 2026-11-29: CG-FD, scratchpad/cgfd/cgfd-final.scm
+    "structure-library/cg-rep-vocab"    ; WIRE-1129B 2026-11-29: CG-REP, scratchpad/cgrep/cg-rep-vocab.scm
+    "theorem-library/cg-rep"    ; WIRE-1129B 2026-11-29: CG-REP, scratchpad/cgrep/cg-rep.scm
     "theorem-library/ba-spec-measure"    ; WAVE 2026-11-25: ba1125c/ba-spec-measure.scm
     "structure-library/ba-spec-vocab"    ; WAVE 2026-11-25: ba1125c/ba-spec-vocab.scm
     "theorem-library/ba-spec1"    ; WAVE 2026-11-25: ba1125c/ba-spec1.scm
@@ -5566,10 +5568,10 @@
   (if (or (eq? (cert-mode) 'off)
           (let ((v (get-environment-variable "VNB_WRITE_BOOK"))) (and v (string=? v "1"))))
       (begin
-        ;; in the outline of the notes (the default since 2026-11-12, BOOK-GEN) and, for
-        ;; comparison, by library as before
-        (write-library-book-tex! "reference/library-book.tex")
-        (write-library-book-tex! "reference/library-book-by-library.tex" 'by-library))
+        ;; in the outline of the notes (the default since 2026-11-12, BOOK-GEN), then one part
+        ;; per library.  The separate by-library book was dropped 2026-11-29 (the user):
+        ;; `(write-library-book-tex! PATH 'by-library)' still writes it on request.
+        (write-library-book-tex! "reference/library-book.tex"))
       (display ";; library-book: not written in a certified load (the exam writes it; VNB_WRITE_BOOK=1 forces it)\n"))
 
   ;; Regenerate emacs/vnb-commands.lisp (the command-completion catalog) from the

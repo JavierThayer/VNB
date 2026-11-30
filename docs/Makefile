@@ -114,11 +114,6 @@ all-theorems:
 library-book:
 	$(LATEX) library-book.tex && $(LATEX) library-book.tex && $(LATEX) library-book.tex
 
-# The same book by library, as it was before 2026-11-12 (reference/library-book-by-library.tex).
-.PHONY: library-book-by-library
-library-book-by-library:
-	$(LATEX) library-book-by-library.tex && $(LATEX) library-book-by-library.tex
-
 # The lines that run into the margin, by chapter file and source line (run
 # after `make'; `python3 check-overfull.py 3 --all' lists the generated files too).
 overfull:

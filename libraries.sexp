@@ -1562,9 +1562,11 @@
 
 (library compact-groups
   (title "Compact Groups")
-  (about "Compact metric groups and their Haar measure: the left and right translates of a set, the Haar probability measure from the Haar integral by Riesz-Markov, its uniqueness and invariance, change of variables under translation, and the space L^2 of the Haar measure (F. J. Thayer, Compact Groups and their Representations, notes; chapter 1, section 4).")
+  (about "Compact metric groups and their Haar measure: the left and right translates of a set, the Haar probability measure from the Haar integral by Riesz-Markov, its uniqueness and invariance, change of variables under translation, and the space L^2 of the Haar measure; unitary representations of a compact metric group, their invariant subspaces, subrepresentations, intertwiners, matrix coefficients, characters and the basic constructions (F. J. Thayer, Compact Groups and their Representations, notes; chapter 1, section 4, and chapter 3).")
   (imports operator-algebras)
   (files
+    "structure-library/cg-rep-vocab"   ; WIRE-1129B 2026-11-29 CG-REP
+    "theorem-library/cg-rep"   ; WIRE-1129B 2026-11-29 CG-REP
     "structure-library/cg-haar-vocab"   ; WIRE-1129 2026-11-29 CG-1
     "theorem-library/cg-haar"   ; WIRE-1129 2026-11-29 CG-1
     ))
