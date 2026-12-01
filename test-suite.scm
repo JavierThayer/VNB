@@ -654,6 +654,18 @@
       (fact 'metric-self-zero tv 'a)
       (ass))))
 
+(check-true "accessor-table: dist is nth(2, s), declared by metric-space"
+  ;; the user, 2026-12-01: an accessor is ONE function for every object, and the
+  ;; table says which position it projects
+  (lambda ()
+    (let ((r (assq 'dist (accessor-table-rows))))
+      (and r (eqv? (cadr r) 2) (memq 'metric-space (cadddr r)) #t))))
+
+(check-true "accessor-table: every row has ONE position (one name, one slot)"
+  (lambda ()
+    (let ((rows (accessor-table-rows)))
+      (and (pair? rows) (every (lambda (r) (number? (cadr r))) rows)))))
+
 (check-true "destructuring: arity mismatch ERRORS and names the slots"
   ;; silently handing back (NTH 3 t) of a two-slot tuple buries a reader's
   ;; mistake about the structure; the message doubles as the accessor list

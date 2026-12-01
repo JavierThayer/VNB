@@ -4583,6 +4583,7 @@
     "theorem-library/hsd-e"    ; WAVE 2026-11-25: ba1125e/hsd-e.scm + hsb-/orf- helpers copied from hsd-b, hsd-c
     "structure-library/cg-fd-vocab"    ; WIRE-1129 2026-11-29: CG-FD, scratchpad/cgfd/cg-fd-vocab.scm
     "theorem-library/cgfd-cips"    ; WIRE-1129 2026-11-29: CG-FD, scratchpad/cgfd/cgfd-final.scm
+    "theorem-library/unitary-op-laws"    ; WIRE-1130 2026-11-30: unitary-op-ip/-linear/-onto/-type CUT from theorem-library/cg-rep.scm
     "structure-library/cg-rep-vocab"    ; WIRE-1129B 2026-11-29: CG-REP, scratchpad/cgrep/cg-rep-vocab.scm
     "theorem-library/cg-rep"    ; WIRE-1129B 2026-11-29: CG-REP, scratchpad/cgrep/cg-rep.scm
     "theorem-library/ba-spec-measure"    ; WAVE 2026-11-25: ba1125c/ba-spec-measure.scm
@@ -4603,9 +4604,23 @@
     "structure-library/cg-haar-vocab"    ; WIRE-1129 2026-11-29: CG-1, scratchpad/cg1/cg-haar-vocab.scm
     "theorem-library/cont-dense-cl2"    ; WIRE-1129 2026-11-29: CG-1, scratchpad/cg1/final/cont-dense-cl2.scm
     "theorem-library/cg-haar"    ; WIRE-1129 2026-11-29: CG-1, scratchpad/cg1/final/cg-haar.scm
+    "structure-library/cl2-direct-vocab"    ; WIRE-1130 2026-11-30: CL2-DIRECT, scratchpad/cl2d/final/cl2-direct-vocab.scm
+    "theorem-library/cl2-direct"    ; WIRE-1130 2026-11-30: CL2-DIRECT, scratchpad/cl2d/final/cl2-direct.scm
     "theorem-library/ba-spec8"    ; WAVE 2026-11-25: ba1125c/ba-spec8.scm
     "theorem-library/ba-spec9"    ; WAVE 2026-11-25: ba1125c/ba-spec9.scm
     "theorem-library/ba-spec11"    ; WAVE 2026-11-25: ba1125c/ba-spec11.scm
+    "theorem-library/make-set-one"    ; WIRE-1130 2026-11-30: ms1-intro/-cases copied from meta-core-laws as make-set-one-in/-eq (core), cited by cg-orth
+    "structure-library/cg-orth-vocab"    ; WIRE-1130 2026-11-30: CG-ORTH, scratchpad/cgorth/cg-orth-vocab.scm
+    "theorem-library/cg-orth"    ; WIRE-1130 2026-11-30: CG-ORTH, scratchpad/cgorth/cg-orth.scm
+    "theorem-library/cg-orth2"    ; WIRE-1130 2026-11-30: CG-ORTH, scratchpad/cgorth/cg-orth2.scm
+    "structure-library/padded-onb-vocab"    ; WIRE-1130 2026-11-30: CHART, scratchpad/chart/final/padded-onb-vocab.scm
+    "theorem-library/padded-onb"    ; WIRE-1130 2026-11-30: CHART, scratchpad/chart/final/padded-onb.scm
+    "theorem-library/padded-onb2"    ; WIRE-1130 2026-11-30: CHART, scratchpad/chart/final/padded-onb2.scm
+    "theorem-library/cg-char-dim"    ; WIRE-1130 2026-11-30: CHART, scratchpad/chart/final/cg-char-dim.scm
+    "structure-library/cg-pw-vocab"    ; WIRE-1130 2026-11-30: CG-PW, scratchpad/cgpw/final/cg-pw-vocab.scm
+    "theorem-library/cg-pw"    ; WIRE-1130 2026-11-30: CG-PW, scratchpad/cgpw/final/cg-pw.scm (2 names renamed)
+    "theorem-library/cg-pw2"    ; WIRE-1130 2026-11-30: CG-PW, scratchpad/cgpw/final/cg-pw2.scm
+    "theorem-library/kfc-compact"    ; 2026-12-01 KF-COMPACT: K_f compact, finite eigenspaces; scratchpad/kfc/kfc-compact.scm
     "theorem-library/ba-spec12"    ; WAVE 2026-11-25: ba1125c/ba-spec12.scm
     "theorem-library/ba-spec13"    ; WAVE 2026-11-25: ba1125c/ba-spec13.scm
     "theorem-library/ba-spec14"    ; WAVE 2026-11-25: ba1125c/ba-spec14.scm

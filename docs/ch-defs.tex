@@ -445,7 +445,7 @@ below.
 \end{itemize}
 
 An accessor is a projection and nothing more (its index is the slot
-number defined above): $\mathtt{dist}(s)$ is $\mathtt{nth}(2, s)$ for \emph{every}\index{accessor constant!is nth for every object}
+number defined above; Section~\ref{sec:accessors}): $\mathtt{dist}(s)$ is $\mathtt{nth}(2, s)$ for \emph{every}\index{accessor constant!is nth for every object}
 object $s$, a ring included, and no contradiction can come of writing it,
 since what the second component of a metric space \emph{is} lives in the
 characteristic law $\mathtt{is\text{-}metric\text{-}space}(s)$ and not in
@@ -596,6 +596,103 @@ which the parser expands to
 $\forall s.\; s \in \mathit{name} \Rightarrow \ldots$; the
 \texttt{\textit{name}-class} axiom then converts the antecedent to
 the predicate form $\mathit{is\text{-}name}(s)$ exactly when needed.
+
+\subsection{Accessors}\label{sec:accessors}
+\index{accessor}\index{accessor constant!not polymorphic}
+
+An accessor is one function, defined once, for every object.  The
+declaration of a structure with slot \texttt{pts} at position~1 installs
+the rewrite
+\[
+  \mathtt{pts}(s) \;\longmapsto\; \mathtt{nth}(1, s)
+\]
+with $s$ a schema variable.  The rewrite does not consult any hypothesis
+about $s$.  Hence $\mathtt{pts}(s)$ means the first component of $s$,
+whatever $s$ is: a metric space, a ring, a number, or an object that is
+not a list at all (in which case the term may be undefined,
+Section~\ref{sec:definedness}).  An accessor is not polymorphic: it does
+not dispatch on the kind of its argument.
+
+\paragraph{Where the meaning comes from.}
+What makes $\mathtt{pts}(s)$ the set of points of a metric space is the
+hypothesis $\mathtt{is\text{-}metric\text{-}space}(s)$.  Its defining
+axiom (Section~\ref{sec:declare-structure}) states that
+$\mathtt{pts}(s)$ is a set, that $\mathtt{dist}(s)$ is a function on
+$\mathtt{pts}(s) \times \mathtt{pts}(s)$, and that the metric laws hold.
+Without that hypothesis nothing is known about $\mathtt{pts}(s)$ beyond
+$\mathtt{pts}(s) = \mathtt{nth}(1, s)$.  This matches ordinary usage:
+``the underlying set of $(X, d)$'' is the first coordinate of the pair,
+and the pair being a metric space is a separate assertion.
+
+\paragraph{Sharing a name.}\index{accessor!shared between structures}
+Several structures may use the same accessor name.  Since the rewrite is
+global, they must place it at the same position.  \texttt{field} declares
+its slots so that \texttt{add}, \texttt{mul}, \texttt{neg}, \texttt{zero}
+and \texttt{one} occupy the positions they have in \texttt{ring}.  Three
+checks keep the rule:
+\begin{enumerate}
+\item \texttt{declare-structure} refuses a declaration that places an
+  existing accessor name at another position, with an error naming the
+  structure and the position that already hold it.  Nothing is declared.
+  A declaration naming one component twice is refused the same way.
+\item \texttt{accessor-index-audit}\index{accessor-index-audit@\texttt{accessor-index-audit}},
+  at the end of every load, is fatal when an accessor name is held at two
+  positions.
+\item \texttt{accessor-type-audit}\index{accessor-type-audit@\texttt{accessor-type-audit}},
+  at the end of every load, is fatal when a library statement applies an
+  accessor to a variable guarded by a structure that has no slot of that
+  name.  An abelian group's operation is \texttt{opr}; the term
+  $\mathtt{mul}(g)$ for such a group is well formed and denotes its third
+  component, and this audit refuses it.
+\end{enumerate}
+An accessor name used by no other structure may sit at any position.
+A consequence of the global rewrite: \texttt{measurable-space} declares
+\texttt{pts} and \texttt{sigma} at positions 1 and~2, as
+\texttt{metric-space} declares \texttt{pts} and \texttt{dist}, so
+$\mathtt{dist}(a) = \mathtt{sigma}(a)$ is provable for a measurable
+space~$a$.  The identity is a fact about the encoding, of the
+same kind as $1 \in 2$ for von Neumann numerals; no law about
+$\mathtt{dist}(a)$ follows from it, and \texttt{accessor-type-audit}
+keeps it out of every library statement.
+
+\paragraph{The table of accessors.}\index{accessor!table of}
+\index{accessor-table@\texttt{accessor-table}}
+\texttt{(accessor-table)} prints one row per accessor name: the name, the
+projection it denotes ($\mathtt{dist}$ is $\mathtt{nth}(2, s)$), its slot
+kind and the structures that declare it, and returns the rows.
+\texttt{(accessor-table "\textit{path}")} writes the same table as
+Markdown.  Every load writes it to \texttt{reference/ACCESSORS.md}, linked
+from the reference pages.  In Emacs, \textsf{Accessor Table} in the
+workspace menu and in the library's right-click menu
+(\texttt{M-x vnb-accessor-table}) shows it in a buffer.
+
+\paragraph{An alternative design.}\index{accessor!structure-relative}
+The rewrite could instead be made structure-relative:
+$\mathtt{dist}(s) \to \mathtt{nth}(2, s)$ only under the hypothesis
+$\mathtt{is\text{-}metric\text{-}space}(s)$.  A name could then sit at
+different positions in different structures, and $\mathtt{dist}(a)$
+would have no reduction off a metric space.  Every accessor step of a
+proof would need the structure hypothesis in hand.  The tactic
+\texttt{slot} is the one entry point for accessor rewriting, so that it
+is the one place the change would be made.  The accessor rewrites are part
+of every certificate's key, so the change would re-prove the library.
+A term typed at the REPL is not audited: there, an accessor applied to
+the wrong structure gives a well-formed term about another component, and
+no law about it is available.
+
+\paragraph{Reading and writing accessors.}
+A statement or proof refers to a component by its accessor, never by
+$\mathtt{nth}(k, s)$.  The destructuring binder
+(Section~\ref{sec:destructuring}) supplies accessor names without
+requiring the reader to remember them:
+\texttt{forall([[x, d] in metric-space], \ldots)} expands into a
+quantifier over one variable $\mathit{ms}$ with $x$ replaced by
+$\mathtt{pts}(\mathit{ms})$ and $d$ by $\mathtt{dist}(\mathit{ms})$.
+When a proof is printed, the reader names the structure an accessor
+belongs to (``the points of the metric space $s$'') from an
+$\mathtt{is\text{-}X}(s)$ in the statement or in the definitions printed
+beside it.  An accessor name shared by several structures, such as
+\texttt{pts}, is given no structure when no such hypothesis is present.
 
 \subsection{Shape versus properties}
 \label{sec:shape-vs-property}

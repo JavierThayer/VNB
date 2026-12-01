@@ -2208,6 +2208,7 @@ the page step by step in the Focus workspace."
                   "---"
                   ["What is..."          vnb-what-is             t]
                   ["Describe structure..." vnb-describe-structure t]
+                  ["Accessor table"      vnb-accessor-table      t]
                   "---"
                   ["Find theorem..."     vnb-find-theorem        t]
                   ["View proof as PDF..." vnb-view-proof-pdf     t]))))
@@ -2582,6 +2583,29 @@ to toggle TeX source."
           (goto-char (point-min))))
       (switch-to-buffer buf)
       (delete-other-windows))))
+
+(defun vnb-accessor-table ()
+  "Show the table of accessors.
+An accessor is one function for every object: NAME(s) is nth(k, s)
+whatever s is (`dist' is `nth 2').  Each row gives the accessor, its
+position k, its slot kind and the structures that declare it."
+  (interactive)
+  (vnb-launch--ensure-prover)
+  (vnb-tex--ensure-cache-dir)
+  (let ((path (expand-file-name "accessors.md" vnb-tex-cache-dir)))
+    (when (file-exists-p path) (delete-file path))
+    (vnb-eval-string (format "(begin (accessor-table \"%s\") 'ok)" path))
+    (unless (file-exists-p path)
+      (user-error "No accessor table generated (is the prover loaded?)"))
+    (let ((buf (get-buffer-create "*VNB Accessors*")))
+      (with-current-buffer buf
+        (let ((inhibit-read-only t))
+          (erase-buffer)
+          (insert-file-contents path)
+          (goto-char (point-min))
+          (special-mode)
+          (setq truncate-lines t)))
+      (pop-to-buffer buf))))
 
 (defvar vnb-what-is-mode-map
   (let ((m (make-sparse-keymap)))
@@ -4147,6 +4171,7 @@ monospace font is installed.")
     ["Show Theorems"      vnb-ws-show-theorems  t]
     ["Show PSS"           vnb-ws-show-pss       t]
     ["Describe Structure..." vnb-describe-structure t]
+    ["Accessor Table"     vnb-accessor-table    t]
     ["Implied Types..."   vnb-implied-types     t]
     ["Definitions"        vnb-ws-show-definitions t]
     ["Structure Manual"   vnb-structure-manual  t]

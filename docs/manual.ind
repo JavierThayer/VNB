@@ -7,11 +7,17 @@
 
   \item accept (a tree), \hyperpage{75}, \hyperpage{262}
   \item accepted on trust, \hyperpage{120}
+  \item accessor, \hyperpage{87}
+    \subitem shared between structures, \hyperpage{87}
+    \subitem structure-relative, \hyperpage{88}
+    \subitem table of, \hyperpage{88}
   \item accessor constant, \hyperpage{85}
     \subitem is nth for every object, \hyperpage{85}
+    \subitem not polymorphic, \hyperpage{87}
   \item accessor macete, \hyperpage{243}
-  \item \texttt{accessor-index-audit}, \hyperpage{122}
-  \item \texttt{accessor-type-audit}, \hyperpage{122}
+  \item \texttt{accessor-index-audit}, \hyperpage{87}, \hyperpage{122}
+  \item \texttt{accessor-table}, \hyperpage{88}
+  \item \texttt{accessor-type-audit}, \hyperpage{87}, \hyperpage{122}
   \item \texttt{adm-}$R$ theorems, \hyperpage{135, 136}
     \subitem \texttt{-sw} (owed sequents), \hyperpage{146}
   \item \texttt{adm-forall-intro-k}, \hyperpage{140}
@@ -429,9 +435,9 @@
   \item \texttt{inst} (tactic), \hyperpage{217}
   \item \texttt{inst+} (tactic), \hyperpage{218}
   \item instance
-    \subitem certified, \hyperpage{91}
+    \subitem certified, \hyperpage{92, 93}
     \subitem of a schema, \hyperpage{125}
-    \subitem of a structure, \hyperpage{85}, \hyperpage{91}
+    \subitem of a structure, \hyperpage{85}, \hyperpage{92}
   \item interactive short form, \hyperpage{213}
   \item internal layer, \hyperpage{21}, \hyperpage{23}
   \item $\mathrm{INTERSECTION}$
@@ -445,7 +451,7 @@
   \item \texttt  {iota-def} (kernel operation), \hyperpage{45}
   \item \texttt  {iota-in-elim} (kernel operation), \hyperpage{45}
   \item \texttt  {is-\textit  {name}}
-    \subitem a name, not name-shaped, \hyperpage{87}
+    \subitem a name, not name-shaped, \hyperpage{88}
   \item isometry, \hyperpage{174}
 
   \indexspace
@@ -649,7 +655,7 @@
   \item \texttt{proof-rules}, \hyperpage{74}
   \item \texttt{prop} (tactic), \hyperpage{225}
   \item proper class, \hyperpage{26}, \hyperpage{113}
-  \item properties (of a structure), \hyperpage{86, 87}
+  \item properties (of a structure), \hyperpage{86}, \hyperpage{88}
   \item provenance, \hyperpage{73}
     \subitem of a copy, \hyperpage{12}
   \item PS exclusions, \hyperpage{145}
@@ -693,7 +699,7 @@
     \subitem predecessor form, \hyperpage{81}
   \item redex, \hyperpage{56}
     \subitem under an unintroduced binder, \hyperpage{57}
-  \item refinement, \hyperpage{90}
+  \item refinement, \hyperpage{92}
   \item \texttt  {reflexivity} (kernel operation), \hyperpage{45}
   \item refutation, \hyperpage{71}
   \item $\mathrm{REL\text{-}ADDS\text{-}NOTHING\text{-}K}$, 
@@ -753,7 +759,7 @@
   \item sethood, \hyperpage{31}
     \subitem counterexamples to the converses, \hyperpage{115}
   \item sethood-closure condition, \hyperpage{31}
-  \item shape, \hyperpage{83}, \hyperpage{86, 87}
+  \item shape, \hyperpage{83}, \hyperpage{86}, \hyperpage{88}
   \item \texttt{show} (tactic), \hyperpage{236}
   \item \texttt{show-graph} (tactic), \hyperpage{236}
   \item side data, \hyperpage{120}
@@ -779,7 +785,7 @@
     \subitem versus consistency, \hyperpage{109}, \hyperpage{119}, 
 		\hyperpage{165}
   \item \texttt{sp} (tactic), \hyperpage{215}
-  \item species, \hyperpage{85}, \hyperpage{91}
+  \item species, \hyperpage{85}, \hyperpage{92}
     \subitem not a registered constant, \hyperpage{152}
     \subitem shares the structure's name, \hyperpage{85}
   \item stamp
@@ -796,7 +802,7 @@
   \item substitution lemma, \hyperpage{116}, \hyperpage{155}
     \subitem for the elimination map $E$, \hyperpage{150}
   \item substructure
-    \subitem theorems not transported, \hyperpage{92}
+    \subitem theorems not transported, \hyperpage{93}
   \item $\mathrm{succ}$
     \subitem at a proper class, \hyperpage{114}
   \item \texttt{supply} (tactic), \hyperpage{229}
@@ -876,7 +882,7 @@
   \item valid sequent, \hyperpage{113}, \hyperpage{155}
   \item validity
     \subitem versus truth at one assignment, \hyperpage{113}
-  \item value macete, \hyperpage{91}
+  \item value macete, \hyperpage{92}
   \item value test, \hyperpage{150}
   \item version-X, \hyperpage{109}
   \item view, \hyperpage{15}, \hyperpage{103}

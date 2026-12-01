@@ -914,7 +914,8 @@ not a PSS member.</p>
 (define rh--docs
   '(("Library map"        "LIBRARY.md"          "the lay of the land \x2014; where everything lives")
     ("Structures"         "STRUCTURE-INDEX.md"  "every structure: slots, laws, views")
-    ("Structure notes"    "STRUCTURES.md"       "prose notes on the structure hierarchy")
+    ("Accessors"          "ACCESSORS.md"        "every accessor name: NAME(s) is nth(k, s) for every s, and the structures that declare it")
+    ("Structure notes"    "STRUCTURES.md"     "prose notes on the structure hierarchy")
     ("Categories"         "CATEGORIES.md"       "every category: the default arrows of each structure, the categories declared beside one (Lipschitz, continuous, bounded linear), the status of their laws, the inclusions")
     ("Theorems & axioms"  "THEOREMS.md"         "the full installed catalog")
     ("Definitions"        "DEFINITIONS.md"      "term & predicate definitions")

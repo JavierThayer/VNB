@@ -1,0 +1,4 @@
+;;; VNB proof certificates for theorem-library/make-set-one.scm -- written by a load that proved them; do not edit.
+(vnb-certificate-file "theorem-library/make-set-one" (kernel "9ba1c24561acc9e35d118bb5cd890da2") (count 2))
+(make-set-one-in "590d60f07012e3c22ee84853cd9477b1" (forall a (implies (in a set) (in a (make-set (list a))))) (cites (make-set-membership . "Tb6978debc7b2b466c98bde2012a78d37")) (defs) (uses (make-set-membership . "Tb6978debc7b2b466c98bde2012a78d37")) (own-oracles arith) (bill) (oracles arith) (kernel "9ba1c24561acc9e35d118bb5cd890da2"))
+(make-set-one-eq "9b2e5e603b46a429b6f464e46f025c90" (forall a (forall w (implies (in w (make-set (list a))) (= w a)))) (cites (make-set-membership . "Tb6978debc7b2b466c98bde2012a78d37") (nn-in-rr . "T2d31afc28df225489c4aa2336034af91") (nn-zero-le . "T97f9b565e886bf3ed250b835173399e5")) (defs) (uses) (own-oracles ineq) (bill) (oracles ineq) (kernel "9ba1c24561acc9e35d118bb5cd890da2"))

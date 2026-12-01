@@ -194,6 +194,7 @@
     "theorem-library/unique-choice"   ; wave 2026-11-09/10
     "theorem-library/union-subset-both"   ; wave 2026-11-09/10
     "theorem-library/th3-sort"   ; wave 2026-11-09/10
+    "theorem-library/make-set-one"   ; WIRE-1130 2026-11-30 (copied from meta-core-laws for cg-orth)
     ))
 
 (library algebra
@@ -1033,6 +1034,7 @@
     "structure-library/ba-binom-vocab"   ; wave 2026-11-25 BA-1125-B
     "theorem-library/kv-h"   ; wave 2026-11-25 BA-1125-B
     "structure-library/ba-sqrt-majorant-vocab"   ; wave 2026-11-25 BA-1125-B
+    "structure-library/padded-onb-vocab"   ; WIRE-1130 2026-11-30 CHART
     ))
 
 (library complex-analysis
@@ -1558,17 +1560,30 @@
     "structure-library/cg-fd-vocab"   ; WIRE-1129 2026-11-29 CG-FD
     "theorem-library/cgfd-cips"   ; WIRE-1129 2026-11-29 CG-FD
     "theorem-library/cont-dense-cl2"   ; WIRE-1129 2026-11-29 CG-1 (cites operator-algebras and complex-analysis theorems)
+    "theorem-library/unitary-op-laws"   ; WIRE-1130 2026-11-30 moved out of cg-rep (CL2-DIRECT finding 2)
+    "theorem-library/padded-onb"   ; WIRE-1130 2026-11-30 CHART
+    "theorem-library/padded-onb2"   ; WIRE-1130 2026-11-30 CHART
     ))
 
 (library compact-groups
   (title "Compact Groups")
-  (about "Compact metric groups and their Haar measure: the left and right translates of a set, the Haar probability measure from the Haar integral by Riesz-Markov, its uniqueness and invariance, change of variables under translation, and the space L^2 of the Haar measure; unitary representations of a compact metric group, their invariant subspaces, subrepresentations, intertwiners, matrix coefficients, characters and the basic constructions (F. J. Thayer, Compact Groups and their Representations, notes; chapter 1, section 4, and chapter 3).")
+  (about "Compact metric groups and their Haar measure: the left and right translates of a set, the Haar probability measure from the Haar integral by Riesz-Markov, its uniqueness and invariance, change of variables under translation, and the space L^2 of the Haar measure, also as classes of complex functions (unitarily equivalent to the pair model); the left regular representation and the convolution operators of the Peter-Weyl proof; unitary representations of a compact metric group, their invariant subspaces, subrepresentations, intertwiners, matrix coefficients, characters and the basic constructions, the averaging projection, Schur's lemma and the orthogonality relations (F. J. Thayer, Compact Groups and their Representations, notes; chapter 1, section 4, chapter 2, section 2, and chapter 3).")
   (imports operator-algebras)
   (files
     "structure-library/cg-rep-vocab"   ; WIRE-1129B 2026-11-29 CG-REP
     "theorem-library/cg-rep"   ; WIRE-1129B 2026-11-29 CG-REP
     "structure-library/cg-haar-vocab"   ; WIRE-1129 2026-11-29 CG-1
     "theorem-library/cg-haar"   ; WIRE-1129 2026-11-29 CG-1
+    "structure-library/cl2-direct-vocab"   ; WIRE-1130 2026-11-30 CL2-DIRECT (HAAR-L2D is stated with HAAR-MEASURE)
+    "theorem-library/cl2-direct"   ; WIRE-1130 2026-11-30 CL2-DIRECT (cites cg-haar: haar-l2-unfold, haar-measure-finite)
+    "structure-library/cg-orth-vocab"   ; WIRE-1130 2026-11-30 CG-ORTH
+    "theorem-library/cg-orth"   ; WIRE-1130 2026-11-30 CG-ORTH
+    "theorem-library/cg-orth2"   ; WIRE-1130 2026-11-30 CG-ORTH
+    "theorem-library/cg-char-dim"   ; WIRE-1130 2026-11-30 CHART
+    "structure-library/cg-pw-vocab"   ; WIRE-1130 2026-11-30 CG-PW
+    "theorem-library/cg-pw"   ; WIRE-1130 2026-11-30 CG-PW
+    "theorem-library/cg-pw2"   ; WIRE-1130 2026-11-30 CG-PW
+    "theorem-library/kfc-compact"   ; 2026-12-01 KF-COMPACT
     ))
 
 (library strand

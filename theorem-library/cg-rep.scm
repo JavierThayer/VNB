@@ -4,7 +4,7 @@
 ;;; Vocabulary: structure-library/cg-rep-vocab.scm.  Helper prefix: cgr-.  Nothing asserted.
 ;;;
 ;;; Contents, by part:
-;;;   1  unitary operators: membership, linear, isometric, onto, bounded
+;;;   1  unitary operators: membership, isometric, bounded (linear, ip, onto, type: unitary-op-laws.scm, WIRE-1130)
 ;;;   2  U* U = U U* = 1; U(v) is a GROUP (unitary-group-is-group) and its read-offs
 ;;;   3  IS-UREP: elimination (urep-fun/-unitary/-bounded/-mul/-iden/-inv/-cont) and urep-intro
 ;;;   4  a map dominated by two continuous maps is continuous; the unitary constructor; UREP-INVARIANT;
@@ -78,35 +78,8 @@
       (lambda () (dk-split-all!) (in-sep! dk-ass! (lambda () (ass)))))))
 (cgr-done! 'unitary-ops-membership)
 
-;;; ---- the three conjuncts of IS-UNITARY-OP, as citable facts ----
-(sp (cgr-st '(v w u_) '((IS-UNITARY-OP v w u_)) '(IS-LINEAR-OP v w u_)))
-(dk-peel!) (cgr-unitary-parts! 'v 'w 'u_) (cgr-close!)
-(cgr-done! 'unitary-op-linear)
-
-(sp (cgr-st '(v w u_ x_ y_) '((IS-UNITARY-OP v w u_) (IN x_ (VEC v)) (IN y_ (VEC v)))
-      '(= ((IP w) (u_ x_) (u_ y_)) ((IP v) x_ y_))))
-(dk-peel!) (cgr-unitary-parts! 'v 'w 'u_)
-(let ((h (find-first (lambda (f) (and (dk-head-is? f 'FORALL) (dk-contains? f '(IP w)))) (dk-asms))))
-  (dk-apply! h 'x_ 'y_))
-(cgr-close!)
-(cgr-done! 'unitary-op-ip)
-
-(sp (cgr-st '(v w u_ z_) '((IS-UNITARY-OP v w u_) (IN z_ (VEC w)))
-      '(FORSOME cgrx_ (AND (IN cgrx_ (VEC v)) (= (u_ cgrx_) z_)))))
-(dk-peel!) (cgr-unitary-parts! 'v 'w 'u_)
-(let ((h (find-first (lambda (f) (and (dk-head-is? f 'FORALL) (dk-contains? f 'FORSOME))) (dk-asms))))
-  (dk-apply! h 'z_))
-(cgr-close!)
-(cgr-done! 'unitary-op-onto)
-
-(sp (cgr-st '(v w u_ x_) '((IS-UNITARY-OP v w u_) (IN x_ (VEC v)))
-      '(IN (u_ x_) (VEC w))))
-(dk-peel!)
-(dk-cite! 'unitary-op-linear 'v 'w 'u_)
-(dk-split-all! (list (cgr-iff-r! (dk-cite! 'is-linear-op 'v 'w 'u_))))
-(dk-cite! 'fun-apply-type-c 'u_ '(VEC v) '(VEC w) 'x_)
-(cgr-close!)
-(cgr-done! 'unitary-op-type)
+;;; ---- the three conjuncts of IS-UNITARY-OP (unitary-op-linear, unitary-op-ip, unitary-op-onto) and
+;;; unitary-op-type: MOVED to theorem-library/unitary-op-laws.scm (operator-algebras) by WIRE-1130, 2026-11-30.
 
 ;;; ||u x|| = ||x||
 (sp (cgr-st '(v w u_ x_) '((IS-COMPLEX-INNER-PRODUCT-SPACE v) (IS-UNITARY-OP v w u_) (IN x_ (VEC v)))

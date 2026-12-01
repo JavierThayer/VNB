@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2248 operators: 3 functions, 11 syntax, 1303 functoids, 927 predicates, 4 undeclared.
+2272 operators: 3 functions, 11 syntax, 1325 functoids, 929 predicates, 4 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -50,7 +50,7 @@ Heads that form terms and denote nothing themselves.  There is no `+ in SET` to 
 
 ### `succ`  — syntax: the head denotes nothing
 
-## Functoids  (1303)
+## Functoids  (1325)
 
 Term-valued operators that do NOT denote an element of `SET` — the big amorphous category.  Sub-labelled by how each is declared (`kernel term-former`; `def-functoid` body; `def-by-nn-recursion`; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  `def-functor` bridges live in `STRUCTURE-INDEX.md`; `lambdoid` (the functoid binder) is a parser-level form, not a registered head.
 
@@ -1002,6 +1002,12 @@ Declared by: `cc-of-pair-def`
 
     ck-nvs(cks_) := [normed-field-as-commutative-ring(rr-normed-field), cont-fns(cks_), vnb-lambda([ckaf_, ckag_], cartesian(cont-fns(cks_), cont-fns(cks_)), vnb-lambda(sx_, pts(cks_), ckaf_(sx_) + ckag_(sx_))), vnb-lambda(sx_, pts(cks_), 0), vnb-lambda(cknf_, cont-fns(cks_), vnb-lambda(sx_, pts(cks_), -cknf_(sx_))), vnb-lambda([cksr_, cksf_], cartesian(rr, cont-fns(cks_)), vnb-lambda(sx_, pts(cks_), cksr_ * cksf_(sx_))), vnb-lambda(ckvf_, cont-fns(cks_), ck-norm(cks_, ckvf_))]
 
+### `cl2-comp-op`  — def-functoid · function-valued
+
+> _Reads as:_  the composition operator of ccoh_ on the complex L^2 of ccomu_
+
+    cl2-comp-op(ccoom_, ccoca_, ccomu_, ccoh_) := vnb-lambda(ccoz_, vec(cl2-hilbert(ccoom_, ccoca_, ccomu_)), [class(sip-setoid(l2-space(ccoom_, ccoca_, ccomu_)), vnb-lambda(pwz_, ccoom_, (choice(nth(1, ccoz_)))(ccoh_(pwz_)))), class(sip-setoid(l2-space(ccoom_, ccoca_, ccomu_)), vnb-lambda(pwz_, ccoom_, (choice(nth(2, ccoz_)))(ccoh_(pwz_))))])
+
 ### `cl2-hilbert`  — def-functoid · element/number-valued
 
 > _Reads as:_  the complex Hilbert space L^2 of mu on omega
@@ -1020,11 +1026,53 @@ Declared by: `cc-of-pair-def`
 
     cl2-space(omega, ca, mu) := complexify(l2-space(omega, ca, mu))
 
+### `cl2-to-cl2d`  — def-functoid · function-valued
+
+> _Reads as:_  the map [u, v] |-> u + i v from complexified to direct complex L^2 of mu
+
+    cl2-to-cl2d(omega, ca, mu) := vnb-lambda(c2dp_, vec(cl2-hilbert(omega, ca, mu)), (descend2(sip-setoid(l2-space(omega, ca, mu)), vnb-lambda([c2du_, c2dv_], cartesian(l2-set(omega, ca, mu), l2-set(omega, ca, mu)), cl2d-class(omega, ca, mu, vnb-lambda(c2dx_, omega, c2du_(c2dx_) + 1i * c2dv_(c2dx_))))))(nth(1, c2dp_), nth(2, c2dp_)))
+
 ### `cl2-vec`  — def-functoid · tuple/structure-valued
 
 > _Reads as:_  the vector of complex L^2 of cvm_ carried by cvf_
 
     cl2-vec(cvo_, cva_, cvm_, cvf_) := [class(sip-setoid(l2-space(cvo_, cva_, cvm_)), vnb-lambda(cvx_, cvo_, real-part(cvf_(cvx_)))), class(sip-setoid(l2-space(cvo_, cva_, cvm_)), vnb-lambda(cvx_, cvo_, imag-part(cvf_(cvx_))))]
+
+### `cl2d-class`  — def-functoid · element/number-valued
+
+> _Reads as:_  the class of c2df_ in complex L^2 of mu
+
+    cl2d-class(omega, ca, mu, c2df_) := class(qmod-setoid(cl2d-module(omega, ca, mu), form-null(cl2d-module(omega, ca, mu), cl2d-form(omega, ca, mu))), c2df_)
+
+### `cl2d-form`  — def-functoid · function-valued
+
+> _Reads as:_  the form (f, g) |-> integral of f conj(g) with respect to mu
+
+    cl2d-form(omega, ca, mu) := vnb-lambda([c2df_, c2dg_], cartesian(cl2d-set(omega, ca, mu), cl2d-set(omega, ca, mu)), complex-integral(omega, ca, mu, vnb-lambda(c2dx_, omega, c2df_(c2dx_) * conjugate(c2dg_(c2dx_)))))
+
+### `cl2d-hilbert`  — def-functoid · element/number-valued
+
+> _Reads as:_  the complex Hilbert space L^2 of mu on omega, as classes of complex functions
+
+    cl2d-hilbert(omega, ca, mu) := form-quotient(cl2d-module(omega, ca, mu), cl2d-form(omega, ca, mu))
+
+### `cl2d-module`  — def-functoid · element/number-valued
+
+> _Reads as:_  the module of square-integrable complex functions on omega with respect to mu
+
+    cl2d-module(omega, ca, mu) := cc-fn-module(omega, cl2d-set(omega, ca, mu))
+
+### `cl2d-set`  — def-functoid · set-valued
+
+> _Reads as:_  the square-integrable complex functions on omega with respect to mu
+
+    cl2d-set(omega, ca, mu) := {c2df_ in fun(omega, cc): is-complex-measurable-fn(omega, ca, c2df_) and is-integrable(omega, ca, mu, vnb-lambda(c2dx_, omega, magnitude(c2df_(c2dx_)) * magnitude(c2df_(c2dx_))))}
+
+### `cl2d-to-cl2`  — def-functoid · element/number-valued
+
+> _Reads as:_  the map f |-> [Re f, Im f] from direct to complexified complex L^2 of mu
+
+    cl2d-to-cl2(omega, ca, mu) := descend(qmod-setoid(cl2d-module(omega, ca, mu), form-null(cl2d-module(omega, ca, mu), cl2d-form(omega, ca, mu))), vnb-lambda(c2df_, cl2d-set(omega, ca, mu), cl2-vec(omega, ca, mu, c2df_)))
 
 ### `clamp`  — def-functoid · element/number-valued
 
@@ -1290,9 +1338,21 @@ Declared by: `cons-in-tuples` `length-cons` `makeset-cons` `nth-cons-1` `nth-con
 
     conv-join(cjm_, cjc_, cja_) := {cjz_ in vec(cjm_): forsome([cjy_ in cjc_, cjt_ in rr], 0 <= cjt_ and cjt_ <= 1 and cjz_ = (vadd(cjm_))((act(cjm_))(1 - cjt_, cjy_), (act(cjm_))(cjt_, cja_)))}
 
+### `conv-kernel`  — def-functoid · function-valued
+
+> _Reads as:_  the convolution kernel (x, y) |-> cvkf_(y^-1 x) of cvkg_
+
+    conv-kernel(cvkg_, cvkf_) := vnb-lambda(cvkw_, cartesian(pts(metric-group-ms(cvkg_)), pts(metric-group-ms(cvkg_))), cvkf_((opr(cvkg_))((inv(cvkg_))(nth(2, cvkw_)), nth(1, cvkw_))))
+
 ### `conv-level`  — kernel primitive (notation-declared, no def-*)
 
 > _Reads as:_  conv-level()
+
+### `conv-op`  — def-functoid · element/number-valued
+
+> _Reads as:_  the convolution operator by cvof_ on L^2(cvog_)
+
+    conv-op(cvog_, cvof_) := cl2-int-op(pts(metric-group-ms(cvog_)), borel-sets(metric-group-ms(cvog_)), haar-measure(cvog_), pts(metric-group-ms(cvog_)), borel-sets(metric-group-ms(cvog_)), haar-measure(cvog_), conv-kernel(cvog_, cvof_), zero-kernel(cvog_))
 
 ### `conv3`  — def-functoid · set-valued
 
@@ -2296,11 +2356,23 @@ Declared by: `falling-zero` `falling-succ`
 
 Declared by: `fam-of-list-apply` 
 
+### `family-combinations`  — def-functoid · set-valued
+
+> _Reads as:_  the finite linear combinations of the family pof_ in pov_
+
+    family-combinations(pov_, poi_, pof_) := {pox_ in vec(pov_): forsome([pos_ in set], card(pos_) in nn and pos_ subset poi_ and forsome([poc_ in fun(pos_, cc)], pox_ = finsum(normed-ag-as-abelian-group(ip-normed-ag(pov_)), vnb-lambda(pok_, pos_, (act(pov_))(poc_(pok_), pof_(pok_))), pos_)))}
+
 ### `family-span`  — def-functoid · set-valued
 
 > _Reads as:_  the span of the family cfok_ in cfov_
 
     family-span(cfov_, cfoi_, cfok_) := {cfox_ in vec(cfov_): forsome([cfos_ in set], card(cfos_) in nn and cfos_ subset cfoi_ and forsome([cfof_ in fun(cfos_, vec(cfov_))], forall([cfoa_ in cfos_], cfof_(cfoa_) in cfok_(cfoa_)) and cfox_ = finsum(module-vector-ag(complex-inner-product-space-as-module(cfov_)), cfof_, cfos_)))}
+
+### `family-supp`  — def-functoid · set-valued
+
+> _Reads as:_  the support of the family pof_ in pov_
+
+    family-supp(pov_, poi_, pof_) := {pok_ in poi_: not(pof_(pok_) = vzero(pov_))}
 
 ### `fin-enum`  — def-functoid · element/number-valued
 
@@ -2688,6 +2760,18 @@ Declared by: `fam-of-list-apply`
 
     haar-averages(hag_) := {haq_ in fun(cont-fns(metric-group-ms(hag_)), cont-fns(metric-group-ms(hag_))): forall([hau_ in cont-fns(metric-group-ms(hag_)), hav_ in cont-fns(metric-group-ms(hag_))], haq_((vadd(ck-nvs(metric-group-ms(hag_))))(hau_, hav_)) = (vadd(ck-nvs(metric-group-ms(hag_))))(haq_(hau_), haq_(hav_))) and forall([har_ in rr, hau_ in cont-fns(metric-group-ms(hag_))], haq_((act(ck-nvs(metric-group-ms(hag_))))(har_, hau_)) = (act(ck-nvs(metric-group-ms(hag_))))(har_, haq_(hau_))) and forall([hau_ in cont-fns(metric-group-ms(hag_)), hav_ in cont-fns(metric-group-ms(hag_))], (dist(nvs-metric-space(ck-nvs(metric-group-ms(hag_)))))(haq_(hau_), haq_(hav_)) <= (dist(nvs-metric-space(ck-nvs(metric-group-ms(hag_)))))(hau_, hav_)) and forall([hac_ in rr], haq_(vnb-lambda(hix_, pts(metric-group-ms(hag_)), hac_)) = vnb-lambda(hix_, pts(metric-group-ms(hag_)), hac_)) and forall([hau_ in cont-fns(metric-group-ms(hag_))], haq_(hau_) in conv-hull(ck-nvs(metric-group-ms(hag_)), image(vnb-lambda(hqa_, pts(metric-group-ms(hag_)), vnb-lambda(hix_, pts(metric-group-ms(hag_)), hau_((opr(hag_))(hqa_, hix_)))), pts(metric-group-ms(hag_))))) and forall([hab_ in pts(metric-group-ms(hag_)), hau_ in cont-fns(metric-group-ms(hag_))], haq_(vnb-lambda(hix_, pts(metric-group-ms(hag_)), hau_((opr(hag_))(hix_, hab_)))) = vnb-lambda(hix_, pts(metric-group-ms(hag_)), (haq_(hau_))((opr(hag_))(hix_, hab_))))}
 
+### `haar-cint`  — def-functoid · element/number-valued
+
+> _Reads as:_  the Haar integral of cgof_ over cgog_
+
+    haar-cint(cgog_, cgof_) := (haar-integral(cgog_))(vnb-lambda(cgox_, pts(metric-group-ms(cgog_)), real-part(cgof_(cgox_)))) + 1i * (haar-integral(cgog_))(vnb-lambda(cgox_, pts(metric-group-ms(cgog_)), imag-part(cgof_(cgox_))))
+
+### `haar-cip`  — def-functoid · element/number-valued
+
+> _Reads as:_  the inner product of cgof_ and cgoh_ in L^2(cgog_)
+
+    haar-cip(cgog_, cgof_, cgoh_) := haar-cint(cgog_, vnb-lambda(cgox_, pts(metric-group-ms(cgog_)), cgof_(cgox_) * conjugate(cgoh_(cgox_))))
+
 ### `haar-integral`  — def-functoid · element/number-valued
 
 > _Reads as:_  the Haar integral of the compact metric group hng_
@@ -2699,6 +2783,12 @@ Declared by: `fam-of-list-apply`
 > _Reads as:_  the space L^2 of the Haar measure of hlg_
 
     haar-l2(hlg_) := cl2-hilbert(pts(metric-group-ms(hlg_)), borel-sets(metric-group-ms(hlg_)), haar-measure(hlg_))
+
+### `haar-l2d`  — def-functoid · element/number-valued
+
+> _Reads as:_  the complex Hilbert space L^2 of the Haar measure of c2dh_, as classes of complex functions
+
+    haar-l2d(c2dh_) := cl2d-hilbert(pts(metric-group-ms(c2dh_)), borel-sets(metric-group-ms(c2dh_)), haar-measure(c2dh_))
 
 ### `haar-mean`  — def-functoid · element/number-valued
 
@@ -3288,6 +3378,24 @@ Declared by: `fam-of-list-apply`
 
     hsum-vneg(bov_, bow_) := vnb-lambda(bhp_, cartesian(vec(bov_), vec(bow_)), [(vneg(bov_))(nth(1, bhp_)), (vneg(bow_))(nth(2, bhp_))])
 
+### `htensor`  — def-functoid · element/number-valued
+
+> _Reads as:_  the tensor product of (pov_, pof_) and (pow_, pog_)
+
+    htensor(pov_, poi_, pof_, pow_, poj_, pog_) := l2-cips(cartesian(family-supp(pov_, poi_, pof_), family-supp(pow_, poj_, pog_)))
+
+### `htensor-family`  — def-functoid · function-valued
+
+> _Reads as:_  the product family of pof_ and pog_
+
+    htensor-family(pov_, poi_, pof_, pow_, poj_, pog_) := vnb-lambda(por_, cartesian(poi_, poj_), htensor-vec(pov_, poi_, pof_, pow_, poj_, pog_, pof_(nth(1, por_)), pog_(nth(2, por_))))
+
+### `htensor-vec`  — def-functoid · function-valued
+
+> _Reads as:_  the elementary tensor pox_ (x) poy_
+
+    htensor-vec(pov_, poi_, pof_, pow_, poj_, pog_, pox_, poy_) := vnb-lambda(poq_, cartesian(family-supp(pov_, poi_, pof_), family-supp(pow_, poj_, pog_)), (ip(pov_))(pox_, pof_(nth(1, poq_))) * (ip(pow_))(poy_, pog_(nth(2, poq_))))
+
 ### `id-fun`  — def-functoid · function-valued
 
 > _Reads as:_  the identity map of a_
@@ -3829,6 +3937,12 @@ Declared by: `fam-of-list-apply`
 > _Reads as:_  the set of left cosets of gch_ in gcg_
 
     left-cosets(gcg_, gch_) := {gcc_ in power(carr(gcg_)): forsome([gca_ in carr(gcg_)], gcc_ = left-coset(gcg_, gca_, gch_))}
+
+### `left-regular`  — def-functoid · function-valued
+
+> _Reads as:_  the left regular representation of lrg_
+
+    left-regular(lrg_) := vnb-lambda(lra_, pts(metric-group-ms(lrg_)), cl2-comp-op(pts(metric-group-ms(lrg_)), borel-sets(metric-group-ms(lrg_)), haar-measure(lrg_), vnb-lambda(hqx_, pts(metric-group-ms(lrg_)), (opr(lrg_))((inv(lrg_))(lra_), hqx_))))
 
 ### `left-translate`  — def-functoid · set-valued
 
@@ -6646,6 +6760,12 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
 > _Reads as:_  the upper half plane {z : Im z > 0}
 
+### `urep-avg`  — def-functoid · element/number-valued
+
+> _Reads as:_  the averaging operator of cgop_
+
+    urep-avg(cgog_, cgov_, cgop_) := iota(cgos_, cgos_ in bounded-ops(cgov_, cgov_) and forall([cgoy_ in vec(cgov_), cgoz_ in vec(cgov_)], (ip(cgov_))(cgos_(cgoy_), cgoz_) = haar-cint(cgog_, urep-coeff(cgog_, cgov_, cgop_, cgoy_, cgoz_))))
+
 ### `urep-char`  — def-functoid · function-valued
 
 > _Reads as:_  the character of cgrp_
@@ -6663,6 +6783,12 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 > _Reads as:_  the conjugate of cgrp_
 
     urep-conj(cgrg_, cgrv_, cgrp_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), cgrp_(cgra_))
+
+### `urep-fixed`  — def-functoid · set-valued
+
+> _Reads as:_  the vectors fixed by cgop_
+
+    urep-fixed(cgog_, cgov_, cgop_) := {cgoy_ in vec(cgov_): forall([cgoa_ in pts(metric-group-ms(cgog_))], (cgop_(cgoa_))(cgoy_) = cgoy_)}
 
 ### `urep-hsprod`  — def-functoid · function-valued
 
@@ -6898,6 +7024,12 @@ Declared by: `zen-zero` `zen-succ` `zen-limit`
 
 > _Reads as:_  the additive identity of s
 
+### `zero-kernel`  — def-functoid · function-valued
+
+> _Reads as:_  the zero kernel on cvkg_ x cvkg_
+
+    zero-kernel(cvkg_) := vnb-lambda(cvkw_, cartesian(pts(metric-group-ms(cvkg_)), pts(metric-group-ms(cvkg_))), 0)
+
 ### `zero-order`  — def-functoid · element/number-valued
 
 > _Reads as:_  the order of the zero of zof_ at zoa_ (on zou_)
@@ -6984,7 +7116,7 @@ Declared by: `zz-ring-def`
 
     zz-units(n) := matof(n, 1, vnb-lambda([zua_, zub_], cartesian(interval(1, n), interval(1, 1)), vnb-lambda(zut_, interval(1, n), entry(unitrow(zz-ring, n, zua_), 1, zut_))))
 
-## Predicates  (927)
+## Predicates  (929)
 
 Proposition-valued operators.  Their defining axiom is an `iff` on the applied head.  Full definitions in `DEFINITIONS.md`.
 
@@ -8380,6 +8512,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  ggd_ is a greatest common divisor of ggt_ in ggs_
 
+### `is-generating-family`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  pof_ is a generating family of pov_ indexed by poi_
+
 ### `is-generator`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  x generates the group g
@@ -9191,6 +9327,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-outer-measure`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  mu is an outer measure on omega
+
+### `is-padded-onb`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  pof_ is an orthonormal basis of pov_ padded with zeros, indexed by poi_
 
 ### `is-partial-isometry`  — def-predicate · proposition (arity 2)
 
