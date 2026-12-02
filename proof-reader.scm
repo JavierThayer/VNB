@@ -823,8 +823,8 @@
 ;;; of guarded universals -> "Suppose/Let v in S" (a PREDICATE guard folds to
 ;;; "v s.t. P(v)" and forms its own clause, preserving the formal =>); a bare
 ;;; implication -> "If A then B"; an existential -> "There is v in S such that ...".
-;;; Keyword alternates Suppose/Let across clauses.  Arithmetic renders PREFIX here
-;;; (*tex-arith-prefix?*) so it never competes with the ring operations.
+;;; Keyword alternates Suppose/Let across clauses.  Arithmetic renders infix, as in
+;;; the proof steps, unless *proof-reader-statement-prefix?* is set (see below).
 
 ;; internal op -> its "usual" name; drives the "we use the internal representation"
 ;; note appended when a statement mentions such an op.
@@ -1067,14 +1067,12 @@
                  "")))
          *proof-reader-internal-notes*)))
 
-;; SETTABLE.  The statement's arithmetic renders PREFIX by default -- +(n,1),
-;; \\cdot(a,b) -- so it cannot be read as, or confused with, the ring operations,
-;; which are prefix already (add(r)(x,y)).  That is a judgement about a
-;; STATEMENT, not about arithmetic, and until 2026-09-05 it was hard-wired: the
-;; fluid-let below bound #t unconditionally, so setting `*tex-arith-prefix?*'
-;; at the REPL changed nothing and gave no hint why.  Set this to #f for infix
-;; statements; proof STEPS have always rendered infix and are unaffected.
-(define *proof-reader-statement-prefix?* #t)
+;; SETTABLE.  The statement's arithmetic renders INFIX by default, as the proof
+;; steps do: r \\cdot z, n + 1.  The ring operations of a structure print prefix
+;; (add(r)(x,y)) either way, so the two cannot be confused.  Set this to #t for
+;; prefix arithmetic in statements -- +(n,1), \\cdot(a,b); proof STEPS always
+;; render infix.  (The default was #t until 2026-12-02.)
+(define *proof-reader-statement-prefix?* #f)
 
 ;; the proposition body: structured-English statement + any internal-rep note,
 ;; with arithmetic rendered per the switch above.

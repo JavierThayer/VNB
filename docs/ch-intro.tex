@@ -329,18 +329,35 @@ mathematics.
   structures with multiple carriers and operations.
 \end{itemize}
 
-\subsection{Why MIT Scheme?}
+\subsection{Implementation languages}
+\index{implementation languages}\index{MIT Scheme}\index{Emacs Lisp}
 
-MIT~Scheme~\cite{MITScheme} was chosen for several practical reasons: the language is
-small and uniform, easy to learn and write code, free and readily
-available on all major platforms, and has a long track record of
-correctness and stability.  A further reason matters for auditing: the
-system reads its own source with the same reader it uses for
-mathematics, so the checks described in
-Section~\ref{sec:kernel-boundary} are performed on the code as parsed,
-not on its text.  Since all code is
-open source, porting to another language with AI assistance should be
-straightforward.
+The inference machinery is written in MIT~Scheme~\cite{MITScheme}: the
+reader, the kernel and its rule checkers, the library record and the proof
+certificates.  The proof construction interface, the workspace in which
+proofs are built, is written in Emacs Lisp (\texttt{emacs/}).
+
+Facilities that illustrate or present the library may be written in other
+languages, Python among them; the generators of several appendices
+(\texttt{docs/gen-*.py}) are examples.  None of them records an inference:
+the code permitted to do that is the declared list of Scheme files
+described above.
+
+Scheme is used for the inference machinery for these reasons.
+\begin{itemize}
+\item \textbf{Simple code.}  The language is small and uniform.  Formulas,
+  proof scripts and the system's own source are all s-expressions, read by
+  one reader, so the code that records an inference needs no parser of its
+  own and stays short enough to read in full.
+\item \textbf{Auditing.}  The system reads its own source with the same
+  reader it uses for mathematics, so the checks described in
+  Section~\ref{sec:kernel-boundary} are performed on the code as parsed,
+  not on its text.
+\item \textbf{Availability.}  MIT~Scheme is free, available on all major
+  platforms, and has a long record of stability.
+\end{itemize}
+Since all code is open source, porting to another language with AI
+assistance is a practical option.
 
 %% =========================================================
 

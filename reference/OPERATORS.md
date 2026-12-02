@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2272 operators: 3 functions, 11 syntax, 1325 functoids, 929 predicates, 4 undeclared.
+2279 operators: 3 functions, 11 syntax, 1331 functoids, 930 predicates, 4 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -50,7 +50,7 @@ Heads that form terms and denote nothing themselves.  There is no `+ in SET` to 
 
 ### `succ`  — syntax: the head denotes nothing
 
-## Functoids  (1325)
+## Functoids  (1331)
 
 Term-valued operators that do NOT denote an element of `SET` — the big amorphous category.  Sub-labelled by how each is declared (`kernel term-former`; `def-functoid` body; `def-by-nn-recursion`; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  `def-functor` bridges live in `STRUCTURE-INDEX.md`; `lambdoid` (the functoid binder) is a parser-level form, not a registered head.
 
@@ -1044,6 +1044,12 @@ Declared by: `cc-of-pair-def`
 
     cl2d-class(omega, ca, mu, c2df_) := class(qmod-setoid(cl2d-module(omega, ca, mu), form-null(cl2d-module(omega, ca, mu), cl2d-form(omega, ca, mu))), c2df_)
 
+### `cl2d-comp-op`  — def-functoid · function-valued
+
+> _Reads as:_  the composition operator of ucjh_ on the direct complex L^2 of ucjmu_
+
+    cl2d-comp-op(ucjom_, ucjca_, ucjmu_, ucjh_) := vnb-lambda(ucjz_, vec(cl2d-hilbert(ucjom_, ucjca_, ucjmu_)), cl2d-class(ucjom_, ucjca_, ucjmu_, vnb-lambda(pwz_, ucjom_, (choice(ucjz_))(ucjh_(pwz_)))))
+
 ### `cl2d-form`  — def-functoid · function-valued
 
 > _Reads as:_  the form (f, g) |-> integral of f conj(g) with respect to mu
@@ -1353,6 +1359,12 @@ Declared by: `cons-in-tuples` `length-cons` `makeset-cons` `nth-cons-1` `nth-con
 > _Reads as:_  the convolution operator by cvof_ on L^2(cvog_)
 
     conv-op(cvog_, cvof_) := cl2-int-op(pts(metric-group-ms(cvog_)), borel-sets(metric-group-ms(cvog_)), haar-measure(cvog_), pts(metric-group-ms(cvog_)), borel-sets(metric-group-ms(cvog_)), haar-measure(cvog_), conv-kernel(cvog_, cvof_), zero-kernel(cvog_))
+
+### `conv-op-d`  — def-functoid · function-valued
+
+> _Reads as:_  the convolution operator by ucjf_ on the direct L^2(ucjg_)
+
+    conv-op-d(ucjg_, ucjf_) := vnb-lambda(cvdz_, vec(haar-l2d(ucjg_)), cl2d-class(pts(metric-group-ms(ucjg_)), borel-sets(metric-group-ms(ucjg_)), haar-measure(ucjg_), vnb-lambda(cvdx_, pts(metric-group-ms(ucjg_)), complex-integral(pts(metric-group-ms(ucjg_)), borel-sets(metric-group-ms(ucjg_)), haar-measure(ucjg_), vnb-lambda(cvdy_, pts(metric-group-ms(ucjg_)), ucjf_((opr(ucjg_))((inv(ucjg_))(cvdy_), cvdx_)) * (choice(cvdz_))(cvdy_))))))
 
 ### `conv3`  — def-functoid · set-valued
 
@@ -3943,6 +3955,12 @@ Declared by: `fam-of-list-apply`
 > _Reads as:_  the left regular representation of lrg_
 
     left-regular(lrg_) := vnb-lambda(lra_, pts(metric-group-ms(lrg_)), cl2-comp-op(pts(metric-group-ms(lrg_)), borel-sets(metric-group-ms(lrg_)), haar-measure(lrg_), vnb-lambda(hqx_, pts(metric-group-ms(lrg_)), (opr(lrg_))((inv(lrg_))(lra_), hqx_))))
+
+### `left-regular-d`  — def-functoid · function-valued
+
+> _Reads as:_  the left regular representation of ucjg_ on the direct complex L^2
+
+    left-regular-d(ucjg_) := vnb-lambda(ucja_, pts(metric-group-ms(ucjg_)), cl2d-comp-op(pts(metric-group-ms(ucjg_)), borel-sets(metric-group-ms(ucjg_)), haar-measure(ucjg_), vnb-lambda(hqx_, pts(metric-group-ms(ucjg_)), (opr(ucjg_))((inv(ucjg_))(ucja_), hqx_))))
 
 ### `left-translate`  — def-functoid · set-valued
 
@@ -6666,6 +6684,12 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     ultraweak-dual(otv_) := op-dual(otv_, uwt(otv_))
 
+### `unif-ms`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the functions from ums_ to umt_ with the metric of uniform convergence
+
+    unif-ms(ums_, umt_) := [fun(pts(ums_), pts(umt_)), vnb-lambda([umu_, umv_], cartesian(fun(pts(ums_), pts(umt_)), fun(pts(ums_), pts(umt_))), sup-dist(ums_, umt_, umu_, umv_))]
+
 ### `union`  — kernel term-former
 
 ### `unit-act`  — def-functoid · function-valued
@@ -6715,6 +6739,12 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 ### `unit-vnrm`  — def-functoid · function-valued
 
     unit-vnrm(baa_) := vnb-lambda(bup_, unit-vec(baa_), magnitude(nth(1, bup_)) + (vnrm(baa_))(nth(2, bup_)))
+
+### `unitary-conj`  — def-functoid · function-valued
+
+> _Reads as:_  the conjugate ucju_ ucjt_ ucjr_ of the operator ucjt_, an operator on ucjw_
+
+    unitary-conj(ucjw_, ucju_, ucjr_, ucjt_) := vnb-lambda(ucjy_, vec(ucjw_), ucju_(ucjt_(ucjr_(ucjy_))))
 
 ### `unitary-group`  — def-functoid · tuple/structure-valued
 
@@ -6825,6 +6855,12 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 > _Reads as:_  the trivial representation of cgrg_ on cgrv_
 
     urep-trivial(cgrg_, cgrv_) := vnb-lambda(cgra_, pts(metric-group-ms(cgrg_)), bop-id(cgrv_))
+
+### `urep-unitary-conj`  — def-functoid · function-valued
+
+> _Reads as:_  the representation a |-> ucju_ ucjp_(a) ucjr_ of ucjg_ on ucjw_
+
+    urep-unitary-conj(ucjg_, ucjw_, ucju_, ucjr_, ucjp_) := vnb-lambda(ucja_, pts(metric-group-ms(ucjg_)), unitary-conj(ucjw_, ucju_, ucjr_, ucjp_(ucja_)))
 
 ### `ury-apx`  — kernel primitive (notation-declared, no def-*)
 
@@ -7116,7 +7152,7 @@ Declared by: `zz-ring-def`
 
     zz-units(n) := matof(n, 1, vnb-lambda([zua_, zub_], cartesian(interval(1, n), interval(1, 1)), vnb-lambda(zut_, interval(1, n), entry(unitrow(zz-ring, n, zua_), 1, zut_))))
 
-## Predicates  (929)
+## Predicates  (930)
 
 Proposition-valued operators.  Their defining axiom is an `iff` on the applied head.  Full definitions in `DEFINITIONS.md`.
 
@@ -9547,6 +9583,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-regulated-on`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  rpf_ is regulated on the interval [rpa_, rpb_]
+
+### `is-relatively-compact`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  rlca_ is relatively compact in rlcm_
 
 ### `is-removable-singularity`  — def-predicate · proposition (arity 2)
 

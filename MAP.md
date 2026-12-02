@@ -9,6 +9,7 @@ the files at the root and the structure library by theory.
 ## structure-library: _unfiled
 
 - [algnum-vocab.scm](structure-library/algnum-vocab.scm)
+- [ascoli-full-vocab.scm](structure-library/ascoli-full-vocab.scm)
 - [ba-amp-vocab.scm](structure-library/ba-amp-vocab.scm)
 - [ba-approx-vocab.scm](structure-library/ba-approx-vocab.scm)
 - [ba-baire-vocab.scm](structure-library/ba-baire-vocab.scm)
@@ -208,6 +209,7 @@ the files at the root and the structure library by theory.
 - [top-product.scm](structure-library/top-product.scm)
 - [tvs-product-line.scm](structure-library/tvs-product-line.scm)
 - [tvs-vocab.scm](structure-library/tvs-vocab.scm)
+- [uconj-vocab.scm](structure-library/uconj-vocab.scm)
 - [weak-star-separable.scm](structure-library/weak-star-separable.scm)
 - [weak-star.scm](structure-library/weak-star.scm)
 - [wot-compact-vocab.scm](structure-library/wot-compact-vocab.scm)

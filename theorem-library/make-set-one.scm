@@ -3,9 +3,9 @@
 ;;; WIRE-1130, 2026-11-30.  cg-orth.scm (compact-groups) cited ms1-intro / ms1-cases of
 ;;; theorem-library/meta-core-laws.scm, which is in the META library, outside compact-groups' imports
 ;;; (library-gate).  The two proofs and the three helpers they use are COPIED from meta-core-laws.scm
-;;; (unchanged text, under new theorem names) so that a core statement serves cg-orth; ms1-intro and
-;;; ms1-cases stay in META untouched.  Each pair is one statement under two names
-;;; (proven-duplicate-audit, warn-only; declared alternatives).  Nothing asserted.
+;;; (unchanged text, under new theorem names) so that a core statement serves cg-orth.  Nothing asserted.
+;;; 2026-12-01: this file loads just before meta-core-laws; ms1-intro / ms1-cases are retired there and
+;;; META cites make-set-one-in / make-set-one-eq.  One name per statement.
 
 ;; ---- helpers copied from meta-core-laws.scm
 (define (mc-ms-entry! a l)

@@ -1897,21 +1897,87 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 \noindent\textbf{Deviation from the notes.} Y is any metric space; uniform and pointwise convergence are CONVERGES-UNIFORMLY-TO / CONVERGES-PTWISE-TO (new). E is IS-EQUICONTINUOUS-SET (new, neighbourhoods taken to be balls) and the statement is about a sequence fam in FUN(NN, E); the limit g is any function X -$>$ Y, not assumed in E (the notes' 'we may assume f in E' is not needed).
 %
 \renewcommand{\thethm}{3.34}
-\begin{prop}[{Ascoli-Arzela}]\label{thm:ascoli-arzela-sequential}
+\begin{prop}[{Ascoli-Arzela}]\label{thm:ascoli-arzela}
 %
 \leavevmode
+\vnbpart{\texttt{ascoli-arzela}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall s, t, a. \\ \quad \operatorname{is\text{-}compact}(s) \wedge \\ \quad \operatorname{is\text{-}compact}(t) \wedge \\ \quad a \subseteq (\operatorname{pts}(s) \to \operatorname{pts}(t)) \wedge \\ \quad \forall e \in a.\; \operatorname{is\text{-}continuous}(s, t, e) \Rightarrow \\ \quad \quad \operatorname{is\text{-}relatively\text{-}compact}(\operatorname{unif\text{-}ms}(s, t), a) \Leftrightarrow \operatorname{is\text{-}equicontinuous\text{-}set}(s, t, a) \end{array}}
+\vnbpart{\texttt{ascoli-arzela-sufficiency}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall s, t, a. \\ \quad (\operatorname{is\text{-}compact}(s) \wedge (\operatorname{is\text{-}compact}(t) \wedge \operatorname{is\text{-}equicontinuous\text{-}set}(s, t, a))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}relatively\text{-}compact}(\operatorname{unif\text{-}ms}(s, t), a) \end{array}}
+\vnbpart{\texttt{ascoli-arzela-necessity}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall s, t, a. \\ \quad \operatorname{is\text{-}compact}(s) \wedge \\ \quad \operatorname{is\text{-}compact}(t) \wedge \\ \quad \forall e \in a.\; \operatorname{is\text{-}continuous}(s, t, e) \wedge \\ \quad \operatorname{is\text{-}relatively\text{-}compact}(\operatorname{unif\text{-}ms}(s, t), a) \Rightarrow \\ \quad \quad \operatorname{is\text{-}equicontinuous\text{-}set}(s, t, a) \end{array}}
+\vnbpart{\texttt{ascoli-arzela-seq}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall s, t, a. \\ \quad \operatorname{is\text{-}compact}(s) \wedge \\ \quad \operatorname{is\text{-}compact}(t) \wedge \\ \quad a \subseteq (\operatorname{pts}(s) \to \operatorname{pts}(t)) \wedge \\ \quad \forall e \in a.\; \operatorname{is\text{-}continuous}(s, t, e) \Rightarrow \\ \quad \quad \forall m \in (\mathbb{N} \to a). \exists b. \\ \quad \quad \quad (\operatorname{strictly\text{-}mono\text{-}nn}(b) \wedge \exists g.\; \operatorname{converges\text{-}uniformly\text{-}to}(s, t, \operatorname{subseq}(m, b), g)) \\ \quad \quad \Leftrightarrow\; \operatorname{is\text{-}equicontinuous\text{-}set}(s, t, a) \end{array}}
+\vnbpart{\texttt{unif-ms-is-metric-space}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall s, t. \\ \quad (\operatorname{is\text{-}metric\text{-}space}(s) \wedge \operatorname{is\text{-}compact}(t)) \Rightarrow \operatorname{is\text{-}metric\text{-}space}(\operatorname{unif\text{-}ms}(s, t)) \end{array}}
+\vnbpart{\texttt{relatively-compact-seq}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall s, a.; \forall m \in (\mathbb{N} \to a). \\ \quad \operatorname{is\text{-}relatively\text{-}compact}(s, a) \Rightarrow  \\ \quad \quad \exists b. \\ \quad \quad \quad \operatorname{strictly\text{-}mono\text{-}nn}(b) \wedge \exists l.\; \operatorname{converges\text{-}to}(s, \operatorname{subseq}(m, b), l) \end{array}}
+\vnbpart{\texttt{seq-relatively-compact}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall s, a. \\ \quad \operatorname{is\text{-}metric\text{-}space}(s) \wedge \\ \quad a \subseteq \operatorname{pts}(s) \wedge \\ \quad \forall m \in (\mathbb{N} \to a). \exists b. \\ \quad \quad \operatorname{strictly\text{-}mono\text{-}nn}(b) \wedge \exists l.\; \operatorname{converges\text{-}to}(s, \operatorname{subseq}(m, b), l) \Rightarrow \\ \quad \quad \operatorname{is\text{-}relatively\text{-}compact}(s, a) \end{array}}
 \vnbpart{\texttt{ascoli-arzela-sequential}}
 \vnbstmt{\begin{array}{@{}l@{}} \forall s, m. \\ \quad \operatorname{is\text{-}compact}(s) \wedge \\ \quad \exists x.\; (x \in \operatorname{pts}(s)) \wedge \\ \quad m \in (\mathbb{N} \to (\operatorname{pts}(s) \to \mathbb{R})) \wedge \\ \quad \forall k \in \mathbb{N}.\; \operatorname{is\text{-}continuous}(s, \operatorname{rr\text{-}ms}, m(k)) \wedge \\ \quad \operatorname{is\text{-}equicontinuous}(s, \operatorname{rr\text{-}ms}, m) \wedge \\ \quad \operatorname{pointwise\text{-}bounded}(s, m) \Rightarrow \\ \quad \quad \exists l. \\ \quad \quad \quad \operatorname{strictly\text{-}mono\text{-}nn}(l) \wedge \\ \quad \quad \quad \exists g \in (\operatorname{pts}(s) \to \mathbb{R}). \\ \quad \quad \quad \quad \operatorname{is\text{-}continuous}(s, \operatorname{rr\text{-}ms}, g) \wedge \operatorname{converges\text{-}uniformly}(s, \operatorname{subseq}(m, l), g) \end{array}}
-\vnbpart{\texttt{ascoli-sequential-from-diagonal}}
-\vnbstmt{\begin{array}{@{}l@{}} \forall s, m. \\ \quad \operatorname{is\text{-}compact}(s) \wedge \\ \quad \exists x.\; (x \in \operatorname{pts}(s)) \wedge \\ \quad m \in (\mathbb{N} \to (\operatorname{pts}(s) \to \mathbb{R})) \wedge \\ \quad \forall k \in \mathbb{N}.\; \operatorname{is\text{-}continuous}(s, \operatorname{rr\text{-}ms}, m(k)) \wedge \\ \quad \operatorname{is\text{-}equicontinuous}(s, \operatorname{rr\text{-}ms}, m) \wedge \\ \quad \operatorname{pointwise\text{-}bounded}(s, m) \wedge \\ \quad \forall q. \\ \quad \quad \operatorname{is\text{-}dense\text{-}seq}(s, q) \Rightarrow  \\ \quad \quad \quad \exists l.\; (\operatorname{strictly\text{-}mono\text{-}nn}(l) \wedge \operatorname{converges\text{-}on}(s, \operatorname{subseq}(m, l), q)) \Rightarrow \\ \quad \quad \exists l. \\ \quad \quad \quad \operatorname{strictly\text{-}mono\text{-}nn}(l) \wedge \\ \quad \quad \quad \exists g \in (\operatorname{pts}(s) \to \mathbb{R}). \\ \quad \quad \quad \quad \operatorname{is\text{-}continuous}(s, \operatorname{rr\text{-}ms}, g) \wedge \operatorname{converges\text{-}uniformly}(s, \operatorname{subseq}(m, l), g) \end{array}}
-\vnbpart{\texttt{ascoli-pointwise-diagonal}}
-\vnbstmt{\begin{array}{@{}l@{}} \forall s, m, q. \\ \quad (\operatorname{pointwise\text{-}bounded}(s, m) \wedge \operatorname{is\text{-}dense\text{-}seq}(s, q)) \Rightarrow  \\ \quad \quad \exists l.\; (\operatorname{strictly\text{-}mono\text{-}nn}(l) \wedge \operatorname{converges\text{-}on}(s, \operatorname{subseq}(m, l), q)) \end{array}}
 %
 \end{prop}
 %
 \begin{proof}
 %
 The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{\vnbproofpart{\texttt{ascoli-arzela}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ascoli-\allowbreak{}full.scm} --- 9 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{ascoli-arzela-sufficiency}, \texttt{ascoli-arzela-necessity}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{ascoli-arzela-sufficiency}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ascoli-\allowbreak{}full.scm} --- 45 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{unif-ms-is-metric-space}, \texttt{unif-ms-pts}, \texttt{ascoli-equicont-subseq-uniform}, \texttt{unif-ms-seq-iff}, \texttt{seq-relatively-compact}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{ascoli-arzela-necessity}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ascoli-\allowbreak{}full.scm} --- 41 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{unif-ms-pts}, \texttt{relatively-compact-seq}, \texttt{unif-ms-seq-iff}, \texttt{ascoli-subseq-uniform-equicont}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{ascoli-arzela-seq}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ascoli-\allowbreak{}full.scm} --- 25 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{ascoli-subseq-uniform-equicont}, \texttt{ascoli-equicont-subseq-uniform}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{crs}, \texttt{arith}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{unif-ms-is-metric-space}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ascoli-\allowbreak{}full.scm} --- 396 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{compact-dist-bound}, \texttt{unif-ms-fun-set}, \texttt{unif-ms-pts}, \texttt{unif-ms-dist-fun}, \texttt{fun-apply-type-c}, \texttt{sup-dist-bound}, \texttt{cartesian-set-iff}, \texttt{membership-implies-sethood}, \texttt{unif-ms-dist}, \texttt{rr-zero-in}, \texttt{metric-self-zero}, \texttt{metric-dist-real}, \texttt{rr-leq-antisymmetric}, \texttt{fun-codomain-iff}, \texttt{sup-dist-upper}, \texttt{metric-pos}, \texttt{metric-zero-eq}, \texttt{fun-domain-extensionality}, \texttt{metric-sym}, \texttt{rr-add-in-rr}, \texttt{metric-triangle}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{relatively-compact-seq}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ascoli-\allowbreak{}full.scm} --- 77 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{closure-in-carrier}, \texttt{closure-is-set}, \texttt{closure-contains}, \texttt{closure-is-closed}, \texttt{subspace-is-metric-space}, \texttt{subspace-pts}, \texttt{compact-implies-seq-compact}, \texttt{fun-codomain-superset}, \texttt{nn-is-set}, \texttt{fun-apply-type-c}, \texttt{subspace-converges-to}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{seq-relatively-compact}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/ascoli-\allowbreak{}full.scm} --- 232 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{closure-in-carrier}, \texttt{closure-is-set}, \texttt{closure-contains}, \texttt{closure-is-closed}, \texttt{subspace-is-metric-space}, \texttt{subspace-pts}, \texttt{ms-pts-is-set}, \texttt{subclass-of-set-is-set}, \texttt{nn-is-set}, \texttt{fun-apply-type-c}, \texttt{nn-recip-succ-pos}, \texttt{fom-closure-near}, \texttt{rmm-nn-choice}, \texttt{fun-codomain-superset}, \texttt{rr-pos-halvable}, \texttt{rr-lt-of-pos-rr}, \texttt{rr-pos-rr-in-rr}, \texttt{recip-succ-small}, \texttt{nn-add-closed}, \texttt{nn-in-rr}, \texttt{nn-zero-le}, \texttt{strictly-mono-ge-id}, \texttt{subseq-apply}, \texttt{subset-mem-fwd}, \texttt{metric-triangle}, \texttt{metric-dist-real}, \texttt{closed-limit-in}, \texttt{subspace-converges-to}, \texttt{seq-compact-implies-compact}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
 %
 \vnbprf{\vnbproofpart{\texttt{ascoli-arzela-sequential}}}
 %
@@ -1921,25 +1987,9 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 \vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
 %
-\vnbprf{\vnbproofpart{\texttt{ascoli-sequential-from-diagonal}}}
-%
-\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/rake-\allowbreak{}ascoli.scm} --- 91 recorded steps.}
-%
-\vnbprf{\textbf{Lemmas.} \texttt{compact-metric-is-separable}, \texttt{nn-is-set}, \texttt{fun-apply-type-c}, \texttt{subseq-apply}, \texttt{equicont-subseq}, \texttt{ascoli-dense-bridge}.}
-%
-\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
-%
-\vnbprf{\vnbproofpart{\texttt{ascoli-pointwise-diagonal}}}
-%
-\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/rake-\allowbreak{}ascoli-\allowbreak{}diagonal.scm} --- 224 recorded steps.}
-%
-\vnbprf{\textbf{Lemmas.} \texttt{rr-is-metric-space}, \texttt{fun-apply-type-c}, \texttt{nn-is-set}, \texttt{bounded-block-converges}, \texttt{inf-subsets-is-set}, \texttt{nn-in-inf-subsets}, \texttt{dc-on-nn-pred}, \texttt{nn-succ-closed}, \texttt{diagonalization}, \texttt{coord-block-estimate}, \texttt{subseq-is-fun}, \texttt{subseq-apply}, \texttt{converges-to-transfer}.}
-%
-\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
-%
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} A SEQUENTIAL form, not the notes' relative compactness in the topology of uniform convergence: the library states that an equicontinuous, pointwise-bounded sequence of continuous functions on a compact X has a subsequence converging UNIFORMLY to a continuous limit. Four differences. (a) Y is fixed to rr-ms; the notes allow any compact metric Y. (b) pointwise-bounded(s, fam) is an added hypothesis, free in the notes because Y is compact. (c) X must be INHABITED -- forsome x, x in pts(s) -- an added guard against the empty metric space. (d) Only SUFFICIENCY is proven; the notes' necessity half, that a relatively compact set is equicontinuous, is absent, and with no relative-compactness notion in the library it cannot be stated.
+\noindent\textbf{Deviation from the notes.} One missing guard, on necessity: ascoli-arzela assumes every f in E is continuous (E inside C(X, Y)). Without it necessity is false: X = Y = [0,1] and E = \{the indicator of [1/2,1]\} is compact, hence relatively compact, but not equicontinuous at 1/2. Sufficiency (ascoli-arzela-sufficiency) holds for any set of functions X --$>$ Y. The topology of uniform convergence is the metric unif-ms(s, t), the sup distance on all functions pts(s) --$>$ pts(t); relatively compact means the closure is compact (is-relatively-compact). ascoli-arzela-seq is the same iff with 'every sequence in E has a uniformly convergent subsequence'; ascoli-arzela-sequential is the older real-valued, pointwise-bounded instance.
 %
 \renewcommand{\thethm}{3.36}
 \begin{lem}[{Equicontinuous sequence converging on a dense set converges everywhere, with continuous limit}]\label{thm:ascoli-dense-bridge}
@@ -9075,7 +9125,7 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 \noindent\textbf{Deviation from the notes.} PROVEN 2026-10-14: CC-HOL-BOUNDED(u, a) (a subset of H(u), with a bound M\_n on every K\_n) gives equicontinuity of a at every point of u. The proof uses Cauchy's estimate on a disc, not the integral over a triangle (3.41) of the notes.
 %
 \renewcommand{\thethm}{5.10}
-\begin{thm}[{Ascoli-Arzela}]\label{thm:complex-analysis-5.10}
+\begin{thm}[{Ascoli-Arzela}]\label{thm:ascoli-arzela-sequential}
 %
 \leavevmode
 \vnbpart{\texttt{ascoli-arzela-sequential}}
@@ -23317,9 +23367,57 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 \noindent\textbf{Deviation from the notes.} th-main Teorema 3.1 / Corolario 3.3 form (TH3-A4, TH3-SORT), T compact (IS-COMPACT-OP) and self-adjoint on a Hilbert space v: an orthonormal BASIS (ix, e) of eigenvectors with real eigenvalues lm, T x = sum\_i lm\_i $<$x | e\_i$>$ e\_i (unordered sum), the indices with lm\_i /= 0 countable and, by sa-eigen-normalized, listed in nonincreasing modulus by NN or by a finite segment (the notes' M). Items (1) (H0 = closed span of the e\_i with lm\_i /= 0 is invariant) and (2) (T = 0 on H0-perp) are one step from the expansion and are not stated separately. Also: ||T|| or -||T|| is an eigenvalue (sa-norm-eigenvalue); each eigenspace of a nonzero eigenvalue is finite dimensional (eigenspace-onb-finite); finitely many eigenvalues of modulus $>$= r (compact-eigen-large-finite).
 %
 \renewcommand{\thethm}{2.7}
-\begin{thm}[{Peter-Weyl: L\textasciicircum{}2(G) is a Hilbert sum of finite-dimensional irreducible invariant subspaces}]\label{thm:compact-groups-2.7}
+\begin{thm}[{Peter-Weyl: L\textasciicircum{}2(G) is a Hilbert sum of finite-dimensional irreducible invariant subspaces}]\label{thm:left-regular-d-is-urep}
 %
 \leavevmode
+\vnbpart{\texttt{left-regular-d-is-urep}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}urep}(g, L^2({g}; \mathbb{C}), L_{g}) \end{array}}
+\vnbpart{\texttt{left-regular-d-value}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, a. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge (\operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge (a \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g))))) \Rightarrow  \\ \quad \quad L_{g}(a) \\ \quad \quad =\; C_{(\lambda x \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; \operatorname{opr}(g)(\operatorname{inv}(g)(a), x))} \end{array}}
+\vnbpart{\texttt{left-regular-d-conj}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, a. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge (\operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge (a \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g))))) \Rightarrow  \\ \quad \quad L_{g}(a) \\ \quad \quad =\; {\operatorname{cl2\text{-}to\text{-}cl2d}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), \mu_{g})}\,{L_{g}(a)}\,{\operatorname{cl2d\text{-}to\text{-}cl2}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), \mu_{g})} \end{array}}
+\vnbpart{\texttt{conv-op-d-conj}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, f. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge (\operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge (f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g))))) \Rightarrow  \\ \quad \quad K^{D}_{f} \\ \quad \quad =\; {\operatorname{cl2\text{-}to\text{-}cl2d}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), \mu_{g})}\,{K_{f}}\,{\operatorname{cl2d\text{-}to\text{-}cl2}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), \mu_{g})} \end{array}}
+\vnbpart{\texttt{conv-op-d-bounded}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, f. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge (\operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge (f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g))))) \Rightarrow  \\ \quad \quad K^{D}_{f} \in L({L^2({g}; \mathbb{C})}, {L^2({g}; \mathbb{C})}) \end{array}}
+\vnbpart{\texttt{conv-op-d-commutes-left-regular}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, f, a, z. \\ \quad \operatorname{is\text{-}metric\text{-}group}(g) \wedge \\ \quad \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad a \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad z \in \operatorname{vec}(L^2({g}; \mathbb{C})) \Rightarrow \\ \quad \quad K^{D}_{f}(L_{g}(a)(z)) = L_{g}(a)(K^{D}_{f}(z)) \end{array}}
+\vnbpart{\texttt{conv-op-d-self-adjoint}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, f. \\ \quad \operatorname{is\text{-}metric\text{-}group}(g) \wedge \\ \quad \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad \forall x \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; (f(\operatorname{inv}(g)(x)) = f(x)) \Rightarrow \\ \quad \quad \operatorname{is\text{-}self\text{-}adjoint\text{-}op}(L^2({g}; \mathbb{C}), K^{D}_{f}) \end{array}}
+\vnbpart{\texttt{conv-op-d-compact}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, f. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge (\operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge (f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g))))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}compact\text{-}op}(L^2({g}; \mathbb{C}), L^2({g}; \mathbb{C}), K^{D}_{f}) \end{array}}
+\vnbpart{\texttt{conv-op-d-eigenspace-finite}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, f, c. \\ \quad \operatorname{is\text{-}metric\text{-}group}(g) \wedge \\ \quad \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad c \in \mathbb{C} \wedge \\ \quad \neg (c = 0) \Rightarrow \\ \quad \quad |\operatorname{canon\text{-}onb}(\operatorname{sub\text{-}cips}(L^2({g}; \mathbb{C}), N_{c}({K^{D}_{f}})))| \in \mathbb{N} \end{array}}
+\vnbpart{\texttt{conv-op-d-eigenspace-image}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, f, c. \\ \quad \operatorname{is\text{-}metric\text{-}group}(g) \wedge \\ \quad \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad c \in \mathbb{C} \Rightarrow \\ \quad \quad N_{c}({K^{D}_{f}}) \\ \quad \quad =\; \operatorname{image}(\operatorname{cl2\text{-}to\text{-}cl2d}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), \mu_{g}), \\ \quad \quad \quad N_{c}({K_{f}})) \end{array}}
+\vnbpart{\texttt{conv-op-d-eigenspace-invariant}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, f, a, c, x. \\ \quad \operatorname{is\text{-}metric\text{-}group}(g) \wedge \\ \quad \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad f \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad a \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)) \wedge \\ \quad c \in \mathbb{C} \wedge \\ \quad x \in N_{c}({K^{D}_{f}}) \Rightarrow \\ \quad \quad L_{g}(a)(x) \in N_{c}({K^{D}_{f}}) \end{array}}
+\vnbpart{\texttt{cl2d-comp-op-conj}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall m, a, u, h. \\ \quad (\operatorname{is\text{-}measure}(m, a, u) \wedge (\operatorname{is\text{-}measurable\text{-}map}(m, a, m, a, h) \wedge (\operatorname{push\text{-}forward}(m, a, u, h) = u))) \Rightarrow  \\ \quad \quad C_{h} \\ \quad \quad =\; {\operatorname{cl2\text{-}to\text{-}cl2d}(m, a, u)}\,{C_{h}}\,{\operatorname{cl2d\text{-}to\text{-}cl2}(m, a, u)} \end{array}}
+\vnbpart{\texttt{cl2d-int-op-conj-apply}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall m, a, u, k, b, c, z. \\ \quad \operatorname{is\text{-}measure}(m, a, u) \wedge \\ \quad \operatorname{is\text{-}finite\text{-}measure}(m, a, u) \wedge \\ \quad k \in \operatorname{l2\text{-}set}((m \times m), \operatorname{product\text{-}sigma}(m, a, m, a), \operatorname{product\text{-}measure}(m, a, u, m, a, u)) \wedge \\ \quad b \in \operatorname{l2\text{-}set}((m \times m), \operatorname{product\text{-}sigma}(m, a, m, a), \operatorname{product\text{-}measure}(m, a, u, m, a, u)) \wedge \\ \quad \forall w \in (m \times m).\; (b(w) = 0) \wedge \\ \quad c \in \mathbb{R} \wedge \\ \quad 0 \leq c \wedge \\ \quad \forall w \in (m \times m).\; (\lvert k(w) \rvert \leq c) \wedge \\ \quad z \in \operatorname{vec}(L^2({m}, {u}; \mathbb{C})) \Rightarrow \\ \quad \quad (\lambda x \in m.\; \\ \quad \quad \quad \operatorname{complex\text{-}integral}(m, a, u, (\lambda y \in m.\; (\operatorname{fn\text{-}x\text{-}section}(m, k, x)(y) \cdot \varepsilon(z)(y))))) \\ \quad \quad \in\; (m \to \mathbb{C}) \wedge \\ \quad \quad \operatorname{cl2\text{-}to\text{-}cl2d}(m, a, u)(T_{{k} + i {b}}(\operatorname{cl2d\text{-}to\text{-}cl2}(m, a, u)(z))) \\ \quad \quad =\; [{(\lambda x \in m.\; \operatorname{complex\text{-}integral}(m, a, u, (\lambda y \in m.\; (\operatorname{fn\text{-}x\text{-}section}(m, k, x)(y) \cdot \varepsilon(z)(y)))))}] \end{array}}
+\vnbpart{\texttt{kernel-apply-at-integrable}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall s, a, u, b, c, d, k, i, x. \\ \quad \operatorname{is\text{-}measure}(s, a, u) \wedge \\ \quad \operatorname{is\text{-}measure}(b, c, d) \wedge \\ \quad \operatorname{is\text{-}sigma\text{-}finite}(s, a, u) \wedge \\ \quad \operatorname{is\text{-}sigma\text{-}finite}(b, c, d) \wedge \\ \quad k \in \operatorname{l2\text{-}set}((s \times b), \operatorname{product\text{-}sigma}(s, a, b, c), \operatorname{product\text{-}measure}(s, a, u, b, c, d)) \wedge \\ \quad i \in \operatorname{l2\text{-}set}(b, c, d) \wedge \\ \quad x \in s \wedge \\ \quad \operatorname{is\text{-}integrable}(b, c, d, (\lambda \mathit{lx} \in b.\; (\operatorname{fn\text{-}x\text{-}section}(b, k, x)(\mathit{lx}) \cdot i(\mathit{lx})))) \Rightarrow \\ \quad \quad \int {k}(\cdot, y)\, {i}(y)\, d{d}(y)(x) \\ \quad \quad =\; \operatorname{rintegral}(b, c, d, (\lambda \mathit{lx} \in b.\; (\operatorname{fn\text{-}x\text{-}section}(b, k, x)(\mathit{lx}) \cdot i(\mathit{lx})))) \end{array}}
+\vnbpart{\texttt{urep-unitary-conj-is-urep}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, v, w, u, r, p. \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(w) \wedge \\ \quad \operatorname{is\text{-}unitary\text{-}op}(v, w, u) \wedge \\ \quad r \in (\operatorname{vec}(w) \to \operatorname{vec}(v)) \wedge \\ \quad \forall \mathit{ucjp} \in \operatorname{vec}(w).\; (u(r(\mathit{ucjp})) = \mathit{ucjp}) \wedge \\ \quad \forall q \in \operatorname{vec}(v).\; (r(u(q)) = q) \wedge \\ \quad \operatorname{is\text{-}hilbert\text{-}space}(w) \wedge \\ \quad \operatorname{is\text{-}urep}(g, v, p) \Rightarrow \\ \quad \quad \operatorname{is\text{-}urep}(g, w, \operatorname{urep\text{-}unitary\text{-}conj}(g, w, u, r, p)) \end{array}}
+\vnbpart{\texttt{urep-unitary-conj-invariant-iff}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g, v, w, u, r, p, k. \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(w) \wedge \\ \quad \operatorname{is\text{-}unitary\text{-}op}(v, w, u) \wedge \\ \quad r \in (\operatorname{vec}(w) \to \operatorname{vec}(v)) \wedge \\ \quad \forall \mathit{ucjp} \in \operatorname{vec}(w).\; (u(r(\mathit{ucjp})) = \mathit{ucjp}) \wedge \\ \quad \forall q \in \operatorname{vec}(v).\; (r(u(q)) = q) \wedge \\ \quad \operatorname{is\text{-}urep}(g, v, p) \wedge \\ \quad k \subseteq \operatorname{vec}(v) \Rightarrow \\ \quad \quad \forall b \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), c \in k.\; (p(b)(c) \in k) \\ \quad \quad \Leftrightarrow\; \forall b \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), c \in \operatorname{image}(u, k). \\ \quad \quad \quad \operatorname{urep\text{-}unitary\text{-}conj}(g, w, u, r, p)(b)(c) \in \operatorname{image}(u, k) \end{array}}
+\vnbpart{\texttt{unitary-conj-bounded}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, w, u, r, t. \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(w) \wedge \\ \quad \operatorname{is\text{-}unitary\text{-}op}(v, w, u) \wedge \\ \quad r \in (\operatorname{vec}(w) \to \operatorname{vec}(v)) \wedge \\ \quad \forall p \in \operatorname{vec}(w).\; (u(r(p)) = p) \wedge \\ \quad \forall q \in \operatorname{vec}(v).\; (r(u(q)) = q) \wedge \\ \quad t \in L({v}, {v}) \Rightarrow \\ \quad \quad {u}\,{t}\,{r} \in L({w}, {w}) \end{array}}
+\vnbpart{\texttt{unitary-conj-self-adjoint}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, w, u, r, t. \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(w) \wedge \\ \quad \operatorname{is\text{-}unitary\text{-}op}(v, w, u) \wedge \\ \quad r \in (\operatorname{vec}(w) \to \operatorname{vec}(v)) \wedge \\ \quad \forall p \in \operatorname{vec}(w).\; (u(r(p)) = p) \wedge \\ \quad \forall q \in \operatorname{vec}(v).\; (r(u(q)) = q) \wedge \\ \quad \operatorname{is\text{-}self\text{-}adjoint\text{-}op}(v, t) \Rightarrow \\ \quad \quad \operatorname{is\text{-}self\text{-}adjoint\text{-}op}(w, {u}\,{t}\,{r}) \end{array}}
+\vnbpart{\texttt{unitary-conj-compact}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, w, u, r, t. \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(w) \wedge \\ \quad \operatorname{is\text{-}unitary\text{-}op}(v, w, u) \wedge \\ \quad r \in (\operatorname{vec}(w) \to \operatorname{vec}(v)) \wedge \\ \quad \forall p \in \operatorname{vec}(w).\; (u(r(p)) = p) \wedge \\ \quad \forall q \in \operatorname{vec}(v).\; (r(u(q)) = q) \wedge \\ \quad \operatorname{is\text{-}compact\text{-}op}(v, v, t) \Rightarrow \\ \quad \quad \operatorname{is\text{-}compact\text{-}op}(w, w, {u}\,{t}\,{r}) \end{array}}
+\vnbpart{\texttt{unitary-conj-eigenspace-image}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, w, u, r, t, c. \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(w) \wedge \\ \quad \operatorname{is\text{-}unitary\text{-}op}(v, w, u) \wedge \\ \quad r \in (\operatorname{vec}(w) \to \operatorname{vec}(v)) \wedge \\ \quad \forall p \in \operatorname{vec}(w).\; (u(r(p)) = p) \wedge \\ \quad \forall q \in \operatorname{vec}(v).\; (r(u(q)) = q) \wedge \\ \quad t \in (\operatorname{vec}(v) \to \operatorname{vec}(v)) \wedge \\ \quad c \in \mathbb{C} \Rightarrow \\ \quad \quad N_{c}({{u}\,{t}\,{r}}) = \operatorname{image}(u, N_{c}({t})) \end{array}}
+\vnbpart{\texttt{unitary-conj-eigenspace-finite}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall v, w, u, r, t, c. \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge \\ \quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(w) \wedge \\ \quad \operatorname{is\text{-}unitary\text{-}op}(v, w, u) \wedge \\ \quad r \in (\operatorname{vec}(w) \to \operatorname{vec}(v)) \wedge \\ \quad \forall p \in \operatorname{vec}(w).\; (u(r(p)) = p) \wedge \\ \quad \forall q \in \operatorname{vec}(v).\; (r(u(q)) = q) \wedge \\ \quad \operatorname{is\text{-}compact\text{-}op}(v, v, t) \wedge \\ \quad c \in \mathbb{C} \wedge \\ \quad \neg (c = 0) \Rightarrow \\ \quad \quad |\operatorname{canon\text{-}onb}(\operatorname{sub\text{-}cips}(w, N_{c}({{u}\,{t}\,{r}})))| \in \mathbb{N} \end{array}}
+\vnbpart{\texttt{haar-l2d-hilbert}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}hilbert\text{-}space}(L^2({g}; \mathbb{C})) \end{array}}
+\vnbpart{\texttt{haar-l2d-cont-dense}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}dense}(\operatorname{ip\text{-}metric\text{-}space}(L^2({g}; \mathbb{C})), \\ \quad \quad \quad \{k \in \operatorname{vec}(L^2({\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g))}, {\mu_{g}}; \mathbb{C})) : \exists a, b \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; (k = [{(\lambda x \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; (a(x) + (+i \cdot b(x))))}])\}) \end{array}}
+\vnbpart{\texttt{haar-l2d-bridge-unitary}}
+\vnbstmt{\begin{array}{@{}l@{}} \forall g. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}unitary\text{-}op}(L^2({g}), L^2({g}; \mathbb{C}), \\ \quad \quad \quad \operatorname{cl2\text{-}to\text{-}cl2d}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), \mu_{g})) \end{array}}
 \vnbpart{\texttt{left-regular-is-urep}}
 \vnbstmt{\begin{array}{@{}l@{}} \forall g. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}urep}(g, L^2({g}), L_{g}) \end{array}}
 \vnbpart{\texttt{conv-op-bounded}}
@@ -23366,18 +23464,204 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 \vnbstmt{\begin{array}{@{}l@{}} \forall s, c, u, d, g, h, k, a, b, f. \\ \quad \operatorname{is\text{-}measure}(s, c, u) \wedge \\ \quad \operatorname{is\text{-}measure}(d, g, h) \wedge \\ \quad \operatorname{is\text{-}sigma\text{-}finite}(s, c, u) \wedge \\ \quad \operatorname{is\text{-}sigma\text{-}finite}(d, g, h) \wedge \\ \quad k \in \operatorname{l2\text{-}set}((s \times d), \operatorname{product\text{-}sigma}(s, c, d, g), \operatorname{product\text{-}measure}(s, c, u, d, g, h)) \wedge \\ \quad a \in \operatorname{l2\text{-}set}(s, c, u) \wedge \\ \quad b \in \operatorname{l2\text{-}set}(d, g, h) \wedge \\ \quad \forall \mathit{ktx} \in s, y \in d.\; (k({[}\mathit{ktx}, y]) = (a(\mathit{ktx}) \cdot b(y))) \wedge \\ \quad f \in \operatorname{l2\text{-}set}(d, g, h) \Rightarrow \\ \quad \quad \exists n. \\ \quad \quad \quad \operatorname{is\text{-}null\text{-}set}(s, c, u, n) \wedge \\ \quad \quad \quad \forall x \in s. \\ \quad \quad \quad \quad \neg (x \in n) \Rightarrow  \\ \quad \quad \quad \quad \quad \int {k}(\cdot, y)\, {f}(y)\, d{h}(y)(x) = (a(x) \cdot \operatorname{rintegral}(d, g, h, (\lambda \mathit{lx} \in d.\; (f(\mathit{lx}) \cdot b(\mathit{lx}))))) \end{array}}
 \vnbpart{\texttt{l2-uniform-diff-integral-le}}
 \vnbstmt{\begin{array}{@{}l@{}} \forall m, a, u, f, g, e. \\ \quad \operatorname{is\text{-}finite\text{-}measure}(m, a, u) \wedge \\ \quad f \in \operatorname{l2\text{-}set}(m, a, u) \wedge \\ \quad g \in \operatorname{l2\text{-}set}(m, a, u) \wedge \\ \quad e \in \mathbb{R} \wedge \\ \quad \forall x \in m.\; (\lvert (f(x) - g(x)) \rvert \leq e) \Rightarrow \\ \quad \quad \operatorname{integral}(m, a, u, (\lambda \mathit{lx} \in m.\; ((f(\mathit{lx}) - g(\mathit{lx})) \cdot (f(\mathit{lx}) - g(\mathit{lx}))))) \leq ((e \cdot e) \cdot u(m)) \end{array}}
-\vnbpart{\texttt{haar-l2d-hilbert}}
-\vnbstmt{\begin{array}{@{}l@{}} \forall g. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}hilbert\text{-}space}(L^2({g}; \mathbb{C})) \end{array}}
-\vnbpart{\texttt{haar-l2d-cont-dense}}
-\vnbstmt{\begin{array}{@{}l@{}} \forall g. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}dense}(\operatorname{ip\text{-}metric\text{-}space}(L^2({g}; \mathbb{C})), \\ \quad \quad \quad \{k \in \operatorname{vec}(L^2({\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g))}, {\mu_{g}}; \mathbb{C})) : \exists a, b \in \operatorname{cont\text{-}fns}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; (k = [{(\lambda x \in \operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)).\; (a(x) + (+i \cdot b(x))))}])\}) \end{array}}
-\vnbpart{\texttt{haar-l2d-bridge-unitary}}
-\vnbstmt{\begin{array}{@{}l@{}} \forall g. \\ \quad (\operatorname{is\text{-}metric\text{-}group}(g) \wedge \operatorname{is\text{-}compact}(\operatorname{metric\text{-}group\text{-}ms}(g))) \Rightarrow  \\ \quad \quad \operatorname{is\text{-}unitary\text{-}op}(L^2({g}), L^2({g}; \mathbb{C}), \\ \quad \quad \quad \operatorname{cl2\text{-}to\text{-}cl2d}(\operatorname{pts}(\operatorname{metric\text{-}group\text{-}ms}(g)), \operatorname{borel\text{-}sets}(\operatorname{metric\text{-}group\text{-}ms}(g)), \mu_{g})) \end{array}}
 %
 \end{thm}
 %
 \begin{proof}
 %
 The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{\vnbproofpart{\texttt{left-regular-d-is-urep}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 184 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{haar-measure-is-haar}, \texttt{haar-l2-unfold}, \texttt{haar-l2d-unfold}, \texttt{cl2-hilbert-is-cips}, \texttt{cl2d-hilbert-is-cips}, \texttt{haar-l2-hilbert}, \texttt{haar-l2d-hilbert}, \texttt{haar-l2d-bridge-unitary}, \texttt{cl2d-bridge-unitary}, \texttt{cl2d-u-type}, \texttt{cl2d-w-after-u}, \texttt{cl2d-u-after-w}, \texttt{left-regular-is-urep}, \texttt{urep-unitary-conj-is-urep}, \texttt{urep-fun}, \texttt{left-regular-d-value}, \texttt{left-regular-d-conj}, \texttt{left-regular-unitary}, \texttt{unitary-conj-unitary}, \texttt{fun-codomain-iff}, \texttt{urep-unitary-conj-value}, \texttt{urep-bounded}, \texttt{bop-fun}, \texttt{unitary-conj-fun}, \texttt{fun-domain-extensionality}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{left-regular-d-value}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 135 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{haar-measure-is-haar}, \texttt{haar-l2-unfold}, \texttt{haar-l2d-unfold}, \texttt{cl2-hilbert-is-cips}, \texttt{cl2d-hilbert-is-cips}, \texttt{haar-l2-hilbert}, \texttt{haar-l2d-hilbert}, \texttt{haar-l2d-bridge-unitary}, \texttt{cl2d-bridge-unitary}, \texttt{cl2d-u-type}, \texttt{cl2d-w-after-u}, \texttt{cl2d-u-after-w}, \texttt{mg-inv-in}, \texttt{mg-lmul-continuous}, \texttt{pfw-continuous-borel-measurable}, \texttt{haar-measure-pushforward-left}, \texttt{cl2d-comp-op-conj}, \texttt{cl2-comp-op-fun}, \texttt{unitary-conj-fun}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{left-regular-d-conj}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 122 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{haar-measure-is-haar}, \texttt{haar-l2-unfold}, \texttt{haar-l2d-unfold}, \texttt{cl2-hilbert-is-cips}, \texttt{cl2d-hilbert-is-cips}, \texttt{haar-l2-hilbert}, \texttt{haar-l2d-hilbert}, \texttt{haar-l2d-bridge-unitary}, \texttt{cl2d-bridge-unitary}, \texttt{cl2d-u-type}, \texttt{cl2d-w-after-u}, \texttt{cl2d-u-after-w}, \texttt{mg-inv-in}, \texttt{mg-lmul-continuous}, \texttt{pfw-continuous-borel-measurable}, \texttt{haar-measure-pushforward-left}, \texttt{left-regular-d-value}, \texttt{left-regular-value}, \texttt{cl2d-comp-op-conj}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{conv-op-d-conj}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 571 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{haar-measure-is-haar}, \texttt{haar-l2-unfold}, \texttt{haar-l2d-unfold}, \texttt{cl2-hilbert-is-cips}, \texttt{cl2d-hilbert-is-cips}, \texttt{haar-l2-hilbert}, \texttt{haar-l2d-hilbert}, \texttt{haar-l2d-bridge-unitary}, \texttt{cl2d-bridge-unitary}, \texttt{cl2d-u-type}, \texttt{cl2d-w-after-u}, \texttt{cl2d-u-after-w}, \texttt{conv-op-bounded}, \texttt{bop-fun}, \texttt{haar-measure-finite}, \texttt{conv-kernels-l2}, \texttt{l2-out}, \texttt{cont-fns-membership}, \texttt{ck-cont-bounded}, \texttt{cartesian-nth}, \texttt{mg-inv-in}, \texttt{mg-opr-in}, \texttt{unitary-conj-apply}, \texttt{cl2d-int-op-conj-apply}, \texttt{cl2d-choice-rep}, \texttt{cl2d-set-subset-fun}, \texttt{subset-mem-fwd}, \texttt{fun-apply-type-c}, \texttt{rr-subset-cc}, \texttt{cc-mul-closed}, \texttt{fn-x-section-apply}, \texttt{pair-in-cartesian}, \texttt{fun-codomain-iff}, \texttt{fun-domain-extensionality}, \texttt{unitary-conj-fun}, \texttt{fun-domain-in-set}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{conv-op-d-bounded}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 111 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{haar-measure-is-haar}, \texttt{haar-l2-unfold}, \texttt{haar-l2d-unfold}, \texttt{cl2-hilbert-is-cips}, \texttt{cl2d-hilbert-is-cips}, \texttt{haar-l2-hilbert}, \texttt{haar-l2d-hilbert}, \texttt{haar-l2d-bridge-unitary}, \texttt{cl2d-bridge-unitary}, \texttt{cl2d-u-type}, \texttt{cl2d-w-after-u}, \texttt{cl2d-u-after-w}, \texttt{conv-op-bounded}, \texttt{bop-fun}, \texttt{conv-op-d-conj}, \texttt{unitary-conj-bounded}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{conv-op-d-commutes-left-regular}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 141 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{haar-measure-is-haar}, \texttt{haar-l2-unfold}, \texttt{haar-l2d-unfold}, \texttt{cl2-hilbert-is-cips}, \texttt{cl2d-hilbert-is-cips}, \texttt{haar-l2-hilbert}, \texttt{haar-l2d-hilbert}, \texttt{haar-l2d-bridge-unitary}, \texttt{cl2d-bridge-unitary}, \texttt{cl2d-u-type}, \texttt{cl2d-w-after-u}, \texttt{cl2d-u-after-w}, \texttt{conv-op-bounded}, \texttt{bop-fun}, \texttt{conv-op-d-conj}, \texttt{left-regular-d-conj}, \texttt{left-regular-unitary}, \texttt{left-regular-is-urep}, \texttt{urep-bounded}, \texttt{conv-op-commutes-left-regular}, \texttt{unitary-conj-commute}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{conv-op-d-self-adjoint}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 115 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{haar-measure-is-haar}, \texttt{haar-l2-unfold}, \texttt{haar-l2d-unfold}, \texttt{cl2-hilbert-is-cips}, \texttt{cl2d-hilbert-is-cips}, \texttt{haar-l2-hilbert}, \texttt{haar-l2d-hilbert}, \texttt{haar-l2d-bridge-unitary}, \texttt{cl2d-bridge-unitary}, \texttt{cl2d-u-type}, \texttt{cl2d-w-after-u}, \texttt{cl2d-u-after-w}, \texttt{conv-op-bounded}, \texttt{bop-fun}, \texttt{conv-op-d-conj}, \texttt{conv-op-self-adjoint}, \texttt{unitary-conj-self-adjoint}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{conv-op-d-compact}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 114 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{haar-measure-is-haar}, \texttt{haar-l2-unfold}, \texttt{haar-l2d-unfold}, \texttt{cl2-hilbert-is-cips}, \texttt{cl2d-hilbert-is-cips}, \texttt{haar-l2-hilbert}, \texttt{haar-l2d-hilbert}, \texttt{haar-l2d-bridge-unitary}, \texttt{cl2d-bridge-unitary}, \texttt{cl2d-u-type}, \texttt{cl2d-w-after-u}, \texttt{cl2d-u-after-w}, \texttt{conv-op-bounded}, \texttt{bop-fun}, \texttt{conv-op-d-conj}, \texttt{conv-op-compact}, \texttt{unitary-conj-compact}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{conv-op-d-eigenspace-finite}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 117 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{haar-measure-is-haar}, \texttt{haar-l2-unfold}, \texttt{haar-l2d-unfold}, \texttt{cl2-hilbert-is-cips}, \texttt{cl2d-hilbert-is-cips}, \texttt{haar-l2-hilbert}, \texttt{haar-l2d-hilbert}, \texttt{haar-l2d-bridge-unitary}, \texttt{cl2d-bridge-unitary}, \texttt{cl2d-u-type}, \texttt{cl2d-w-after-u}, \texttt{cl2d-u-after-w}, \texttt{conv-op-bounded}, \texttt{bop-fun}, \texttt{conv-op-d-conj}, \texttt{conv-op-compact}, \texttt{unitary-conj-eigenspace-finite}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{conv-op-d-eigenspace-image}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 113 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{haar-measure-is-haar}, \texttt{haar-l2-unfold}, \texttt{haar-l2d-unfold}, \texttt{cl2-hilbert-is-cips}, \texttt{cl2d-hilbert-is-cips}, \texttt{haar-l2-hilbert}, \texttt{haar-l2d-hilbert}, \texttt{haar-l2d-bridge-unitary}, \texttt{cl2d-bridge-unitary}, \texttt{cl2d-u-type}, \texttt{cl2d-w-after-u}, \texttt{cl2d-u-after-w}, \texttt{conv-op-bounded}, \texttt{bop-fun}, \texttt{conv-op-d-conj}, \texttt{unitary-conj-eigenspace-image}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{conv-op-d-eigenspace-invariant}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 146 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{haar-measure-is-haar}, \texttt{haar-l2-unfold}, \texttt{haar-l2d-unfold}, \texttt{cl2-hilbert-is-cips}, \texttt{cl2d-hilbert-is-cips}, \texttt{haar-l2-hilbert}, \texttt{haar-l2d-hilbert}, \texttt{haar-l2d-bridge-unitary}, \texttt{cl2d-bridge-unitary}, \texttt{cl2d-u-type}, \texttt{cl2d-w-after-u}, \texttt{cl2d-u-after-w}, \texttt{conv-op-bounded}, \texttt{bop-fun}, \texttt{conv-op-d-bounded}, \texttt{left-regular-is-urep}, \texttt{urep-bounded}, \texttt{unitary-conj-bounded}, \texttt{left-regular-d-conj}, \texttt{conv-op-d-commutes-left-regular}, \texttt{eigenspace-invariant-of-commuting}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{cl2d-comp-op-conj}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 59 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{cl2-hilbert-is-cips}, \texttt{cl2d-hilbert-is-cips}, \texttt{cl2d-bridge-unitary}, \texttt{cl2d-u-type}, \texttt{cl2d-w-after-u}, \texttt{cl2d-u-after-w}, \texttt{cl2-comp-op-fun}, \texttt{unitary-conj-fun}, \texttt{cl2d-choice-rep}, \texttt{cl2d-comp-in}, \texttt{cl2d-class-in}, \texttt{fun-domain-in-set}, \texttt{fun-codomain-iff}, \texttt{cl2d-comp-op-apply}, \texttt{unitary-conj-apply}, \texttt{fun-apply-type-c}, \texttt{unitary-op-type}, \texttt{fun-domain-extensionality}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{cl2d-int-op-conj-apply}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 670 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{cl2d-module-is-module}, \texttt{cl2d-module-scal}, \texttt{cl2d-form-psd}, \texttt{form-null-submodule}, \texttt{qmod-setoid-is-setoid}, \texttt{cl2d-hilbert-vec}, \texttt{cl2d-module-vec}, \texttt{qmod-setoid-pts}, \texttt{l2-space-is-sip}, \texttt{l2-space-vec}, \texttt{finite-measure-sigma-finite}, \texttt{sigma-algebra-ambient-set}, \texttt{l2-out}, \texttt{section-parts}, \texttt{pair-in-cartesian}, \texttt{fun-apply-type-c}, \texttt{fn-x-section-apply}, \texttt{bounded-measurable-in-l2}, \texttt{cl2d-choice-rep}, \texttt{cl2d-u-class}, \texttt{cl2d-parts-l2}, \texttt{cl2d-set-subset-fun}, \texttt{subset-mem-fwd}, \texttt{real-part-in-rr}, \texttt{imag-part-in-rr}, \texttt{cl2d-vec-classes}, \texttt{cl2-int-op-classes}, \texttt{kernel-apply-spec}, \texttt{cl2d-w-pair}, \texttt{cl2d-gpair}, \texttt{l2-vadd-at}, \texttt{l2-vneg-at}, \texttt{l2-prod-integrable}, \texttt{rintegral-in-rr}, \texttt{kernel-apply-at-integrable}, \texttt{integrable-zero}, \texttt{rr-zero-in}, \texttt{rr-mul-in-rr}, \texttt{integrable-ptwise-eq}, \texttt{rintegral-zero-fn}, \texttt{complex-integral-unfold}, \texttt{rr-subset-cc}, \texttt{cc-mul-closed}, \texttt{cc-re-real-mul}, \texttt{rintegral-congruence}, \texttt{cc-im-real-mul}, \texttt{cc-add-closed}, \texttt{fun-domain-in-set}, \texttt{fun-codomain-iff}, \texttt{fun-domain-extensionality}, \texttt{cl2d-class-in}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{arith}, \texttt{ineq}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{kernel-apply-at-integrable}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 264 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{sigma-algebra-ambient-set}, \texttt{product-sigma-is-sigma-algebra}, \texttt{product-measure-is-measure}, \texttt{cartesian-set-iff}, \texttt{l2-out}, \texttt{real-measurable-pullback-second}, \texttt{real-measurable-mul}, \texttt{cartesian-nth}, \texttt{fun-apply-type-c}, \texttt{rr-mul-in-rr}, \texttt{real-measurable-ptwise-eq}, \texttt{section-integral-real-measurable}, \texttt{section-parts}, \texttt{pair-in-cartesian}, \texttt{fn-x-section-apply}, \texttt{integrable-ptwise-eq}, \texttt{kernel-apply-unfold}, \texttt{rintegral-in-rr}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{urep-unitary-conj-is-urep}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 131 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{unitary-op-linear}, \texttt{unitary-conj-inverse-unitary}, \texttt{urep-base}, \texttt{metric-group-ms-is-metric-space}, \texttt{ms-pts-is-set}, \texttt{urep-intro}, \texttt{urep-unitary}, \texttt{unitary-conj-unitary}, \texttt{mg-opr-in}, \texttt{urep-unitary-conj-value}, \texttt{urep-mul}, \texttt{urep-bounded}, \texttt{bop-fun}, \texttt{unitary-conj-comp}, \texttt{fun-apply-type-c}, \texttt{urep-cont}, \texttt{unitary-op-continuous}, \texttt{ms-compose-continuous}, \texttt{unitary-conj-fun}, \texttt{urep-apply-type}, \texttt{unitary-op-type}, \texttt{fun-codomain-iff}, \texttt{unitary-conj-apply}, \texttt{fun-domain-extensionality}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{urep-unitary-conj-invariant-iff}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 129 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{unitary-op-linear}, \texttt{unitary-conj-inverse-unitary}, \texttt{subset-mem-fwd}, \texttt{unitary-op-type}, \texttt{urep-bounded}, \texttt{bop-fun}, \texttt{unitary-conj-fun}, \texttt{urep-unitary-conj-value}, \texttt{unitary-conj-apply}, \texttt{urep-apply-type}, \texttt{membership-implies-sethood}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{ineq}, \texttt{arith}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{unitary-conj-bounded}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 29 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{unitary-op-linear}, \texttt{bounded-ops-membership}, \texttt{unitary-conj-linear}, \texttt{unitary-conj-norm-bound}, \texttt{bop-intro}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{ineq}, \texttt{arith}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{unitary-conj-self-adjoint}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 41 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{unitary-op-linear}, \texttt{bop-fun}, \texttt{unitary-conj-bounded}, \texttt{fun-apply-type-c}, \texttt{unitary-conj-ip-left}, \texttt{unitary-conj-ip-right}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{ineq}, \texttt{arith}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{unitary-conj-compact}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 164 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{unitary-op-linear}, \texttt{unitary-conj-inverse-unitary}, \texttt{compact-op-bounded}, \texttt{bop-fun}, \texttt{unitary-conj-bounded}, \texttt{unitary-conj-fun}, \texttt{ip-metric-space-is-metric-space}, \texttt{ip-metric-space-pts}, \texttt{compact-op-intro}, \texttt{fun-apply-type-c}, \texttt{fun-domain-in-set}, \texttt{unitary-op-norm}, \texttt{compact-op-seq}, \texttt{unitary-op-type}, \texttt{unitary-conj-apply}, \texttt{unitary-op-dist}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{ineq}, \texttt{arith}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{unitary-conj-eigenspace-image}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 74 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{unitary-op-linear}, \texttt{unitary-conj-inverse-unitary}, \texttt{eigenspace-membership}, \texttt{fun-apply-type-c}, \texttt{unitary-conj-eigenspace-iff}, \texttt{membership-implies-sethood}, \texttt{unitary-op-type}, \texttt{class-extensionality}.}
+%
+\vnbprf{\textbf{Oracles.} none.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{unitary-conj-eigenspace-finite}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/uconj.scm} --- 13 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{unitary-conj-compact}, \texttt{eigenspace-onb-finite}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{ineq}, \texttt{arith}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-l2d-hilbert}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cl2-\allowbreak{}direct.scm} --- 23 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{haar-measure-finite}, \texttt{haar-l2d-unfold}, \texttt{cl2d-hilbert-is-hilbert-space}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-l2d-cont-dense}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cl2-\allowbreak{}direct.scm} --- 23 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{haar-measure-finite}, \texttt{haar-l2d-unfold}, \texttt{cl2d-cont-dense}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{haar-l2d-bridge-unitary}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cl2-\allowbreak{}direct.scm} --- 25 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{haar-measure-finite}, \texttt{haar-l2d-unfold}, \texttt{haar-l2-unfold}, \texttt{cl2d-bridge-unitary}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
 %
 \vnbprf{\vnbproofpart{\texttt{left-regular-is-urep}}}
 %
@@ -23563,33 +23847,9 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 \vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{arith}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
 %
-\vnbprf{\vnbproofpart{\texttt{haar-l2d-hilbert}}}
-%
-\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cl2-\allowbreak{}direct.scm} --- 23 recorded steps.}
-%
-\vnbprf{\textbf{Lemmas.} \texttt{haar-measure-finite}, \texttt{haar-l2d-unfold}, \texttt{cl2d-hilbert-is-hilbert-space}.}
-%
-\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
-%
-\vnbprf{\vnbproofpart{\texttt{haar-l2d-cont-dense}}}
-%
-\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cl2-\allowbreak{}direct.scm} --- 23 recorded steps.}
-%
-\vnbprf{\textbf{Lemmas.} \texttt{haar-measure-finite}, \texttt{haar-l2d-unfold}, \texttt{cl2d-cont-dense}.}
-%
-\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
-%
-\vnbprf{\vnbproofpart{\texttt{haar-l2d-bridge-unitary}}}
-%
-\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/cl2-\allowbreak{}direct.scm} --- 25 recorded steps.}
-%
-\vnbprf{\textbf{Lemmas.} \texttt{haar-measure-finite}, \texttt{haar-l2d-unfold}, \texttt{haar-l2-unfold}, \texttt{cl2d-bridge-unitary}.}
-%
-\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
-%
 \end{proof}
 %
-\noindent\textbf{Deviation from the notes.} Proven for the complexification of real L\textasciicircum{}2 (pairs of real classes), unitarily equivalent to L\textasciicircum{}2 by cl2d-bridge-unitary; not yet restated on the direct space CL2D-HILBERT. Present (CG-1): the Haar measure HAAR-MEASURE(G) and L\textasciicircum{}2(G, mu) = HAAR-L2(G) (haar-measure-is-haar, haar-l2-hilbert), density of the continuous functions in it (haar-l2-cont-dense), invariance of the Haar measure and of its integral under translation. On G the direct space is HAAR-L2D(G), a Hilbert space (haar-l2d-hilbert) with the continuous functions dense (haar-l2d-cont-dense), unitarily equivalent to HAAR-L2(G) (haar-l2d-bridge-unitary), with the parts map CL2D-TO-CL2 as inverse (cl2d-u-after-w, cl2d-w-after-u). Proven steps of the proof (compact METRIC-GROUP G, D1): the left regular representation (Example 2.3); K\_f = CONV-OP(G, f) for real continuous f is bounded on HAAR-L2(G) (conv-op-bounded), commutes with every L(a) (conv-op-commutes-left-regular), and L leaves its eigenspaces invariant (conv-op-eigenspace-invariant); for symmetric f, f(x\textasciicircum{}-1) = f(x), K\_f is self-adjoint (conv-op-self-adjoint, through the generic cl2-int-op-self-adjoint and Fubini on each factor, signed-fubini-y). K\_f is compact (conv-op-compact): the kernel f(y\textasciicircum{}-1 x) is a uniform limit of finite sums f(c\_i\textasciicircum{}-1 x) 1\_\{P\_i\}(y) over finitely many disjoint Borel pieces P\_i of small radius (conv-kernel-tensor-approx, compact-ms-finite-pieces); the kernel operator of a separated kernel a(x) b(y) is the rank-one operator z |-$>$ $<$z | b$>$ a (cl2-int-op-tensor-apply), so a finite sum of them is compact (cl2-int-op-finite-tensor-sum-compact); a uniform bound is an L2 bound on the probability space G x G (l2-uniform-diff-integral-le), and an L2 limit of such kernels gives a compact operator (cl2-int-op-compact-approx, through cl2-int-op-compact-limit). Hence each eigenspace of K\_f for a non-zero eigenvalue is finite-dimensional (conv-op-eigenspace-finite, by eigenspace-onb-finite). The notes' partition of unity is replaced by indicator functions of disjoint Borel pieces. Missing: density of the union of the ranges (approximate identity), the Zorn / Hilbert-sum step (IS-HILBERT-SUM-FAMILY, hilbert-sum-family-unitary exist; CG-FD) and the splitting into irreducibles (th-main 3.63). Statement (2) asks for IRREDUCIBLE H\_kappa; the notes' proof gives finite-dimensional invariant ones.
+\noindent\textbf{Deviation from the notes.} On the direct space. L\textasciicircum{}2(G, mu) of complex functions is HAAR-L2D(G), a Hilbert space (haar-l2d-hilbert) in which the continuous functions are dense (haar-l2d-cont-dense). G is a compact METRIC-GROUP (D1), and mu = HAAR-MEASURE(G) is invariant on Borel sets (CG-1). The left regular representation of Example 2.3 is LEFT-REGULAR-D(G), L(a)[f] = [x |-$>$ f(a\textasciicircum{}-1 x)] (left-regular-d-value, through CL2D-COMP-OP). It is a unitary, strongly continuous representation (left-regular-d-is-urep). For real continuous f, K\_f = CONV-OP-D(G, f) is (K\_f g)(x) = int f(y\textasciicircum{}-1 x) g(y) dmu(y) (COMPLEX-INTEGRAL). K\_f is bounded (conv-op-d-bounded), commutes with every L(a) (conv-op-d-commutes-left-regular), is self-adjoint for symmetric f, f(x\textasciicircum{}-1) = f(x) (conv-op-d-self-adjoint), and is compact (conv-op-d-compact). Each eigenspace of K\_f for a non-zero eigenvalue is finite-dimensional (conv-op-d-eigenspace-finite), and L leaves every eigenspace invariant (conv-op-d-eigenspace-invariant). Method: both operators are the conjugates W T W\textasciicircum{}-1 of the operators on pairs of real classes HAAR-L2(G), by the unitary bridge W = CL2-TO-CL2D with inverse CL2D-TO-CL2 (haar-l2d-bridge-unitary; left-regular-d-conj, conv-op-d-conj, through cl2d-comp-op-conj and cl2d-int-op-conj-apply). The properties transfer by the generic conjugation lemmas (unitary-conj-*, urep-unitary-conj-*, UNITARY-CONJ). The facts proven on HAAR-L2(G) stay as their source: left-regular-is-urep; conv-op-bounded, conv-op-commutes-left-regular, conv-op-eigenspace-invariant; conv-op-self-adjoint (through cl2-int-op-self-adjoint and Fubini, signed-fubini-y); conv-op-compact, which approximates the kernel f(y\textasciicircum{}-1 x) uniformly by finite sums f(c\_i\textasciicircum{}-1 x) 1\_\{P\_i\}(y) over disjoint Borel pieces (conv-kernel-tensor-approx, compact-ms-finite-pieces, cl2-int-op-tensor-apply, cl2-int-op-finite-tensor-sum-compact, l2-uniform-diff-integral-le, cl2-int-op-compact-approx); and conv-op-eigenspace-finite (eigenspace-onb-finite). The notes' partition of unity is replaced by indicator functions of disjoint Borel pieces. Missing: density of the union of the ranges (approximate identity), the Zorn / Hilbert-sum step (IS-HILBERT-SUM-FAMILY, hilbert-sum-family-unitary exist; CG-FD) and the splitting into irreducibles (th-main 3.63). Statement (2) asks for IRREDUCIBLE H\_kappa; the notes' proof gives finite-dimensional invariant ones.
 %
 \renewcommand{\thethm}{2.8}
 \begin{cor}[{Finite-dimensional unitary representations separate the points of G}]\label{thm:compact-groups-2.8}
@@ -36175,7 +36435,7 @@ Calculus & 3.26 & Unique uniformly continuous extension from a dense subspace & 
 Calculus & 3.27 & min(d,1) is a metric, with the same convergent sequences & \texttt{trunc-\allowbreak{}metric-\allowbreak{}is-\allowbreak{}metric-\allowbreak{}space}, \texttt{trunc-\allowbreak{}metric-\allowbreak{}converges-\allowbreak{}iff} & proven \\
 Calculus & 3.28 & Tychonov Theorem for Metric Spaces & \texttt{compact-\allowbreak{}countable-\allowbreak{}product}, \texttt{seq-\allowbreak{}compact-\allowbreak{}countable-\allowbreak{}product} & proven \\
 Calculus & 3.33 & On a compact space pointwise and uniform convergence agree on an equicontinuous set & \texttt{equicont-\allowbreak{}compact-\allowbreak{}ptwise-\allowbreak{}iff-\allowbreak{}uniform}, \texttt{equicont-\allowbreak{}set-\allowbreak{}compact-\allowbreak{}ptwise-\allowbreak{}iff-\allowbreak{}uniform}, \texttt{equicont-\allowbreak{}ptwise-\allowbreak{}implies-\allowbreak{}uniform}, \texttt{uniform-\allowbreak{}conv-\allowbreak{}implies-\allowbreak{}ptwise}, \texttt{ptwise-\allowbreak{}cauchy-\allowbreak{}compact-\allowbreak{}equicont-\allowbreak{}unif} & proven \\
-Calculus & 3.34 & Ascoli-Arzela & \texttt{ascoli-\allowbreak{}arzela-\allowbreak{}sequential}, \texttt{ascoli-\allowbreak{}sequential-\allowbreak{}from-\allowbreak{}diagonal}, \texttt{ascoli-\allowbreak{}pointwise-\allowbreak{}diagonal} & proven \\
+Calculus & 3.34 & Ascoli-Arzela & \texttt{ascoli-\allowbreak{}arzela}, \texttt{ascoli-\allowbreak{}arzela-\allowbreak{}sufficiency}, \texttt{ascoli-\allowbreak{}arzela-\allowbreak{}necessity}, \texttt{ascoli-\allowbreak{}arzela-\allowbreak{}seq}, \texttt{unif-\allowbreak{}ms-\allowbreak{}is-\allowbreak{}metric-\allowbreak{}space}, \texttt{relatively-\allowbreak{}compact-\allowbreak{}seq}, \texttt{seq-\allowbreak{}relatively-\allowbreak{}compact}, \texttt{ascoli-\allowbreak{}arzela-\allowbreak{}sequential} & proven \\
 Calculus & 3.36 & Equicontinuous sequence converging on a dense set converges everywhere, with continuous limit & \texttt{ascoli-\allowbreak{}dense-\allowbreak{}bridge}, \texttt{equicont-\allowbreak{}dense-\allowbreak{}conv-\allowbreak{}implies-\allowbreak{}unif-\allowbreak{}cauchy}, \texttt{equicont-\allowbreak{}dense-\allowbreak{}conv-\allowbreak{}ptwise-\allowbreak{}cauchy} & proven \\
 Calculus & 3.37 & The isometry group of a compact metric space is compact & \texttt{isometry-\allowbreak{}group-\allowbreak{}compact}, \texttt{isometry-\allowbreak{}group-\allowbreak{}ms-\allowbreak{}is-\allowbreak{}metric-\allowbreak{}space} & proven \\
 Calculus & 3.38 & In the isometry group uniform and pointwise convergence agree & \texttt{isometry-\allowbreak{}group-\allowbreak{}uniform-\allowbreak{}iff-\allowbreak{}ptwise}, \texttt{isometry-\allowbreak{}group-\allowbreak{}conv-\allowbreak{}iff-\allowbreak{}uniform} & proven \\
@@ -36702,7 +36962,7 @@ Compact groups & 1.13 & Extreme points of a compact convex set lie in a generati
 Compact groups & 2.3 & Example: the left regular representation is a unitary representation on L\textasciicircum{}2(G, mu) & \texttt{left-\allowbreak{}regular-\allowbreak{}is-\allowbreak{}urep}, \texttt{left-\allowbreak{}regular-\allowbreak{}unitary}, \texttt{left-\allowbreak{}regular-\allowbreak{}mul}, \texttt{left-\allowbreak{}regular-\allowbreak{}fun}, \texttt{left-\allowbreak{}regular-\allowbreak{}strongly-\allowbreak{}continuous}, \texttt{left-\allowbreak{}regular-\allowbreak{}cont-\allowbreak{}at}, \texttt{left-\allowbreak{}regular-\allowbreak{}cont-\allowbreak{}pair}, \texttt{left-\allowbreak{}regular-\allowbreak{}value}, \texttt{cl2-\allowbreak{}comp-\allowbreak{}op-\allowbreak{}unitary}, \texttt{cl2-\allowbreak{}comp-\allowbreak{}op-\allowbreak{}classes} & partial \\
 Compact groups & 2.5 & The orthocomplement of an invariant subspace of a symmetric operator is closed and invariant & \texttt{sa-\allowbreak{}perp-\allowbreak{}invariant}, \texttt{perp-\allowbreak{}is-\allowbreak{}closed}, \texttt{perp-\allowbreak{}is-\allowbreak{}submodule} & proven \\
 Compact groups & 2.6 & Spectral theorem for compact symmetric operators & \texttt{sa-\allowbreak{}eigen-\allowbreak{}expansion}, \texttt{sa-\allowbreak{}eigen-\allowbreak{}normalized}, \texttt{sa-\allowbreak{}eigen-\allowbreak{}onb}, \texttt{sa-\allowbreak{}norm-\allowbreak{}eigenvalue}, \texttt{eigenspace-\allowbreak{}onb-\allowbreak{}finite}, \texttt{compact-\allowbreak{}eigen-\allowbreak{}large-\allowbreak{}finite}, \texttt{compact-\allowbreak{}eigen-\allowbreak{}nonzero-\allowbreak{}countable} & proven \\
-Compact groups & 2.7 & Peter-Weyl: L\textasciicircum{}2(G) is a Hilbert sum of finite-dimensional irreducible invariant subspaces & \texttt{left-\allowbreak{}regular-\allowbreak{}is-\allowbreak{}urep}, \texttt{conv-\allowbreak{}op-\allowbreak{}bounded}, \texttt{conv-\allowbreak{}op-\allowbreak{}commutes-\allowbreak{}left-\allowbreak{}regular}, \texttt{conv-\allowbreak{}op-\allowbreak{}eigenspace-\allowbreak{}invariant}, \texttt{conv-\allowbreak{}op-\allowbreak{}self-\allowbreak{}adjoint}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}self-\allowbreak{}adjoint}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}kernel-\allowbreak{}add}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}kernel-\allowbreak{}close}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}compact-\allowbreak{}limit}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}bounded-\allowbreak{}op}, \texttt{conv-\allowbreak{}kernel-\allowbreak{}continuous}, \texttt{cg-\allowbreak{}cont-\allowbreak{}kernel-\allowbreak{}l2}, \texttt{conv-\allowbreak{}op-\allowbreak{}compact}, \texttt{conv-\allowbreak{}op-\allowbreak{}eigenspace-\allowbreak{}finite}, \texttt{conv-\allowbreak{}kernel-\allowbreak{}tensor-\allowbreak{}approx}, \texttt{compact-\allowbreak{}ms-\allowbreak{}finite-\allowbreak{}pieces}, \texttt{series-\allowbreak{}partial-\allowbreak{}sum-\allowbreak{}single}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}compact-\allowbreak{}approx}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}finite-\allowbreak{}tensor-\allowbreak{}sum-\allowbreak{}compact}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}tensor-\allowbreak{}compact}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}tensor-\allowbreak{}apply}, \texttt{kernel-\allowbreak{}apply-\allowbreak{}tensor-\allowbreak{}ae}, \texttt{l2-\allowbreak{}uniform-\allowbreak{}diff-\allowbreak{}integral-\allowbreak{}le}, \texttt{haar-\allowbreak{}l2d-\allowbreak{}hilbert}, \texttt{haar-\allowbreak{}l2d-\allowbreak{}cont-\allowbreak{}dense}, \texttt{haar-\allowbreak{}l2d-\allowbreak{}bridge-\allowbreak{}unitary} & partial \\
+Compact groups & 2.7 & Peter-Weyl: L\textasciicircum{}2(G) is a Hilbert sum of finite-dimensional irreducible invariant subspaces & \texttt{left-\allowbreak{}regular-\allowbreak{}d-\allowbreak{}is-\allowbreak{}urep}, \texttt{left-\allowbreak{}regular-\allowbreak{}d-\allowbreak{}value}, \texttt{left-\allowbreak{}regular-\allowbreak{}d-\allowbreak{}conj}, \texttt{conv-\allowbreak{}op-\allowbreak{}d-\allowbreak{}conj}, \texttt{conv-\allowbreak{}op-\allowbreak{}d-\allowbreak{}bounded}, \texttt{conv-\allowbreak{}op-\allowbreak{}d-\allowbreak{}commutes-\allowbreak{}left-\allowbreak{}regular}, \texttt{conv-\allowbreak{}op-\allowbreak{}d-\allowbreak{}self-\allowbreak{}adjoint}, \texttt{conv-\allowbreak{}op-\allowbreak{}d-\allowbreak{}compact}, \texttt{conv-\allowbreak{}op-\allowbreak{}d-\allowbreak{}eigenspace-\allowbreak{}finite}, \texttt{conv-\allowbreak{}op-\allowbreak{}d-\allowbreak{}eigenspace-\allowbreak{}image}, \texttt{conv-\allowbreak{}op-\allowbreak{}d-\allowbreak{}eigenspace-\allowbreak{}invariant}, \texttt{cl2d-\allowbreak{}comp-\allowbreak{}op-\allowbreak{}conj}, \texttt{cl2d-\allowbreak{}int-\allowbreak{}op-\allowbreak{}conj-\allowbreak{}apply}, \texttt{kernel-\allowbreak{}apply-\allowbreak{}at-\allowbreak{}integrable}, \texttt{urep-\allowbreak{}unitary-\allowbreak{}conj-\allowbreak{}is-\allowbreak{}urep}, \texttt{urep-\allowbreak{}unitary-\allowbreak{}conj-\allowbreak{}invariant-\allowbreak{}iff}, \texttt{unitary-\allowbreak{}conj-\allowbreak{}bounded}, \texttt{unitary-\allowbreak{}conj-\allowbreak{}self-\allowbreak{}adjoint}, \texttt{unitary-\allowbreak{}conj-\allowbreak{}compact}, \texttt{unitary-\allowbreak{}conj-\allowbreak{}eigenspace-\allowbreak{}image}, \texttt{unitary-\allowbreak{}conj-\allowbreak{}eigenspace-\allowbreak{}finite}, \texttt{haar-\allowbreak{}l2d-\allowbreak{}hilbert}, \texttt{haar-\allowbreak{}l2d-\allowbreak{}cont-\allowbreak{}dense}, \texttt{haar-\allowbreak{}l2d-\allowbreak{}bridge-\allowbreak{}unitary}, \texttt{left-\allowbreak{}regular-\allowbreak{}is-\allowbreak{}urep}, \texttt{conv-\allowbreak{}op-\allowbreak{}bounded}, \texttt{conv-\allowbreak{}op-\allowbreak{}commutes-\allowbreak{}left-\allowbreak{}regular}, \texttt{conv-\allowbreak{}op-\allowbreak{}eigenspace-\allowbreak{}invariant}, \texttt{conv-\allowbreak{}op-\allowbreak{}self-\allowbreak{}adjoint}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}self-\allowbreak{}adjoint}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}kernel-\allowbreak{}add}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}kernel-\allowbreak{}close}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}compact-\allowbreak{}limit}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}bounded-\allowbreak{}op}, \texttt{conv-\allowbreak{}kernel-\allowbreak{}continuous}, \texttt{cg-\allowbreak{}cont-\allowbreak{}kernel-\allowbreak{}l2}, \texttt{conv-\allowbreak{}op-\allowbreak{}compact}, \texttt{conv-\allowbreak{}op-\allowbreak{}eigenspace-\allowbreak{}finite}, \texttt{conv-\allowbreak{}kernel-\allowbreak{}tensor-\allowbreak{}approx}, \texttt{compact-\allowbreak{}ms-\allowbreak{}finite-\allowbreak{}pieces}, \texttt{series-\allowbreak{}partial-\allowbreak{}sum-\allowbreak{}single}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}compact-\allowbreak{}approx}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}finite-\allowbreak{}tensor-\allowbreak{}sum-\allowbreak{}compact}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}tensor-\allowbreak{}compact}, \texttt{cl2-\allowbreak{}int-\allowbreak{}op-\allowbreak{}tensor-\allowbreak{}apply}, \texttt{kernel-\allowbreak{}apply-\allowbreak{}tensor-\allowbreak{}ae}, \texttt{l2-\allowbreak{}uniform-\allowbreak{}diff-\allowbreak{}integral-\allowbreak{}le} & partial \\
 Compact groups & 2.8 & Finite-dimensional unitary representations separate the points of G & --- & absent \\
 Compact groups & 2.9 & A compact group is a closed subgroup of a product of finite-dimensional unitary groups & --- & absent \\
 Compact groups & 3.1 & An irreducible unitary representation of a compact group is finite dimensional & --- & absent \\

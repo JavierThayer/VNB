@@ -274,6 +274,7 @@
     \subitem not strict, \hyperpage{150}
   \item elimination lemma, \hyperpage{116}, \hyperpage{155}
   \item elimination map $E$, \hyperpage{149}
+  \item Emacs Lisp, \hyperpage{16}
   \item $\mathrm{ENC}\text{-}x$, \hyperpage{128}
   \item encoding, \hyperpage{126}
     \subitem node, \hyperpage{126}
@@ -415,6 +416,7 @@
   \item \texttt  {iff-elim} (kernel operation), \hyperpage{44}
   \item \texttt  {iff-intro} (kernel operation), \hyperpage{44}
   \item \texttt{ii} (tactic), \hyperpage{217}
+  \item implementation languages, \hyperpage{16}
   \item \texttt  {implies-intro} (kernel operation), \hyperpage{44}
   \item indeterminate truth value, \hyperpage{13}
   \item indexing
@@ -553,6 +555,7 @@
   \item missing hypothesis, \hyperpage{241}
   \item misspelled constant, \hyperpage{31}
   \item MIT License, \hyperpage{8}
+  \item MIT Scheme, \hyperpage{16}
   \item MIT/GNU Scheme, \hyperpage{8}
     \subitem installing, \hyperpage{199}
     \subitem version required, \hyperpage{199}

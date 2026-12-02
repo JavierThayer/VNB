@@ -855,6 +855,8 @@
     "theorem-library/isom-supdist"   ; wave 2026-10-26/27
     "theorem-library/isom-dense"   ; wave 2026-10-26/27
     "theorem-library/isom-group"   ; wave 2026-10-26/27
+    "structure-library/ascoli-full-vocab"   ; 2026-12-01 ASCOLI-FULL
+    "theorem-library/ascoli-full"   ; 2026-12-01 ASCOLI-FULL
     "structure-library/isom2-vocab"   ; wave 2026-10-26/27
     "structure-library/isom2-rrvs-vocab"   ; wave 2026-10-26/27
     "theorem-library/isom2-group"   ; wave 2026-10-26/27
@@ -1584,6 +1586,8 @@
     "theorem-library/cg-pw"   ; WIRE-1130 2026-11-30 CG-PW
     "theorem-library/cg-pw2"   ; WIRE-1130 2026-11-30 CG-PW
     "theorem-library/kfc-compact"   ; 2026-12-01 KF-COMPACT
+    "structure-library/uconj-vocab"   ; 2026-12-01 UCONJ
+    "theorem-library/uconj"   ; 2026-12-01 UCONJ
     ))
 
 (library strand

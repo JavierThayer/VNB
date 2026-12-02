@@ -649,6 +649,65 @@ not a PSS member.</p>
                           (loop (cdr ls) section (cons ln pre) nodes ref view bridge))
                          (else (loop (cdr ls) section pre nodes ref view bridge))))))))))
 
+;;; Short node labels.  Each node shows an abbreviation; the hover card in the
+;;; page gives the full name and the slots.  A name's abbreviation: an instance
+;;; prefix (zz qq rr cc nn with its `-' or `+') kept as is; of the rest, a
+;;; single word kept whole, otherwise each word of four or more letters reduced
+;;; to its capital initial and each shorter word kept, set off by `-' from its
+;;; neighbours (metric-space MS, pk-space pk-S, directed-set D-set, cc-ms
+;;; cc-ms).  Two names with the same abbreviation both show their full name.
+;;; Edge labels (functoid names) are not drawn; dot gets them as labeltooltip,
+;;; the edge's tooltip carries them, and the entries below list them.
+(define (rh--split-words s)
+  ;; split S on `-' and `+', dropping empty words
+  (let loop ((i 0) (start 0) (acc '()))
+    (cond ((= i (string-length s))
+           (reverse (if (> i start) (cons (substring s start i) acc) acc)))
+          ((memv (string-ref s i) '(#\- #\+))
+           (loop (+ i 1) (+ i 1) (if (> i start) (cons (substring s start i) acc) acc)))
+          (else (loop (+ i 1) start acc)))))
+
+(define (rh--abbrev name)
+  (let* ((pre (if (and (rh--instance? name) (> (string-length name) 2))
+                  (substring name 0 3)
+                  (if (rh--instance? name) name "")))
+         (rest (substring name (string-length pre) (string-length name)))
+         (words (rh--split-words rest)))
+    (string-append
+     pre
+     (if (< (length words) 2)
+         rest
+         ;; tokens (text . kept-whole?); `-' between two tokens when either is kept whole
+         (let loop ((w words) (prev #f) (acc '()))
+           (if (null? w)
+               (rh--concat-rev acc)
+               (let* ((x (car w))
+                      (whole (< (string-length x) 4))
+                      (tok (if whole x (string (char-upcase (string-ref x 0))))))
+                 (loop (cdr w) whole
+                       (if (and (pair? acc) (or whole prev))
+                           (cons* tok "-" acc)
+                           (cons tok acc))))))))))
+
+(define (rh--short-labels node-lines)
+  ;; NODE-LINES with label="ABBREV" put first in each attribute list
+  (let ((count (make-string-hash-table)))
+    (for-each (lambda (nl)
+                (let ((a (rh--abbrev (car nl))))
+                  (hash-table-set! count a (+ 1 (hash-table-ref/default count a 0)))))
+              node-lines)
+    (map (lambda (nl)
+           (let* ((name (car nl)) (line (cdr nl))
+                  (a (rh--abbrev name))
+                  (lab (if (= 1 (hash-table-ref/default count a 0)) a name))
+                  (i (rh--search line "[tooltip" 0)))
+             (if i
+                 (cons name (string-append (substring line 0 (+ i 1))
+                                           "label=\"" lab "\", "
+                                           (substring line (+ i 1) (string-length line))))
+                 nl)))
+         node-lines)))
+
 (define (rh--assemble-dot preamble node-lines edges show-ref show-view show-bridge show-inst)
   (let* ((keep (filter (lambda (n) (or show-inst (not (rh--instance? n))))
                        (map car node-lines)))
@@ -738,12 +797,18 @@ not a PSS member.</p>
  table { border-collapse:collapse; margin-top:.5rem; }
  td { border-top:1px solid #eee; padding:.3rem .8rem; vertical-align:top; }
  code { background:#f2f6fb; padding:0 .25rem; border-radius:3px; }
+ .svgwrap g.node.hot path, .svgwrap g.node.hot polygon, .svgwrap g.node.hot ellipse { stroke:#b06a00; stroke-width:2.5; }
+ #card { position:absolute; display:none; pointer-events:none; z-index:10; max-width:22rem;
+         padding:.5rem .75rem; border-radius:8px; border:2px solid #2a4a6a; background:#eaf2fb;
+         box-shadow:0 4px 14px rgba(0,0,0,.25); font-size:.95rem; line-height:1.35; }
+ #card b { display:block; font-size:1.05rem; }
+ #card span { display:block; font-family: ui-monospace, Menlo, Consolas, monospace; color:#555; font-size:.85rem; }
 </style></head><body>
 <h1>VNB structure graph</h1>
 <p class=\"hint\"><span class=\"swatch ref\">&#9472;</span> refines (specialisation)
  &nbsp; <span class=\"swatch view\">&#9476;</span> view-as (forgetful map)
  &nbsp; <span class=\"swatch bridge\">&#8230;</span> bridge (constructor functoid, builds a new slot).
- Hover for full names; click a node or arrow to jump to its entry below.</p>
+ Nodes show abbreviations; hover over one for its full name and slots, click it to jump to its entry below.</p>
 <div class=\"controls\">
  <label><input type=\"checkbox\" id=\"t-ref\" checked> <span class=\"ref\">refines</span></label>
  <label><input type=\"checkbox\" id=\"t-view\" checked> <span class=\"view\">view-as</span></label>
@@ -764,7 +829,29 @@ not a PSS member.</p>
       wraps=[].slice.call(document.querySelectorAll('.svgwrap'));
   function key(){ return 'r'+(ref.checked?1:0)+'v'+(view.checked?1:0)+'b'+(bridge.checked?1:0)+'i'+(inst.checked?1:0); }
   function visible(){ for(var i=0;i<wraps.length;i++) if(wraps[i].style.display!=='none') return wraps[i].querySelector('svg'); return null; }
-  function title(g){ var t=g.querySelector('title'); return t?t.textContent.trim():''; }
+  function title(g){ if(g.hasAttribute('data-name')) return g.getAttribute('data-name'); var t=g.querySelector('title'); return t?t.textContent.trim():''; }
+  var card=document.createElement('div'); card.id='card'; document.body.appendChild(card);
+  [].slice.call(document.querySelectorAll('.svgwrap g.node')).forEach(function(g){
+    var t=g.querySelector('title'); g.setAttribute('data-name', t?t.textContent.trim():'');
+    if(t) t.remove();
+    [].slice.call(g.querySelectorAll('a')).forEach(function(a){ a.removeAttribute('xlink:title'); a.removeAttribute('title'); });
+    g.addEventListener('mouseenter',function(){
+      var n=g.getAttribute('data-name'), sec=document.getElementById(n);
+      card.textContent='';
+      var b=document.createElement('b'); b.textContent=n; card.appendChild(b);
+      if(sec){ [].slice.call(sec.querySelectorAll('p.slots, p')).slice(0,2).forEach(function(p){
+        if(p.textContent.indexOf('views out')===0) return;
+        var x=document.createElement('span'); x.textContent=p.textContent; card.appendChild(x); }); }
+      card.style.display='block';
+      var r=g.getBoundingClientRect(), w=card.offsetWidth, h=card.offsetHeight;
+      var x=r.left+r.width/2-w/2+window.scrollX, y=r.top+r.height/2-h/2+window.scrollY;
+      x=Math.max(window.scrollX+4, Math.min(x, window.scrollX+document.documentElement.clientWidth-w-4));
+      card.style.left=x+'px'; card.style.top=Math.max(window.scrollY+4,y)+'px';
+      g.classList.add('hot');
+    });
+    g.addEventListener('mouseleave',function(){ card.style.display='none'; g.classList.remove('hot'); });
+  });
+  [].slice.call(document.querySelectorAll('.graph')).forEach(function(d){ d.addEventListener('scroll',function(){ card.style.display='none'; }); });
   function applyFocus(){
     var svg=visible(); if(!svg) return;
     var f=focus.value.trim();
@@ -798,7 +885,14 @@ not a PSS member.</p>
          (nodes (car parsed)) (views (cadr parsed))
          (refines (caddr parsed)) (bridges (cadddr parsed))
          (grouped (rh--group-dot-lines text))
-         (preamble (car grouped)) (node-lines (cadr grouped)) (edges (caddr grouped))
+         (preamble (car grouped)) (node-lines (rh--short-labels (cadr grouped)))
+         (edges (map (lambda (sect)
+                       (cons (car sect)
+                             (map (lambda (e)
+                                    (list (car e) (cadr e)
+                                          (rh--replace-all (caddr e) ", label=\"" ", labeltooltip=\"")))
+                                  (cdr sect))))
+                     (caddr grouped)))
          (parent (make-string-hash-table))
          (slots (make-string-hash-table)))
     (for-each (lambda (cp) (hash-table-set! parent (car cp) (cdr cp))) refines)

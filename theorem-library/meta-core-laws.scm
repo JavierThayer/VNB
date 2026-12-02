@@ -169,11 +169,8 @@
 (dk-peel!)
 (dk-conj-close! (lambda () (mc-ms-entry! (cadr (dk-goal)) '(LIST a b))))
 (qed 'ms2-intro)
-
-(sp (make-wff '(FORALL a (IMPLIES (IN a SET) (IN a (MAKE-SET (LIST a)))))))
-(dk-peel!)
-(mc-ms-entry! 'a '(LIST a))
-(qed 'ms1-intro)
+;;; ms1-intro / ms1-cases retired 2026-12-01: the one-entry laws are make-set-one-in / make-set-one-eq
+;;; (theorem-library/make-set-one, core, loaded just before this file); the same statements.
 
 ;; (IN w (MAKE-SET L)) in context, L a literal list of N entries: land the index i, rewritten so
 ;; that (= (NTH i L) w) and i <= N are in context; return i.
@@ -206,14 +203,6 @@
       (mc-ms-at! i 2 '(LIST a b) 'w) (oi-r) (subst '(= w b)) (rfl))))
 (qed 'ms2-cases)
 
-(sp (make-wff '(FORALL a (FORALL w (IMPLIES (IN w (MAKE-SET (LIST a))) (= w a))))))
-(dk-peel!)
-(let ((i (mc-ms-open! 'w '(LIST a))))
-  (dk-have! `(= ,i 1) (lambda () (dk-nn! `(<= 1 ,i) `(<= ,i 1))))
-  (mc-ms-at! i 1 '(LIST a) 'w)
-  (subst '(= w a)) (rfl))
-(qed 'ms1-cases)
-
 ;; The universal U = (FORALL w (IMPLIES (IN w (MAKE-SET L)) P[w])) over a literal list L of one or
 ;; two entries, each in SET in context: land every P[e].
 (define (mc-ms-inst! u l)
@@ -221,7 +210,7 @@
     (if (not (dk-asm? `(IN ,(car es) (MAKE-SET ,l))))
         (if (= (length es) 2)
             (dk-split! (dk-cite! 'ms2-intro (car es) (cadr es)))
-            (dk-cite! 'ms1-intro (car es))))
+            (dk-cite! 'make-set-one-in (car es))))
     (map (lambda (e) (dk-apply! u e)) es)))
 
 ;; The goal U: prove it from the P[e] in context.
@@ -233,7 +222,7 @@
     (if (= (length es) 2)
         (dk-meta-or-each! (dk-cite! 'ms2-cases (car es) (cadr es) w)
           (lambda (eqn) (subst eqn) (close)))
-        (begin (subst (dk-cite! 'ms1-cases (car es) w)) (close)))))
+        (begin (subst (dk-cite! 'make-set-one-eq (car es) w)) (close)))))
 
 ;;; -----------------------------------------------------------------------
 ;;; E. The sentences and the closed terms; the kinds and the closure of an APP node.
@@ -1567,7 +1556,7 @@
                      (fact 'make-set-empty)
                      (let ((m2 (dk-rewrite-h! wm '(MAKE-SET (LIST)) 'EMPTY-SET)))
                        (fact 'empty-set-has-no-members w) (ai `(NOT ,m2))))
-                    ((null? (cdr es)) (land! (begin (dk-cite! 'ms1-cases (car es) w) (car es))))
+                    ((null? (cdr es)) (land! (begin (dk-cite! 'make-set-one-eq (car es) w) (car es))))
                     (#t (dk-meta-or-each! (dk-cite! 'ms2-cases (car es) (cadr es) w)
                           (lambda (eqn) (land! (caddr eqn))))))))
           (lambda ()                      ; x in RHS => x in BU

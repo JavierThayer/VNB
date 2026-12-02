@@ -90,7 +90,7 @@ Flat theorem listing in `THEOREMS.md`.
 
 Adjacency-list view of the view-as directed graph: each target structure with the source structures pointing into it.  Anchors link to per-structure detail sections.
 
-- [`abelian-group`](#abelian-group) ← `ring`, `normed-field`, `normed-ag`, `module`, `commutative-ring`, `field`
+- [`abelian-group`](#abelian-group) ← `ring`, `normed-field`, `normed-ag`, `commutative-ring`, `module`, `field`
 - [`comm-monoid`](#comm-monoid) ← `commutative-ring`
 - [`commutative-ring`](#commutative-ring) ← `normed-field`
 - [`complex-banach-algebra`](#complex-banach-algebra) ← `unital-banach-algebra`, `nu-involutive-banach-algebra`
@@ -98,7 +98,7 @@ Adjacency-list view of the view-as directed graph: each target structure with th
 - [`group`](#group) ← `field`
 - [`integral-domain`](#integral-domain) ← `field`, `normed-field`
 - [`measurable-space`](#measurable-space) ← `measure-space`
-- [`module`](#module) ← `complex-normed-vector-space`, `complex-inner-product-space`, `semi-inner-product-space`, `complex-normed-algebra`, `unital-banach-algebra`, `normed-vector-space`
+- [`module`](#module) ← `complex-inner-product-space`, `complex-normed-vector-space`, `semi-inner-product-space`, `complex-normed-algebra`, `unital-banach-algebra`, `normed-vector-space`
 - [`monoid`](#monoid) ← `ring`, `abelian-group`
 - [`normed-ag`](#normed-ag) ← `complex-normed-vector-space`, `unital-banach-algebra`, `normed-vector-space`, `complex-normed-algebra`
 - [`normed-vector-space`](#normed-vector-space) ← `complex-normed-vector-space`
@@ -327,8 +327,8 @@ Adjacency-list view of the view-as directed graph: each target structure with th
 - `ring-additive-ag` — from `ring`: (carr add zero neg) ↦ (carr opr iden inv)
 - `normed-field-additive-ag` — from `normed-field`: (carr add zero neg) ↦ (carr opr iden inv)
 - `normed-ag-as-abelian-group` — from `normed-ag`: (carr opr iden inv) ↦ (carr opr iden inv)
-- `module-vector-ag` — from `module`: (vec vadd vzero vneg) ↦ (carr opr iden inv)
 - `commutative-ring-additive-ag` — from `commutative-ring`: (carr add zero neg) ↦ (carr opr iden inv)
+- `module-vector-ag` — from `module`: (vec vadd vzero vneg) ↦ (carr opr iden inv)
 - `field-additive-ag` — from `field`: (carr add zero neg) ↦ (carr opr iden inv)
 
 *Views from `abelian-group`.*
@@ -6024,6 +6024,7 @@ _(no membership witness installed)_
 - `haar-l2-cont-closure-rev` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies vec(haar-l2(g)) = closure(ip-metric-space(haar-l2(g)), {cgw_ in vec(cl2-hilbert(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))): forsome([cgu_ in cont-fns(metric-group-ms(g)), cgv_ in cont-fns(metric-group-ms(g))], cgw_ = [class(sip-setoid(l2-space(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))), cgu_), class(sip-setoid(l2-space(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))), cgv_)])}))
 - `haar-l2-cont-dense` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies is-dense(ip-metric-space(haar-l2(g)), {cgw_ in vec(cl2-hilbert(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))): forsome([cgu_ in cont-fns(metric-group-ms(g)), cgv_ in cont-fns(metric-group-ms(g))], cgw_ = [class(sip-setoid(l2-space(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))), cgu_), class(sip-setoid(l2-space(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))), cgv_)])}))
 - `haar-l2-hilbert` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies is-hilbert-space(haar-l2(g)))
+- `haar-l2d-bridge-inverse` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies is-unitary-op(haar-l2(g), haar-l2d(g), cl2-to-cl2d(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g))) and cl2d-to-cl2(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g)) in fun(vec(haar-l2d(g)), vec(haar-l2(g))) and forall([zq_ in vec(haar-l2d(g))], (cl2-to-cl2d(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g)))((cl2d-to-cl2(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g)))(zq_)) = zq_) and forall([xh in vec(haar-l2(g))], (cl2d-to-cl2(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g)))((cl2-to-cl2d(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), haar-measure(g)))(xh)) = xh))
 - `haar-l2d-bridge-unitary` — forall([hg], is-metric-group(hg) implies is-compact(metric-group-ms(hg)) implies is-unitary-op(haar-l2(hg), haar-l2d(hg), cl2-to-cl2d(pts(metric-group-ms(hg)), borel-sets(metric-group-ms(hg)), haar-measure(hg))))
 - `haar-l2d-cont-dense` — forall([hg], is-metric-group(hg) implies is-compact(metric-group-ms(hg)) implies is-dense(ip-metric-space(haar-l2d(hg)), {c2dk_ in vec(cl2d-hilbert(pts(metric-group-ms(hg)), borel-sets(metric-group-ms(hg)), haar-measure(hg))): forsome([c2dka_ in cont-fns(metric-group-ms(hg)), c2dkb_ in cont-fns(metric-group-ms(hg))], c2dk_ = cl2d-class(pts(metric-group-ms(hg)), borel-sets(metric-group-ms(hg)), haar-measure(hg), vnb-lambda(c2dx_, pts(metric-group-ms(hg)), c2dka_(c2dx_) + 1i * c2dkb_(c2dx_))))}))
 - `haar-l2d-hilbert` — forall([hg], is-metric-group(hg) implies is-compact(metric-group-ms(hg)) implies is-hilbert-space(haar-l2d(hg)))
@@ -6034,6 +6035,7 @@ _(no membership witness installed)_
 - `haar-measure-is-haar` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies is-haar-measure(g, haar-measure(g)))
 - `haar-riesz-measure-exists` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies forsome([nu], is-measure(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), nu) and nu(pts(metric-group-ms(g))) = 1 and forall([f in cont-fns(metric-group-ms(g))], is-integrable(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), nu, f) and rintegral(pts(metric-group-ms(g)), borel-sets(metric-group-ms(g)), nu, f) = (haar-integral(g))(f))))
 - `is-metric-group-is-set` — forall([s], is-metric-group(s) implies s in set)
+- `left-regular-d-is-urep` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies is-urep(g, haar-l2d(g), left-regular-d(g)))
 - `left-regular-fun` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies left-regular(g) in fun(pts(metric-group-ms(g)), unitary-ops(haar-l2(g))))
 - `left-regular-is-urep` — forall([g], is-metric-group(g) implies is-compact(metric-group-ms(g)) implies is-urep(g, haar-l2(g), left-regular(g)))
 - `metric-group-group-is-group` — forall([g], is-metric-group(g) implies is-group(metric-group-group(g)))

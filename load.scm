@@ -1874,6 +1874,7 @@
     "structure-library/meta-syntax"
     "theorem-library/meta-syntax-laws"
     "structure-library/meta-core"
+    "theorem-library/make-set-one"    ; WIRE-1130 2026-11-30: ms1-intro/-cases copied from meta-core-laws as make-set-one-in/-eq (core), cited by cg-orth; 12-01 moved before meta-core-laws so META can cite it
     "theorem-library/meta-core-laws"
     "structure-library/meta-cr"
     "theorem-library/meta-cr-laws"
@@ -4146,6 +4147,8 @@
     "theorem-library/isom-equicont"    ; WAVE 2026-10-26/27: isom/isom-equicont.scm
     "theorem-library/isom-supdist"    ; WAVE 2026-10-26/27: isom/isom-supdist.scm
     "theorem-library/isom-group"    ; WAVE 2026-10-26/27: isom/isom-group.scm
+    "structure-library/ascoli-full-vocab"    ; 2026-12-01 ASCOLI-FULL: UNIF-MS, IS-RELATIVELY-COMPACT
+    "theorem-library/ascoli-full"    ; 2026-12-01 ASCOLI-FULL: calculus 3.34 as the notes state it; scratchpad/ascoli/ascoli-full.scm
     "theorem-library/isom2-group"    ; WAVE 2026-10-26/27: isom2/isom2-group.scm
     "theorem-library/mg-struct"    ; WAVE 2026-10-26/27: isom2/mg-struct.scm
     "theorem-library/mb12-metric"    ; WAVE 2026-10-26/27: mb12/mb12-metric.scm
@@ -4609,7 +4612,6 @@
     "theorem-library/ba-spec8"    ; WAVE 2026-11-25: ba1125c/ba-spec8.scm
     "theorem-library/ba-spec9"    ; WAVE 2026-11-25: ba1125c/ba-spec9.scm
     "theorem-library/ba-spec11"    ; WAVE 2026-11-25: ba1125c/ba-spec11.scm
-    "theorem-library/make-set-one"    ; WIRE-1130 2026-11-30: ms1-intro/-cases copied from meta-core-laws as make-set-one-in/-eq (core), cited by cg-orth
     "structure-library/cg-orth-vocab"    ; WIRE-1130 2026-11-30: CG-ORTH, scratchpad/cgorth/cg-orth-vocab.scm
     "theorem-library/cg-orth"    ; WIRE-1130 2026-11-30: CG-ORTH, scratchpad/cgorth/cg-orth.scm
     "theorem-library/cg-orth2"    ; WIRE-1130 2026-11-30: CG-ORTH, scratchpad/cgorth/cg-orth2.scm
@@ -4621,6 +4623,8 @@
     "theorem-library/cg-pw"    ; WIRE-1130 2026-11-30: CG-PW, scratchpad/cgpw/final/cg-pw.scm (2 names renamed)
     "theorem-library/cg-pw2"    ; WIRE-1130 2026-11-30: CG-PW, scratchpad/cgpw/final/cg-pw2.scm
     "theorem-library/kfc-compact"    ; 2026-12-01 KF-COMPACT: K_f compact, finite eigenspaces; scratchpad/kfc/kfc-compact.scm
+    "structure-library/uconj-vocab"    ; 2026-12-01 UCONJ: scratchpad/uconj/final/uconj-vocab.scm
+    "theorem-library/uconj"    ; 2026-12-01 UCONJ: unitary conjugation; L and K_f on HAAR-L2D; scratchpad/uconj/final/uconj.scm
     "theorem-library/ba-spec12"    ; WAVE 2026-11-25: ba1125c/ba-spec12.scm
     "theorem-library/ba-spec13"    ; WAVE 2026-11-25: ba1125c/ba-spec13.scm
     "theorem-library/ba-spec14"    ; WAVE 2026-11-25: ba1125c/ba-spec14.scm
