@@ -1,0 +1,267 @@
+;;; klm-dini.scm -- DINI'S THEOREM.  Agent KL-MERCER, 2026-12-02 (wave KL, th-main ex. 3.23 (f)).
+;;;
+;;;   dini-increasing
+;;;     s compact metric space, f_k : pts(s) -> RR continuous, g continuous,
+;;;     f_k(x) <= f_{k+1}(x) for every k and x, and f_k(x) -> g(x) for every x
+;;;     ==>  f_k -> g uniformly on s (CONVERGES-UNIFORMLY).
+;;;
+;;; PROOF (the open-cover proof).  Given eps > 0 put
+;;;     U_n = { y in pts(s) : g(y) - f_n(y) < eps },
+;;; open since g - f_n is continuous (ck-vadd-in, ck-vneg-in, rmc-lt-set-open).  The U_n cover
+;;; pts(s): for x, f_n(x) -> g(x) gives n with |f_n(x) - g(x)| <= eps/2.  Compactness
+;;; (compact-closed-countable-subcover, with pts(s) closed) gives N such that every x lies in
+;;; some U_n with n < N.  For k >= N and x in U_n (n < N <= k): f_n(x) <= f_k(x)
+;;; (nn-monotone-step-implies-le) and f_k(x) <= g(x) (rr-mono-le-limit), so
+;;; 0 <= g(x) - f_k(x) <= g(x) - f_n(x) < eps.
+;;;
+;;; Destination: theorem-library/kl-dini.scm.
+;;; Helper prefix: klm-.  Library: measure (cites rmc-lt-set-open of riesz-markov-cantor; the rest is analysis).
+;;; WINDOW: after theorem-library/haar-c2 (ck-vadd-in, ck-vadd-apply, ck-vneg-in, ck-vneg-apply),
+;;; riesz-markov-cantor (rmc-lt-set-open), metric-finite-subcover, mono-le-limit,
+;;; monotone-convergence-proof, isom-uc (carrier-is-closed).
+
+(define (klm-mark x) #t)   ; progress marks, silent
+(define (klm-head g) (and (pair? g) (car g)))
+
+;;; the right-hand side of an IFF in context, landed and split
+(define (klm-conjuncts f)
+  (if (eq? (klm-head f) 'AND) (append (klm-conjuncts (cadr f)) (klm-conjuncts (caddr f))) (list f)))
+(define (klm-iff-rhs! iff)
+  (let ((rhs (caddr iff)))
+    (dk-have! rhs (lambda () (dk-only! iff (cadr iff)) (prop)))
+    (for-each (lambda (c) (if (not (equal? c (dk-goal))) (dk-have! c (lambda () (dk-only! rhs) (prop)))))
+              (klm-conjuncts rhs))
+    rhs))
+
+;;; land F[FROM := TO] for an equation (= FROM TO) in context; return it
+(define (klm-rw! f from to) (dk-rewrite-h! f from to))
+
+;;; beta-reduce a hypothesis; return the reduced formula that landed
+(define (klm-beta-h! h)
+  (let ((new (dk-landed (lambda () (dk-lam-b-h! h)))))
+    (if (null? new) (error "klm-beta-h!: nothing landed for" (expression->string h)))
+    (car new)))
+
+(define klm-dini-stmt
+  '(FORALL klms_ (FORALL klmf_ (FORALL klmg_
+     (IMPLIES (IS-COMPACT klms_)
+     (IMPLIES (IN klmf_ (FUN NN (FUN (PTS klms_) RR)))
+     (IMPLIES (FORALL klmk_ (IMPLIES (IN klmk_ NN) (IN (klmf_ klmk_) (CONT-FNS klms_))))
+     (IMPLIES (IN klmg_ (CONT-FNS klms_))
+     (IMPLIES (FORALL klmk_ (IMPLIES (IN klmk_ NN)
+                (FORALL klmx_ (IMPLIES (IN klmx_ (PTS klms_))
+                  (<= ((klmf_ klmk_) klmx_) ((klmf_ (SUCC klmk_)) klmx_))))))
+     (IMPLIES (FORALL klmx_ (IMPLIES (IN klmx_ (PTS klms_))
+                (CONVERGES-TO RR-MS (VNB-LAMBDA klmk_ NN ((klmf_ klmk_) klmx_)) (klmg_ klmx_))))
+       (CONVERGES-UNIFORMLY klms_ klmf_ klmg_)))))))))))
+
+(sp (make-wff klm-dini-stmt))
+(define klm-d-landed (dk-peel!))
+(define klm-d-goal (dk-goal))
+(define klm-s (cadr klm-d-goal))
+(define klm-f (caddr klm-d-goal))
+(define klm-g (cadddr klm-d-goal))
+(define klm-ck (list 'CK-NVS klm-s))
+(define klm-ps (list 'PTS klm-s))
+(define klm-hcont (dk-pick (lambda (h) (and (eq? (klm-head h) 'FORALL) (dk-contains? h 'CONT-FNS))) "the f_k continuity universal"))
+(define klm-hmono (dk-pick (lambda (h) (and (eq? (klm-head h) 'FORALL) (dk-contains? h 'SUCC))) "the monotonicity universal"))
+(define klm-hconv (dk-pick (lambda (h) (and (eq? (klm-head h) 'FORALL) (dk-contains? h 'CONVERGES-TO))) "the pointwise convergence universal"))
+(fact 'ck-compact-is-ms klm-s)
+(dk-cite! 'ck-vneg-in klm-s klm-g)
+(klm-mark 'peeled)
+(mac 'converges-uniformly)
+(klm-mark 'unfolded)
+
+;;; the pieces
+(define (klm-fx k x) (list (list klm-f k) x))
+(define (klm-gx x) (list klm-g x))
+;;; D_n = g + (-f_n) in C(s)
+(define (klm-dn n) (list (list 'VADD klm-ck) klm-g (list (list 'VNEG klm-ck) (list klm-f n))))
+(define (klm-seq x) (list 'VNB-LAMBDA 'klmj_ 'NN (klm-fx 'klmj_ x)))
+
+;;; type f_k in C(s), f_k in fun, f_k(x) in RR, g(x) in RR
+(define (klm-cont-fun! f)
+  (let ((mem (list 'IN f (list 'CONT-FNS klm-s))))
+    (dk-have! (list 'IN f (list 'FUN klm-ps 'RR))
+      (lambda ()
+        (dk-cite! 'cont-fns-membership klm-s f)
+        (if (dk-only! (iff-for mem) mem) (prop))))))
+(define (klm-type-k! k)
+  (dk-apply! klm-hcont k)
+  (klm-cont-fun! (list klm-f k)))
+(define (klm-type-kx! k x)
+  (klm-type-k! k)
+  (dk-cite! 'fun-apply-type-c (list klm-f k) klm-ps 'RR x))
+
+(define (klm-main-eps!)
+  (klm-mark 'main)
+  (let* ((pe (dk-peel!))
+         (eps (cadr (car (filter (lambda (f) (eq? (klm-head f) 'POS-RR)) pe))))
+         (csq (list 'VNB-LAMBDA 'klmn_ 'NN
+                    (list 'SEP 'klmy_ klm-ps (list '< (list (klm-dn 'klmn_) 'klmy_) eps)))))
+    (fact 'rr-pos-rr-in-rr eps)
+    (fact 'rr-lt-of-pos-rr eps)
+    (klm-cont-fun! klm-g)
+    (let ((inst (dk-cite! 'compact-closed-countable-subcover klm-s klm-ps csq)))
+      ;; pts(s) is closed
+      (dk-have! (cadr inst) (lambda () (fact 'carrier-is-closed klm-s) (ass)))
+      (klm-mark 'closed)
+      ;; every U_n is open
+      (dk-have! (cadr (caddr inst))
+        (lambda ()
+          (let ((n (dk-di-var!)))
+            (dk-lam-b!)
+            (dk-apply! klm-hcont n)
+            (dk-cite! 'ck-vneg-in klm-s (list klm-f n))
+            (dk-cite! 'ck-vadd-in klm-s klm-g (list (list 'VNEG klm-ck) (list klm-f n)))
+            (fact 'rmc-lt-set-open klm-s (klm-dn n) eps)
+            (ass))))
+      (klm-mark 'open)
+      ;; the U_n cover pts(s)
+      (dk-have! (cadr (caddr (caddr inst)))
+        (lambda ()
+          (let* ((x (dk-di-var!))
+                 (h (dk-halve! eps))
+                 (cv (dk-apply! klm-hconv x))
+                 (gx (klm-gx x)))
+            (dk-cite! 'fun-apply-type-c klm-g klm-ps 'RR x)
+            (dk-cite! 'converges-to 'RR-MS (klm-seq x) gx)
+            (klm-iff-rhs! (iff-for cv))
+            (let* ((ue (dk-pick (lambda (f) (and (eq? (klm-head f) 'FORALL) (dk-contains? f 'POS-RR)
+                                                 (dk-contains? f (klm-seq x))))
+                                "the convergence eps clause"))
+                   (n (dk-skolem! (dk-apply! ue h)))
+                   (ncl (dk-pick (lambda (f) (and (eq? (klm-head f) 'FORALL) (dk-contains? f n)
+                                                  (dk-contains? f (klm-seq x))))
+                                 "the tail clause")))
+              (fact 'nn-le-refl n)
+              (let* ((d0 (dk-apply! ncl n))
+                     (d1 (klm-beta-h! d0))
+                     (fnx (klm-fx n x)))
+                (klm-type-kx! n x)
+                (dk-cite! 'rr-ms-dist fnx gx)
+                (let* ((d2 (klm-rw! d1 (list (list 'DIST 'RR-MS) fnx gx) (list 'ABS (list '- fnx gx))))
+                       (df (list '- fnx gx)))
+                  (dk-have! (list 'IN df 'RR) (lambda () (in-rr)))
+                  (dk-split-all! (list (dk-cite! 'rr-abs-le-parts df h)))
+                  (ew n)
+                  (dk-conj-close!
+                   (lambda ()
+                     (if (dk-contains? (dk-goal) 'VNB-LAMBDA)
+                         (begin
+                           (dk-lam-b!)
+                           (dk-cite! 'ck-vneg-in klm-s (list klm-f n))
+                           (klm-mark (expression->string (dk-cite! 'ck-vneg-apply klm-s (list klm-f n) x)))
+                           (dk-cite! 'ck-vadd-apply klm-s klm-g (list (list 'VNEG klm-ck) (list klm-f n)) x)
+                           (let ((vn (list (list (list 'VNEG klm-ck) (list klm-f n)) x)))
+                             (for-each
+                              (lambda (leaf)
+                                (if (not (sequent-node-grounded? leaf))
+                                    (begin
+                                      (dk-focus! leaf)
+                                      (if (eq? (klm-head (dk-goal)) '<)
+                                          (begin
+                                            (subst (list '= (list (klm-dn n) x) (list '+ gx vn)))
+                                            (subst (list '= vn (list '- fnx)))
+                                            (dk-ineq! (list '<= (list '- h) df) (list '= (list '+ h h) eps)
+                                                      (list '< 0 h) (list 'IN fnx 'RR) (list 'IN gx 'RR)
+                                                      (list 'IN h 'RR) (list 'IN eps 'RR)))
+                                          (ass)))))
+                              (dk-opened (lambda () (sep-mi))))))
+                         (ass))))))))))
+      (klm-mark 'cover)
+      (let* ((nf (dk-skolem! (dk-apply! inst)))
+             (cover (dk-pick (lambda (f) (and (eq? (klm-head f) 'FORALL) (dk-contains? f nf)))
+                             "the finite subcover clause")))
+        (ew nf)
+        (dk-conj-close!
+         (lambda ()
+           (if (eq? (klm-head (dk-goal)) 'FORALL)
+               (klm-final! eps nf cover)
+               (ass))))))))
+
+;;; k >= N, x in pts(s): |f_k(x) - g(x)| < eps
+(define (klm-final! eps nf cover)
+  (klm-mark 'final)
+  (let* ((pe (dk-peel!))
+         (_s (dk-split-all! pe))
+         (gl (dk-goal))
+         (fkx (cadr (cadr (cadr gl))))
+         (k (cadr (car fkx)))
+         (x (cadr fkx))
+         (gx (klm-gx x))
+         (pseq (klm-seq x)))
+    (klm-type-kx! k x)
+    (dk-cite! 'fun-apply-type-c klm-g klm-ps 'RR x)
+    (let* ((n (dk-skolem! (dk-apply! cover x)))
+           (mem (dk-pick (lambda (f) (and (eq? (klm-head f) 'IN) (equal? (cadr f) x)
+                                          (dk-contains? f 'VNB-LAMBDA)))
+                         "x in U_n"))
+           (mem2 (klm-beta-h! mem))
+           (parts (dk-landed (lambda () (sep-me mem2))))
+           (_p (dk-split-all! parts))
+           (fnx (klm-fx n x))
+           (vn (list (list (list 'VNEG klm-ck) (list klm-f n)) x)))
+      (klm-type-kx! n x)
+      (dk-cite! 'ck-vneg-in klm-s (list klm-f n))
+      (dk-cite! 'ck-vneg-apply klm-s (list klm-f n) x)
+      (dk-cite! 'ck-vadd-apply klm-s klm-g (list (list 'VNEG klm-ck) (list klm-f n)) x)
+      (let* ((c0 (dk-pick (lambda (f) (and (eq? (klm-head f) '<) (equal? (cadr f) (list (klm-dn n) x))))
+                          "D_n(x) < eps"))
+             (c1 (klm-rw! c0 (list (klm-dn n) x) (list '+ gx vn)))
+             (c2 (klm-rw! c1 vn (list '- fnx))))
+        (klm-mark 'cond)
+        ;; the sequence x |-> f_j(x) is in fun(nn, rr) and is monotone
+        (dk-have! (list 'IN pseq '(FUN NN RR))
+          (lambda ()
+            (dk-lam-type!
+             (lambda ()
+               (let ((j (dk-di-var!)))
+                 (klm-type-kx! j x)
+                 (ass))))))
+        (dk-have! (list 'FORALL 'klmq_ (list 'IMPLIES '(IN klmq_ NN)
+                                             (list '<= (list pseq 'klmq_) (list pseq '(SUCC klmq_)))))
+          (lambda ()
+            (let ((j (dk-di-var!)))
+              (fact 'nn-succ-closed j)
+              (klm-type-kx! j x)
+              (klm-type-kx! (list 'SUCC j) x)
+              (dk-lam-b!)
+              (dk-apply! klm-hmono j x)
+              (ass))))
+        (klm-mark 'mono)
+        (dk-have! (list '<= n k) (lambda () (dk-nn!)))
+        (let* ((m1 (dk-cite! 'nn-monotone-step-implies-le pseq))
+               (m2 (dk-apply! m1 k n))
+               (m3 (klm-beta-h! m2))
+               (cv (dk-apply! klm-hconv x))
+               (l1 (dk-cite! 'rr-mono-le-limit pseq))
+               (l2 (dk-apply! l1 gx))
+               (l3 (dk-apply! l2 k))
+               (l4 (klm-beta-h! l3))
+               (df (list '- (klm-fx k x) gx)))
+          (klm-mark 'bounds)
+          (dk-have! (list 'IN df 'RR) (lambda () (in-rr)))
+          (fact 'rr-pos-rr-in-rr eps)
+          (dk-cite! 'rr-abs-lt-of-parts df eps)
+          (dk-have! (list '< (list '- eps) df)
+            (lambda () (dk-ineq! c2 m3 (list 'IN fnx 'RR) (list 'IN (klm-fx k x) 'RR) (list 'IN gx 'RR) (list 'IN eps 'RR))))
+          (dk-have! (list '< df eps)
+            (lambda () (dk-ineq! l4 (list '< 0 eps) (list 'IN (klm-fx k x) 'RR) (list 'IN gx 'RR) (list 'IN eps 'RR))))
+          (dk-apply! (dk-pick (lambda (f) (and (eq? (klm-head f) 'IMPLIES) (dk-contains? f (list 'ABS df))))
+                              "rr-abs-lt-of-parts instance"))
+          (ass))))))
+
+(dk-conj-close!
+ (lambda ()
+   (let ((g (dk-goal)))
+     (klm-mark (expression->string g))
+     (cond ((eq? (klm-head g) 'FORALL) (klm-main-eps!))
+           ((and (eq? (klm-head g) 'IN) (equal? (cadr g) klm-g))
+            (dk-cite! 'cont-fns-membership klm-s klm-g)
+            (dk-only! (iff-for (list 'IN klm-g (list 'CONT-FNS klm-s))) (list 'IN klm-g (list 'CONT-FNS klm-s)))
+            (prop))
+           (#t (ass))))))
+(qed 'dini-increasing)
+(display (list 'klm-qed-failures *vnb-qed-failures*))
+(newline)

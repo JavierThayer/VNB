@@ -3688,6 +3688,9 @@
     "theorem-library/otway-rees-laws"    ; WAVE 2026-10-26/27: sb3/otway-rees-laws.scm
     "structure-library/or-missing-guarantee-instance"    ; WAVE 2026-10-26/27: sb5/cx-vocab.scm
     "theorem-library/or-missing-guarantee"    ; WAVE 2026-10-26/27: sb5/cx-laws.scm
+    "structure-library/fb-strand-vocab"    ; FB wave 2026-12-01
+    "theorem-library/fb-strand-or"    ; FB wave 2026-12-01
+    "theorem-library/fb-strand-nsl"    ; FB wave 2026-12-01
     ;; ps-series-bridges -- the three PS/series bridges, PROVEN, plus the
     ;; CONVERGES twin of rr-limit-ptwise-eq that the third needs.  They are what
     ;; lets a theorem about bare series be USED about a power series.  Two are
@@ -3948,6 +3951,7 @@
     "theorem-library/sip-c"
     "theorem-library/lp-step-dense"    ; WAVE-2 2026-10-30: md/md-step.scm
     "theorem-library/lp-complete"    ; WAVE-2 2026-10-30: md/me-rf.scm
+    "theorem-library/lp-vector-space"    ; FB wave 2026-12-01
     "theorem-library/mb-completion"    ; WAVE 2026-10-26/27: mb/mb-completion.scm
     "theorem-library/mb-restrict"    ; WAVE 2026-10-26/27: mb/mb-restrict.scm
     "structure-library/sip-hilbert-vocab"
@@ -4162,6 +4166,7 @@
     "structure-library/km-vocab"    ; WAVE 2026-11-09/10: bakm-1109/km-vocab.scm
     "theorem-library/cg4-extreme"    ; WAVE 2026-10-26/27: cg4/cg4-extreme.scm
     "theorem-library/krein-milman"    ; WAVE 2026-11-09/10: bakm-1109/krein-milman.scm
+    "theorem-library/tvs-seminorm-continuous"    ; FB wave 2026-12-01
     "theorem-library/haar-fixed-point"    ; WAVE 2026-11-09/10: haarc-1109/haar-fixed-point.scm
     "theorem-library/cg4-cosets"    ; WAVE 2026-10-26/27: cg4/cg4-cosets.scm
     "theorem-library/cg4-opg"    ; WAVE 2026-10-26/27: cg4/cg4-opg.scm
@@ -4185,6 +4190,9 @@
     "theorem-library/group-orders"    ; WAVE 2026-10-26/27: algnum/final/group-orders.scm
     "theorem-library/group-family-product"    ; WAVE 2026-10-26/27: algnum/final/group-family-product.scm
     "theorem-library/calc3-extension"
+    "theorem-library/fb-calc-product"    ; FB wave 2026-12-01
+    "theorem-library/fb-calc-ascoli"    ; FB wave 2026-12-01
+    "theorem-library/fb-calc-mvt"    ; FB wave 2026-12-01
     "theorem-library/pw-int-order"
     "theorem-library/cc-magnitude-sq"    ; WAVE 2026-11-09/10: 
     "theorem-library/cc-int-estimate"
@@ -4409,6 +4417,8 @@
     "theorem-library/ccr1109a-late"    ; WAVE 2026-11-09/10: ccr1109a/ccr1109a-late.scm
     "theorem-library/ccr1109a-nv"    ; WAVE 2026-11-09/10: ccr1109a/ccr1109a-nv.scm
     "theorem-library/ccr1109a2-val"    ; WAVE 2026-11-09/10: ccr1109a2/ccr1109a2-val.scm
+    "theorem-library/ccr-2-14"    ; FB wave 2026-12-01
+    "theorem-library/cps-abel"    ; FB wave 2026-12-01
     "theorem-library/ccr1109a2-res"    ; WAVE 2026-11-09/10: ccr1109a2/ccr1109a2-res.scm
     "theorem-library/ccr1109a4-laurent-complete"    ; WAVE 2026-11-09/10: ccr1109a4/ccr1109a4-laurent-complete.scm
     "theorem-library/ccr5-dual"    ; WAVE 2026-11-09/10: ccr1109d/ccr5-dual.scm
@@ -4429,6 +4439,7 @@
     "theorem-library/ca-lft-sl2"
     "structure-library/ca-hopf-vocab"
     "theorem-library/ca-hopf-fibration"
+    "theorem-library/riesz-conjugate"    ; FB wave 2026-12-01
     "theorem-library/product2-hopf"
     ;; preamble -- a STRATEGY, executed: (preamble '(induct) '(unfold ...)
     ;; '(instantiate) '(close)) runs the clause list against every open leaf,
@@ -4643,6 +4654,7 @@
     "theorem-library/ba-exp-h"    ; WAVE 2026-11-26: ba1126f/bxp-h.scm
     "theorem-library/cps-entire-bounded"    ; WAVE 2026-11-26: ba1126f/bxp-i.scm
     "theorem-library/ba-exp-j"    ; WAVE 2026-11-26: ba1126f/bxp-j.scm
+    "theorem-library/resolvent-laurent-abs"    ; FB wave 2026-12-01
     "theorem-library/ba-exp-k"    ; WAVE 2026-11-26: ba1126f/bxp-k.scm
     "theorem-library/ba-exp-l"    ; WAVE 2026-11-26: ba1126f/bxp-l.scm
     "theorem-library/ba-exp-m"    ; WAVE 2026-11-26: ba1126f/bxp-m.scm
@@ -4650,6 +4662,43 @@
     "theorem-library/ba-exp-o"    ; WAVE 2026-11-26: ba1126f/bxp-o.scm
     "theorem-library/binom-vandermonde"    ; WAVE 2026-11-26: ba1126g/bvg-a.scm
     "theorem-library/ba-sqrt-series"    ; WAVE 2026-11-26: ba1126g/bvg-b.scm
+    "structure-library/kl-vocab"    ; KL wave 2026-12-02: KL-HS, scratchpad/kl/kl-vocab.scm
+    "theorem-library/kl-pd-kernel"    ; KL wave 2026-12-02: KL-HS, scratchpad/kl/hs/klh-pd.scm
+    "theorem-library/kl-kernel-positive"    ; KL wave 2026-12-02: KL-HS, scratchpad/kl/hs/klh-pos.scm
+    "theorem-library/kl-dini"    ; KL wave 2026-12-02: KL-MERCER, scratchpad/kl/mercer/klm-dini.scm
+    "theorem-library/kl-mercer-a"    ; KL wave 2026-12-02: KL-MERCER, scratchpad/kl/mercer/klm-a.scm
+    "theorem-library/kl-mercer"    ; KL wave 2026-12-02: KL-MERCER, scratchpad/kl/mercer/klm-f.scm
+    "structure-library/kl-kl-vocab"    ; KL wave 2026-12-02: KL-KL, scratchpad/kl/kl/klk-vocab.scm
+    "theorem-library/kl-kl-process"    ; KL wave 2026-12-02: KL-KL, scratchpad/kl/kl/klk-a.scm
+    "theorem-library/kl-kl-weak"    ; KL wave 2026-12-02: KL-KL, scratchpad/kl/kl/klk-b.scm
+    "theorem-library/kl-kl-y"    ; KL wave 2026-12-02: KL-KL, scratchpad/kl/kl/klk-c.scm
+    "theorem-library/kl-kl-bessel"    ; KL wave 2026-12-02: KL-KL, scratchpad/kl/kl/klk-d.scm
+    "theorem-library/kl-kl-expansion"    ; KL wave 2026-12-02: KL-KL, scratchpad/kl/kl/klk-e.scm + klkc- helpers copied from klk-c
+    "theorem-library/kl-kl-covariance"    ; KL wave 2026-12-02: KL-KL, scratchpad/kl/kl/klk-f.scm + klka-/klkb- helpers copied from klk-a, klk-b
+    "theorem-library/kl-kl-pd"    ; KL wave 2026-12-02: KL-KL, scratchpad/kl/kl/klk-g.scm
+    "theorem-library/kl-kl-iterated"    ; KL wave 2026-12-02: KL-KL, scratchpad/kl/kl/klk-h.scm + klkc-/klke- helpers copied from klk-c, klk-e
+    "theorem-library/kl-pd-limit"    ; KL wave 2026-12-02: KL-CELL, scratchpad/kl/cell/klc-pd.scm
+    "theorem-library/kl-cell"    ; KL wave 2026-12-02: KL-CELL, scratchpad/kl/cell/klc-cell.scm
+    "theorem-library/kl-rank-one"    ; KL wave 2026-12-02: KL-MERCER2, scratchpad/kl/mercer2/kl2-r1.scm
+    "theorem-library/kl-deflation"    ; KL wave 2026-12-02: KL-MERCER2, scratchpad/kl/mercer2/kl2-defl.scm
+    "theorem-library/kl-mercer-c"    ; KL wave 2026-12-02: KL-MERCER2, scratchpad/kl/mercer2/kl2-c.scm
+    "theorem-library/kl-mercer-cont"    ; KL wave 2026-12-02: KL-MERCER2, scratchpad/kl/mercer2/kl2-cont.scm
+    "theorem-library/kl-diagonal"    ; KL wave 2026-12-02: KL-MERCER2, scratchpad/kl/mercer2/kl2-diag.scm
+    "theorem-library/kl-mercer-pd"    ; KL wave 2026-12-02: KL-MERCER2, scratchpad/kl/mercer2/kl2-pd.scm
+    "theorem-library/kl-mercer-assembly"    ; KL wave 2026-12-02: KL-MERCER2, scratchpad/kl/mercer2/kl2-mercer.scm
+    "theorem-library/kl-esum-integral"    ; KL wave 2026-12-02: KL-HS2, scratchpad/kl/hs2/kh2-a.scm
+    "theorem-library/kl-kernel-hs"    ; KL wave 2026-12-02: KL-HS2, scratchpad/kl/hs2/kh2-b.scm
+    "theorem-library/kl-kernel-expansion"    ; KL wave 2026-12-02: KL-341, scratchpad/kl/hs3/kh3-a.scm
+    "theorem-library/kl-kernel-expansion-b"    ; KL wave 2026-12-02: KL-341, scratchpad/kl/hs3/kh3-b.scm
+    "theorem-library/kl-mercer-gap"    ; KL wave 2026-12-02: KL-DIAG, scratchpad/kl/diag/kl3-c.scm
+    "theorem-library/kl-mercer-tools"    ; KL wave 2026-12-02: KL-DIAG, scratchpad/kl/diag/kl3-a.scm
+    "theorem-library/kl-cell2"    ; KL wave 2026-12-02: KL-DIAG, scratchpad/kl/diag/kl3-e.scm
+    "theorem-library/kl-mercer-form"    ; KL wave 2026-12-02: KL-DIAG, scratchpad/kl/diag/kl3-b.scm
+    "theorem-library/kl-mercer-shift"    ; KL wave 2026-12-02: KL-DIAG, scratchpad/kl/diag/kl3-d.scm
+    "theorem-library/kl-mercer-diag"    ; KL wave 2026-12-02: KL-DIAG, scratchpad/kl/diag/kl3-m.scm
+    "theorem-library/bsa-push"    ; BORELSA 2026-12-02: BORELSA, scratchpad/borelsa/bsa-push.scm
+    "theorem-library/bsa-bridge"    ; BORELSA 2026-12-02: BORELSA, scratchpad/borelsa/bsa-bridge.scm
+    "theorem-library/bsa-unique"    ; BORELSA 2026-12-02: BORELSA2, scratchpad/borelsa2/bs2-all.scm
     ;; page-audit -- the gate on the PRINTED PAGE.  Reads *proof-script-table*
     ;; and emits each proof through `script--write-block', so it must come after
     ;; every proof file, after `interactive' (the emitter) and after

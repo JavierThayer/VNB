@@ -52,7 +52,7 @@
 #
 # --type applies only when the named worker does not exist; a stopped worker keeps the
 # type it was launched with.  A worker this script LAUNCHES is provisioned here in full:
-# mit-scheme, the swapfile, the idle stop, and the primary's pull key
+# mit-scheme, graphviz (the structure graph), the swapfile, the idle stop, and the primary's pull key
 # (~/.ssh/vnb-secondary.pub) in its authorized_keys, which vnb-band-pull needs.
 # A worker with no reference/ directory (a fresh one) gets the primary's copy once.
 # Every step's timing lands in the ledger rows the underlying commands already write.
@@ -165,7 +165,7 @@ done
 # the idle-stop installer all need root.  Found 2026-10-05: the arming had been failing
 # silently since the default changed, leaving worker-02 at its 240-minute setting.
 STARTED=1
-capataz run "$WORKER" --json --user root 'command -v mit-scheme >/dev/null || apt-get install -y -q mit-scheme >/dev/null; swapon --show | grep -q swapfile || { fallocate -l 2G /swapfile; chmod 600 /swapfile; mkswap /swapfile; swapon /swapfile; }; bash /home/ubuntu/prover/vnb-idle-stop-install 30 >/dev/null 2>&1; echo ready' > /dev/null 2>&1
+capataz run "$WORKER" --json --user root 'command -v mit-scheme >/dev/null || apt-get install -y -q mit-scheme >/dev/null; command -v dot >/dev/null || apt-get install -y -q graphviz >/dev/null; swapon --show | grep -q swapfile || { fallocate -l 2G /swapfile; chmod 600 /swapfile; mkswap /swapfile; swapon /swapfile; }; bash /home/ubuntu/prover/vnb-idle-stop-install 30 >/dev/null 2>&1; echo ready' > /dev/null 2>&1
 # The pull key: vnb-band-pull rsyncs over a tunnel with ~/.ssh/vnb-secondary, which must be
 # in the worker's authorized_keys.  The four workers of 2026-09 had it put there by hand;
 # a worker this script launches gets it here (idempotent).

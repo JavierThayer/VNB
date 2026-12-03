@@ -1657,9 +1657,11 @@ desktop viewer); a prefix argument flips that for one call."
 The prompts are the arguments of `(display-proof NAME PDF [with-defs [2]])':
 the theorem (completion over every theorem name; a certified theorem's proof
 is run first, from its file, which may take minutes), the PDF file (default
-reader-NAME.pdf in the TeX cache), and the Definitions block -- none, the
-statement's defined heads (`with-defs'), or those plus the heads of their
-definitions (`with-defs 2'), and whether to add the implied types of the
+reader-NAME.pdf in the TeX cache), and the block of definitions and cited
+propositions -- none, or the statement's defined heads (`with-defs') or those
+plus the heads of their definitions (`with-defs 2'), each followed by every
+proposition, definition and axiom the proof cites, all numbered and cited by
+number with a link, and whether to add the implied types of the
 statement's variables (`with-types', see `vnb-implied-types').  The PDF opens
 where `vnb-pdf-open-externally' says (by default the desktop viewer); a prefix
 argument flips that for one call."
@@ -1669,7 +1671,7 @@ argument flips that for one call."
           (_ (vnb-tex--ensure-cache-dir))
           (pdf (read-file-name "PDF file: " vnb-tex-cache-dir nil nil
                                (concat "reader-" name ".pdf")))
-          (defs (completing-read "Definitions block (none / with-defs / with-defs 2): "
+          (defs (completing-read "Definitions and cited propositions, numbered (none / with-defs / with-defs 2): "
                                  '("none" "with-defs" "with-defs 2") nil t nil nil "none"))
           (types (y-or-n-p "Add the implied types of the statement's variables? ")))
      (list name pdf

@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2279 operators: 3 functions, 11 syntax, 1331 functoids, 930 predicates, 4 undeclared.
+2282 operators: 3 functions, 11 syntax, 1331 functoids, 933 predicates, 4 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -7152,7 +7152,7 @@ Declared by: `zz-ring-def`
 
     zz-units(n) := matof(n, 1, vnb-lambda([zua_, zub_], cartesian(interval(1, n), interval(1, 1)), vnb-lambda(zut_, interval(1, n), entry(unitrow(zz-ring, n, zua_), 1, zut_))))
 
-## Predicates  (930)
+## Predicates  (933)
 
 Proposition-valued operators.  Their defining axiom is an `iff` on the applied head.  Full definitions in `DEFINITIONS.md`.
 
@@ -9428,6 +9428,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  f is a polynomial function on a with coefficients in kk
 
+### `is-positive-definite-kernel`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  klhk_ is a positive definite kernel on klhx_
+
 ### `is-positive-form`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  ubf_ is a positive quadratic form on ubv_ with domain ubd_
@@ -9983,6 +9987,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-von-neumann-algebra`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  vns_ is a von Neumann algebra on vnv_
+
+### `is-weak-integral`  — def-predicate · proposition (arity 6)
+
+> _Reads as:_  klky_ is the weak integral over klks_ of klkph_(t) klkxp_(t) dklkmu_(t) in klkv_
 
 ### `little-o-at`  — def-predicate · proposition (arity 2)
 
@@ -10835,6 +10843,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `uniquely-originates`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  ssu_ originates uniquely in the strand space ssp_
+
+### `uniquely-originates-in`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  fbuu_ originates on at most one node of fbund_ in the strand space fbusp_
 
 ### `urep-invariant`  — def-predicate · proposition (arity 4)
 

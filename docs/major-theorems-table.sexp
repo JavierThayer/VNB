@@ -22,9 +22,11 @@
 ;;;   (D1) is-diff-at(f, a, l) requires f in fun(rr, rr), i.e. f TOTAL on RR, where the
 ;;;        notes define differentiability for a function defined on an interval, a
 ;;;        neighbourhood or a half-neighbourhood only.
-;;;   (D2) The library has NO one-sided (right / left) derivative at all; every
-;;;        differentiability notion in the tree is two-sided, and the continuity
-;;;        hypothesis forall x in ccint(a, b). is-continuous-at(rr-ms, rr-ms, f, x)
+;;;   (D2) The one-sided derivatives are has-right-deriv-at / has-left-deriv-at
+;;;        (Caratheodory form on a half-window at x), with sum, product, continuity,
+;;;        uniqueness, locality and extremum laws; is-diff-at, has-deriv-at and
+;;;        is-diff-on are two-sided.  A continuity hypothesis
+;;;        forall x in ccint(a, b). is-continuous-at(rr-ms, rr-ms, f, x) on f total on RR
 ;;;        demands TWO-SIDED continuity at the endpoints a and b.
 ;;; ===== calculus-ch3-7 =====
 ;;; calculus-ch3-7.sexp -- MAJOR THEOREMS table, docs/calculus.pdf chapters 3-7.
@@ -134,7 +136,7 @@
        (title "The nested interval property")
        (names rr-nested-intervals)
        (status proven)
-       (deviation "UPDATED 2026-09-23 (batch 20-A, theorem-library/zero-deriv-off-countable.scm): rr-nested-intervals -- for sequences lo, hi in fun(nn, rr) with lo nondecreasing, hi nonincreasing and lo(k) <= hi(k) for every k, there is a real y with lo(n) <= y <= hi(n) for every n; the nesting of the notes is stated through the monotonicity of the endpoints rather than through set inclusion of ccint(lo(n), hi(n)), and the point is delivered by existence, the intersection is not formed. EARLIER NOTE: No statement about a nested sequence of closed real intervals ccint(a_n, b_n) with non-empty intersection. The nearest is nested-closed-balls-point, which is the corresponding fact in a COMPLETE metric space for closed BALLS and carries the extra hypothesis that the radii satisfy rds(succ(n)) <= recip(n + 1), so it is not the interval statement; also intersection-of-membership and heine-borel-ccint / compact-iff-fip, from which the interval statement would follow with work. Theorem 1.19 below, which the notes prove FROM 1.11, is itself proven in the library by a different route.")
+       (deviation "rr-nested-intervals: for lo, hi in fun(nn, rr) with lo nondecreasing, hi nonincreasing and lo(k) <= hi(k), some real y satisfies lo(n) <= y <= hi(n) for every n. Nesting is stated through the monotonicity of the endpoints (equivalent to inclusion of the nonempty intervals ccint(lo(n), hi(n))). The point is given by existence; the intersection is not formed.")
        (notes-statement "If the closed intervals [a_n, b_n] are nested, i.e. [a_(n+1), b_(n+1)] is contained in [a_n, b_n] for all n in N, then the intersection over k in N of [a_k, b_k] is non-empty."))
 
 (entry (doc "calculus")
@@ -174,7 +176,7 @@
        (title "Derivative of the monomial x^n")
        (names deriv-power deriv-const)
        (status proven)
-       (deviation "deriv-power states the case n >= 1 in the shifted form is-diff-at(vnb-lambda(x, rr, x^succ(n)), a, succ(n) * a^n) for n in NN; the n = 0 case of the notes is a separate theorem, deriv-const. The notes also assert one-sided differentiability of x^n on [a, b) and (a, b] as part of the proof; the library has no one-sided notion (D2) and its is-diff-at requires the monomial as a TOTAL function on RR (D1), which it is.")
+       (deviation "deriv-power states the case n >= 1 in the shifted form is-diff-at(vnb-lambda(x, rr, x^succ(n)), a, succ(n) * a^n) for n in NN; the n = 0 case of the notes is a separate theorem, deriv-const. The monomial is a total function on RR, so D1 does not bear on it. The notes also assert one-sided differentiability of x^n on [a, b) and (a, b] as part of the proof; that is not stated as a theorem for the monomial. The one-sided derivatives are has-right-deriv-at / has-left-deriv-at (D2), and has-deriv-at-implies-right / has-deriv-at-implies-left pass from the local two-sided derivative has-deriv-at to them.")
        (notes-statement "For n a non-negative integer and f(x) = x^n on R: f is everywhere differentiable and f'(x) = n x^(n-1)."))
 
 (entry (doc "calculus")
@@ -184,7 +186,7 @@
        (title "Higher derivatives of x^n")
        (names nth-deriv-monomial nth-deriv-monomial-vanish)
        (status proven)
-       (deviation "UPDATED 2026-09-24 (batch 25): PROVEN, theorem-library/taylor-cluster.scm. THE NOTES' FORMULA (8) IS MISPRINTED: the coefficient of x^(n-k) is n!/(n-k)!, not k! (the printed one gives x for the derivative of x^2). EARLIER NOTE: No statement computing nth-deriv of a monomial, and no notion of infinite differentiability. The tree has nth-deriv only through its two defining equations nth-deriv-zero and nth-deriv-succ and through the Taylor development; the nearest computational fact is deriv-power for the single derivative and deriv-polynomial for the derivative of a partial-sum polynomial.")
+       (deviation "nth-deriv-monomial gives the k-th derivative of x |-> x^n for k <= n as x |-> (n! / (n - k)!) x^(n - k), and nth-deriv-monomial-vanish gives 0 for k > n (f total on RR). The notes' formula (8) is misprinted: the coefficient is n!/(n - k)!, not k!.")
        (notes-statement "For any integer n, f(x) = x^n is infinitely differentiable and for any integer k the k-th derivative is k! x^(n-k) if k <= n and 0 if k > n."))
 
 (entry (doc "calculus")
@@ -192,9 +194,10 @@
        (section "2.1" prefilled)
        (kind proposition)
        (title "Differentiability implies continuity")
-       (names diff-implies-continuous diff-on-implies-continuous)
+       (names right-deriv-local-bound left-deriv-local-bound deriv-within-continuous
+                    has-deriv-at-continuous-within diff-implies-continuous diff-on-implies-continuous)
        (status proven)
-       (deviation "The notes state the ONE-SIDED form (right differentiable at x implies right continuous at x, and likewise on the left); the library has no one-sided derivative and no one-sided continuity (D2), so diff-implies-continuous is the two-sided statement only, and it requires f total on RR (D1). diff-on-implies-continuous is the same fact for is-diff-on over a normed field, where f in fun(u, carr(k)) with u OPEN, so it still does not reach a half-neighbourhood.")
+       (deviation "One-sided, as in the notes: right-deriv-local-bound (has-right-deriv-at(g, x, l) implies: for every eps > 0 there is d > 0 with abs(g(x) - g(y)) <= eps for every real y with x <= y and abs(x - y) <= d, i.e. g is right continuous at x) and left-deriv-local-bound (the same for y <= x). deriv-within-continuous states it as continuity at x of g restricted to the window W of the derivative, as a map of the subspace W; has-deriv-at-continuous-within is the two-sided local form on any set containing x. diff-implies-continuous (f total on RR) and diff-on-implies-continuous (normed field, U open) are the older two-sided forms.")
        (notes-statement "If f is right (respectively left) differentiable at x, then f is right (respectively left) continuous at x."))
 
 (entry (doc "calculus")
@@ -202,9 +205,9 @@
        (section "2.1" prefilled)
        (kind proposition)
        (title "Derivative of a sum")
-       (names deriv-sum diff-on-sum)
+       (names has-right-deriv-at-sum has-left-deriv-at-sum deriv-sum diff-on-sum)
        (status proven)
-       (deviation "The notes state the ONE-SIDED form; the library has only the two-sided derivative (D2). deriv-sum requires f and g total on RR (D1) and concludes about the term vnb-lambda(x, rr, f(x) + g(x)). diff-on-sum is the same law for is-diff-on over a normed field k with U open, which covers the notes' domain hypothesis for the two-sided case but not the one-sided one.")
+       (deviation "One-sided, as in the notes: has-right-deriv-at-sum and has-left-deriv-at-sum. The sum f + g is any h that agrees with it on a right (left) half-window at x, the tree's form for a combination of functions on different domains. deriv-sum (f, g total on RR) and diff-on-sum (normed field, U open) are the two-sided forms.")
        (notes-statement "If f, g are right differentiable (respectively left differentiable) at a, then f + g is right differentiable at a and D+(f + g)(a) = D+f(a) + D+g(a)."))
 
 (entry (doc "calculus")
@@ -212,10 +215,11 @@
        (section "2.1" prefilled)
        (kind proposition)
        (title "Derivative of a product")
-       (names deriv-product diff-on-product)
+       (names has-right-deriv-at-product has-left-deriv-at-product deriv-within-product
+              has-deriv-at-product deriv-product diff-on-product)
        (status proven)
-       (deviation "The notes state the ONE-SIDED form; the library has only the two-sided derivative (D2). deriv-product requires f and g total on RR (D1). diff-on-product is the same law for is-diff-on over a normed field k with U open. Note the notes give no hypothesis on g beyond right differentiability at x, and neither does the library.")
-       (notes-statement "If f, g are right differentiable at x then f * g is right differentiable at x and D+(f * g)(x) = D+f(x) g(x) + f(x) D+g(x)."))
+       (deviation "One-sided, as in the notes: has-right-deriv-at-product and has-left-deriv-at-product give [D+ (f g)](x) = [D+ f](x) g(x) + f(x) [D+ g](x) and the same on the left. The product f g is any h that agrees with t |-> f(t) g(t) on a right (left) half-window at x on which h is a function, the tree's form for a combination of functions on different domains. deriv-within-product is the rule for the derivative within an arbitrary set W of RR. has-deriv-at-product (local, two-sided), deriv-product (f, g total on RR) and diff-on-product (normed field, U open) are the two-sided forms.")
+       (notes-statement "If f, g are right differentiable at x then f * g is right differentiable at x and D+(f * g)(x) = D+f(x) g(x) + f(x) D+g(x); the same holds on the left."))
 
 (entry (doc "calculus")
        (ref "2.8")
@@ -234,7 +238,7 @@
        (title "Vanishing of the derivative at an interior extremum")
        (names interval-local-max-right-deriv-nonpos interval-local-max-left-deriv-nonneg interval-local-max-deriv-zero interior-max-deriv-zero)
        (status proven)
-       (deviation "Proven 2026-09-22 as the notes state it, sentence by sentence (the first three names): at a LOCAL maximum of a function ON [a, b], a right derivative is <= 0, a left derivative is >= 0, and at an interior point a derivative is 0. The one-sided derivatives are has-right-deriv-at and has-left-deriv-at (the notes' (5) and (6), in Caratheodory form on a half-window; the limit form of (5)/(6) is not stated: the library has no limit of a function given only on a set). The notes' Definition 2.9 as printed has the two inequalities exchanged; is-local-max-at uses f(x) <= f(t), the sense the notes' proof uses. The last name is the older form: f TOTAL on RR and a GLOBAL maximum on [a, b].")
+       (deviation "Proven sentence by sentence (the first three names): at a local maximum of a function on [a, b], a right derivative is <= 0, a left derivative is >= 0, and at an interior point a derivative is 0. The one-sided derivatives are has-right-deriv-at / has-left-deriv-at, in Caratheodory form on a half-window; no theorem equates them with the limit of the one-sided difference quotient. is-local-max-at uses f(x) <= f(t), the sense of the notes' proof. interior-max-deriv-zero is the older form (f total on RR, global maximum on [a, b]).")
        (notes-statement "f defined on [a, b] with a local maximum at x in [a, b]: if D+f(x) is defined then D+f(x) <= 0; if D-f(x) is defined then D-f(x) >= 0; in particular if x is not an endpoint and f is differentiable at x then f'(x) = 0."))
 
 (entry (doc "calculus")
@@ -325,7 +329,7 @@
        (title "Supremum bound for the Taylor remainder")
        (names taylor-remainder-sup-bound)
        (status proven)
-       (deviation "UPDATED 2026-09-24 (batch 25): PROVEN with ONE explicit hypothesis the notes leave implicit: the set of |f^(n)(xi)|, xi in (a, b), is bounded above (it does not follow from 2.18's hypotheses). EARLIER NOTE: No statement bounding the Taylor remainder by (b - a)^n / n! times the SUPREMUM of abs(f^(n)) over the open interval. The library has only the pointwise-witness form taylor-lagrange, and the normed-space analogues vector-taylor-remainder-bound and nvs-taylor-remainder-bound, which bound by the norm of the derivative AT THE WITNESS theta, not by a supremum; no sup over an open interval of a derivative family is formed anywhere.")
+       (deviation "Proven with one guard the notes leave implicit: {|f^(n)(xi)| : xi in (a, b)} is bounded above, which the real sup needs (unbounded, the sup is +infinity and the bound is trivial). The hypotheses of 2.18 are IS-TAYLOR-FAMILY.")
        (notes-statement "Under the hypotheses of 2.18, abs(R_n(a, b)) <= (b - a)^n / n! times sup of abs(f^(n)(xi)) over xi in (a, b)."))
 
 (entry (doc "calculus")
@@ -335,7 +339,7 @@
        (title "Continuous remainder factor S_n")
        (names taylor-remainder-factor taylor-lagrange-subinterval)
        (status proven)
-       (deviation "UPDATED 2026-09-24 (batch 25): PROVEN in full (a continuous S on [a, b] with R_n(t) = S(t)(t - a)^n / n!, S(a) = f^(n)(a), |S(t)| <= sup of |f^(n)| over [a, b], the boundedness proven); the family hypothesis is written out as four conjuncts because IS-TAYLOR-FAMILY puts f^(n) on the open interval. THE NOTES' \"R_n(a) = f^(n)(a)\" IS A MISPRINT for S_n(a) = f^(n)(a). EARLIER NOTE: Nothing constructs a continuous function S_n on [a, b] with R_n(t) = S_n(t)(t - a)^n / n!, nothing states S_n(a) = f^(n)(a) or the bound abs(S_n(t)) <= sup over [a, b] of abs(f^(n)). The nearest machinery is the Caratheodory-style witness used for is-diff-at itself (the phi of the definition, and diff-at-witness-family), which produces a continuous factor for the FIRST-order increment only.")
+       (deviation "Proven in full: taylor-remainder-factor gives a continuous S on [a, b] with R_n(t) = S(t)(t - a)^n / n!, S(a) = f^(n)(a) and |S(t)| <= sup over [a, b] of |f^(n)| (the boundedness is proven). The hypothesis is written out as four conjuncts because IS-TAYLOR-FAMILY puts f^(n) on the open interval. The notes' 'R_n(a) = f^(n)(a)' is read as S_n(a) = f^(n)(a).")
        (notes-statement "f on [a, b], n >= 1, f^(n) defined and continuous on [a, b]; R_n(t) = f(t) - sum over k < n of f^(k)(a)(t - a)^k / k!. Then there is a continuous S_n on [a, b] with R_n(t) = S_n(t)(t - a)^n / n!, with R_n(a) = f^(n)(a) and abs(S_n(t)) <= sup over xi in [a, b] of abs(f^(n)(xi))."))
 
 (entry (doc "calculus")
@@ -353,9 +357,9 @@
        (section "2.8" prefilled)
        (kind proposition)
        (title "Mean Value Theorem for a directional derivative")
-       (names dir-deriv-mvt dir-deriv-increment)
+       (names dir-deriv-mvt-local dir-deriv-mvt dir-deriv-increment)
        (status proven)
-       (deviation "There is no open set U in the library statements. dir-deriv-mvt requires f in fun(vec(m), rr), i.e. f TOTAL on the normed vector space, and replaces the hypothesis that the partial derivative is defined on U by hypotheses on the SEGMENT CURVE seg-curve(m, f, a, eta): two-sided continuity at every point of ccint(0, 1), including the endpoints 0 and 1, and differentiability at every interior point. dir-deriv-increment is the closer match in shape -- it concludes f(b + zeta) - f(b) = dir-deriv(m, f, b + th * zeta, zeta) for some th in (0, 1) -- but it asks that the directional derivative in direction zeta exist at EVERY point of vec(m), where the notes ask only that it be defined on U with the segment [a, a + eta] inside U. The ambient space is an arbitrary normed vector space, not the specific E = R^n of the notes.")
+       (deviation "dir-deriv-mvt-local is the notes' statement over an arbitrary normed vector space (E = R^n is the case RN(n)): U open, f in fun(U, rr), the local directional derivative has-dir-deriv(m, f, x, eta, .) exists at every x in U, and a + t eta lies in U for every t in [0, 1] (the closed segment [a, a + eta]); then f(a + eta) - f(a) is the directional derivative at a + theta eta for some theta in (0, 1). The proof uses the hypotheses only at the points of the segment. dir-deriv-mvt and dir-deriv-increment are the older forms for f total on the space.")
        (notes-statement "U contained in E open, the partial derivative d_eta f defined on U, and the closed segment [a, a + eta] contained in U: then f(a + eta) - f(a) = d_eta f(a + theta eta) for some theta in (0, 1)."))
 
 (entry (doc "calculus")
@@ -373,9 +377,9 @@
        (section "2.8" prefilled)
        (kind lemma)
        (title "Additivity of the directional derivative under continuity")
-       (names dir-deriv-additive)
+       (names has-dir-deriv-add dir-deriv-additive)
        (status proven)
-       (deviation "f is required to be in fun(vec(m), rr), i.e. TOTAL on the normed vector space, and the existence hypothesis is global: forall x in vec(m). forsome k. is-dir-diff-at(m, f, x, eta, k), and likewise for xi, where the notes ask only that d_eta f and d_xi f exist in a NEIGHBOURHOOD of a. The continuity hypothesis is stated at the single point a -- is-continuous-at of the maps x |-> dir-deriv(m, f, x, eta) and x |-> dir-deriv(m, f, x, xi) at a -- where the notes ask for continuity throughout the neighbourhood. The ambient space is an arbitrary normed vector space, not E = R^n. The conclusion, that d_(eta + xi) f(a) is DEFINED and equals the sum, is carried by the relational is-dir-diff-at and so is faithful.")
+       (deviation "has-dir-deriv-add: f in fun(U, rr) on an open U of a normed vector space (the notes' E = R^n is a special case), d_eta f and d_xi f defined on U and continuous at a; the conclusion is that d_(eta + xi) f(a) is defined and equals the sum. The neighbourhood of existence is U itself. dir-deriv-additive is the older form for f total on the space.")
        (notes-statement "f: U --> R with d_eta f(x) and d_xi f(x) existing and continuous in x in a neighborhood of a in U: then d_(eta + xi) f(a) is defined and equals d_eta f(a) + d_xi f(a)."))
 
 (entry (doc "calculus")
@@ -455,7 +459,7 @@
        (title "Four equivalent characterizations of a compact metric space")
        (names compact-iff-fip compact-iff-cluster-point compact-iff-seq-compact compact-iff-tb-complete)
        (status proven)
-       (deviation "All four equivalences exist, but as four separate two-way statements each guarded by is-metric-space(s), not as one chain. The finite intersection property is relativised to the library predicate has-fip(s,c), which adds two hypotheses the notes do not make: the family c must be INHABITED (forsome a0, a0 in c), and only INHABITED finite subfamilies f are required to have a common point, so the notes' case F = empty (which forces X non-empty) is not covered. The library also proves the sequentially-compact form compact-iff-seq-compact (every sequence has a CONVERGENT SUBSEQUENCE), which the notes do not state; their clause (3) is compact-iff-cluster-point.")
+       (deviation "Four two-way statements, each 'is-compact(s) iff (k)' over is-metric-space(s), which together give the chain. The finite intersection property is has-fip(s, c), stated for an inhabited c and inhabited finite subfamilies; that clause is equivalent to the notes' (an inhabited closed c with the property forces X nonempty, and the empty family is trivial). compact-iff-seq-compact (convergent subsequences) is an extra; the notes' (3) is compact-iff-cluster-point.")
        (notes-statement "For a metric space X the following are equivalent: (1) X is compact; (2) X satisfies the finite intersection property for closed sets; (3) every sequence in X has a cluster point; (4) X is totally bounded and complete."))
 
 (entry (doc "calculus")
@@ -594,9 +598,10 @@
        (section "3.7" prefilled)
        (kind lemma)
        (title "Equicontinuous sequence converging on a dense set converges everywhere, with continuous limit")
-       (names ascoli-dense-bridge equicont-dense-conv-implies-unif-cauchy equicont-dense-conv-ptwise-cauchy)
+       (names equicont-dense-subset-limit-continuous equicont-dense-subset-ptwise-limit
+              equicont-dense-limit-continuous ascoli-dense-bridge)
        (status proven)
-       (deviation "Y is fixed to rr-ms, so the notes' hypothesis that Y be a complete metric space is discharged by the completeness of RR rather than assumed; a general complete Y is not available. The dense set D is presented as a dense SEQUENCE is-dense-seq(s, dseq) rather than as a dense subset, and convergence on it as converges-on(s, fam, dseq). The library's conclusion is UNIFORM convergence to a continuous g, which is stronger than the notes' pointwise conclusion plus continuity of the limit. fam must be typed fam in fun(nn, fun(pts(s), rr)) and each fam(k) assumed is-continuous, where the notes assume only equicontinuity of the sequence.")
+       (deviation "equicont-dense-subset-limit-continuous: for any metric space X, complete metric space Y, and equicontinuous sequence {f_k} of functions X --> Y (is-equicontinuous), if f_k(x) converges for every x of a dense subset D of X (is-dense), then f_k converges pointwise to some f (converges-ptwise-to) and f is continuous. Compactness of X is not needed and not assumed. equicont-dense-limit-continuous is the same with D a dense sequence; ascoli-dense-bridge is the Y = RR form with uniform convergence.")
        (notes-statement "Suppose X is a compact metric space, Y a complete metric space and {f_k} an equicontinuous sequence of functions X --> Y.  If {f_k(x)} converges for x in some dense set D subset X, then f_k(x) --> f(x) for all x in X and the limit f is continuous."))
 
 (entry (doc "calculus")
@@ -800,7 +805,7 @@
        (title "The elementary column matrices are invertible, with explicit inverses")
        (names elem-f-inverse elem-g-inverse elem-h-inverse elem-f-invertible elem-g-invertible)
        (status proven)
-       (deviation "Two differences.  (1) F and G are given is-invertible-mat (elem-f-invertible, elem-g-invertible), but there is NO elem-h-invertible: for H the library installs only the product equation matmul(a,elem-h(a,n,r,k),elem-h(a,n,s,k)) = identmat(a,n) under the hypothesis mul(a)(r,s) = one(a), so the inverse is a SUPPLIED s, not r^{-1} -- the library has no ring-inverse operation.  (2) Generality gained: is-ring rather than a commutative ring.  The notes' G inverse formula G[-r,k,l] and the k /= l guard match elem-g-inverse exactly.")
+       (deviation "Proven over any ring (not only commutative). F, G: elem-f-inverse / elem-g-inverse with elem-f-invertible / elem-g-invertible, k /= l as in the notes' definition. H: for r with a two-sided inverse s, H[r,k] H[s,k] = I (elem-h-inverse, and the same with r and s exchanged), and H[r,k] is invertible by elem-h-is-elementary, elementary-in-elem-gen and elem-gen-invertible. The library has no ring-inverse operation, so r^-1 is the supplied s.")
        (notes-statement "Over a commutative ring R the matrices F^col[k,l], G^col[r,k,l] and (for r invertible) H^col[r,k] are invertible in M_n(R), with F^col[k,l]^{-1} = F^col[l,k], G^col[r,k,l]^{-1} = G^col[-r,k,l] for k /= l, and H^col[r,k]^{-1} = H^col[r^{-1},k]."))
 
 (entry (doc "linear-algebra")
@@ -862,7 +867,7 @@
        (title "det is multilinear and alternating, and det of the transpose equals det")
        (names det-row-linear det-col-linear det-swap-rows det-swap-cols det-alternating-rows det-equal-cols-zero det-transpose)
        (status proven)
-       (deviation "UPDATED 2026-09-25 (batch 32): PROVEN in full over any commutative ring: TRANSPOSE is defined entrywise (structure-library/transpose.scm, the user's decision), det-col-linear, det-swap-cols and det-equal-cols-zero are the column clauses, and det-transpose (det(A^t) = det A) follows from the uniqueness theorem det-alternating-form since X |-> det(X^t) is alternating n-linear in the rows. UPDATED 2026-09-24 (batch 25): the ROW clauses are PROVEN over any commutative ring (theorem-library/det-rows.scm): det-row-linear (linear in each row), det-swap-rows (interchanging two rows negates det), and det-alternating-rows (two equal rows give 0) is now a THEOREM, its support retired; the proof from the first-row cofactor definition needs a second level of expansion (rows 1 and 2 equal: a double sum cancelling in pairs, no division by 2, so characteristic 2 is covered). The COLUMN clauses and det(A^t) = det A wait on a TRANSPOSE, which is a definition (proposed in BATCH25-REPORTS.md, not added). EARLIER NOTE: Only one of the three claims exists, and in a different form.  det-alternating-rows is ASSERTED (warrant reference) and says that two EQUAL rows force det = zero(r) -- not that interchanging two rows changes the sign.  Linearity in each row and in each column is absent.  det(A^t) = det(A) is absent and unstatable: the library has NO matrix transpose operation.  Ring hypothesis agrees (is-commutative-ring).  Note that the library's det is DEFINED by cofactor expansion along the first row, not by the notes' sum over permutations, so even the definitions are only provably equal in principle.")
+       (deviation "Proven over any commutative ring: linear in each row and each column (det-row-linear, det-col-linear), a swap of two distinct rows or columns negates det (det-swap-rows, det-swap-cols), det(A^t) = det A (det-transpose; TRANSPOSE defined entrywise). det-alternating-rows and det-equal-cols-zero (two equal rows / columns give 0) are extras. The library's det is defined by first-row cofactor expansion, not by the notes' sum over permutations; no theorem equates the two definitions.")
        (notes-statement "det A is linear in each column and each row; interchanging two distinct rows or two distinct columns yields B with det A = - det B; and det(A^t) = det A."))
 
 (entry (doc "linear-algebra")
@@ -872,7 +877,7 @@
        (title "Determinant under an elementary column operation")
        (names det-elem-f-col det-elem-g-col det-elem-h-col det-mul-elem-f-col det-mul-elem-g-col det-mul-elem-h-col)
        (status proven)
-       (deviation "UPDATED 2026-09-25 (batch 32): PROVEN (theorem-library/det-transpose.scm), each in one line from det-multiplicative and the determinants of the elementary matrices; the H clause is stated for every scalar r of the ring, not only a unit. The determinant of an elementary matrix is computed nowhere in the library -- there is no det of elem-f, elem-g or elem-h, and no det of a diagonal matrix from which det H could be read.  The asserted det-multiplicative would reduce these to those three values, which are missing.")
+       (deviation "Proven over any commutative ring (det-transpose.scm): det(A F) = -det A, det(A G) = det A, det(A H[r,k]) = r det A, and in each case = det A det E. The H clause holds for every scalar r.")
        (notes-statement "For A in M_n(R): det(A F^col[k,l]) = - det A = det A det F^col[k,l]; det(A G^col[r,k,l]) = det A = det A det G^col[r,k,l]; det(A H^col[r,k]) = r det A = det A det H^col[r,k]."))
 
 (entry (doc "linear-algebra")
@@ -882,7 +887,7 @@
        (title "det(AV) = det A det V for invertible V over a field")
        (names det-mul-invertible det-multiplicative)
        (status proven)
-       (deviation "UPDATED 2026-09-24 (batch 26-B): PROVEN as a corollary of 3.27 (det-mul-invertible: over a field, V invertible, det(AV) = det A det V). EARLIER NOTE: UPDATED 2026-09-24 (batch 25): det(EA) = det E det A is PROVEN for each elementary E (theorem-library/det-mul.scm), but the tree has no theorem that an invertible matrix over a field is a product of elementary matrices (and no finite product of matrices to state it with), so this corollary and det-multiplicative remain asserted. The one lemma that proves 3.27 for EVERY commutative ring, and 3.20 with it, is Hoffman-Kunze 5.3 Theorem 2: an alternating n-linear D satisfies D(A) = det(A) D(I); with row linearity and alternation now proven it is about one file. EARLIER NOTE: The library asserts the UNRESTRICTED multiplicativity -- any commutative ring, any two square matrices of the same size, no invertibility and no field -- which subsumes this corollary.  It carries warrant reference, i.e. it is trusted, not proven.")
+       (deviation "det-mul-invertible is the statement (field, V invertible). det-multiplicative (3.27) proves it for every commutative ring and every V.")
        (notes-statement "If R is a field and V in M_n(R) is invertible, then det(A V) = det A det V."))
 
 (entry (doc "linear-algebra")
@@ -934,7 +939,7 @@
        (names det-multiplicative det-alternating-form)
        (home-elsewhere det-multiplicative)
        (status proven)
-       (deviation "UPDATED 2026-09-24 (batch 26-B): PROVEN for every commutative ring, theorem-library/det-multiplicative.scm: X |-> det(XQ) is linear in each row and zero on two equal rows, and Hoffman-Kunze 5.3 Theorem 2 (det-alternating-form: such a D is det(A) D(I)) is proven by induction on n without permutations or signs; the support is retired. EARLIER NOTE: Same statement, same hypothesis (is-commutative-ring, both matrices n x n), but ASSERTED with warrant reference -- it is trusted surface, never proven.  It is one of only two determinant facts on the debt bundle (with det-alternating-rows).")
+       (deviation "Proven for every commutative ring (det-multiplicative.scm): X |-> det(XQ) is linear in each row and zero on two equal rows, and det-alternating-form (an alternating n-linear D satisfies D(A) = det(A) D(I), Hoffman-Kunze 5.3 Theorem 2) is proven by induction on n without permutations.")
        (notes-statement "det(A B) = det A det B for all A, B in M_n(R), R a commutative ring."))
 
 (entry (doc "linear-algebra")
@@ -1044,7 +1049,7 @@
        (title "A subgroup of a free abelian group of rank n is free of rank at most n")
        (names submodule-of-free-is-free)
        (status proven)
-       (deviation "PROVEN modulo 0 (theorem-library/rake-asm-b4.scm, 2026-10-12).  The library form is for a submodule sm of a module md over a EUCLIDEAN scalar ring, with a generating AND rel-free column family u of length n; the conclusion is a k <= n and a w in mat(k,1,vec(md)) with spans(md,k,w,sm) and rel-free(md,k,w) -- the notes' free of rank <= n, granted the missing abelian-group-as-ZZ-module view.")
+       (deviation "Stated for a submodule of a module over a Euclidean ring with a generating, relation-free family of length n; the conclusion is a relation-free family of length k <= n spanning the submodule. The notes' abelian-group form is the instance at ag-zz-module(E) (ag-zz-module-is-module, agm-scal, zz-is-euclidean-ring, ag-subgroup-submodule); it is not stated as a separate theorem.")
        (notes-statement "Any subgroup of a free abelian group of rank n is free of rank at most n."))
 
 (entry (doc "linear-algebra")
@@ -1054,7 +1059,7 @@
        (title "A subgroup of an n-generated group is generated by at most n elements")
        (names submodule-fg spans-submodule-fg)
        (status proven)
-       (deviation "This is the library's headline linear-algebra result, proven and billing modulo 0 since 2026-09-17.  Differences: it is stated for a MODULE over a euclidean ring (the notes' abelian group is not an instance, the abelian-group-as-ZZ-module view being absent), and its conclusion is a column family w in mat(k,1,vec(md)) with k <= n that SPANS the submodule.  spans-submodule-fg is the strictly more general form the descent actually needs: a submodule of a submodule spanned by n elements is spanned by k <= n.  The notes' own proof of this corollary (through Z^n and 3.44) is CIRCULAR -- Smith form consumes a finite generating set for F and cannot produce one -- so the library proves it directly, by descent on the ideal of last coefficients; the \\iffalse'd induction at tex:1651 is load-bearing in the notes.")
+       (deviation "Stated for a module over a Euclidean ring: a submodule of a module generated by n elements is spanned by k <= n elements (submodule-fg). spans-submodule-fg is the more general form (a submodule of a submodule spanned by n elements). The notes' abelian-group form is the instance at ag-zz-module(E) (ag-zz-module-is-module, agm-scal, zz-is-euclidean-ring, ag-subgroup-submodule). The proof is by descent on the ideal of last coefficients, not the notes' route through Z^n and 3.44, which presupposes a finite generating set for the subgroup.")
        (notes-statement "Any subgroup F of a group E generated by n elements is generated by a set of n elements or fewer."))
 
 (entry (doc "linear-algebra")
@@ -1407,7 +1412,7 @@
        (title "Radius of convergence by the root test")
        (names cps-radius-root)
        (status proven)
-       (deviation "Proven 2026-11-09 (THEOREMS (cps-radius-root states the three root-test cases); orig names cps-radius-formula absent from THEOREMS); see scratchpad/triage/THEOREMS.md (cps-radius-root states the three root-test cases); orig names cps-radius-formula absent from THEOREMS.md.")
+       (deviation "Stated in three cases, since 1/0 and 1/(+inf) are not terms: lim sup 0 gives radius +inf, lim sup +inf gives radius 0, a positive real lim sup L gives radius 1/L. The lim sup is ELIMSUP in the extended reals.")
        (notes-statement "The radius of convergence of sum_k a_k z^k is 1 / lim sup_k |a_k|^(1/k)."))
 
 (entry (doc "complex-analysis")
@@ -1415,9 +1420,9 @@
        (section "2.2" prefilled)
        (kind lemma)
        (title "Normal convergence inside the radius")
-       (names cps-normally-convergent cps-abs-conv-closed-ball cps-converges-closed-ball)
+       (names cps-normally-convergent cps-abs-conv-closed-ball cps-converges-closed-ball cc-normal-convergence-uniform)
        (status proven)
-       (deviation "Proven 2026-11-09 (THEOREMS (cps-normally-convergent); orig names cps-normally-convergent-inside cps-converges-inside absent from THEOREMS); see scratchpad/triage/THEOREMS.md (cps-normally-convergent); orig names cps-normally-convergent-inside cps-converges-inside absent from THEOREMS.md.")
+       (deviation "r is real with 0 <= r (for r < 0 the closed ball is empty). Normal convergence is IS-NORMALLY-CONVERGENT (the sup norms on the closed ball are summable); uniform convergence follows by cc-normal-convergence-uniform.")
        (notes-statement "If R is the radius of convergence of sum_k a_k z^k then for every r < R the series is normally convergent on the closed ball B-bar(0,r); in particular it converges absolutely there and the convergence is uniform."))
 
 (entry (doc "complex-analysis")
@@ -1427,7 +1432,7 @@
        (title "Polynomially bounded factors do not shrink the radius")
        (names cps-radius-factor)
        (status proven)
-       (deviation "Proven 2026-11-09 (THEOREMS (cps-radius-factor states the polynomial-bound comparison); orig name cps-radius-poly-factor absent from THEOREMS); see scratchpad/triage/THEOREMS.md (cps-radius-factor states the polynomial-bound comparison); orig name cps-radius-poly-factor absent from THEOREMS.md.")
+       (deviation "C is real and m is a natural number; the product series is given by its coefficients a_k b_k.")
        (notes-statement "If |b_k| <= C k^m for some C, m, then the radius of convergence of sum_k a_k z^k is at most that of sum_k a_k b_k z^k."))
 
 (entry (doc "complex-analysis")
@@ -1437,7 +1442,7 @@
        (title "A power series is holomorphic and differentiates termwise")
        (names cps-holomorphic-ball cps-radius-derived cps-diff-on-ball)
        (status proven)
-       (deviation "UPDATED 2026-09-24 (batch 26-A, theorem-library/cc-power-series-deriv.scm): PROVEN with one convention -- the library has no ball of radius +inf, so the statement is made on B(0, r) for every real 0 < r < R (which covers B(0, R) for finite R and CC for R = +inf): f is holomorphic on B(0, r), the derived series sum (k+1) a_(k+1) z^k has the same radius, and f'(u) is its sum. The proof avoids the notes' double sum and lim n^(1/n) = 1 (absent): a one-step recurrence gives the second-order estimate, a radius-comparison lemma and Lemma 2.9 with b_k = k give the radius. EARLIER NOTE: Nothing near, in either the complex or the real case. The library's power series are real and pointwise (PS-CONVERGES-AT); it has no theorem that the sum function of a power series is differentiable, no termwise-differentiated series, and no statement that the two series share a radius. HOLOMORPHIC-ON is available (holomorphic-basics.scm) but the only holomorphic functions exhibited are constants, the identity, powers, sums and products (holomorphic-const, holomorphic-identity, holomorphic-power, holomorphic-sum, holomorphic-product).")
+       (deviation "Stated on B(0, r) for every real 0 < r < R, which covers B(0, R) for finite R and CC for R = +inf (the library has no ball of radius +inf). The derived series has coefficients (k+1) a_(k+1).")
        (notes-statement "If sum_k a_k z^k has radius of convergence R then f(z) = sum_k a_k z^k is defined and holomorphic on B(0,R); the series g(z) = sum_{n>=1} n a_n z^(n-1) also has radius R, and f'(z) = g(z)."))
 
 (entry (doc "complex-analysis")
@@ -1466,7 +1471,7 @@
        (title "Taylor coefficients of an analytic function")
        (names taylor-coefficients-at taylor-coefficients taylor-coefficient-formula cps-translate-nth-deriv analytic-holomorphic-ball cps-taylor-coefficients)
        (status proven)
-       (deviation "PROVEN 2026-09-27 (batch 38) AT A CENTRE: IS-ANALYTIC-AT(f, U, a) is DEFINED (structure-library/analytic-log.scm, the notes' 2.11: U open, f in fun(U, cc), a power series of positive radius on a ball B(a, r) inside U), the power-series layer is translated from 0 to a (cps-translate-*), and taylor-coefficients-at states f^(k)(a) = k! a_k with f^(k) the k-th NTH-DERIV-ON of f restricted to B(a, r). Earlier: UPDATED 2026-09-26 (batch 36): NTH-DERIV-ON(K, U, f, k) is DEFINED by NN-recursion (structure-library/nth-deriv.scm) and 2.14 is stated LITERALLY -- taylor-coefficients: the k-th derivative of the sum function at 0 is k! a_k, for the power series at 0 on every ball B(0, r), r < radius; taylor-coefficient-formula is the coefficient form. Still partial for one reason only: the notes' 'f analytic at a' (no IS-ANALYTIC predicate, no translation to a centre a). Earlier: Proven 2026-09-24 (batch 27-A) for a function GIVEN as a power series at 0 (the notes' proof reduces to this case by translation; the tree has no IS-ANALYTIC predicate, so the hypothesis 'f analytic at a' is not stated). The tree has no iterated derivative over CC: f^(k) is read as F_k, the sum function of the k-th derived series, whose coefficients (n+k)!/n! a_(n+k) are given by their values. For every real 0 < r < R: F_k is holomorphic on B(0, r), DERIV-ON(F_k) = F_(k+1) on the ball, and F_k(0) = k! a_k; hence a_k = F_k(0)/k! (the second name).")
+       (deviation "IS-ANALYTIC-AT(f, U, a) is the notes' 2.11 (an expansion sum c_k (z-a)^k of positive radius on a ball B(a, r) inside U). f^(k) is NTH-DERIV-ON of f restricted to B(a, r). The coefficients satisfy f^(k)(a) = k! c_k, so the Taylor series is the given expansion: same radius, same sum near a.")
        (notes-statement "If f is analytic at a then the formal power series sum_k f^(k)(a) z^k has positive radius of convergence and f(z) = sum_k f^(k)(a)/k! (z-a)^k for z near a."))
 
 (entry (doc "complex-analysis")
@@ -1476,7 +1481,7 @@
        (title "Ratio Test")
        (names ratio-test-converges-limsup ratio-test-diverges-liminf ratio-test-converges)
        (status proven)
-       (deviation "UPDATED 2026-09-24 (batch 25): the first half PROVEN as stated (lim sup of the ratios < 1). THE SECOND HALF IS FALSE AS PRINTED: lim sup theta_(k+1)/theta_k > 1 does not imply divergence (theta_(2j) = 4^-j, theta_(2j+1) = 2 * 4^-j has ratios alternating 2 and 1/8, lim sup 2, and sums to 4); the library states and proves the divergence half with lim INF > 1. The older asserted ratio-test-converges (a real power series with a LIMIT of ratios) follows from the new one with two short bridges and remains asserted for now. EARLIER NOTE: A PSS entry (warrant: informal), not proven. The library's ratio test is not the notes' statement about a bare series of positive reals: it is about a REAL POWER SERIES, coef in FUN(NN, RR) with every coef(n) non-zero, and the ratio hypothesis is PS-RATIO-LIMIT(coef, l) -- the ratios |coef(n+1)/coef(n)| CONVERGE to l, a limit, not a lim sup -- with l in RR, 0 <= l; the conclusion is PS-CONVERGES-AT(coef, x) for every real x with |x| l < 1. The divergence half (lim sup of the ratios > 1 implies divergence) is absent.")
+       (deviation "The convergence half is as stated. The divergence half is false as printed (theta_(2j) = 4^-j, theta_(2j+1) = 2 * 4^-j: lim sup of the ratios 2, sum 4) and is stated and proven with lim inf > 1. ratio-test-converges is the real power-series form (ratios with a limit l, |x| l < 1).")
        (notes-statement "For a sequence {theta_k} of positive reals: if lim sup_k theta_(k+1)/theta_k < 1 then sum_k theta_k converges; if lim sup_k theta_(k+1)/theta_k > 1 it diverges."))
 
 (entry (doc "complex-analysis")
@@ -1497,7 +1502,7 @@
        (names cc-exp-add cc-exp-zero cc-exp-neg cc-exp-nonzero cc-exp-maps-to-nonzero cc-exp-continuous cc-exp-deriv cc-exp-holomorphic)
        (home-elsewhere cc-exp-add)
        (status proven)
-       (deviation "UPDATED 2026-09-25 (batch 31-A): PROVEN for the COMPLEX exponential defined by its series (theorem-library/cc-exp.scm): exp(z + w) = exp z exp w (cc-exp-add, by the zero-derivative route along a segment: exp(z) exp(w - z) is constant, no Cauchy product needed), exp 0 = 1, exp(-z) = 1/exp z, exp z /= 0, continuity and exp' = exp on CC. The tree has no group-homomorphism predicate, so 2.17 is these equations. The real exponential R-EXP (inverse of the integral LOG) is a separate object; the bridge 'exp restricted to RR is R-EXP' is not yet stated.")
+       (deviation "CC-EXP is defined by its series. The tree has no group-homomorphism predicate, so 2.17 is the equations exp(z + w) = exp z exp w, exp 0 = 1 and exp(-z) = 1/exp z, together with values in C minus {0} and continuity. On RR, CC-EXP agrees with R-EXP (cc-exp-real-is-r-exp).")
        (notes-statement "z |-> exp z is a continuous homomorphism from the additive group of C into the multiplicative group C* = C minus {0}."))
 
 (entry (doc "complex-analysis")
@@ -1536,10 +1541,10 @@
        (section "2.3" prefilled)
        (kind proposition)
        (title "The logarithm series agrees with ln on (0,2)")
-       (names log0-is-ln log0-exp log0-is-log-on-ball cc-log-holomorphic-near-one)
+       (names log0-is-ln log0-exp log0-is-log-on-ball log0-is-log-on-unit-ball cc-log-holomorphic-near-one)
        (home-elsewhere cc-log-holomorphic-near-one)
        (status proven)
-       (deviation "PROVEN 2026-09-27 (batch 38) in the notes' wording: log0-is-ln says the series (39) at a real t in (0, 2) equals LOG(t), by the notes' argument (equal derivatives, equal value at 1). Also exp(log0 z) = z on every B(1, r), r < 1 (log0-exp), and log0 IS the principal logarithm CC-LOG on B(1, pi/(1+pi)) (log0-is-log-on-ball: the radius where |log0 z| < pi keeps the value in the strip; the full B(1, 1) waits for the identity theorem 3.35). Earlier: Nothing near: the power series log_0 z = sum_{k>=1} (-1)^(k-1) (z-1)^k / k does not exist in the library. LOG itself is present and is exactly the notes' ln (log-unfold: LOG(x) = the oriented integral of 1/z from 1 to x, with log-one, log-mul, log-deriv, log-strictly-increasing proven), so only the series and its identification with LOG are missing.")
+       (deviation "The series is given by its coefficients c_0 = 0, c_(j+1) = (-1)^j/(j+1); ln is LOG (the integral of 1/t from 1). Also exp(log0 z) = z on B(1,1) (log0-exp), and log0 = CC-LOG on B(1,1) (log0-is-log-on-unit-ball).")
        (notes-statement "The function log_0 defined by the series sum_{k>=1} (-1)^(k-1) (z-1)^k / k coincides on the open interval (0,2) with the natural logarithm ln on the positive reals."))
 
 (entry (doc "complex-analysis")
@@ -1559,7 +1564,7 @@
        (title "Path additivity of the line integral")
        (names line-int-concat line-int-juxta juxta-is-road regulated-on-glue tri-int-is-line-int line-int-length-bound line-int-adjacent road-restrict)
        (status proven)
-       (deviation "PROVEN 2026-09-26 (batch 37): the juxtaposition JUXTA(gamma, rho, a, b, c) of roads on adjacent intervals (Dieudonne 9.6; structure-library/road-juxtaposition.scm) is a road (juxta-is-road, with the new regulated-on-glue) and the integral adds (line-int-juxta); the notes' (49) for gamma on [a, b] and rho on [c, d] with gamma(b) = rho(c) is line-int-concat, rho shifted to [b, b + (d - c)]. Also the triangular road TRI-ROAD on [0, 3] with tri-int-is-line-int, and ROAD-LENGTH (the integral of |gamma'|) with the length estimate (53), line-int-length-bound. Earlier: UPDATED 2026-09-23 (batch 24): the SPLIT form is proven -- line-int-adjacent: for a road gamma on [a, b], c in (a, b) and f continuous on a set containing the trace, the integral along gamma is the sum of the integrals along the restrictions to [a, c] and [c, b] (road-restrict: the restriction of a road is a road). The CONCATENATION form of the notes (gamma || rho, two roads glued at a point) is not stated: it needs the glued road, which is primitive-glue (batch 22) applied to each coordinate. Existence of the integral for a road and a continuous f is line-int-exists (batch 23). EARLIER NOTE: Not in the library. The DEFINITIONS exist since 2026-09-21, for functions ON [a, b] (structure-library/path-integral.scm): is-path, is-road(gamma, dgamma, a, b) with the derivative dgamma an explicit argument, trace, cc-int (the notes' equation (44)) and line-int(f, gamma, dgamma, a, b). Proven since: the integral pw-int is well defined (two piecewise primitives have the same endpoint difference), linear, additive over adjacent intervals and monotone; cc-int is linear over CC and additive; the notes' estimate (45) (cc-int-abs-bound); the trace of a path is compact (path-trace-compact); line-int of 1 along a road is gamma(b) - gamma(a); the opposite road and Dieudonne (9.6.1). Existence of a primitive of a piecewise continuous function (Dieudonne 8.7.2) is NOT proven, so the primitives of an integrand's coordinates are hypotheses wherever a value of an integral is asserted. Juxtaposition of two roads (Dieudonne 9.6.2) is not defined yet.")
+       (deviation "Paths are roads with an explicit derivative; f is continuous on a set containing both traces. gamma || rho is JUXTA with rho shifted to [b, b + (d - c)]. The split form at an interior point is line-int-adjacent.")
        (notes-statement "If gamma, rho are paths such that the concatenation gamma || rho is defined, then the integral of f over gamma || rho is the integral over gamma plus the integral over rho."))
 
 (entry (doc "complex-analysis")
@@ -1587,10 +1592,10 @@
        (section "3.1" prefilled)
        (kind lemma)
        (title "Splitting a segment integral at an interior point")
-       (names segment-int-split segment-int-abs-bound segment-int-reverse line-int-affine-reparam line-int-adjacent)
+       (names seg-int-split-at segment-int-split segment-int-abs-bound segment-int-reverse line-int-affine-reparam line-int-adjacent)
        (home-elsewhere line-int-adjacent)
        (status proven)
-       (deviation "UPDATED 2026-09-25 (batch 29-A): PROVEN for the segment itself (theorem-library/line-int-reparam.scm): segment-int-split splits the integral along the segment z0 + s w, s in [0,1], at the interior point z0 + t w (0 < t < 1) into the integrals along the two sub-segments, through the affine reparametrisation of the line integral, the notes' (48) (line-int-affine-reparam). The endpoint cases and the restatement with the segment functoid SEG-INT are batch 30. UPDATED 2026-09-23 (batch 24): proven for ANY road, line-int-adjacent (split at an interior point c of [a, b]); the segment of the notes is the special case where gamma is a straight segment (segment-is-road), and the restriction of a segment is not restated as a segment. EARLIER NOTE: Not in the library. The DEFINITIONS exist since 2026-09-21, for functions ON [a, b] (structure-library/path-integral.scm): is-path, is-road(gamma, dgamma, a, b) with the derivative dgamma an explicit argument, trace, cc-int (the notes' equation (44)) and line-int(f, gamma, dgamma, a, b). Proven since: the integral pw-int is well defined (two piecewise primitives have the same endpoint difference), linear, additive over adjacent intervals and monotone; cc-int is linear over CC and additive; the notes' estimate (45) (cc-int-abs-bound); the trace of a path is compact (path-trace-compact); line-int of 1 along a road is gamma(b) - gamma(a); the opposite road and Dieudonne (9.6.1). Existence of a primitive of a piecewise continuous function (Dieudonne 8.7.2) is NOT proven, so the primitives of an integrand's coordinates are hypotheses wherever a value of an integral is asserted.")
+       (deviation "f is continuous on a set containing the segment; c ranges over the whole segment, endpoints included (seg-int-split-at). segment-int-split is the parametrised form at an interior point.")
        (notes-statement "If c is an element of the segment <a,b>, then the integral of f along <a,b> is the integral along <a,c> plus the integral along <c,b>."))
 
 (entry (doc "complex-analysis")
@@ -1910,9 +1915,9 @@
        (section "3.7" prefilled)
        (kind proposition)
        (title "Coefficient bound by the maximum on a circle")
-       (names power-series-coefficient-bound)
+       (names power-series-coefficient-bound-ball power-series-coefficient-bound-entire power-series-coefficient-bound cps-abel-ball cps-abel-lemma)
        (status proven)
-       (deviation "M(r) is any bound of |sum c_k (z - a)^k| on |z - a| = r (the sup is the least one); the hypothesis is r < CPS-RADIUS(c).")
+       (deviation "power-series-coefficient-bound-ball is the notes' statement: the series sum c_k (z - a)^k converges at every z in B(a, R), R real, and 0 < r < R; M(r) is any real bound of |sum c_k (z - a)^k| on |z - a| = r, the sup being the least one. power-series-coefficient-bound-entire is the case R = +inf (convergence at every z in CC). The hypothesis reaches the radius form power-series-coefficient-bound through Abel's lemma: convergence at z gives |z - a| <= CPS-RADIUS(c) (cps-abel-lemma), and convergence on B(a, R) gives R <= CPS-RADIUS(c) (cps-abel-ball).")
        (notes-statement "If f(z) = sum c_k (z - a)^k converges on B(a, R), then for 0 < r < R, |c_n| <= M(r) r^-n with M(r) = sup{|f(z)| : |z - a| = r}."))
 
 (entry (doc "complex-analysis")
@@ -2802,9 +2807,9 @@
        (section "5.5" prefilled)
        (kind proposition)
        (title "Secrecy of the initiator's nonce (corrected)")
-       (names nsl-initiator-secrecy nsl-initiator-nonce-not-sent nsl-initiator-secrecy-adversary nsl-initiator-secrecy-regular)
+       (names nsl-initiator-secrecy-general nsl-initiator-secrecy-general-adversary nsl-initiator-secrecy-general-regular nsl-initiator-secrecy nsl-initiator-nonce-not-sent nsl-initiator-secrecy-adversary nsl-initiator-secrecy-regular)
        (status proven)
-       (deviation "FALSE AS THE PAPER STATES IT, in two ways: two responders may answer the same first message, and then the second one's node holds Na but neither of the paper's two terms, with no adversary involved; and with Na = Nb the initiator's own third node is a counterexample. Proved with Na /= Nb added and the second disjunct widened to {Na x B}_KA for some token x. C-height 3 is not needed.")
+       (deviation "False as the paper states it, in two ways: two responders may answer the same first message, and then the second one's node holds Na but neither of the paper's two terms, with no adversary involved; and at Na = Nb the initiator's own third node is a counterexample, holding {Nb}_KB = {Na}_KB. nsl-initiator-secrecy-general proves it with the second disjunct widened to {Na x B}_KA for some token x and the third disjunct {Nb}_KB added: every node of C holding Na holds {Na A}_KB, {Na x B}_KA for some token x, or {Nb}_KB; no hypothesis Na /= Nb. nsl-initiator-secrecy is the form with Na /= Nb added and without the disjunct {Nb}_KB. C-height 3 is not needed.")
        (notes-statement "Suppose Sigma is an NSL space, C a bundle in Sigma, s an initiator's strand in Init[A, B, Na, Nb] with C-height 3, K_A^-1 and K_B^-1 not in K_P, and Na uniquely originating in Sigma. Then for all nodes m in C with Na a subterm of term(m), either {Na A}_KB or {Na Nb B}_KA is a subterm of term(m). In particular Na /= term(m)."))
 
 (entry (doc "strand-spaces")
@@ -2812,9 +2817,9 @@
        (section "5.5" prefilled)
        (kind proposition)
        (title "The initiator's agreement guarantee")
-       (names nsl-initiator-agreement)
+       (names nsl-initiator-agreement-general nsl-initiator-secrecy-general nsl-initiator-agreement)
        (status proven)
-       (deviation "Rests on the corrected 5.13, so it carries Na /= Nb; whether it holds without that hypothesis is open.")
+       (deviation "Proven as the paper states it, with no hypothesis Na /= Nb. The proof uses nsl-initiator-secrecy-general in place of 5.13: every node of C holding Na holds {Na A}_KB, {Na x B}_KA for some token x, or {Nb}_KB. That statement needs no Na /= Nb, and each of its three forms rules out the E-strand case of the paper's sketch. nsl-initiator-agreement is the same statement with Na /= Nb added.")
        (notes-statement "Under the hypotheses of Proposition 5.13, C contains a responder's strand t in Resp[A, B, Na, Nb] with C-height at least 2."))
 
 ;;; ----- Section 6, Ideals and Honesty (SB-1, SB-2, 2026-10-26; scratchpad/triage/SB-1-REPORT.md,
@@ -2929,18 +2934,20 @@
 
 (entry (doc "strand-spaces") (ref "7.8") (section "7.3" prefilled) (kind theorem)
        (title "Otway-Rees: the initiator's guarantee")
-       (names or-initiator-guarantee or-initiator-nonce-source bundle-subterm-originates)
+       (names or-initiator-guarantee-in-bundle or-initiator-nonce-source-in bundle-subterm-originates
+              uniquely-originates-in-of-space or-initiator-guarantee)
        (status proven)
-       (deviation "C-height 2 is [2, s] in BNODES(c); 'regular' is a strand identifier outside ADV-IDS. The paper's step 'by Corollary 7.7, Na originates on the same strand' is or-initiator-nonce-source, which needs no A /= X (with N /= M in Resp a responder source would originate Na at a second node). Proven 2026-10-26 (SB-4). Section 7.3.3 (Figure 9): the guarantee cannot be strengthened to name the session key; or-initiator-guarantee-key-not-determined exhibits a bundle (8 strands, 21 nodes; theorem-library/or-missing-guarantee.scm, SB-5) meeting every hypothesis of 7.8 with no regular responder strand holding the initiator's key.")
-       (notes-statement "If A /= B, Na uniquely originating, K_AS, K_BS not in K_P, and s in Init[A,B,Na,M,K] has C-height 2, then for some Nb there are a responder strand in Resp[A,B,Nb,M,*,*,*] of C-height >= 2 and a server strand in Serv[A,B,Na,Nb,M,K] of C-height 2."))
+       (deviation "'Na is uniquely originating in C' is UNIQUELY-ORIGINATES-IN(sp, Na, BNODES(c)): Na originates on at most one node of C. Unique origination in the space implies it (uniquely-originates-in-of-space), so or-initiator-guarantee, stated with UNIQUELY-ORIGINATES in the space, is a corollary. C-height 2 is [2, s] in BNODES(c); 'regular' is a strand identifier outside ADV-IDS. The paper's step 'by Corollary 7.7, Na originates on the same strand' is or-initiator-nonce-source-in, which needs no A /= X. Section 7.3.3 (Figure 9): the guarantee cannot be strengthened to name the session key; or-initiator-guarantee-key-not-determined exhibits a bundle meeting every hypothesis of 7.8 with no regular responder strand holding the initiator's key.")
+       (notes-statement "If A /= B, Na uniquely originating in C, K_AS, K_BS not in K_P, and s in Init[A,B,Na,M,K] has C-height 2, then for some Nb there are a responder strand in Resp[A,B,Nb,M,*,*,*] of C-height >= 2 and a server strand in Serv[A,B,Na,Nb,M,K] of C-height 2."))
 
 (entry (doc "strand-spaces") (ref "7.9") (section "7.3" prefilled) (kind theorem)
        (title "Otway-Rees: the responder's guarantee")
-       (names or-responder-guarantee or-responder-nonce-source bundle-subterm-originates)
+       (names or-responder-guarantee-in-bundle or-responder-nonce-source-in bundle-subterm-originates
+              uniquely-originates-in-of-space or-responder-guarantee)
        (home-elsewhere bundle-subterm-originates)
        (status proven)
-       (deviation "C-height >= 3 is [3, s] in BNODES(c). Symmetric to 7.8 through or-responder-nonce-source. Proven 2026-10-26 (SB-4). Likewise or-responder-guarantee-key-not-determined (or-missing-guarantee.scm) for the responder's key.")
-       (notes-statement "If A /= B, Nb uniquely originating, K_AS, K_BS not in K_P, and s in Resp[A,B,Nb,M,K,H,H'] has C-height >= 3, then there are an initiator strand in Init[A,B,*,M,*] of C-height >= 1 and a server strand in Serv[A,B,*,Nb,M,K] of C-height 2."))
+       (deviation "'Nb is uniquely originating in C' is UNIQUELY-ORIGINATES-IN(sp, Nb, BNODES(c)): Nb originates on at most one node of C; the space form (or-responder-guarantee) is a corollary by uniquely-originates-in-of-space. C-height >= 3 is [3, s] in BNODES(c). Symmetric to 7.8 through or-responder-nonce-source-in. Likewise or-responder-guarantee-key-not-determined (or-missing-guarantee.scm) for the responder's key.")
+       (notes-statement "If A /= B, Nb uniquely originating in C, K_AS, K_BS not in K_P, and s in Resp[A,B,Nb,M,K,H,H'] has C-height >= 3, then there are an initiator strand in Init[A,B,*,M,*] of C-height >= 1 and a server strand in Serv[A,B,*,Nb,M,K] of C-height 2."))
 
 ;;; ===== construction-of-measures =====
 ;;; Document: /home/ubuntu/docs/construction-of-measures.pdf, "Construction of Measures" (the user's
@@ -3249,7 +3256,7 @@
        (names integral-ae-eq rintegral-ae-eq)
        (home-elsewhere integral-ae-eq)
        (status proven)
-       (deviation "Functions are total on X; 'almost everywhere' is a clause 'except on a null set' (the user's decision, 2026-10-09). For a real f the hypothesis f >= 0 a.e. is not needed.")
+       (deviation "Functions are total on X; 'almost everywhere' is a clause 'except on a null set' (the user's decision). integral-ae-eq: f, g valued in [0, +inf]. rintegral-ae-eq: f real and integrable, with no sign hypothesis; then g is integrable with the same integral.")
        (notes-statement "If f = g almost everywhere and f >= 0 almost everywhere, then the integral of f equals the integral of g."))
 
 (entry (doc "construction-of-measures")
@@ -3257,9 +3264,9 @@
        (section "2.4" prefilled-inferred)
        (kind theorem)
        (title "The L^p seminorm")
-       (names lp-norm-triangle lp-norm-homogeneous lp-norm-zero-iff)
+       (names lp-vector-space lp-closed-add lp-closed-scalar lp-norm-triangle lp-norm-homogeneous lp-norm-zero-iff)
        (status proven)
-       (deviation "No quotient by null functions (the user's decision): L^p is seminormed, with ||f - g||_p = 0 iff f = g except on a null set. L^infinity and the vector-space claim are not yet stated.")
+       (deviation "No quotient by null functions (the user's decision): L^p is seminormed, with ||f - g||_p = 0 iff f = g except on a null set. The measurable f with integral of |f|^p finite are closed under sums and real scalar multiples, with ||f + g||_p <= ||f||_p + ||g||_p and ||c f||_p = |c| ||f||_p. The essential supremum norm (32) is LINF-NORM; that L^infinity is a vector space is not stated.")
        (notes-statement "For 1 <= p < inf, the classes of measurable f with |f|^p integrable form a vector space with the norm ||f||_p = (integral of |f|^p)^(1/p)."))
 
 (entry (doc "construction-of-measures")
@@ -3604,9 +3611,9 @@
        (section "4.3" prefilled)
        (kind lemma)
        (title "The layers of the complement of a closed set")
-       (names metric-outer-layers-limit)
+       (names metric-outer-layers-limit dist-layer-closed)
        (status proven)
-       (deviation "E_n is d(x, F) >= 1/(n+1) (indices from 0); that E_n is closed is not proven (Prop. 4.26 does not use it). The case split is on whether the supremum L of mu*(A n E_n) is finite, which removes the notes' second case; the least layer containing a point, 1/(j+1) - 1/(j+2) > 0 and the vanishing tail of a finite series are separate lemmas.")
+       (deviation "E_n is d(x, F) >= 1/(n+1) (indices from 0). Closedness is dist-layer-closed, for F nonempty; for F empty, E_n = X. The case split is on whether the supremum L of mu*(A n E_n) is finite, which removes the notes' second case.")
        (notes-statement "Suppose mu* is a metric outer measure on (X, d) and F a closed set. E_n = {x : d(x, F) >= 1/n} is a nondecreasing sequence of closed sets such that for all A, mu*(A n (X \\ F)) = lim mu*(A n E_k)."))
 
 (entry (doc "construction-of-measures")
@@ -4541,7 +4548,7 @@
        (names rmz-riesz-markov rmc-riesz-markov-k pex-positive-extension borel-measure-unique-metric)
        (home-elsewhere rmz-riesz-markov borel-measure-unique-metric)
        (status proven)
-       (deviation "The user's route of notes-63, form (b): the Cantor model K of X (consistent 0-1 sequences over a countable family of closed balls), pi : K -> X continuous onto, Riesz-Markov on K, the positive (M. Riesz) extension, push-forward. The measure is unique among finite Borel measures (borel-measure-unique-metric); its regularity is not stated.")
+       (deviation "The user's route of notes-63, form (b): the Cantor model K of X (consistent 0-1 sequences over a countable family of closed balls), pi : K -> X continuous onto, Riesz-Markov on K, the positive (M. Riesz) extension, push-forward. The measure is unique among finite Borel measures (borel-measure-unique-metric); its regularity is not stated. Stated for X nonempty.")
        (notes-statement "A positive linear functional on C(X), X compact metric, is integration against a Borel measure."))
 
 ;;; ===== topological-vector-spaces =====
@@ -4607,9 +4614,7 @@
        (title "R^n is a topological vector space")
        (names rn-is-tvs nvs-norm-top-is-tvs nvs-norm-is-seminorm nvs-norm-family)
        (status proven)
-       (deviation "R^n carries the topology of the single seminorm VNRM(RN n) (the sup norm),
-   SEMINORM-TOP over a one-point index; this is the product topology, but the identification
-   with a product topology is not stated (no product TOP-SPACE construction).")
+       (deviation "R^n carries the topology of the single seminorm VNRM(RN n) (the sup norm), SEMINORM-TOP over a one-point index, which the notes' proof identifies with the product topology. That identification (with TPRODUCT-TOP) is not stated.")
        (notes-statement "For any n in N, R^n with the product topology is a topological vector space."))
 
 (entry (doc "topological-vector-spaces")
@@ -4913,12 +4918,10 @@
        (section "4.5" prefilled)
        (kind lemma)
        (title "Extension of a dominated seminorm from a subspace")
-       (names seminorm-extension sxt-inf-extends sxt-inf-le-q)
+       (names seminorm-extension sxt-inf-extends sxt-inf-le-q seminorm-extension-continuous)
        (status proven)
-       (deviation "F is a real module m, E a submodule s. p is a seminorm on E as IS-SEMINORM-ON (new), q is
-   IS-SEMINORM on m. The extension is SEMINORM-EXT (Eq. 113, INF from RA-BASICS); the remark on
-   continuous seminorms of a locally convex F is not stated.")
-       (notes-statement "If E is a subspace of F and p, q seminorms on E, F with p <= q on E, then p extends to a seminorm p~ on F with p~ <= q, given by the infimum formula."))
+       (deviation "F is a real module m, E a submodule s. p is a seminorm on E as IS-SEMINORM-ON, q is IS-SEMINORM on m. The extension is SEMINORM-EXT (Eq. 113, INF from RA-BASICS). The last clause: for F locally convex (IS-LOCALLY-CONVEX-TVS), a seminorm on E continuous for SUBSPACE-TOP extends to a seminorm on F continuous for t.")
+       (notes-statement "If E is a subspace of F and p, q seminorms on E, F with p <= q on E, then p extends to a seminorm p~ on F with p~ <= q, given by the infimum formula; if F is locally convex, a continuous seminorm on E extends to a continuous seminorm on F."))
 
 (entry (doc "topological-vector-spaces")
        (ref "5.2")
@@ -5598,7 +5601,7 @@
        (title "Multiplicative f bounded if f(p^k) <= 1 for large prime powers")
        (names multiplicative-bounded)
        (status proven)
-       (deviation "If f is IS-MULTIPLICATIVE and |f(p^k)| <= 1 for every prime power p^k > N, then f is bounded. The hypothesis needs |f(p^k)| <= 1 (ALGNUM-REPORT.md:660).")
+       (deviation "The hypothesis is |f(p^k)| <= 1 for every prime power p^k > N (missing guard: with f(p^k) <= 1 alone the lemma is false, f(p^k) = -2). Multiplicative means f(mn) = f(m) f(n) for coprime m, n >= 1; f is bounded in absolute value on n >= 1.")
        (notes-statement "If f: N -> R is multiplicative and f(p^k) <= 1 for p^k > N then f is bounded."))
 
 (entry (doc "algebraic-numbers")
@@ -6779,11 +6782,12 @@
        (section "1.3" prefilled)
        (kind theorem)
        (title "Riesz representation theorem for Hilbert space")
-       (names riesz-representation riesz-representation-exists riesz-representation-unique)
+       (names riesz-representation riesz-representation-exists riesz-representation-unique riesz-representation-exists-unique
+              riesz-conjugate-representation riesz-conjugate-representation-exists riesz-conjugate-representation-unique)
        (home-elsewhere riesz-representation riesz-representation-unique)
        (status proven)
-       (deviation "Complex linear functionals; the remark on conjugate linear functionals is not stated.")
-       (notes-statement "A continuous linear functional on a Hilbert space is represented by a unique vector."))
+       (deviation "A continuous complex linear functional f has a unique representing vector a, f(x) = <x | a>, with ||f|| = ||a|| (riesz-representation). A continuous conjugate linear functional g has a unique a with g(x) = <a | x>. Conjugate linear is stated as g additive with g(c x) = conj(c) g(x).")
+       (notes-statement "A continuous linear functional on a Hilbert space is represented by a unique vector; likewise a continuous conjugate linear functional."))
 
 (entry (doc "fourier-integrals")
        (ref "1.21")
@@ -7190,9 +7194,9 @@
        (section "2.0" prefilled)
        (kind corollary)
        (title "Z(K) is a PID")
-       (names nv-uniformizer-pid)
+       (names ccr-2-14 nv-uniformizer-pid)
        (status proven)
-       (deviation "With a uniformizing parameter: a compact NV domain whose M(A) is generated by uw /= 0 is a PID. The paper's route goes through the converse of 2.13, which needs CLOSURE; this route does not. The paper's hypothesis 'K non-discrete locally compact' is not used.")
+       (deviation "K a local NV field (non-discrete, locally compact) => IS-NV-PID(K, NV-INTEGERS(K)), from 2.2 and the converse of 2.13. nv-uniformizer-pid is the form with a uniformizing parameter.")
        (notes-statement "For a non-discrete locally compact NV field K, Z(K) is a PID."))
 
 (entry (doc "ccr")
@@ -7820,9 +7824,9 @@
        (section "1.1" prefilled)
        (kind proposition)
        (title "The resolvent is analytic off the spectrum")
-       (names resolvent-derivative resolvent-continuous resolvent-laurent resolvent-norm-bound spectrum-in-closed-ball)
+       (names resolvent-analytic-laurent resolvent-derivative resolvent-laurent-series resolvent-laurent-absolute resolvent-laurent resolvent-continuous resolvent-norm-bound spectrum-in-closed-ball)
        (status proven)
-       (deviation "Analyticity is norm differentiability, stated as an eps-delta remainder estimate: for u off sigma(x), z near u is off sigma(x) and ||F(z) - F(u) - (u - z) F(u)^2|| <= eps |z - u|, i.e. F'(u) = -F(u)^2; the tree has no vocabulary for holomorphy of an algebra-valued map. The Laurent series is stated as F(z) = lim_n z^(-1) sum_(k<n) (z^(-1) x)^k for |z| > ||x||; absolute convergence of sum z^(-(k+1)) x^k is not stated. The inclusion sigma(x) in B(0, ||x||) is spectrum-in-closed-ball. Also proven: ||F(z)|| <= 2 / |z| when |z| >= 2 ||x|| and |z| > 0.")
+       (deviation "resolvent-analytic-laurent states the whole proposition. Analyticity is norm differentiability, stated as an eps-delta remainder estimate: for u in C \\ sigma(x), z 1 - x is invertible at u, z near u is off sigma(x), and ||F(z) - F(u) - (u - z) F(u)^2|| <= eps |z - u|, i.e. F'(u) = -F(u)^2; the tree has no vocabulary for holomorphy of an algebra-valued map. For |z| > ||x|| the partial sums sum_(k<n) z^-(k+1) x^k (BA-PSUM, the term written (z^-1)^(k+1) x^k) converge to F(z) (resolvent-laurent-series), and sum_k ||z^-(k+1) x^k|| converges (resolvent-laurent-absolute). sigma(x) in B(0, ||x||) is spectrum-in-closed-ball. Also proven: ||F(z)|| <= 2 / |z| when |z| >= 2 ||x|| and |z| > 0.")
        (notes-statement "F(z) = (z 1 - a)^(-1) is defined and analytic on C \\ sigma(a); for |z| > ||a||, F(z) = sum_(k >= 0) z^(-(k+1)) a^k absolutely; and sigma(a) is contained in the closed ball B(0, ||a||)."))
 
 (entry (doc "banach-algebras")
@@ -9095,6 +9099,89 @@
        (deviation "IS-VON-NEUMANN-ALGEBRA(v, s) is an involutive algebra containing I_H which is SOT-closed (IS-TOP-CLOSED); it equals its bicommutant by 6.1 (von-neumann-bicommutant-eq). A cyclic vector is defined by the norm estimate (for every y and eps > 0 some A has ||y - A xi|| < eps).")
        (notes-statement "If A is a von Neumann algebra, xi is separating (cyclic) for A iff it is cyclic (separating) for A'."))
 
+;;; ===== operadores (2.74, chapter 3: kernels, Mercer, Karhunen-Loeve) =====
+;;; Rows of the KL wave (KL-HS, KL-MERCER, KL-KL, KL-CELL, KL-MERCER2, KL-HS2, KL-DIAG, KL-341), 2026-12-02.
+
+(entry (doc "operadores")
+       (ref "2.74")
+       (kind definition)
+       (title "Positive definite kernels")
+       (names pd-kernel-type pd-kernel-conj-sym pd-kernel-quad-nonneg pd-kernel-two-point pd-kernel-diag pd-kernel-schwarz pd-kernel-schwarz-mag pd-kernel-re-im-sym)
+       (definitions IS-POSITIVE-DEFINITE-KERNEL)
+       (status proven)
+       (deviation "Finite families are indexed by a finite set S instead of {1..n}; K is applied at the pair, K([x, y]); the sum is FINSUM over cc-nag. Laws: conjugate symmetry, real nonnegative diagonal, the Schwarz inequality |K(u,v)|^2 <= K(u,u)K(v,v), Re K symmetric and Im K antisymmetric.")
+       (notes-statement "K : X x X -> C is positive definite when K(y,x) = conj K(x,y) and sum_{i,j} conj(c_i) c_j K(x_i,x_j) >= 0 for all finite families."))
+
+(entry (doc "operadores")
+       (ref "3.17")
+       (kind exercise)
+       (title "A positive definite kernel gives a positive operator")
+       (names positive-op-of-dense-form positive-op-eigenvalue-nonneg cl2-int-op-positive-of-cont-form cl2-int-op-eigenvalue-nonneg-of-cont-form)
+       (status partial)
+       (deviation "Mercer setting: s compact, mu a finite Borel measure, kernel given as (k1, k2) in L^2 of the product with k1 symmetric and k2 antisymmetric. T_K >= 0 and its eigenvalues are real and >= 0 are proven with <T_K y | y> real and >= 0 on pairs of continuous functions taken as a hypothesis; positivity extends from that dense set by positive-op-of-dense-form. The Riemann-sum step that discharges the hypothesis (the double integral approximated by the finite quadratic forms of Def 2.74) is not proven.")
+       (notes-statement "If K in L^2 is positive definite then T_K >= 0; in particular its nonzero eigenvalues are > 0."))
+
+(entry (doc "operadores")
+       (ref "3.23")
+       (section "3.8")
+       (kind exercise)
+       (title "Mercer's theorem by steps: continuity of eigenfunctions, Dini, uniform convergence")
+       (names cont-kernel-eigenvector-continuous mercer-remainder-op-positive mercer-remainder-continuous mercer-remainder-positive-definite mercer-diagonal mercer)
+       (status partial)
+       (deviation "Stated for K = k1 + i k2 with k1, k2 continuous real, X compact and nonempty, mu a finite Borel measure with supp mu = X, and an NN-indexed orthonormal eigen-system with continuous representatives that lists every nonzero eigenvalue (T_K v = sum lambda_i <v|e_i> e_i). (b) is used in its diagonal form sum lambda_i |e_i(x)|^2 = K(x, x) and (e) is not stated separately.")
+       (notes-statement "X compact metric, mu a finite Borel measure, K continuous positive definite. (a) T_K phi = lambda phi, lambda /= 0, implies phi continuous. (b) the e_i are continuous, orthonormal and K = sum lambda_i e_i (x) conj(e_i) in L^2. (c) K_n = K - sum_{i<=n} lambda_i e_i (x) conj(e_i) is continuous positive definite. (d) K(x, x) >= sum lambda_i |e_i(x)|^2. (e) sum lambda_i |e_i(x)| |e_i(y)| <= M. (f) K = sum lambda_i e_i (x) conj(e_i) uniformly on X x X."))
+
+(entry (doc "operadores")
+       (ref "3.40")
+       (section "3.6")
+       (kind proposition)
+       (title "Kernel operators are Hilbert-Schmidt")
+       (names l2-int-neg-left cl2-int-op-norm-sq-integral cl2-int-op-section-coef cl2-int-op-hs-sum-le cl2-int-op-hs-sum-eq-countable cl2-int-op-hilbert-schmidt-separable esum-integral-le-of-ae integral-le-esum-nn-of-ae integral-le-esum-of-ae)
+       (status partial)
+       (deviation "Two sigma-finite measure spaces X, Y and K = k1 + i k2 with k1, k2 real in L^2(X x Y); T = CL2-INT-OP from cl2-hilbert(Y) to cl2-hilbert(X). hs-sum(T) <= ||k1||^2 + ||k2||^2 holds in every orthonormal basis. Equality, is-hilbert-schmidt(T) and hs-norm(T) == sqrt(||k1||^2 + ||k2||^2) are proven when cl2-hilbert(Y) is separable (hypothesis is-separable(ip-metric-space(cl2-hilbert(Y)))); equality also holds for any countable basis. Proof by Bessel / Parseval on almost every section K(x, .) and monotone convergence for esum, not by the product basis. Items (i)-(ii) are cl2-int-op-classes and cl2-int-op-bounded-op; surjectivity in (iv) is not proven.")
+       (notes-statement "For K in L^2(X x X), T_K is Hilbert-Schmidt and K |-> T_K is a surjective isometry L^2(X x X) -> HS(L^2(X))."))
+
+(entry (doc "operadores")
+       (ref "3.41")
+       (section "3.6")
+       (kind corollary)
+       (title "Spectral expansion of a self-adjoint kernel")
+       (names kernel-spectral-expansion cl2-kernel-tail-bound cl2-kernel-finite-eigen-sum cl2-rank-one-kernel l2-vadd-vneg-split)
+       (status proven)
+       (deviation "K = k1 + i k2 with k1, k2 real in L^2(X x X), k1 symmetric and k2 antisymmetric (K(x, y) = conj K(y, x)); the hypothesis is-separable(ip-metric-space(cl2-hilbert(X))) is added. T_K is self-adjoint, and for every orthonormal basis (e_i) of eigenvectors, T_K e_i = lambda_i e_i with lambda_i real, written e_i = [class u_i, class v_i] with u_i, v_i real in L^2(X), the family of kernels lambda_i e_i (x) conj(e_i) (as the class pair of lambda_i (u_i(x) u_i(y) + v_i(x) v_i(y)) and lambda_i (v_i(x) u_i(y) - u_i(x) v_i(y))) SUMS-TO [class k1, class k2] in cl2-hilbert(X x X), along the finite subsets of the index set. The existence of the eigenbasis is a hypothesis of this statement (the spectral theorem for T_K is separate).")
+       (notes-statement "If K(x, y) = conj K(y, x), T_K is self-adjoint and K = sum_i lambda_i e_i (x) conj(e_i), with convergence in the norm of L^2(X x X)."))
+
+(entry (doc "operadores")
+       (ref "3.49")
+       (section "3.8")
+       (kind theorem)
+       (title "Karhunen-Loeve expansion of an abstract stochastic process")
+       (names karhunen-loeve-of-mercer klk-kl-residual klk-kl-y-norm klk-kl-y-orth klk-kl-y-y klk-kl-process-y klk-weak-integral-exists klk-weak-integral-unique klk-weak-ip-iterated klk-covariance-continuous klk-covariance-pd klk-bessel-residual)
+       (definitions IS-WEAK-INTEGRAL)
+       (status partial)
+       (deviation "The weak integral Y = int phi X_t dmu is defined by <Y | w> = int phi(t) <X_t | w> dmu(t) and exists for phi continuous and H Hilbert. The covariance is a function K on T x T with K([t, s]) = <X_s | X_t>; it is continuous and positive definite. The eigen-data enter as hypotheses: e_k continuous with int e_k(t) <X_u | X_t> dmu(t) = lambda_k e_k(u) for all u (through COMPLEX-INTEGRAL), and int e_i conj(e_j) = delta_ij. Y_k satisfy ||Y_k||^2 = lambda_k and are pairwise orthogonal, and ||X_u - sum_{k<n} conj(e_k(u)) Y_k||^2 = K(u, u) - sum_{k<n} lambda_k |e_k(u)|^2 (the conjugate follows from <. | .> being linear in the first argument). Uniform convergence (karhunen-loeve-of-mercer) takes the uniform diagonal Mercer expansion as a hypothesis; the bridge from these COMPLEX-INTEGRAL eigenfunctions to the L^2 kernel operator that `mercer` needs is not proven.")
+       (notes-statement "Y_k = int e_k(t) X_t dmu(t) satisfy ||Y_k||^2 = lambda_k, are pairwise orthogonal, and X_t = sum_k e_k(t) Y_k in the norm of H, uniformly in t."))
+
+(entry (doc "operadores")
+       (ref "3.50")
+       (section "3.8")
+       (kind remark)
+       (title "Karhunen-Loeve expansion, finite rank")
+       (names klk-kl-finite-rank)
+       (status partial)
+       (deviation "Stated as: if K(u, u) = sum_{k<n} lambda_k |e_k(u)|^2 for every u, then X_u - sum_{k<n} conj(e_k(u)) Y_k = 0 for every u. That the finite rank of the covariance operator gives this diagonal identity is not proven.")
+       (notes-statement "When the covariance operator has finite rank the expansion is a finite sum."))
+
+(entry (doc "operadores")
+       (ref "3.52")
+       (section "3.8")
+       (kind theorem)
+       (title "Mercer's theorem")
+       (names mercer mercer-pd-of-cell mercer-diagonal)
+       (status partial)
+       (deviation "Proven for K = k1 + i k2 with k1, k2 continuous real, X compact and nonempty, mu a finite Borel measure with supp mu = X (a guard the notes omit), and an NN-indexed orthonormal eigen-system with continuous representatives that lists every nonzero eigenvalue: the partial sums sum_{i<n} lambda_i e_i(x) conj(e_i(y)) converge to K uniformly on X x X. `mercer` takes T_K >= 0 as its hypothesis. `mercer-pd-of-cell` takes K positive definite and has one more hypothesis: a continuous positive definite kernel has a positive operator (ex. 3.17). The finite-rank case is not covered.")
+       (notes-statement "X compact metric, mu a finite Borel measure on X, K : X x X -> C continuous positive definite, T_K the kernel operator on L^2_mu(X), (lambda_i) its normalized nonzero eigenvalues with eigenvectors (e_i). Then K(y, x) = sum_i lambda_i e_i(y) conj(e_i(x)), the series converging uniformly on X x X; moreover e_k in C(X)."))
+
 ;;; ===== operadores (5.2.1, Cayley transform) =====
 ;;; Rows of CAY-1125-A and CAY-1125-B (2026-11-25). Doc key "operadores" needs a line in *mt-doc-titles*, major-theorems.scm.
 
@@ -9169,3 +9256,66 @@
        (status proven)
        (deviation "(a) for any G in H x H, v a complex inner product space. (b) in graph form: v Hilbert, G linear and symmetric (density and functionality not used); G* contains cl G, {(phi, i phi) : phi in N+} and {(phi, -i phi) : phi in N-} (SCALAR-GRAPH), the three are pairwise orthogonal in H (+) H (SUBSET of PERP), and every element of G* is a sum of one from each. The book's form dom T* = cl dom T (+) N+ (+) N- in the graph inner product is not stated.")
        (notes-statement "(a) phi in N+ iff (phi, i phi) in G*, phi in N- iff (phi, -i phi) in G*. (b) G* is the orthogonal sum of cl G, {(phi, i phi) : phi in N+} and {(phi, -i phi) : phi in N-}."))
+
+(entry (doc "operadores")
+       (ref "unnumbered-5.2.1")
+       (section "5.2.1")
+       (kind proposition)
+       (title "The Cayley transform of a self-adjoint operator is a unitary element without eigenvalue 1")
+       (names cayley-transform-unitary-op cayley-op-unitary unitary-op-unitary-el cayley-op-no-eigenvalue-one cayley-spectral-kills-one cayley-graph-total-functional cayley-pairs-ip)
+       (status proven)
+       (deviation "Unnumbered in the notes (used in 5.30 and 5.21). T a self-adjoint graph in H x H, H Hilbert: C(T) is the graph of an operator u in L(H), unitary in BH-ALGEBRA(v). If T is moreover functional, u x = x implies x = 0, and every spectral homomorphism p of sigma(u) with p(z) = u has p(1_{1}) = 0.")
+       (notes-statement "If T is self-adjoint, C(T) is unitary and 1 is not an eigenvalue of C(T)."))
+
+;;; ===== operadores (5.5, the Borel functional calculus of a self-adjoint operator) =====
+;;; Rows of BORELSA and BORELSA2, 2026-12-02.
+
+(entry (doc "operadores")
+       (ref "5.30")
+       (section "5.5")
+       (kind proposition)
+       (title "The Borel functional calculus of a self-adjoint operator")
+       (names self-adjoint-borel-calculus-exists-unique self-adjoint-borel-calculus-exists self-adjoint-borel-calculus-unique self-adjoint-borel-calculus-unique-any-lambda self-adjoint-borel-calculus-unique-all-lambda self-adjoint-borel-calculus-unique-graph self-adjoint-borel-calculus-resolvent self-adjoint-borel-calculus-cayley)
+       (status proven)
+       (deviation "T is a self-adjoint graph in H x H that is functional (IS-FUNCTIONAL-GRAPH), and H has a nonzero vector; H need not be separable. (5.11) is stated in graph form at lambda = -i: Pi(r)(y + i x) = x for [x, y] in T, and [Pi(r) z, z - i Pi(r) z] in T, r(t) = (t + i)^-1. There is exactly one spectral homomorphism Pi on (R, Borel) with (5.11). Uniqueness holds with (5.11) at any one non-real lambda, and already when only the second half holds at -i.")
+       (notes-statement "T self-adjoint in a (separable) Hilbert space H: there is a unique spectral homomorphism Pi: M_b(R) -> L(H) with Pi((h + i)^-1) = (T + i)^-1, h(t) = t."))
+
+(entry (doc "operadores")
+       (ref "unnumbered-5.5a")
+       (section "5.5")
+       (kind lemma)
+       (title "A unitary element has its spectrum on the unit circle")
+       (names unitary-spectrum-circle invertible-contraction-spectrum-circle unitary-el-normal)
+       (status proven)
+       (deviation "Unnumbered in the notes. b a unital C*-algebra, u unitary: |z| = 1 for z in sigma(u). This follows from the Banach-algebra form: u and w = u^-1 both of norm <= 1 give sigma(u) inside the unit circle. A unitary element is normal.")
+       (notes-statement "The spectrum of a unitary operator lies on the unit circle."))
+
+(entry (doc "operadores")
+       (ref "unnumbered-5.5b")
+       (section "5.5")
+       (kind lemma)
+       (title "The Cayley map and the resolvent functions are bounded Borel functions on R; the inverse Cayley map is Baire measurable")
+       (names cayley-on-line-bmeas resolvent-on-line-bmeas inverse-cayley-measurable inverse-cayley-on-circle inverse-cayley-at-one cayley-on-line-coordinates resolvent-on-line-coordinates)
+       (status proven)
+       (deviation "Unnumbered in the notes. t |-> (t - i)/(t + i) and, for lambda not real, t |-> (t - lambda)^-1 lie in BMEAS(R, Borel). z |-> i(1 + z)/(1 - z), set to 0 at z = 1, is a measurable map from the spectrum of a unital element with the Baire sigma-algebra to (R, Borel), and inverts the Cayley map on the circle minus {1}.")
+       (notes-statement "c(t) = (t - i)/(t + i) is a bijection of R onto the unit circle minus {1}, with inverse i(1 + z)/(1 - z)."))
+
+(entry (doc "operadores")
+       (ref "unnumbered-5.5c")
+       (section "5.5")
+       (kind lemma)
+       (title "A spectral homomorphism pushed forward along a measurable map")
+       (names spectral-hom-push-forward complex-measure-push-forward bmeas-comp-measurable-map)
+       (status proven)
+       (deviation "Unnumbered in the notes. p a spectral homomorphism on (X, ca) and phi a measurable map (X, ca) -> (Y, cb): f |-> p(f o phi) is a spectral homomorphism on (Y, cb).")
+       (notes-statement "If Pi is a spectral homomorphism and phi is measurable, f |-> Pi(f o phi) is a spectral homomorphism."))
+
+(entry (doc "operadores")
+       (ref "unnumbered-5.5d")
+       (section "5.5")
+       (kind lemma)
+       (title "Two spectral homomorphisms on a compact set that agree at z |-> z agree")
+       (names spectral-hom-unique-compact-cc spectral-hom-unique-on-spectrum spectral-hom-unique-separating)
+       (status proven)
+       (deviation "Unnumbered in the notes. On any nonempty compact K in CC (and on any compact t with a point-separating continuous h), two spectral homomorphisms into L(H), H nonzero, that agree at z |-> z (at h) agree on every bounded Baire function. Neither needs to send z |-> z to a given operator.")
+       (notes-statement "A spectral homomorphism is determined by its value at z |-> z."))

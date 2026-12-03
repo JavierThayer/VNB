@@ -4638,6 +4638,21 @@
          (string=? (proof-reader--cite 'image-set) "the axiom \\emph{image-set}")
          (string=? (proof-reader--cite 'binary-minus-def) "the definition \\emph{binary-minus-def}")
          #t)))
+;; notes-72: with the definitions block on, a citation is a numbered link and the
+;; cited theorem is collected; the block prints it numbered, labelled, with its statement
+(check-true "reader: with-defs numbers and links the cited propositions (notes-72)"
+  (lambda ()
+    (fluid-let ((*proof-reader-with-defs* 1)
+                (*proof-reader-cited* '())
+                (*proof-reader-label-prefix* "t"))
+      (let* ((c (proof-reader--cite 'nn-lt-double))
+             (got *proof-reader-cited*)
+             (blk (proof-reader--definitions-block 'nn-lt-double '(nn-lt-double))))
+        (and (string=? c "\\hyperref[vnb:t:nn-lt-double]{Proposition~\\ref*{vnb:t:nn-lt-double}} (\\emph{nn-lt-double})")
+             (equal? got '(nn-lt-double))
+             (string-search-forward "Cited propositions" blk 0)
+             (string-search-forward "\\label{vnb:t:nn-lt-double}\\textbf{Proposition \\thevnbref}" blk 0)
+             #t)))))
 (check-true "reader: display names -- U for a set, gamma for pgam, z for gouz_, r for rad"
   (lambda ()
     (let ((m (proof-reader--variable-names

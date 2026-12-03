@@ -23,7 +23,7 @@
 #      the last sliced night (~/mailbox/metrics/exam-slice/times/*.tsv), else an estimate
 #      from the last exam's core pages.  The plan is kept beside the times.
 #   2. For each worker, IN PARALLEL: start (or launch, --type), provision as
-#      vnb-nightly-exam does (mit-scheme, swap, idle stop, pull key), push the tree (the
+#      vnb-nightly-exam does (mit-scheme, graphviz, swap, idle stop, pull key), push the tree (the
 #      same excludes), verify md5s, push the plan, remove the old band, start the slice
 #      job (`prover --build-band', VNB_CERTIFIED=on, VNB_EXAM_SLICE=K/N, VNB_CORE_REPLAY=on,
 #      VNB_TIME_LOAD=1; VNB_WRITE_BOOK=1 on the reference slice).
@@ -241,7 +241,7 @@ slice_up() { # slice_up K WORKER -> prints "JOB <id>" or "FAIL <why>"
     [ "$st" = Online ] && break; sleep 15
   done
   [ "$st" = Online ] || { echo "FAIL ssm"; return; }
-  capataz run "$w" --json --user root 'command -v mit-scheme >/dev/null || apt-get install -y -q mit-scheme >/dev/null; swapon --show | grep -q swapfile || { fallocate -l 2G /swapfile; chmod 600 /swapfile; mkswap /swapfile; swapon /swapfile; }; bash /home/ubuntu/prover/vnb-idle-stop-install 30 >/dev/null 2>&1; echo ready' > /dev/null 2>&1
+  capataz run "$w" --json --user root 'command -v mit-scheme >/dev/null || apt-get install -y -q mit-scheme >/dev/null; command -v dot >/dev/null || apt-get install -y -q graphviz >/dev/null; swapon --show | grep -q swapfile || { fallocate -l 2G /swapfile; chmod 600 /swapfile; mkswap /swapfile; swapon /swapfile; }; bash /home/ubuntu/prover/vnb-idle-stop-install 30 >/dev/null 2>&1; echo ready' > /dev/null 2>&1
   capataz run "$w" --json --user ubuntu "mkdir -p /home/ubuntu/.ssh && chmod 700 /home/ubuntu/.ssh && touch /home/ubuntu/.ssh/authorized_keys && chmod 600 /home/ubuntu/.ssh/authorized_keys && (grep -qF '$PUB' /home/ubuntu/.ssh/authorized_keys || echo '$PUB' >> /home/ubuntu/.ssh/authorized_keys) && echo key-ok" 2>/dev/null | grep -q key-ok || { echo "FAIL pull-key"; return; }
   capataz push "$w" --yes --rsync --src "$PROVER" --dest "$PROVER" --exclude .git --exclude scratchpad/ --exclude scratch/ --exclude .claude/ --exclude vnb.band --exclude reference/ --exclude core-pages/ --exclude exam-slice/ > /dev/null 2>&1 || { echo "FAIL push"; return; }
   local have

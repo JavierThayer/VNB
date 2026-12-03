@@ -434,13 +434,41 @@
 ;; "By the proposition \emph{is-path-endpoints}" (notes-59, 2026-10-05), the noun
 ;; by provenance: proven or certified -> proposition, definitional -> definition,
 ;; asserted or primitive -> axiom.
+;; notes-72: with the definitions block on, every cited theorem is collected
+;; (`*proof-reader-cited*', bound by `proof-reader--body*'), printed in the block
+;; with its statement under a number, and cited by that number as a link:
+;; "By Proposition 3 (cc-open-subset-cc)".  The numbers are LaTeX's (\label and
+;; \ref): the block is written after the body, from what the body cited.
+(define *proof-reader-cited* #f)            ; #f, or the theorems cited so far (reversed)
+(define *proof-reader-label-prefix* "")     ; one per proof, so a document of several proofs has distinct labels
+(define (proof-reader--key-part s)
+  ;; a LaTeX label fragment: letters, digits and - kept, anything else as x<code>
+  (apply string-append
+         (map (lambda (c)
+                (if (or (char-alphabetic? c) (char-numeric? c) (char=? c #\-))
+                    (string c)
+                    (string-append "x" (number->string (char->integer c)))))
+              (string->list s))))
+(define (proof-reader--ref-key name)
+  (string-append "vnb:" *proof-reader-label-prefix* ":" (proof-reader--key-part (symbol->string name))))
+(define (proof-reader--cite-noun a)
+  (case (provenance-of a)
+    ((definitional) "definition")
+    ((asserted primitive) "axiom")
+    (else "proposition")))
 (define (proof-reader--cite a)
   (if (symbol? a)
-      (let ((noun (case (provenance-of a)
-                    ((definitional) "definition")
-                    ((asserted primitive) "axiom")
-                    (else "proposition"))))
-        (string-append "the " noun " \\emph{" (proof-tex--escape-tt (symbol->string a)) "}"))
+      (let ((noun (proof-reader--cite-noun a))
+            (nm (proof-tex--escape-tt (symbol->string a))))
+        (if (and *proof-reader-cited* (hash-table-ref/default *theorem-table* a #f))
+            (let ((key (proof-reader--ref-key a)))
+              (if (not (memq a *proof-reader-cited*))
+                  (set! *proof-reader-cited* (cons a *proof-reader-cited*)))
+              (string-append "\\hyperref[" key "]{"
+                             (string (char-upcase (string-ref noun 0)))
+                             (substring noun 1 (string-length noun))
+                             "~\\ref*{" key "}} (\\emph{" nm "})"))
+            (string-append "the " noun " \\emph{" nm "}")))
       "the hypothesis"))
 
 ;; a formula shown as its own displayed equation (breaks/wraps via
@@ -462,6 +490,8 @@
 (define *proof-reader-tac-prose*
   '((cut       . "By a cut on the auxiliary claim.")
     (contra    . "By contradiction.")
+    ;; notes-71 (2): `prop' fell through to "By the step prop"
+    (prop      . "\\emph{Holds by propositional logic} from the assumptions.")
     (weaken    . "Weakening the context.")
     (grind     . "By exhaustive simplification.")
     (unfold    . "Unfold the definition.")
@@ -629,14 +659,15 @@
          (own-names (if stmt (proof-reader--variable-names stmt '()) '())))
     (cond ((null? terms) "")
           ((= (length vars) (length terms))
-           (string-append " at "
+           ;; notes-71 (3): "instantiating its variables as", not a bare "at"
+           (string-append ", instantiating its variables as "
              (proof-tex--join
               (map (lambda (v t)
                      (string-append "$" (fluid-let ((*tex-variable-names* own-names)) (expr->tex v))
                                     " := " (expr->tex-top t) "$"))
                    vars terms)
               ", ")))
-          (else (string-append " at "
+          (else (string-append ", instantiated at "
                   (proof-tex--join (map (lambda (t) (string-append "$" (expr->tex-top t) "$")) terms) ", "))))))
 ;; the antecedents of the landed instantiation chain that were already in context:
 ;; the hypotheses of the cited theorem the citation discharged silently
@@ -1838,7 +1869,8 @@
   (let ((h (car d)) (def (cdr d)))
     (if (eq? (car def) 'structure)
         (string-append
-         "\\par\\medskip\\noindent\\textbf{Structure definition} (\\texttt{" (proof-tex--escape-tt (symbol->string (cadr def))) "}).\\;"
+         "\\par\\medskip\\noindent" (proof-reader--number-head "Structure definition" (list (cadr def) h))
+         " (\\texttt{" (proof-tex--escape-tt (symbol->string (cadr def))) "}).\\;"
          (proof-reader--structure-tex (cadr def) (caddr def))
          (proof-reader--comments-tex (list (cadr def))) "\n")
         (proof-reader--definition-tex-1 h def))))
@@ -1847,7 +1879,9 @@
     (string-append
      ;; each definition its own paragraph (notes-64): the library book prints these back
      ;; to back, and without the \\par they ran together
-     "\\par\\medskip\\noindent\\textbf{Definition} (\\texttt{" (proof-tex--escape-tt (symbol->string h)) "}).\\;"
+     "\\par\\medskip\\noindent"
+     (proof-reader--number-head "Definition" (cons h (if (eq? (car def) 'functoid) '() (map car (cdr def)))))
+     " (\\texttt{" (proof-tex--escape-tt (symbol->string h)) "}).\\;"
      (if (eq? (car def) 'functoid)
          ;; name(params) := body, as DEFINITIONS.md writes a functoid
          ;; the body on its own display, row-broken like any statement (a
@@ -1856,27 +1890,114 @@
                         (proof-reader--display (caddr def)))
          ;; the defining axiom(s), read as a statement is
          ;; one defining axiom per line (reduce has several: notes-64)
-         (proof-tex--join (map (lambda (ax) (proof-reader--statement (cdr ax))) (cdr def))
+         ;; notes-71 (1): each defining axiom under the display renaming the citation
+         ;; uses for the same statement (agent binders `hau', `hap' read u, p in both)
+         (proof-tex--join (map (lambda (ax)
+                                 (fluid-let ((*tex-variable-names*
+                                              (proof-reader--variable-names (cdr ax) '())))
+                                   (proof-reader--statement (cdr ax))))
+                               (cdr def))
                           "\\par\n"))
      (proof-reader--comments-tex
       (cons h (if (eq? (car def) 'functoid) '() (map car (cdr def)))))
      "\n")))
 
-(define (proof-reader--definitions-block name)
-  (let ((defs (and *proof-reader-with-defs*
-                   (proof-reader--defined-heads (lookup-theorem name) *proof-reader-with-defs*))))
-    (if (and defs (pair? defs))
-        (string-append "\\subsection*{Definitions}\n"
-                       (apply string-append (map proof-reader--definition-tex defs))
-                       "\\bigskip\n\n")
-        "")))
+;; notes-72 (2): inside the reader's definitions block every entry is numbered (one
+;; LaTeX counter, vnbref) and labelled under each name a citation may use (the head
+;; and each defining axiom); the library book calls the same renderers unnumbered.
+(define *proof-reader-numbered* #f)         ; #t only while the reader's block is written
+(define (proof-reader--number-head noun names)
+  (if *proof-reader-numbered*
+      (string-append "\\refstepcounter{vnbref}"
+                     (apply string-append
+                            (map (lambda (n) (string-append "\\label{" (proof-reader--ref-key n) "}"))
+                                 (let dedup ((l names) (acc '()))
+                                   (cond ((null? l) (reverse acc))
+                                         ((memq (car l) acc) (dedup (cdr l) acc))
+                                         (else (dedup (cdr l) (cons (car l) acc)))))))
+                     "\\textbf{" noun " \\thevnbref}")
+      (string-append "\\textbf{" noun "}")))
+
+;; the names an entry of the block is labelled under
+(define (proof-reader--entry-names d)
+  (let ((h (car d)) (def (cdr d)))
+    (case (car def)
+      ((structure) (list (cadr def) h))
+      ((axioms) (cons h (map car (cdr def))))
+      (else (list h)))))
+
+;; a cited theorem shown with its statement: "Proposition 4 (name). statement"
+(define (proof-reader--cited-tex c)
+  (let* ((noun (proof-reader--cite-noun c))
+         (stmt (hash-table-ref/default *theorem-table* c #f)))
+    (string-append
+     "\\par\\medskip\\noindent"
+     (proof-reader--number-head (string-append (string (char-upcase (string-ref noun 0)))
+                                               (substring noun 1 (string-length noun)))
+                                (list c))
+     " (\\texttt{" (proof-tex--escape-tt (symbol->string c)) "}).\\;"
+     (fluid-let ((*tex-variable-names* (proof-reader--variable-names stmt '())))
+       (proof-reader--statement stmt))
+     "\n")))
+
+;; The block: the statement's defined heads (with-defs depth), then what the proof
+;; cites (CITED, in order of first citation) and is not already there -- a cited
+;; defining axiom brings its head's whole definition, anything else its statement.
+(define (proof-reader--definitions-block name #!optional cited)
+  (let* ((cited (if (default-object? cited) '() cited))
+         (defs (if *proof-reader-with-defs*
+                   (proof-reader--defined-heads (lookup-theorem name) *proof-reader-with-defs*)
+                   '())))
+    (let loop ((cs cited) (defs defs) (props '()))
+      (if (pair? cs)
+          (let* ((c (car cs))
+                 (shown (apply append (map proof-reader--entry-names defs))))
+            (cond ((or (memq c shown) (memq c props)) (loop (cdr cs) defs props))
+                  ((and (eq? (provenance-of c) 'definitional)
+                        (find (lambda (e) (and (pair? e) (symbol? (car e)) (list? (cdr e))
+                                               (assq c (cdr e))))
+                              (library-definitions *library*)))
+                   => (lambda (e) (loop (cdr cs) (append defs (list (cons (car e) (cons 'axioms (cdr e))))) props)))
+                  (else (loop (cdr cs) defs (cons c props)))))
+          (let ((props (reverse props)))
+            (if (and (null? defs) (null? props))
+                ""
+                (fluid-let ((*proof-reader-numbered* (and *proof-reader-cited* #t)))
+                  (string-append
+                   (if (pair? defs)
+                       (string-append "\\subsection*{Definitions}\n"
+                                      (apply string-append (map proof-reader--definition-tex defs)))
+                       "")
+                   (if (pair? props)
+                       (string-append "\\subsection*{Cited "
+                                      (let ((axs? (proof-reader--any-axiom? props)) (prs? (proof-reader--any-prop? props)))
+                                        (cond ((and axs? prs?) "propositions and axioms")
+                                              (axs? "axioms")
+                                              (else "propositions")))
+                                      "}\n"
+                                      (apply string-append (map proof-reader--cited-tex props)))
+                       "")
+                   "\\bigskip\n\n"))))))))
+(define (proof-reader--any-axiom? props)
+  (proof-reader--any (lambda (c) (string=? (proof-reader--cite-noun c) "axiom")) props))
+(define (proof-reader--any-prop? props)
+  (proof-reader--any (lambda (c) (not (string=? (proof-reader--cite-noun c) "axiom"))) props))
+
+;; the preamble additions the numbered block needs: links and the counter
+(define proof-reader--ref-preamble
+  "\\usepackage[colorlinks,linkcolor=blue]{hyperref}\n\\newcounter{vnbref}\n")
 
 ;; render one proof, or a LIST of proofs into a single document (each its own
 ;; numbered proposition + proof), sharing one preamble.  A single symbol renders
 ;; exactly as before.
 (define (proof-reader name-or-names)
   (string-append
-   (proof-tex--preamble-text)
+   (let ((pre (proof-tex--preamble-text)))
+     (if *proof-reader-with-defs*
+         (let ((k (string-search-forward "\\begin{document}" pre 0)))
+           (string-append (substring pre 0 k) proof-reader--ref-preamble
+                          (substring pre k (string-length pre))))
+         pre))
    (if (pair? name-or-names)
        (apply string-append
               (map (lambda (n) (string-append (proof-reader--body* n) "\n\\bigskip\n\n"))
@@ -1887,9 +2008,16 @@
 ;; A theorem installed from its certificate (certificates.scm) has no proof in this
 ;; image -- no trace, no script: say so, as `proof-tex' does, instead of dying with
 ;; "no proof named this in *session-log*" (2026-09-30: the suite from a certified band
-;; died there).
+;; died there).  With the definitions block on, the body is written FIRST, collecting
+;; what it cites, and the block after it (notes-72).
 (define (proof-reader--body* name)
-  (string-append (proof-reader--definitions-block name) (proof-reader--body** name)))
+  (if *proof-reader-with-defs*
+      (fluid-let ((*proof-reader-cited* '())
+                  (*proof-reader-label-prefix* (proof-reader--key-part (symbol->string name))))
+        (let* ((body (proof-reader--body** name))
+               (block (proof-reader--definitions-block name (reverse *proof-reader-cited*))))
+          (string-append block body)))
+      (string-append (proof-reader--definitions-block name) (proof-reader--body** name))))
 ;;; A CERTIFIED theorem has no trace in this image.  Its proof is run here, by
 ;;; display-proof's route (`display-proof--run-source!': the theorem's file through
 ;;; the certified loader with this theorem's record withheld, under the fluid-let that
@@ -1940,9 +2068,11 @@
     (tex--ensure-directory! cache)
     (write-proof-reader name tex)
     (tex--archive-copy! tex (string-append *printouts-dir* base ".tex"))
-    (run-shell-command
-     (string-append "pdflatex -interaction=nonstopmode -output-directory=" cache
-                    " " tex " > /dev/null 2>&1"))
+    ;; twice: the second pass resolves the block's numbers (label and ref, notes-72)
+    (let ((cmd (string-append "pdflatex -interaction=nonstopmode -output-directory=" cache
+                              " " tex " > /dev/null 2>&1")))
+      (run-shell-command cmd)
+      (if *proof-reader-with-defs* (run-shell-command cmd)))
     (let ((pdf (string-append cache base ".pdf")))
       (if (file-exists? pdf) pdf
           (error "view-proof-reader-pdf: pdflatex produced no PDF -- see" (string-append cache base ".log"))))))
@@ -2157,8 +2287,10 @@
          (tex  (string-append base ".tex"))
          (dir  (directory-namestring pdf)))
     (write-proof-reader name tex)
-    (run-shell-command
-     (string-append "pdflatex -interaction=nonstopmode -output-directory=" dir " " tex " > /dev/null 2>&1"))
+    ;; twice with the definitions block: the second pass resolves its numbers (notes-72)
+    (let ((cmd (string-append "pdflatex -interaction=nonstopmode -output-directory=" dir " " tex " > /dev/null 2>&1")))
+      (run-shell-command cmd)
+      (if *proof-reader-with-defs* (run-shell-command cmd)))
     (cond ((file-exists? (string-append base ".pdf")) (string-append base ".pdf"))
           (else (display ";; display-proof: pdflatex produced no PDF (is it installed?); the TeX is ")
                 (display tex) (newline)

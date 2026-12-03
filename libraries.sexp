@@ -824,6 +824,9 @@
     "theorem-library/calc3-compact-closed"
     "theorem-library/calc3-uniform"
     "theorem-library/calc3-extension"
+    "theorem-library/fb-calc-product"    ; FB wave 2026-12-01
+    "theorem-library/fb-calc-ascoli"    ; FB wave 2026-12-01
+    "theorem-library/fb-calc-mvt"    ; FB wave 2026-12-01
     "theorem-library/pw-int-order"
   
     "structure-library/extended-reals-updown"   ; wave 2026-10-26/27
@@ -961,6 +964,7 @@
     "structure-library/basw-vocab"   ; wave 2026-11-09/10
     "structure-library/km-vocab"   ; wave 2026-11-09/10
     "theorem-library/krein-milman"   ; wave 2026-11-09/10
+    "theorem-library/tvs-seminorm-continuous"    ; FB wave 2026-12-01
     "structure-library/hilbert-onb-vocab"   ; wave 2026-11-09/10
     "theorem-library/hilbert-onb"   ; wave 2026-11-09/10
     "theorem-library/abs-summable-cn"   ; wave 2026-11-09/10
@@ -1037,6 +1041,7 @@
     "theorem-library/kv-h"   ; wave 2026-11-25 BA-1125-B
     "structure-library/ba-sqrt-majorant-vocab"   ; wave 2026-11-25 BA-1125-B
     "structure-library/padded-onb-vocab"   ; WIRE-1130 2026-11-30 CHART
+    "theorem-library/kl-mercer-gap"   ; KL wave 2026-12-02 KL-DIAG
     ))
 
 (library complex-analysis
@@ -1101,6 +1106,7 @@
     "theorem-library/ca-lft-sl2"
     "structure-library/ca-hopf-vocab"
     "theorem-library/ca-hopf-fibration"
+    "theorem-library/riesz-conjugate"    ; FB wave 2026-12-01
     "theorem-library/product2-hopf"
   
     "structure-library/poly-fn-vocab"   ; wave 2026-10-26/27
@@ -1195,6 +1201,8 @@
     "theorem-library/ccr1109a-late"   ; wave 2026-11-09/10
     "theorem-library/ccr1109a-nv"   ; wave 2026-11-09/10
     "theorem-library/ccr1109a2-val"   ; wave 2026-11-09/10
+    "theorem-library/ccr-2-14"    ; FB wave 2026-12-01
+    "theorem-library/cps-abel"    ; FB wave 2026-12-01
     "theorem-library/ccr1109a2-res"   ; wave 2026-11-09/10
     "theorem-library/ccr1109a4-laurent-complete"   ; wave 2026-11-09/10
     "theorem-library/ccr1109a5-finite-field"   ; wave 2026-11-09/10
@@ -1317,6 +1325,7 @@
     "theorem-library/lp-step-dense"   ; wave-2 2026-10-30
     "theorem-library/lp-measure-isomorphism"   ; wave-2 2026-10-30
     "theorem-library/lp-complete"   ; wave-2 2026-10-30
+    "theorem-library/lp-vector-space"    ; FB wave 2026-12-01
     "theorem-library/l2-hilbert"   ; wave-2 2026-10-30
     "theorem-library/radon-nikodym"   ; wave-2 2026-10-30
     "structure-library/l1-dual"   ; wave-2 2026-10-30
@@ -1552,6 +1561,7 @@
     "theorem-library/ba-exp-h"   ; wave 2026-11-26 BA-1126-F
     "theorem-library/cps-entire-bounded"   ; wave 2026-11-26 BA-1126-F
     "theorem-library/ba-exp-j"   ; wave 2026-11-26 BA-1126-F
+    "theorem-library/resolvent-laurent-abs"    ; FB wave 2026-12-01
     "theorem-library/ba-exp-k"   ; wave 2026-11-26 BA-1126-F
     "theorem-library/ba-exp-l"   ; wave 2026-11-26 BA-1126-F
     "theorem-library/ba-exp-m"   ; wave 2026-11-26 BA-1126-F
@@ -1565,6 +1575,27 @@
     "theorem-library/unitary-op-laws"   ; WIRE-1130 2026-11-30 moved out of cg-rep (CL2-DIRECT finding 2)
     "theorem-library/padded-onb"   ; WIRE-1130 2026-11-30 CHART
     "theorem-library/padded-onb2"   ; WIRE-1130 2026-11-30 CHART
+    "structure-library/kl-vocab"   ; KL wave 2026-12-02 KL-HS
+    "theorem-library/kl-pd-kernel"   ; KL wave 2026-12-02 KL-HS
+    "theorem-library/kl-dini"   ; KL wave 2026-12-02 KL-MERCER (operator-algebras, not measure: cites cont-fns-membership)
+    "theorem-library/kl-mercer"   ; KL wave 2026-12-02 KL-MERCER
+    "structure-library/kl-kl-vocab"   ; KL wave 2026-12-02 KL-KL
+    "theorem-library/kl-kl-process"   ; KL wave 2026-12-02 KL-KL
+    "theorem-library/kl-kl-weak"   ; KL wave 2026-12-02 KL-KL
+    "theorem-library/kl-kl-y"   ; KL wave 2026-12-02 KL-KL
+    "theorem-library/kl-kl-bessel"   ; KL wave 2026-12-02 KL-KL
+    "theorem-library/kl-kl-expansion"   ; KL wave 2026-12-02 KL-KL
+    "theorem-library/kl-kl-covariance"   ; KL wave 2026-12-02 KL-KL
+    "theorem-library/kl-kl-pd"   ; KL wave 2026-12-02 KL-KL
+    "theorem-library/kl-kl-iterated"   ; KL wave 2026-12-02 KL-KL
+    "theorem-library/kl-pd-limit"   ; KL wave 2026-12-02 KL-CELL
+    "theorem-library/kl-deflation"   ; KL wave 2026-12-02 KL-MERCER2
+    "theorem-library/kl-mercer-cont"   ; KL wave 2026-12-02 KL-MERCER2
+    "theorem-library/kl-diagonal"   ; KL wave 2026-12-02 KL-MERCER2
+    "theorem-library/kl-esum-integral"   ; KL wave 2026-12-02 KL-HS2
+    "theorem-library/bsa-push"   ; BORELSA 2026-12-02 BORELSA
+    "theorem-library/bsa-bridge"   ; BORELSA 2026-12-02 BORELSA
+    "theorem-library/bsa-unique"   ; BORELSA 2026-12-02 BORELSA2
     ))
 
 (library compact-groups
@@ -1588,6 +1619,21 @@
     "theorem-library/kfc-compact"   ; 2026-12-01 KF-COMPACT
     "structure-library/uconj-vocab"   ; 2026-12-01 UCONJ
     "theorem-library/uconj"   ; 2026-12-01 UCONJ
+    "theorem-library/kl-kernel-positive"   ; KL wave 2026-12-02 KL-HS
+    "theorem-library/kl-mercer-a"   ; KL wave 2026-12-02 KL-MERCER
+    "theorem-library/kl-cell"   ; KL wave 2026-12-02 KL-CELL
+    "theorem-library/kl-rank-one"   ; KL wave 2026-12-02 KL-MERCER2
+    "theorem-library/kl-mercer-c"   ; KL wave 2026-12-02 KL-MERCER2
+    "theorem-library/kl-mercer-pd"   ; KL wave 2026-12-02 KL-MERCER2
+    "theorem-library/kl-mercer-assembly"   ; KL wave 2026-12-02 KL-MERCER2
+    "theorem-library/kl-kernel-hs"   ; KL wave 2026-12-02 KL-HS2
+    "theorem-library/kl-kernel-expansion"   ; KL wave 2026-12-02 KL-341
+    "theorem-library/kl-kernel-expansion-b"   ; KL wave 2026-12-02 KL-341
+    "theorem-library/kl-mercer-tools"   ; KL wave 2026-12-02 KL-DIAG
+    "theorem-library/kl-cell2"   ; KL wave 2026-12-02 KL-DIAG
+    "theorem-library/kl-mercer-form"   ; KL wave 2026-12-02 KL-DIAG
+    "theorem-library/kl-mercer-shift"   ; KL wave 2026-12-02 KL-DIAG
+    "theorem-library/kl-mercer-diag"   ; KL wave 2026-12-02 KL-DIAG
     ))
 
 (library strand
@@ -1617,6 +1663,9 @@
     "theorem-library/strand-tokens-nn"   ; wave 2026-10-26/27
     "structure-library/or-missing-guarantee-instance"   ; wave 2026-10-26/27
     "theorem-library/or-missing-guarantee"   ; wave 2026-10-26/27
+    "structure-library/fb-strand-vocab"    ; FB wave 2026-12-01
+    "theorem-library/fb-strand-or"    ; FB wave 2026-12-01
+    "theorem-library/fb-strand-nsl"    ; FB wave 2026-12-01
     ))
 
 (library meta
