@@ -98,18 +98,31 @@
 ;; commutative-ring-is-ring -- with no connective in it.  A run of steps that
 ;; establish only trivial facts collapses to one "Clearly ..." line.
 (define (proof-reader--structure-atom? w)
+  ;; READER-SURVEY class A: a STRUCTURE predicate is looked up in the structure
+  ;; registry, not guessed from the "is-" prefix -- is-closed, is-countable,
+  ;; is-souslin, is-diff-on are properties a lemma proves, and "Clearly" hid them
   (and (pair? w) (symbol? (car w))
        (let ((n (symbol->string (car w))))
-         (and (> (string-length n) 3) (string-ci=? (substring n 0 3) "is-")))
+         (and (> (string-length n) 3) (string-ci=? (substring n 0 3) "is-")
+              (let ((base (string->symbol (substring n 3 (string-length n)))))
+                (or (lookup-structure base) (lookup-definitional-structure base)))))
        (not (find-first (lambda (x) (and (pair? x) (memq (car x) '(AND OR NOT IMPLIES IFF FORALL FORSOME))))
                       (cdr w)))))
+;; an ordering between ground numerals and arithmetic on them: 0 < 1, 2 <= 3
+(define (proof-reader--ground-arith? e)
+  (cond ((number? e) #t)
+        ((pair? e) (and (memq (car e) '(+ - * /)) (proof-reader--all? proof-reader--ground-arith? (cdr e))))
+        (else #f)))
 (define (proof-reader--trivial-wff? w)
+  ;; READER-SURVEY class A: trivial = a typing (possibly under a quantifier or an
+  ;; implication down to a typing), a structure predicate, or a ground ordering.  An
+  ;; inequality between terms, a property predicate or a quantified lemma instance is
+  ;; a CITATION row, named ("By Proposition k (name), ..."), never "Clearly".
   (and (pair? w)
        (case (car w)
          ((IN) #t)
-         ((FORALL FORSOME) (proof-reader--trivial-wff? (caddr w)))
-         ((IMPLIES) (proof-reader--trivial-wff? (caddr w)))
-         ((< <=) #t)                      ; an ordering fact between terms: (0 - 1) < 0, n < n + 1
+         ((FORALL FORSOME IMPLIES) (proof-reader--typing-wff? w))
+         ((< <=) (proof-reader--all? proof-reader--ground-arith? (cdr w)))
          (else (proof-reader--structure-atom? w)))))
 
 ;;; --- grouping ----------------------------------------------------------
@@ -140,6 +153,22 @@
                 (P   (and orn (proof-reader--orneg orn))))
            (and P
                 (let ((notP (caddr orn)))            ; (not P), with the recorded `not'
+                  ;; READER-SURVEY class D: `use-em' (driver-kit, use-cases + em-prove!)
+                  ;; records the SPLIT (ai orn) right after the cut, before the
+                  ;; obligation's pbc; cc-em records it last.  Same 13 steps otherwise.
+                  (if (equal? (list-ref es 1) (list 'ai orn))
+                      (and (equal? (list-ref es 2)  '(pbc))
+                           (equal? (list-ref es 3)  (list 'cut notP))
+                           (equal? (list-ref es 4)  '(di))
+                           (equal? (list-ref es 5)  (list 'cut orn))
+                           (equal? (list-ref es 6)  '(oi-l))
+                           (equal? (list-ref es 7)  '(ass))
+                           (equal? (list-ref es 8)  (list 'ai (list (car notP) orn)))
+                           (equal? (list-ref es 9)  (list 'cut orn))
+                           (equal? (list-ref es 10) '(oi-r))
+                           (equal? (list-ref es 11) '(ass))
+                           (equal? (list-ref es 12) (list 'ai (list (car notP) orn)))
+                           P)
                   (and (equal? (list-ref es 1)  '(pbc))
                        (equal? (list-ref es 2)  (list 'cut notP))
                        (equal? (list-ref es 3)  '(di))
@@ -152,7 +181,7 @@
                        (equal? (list-ref es 10) '(ass))
                        (equal? (list-ref es 11) (list 'ai (list (car notP) orn)))
                        (equal? (list-ref es 12) (list 'ai orn))
-                       P)))))))
+                       P))))))))
 (define (proof-reader--collapse-em irecs)
   (let loop ((rs irecs) (out '()))
     (if (null? rs) (reverse out)
@@ -362,15 +391,16 @@
          (subj (lambda ()     ; "the goal G" / "Claim n", lower case
                  (if own (proof-reader--claims-text (list own))
                      (string-append "the " kind (proof-reader--display closed)))))
-         (claim-of (lambda (w) (and w (find-first (lambda (c) (equal? (caddr c) w)) claims))))
+         (claim-of (lambda (w) (and w (find-first (lambda (c) (and (equal? (caddr c) w)
+                                                                       (proof-reader--claim-visible? c)))
+                                                  claims))))
          (k    (proof-reader--conjunct-position closed news))
          (ante (and closed (not k)
                     (let loop ((fs news))
                       (cond ((null? fs) #f)
                             ((proof-reader--consequent-ante (car fs) closed))
                             (else (loop (cdr fs)))))))
-         (i    (and closed *proof-reader-first-seen*
-                    (hash-table-ref/default *proof-reader-first-seen* closed #f))))
+         (i    (and closed (proof-reader--seen-in-scope closed))))
     (cond ((not closed) "")
           (k (string-append (cap (subj)) " is its " (proof-reader--ordinal k) " conjunct."))
           (ante (let ((ac (claim-of ante)))
@@ -391,6 +421,8 @@
            => (lambda (c) (string-append "This is " (proof-reader--claims-text (list c)) ".")))
           ((or (member closed *proof-reader-claim-guards*) (and i (<= i *proof-reader-setup-hi*)))
            (string-append (cap (subj)) " is a hypothesis of the proposition."))
+          ((proof-reader--eq-ref closed)
+           => (lambda (r) (string-append (cap (subj)) " is " r (if i (string-append ", obtained in step " (number->string i)) "") ".")))
           (i (string-append (cap (subj)) " was obtained in step " (number->string i) "."))
           (else (string-append (cap (subj)) " holds by assumption.")))))
 
@@ -481,6 +513,78 @@
   (if (<= (tex--width e) *proof-reader-inline-width*)
       (string-append " $" (expr->tex-top e) "$")
       (string-append "\n\\begin{equation*}\n" (expr->tex-display e) "\n\\end{equation*}\n")))
+;;; --- numbered equations (notes-73) -------------------------------------
+;;; A citation's conclusion is a NUMBERED equation when a later propositional step
+;;; rests on it, and that step names it: "Holds by propositional logic from (1)".
+;;; Which ones are referenced is known only after the body is written, so the body
+;;; is written twice (`proof-reader--body*'): the COLLECT pass gives every candidate
+;;; a key in order and records the keys the prop rows pick; the FINAL pass numbers
+;;; exactly those.  The keys match because both passes render the same rows.
+(define *proof-reader-eq-pass* #f)          ; #f | collect | final
+(define *proof-reader-eq-count* 0)
+(define *proof-reader-eq-shown* '())        ; (formula . key), latest first, this pass
+(define *proof-reader-eq-refs* '())         ; keys referenced in this pass
+(define *proof-reader-eq-wanted* '())       ; keys the collect pass referenced
+(define *proof-reader-eq-step* '())         ; (key . step where shown), this pass
+(define (proof-reader--eq-key-in-scope? k)
+  (let ((p (assoc k *proof-reader-eq-step*)))
+    (or (not p) (not (cdr p)) (proof-reader--in-scope? (cdr p)))))
+(define (proof-reader--eq-display e)
+  (if (not *proof-reader-eq-pass*)
+      (proof-reader--display e)
+      (let ((key (begin (set! *proof-reader-eq-count* (+ 1 *proof-reader-eq-count*))
+                        (string-append "vnbeq:" *proof-reader-label-prefix* ":"
+                                       (number->string *proof-reader-eq-count*)))))
+        (set! *proof-reader-eq-shown* (cons (cons e key) *proof-reader-eq-shown*))
+        (set! *proof-reader-eq-step* (cons (cons key *proof-reader-cur*) *proof-reader-eq-step*))
+        (if (and (eq? *proof-reader-eq-pass* 'final) (member key *proof-reader-eq-wanted*))
+            (string-append "\n\\begin{equation}\\label{" key "}\n" (expr->tex-display e) "\n\\end{equation}\n")
+            (proof-reader--display e)))))
+;; a back-reference to an earlier shown conclusion: "\eqref{key}" when F was shown
+;; (and, in the final pass, numbered), else #f.  Every reference marks the key wanted,
+;; so whatever a later row points back at is numbered (the user, notes-73: "if
+;; equations are labelled, then it is easier to understand references to previously
+;; established statements").
+(define (proof-reader--eq-ref f)
+  (and *proof-reader-eq-pass* f
+       (let ((hit (find-first (lambda (p) (and (equal? (car p) f) (proof-reader--eq-key-in-scope? (cdr p))))
+                              *proof-reader-eq-shown*)))
+         (and hit
+              (let ((k (cdr hit)))
+                (if (not (member k *proof-reader-eq-refs*))
+                    (set! *proof-reader-eq-refs* (cons k *proof-reader-eq-refs*)))
+                (and (or (eq? *proof-reader-eq-pass* 'collect) (member k *proof-reader-eq-wanted*))
+                     (string-append "\\eqref{" k "}")))))))
+;; the propositional atoms of a formula (what is not AND, OR, IMPLIES, IFF, NOT)
+(define (proof-reader--prop-atoms e)
+  (if (and (pair? e) (memq (car e) '(AND OR IMPLIES IFF NOT)))
+      (apply append (map proof-reader--prop-atoms (cdr e)))
+      (list e)))
+;; the keys of the shown conclusions, still in CONTEXT, sharing an atom with GOAL:
+;; the two latest at most, in the order they were shown
+(define (proof-reader--prop-refs goal context)
+  (if (not *proof-reader-eq-pass*)
+      '()
+      (let* ((ga (if goal (proof-reader--prop-atoms goal) '()))
+             (hits (let loop ((sh *proof-reader-eq-shown*) (acc '()))
+                     (cond ((or (null? sh) (= (length acc) 2)) acc)
+                           ((and (member (caar sh) context)
+                                 (proof-reader--eq-key-in-scope? (cdar sh))
+                                 (proof-reader--any (lambda (a) (member a ga))
+                                                    (proof-reader--prop-atoms (caar sh))))
+                            (loop (cdr sh) (cons (cdar sh) acc)))
+                           (else (loop (cdr sh) acc))))))
+        (for-each (lambda (k) (if (not (member k *proof-reader-eq-refs*))
+                                  (set! *proof-reader-eq-refs* (cons k *proof-reader-eq-refs*))))
+                  hits)
+        (if (eq? *proof-reader-eq-pass* 'final)
+            (filter (lambda (k) (member k *proof-reader-eq-wanted*)) hits)
+            hits))))
+(define (proof-reader--words-and ws)
+  (cond ((null? ws) "")
+        ((null? (cdr ws)) (car ws))
+        (else (string-append (proof-tex--join (except-last-pair ws) ", ") " and " (car (last-pair ws))))))
+
 ;; assumptions in R2 not (alpha-)in R1  -- the hypotheses a step introduced.
 (define (proof-reader--new-asms before after)
   (filter (lambda (a) (not (member a before))) after))
@@ -501,7 +605,17 @@
     (sep-set   . "A separation from a set is a set.")
     (sep-mi    . "To show membership in the separation: the point lies in the set separated from, and satisfies the condition.")
     (sep-me    . "Membership in the separation gives the point in the set separated from, satisfying the condition.")
-    (lam-t     . "The $\\lambda$-term is a function: its values are typed pointwise, on a domain that is a set.")))
+    (lam-t     . "The $\\lambda$-term is a function: its values are typed pointwise, on a domain that is a set.")
+    ;; READER-SURVEY class D: kernel steps that printed as "By the step \texttt{...}"
+    (pbc       . "Suppose the contrary; we derive a contradiction.")
+    (oi-l      . "It suffices to prove the left disjunct.")
+    (oi-r      . "It suffices to prove the right disjunct.")
+    (ti        . "The tuple is formed component by component.")
+    (bu-mi     . "To show membership in the union, exhibit a member of the family that contains the point.")
+    (bu-me     . "Membership in the union gives a member of the family that contains the point.")
+    (len-r     . "Compute the length of the list.")
+    (if-true   . "The condition holds, so the conditional takes its first value.")
+    (if-false  . "The condition fails, so the conditional takes its second value.")))
 
 ;; The goal as it stood immediately before the group's PRIMARY record.
 ;;
@@ -553,6 +667,37 @@
                        "\n\\end{array}\n\\end{equation*}\n"))))
 ;; "Suppose ..." for what the group's `di' steps introduced (eigenvariables, hypotheses),
 ;; "Hence ..." for what its `ai' steps unpacked -- a consequence, not a supposition
+;;; READER-SURVEY class C: "Hence"/"Suppose" listed every formula new to the context
+;;; since the previous record.  After a focus move that is the sibling leaf's whole
+;;; context, and a citation lands its whole instantiation ladder (forall s. P s =>
+;;; forall A. ..., then P s => ..., then the instance).  Kept: what this step brought
+;;; that was not already in force here, and of a ladder only its last rung.
+(define (proof-reader--already-in-force? a idx)
+  (and *proof-reader-seen-all*
+       (proof-reader--any (lambda (j) (and (< j idx) (proof-reader--in-scope? j)))
+                          (hash-table-ref/default *proof-reader-seen-all* a '()))))
+(define (proof-reader--match p t vars b)
+  (cond ((not b) #f)
+        ((and (symbol? p) (memq p vars))
+         (let ((x (assq p b))) (if x (and (equal? (cdr x) t) b) (cons (cons p t) b))))
+        ((and (pair? p) (pair? t) (list? p) (list? t) (= (length p) (length t)))
+         (let loop ((ps p) (ts t) (b b))
+           (if (or (not b) (null? ps)) b
+               (loop (cdr ps) (cdr ts) (proof-reader--match (car ps) (car ts) vars b)))))
+        (else (and (equal? p t) b))))
+;; Y is a later rung of X's ladder: an instance of a proper FORALL-body or
+;; IMPLIES-consequent of X
+(define (proof-reader--ladder-of? x y)
+  (let walk ((e x) (vars '()) (top #t))
+    (and (pair? e)
+         (or (and (not top) (proof-reader--match e y vars '()) #t)
+             (case (car e)
+               ((forall) (and (= (length e) 3) (symbol? (cadr e)) (walk (caddr e) (cons (cadr e) vars) #f)))
+               ((implies) (and (= (length e) 3) (walk (caddr e) vars #f)))
+               (else #f))))))
+(define (proof-reader--last-rungs l)
+  (filter (lambda (x) (not (proof-reader--any (lambda (y) (and (not (eq? x y)) (proof-reader--ladder-of? x y))) l)))
+          l))
 (define (proof-reader--suppose-prefix g primary pre-asms setup-asms indvar)
   (if (not primary) ""
       (let loop ((rs g) (prev pre-asms) (sup '()) (hence '()))
@@ -565,7 +710,8 @@
                   (no-and (lambda (l) (filter (lambda (a) (not (and (pair? a) (eq? (car a) 'AND)
                                                                      (member (cadr a) l) (member (caddr a) l))))
                                               l)))
-                  (sup (no-and (drop (reverse sup)))) (hence (no-and (drop (reverse hence))))
+                  (sup (no-and (drop (reverse sup))))
+                  (hence (proof-reader--last-rungs (no-and (drop (reverse hence)))))
                   (ih (lambda (a) (if (and indvar (> (string-length (expression->string a)) 120))
                                       '(IS-THE-INDUCTION-HYPOTHESIS) a))))
              (string-append
@@ -578,7 +724,9 @@
                   ""))))
           (else
            (let* ((r (ir-rec (car rs))) (tac (proof-reader--tac r)) (asms (caddr r))
-                  (news (proof-reader--new-asms prev asms)))
+                  (idx (ir-idx (car rs)))
+                  (news (filter (lambda (a) (not (proof-reader--already-in-force? a idx)))
+                                (proof-reader--new-asms prev asms))))
              (loop (cdr rs) asms
                    (if (eq? tac 'di) (append (reverse news) sup) sup)
                    (if (memq tac '(ai mac-h lam-b-h slot-h)) (append (reverse news) hence) hence))))))))
@@ -636,10 +784,50 @@
                           (hash-table-ref/default ht (ir-idx ir) '())))
               irecs)
     t))
+;;; --- scope of a back-reference (READER-SURVEY 2026-12-03, class E) -------------
+;;; "X was obtained in step N", "This is Claim k" and "(N)" must point to a place
+;;; whose facts are in force where the reference is made: not inside a claim's proof
+;;; (or a branch) that has closed, nor to a claim not yet announced.  A claim's proof
+;;; is the step range (cut, end]; a step j inside it is out of scope at step CUR
+;;; unless CUR is inside the same range.  CUR is the last step of the row being
+;;; written (`*proof-reader-cur*', set by the body's row loop).
+(define *proof-reader-cur* #f)
+(define *proof-reader-scope-claims* '())
+(define *proof-reader-seen-all* #f)          ; formula -> the steps at which it entered, ascending
+(define (proof-reader--seen-all-table irecs ht)
+  (let ((t (make-equal-hash-table)))
+    (for-each (lambda (ir)
+                (for-each (lambda (a)
+                            (hash-table-set! t a (append (hash-table-ref/default t a '()) (list (ir-idx ir)))))
+                          (hash-table-ref/default ht (ir-idx ir) '())))
+              irecs)
+    t))
+(define (proof-reader--in-scope? j)
+  (let ((cur *proof-reader-cur*))
+    (or (not cur)
+        (and (<= j cur)
+             (not (proof-reader--any
+                   (lambda (c) (let ((a (car c)) (b (cadddr c)))
+                                 (and b (< a j) (<= j b) (not (and (< a cur) (<= cur b))))))
+                   *proof-reader-scope-claims*))))))
+;; the latest step, in scope here, at which F entered the context; #f if none
+(define (proof-reader--seen-in-scope f)
+  (if (not *proof-reader-seen-all*)
+      (and *proof-reader-first-seen* (hash-table-ref/default *proof-reader-first-seen* f #f))
+      (let loop ((js (reverse (hash-table-ref/default *proof-reader-seen-all* f '()))))
+        (cond ((null? js) #f)
+              ((proof-reader--in-scope? (car js)) (car js))
+              (else (loop (cdr js)))))))
+;; a claim C may be named here: announced before, and its cut step in scope
+(define (proof-reader--claim-visible? c)
+  (or (not *proof-reader-cur*)
+      (and (< (car c) *proof-reader-cur*) (proof-reader--in-scope? (car c)))))
+
 ;; " of the proposition" / " (from step N)" / "" for a hypothesis H
 (define (proof-reader--hyp-origin h)
-  (let ((i (and *proof-reader-first-seen* (hash-table-ref/default *proof-reader-first-seen* h #f))))
-    (cond ((or (member h *proof-reader-claim-guards*) (and i (<= i *proof-reader-setup-hi*)))
+  (let ((i (proof-reader--seen-in-scope h)))
+    (cond ((proof-reader--eq-ref h) => (lambda (r) (string-append " " r)))
+          ((or (member h *proof-reader-claim-guards*) (and i (<= i *proof-reader-setup-hi*)))
            " of the proposition")
           (i (string-append " (from step " (number->string i) ")"))
           (else ""))))
@@ -671,7 +859,26 @@
                   (proof-tex--join (map (lambda (t) (string-append "$" (expr->tex-top t) "$")) terms) ", "))))))
 ;; the antecedents of the landed instantiation chain that were already in context:
 ;; the hypotheses of the cited theorem the citation discharged silently
-(define (proof-reader--discharged news asms)
+;; the antecedents of THM instantiated at TERMS (flat, in order), split at AND: the
+;; hypotheses a citation can have discharged.  #f when THM has no statement here.
+(define (proof-reader--thm-antecedents thm terms)
+  (let ((stmt (and (symbol? thm) (hash-table-ref/default *theorem-table* thm #f))))
+    (and stmt
+         (let walk ((e stmt) (ts terms) (acc '()))
+           (cond ((and (pair? e) (eq? (car e) 'FORALL) (= (length e) 3) (symbol? (cadr e)))
+                  (if (pair? ts)
+                      (walk (subst-free (cadr e) (car ts) (caddr e)) (cdr ts) acc)
+                      (walk (caddr e) ts acc)))
+                 ((and (pair? e) (eq? (car e) 'IMPLIES) (= (length e) 3))
+                  (walk (caddr e) ts (append acc (proof-reader--conjuncts (cadr e)) (list (cadr e)))))
+                 (else acc))))))
+;; READER-SURVEY class E: only the cited theorem's own antecedents are listed as
+;; discharged (THM and TERMS given); a context formula landed beside them is not one
+(define (proof-reader--discharged news asms #!optional thm terms)
+  (let ((antes (and (not (default-object? thm)) (proof-reader--thm-antecedents thm (if (default-object? terms) '() terms)))))
+    (filter (lambda (h) (or (not antes) (proof-reader--any (lambda (a) (alpha-equiv? a h)) antes)))
+            (proof-reader--discharged-0 news asms))))
+(define (proof-reader--discharged-0 news asms)
   (let loop ((ns news) (acc '()))
     (cond ((null? ns) (reverse acc))
           ((and (pair? (car ns)) (eq? (caar ns) 'IMPLIES) (= (length (car ns)) 3)
@@ -683,9 +890,16 @@
   (cond ((null? hs) "")
         ((<= (apply + (map (lambda (a) (string-length (expression->string a))) hs)) 120)
          (string-append " (its hypothes" (if (null? (cdr hs)) "is " "es ")
-                        (proof-reader--join-and (map proof-reader--atom-tex hs))
+                        (proof-reader--join-and
+                         (map (lambda (a) (let ((r (proof-reader--eq-ref a)))
+                                            (if r (string-append (proof-reader--atom-tex a) "\\text{ " r "}")
+                                                (proof-reader--atom-tex a))))
+                              hs))
                         (if (null? (cdr hs)) " is" " are") " in context)"))
-        (else (string-append " (its " (number->string (length hs)) " hypotheses are in context)"))))
+        (else (let ((rs (filter (lambda (r) r) (map proof-reader--eq-ref hs))))
+                (string-append " (its " (number->string (length hs)) " hypotheses are in context"
+                               (if (pair? rs) (string-append ", among them " (proof-reader--words-and rs)) "")
+                               ")")))))
 
 ;; gloss for the PRIMARY content record; pre-goal = goal of the record before it
 ;; (see proof-reader--goal-before), pre-asms = assumptions before the group.
@@ -715,14 +929,17 @@
       ((fact ta)
        (string-append "By " (proof-reader--cite (and (pair? args)(car args)))
                       (if (pair? args) (proof-reader--fact-bindings (car args) (cdr args)) "")
-                      (proof-reader--discharged-text (proof-reader--discharged news asms))
+                      (proof-reader--discharged-text (if (pair? args)
+                                                                       (proof-reader--discharged news asms (car args) (cdr args))
+                                                                       (proof-reader--discharged news asms)))
                       (cond ((pair? news)      ; show only the CONCLUSION it detaches
-                             (string-append ":" (proof-reader--display (car news))))
+                             ;; notes-73: "we obtain", numbered when a later step refers to it
+                             (string-append ", we obtain" (proof-reader--eq-display (car news))))
                             (goal (string-append ", reduce to" (proof-reader--display goal)))
                             (else "."))))
       ((inst inst+)
        (string-append "Instantiate " (proof-reader--cite (and (pair? args)(car args)))
-                      (if (pair? news) (string-append ":" (proof-reader--display (car news))) ".")))
+                      (if (pair? news) (string-append ":" (proof-reader--eq-display (car news))) ".")))
       ((bc bc*)
        (string-append "Backchain through " (proof-reader--cite (and (pair? args)(car args)))
                       (if goal (string-append "; it remains to show" (proof-reader--display goal)) ".")))
@@ -732,7 +949,7 @@
                         (if v (string-append " on $" (expr->tex v) "$") "") ".")))
       ((CASE-SPLIT)
        (string-append "\\emph{Split into cases} on whether"
-                      (proof-reader--display (car args))))
+                      (proof-reader--display (car args)) "."))
       ((cut)
        (if (pair? args)
            (string-append "Claim:" (proof-reader--display (car args)))
@@ -746,17 +963,23 @@
               (h (if (and (integer? h) (exact? h) (>= h 1) (<= h (length pre-asms))) (list-ref pre-asms (- h 1)) h)))
          (string-append "Unfolding " (proof-reader--cite (and (pair? args) (car args))) " in the hypothesis"
                         (if (pair? h) (string-append " $" (proof-reader--atom-tex h) "$" (proof-reader--hyp-origin h)) "")
-                        (if (pair? news) (string-append ", we get" (proof-reader--display (car news))) "."))))
+                        (if (pair? news) (string-append ", we get" (proof-reader--eq-display (car news))) "."))))
       ((lam-b-h)
        (string-append "$\\beta$-reducing the hypothesis"
-                      (if (pair? news) (string-append ":" (proof-reader--display (car news))) ".")))
+                      (if (pair? news) (string-append ":" (proof-reader--eq-display (car news))) ".")))
       ((subst)
        ;; the recorded argument IS the equation, in the direction it was used
        ;; (the user, 2026-10-04: "substitute what where?")
        (let ((eqn (and (pair? args) (car args))))
          (string-append
           (if (and (pair? eqn) (= (length eqn) 3))
-              (string-append "Substituting $" (expr->tex (cadr eqn)) " = " (expr->tex (caddr eqn)) "$")
+              (string-append "Substituting $" (expr->tex (cadr eqn)) " = " (expr->tex (caddr eqn)) "$"
+                             ;; notes-73: the equation's number when it was shown earlier
+                             ;; (the context may hold it either way round, under = or ==)
+                             (let ((r (let try ((fs (list (list '= (cadr eqn) (caddr eqn)) (list '= (caddr eqn) (cadr eqn))
+                                                          (list '== (cadr eqn) (caddr eqn)) (list '== (caddr eqn) (cadr eqn)))))
+                                        (and (pair? fs) (or (proof-reader--eq-ref (car fs)) (try (cdr fs)))))))
+                               (if r (string-append " from " r) "")))
               "Substituting the established equation")
           (if goal (string-append ", reduce to" (proof-reader--display goal)) "."))))
       ;; forward modus ponens on an implication in context (the user, 2026-10-16: it read
@@ -764,11 +987,21 @@
       ((detach! detach)
        (let* ((f (and (pair? args) (car args)))
               (a (and (pair? f) (eq? (car f) 'IMPLIES) (cadr f))))
-         (string-append (if a (string-append "Since" (proof-reader--display a) " holds, the implication gives")
-                            "Detaching the implication gives")
-                        (if (pair? news) (proof-reader--display (car news))
+         (string-append (cond ((and a (proof-reader--eq-ref a))
+                               => (lambda (r) (string-append "Since " r " holds, the implication gives")))
+                              (a (string-append "Since" (proof-reader--display a) " holds, the implication gives"))
+                              (else "Detaching the implication gives"))
+                        (if (pair? news) (proof-reader--eq-display (car news))
                             (if (and (pair? f) (eq? (car f) 'IMPLIES)) (proof-reader--display (caddr f)) ".")))))
       ((lam-b) "$\\beta$-reduce the applied $\\lambda$.")
+      ((prop)
+       ;; notes-73: name the numbered equations the propositional step rests on
+       (let ((ks (proof-reader--prop-refs (or pre-goal goal) (append asms pre-asms))))
+         (if (null? ks)
+             (cdr (assq 'prop *proof-reader-tac-prose*))
+             (string-append "\\emph{Holds by propositional logic} from "
+                            (proof-reader--words-and (map (lambda (k) (string-append "\\eqref{" k "}")) ks))
+                            " and the hypotheses in force."))))
       ((ass) "\\emph{Holds by assumption.}")
       ((rfl qrfl) "\\emph{Holds by reflexivity.}")
       ((crs rs simp) "\\emph{Closes by commutative-ring simplification.}")
@@ -1364,6 +1597,9 @@
          (opened  '()))                     ; claims whose proof is an indented block now open
    (fluid-let ((*tex-variable-names* (proof-reader--variable-names claim records))
                (*proof-reader-first-seen* (proof-reader--first-seen-table indexed ht))
+               (*proof-reader-seen-all* (proof-reader--seen-all-table indexed ht))
+               (*proof-reader-scope-claims* claims)
+               (*proof-reader-cur* #f)
                (*proof-reader-setup-hi* (if (pair? setup) (apply max (map ir-idx setup)) 0)))
     (apply string-append
      "\\begin{proposition*}[" (proof-tex--escape-tt (symbol->string name)) "]\n"
@@ -1396,6 +1632,7 @@
             ;; a claim whose block is still open (its end fell inside a merged row): close it
             (reverse (cons (apply string-append (map (lambda (c) "  \\end{itemize}\n") opened)) rows))
             (let* ((g (car gs))
+                   (_cur (begin (set! *proof-reader-cur* (apply max (map ir-idx g))) #t))
                    (primary (proof-reader--group-primary g))
                    (main    (and primary (ir-rec primary)))
                    (kind    (and primary (proof-reader--kind primary ht)))
@@ -1553,6 +1790,12 @@
       (when (pair? e)
         (when (and (symbol? (car e)) (not (memq (car e) acc)))
           (set! acc (cons (car e) acc)))
+        ;; a DEFINED CONSTANT in argument position (cc-ms, cc-normed-field) is a head
+        ;; too: it has a definition the reader may not know (the user, 2026-12-03)
+        (for-each (lambda (x) (when (and (symbol? x) (not (memq x acc))
+                                          (assq x (library-definitions *library*)))
+                                (set! acc (cons x acc))))
+                  (cdr e))
         (for-each walk (cdr e))))
     (reverse acc)))
 
@@ -1944,14 +2187,30 @@
 ;; cites (CITED, in order of first citation) and is not already there -- a cited
 ;; defining axiom brings its head's whole definition, anything else its statement.
 (define (proof-reader--definitions-block name #!optional cited)
+  (fluid-let ((*proof-reader-instance-index*
+               (and *proof-reader-with-defs* (proof-reader--instance-index))))
+    (proof-reader--definitions-block-1 name cited)))
+(define (proof-reader--definitions-block-1 name cited)
   (let* ((cited (if (default-object? cited) '() cited))
+         (source (cons 'LIST
+                       (cons (lookup-theorem name)
+                             (append (if (pair? *proof-reader-shown-forms*) (reverse *proof-reader-shown-forms*) '())
+                                     (filter (lambda (x) x)
+                                             (map (lambda (c) (and (symbol? c) (hash-table-ref/default *theorem-table* c #f)))
+                                                  cited))))))
          (defs (if *proof-reader-with-defs*
-                   (proof-reader--defined-heads (lookup-theorem name) *proof-reader-with-defs*)
+                   (proof-reader--order-defs
+                    (proof-reader--with-structures
+                     (filter (lambda (d) (not (eq? (car d) 'LIST)))
+                             (proof-reader--defined-heads source *proof-reader-with-defs*))
+                     source)
+                    source)
                    '())))
     (let loop ((cs cited) (defs defs) (props '()))
       (if (pair? cs)
           (let* ((c (car cs))
-                 (shown (apply append (map proof-reader--entry-names defs))))
+                 (shown (append (apply append (map proof-reader--entry-names defs))
+                                (apply append (map (lambda (d) (proof-reader--remarks-of (car d))) defs)))))
             (cond ((or (memq c shown) (memq c props)) (loop (cdr cs) defs props))
                   ((and (eq? (provenance-of c) 'definitional)
                         (find (lambda (e) (and (pair? e) (symbol? (car e)) (list? (cdr e))
@@ -1965,11 +2224,15 @@
                 (fluid-let ((*proof-reader-numbered* (and *proof-reader-cited* #t)))
                   (string-append
                    (if (pair? defs)
-                       (string-append "\\subsection*{Definitions}\n"
-                                      (apply string-append (map proof-reader--definition-tex defs)))
+                       (string-append "\\section*{Definitions}\n"
+                                      (if (proof-reader--has-numeral? source) proof-reader--numeral-note "")
+                                      (apply string-append
+                                             (map (lambda (d) (string-append (proof-reader--definition-tex d)
+                                                                             (proof-reader--remarks-tex (car d))))
+                                                  defs)))
                        "")
                    (if (pair? props)
-                       (string-append "\\subsection*{Cited "
+                       (string-append "\\section*{Cited "
                                       (let ((axs? (proof-reader--any-axiom? props)) (prs? (proof-reader--any-prop? props)))
                                         (cond ((and axs? prs?) "propositions and axioms")
                                               (axs? "axioms")
@@ -1978,6 +2241,149 @@
                                       (apply string-append (map proof-reader--cited-tex props)))
                        "")
                    "\\bigskip\n\n"))))))))
+;;; --- what the printout SHOWS (the user, 2026-12-03, disc-automorphism-rotation:
+;;; "no indication of what is-normed-field means, in particular what the accessor carr
+;;; is").  The Definitions block covered only the statement's heads; a head met first
+;;; in a cited proposition or a proof row went unexplained.  In the collect pass every
+;;; formula handed to the TeX printer is recorded; the block takes its heads from the
+;;; statement, the cited statements and these.
+(define *proof-reader-shown-forms* #f)       ; list while collecting, else #f
+(define (proof-reader--recording f)
+  (lambda (e) (if (and *proof-reader-shown-forms* (pair? e))
+                  (set! *proof-reader-shown-forms* (cons e *proof-reader-shown-forms*)))
+          (f e)))
+
+;; a STRUCTURE whose predicate or accessor occurs in a printed definition gets its
+;; entry too (is-normed-field and carr inside is-diff-on's body): one level further
+;; for structures only, so the block stays bounded
+(define (proof-reader--with-structures defs source)
+  (let* ((dh (apply append (map proof-reader--entry-heads defs)))
+         (ctx (append (proof-reader--heads source) dh)))
+    (let loop ((hs dh)
+               (have (filter symbol? (map (lambda (d) (and (eq? (cadr d) 'structure) (caddr d))) defs)))
+               (acc '()))
+      (if (null? hs)
+          (append defs (reverse acc))
+          (let ((st (proof-reader--structure-of-head (car hs) ctx)))
+            (if (and st (not (memq (car st) have)))
+                (loop (cdr hs) (cons (car st) have)
+                      (cons (cons (car st) (list 'structure (car st) (cdr st))) acc))
+                (loop (cdr hs) have acc)))))))
+;; the user, 2026-12-04 (disc-automorphism-rotation, Definition 7 cc-normed-field): a
+;; tuple written out does not say that it IS a normed field.  When a defined object D
+;; is an INSTANCE or a VIEW of a structure -- a library theorem whose conclusion, past
+;; its leading quantifiers and hypotheses, is a structure predicate of D or of D
+;; applied (cc-is-normed-field; nf-metric-space-is-metric-space) -- that theorem is
+;; printed as a Remark right after D's definition.  One per structure predicate, the
+;; general statement before a special case, then the shortest.  Its heads count as the entry's for the block's coverage and order.
+(define *proof-reader-instance-index* #f)    ; alist D -> theorem names, while a block is written
+(define (proof-reader--conclusion f)
+  (if (and (pair? f) (memq (car f) '(FORALL IMPLIES)) (pair? (cdr f)) (pair? (cddr f)))
+      (proof-reader--conclusion (caddr f))
+      f))
+(define (proof-reader--size e) (if (pair? e) (+ 1 (apply + (map proof-reader--size e))) 1))
+;; the statement's leading universal variables
+(define (proof-reader--leading-vars f)
+  (cond ((and (pair? f) (eq? (car f) 'FORALL) (pair? (cdr f)) (pair? (cddr f)))
+         (append (if (symbol? (cadr f)) (list (cadr f)) (filter symbol? (if (list? (cadr f)) (cadr f) '())))
+                 (proof-reader--leading-vars (caddr f))))
+        ((and (pair? f) (eq? (car f) 'IMPLIES) (pair? (cdr f)) (pair? (cddr f)))
+         (proof-reader--leading-vars (caddr f)))
+        (else '())))
+;; rank of an instance theorem: the GENERAL statement first (D itself, or D applied to
+;; distinct variables the theorem quantifies: nf-metric-space-is-metric-space before
+;; its special case at cc-normed-field), then the shorter statement, then the name
+(define (proof-reader--instance-rank nm stmt)
+  (let* ((arg (cadr (proof-reader--conclusion stmt)))
+         (vs (proof-reader--leading-vars stmt))
+         (general? (or (symbol? arg)
+                       (and (proof-reader--all? (lambda (a) (and (symbol? a) (memq a vs))) (cdr arg))
+                            (let dist ((l (cdr arg)))
+                              (or (null? l) (and (not (memq (car l) (cdr l))) (dist (cdr l)))))))))
+    (list (if general? 0 1) (proof-reader--size stmt) (symbol->string nm))))
+(define (proof-reader--rank<? a b)
+  (cond ((< (car a) (car b)) #t) ((> (car a) (car b)) #f)
+        ((< (cadr a) (cadr b)) #t) ((> (cadr a) (cadr b)) #f)
+        (else (string<? (caddr a) (caddr b)))))
+(define (proof-reader--instance-index)
+  (let ((best '()))                                  ; ((D pred . name) ...)
+    (hash-table-walk *theorem-table*
+      (lambda (nm stmt)
+        (let ((c (proof-reader--conclusion stmt)))
+          (if (and (pair? c) (= (length c) 2) (proof-reader--structure-atom? c))
+              (let ((d (cond ((symbol? (cadr c)) (cadr c))
+                             ((and (pair? (cadr c)) (symbol? (car (cadr c)))) (car (cadr c)))
+                             (else #f))))
+                (if (and d (not (memq d '(LIST))))
+                    (let ((old (find (lambda (b) (and (eq? (car b) d) (eq? (cadr b) (car c)))) best)))
+                      (cond ((not old) (set! best (cons (cons d (cons (car c) nm)) best)))
+                            ((let ((n0 (cddr old)))
+                               (proof-reader--rank<? (proof-reader--instance-rank nm stmt)
+                                                     (proof-reader--instance-rank
+                                                      n0 (hash-table-ref/default *theorem-table* n0 '()))))
+                             (set-cdr! (cdr old) nm))))))))))
+    best))
+(define (proof-reader--remarks-of d)
+  (if *proof-reader-instance-index*
+      (let loop ((bs *proof-reader-instance-index*) (acc '()))
+        (cond ((null? bs) (sort acc (lambda (a b) (string<? (symbol->string a) (symbol->string b)))))
+              ((eq? (car (car bs)) d) (loop (cdr bs) (cons (cddr (car bs)) acc)))
+              (else (loop (cdr bs) acc))))
+      '()))
+(define (proof-reader--entry-heads d)
+  (append (proof-reader--def-heads (cdr d))
+          (apply append (map (lambda (nm) (proof-reader--heads (hash-table-ref/default *theorem-table* nm '())))
+                             (proof-reader--remarks-of (car d))))))
+(define (proof-reader--remarks-tex d)
+  (apply string-append
+         (map (lambda (nm)
+                (let ((stmt (hash-table-ref/default *theorem-table* nm #f)))
+                  (string-append
+                   "\\par\\smallskip\\noindent"
+                   (proof-reader--number-head "Remark" (list nm))
+                   " (" (proof-reader--cite-noun nm) " \\texttt{" (proof-tex--escape-tt (symbol->string nm)) "}).\\;"
+                   (fluid-let ((*tex-variable-names* (proof-reader--variable-names stmt '())))
+                     (proof-reader--statement stmt))
+                   "
+")))
+              (proof-reader--remarks-of d))))
+;; the user, 2026-12-03 (disc-automorphism-rotation, Definition 9 nf-metric-space):
+;; carr was used before the entry that says what it is.  Entries are put in
+;; DEPENDENCY order: an entry comes after every entry defining a head it uses (a
+;; structure counts as defining its predicate and its accessors); otherwise the
+;; order of first occurrence is kept.  A cycle is broken where it is met.
+(define (proof-reader--order-defs defs source)
+  (let* ((ctx (append (proof-reader--heads source)
+                      (apply append (map proof-reader--entry-heads defs))))
+         (owner (lambda (h)
+                  (or (find (lambda (f) (memq h (proof-reader--entry-names f))) defs)
+                      (let ((st (proof-reader--structure-of-head h ctx)))
+                        (and st (find (lambda (f) (and (eq? (cadr f) 'structure)
+                                                       (eq? (car f) (car st))))
+                                      defs))))))
+         (deps (lambda (d)
+                 (let loop ((hs (proof-reader--entry-heads d)) (acc '()))
+                   (if (null? hs)
+                       (filter (lambda (f) (memq f acc)) defs)      ; in the original order
+                       (let ((f (owner (car hs))))
+                         (loop (cdr hs) (if (and f (not (eq? f d)) (not (memq f acc))) (cons f acc) acc))))))))
+    (let ((out '()) (visiting '()))
+      (define (visit d)
+        (if (not (or (memq d out) (memq d visiting)))
+            (begin (set! visiting (cons d visiting))
+                   (for-each visit (deps d))
+                   (set! out (cons d out)))))
+      (for-each visit defs)
+      (reverse out))))
+(define (proof-reader--has-numeral? e)
+  (cond ((number? e) #t)
+        ((pair? e) (proof-reader--any proof-reader--has-numeral? e))
+        (else #f)))
+(define proof-reader--numeral-note
+  (string-append "\\noindent\\emph{Notation.} A numeral ($0$, $1$, $\\tfrac12$, \\dots) denotes an exact rational number. "
+                 "The number classes are nested, $\\mathbb{N} \\subseteq \\mathbb{Z} \\subseteq \\mathbb{Q} \\subseteq \\mathbb{R} \\subseteq \\mathbb{C}$, "
+                 "so $0$ is at once a natural, a real and a complex number; "
+                 "a natural number is also an ordinal ($\\mathbb{N} \\subseteq \\mathrm{ORD}$).\n\n"))
 (define (proof-reader--any-axiom? props)
   (proof-reader--any (lambda (c) (string=? (proof-reader--cite-noun c) "axiom")) props))
 (define (proof-reader--any-prop? props)
@@ -1992,7 +2398,16 @@
 ;; exactly as before.
 (define (proof-reader name-or-names)
   (string-append
-   (let ((pre (proof-tex--preamble-text)))
+   (let ((pre (let ((p0 (proof-tex--preamble-text)))
+                ;; READER-SURVEY: claims nest past LaTeX's default list depth ("Too deeply
+                ;; nested" in 4 of 32 proofs); every item carries its own label
+                (let ((k (string-search-forward "\\begin{document}" p0 0)))
+                  (string-append (substring p0 0 k)
+                                 "\\setlistdepth{20}\\renewlist{itemize}{itemize}{20}\\setlist[itemize]{label=\\textbullet}\n"
+                                 ;; READER-SURVEY class 8: under OT1 a text-mode "<" in a name prints as an
+                                 ;; inverted "!" ("Definition 8 (<)" read "(!)"); T1 prints it
+                                 "\\usepackage[T1]{fontenc}\\usepackage{lmodern}\n"
+                                 (substring p0 k (string-length p0)))))))
      (if *proof-reader-with-defs*
          (let ((k (string-search-forward "\\begin{document}" pre 0)))
            (string-append (substring pre 0 k) proof-reader--ref-preamble
@@ -2011,13 +2426,39 @@
 ;; died there).  With the definitions block on, the body is written FIRST, collecting
 ;; what it cites, and the block after it (notes-72).
 (define (proof-reader--body* name)
-  (if *proof-reader-with-defs*
-      (fluid-let ((*proof-reader-cited* '())
-                  (*proof-reader-label-prefix* (proof-reader--key-part (symbol->string name))))
-        (let* ((body (proof-reader--body** name))
-               (block (proof-reader--definitions-block name (reverse *proof-reader-cited*))))
-          (string-append block body)))
-      (string-append (proof-reader--definitions-block name) (proof-reader--body** name))))
+  ;; notes-73: a title, and with the block on, three sections: Definitions, Cited
+  ;; propositions and axioms, The main proposition.  The body is written twice
+  ;; (numbered equations, above); with the block on it also collects the citations.
+  (fluid-let ((*proof-reader-cited* (and *proof-reader-with-defs* '()))
+              (*proof-reader-label-prefix* (proof-reader--key-part (symbol->string name)))
+              (*proof-reader-eq-wanted* '())
+              (*proof-reader-shown-forms* (and *proof-reader-with-defs* '())))
+    (let* ((pass (lambda (mode)
+                   (fluid-let ((*proof-reader-eq-pass* mode)
+                               (*proof-reader-eq-step* '())
+                               (*proof-reader-eq-count* 0)
+                               (*proof-reader-eq-shown* '())
+                               (*proof-reader-eq-refs* '()))
+                     (let ((b (proof-reader--body** name)))
+                       (cons b *proof-reader-eq-refs*)))))
+           (first (if *proof-reader-shown-forms*
+                      ;; record what the printer is handed (the Definitions block's heads)
+                      (fluid-let ((expr->tex (proof-reader--recording expr->tex))
+                                  (expr->tex-display (proof-reader--recording expr->tex-display)))
+                        (pass 'collect))
+                      (pass 'collect)))
+           (body (if (null? (cdr first))
+                     (car first)            ; nothing referenced: the first pass is final
+                     (begin (set! *proof-reader-eq-wanted* (cdr first))
+                            (car (pass 'final)))))
+           (block (if *proof-reader-with-defs*
+                      (proof-reader--definitions-block name (reverse *proof-reader-cited*))
+                      (proof-reader--definitions-block name))))
+      (string-append
+       "\\begin{center}{\\Large\\bfseries " (proof-tex--escape-tt (symbol->string name)) "}\\end{center}\n\n"
+       block
+       (if (string-null? block) "" "\\section*{The main proposition}\n")
+       body))))
 ;;; A CERTIFIED theorem has no trace in this image.  Its proof is run here, by
 ;;; display-proof's route (`display-proof--run-source!': the theorem's file through
 ;;; the certified loader with this theorem's record withheld, under the fluid-let that

@@ -1,0 +1,184 @@
+\chapter{Reading proofs}
+\label{ch:reading}
+
+A proof that VNB accepts is a deduction graph in which every node is
+grounded.  The graph settles that the statement follows from the
+library.  It does not explain why.  This chapter describes
+\texttt{display-proof}\index{display-proof@\texttt{display-proof}}, the
+command that prints a finished proof as a mathematical text, and states
+how far that work has come.
+
+\paragraph{Status.}  The printed proof is \emph{work in progress}.
+Section~\ref{sec:reading-status} lists the shortcomings known at the
+time of writing.  The output format changes from one release to the
+next, and a printout should not be treated as a stable document.
+
+%% =========================================================
+
+\section{The problem}
+\label{sec:reading-problem}
+
+A proof checker can certify a proof that no person reads.  A recent
+case shows the scale this can reach.  On 20~November~2026 a proof of
+the Riemann Hypothesis, and of the Generalized Riemann Hypothesis for
+Dirichlet $L$-functions, was announced in the form of a Lean
+development~\cite{Lean} produced with an AI system: 175{,}187 files,
+about 17~million lines~\cite{RubinsteinGRH}.  Several groups ran the
+Lean checks independently.  Within a week a rewrite of about 76{,}000
+lines (a ``compact'' edition) and 300{,}000 lines (a ``readable''
+edition) was posted, together with expository accounts that their
+authors describe as work in progress~\cite{RubinsteinGRH}.  At the time
+of writing the mathematical community is still examining the result.
+
+The checks answer one question: whether the formal statement follows
+from the formal axioms.  They leave open two others:
+\begin{itemize}
+\item whether the formal statement says what the informal one says;
+\item why the statement is true, at the level at which a mathematician
+  thinks about it.
+\end{itemize}
+Neither is answered by the size of the proof object, and no reader
+works through seventeen million lines, or three hundred thousand.
+
+VNB's library holds about fifteen thousand proofs of the mathematics
+in the notes from which it is built.  They are the material on which
+the printed proof is developed and tested.  The aim is a text that a
+mathematician can read as a proof, in which every sentence still
+corresponds to recorded steps of the graph.
+
+%% =========================================================
+
+\section{Two printouts of a proof}
+\label{sec:reading-two}
+
+VNB prints a finished proof in two ways.
+\begin{description}
+\item[The trace] (\texttt{proof-tex}, \texttt{proof-tex.scm}) prints
+  every recorded step of the script with the rule it applied and the
+  goal it produced.  It is complete, and its length is that of the
+  script.
+\item[The reader] (\texttt{display-proof}, \texttt{proof-reader.scm})
+  prints the same proof as prose: hypotheses introduced with
+  ``Suppose'', consequences with ``Hence'', intermediate results as
+  numbered claims, citations by name with the values substituted.
+  Rows that do no mathematical work are merged or omitted.
+\end{description}
+The reader is computed from the trace.  Each row of the reader carries
+in its margin the numbers of the trace steps it stands for, so a
+sentence can always be checked against the steps behind it.
+
+%% =========================================================
+
+\section{The command}
+\label{sec:display-proof}
+
+At the REPL:
+\begin{VNBcode}
+(display-proof 'NAME "file.pdf")               ; the proof
+(display-proof 'NAME "file.pdf" 'with-defs)    ; with a Definitions block
+(display-proof 'NAME "file.pdf" 'with-defs 2)  ; ... and the definitions it uses
+(display-proof 'NAME "file.pdf" 'with-types)   ; with the implied types
+(display-proof 'NAME "file.pdf" 'infix)        ; through the infix layer
+\end{VNBcode}
+The options combine.  \texttt{'with-types} adds a paragraph giving the
+types implied for the statement's variables.  \texttt{'infix} prints
+this one proof through the optional infix layer
+(Section~\ref{sec:infix-layer}).
+
+In the workspace, the menu entry \textsf{VNB > Display Proof...}
+prompts for the theorem name, the file and the options.  The PDF opens
+in Evince when it is installed and otherwise in the desktop's default
+viewer.  In Evince, holding the pointer over a numbered reference shows
+the item it refers to.
+
+\paragraph{Certified theorems.}  A theorem installed from its
+certificate (Section~\ref{sec:certificates}) has no trace in the
+running image.  \texttt{display-proof} then runs the theorem's proof
+file.  Every other proof of that file is installed from its
+certificate, and only the requested proof runs.  This takes from
+seconds to minutes, depending on the proof.  The workspace allows the
+command 1800~seconds instead of the usual 90.
+
+\paragraph{Requirements.}  \texttt{pdflatex} must be installed.
+Without it the command writes the \texttt{.tex} file and says so.
+
+%% =========================================================
+
+\section{What the printout contains}
+\label{sec:reading-contents}
+
+\paragraph{The statement.}  The theorem is stated first, with its
+hypotheses as ``Suppose'' clauses.  An unguarded universal variable
+reads ``For every $s$'' or ``Let $s$ be arbitrary''.
+
+\paragraph{Definitions.}  With \texttt{'with-defs}, a numbered block
+precedes the proof.  It holds the definition of every defined constant
+that the printout uses, in the statement, in a cited proposition or in
+a displayed formula.  A declared structure has one entry, giving its
+components and its characteristic law, and its accessors refer to that
+entry.  The entries are in dependency order: an entry comes after
+every entry whose constants it uses.  When a cycle makes this
+impossible, the cycle is broken where it is met.  A definition of an
+\emph{instance} or a \emph{view} of a structure, such as the complex
+numbers as a normed field, is followed by a numbered Remark stating the
+proposition that the object is an instance of that structure.  The
+block ends with the propositions, definitions and axioms that the proof
+cites, each numbered.  The proof cites them by number, with a link.
+
+\paragraph{The proof.}  The body follows these conventions.
+\begin{itemize}
+\item A run of steps that only introduce hypotheses or split a
+  conjunction is one ``Suppose'' or ``Hence'' sentence.  Items already
+  in force are not repeated.
+\item A cut is a numbered claim: ``Claim~$k$ (proved in steps
+  $a$--$b$)''.  Its proof is an indented block, and the row that
+  finishes it says so.
+\item A citation names the result and its kind (proposition,
+  definition or axiom).  It gives the values substituted (``at
+  $x := t$'') and the hypotheses discharged from context.
+\item ``Clearly'' is used only for typings, for structure predicates
+  read off the registry, and for orderings of explicit numbers.  Any
+  other step that cites a result names it.
+\item A case split by excluded middle is printed as two cases.
+\end{itemize}
+
+\paragraph{Variable names.}  The printout renames the variables of a
+proposition for display, within that proposition and its proof.  A
+variable keeps its own letter when it has one.  Otherwise it takes a
+Greek letter contained in its name (\texttt{pgam} becomes $\gamma$),
+or a letter chosen by its kind: function, set, structure, natural
+number, number or point.  Sets are capitalised.  The renaming happens
+at the \TeX{} level because VNB folds case: \texttt{u} and \texttt{U}
+are one symbol.  Setting \texttt{*proof-reader-rename?*} to
+\texttt{\#f} turns the renaming off.
+
+%% =========================================================
+
+\section{Status and known shortcomings}
+\label{sec:reading-status}
+
+The printout is under active development.  Each change is tested on a
+fixed set of proofs from the library, and the defects below were found
+by surveying such proofs.  They are not yet repaired.
+\begin{itemize}
+\item Unfolding a structure predicate into its conjuncts produces
+  several rows of routine text.
+\item Typing facts (``$t \in \mathbb{R}$'') appear as claims of their
+  own and make up a large share of the rows.
+\item Rewriting a hypothesis is printed as a claim followed by a
+  detachment, where a single sentence would do.
+\item Curried structure operations print in functional form unless the
+  infix layer is on.  The successor of $n$ prints as $n+1$ in some
+  places and in functional form in others.
+\item A claim that is already a hypothesis is described as holding
+  ``by assumption'' rather than as proved earlier.
+\item Long proofs remain long.  The printout of the fundamental theorem
+  of algebra runs to 29 pages.
+\end{itemize}
+Sample printouts, before and after recent changes, are kept in
+\texttt{docs/readability/}.
+
+The printout is also limited by its source.  It explains the proof
+that the script records, step by step.  It does not choose a shorter
+argument, reorder a proof for exposition or supply the motivation
+behind a construction.  These remain open problems.

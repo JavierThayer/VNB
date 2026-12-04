@@ -1277,9 +1277,9 @@ so a plain \\\\w+ would cut them in half and match nothing."
 ;;; proof aid.  This is a lookup, and it works with no proof in progress.
 
 (defcustom vnb-pdf-open-externally t
-  "Non-nil (the default): hand rendered PDFs to the desktop viewer (`xdg-open';
-`open' on macOS)
-\(evince or whatever the desktop has), instead of Emacs `doc-view-mode'.
+  "Non-nil (the default): hand rendered PDFs to an external viewer -- evince when
+it is installed (hovering over a link shows the linked item), otherwise the
+desktop default (`xdg-open'; `open' on macOS) -- instead of Emacs `doc-view-mode'.
 A proof document runs to a hundred pages and more (`zz-bezout' is 131), and
 doc-view converts every page through ghostscript before it shows the first
 one.  An external viewer is instant and has a page slider; doc-view keeps the
@@ -1573,7 +1573,10 @@ buttons for its typeset proof and for its re-runnable script."
   "Display PDF in the desktop viewer or in `doc-view-mode', as
 `vnb-pdf-open-externally' says; a non-nil EXTERNAL (a prefix argument) flips it."
   (if (if external (not vnb-pdf-open-externally) vnb-pdf-open-externally)
-      (progn (call-process (if (eq system-type 'darwin) "open" "xdg-open") nil 0 nil pdf)
+      (progn (call-process (cond ((executable-find "evince") "evince")
+                                 ((eq system-type 'darwin) "open")
+                                 (t "xdg-open"))
+                           nil 0 nil pdf)
              (message "Opened %s in the desktop PDF viewer" (file-name-nondirectory pdf)))
     (let ((buf (find-file-other-window pdf)))
       (with-current-buffer buf

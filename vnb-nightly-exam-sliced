@@ -255,6 +255,10 @@ slice_up() { # slice_up K WORKER -> prints "JOB <id>" or "FAIL <why>"
   local pm; pm=$(md5sum < "$PLAN" | cut -c1-32)
   capataz run "$w" --json --user ubuntu "md5sum /home/ubuntu/exam-slice-plan/plan.tsv" 2>/dev/null | grep -q "$pm" || { echo "FAIL plan md5"; return; }
   capataz run "$w" --json --user ubuntu "rm -rf $PROVER/vnb.band $PROVER/vnb.band.new $PROVER/exam-slice" > /dev/null 2>&1 || { echo "FAIL clear-band"; return; }
+  # 2026-12-04: worker-06 had 1.1 GB free and the band save failed ("Disk save failed!") after
+  # a complete slice; worker-08 saved with 3.8 GB free.  Refuse to start a slice below 3 GB.
+  local freek; freek=$(capataz run "$w" --json --user ubuntu "df -Pk / | awk 'NR==2{print \$4}'" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("stdout","").strip())' 2>/dev/null)
+  [ -n "$freek" ] && [ "$freek" -ge 3145728 ] || { echo "FAIL disk: ${freek:-?} KB free on $w (need 3 GB)"; return; }
   local book=""; [ "$REFK" != 0 ] && [ "$k" = "$REFK" ] && book="VNB_WRITE_BOOK=1"
   local script="cd $PROVER && VNB_TIME_LOAD=1 VNB_HOST=$w VNB_CERTIFIED=on VNB_EXAM_SLICE=$k/$N VNB_EXAM_SLICE_PLAN=/home/ubuntu/exam-slice-plan/plan.tsv $CORE_ENV $PRIOR_ENV $book VNB_BUILD_HEAP=$HEAP ./prover --build-band"
   local job
@@ -275,7 +279,7 @@ done
 
 # ---- 3. wait for every slice (each is pulled as it ends)
 deadline=$(( $(date +%s) + 10*3600 ))
-declare -A DONE ROW
+declare -A DONE ROW LOSTN
 while :; do
   left=0
   for k in $(seq 1 $N); do
@@ -283,6 +287,19 @@ while :; do
     w=${W[$((k-1))]}
     out=$("$PROVER/vnb-band" "$w" --wait "${JOBS[$k]}" --timeout 30 2>&1); rc=$?
     if [ $rc = 124 ]; then left=1; continue; fi
+    # 2026-12-04: a 125 ("lost") at 06:30 dropped slice 1 while its job ran on to 08:41.
+    # A lost reading is checked on the worker: no rc file and a live pid means the job is
+    # still running, and the slice stays pending (never relaunched).  Every such reading is logged.
+    if [ $rc = 125 ]; then
+      jd="/home/ubuntu/.capataz/jobs/${JOBS[$k]}"
+      alive=$(capataz run "$w" "if [ -f $jd/rc ]; then echo rc; elif kill -0 \$(cat $jd/pid 2>/dev/null) 2>/dev/null; then echo alive; else echo dead; fi" --json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("stdout","").strip())' 2>/dev/null)
+      if [ "$alive" = alive ] || [ "$alive" = rc ]; then
+        LOSTN[$k]=$(( ${LOSTN[$k]:-0} + 1 ))
+        say "WARN: slice $k/$N read as lost but the worker says '$alive' (reading ${LOSTN[$k]}); kept pending"
+        echo "slice $k: lost reading contradicted ($alive)" >> "$RUN/lost-readings.txt"
+        sleep 60; left=1; continue
+      fi
+    fi
     DONE[$k]=$rc; ROW[$k]=$(echo "$out" | grep '"job":"build-band"' | tail -1)
     echo "$out" > "$RUN/slice-$k.out"
     say "slice $k/$N ended (status $rc): $(python3 -c 'import json,sys; r=json.loads(sys.argv[1]); print("wall %.0f s, gc %.0f s, audit %.0f s, rss %.0f MB, band_replaced %s" % (r.get("wall_s",0), r.get("gc_s",0), r.get("audit_s",0), r.get("max_rss_mb",0), r.get("band_replaced")))' "${ROW[$k]}" 2>/dev/null || echo 'no ledger row')"

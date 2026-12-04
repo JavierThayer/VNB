@@ -662,6 +662,6 @@
     (let ((pdf (string-append cache base ".pdf")))
       (if (file-exists? pdf)
           (begin (ignore-errors
-                  (run-shell-command (string-append "if command -v xdg-open >/dev/null 2>&1; then xdg-open " pdf "; else open " pdf "; fi > /dev/null 2>&1 &")))
+                  (run-shell-command (string-append "if command -v evince >/dev/null 2>&1; then evince " pdf "; elif command -v xdg-open >/dev/null 2>&1; then xdg-open " pdf "; else open " pdf "; fi > /dev/null 2>&1 &")))
                  pdf)
           (error "view-proof-pdf: pdflatex produced no PDF -- see" (string-append cache base ".log"))))))

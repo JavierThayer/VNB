@@ -4603,8 +4603,12 @@
            (string-search-forward "whose components are listed below" d1 0)
            (string-search-forward "\\item $\\operatorname{pts}(s) = \\operatorname{nth}(1, s)$" d1 0)
            (string-search-forward "The characteristic law" d1 0)
-           (string-search-forward "\\subsection*{Definitions}" d1 0)
-           (< (string-search-forward "Definitions" d1 0) (string-search-forward "block-family" d1 0))
+           ;; notes-73: sections Definitions ... The main proposition, under a title
+           (string-search-forward "\\section*{Definitions}" d1 0)
+           (< (string-search-forward "{\\Large\\bfseries block-family}" d1 0)
+              (string-search-forward "\\section*{Definitions}" d1 0)
+              (string-search-forward "\\section*{The main proposition}" d1 0)
+              (string-search-forward "\\begin{proposition*}[block-family]" d1 0))
            #t))))
 
 ;; An UNGUARDED universal in a statement's prefix is not a supposition: alone it
@@ -4638,6 +4642,133 @@
          (string=? (proof-reader--cite 'image-set) "the axiom \\emph{image-set}")
          (string=? (proof-reader--cite 'binary-minus-def) "the definition \\emph{binary-minus-def}")
          #t)))
+;; READER-SURVEY class C: of a citation's instantiation ladder only the last rung is
+;; listed after "Hence"; unrelated formulas stay
+(check-true "reader: Hence keeps only the last rung of an instantiation ladder"
+  (lambda ()
+    (let* ((top '(forall s (implies (is-metric-space s) (forall a (subset (closure s a) (pts s))))))
+           (mid '(implies (is-metric-space m) (forall a (subset (closure m a) (pts m)))))
+           (inst '(subset (closure m b) (pts m)))
+           (other '(in x rr)))
+      (and (proof-reader--ladder-of? top inst)
+           (proof-reader--ladder-of? mid inst)
+           (not (proof-reader--ladder-of? inst top))
+           (equal? (proof-reader--last-rungs (list top mid inst other)) (list inst other))
+           #t))))
+;; the user, 2026-12-04 (disc-automorphism-rotation, Definition 7): a tuple written out does not
+;; say it IS a normed field -- an instance or view of a structure gets its theorem as a Remark
+(check-true "reader: an instance or view of a structure gets its theorem as a Remark"
+  (lambda ()
+    (fluid-let ((*proof-reader-instance-index* (proof-reader--instance-index)))
+      (and (equal? (proof-reader--remarks-of 'cc-normed-field) '(cc-is-normed-field))
+           ;; a view: the general theorem, not its special case at cc-normed-field
+           (equal? (proof-reader--remarks-of 'nf-metric-space) '(nf-metric-space-is-metric-space))
+           ;; a non-structure conclusion gives no remark (pos-rr is a property)
+           (null? (proof-reader--remarks-of 'pos-rr))
+           #t))))
+;; the user, 2026-12-04 (disc-automorphism-rotation, Definition 9): carr was used before
+;; the entry that introduces it -- the Definitions block is in dependency order
+(check-true "reader: Definitions come in dependency order (an entry after what it uses)"
+  (lambda ()
+    (let* ((uses  (cons 'rdo-uses  '(functoid (x) (rdo-base x))))
+           (base  (cons 'rdo-base  '(functoid (x) (+ x 1))))
+           (other (cons 'rdo-other '(functoid (x) (* x 2))))
+           (cyc-a (cons 'rdo-cyc-a '(functoid (x) (rdo-cyc-b x))))
+           (cyc-b (cons 'rdo-cyc-b '(functoid (x) (rdo-cyc-a x))))
+           (src '(LIST (rdo-uses 0))))
+      (and (equal? (map car (proof-reader--order-defs (list uses other base) src))
+                   '(rdo-base rdo-uses rdo-other))
+           ;; already in order: unchanged
+           (equal? (map car (proof-reader--order-defs (list base uses other) src))
+                   '(rdo-base rdo-uses rdo-other))
+           ;; a cycle terminates and keeps both entries
+           (= 2 (length (proof-reader--order-defs (list cyc-a cyc-b) src)))
+           #t))))
+;; the user, 2026-12-03 (disc-automorphism-rotation): the Definitions block covers what
+;; the printout shows -- a defined constant in argument position is a head, and a
+;; structure met inside a printed definition (is-normed-field, carr in is-diff-on) gets
+;; its entry
+(check-true "reader: Definitions cover defined constants and structures inside definitions"
+  (lambda ()
+    (and (memq 'cc-ms (proof-reader--heads '(IN x (ball cc-ms 0 1))))
+         (not (memq 'x (proof-reader--heads '(IN x (ball cc-ms 0 1)))))
+         (assq 'normed-field
+               (proof-reader--with-structures
+                (list (cons 'is-diff-on (proof-reader--definition-of 'is-diff-on)))
+                '(LIST)))
+         (proof-reader--has-numeral? '(IN 0 RR))
+         #t)))
+;; READER-SURVEY class D: the 13 steps `use-em' records (split right after the cut)
+;; are recognised as one case split, like cc-em's order; a broken block is not
+(check-true "reader: use-em's recorded case split is recognised"
+  (lambda ()
+    (let* ((P '(= a b)) (notp (list 'not P)) (orn (list 'or P notp)) (nor (list 'not orn))
+           (es (list (list 'cut orn) (list 'ai orn) '(pbc) (list 'cut notp) '(di)
+                     (list 'cut orn) '(oi-l) '(ass) (list 'ai nor)
+                     (list 'cut orn) '(oi-r) '(ass) (list 'ai nor)))
+           (mk (lambda (es) (let loop ((es es) (i 0) (out '()))
+                              (if (null? es) (reverse out)
+                                  (loop (cdr es) (+ i 1) (cons (list i (car es) 'g '() '()) out)))))))
+      (and (equal? (proof-reader--em-match (mk es)) P)
+           (not (proof-reader--em-match (mk (append (list-head es 7) (list '(prop)) (list-tail es 8)))))
+           #t))))
+;; READER-SURVEY class A: "Clearly" only for typings, structure predicates (looked up in
+;; the structure registry) and ground orderings; a property or an inequality between
+;; terms is a named citation
+(check-true "reader: Clearly is only for typings, structure predicates, ground orderings"
+  (lambda ()
+    (and (proof-reader--trivial-wff? '(IN x RR))
+         (proof-reader--trivial-wff? '(FORALL y (IMPLIES (IN y NN) (IN (f y) RR))))
+         (proof-reader--trivial-wff? '(IS-METRIC-SPACE s))
+         (proof-reader--trivial-wff? '(< 0 1))
+         (not (proof-reader--trivial-wff? '(IS-COUNTABLE k)))
+         (not (proof-reader--trivial-wff? '(< x y)))
+         (not (proof-reader--trivial-wff? '(FORALL y (IMPLIES (IN y NN) (<= (f y) 1)))))
+         #t)))
+;; READER-SURVEY class E: a back-reference stays in scope -- a step inside a claim's
+;; proof (cut, end] is out of scope after the claim ends -- and a citation lists as
+;; discharged only the cited theorem's own antecedents
+(check-true "reader: back-references stay in scope; discharged = the theorem's antecedents"
+  (lambda ()
+    (and (fluid-let ((*proof-reader-cur* 10)
+                     (*proof-reader-scope-claims* '((5 1 x 8))))
+           (and (not (proof-reader--in-scope? 7))
+                (proof-reader--in-scope? 4)
+                (proof-reader--in-scope? 9)
+                (not (proof-reader--in-scope? 11))))
+         (fluid-let ((*proof-reader-cur* 7)
+                     (*proof-reader-scope-claims* '((5 1 x 8))))
+           (proof-reader--in-scope? 6))
+         (let ((antes (proof-reader--thm-antecedents 'rr-lt-irrefl '(0))))
+           (and (pair? antes)
+                (proof-reader--any (lambda (a) (alpha-equiv? a '(IN 0 RR))) antes)))
+         #t)))
+;; notes-73: a propositional step names the shown conclusions it rests on -- those
+;; still in context that share an atom with its goal -- and the final pass numbers
+;; exactly the conclusions the collect pass found referenced
+(check-true "reader: a prop step cites the numbered equation it rests on (notes-73)"
+  (lambda ()
+    (let ((iff '(IFF (HOLOMORPHIC-ON u f) (AND (IS-OPEN u) (IN f (FUN u CC)))))
+          (other '(IN z CC)))
+      (fluid-let ((*proof-reader-label-prefix* "t")
+                  (*proof-reader-eq-pass* 'collect)
+                  (*proof-reader-eq-count* 0)
+                  (*proof-reader-eq-shown* '())
+                  (*proof-reader-eq-refs* '())
+                  (*proof-reader-eq-wanted* '()))
+        (proof-reader--eq-display other)
+        (proof-reader--eq-display iff)
+        (let ((ks (proof-reader--prop-refs '(AND (IS-OPEN u) (IN f (FUN u CC))) (list other iff))))
+          (set! *proof-reader-eq-pass* 'final)
+          (set! *proof-reader-eq-count* 0)
+          (set! *proof-reader-eq-wanted* ks)
+          ;; let*, not let: MIT evaluates let bindings right to left, and these two calls count
+          (let* ((d1 (proof-reader--eq-display other))
+                 (d2 (proof-reader--eq-display iff)))
+            (and (equal? ks '("vnbeq:t:2"))
+                 (not (string-search-forward "begin{equation}" d1 0))
+                 (string-search-forward "\\begin{equation}\\label{vnbeq:t:2}" d2 0)
+                 #t)))))))
 ;; notes-72: with the definitions block on, a citation is a numbered link and the
 ;; cited theorem is collected; the block prints it numbered, labelled, with its statement
 (check-true "reader: with-defs numbers and links the cited propositions (notes-72)"
