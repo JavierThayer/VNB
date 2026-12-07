@@ -4633,7 +4633,12 @@
   (lambda ()
     (and (string=? (proof-reader--display '(subset u cc)) " $u \\subseteq \\mathbb{C}$")
          (string-prefix? "\n\\begin{equation*}"
-                         (proof-reader--display '(forall k (implies (in k nn) (forall j (implies (in j nn) (implies (<= k j) (<= (* 2 k) (+ j (* 2 k))))))))))
+                         ;; long on the PAGE (r81: the ruler is the printed width, and the
+                         ;; old example, forall k, j in NN. k <= j => 2k <= j + 2k, fits inline)
+                         (proof-reader--display '(implies (and (is-metric-space s) (is-metric-space tt))
+                                                          (forall x (implies (in x (pts s))
+                                                                             (<= (magnitude (dist-fn s x x))
+                                                                                 (+ (magnitude (dist-fn s x x)) (magnitude (dist-fn tt x x)))))))))
          (string=? (expr->tex-top '(not (= a b))) "\\neg (a = b)")
          #t)))
 (check-true "reader: a citation says the proposition / the definition / the axiom"
@@ -4665,6 +4670,62 @@
            (equal? (proof-reader--remarks-of 'nf-metric-space) '(nf-metric-space-is-metric-space))
            ;; a non-structure conclusion gives no remark (pos-rr is a property)
            (null? (proof-reader--remarks-of 'pos-rr))
+           #t))))
+;; the user, 2026-12-04 (disc-automorphism-rotation): "too many linebreaks in formulas";
+;; "a synopsis ... which would simply list the claims" without the trivial ones (r81)
+(check-true "reader: formula width is the printed width, so short formulas are not broken"
+  (lambda ()
+    (and (= (tex--visible-width "\\operatorname{magnitude}(\\varphi(s))") 15)
+         ;; an argument that is a binary operation gets no parentheses of its own
+         (not (string-search-forward "((" (expr->tex '(magnitude (- x y))) 0))
+         #t)))
+(check-true "reader: the outline leaves routine claims out"
+  (lambda ()
+    (let* ((rec (lambda (cmd) (list cmd 'g '() '() '())))
+           (irecs (list (cons 0 (rec '(cut (= a b))))
+                        (cons 1 (rec '(crs)))
+                        (cons 2 (rec '(cut (= c d))))
+                        (cons 3 (rec '(mac foo)))
+                        (cons 4 (rec '(mac bar)))
+                        (cons 5 (rec '(mac baz)))
+                        (cons 6 (rec '(mac qux)))
+                        (cons 7 (rec '(mac quux)))
+                        (cons 8 (rec '(mac corge)))
+                        (cons 9 (rec '(mac grault)))))
+           (c1 (list 0 1 '(= a b) 1))                ; one oracle step: routine
+           (c2 (list 2 2 '(= c d) 9))                ; seven steps: listed
+           (c3 (list 3 3 '(in x rr) #f))             ; a typing: routine
+           (cs (list c1 c2 c3)))
+      (and (proof-reader--claim-routine? c1 irecs cs)
+           (not (proof-reader--claim-routine? c2 irecs cs))
+           (proof-reader--claim-routine? c3 irecs cs)
+           #t))))
+;; r82, the user 2026-12-05 (reader-sn-cont-iff-bound-cc): "OS isn't defined anywhere";
+;; the comment of IS-LINEAR-MAP named m1, m2, tt and the definition printed m, x, t
+(check-true "reader: a primitive head is explained in a Notation note, ORD-SEGMENT prints Seg"
+  (lambda ()
+    (let ((note (proof-reader--primitive-note '(in x (ord-segment n)))))
+      (and (string-search-forward "\\mathrm{Seg}(" (expr->tex '(ord-segment n)) 0)
+           (string-search-forward "primitive" note 0)
+           (string-search-forward "\\mathrm{Seg}(\\alpha)" note 0)
+           (string=? (proof-reader--primitive-note '(= (+ x 1) y)) "")
+           #t))))
+(check-true "reader: a definition keeps its own variable names (digits subscripted, an agent binder one letter)"
+  (lambda ()
+    (let ((names (proof-reader--own-variable-names
+                  '((iff (rdn-pred m1 m2 tt) (in tt (fun (vec m1) (vec m2))))
+                    (= (rdn-card a_) (iota al (in al ord)))
+                    (forall lam (forall metric (= lam metric)))
+                    (= (rdn-ba zst_) (rdn-pts xst_ zst_))))))
+      (and (equal? (cdr (assq 'm1 names)) "m_{1}")
+           (equal? (cdr (assq 'lam names)) "\\lambda")
+           (equal? (cdr (assq 'metric names)) "\\mathit{metric}")
+           (equal? (cdr (assq 'm2 names)) "m_{2}")
+           (equal? (cdr (assq 'tt names)) "\\mathit{tt}")
+           (equal? (cdr (assq 'a_ names)) "a")
+           ;; r83: an agent binder is one letter; the second with that letter keeps its root
+           (equal? (cdr (assq 'zst_ names)) "t")
+           (equal? (cdr (assq 'xst_ names)) "\\mathit{xst}")
            #t))))
 ;; the user, 2026-12-04 (disc-automorphism-rotation, Definition 9): carr was used before
 ;; the entry that introduces it -- the Definitions block is in dependency order
@@ -17269,7 +17330,8 @@
       (and (proof-done? *ps*)
            (begin (qed 'rdr-claim-block-probe) #t)
            (let ((s (proof-reader 'rdr-claim-block-probe)))
-             (and (string-search-forward "\\textbf{Claim 1} (proved in step" s 0)
+             ;; r81: the header is a link target, \hypertarget{..}{\textbf{Claim 1}}
+             (and (string-search-forward "\\textbf{Claim 1}} (proved in step" s 0)
                   (string-search-forward "This proves Claim 1." s 0)
                   ;; 2026-10-16: the `ass' that closes it says where the goal comes from
                   (string-search-forward "is a hypothesis of the proposition." s 0)
@@ -19770,6 +19832,308 @@
   (lambda () (not (eq? #t (quietly (lambda () (vnb-guard (lambda () (strict12-run! 40 2)))))))))
 (check-true "STRICT12 CONTROL: 45, a functoid row code, is no strict head"
   (lambda () (not (eq? #t (quietly (lambda () (vnb-guard (lambda () (strict12-run! 45 #f)))))))))
+
+;;; zz-ineq (driver-kit.scm): linear arithmetic over the integers.  Three checks:
+;;; it closes a goal that is false over RR (accepted), it leaves a goal over RR
+;;; untouched (declined), and `ineq' alone does not close the integer goal
+;;; (control: the discreteness step is what does the work).
+
+;; Start STATEMENT, run THUNK quietly, and return (LEAVES VALUE): the number of
+;; open leaves and THUNK's value, or 'raised when THUNK raises.  Restores *ps*.
+(define (zzi-suite--open-after statement thunk)
+  (let ((saved *ps*))
+    (let ((r (call-with-current-continuation
+              (lambda (k)
+                (bind-condition-handler (list condition-type:error)
+                  (lambda (c) c (k 'raised))
+                  (lambda ()
+                    (let ((v (quietly
+                              (lambda ()
+                                (sp (make-wff statement))
+                                (thunk)))))
+                      (list (length (dk-open-leaves)) v))))))))
+      (set! *ps* saved)
+      r)))
+
+(check "zz-ineq: closes a <= x <= a + 1 => x = a or x = a + 1 over ZZ"
+  (lambda ()
+    (car (zzi-suite--open-after
+          "forall([x in zz, a in zz], a <= x and x <= a + 1 implies x = a or x = a + 1)"
+          (lambda () (zz-ineq)))))
+  0)
+
+(check "zz-ineq: declines the same statement over RR and changes nothing"
+  (lambda ()
+    (zzi-suite--open-after
+     "forall([x in rr, a in rr], a <= x and x <= a + 1 implies x = a or x = a + 1)"
+     (lambda ()
+       (let ((before (dk-goal)))
+         (zz-ineq)
+         (if (equal? (dk-goal) before) 'unchanged 'changed)))))
+  '(1 unchanged))
+
+(check-false "zz-ineq control: ineq alone does not give a + 1 <= b from a < b over ZZ"
+  (lambda ()
+    (equal? '(0 #t)
+          (zzi-suite--open-after
+           "forall([a in zz, b in zz], a < b implies a + 1 <= b)"
+           (lambda ()
+             (di) (di) (dk-split-all!)
+             (fact 'zz-in-rr 'a)
+             (fact 'zz-in-rr 'b)
+             (dk-ineq! '(in a rr) '(in b rr) '(< a b))
+             #t)))))
+
+
+;;; normalize (driver-kit.scm): one spelling per atom, so that `prop' sees it.
+;;; Five checks: prop alone declines a leaf whose only mismatch is 0 = x against
+;;; x = 0 (control), normalize then prop closes it (accepted), an already-normal
+;;; leaf is left exactly as it was, a negated order atom with no RR typing is left
+;;; alone, and a second normalize finds nothing to do.
+
+;; Start STATEMENT, peel it with N di's, run THUNK quietly, and return (LEAVES
+;; VALUE): the number of open leaves and THUNK's value, or 'raised when THUNK
+;; raises.  Restores *ps* and the script.
+(define (nmz-suite--open-after statement n thunk)
+  (let ((saved *ps*) (saved-script *proof-script*))
+    (let ((r (call-with-current-continuation
+              (lambda (k)
+                (bind-condition-handler (list condition-type:error)
+                  (lambda (c) c (k 'raised))
+                  (lambda ()
+                    (let ((v (quietly
+                              (lambda ()
+                                (sp (make-wff statement))
+                                (do ((i 0 (+ i 1))) ((= i n)) (di))
+                                (thunk)))))
+                      (list (length (dk-open-leaves)) v))))))))
+      (set! *ps* saved)
+      (set! *proof-script* saved-script)
+      r)))
+
+(define nmz-suite--b
+  "forall([x], x in nn implies (x in nn implies not(0 = x) implies 1 <= x) implies not(x = 0) implies 1 <= x)")
+
+(check "normalize control: prop alone declines when 0 = x stands against x = 0"
+  (lambda () (nmz-suite--open-after nmz-suite--b 4 (lambda () (prop))))
+  '(1 #f))
+
+(check "normalize: then prop closes the same leaf"
+  (lambda () (car (nmz-suite--open-after nmz-suite--b 4 (lambda () (normalize) (prop)))))
+  0)
+
+(check "normalize: an already-normal leaf is unchanged (value, goal, context, script)"
+  (lambda ()
+    (nmz-suite--open-after
+     "forall([x in rr], x = 0 implies x <= 1 implies x = 0 or 1 < x)" 3
+     (lambda ()
+       (let ((g (dk-goal)) (as (dk-asms)) (sc *proof-script*))
+         (let ((v (normalize)))
+           (list v (equal? g (dk-goal)) (equal? as (dk-asms)) (eq? sc *proof-script*)))))))
+  '(1 (unchanged #t #t #t)))
+
+(check "normalize: not(1 < x) without an RR typing of x is left alone"
+  (lambda ()
+    (nmz-suite--open-after
+     "forall([x], not(1 < x) implies x <= 1)" 2
+     (lambda () (list (normalize) (dk-asm? '(<= x 1))))))
+  '(1 (unchanged #f)))
+
+(check "normalize: idempotent -- a second run finds nothing to do"
+  (lambda ()
+    (nmz-suite--open-after
+     "forall([x in rr], not(1 < x) implies 0 = x or x <= 1)" 2
+     (lambda ()
+       (let ((v1 (normalize)))
+         (list (pair? v1) (dk-asm? '(<= x 1)) (normalize))))))
+  '(1 (#t #t unchanged)))
+
+;;; dk-finite-sub! (driver-kit.scm): a part of a finite set is finite.
+;;; Ten checks: each shape closes card(t) in nn from card(s) in nn (intersection
+;;; on either side, difference, SEP, a context inclusion), a chained shape whose
+;;; inner finiteness is proved on the way, two refusals that leave the proof
+;;; exactly as it was (no finiteness fact in context -- the control; a term of no
+;;; known shape), a named S that is not a candidate is refused, and a qed through
+;;; it bills modulo 0.
+
+;; Start STATEMENT, peel it, run THUNK quietly, and return (LEAVES VALUE-TAG
+;; UNCHANGED?): the open leaves after THUNK, the shape THUNK's value reports (or
+;; #f), and whether goal, context and script are untouched; 'raised when THUNK
+;; raises.  Restores *ps* and the script.
+(define (dkfs-suite--run statement thunk)
+  (let ((saved *ps*) (saved-script *proof-script*))
+    (let ((r (call-with-current-continuation
+              (lambda (k)
+                (bind-condition-handler (list condition-type:error)
+                  (lambda (c) c (k 'raised))
+                  (lambda ()
+                    (quietly
+                     (lambda ()
+                       (sp (make-wff statement))
+                       (dk-peel!)
+                       (let* ((g (dk-goal)) (as (dk-asms)) (sc *proof-script*)
+                              (v (thunk)))
+                         (list (length (dk-open-leaves))
+                               (and (pair? v) (cdr (assq 'shape v)))
+                               (and (equal? g (dk-goal)) (equal? as (dk-asms))
+                                    (eq? sc *proof-script*))))))))))))
+      (set! *ps* saved)
+      (set! *proof-script* saved-script)
+      r)))
+
+(check "dk-finite-sub!: card(intersection(s, X)) in nn from card(s) in nn"
+  (lambda () (dkfs-suite--run "forall([s, xx], card(s) in nn implies card(intersection(s, xx)) in nn)"
+                              dk-finite-sub!))
+  '(0 intersection-left #f))
+
+(check "dk-finite-sub!: card(intersection(X, s)) in nn, the finite set on the right"
+  (lambda () (dkfs-suite--run "forall([s, xx], card(s) in nn implies card(intersection(xx, s)) in nn)"
+                              dk-finite-sub!))
+  '(0 intersection-right #f))
+
+(check "dk-finite-sub!: card(difference(s, X)) in nn"
+  (lambda () (dkfs-suite--run "forall([s, xx], card(s) in nn implies card(difference(s, xx)) in nn)"
+                              dk-finite-sub!))
+  '(0 difference #f))
+
+(check "dk-finite-sub!: card({x in s: P}) in nn"
+  (lambda () (dkfs-suite--run "forall([s, a], card(s) in nn implies card({w_ in s: not(w_ = a)}) in nn)"
+                              dk-finite-sub!))
+  '(0 sep #f))
+
+(check "dk-finite-sub!: card(t) in nn from a context inclusion t subset s"
+  (lambda () (dkfs-suite--run "forall([s, t_], card(s) in nn implies t_ subset s implies card(t_) in nn)"
+                              dk-finite-sub!))
+  '(0 subset #f))
+
+(check "dk-finite-sub!: chained -- a SEP over difference(s, X), card(difference(s, X)) in nn proved on the way"
+  (lambda () (dkfs-suite--run "forall([s, xx, a], card(s) in nn implies card({w_ in difference(s, xx): not(w_ = a)}) in nn)"
+                              dk-finite-sub!))
+  '(0 sep #f))
+
+(check "dk-finite-sub! CONTROL: no finiteness fact in context -- refused, nothing changed"
+  (lambda () (dkfs-suite--run "forall([s, xx], card(intersection(s, xx)) in nn)" dk-finite-sub!))
+  '(1 #f #t))
+
+(check "dk-finite-sub!: a term of no known shape and no inclusion -- refused, nothing changed"
+  (lambda () (dkfs-suite--run "forall([s, t_], card(s) in nn implies card(t_) in nn)" dk-finite-sub!))
+  '(1 #f #t))
+
+(check "dk-finite-sub!: a named S that t is not a part of -- refused, nothing changed"
+  (lambda () (dkfs-suite--run "forall([s, xx], card(s) in nn implies card(intersection(s, xx)) in nn)"
+                              (lambda () (dk-finite-sub! 'yy))))
+  '(1 #f #t))
+
+(check-true "dk-finite-sub!: a qed through it is proven modulo 0"
+  (lambda ()
+    (let ((saved *ps*) (saved-script *proof-script*))
+      (quietly
+       (lambda ()
+         (sp (make-wff "forall([s, xx, a], card(s) in nn implies card(intersection(s, xx)) in nn and card({w_ in difference(s, xx): not(w_ = a)}) in nn)"))
+         (dk-peel!)
+         (dk-conj-close! (lambda () (dk-finite-sub!)))
+         (qed 'dkfs-suite-finite-sub-check)))
+      (set! *ps* saved)
+      (set! *proof-script* saved-script)
+      (and (eq? (provenance-of 'dkfs-suite-finite-sub-check) 'proven)   ; the suite ran this proof
+           (null? (debt-of 'dkfs-suite-finite-sub-check))))))
+
+;;; dk-coll! (driver-kit.scm): the collinearity search of ordered geometry
+;;; (Sylvester-Gallai port, batch A, gap G5).  Six checks: a switching argument
+;;; and the triple-switching argument close (accepted), equations between points
+;;; are used (accepted), a non-consequence is refused with the leaf, the context
+;;; and the script left exactly as they were, the 'neq mode with no hypothesis
+;;; naming both points is refused, and the recorded steps of an accepted run
+;;; replay from a fresh start to no open leaf.
+
+;; Start STATEMENT, peel it, run THUNK quietly, and return (LEAVES VALUE): the
+;; number of open leaves and THUNK's value, or 'raised when THUNK raises.
+;; Restores *ps* and the script.
+(define (dkc-suite--open-after statement thunk)
+  (let ((saved *ps*) (saved-script *proof-script*))
+    (let ((r (call-with-current-continuation
+              (lambda (k)
+                (bind-condition-handler (list condition-type:error)
+                  (lambda (c) c (k 'raised))
+                  (lambda ()
+                    (let ((v (quietly
+                              (lambda ()
+                                (sp (make-wff statement))
+                                (dk-peel!)
+                                (thunk)))))
+                      (list (length (dk-open-leaves)) v))))))))
+      (set! *ps* saved)
+      (set! *proof-script* saved-script)
+      r)))
+
+(define (dkc-suite--st body)
+  (string-append
+   "forall([g], is-ordered-geometry(g) implies forall([a in pts(g), b in pts(g), c in pts(g), "
+   "d in pts(g), x in pts(g), y in pts(g)], " body "))"))
+
+(define dkc-suite--triple
+  (dkc-suite--st "not(a = b) implies not(a = c) implies not(b = c) implies is-collinear(g, x, y, a) implies is-collinear(g, x, y, b) implies is-collinear(g, x, y, c) implies is-collinear(g, a, b, c)"))
+
+(define dkc-suite--non-consequence
+  (dkc-suite--st "is-collinear(g, a, b, c) implies not(d = c) implies is-collinear(g, a, b, d)"))
+
+(check "dk-coll! (accepted): a switching argument -- bet(a,b,c), coll(a,b,d), c /= d |- coll(b,c,d)"
+  (lambda ()
+    (car (dkc-suite--open-after
+          (dkc-suite--st "is-between(g, a, b, c) implies is-collinear(g, a, b, d) implies not(c = d) implies is-collinear(g, b, c, d)")
+          (lambda () (dk-coll!) #t))))
+  0)
+
+(check "dk-coll! (accepted): triple switching -- three distinct points on the line through x, y"
+  (lambda () (car (dkc-suite--open-after dkc-suite--triple (lambda () (dk-coll!) #t))))
+  0)
+
+(check "dk-coll! (accepted): equations between points -- coll(a,b,x), x = y, y = c, c /= d, coll(a,b,d) |- coll(c,d,a)"
+  (lambda ()
+    (car (dkc-suite--open-after
+          (dkc-suite--st "is-collinear(g, a, b, x) implies x = y implies y = c implies not(c = d) implies is-collinear(g, a, b, d) implies is-collinear(g, c, d, a)")
+          (lambda () (dk-coll!) #t))))
+  0)
+
+(check "dk-coll! (refused): a non-consequence raises; leaf, goal, context and script unchanged"
+  (lambda ()
+    (dkc-suite--open-after dkc-suite--non-consequence
+      (lambda ()
+        (let ((g (dk-goal)) (as (dk-asms)) (n (length *proof-script*)))
+          (let ((r (call-with-current-continuation
+                    (lambda (k)
+                      (bind-condition-handler (list condition-type:error)
+                        (lambda (c) c (k 'refused))
+                        (lambda () (dk-coll!) 'accepted))))))
+            (list r (equal? g (dk-goal)) (equal? as (dk-asms)) (= n (length *proof-script*))))))))
+  '(1 (refused #t #t #t)))
+
+(check "dk-coll! 'neq (refused): no is-between / is-collinear hypothesis names both points"
+  (lambda ()
+    (dkc-suite--open-after (dkc-suite--st "is-collinear(g, a, b, c) implies not(a = d)")
+                           (lambda () (dk-coll! 'neq))))
+  'raised)
+
+(check-true "dk-coll!: the recorded steps of an accepted run replay from a fresh start to no open leaf"
+  (lambda ()
+    (let ((saved *ps*) (saved-script *proof-script*))
+      (let ((r (call-with-current-continuation
+                (lambda (k)
+                  (bind-condition-handler (list condition-type:error)
+                    (lambda (c) c (k #f))
+                    (lambda ()
+                      (quietly (lambda () (sp (make-wff dkc-suite--triple)) (dk-peel!) (dk-coll!)))
+                      (let ((script *proof-script*))
+                        (quietly (lambda () (sp (make-wff dkc-suite--triple))))
+                        (quietly (lambda ()
+                                   (fluid-let ((*replaying?* #t))
+                                     (for-each (lambda (e) (apply-recorded-cmd! (car e) (cdr e))) script))))
+                        (and (> (length script) 1)
+                             (any-pred (lambda (e) (eq? (car e) 'fact)) script)      ; the citations, as recorded steps
+                             (null? (dk-open-leaves))))))))))
+        (set! *ps* saved)
+        (set! *proof-script* saved-script)
+        r))))
 
 (display "=== SUMMARY: ")
 (display *pass-count*) (display " passed, ")

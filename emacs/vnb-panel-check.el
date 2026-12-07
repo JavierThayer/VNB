@@ -90,7 +90,7 @@
   (vpc-check "every key the panel advertises is bound"
              (let ((bad '()))
                (dolist (k (split-string
-                           "d = + u a A D e m M t F i w b B p y Y f o q n I h r S T W g"))
+                           "d = + u a A D e m M t F i w b B p y Y f o q n I h r S T W g j < z N"))
                  (unless (commandp (lookup-key vnb-proof-mode-map k))
                    (push k bad)))
                (or (null bad) (progn (message "   unbound: %S" bad) nil))))
@@ -369,6 +369,108 @@ the :enable form that is on trial here."
                 (cl-some (lambda (e) (and (vectorp e) (eq (aref e 1) 'vnb-replay-core-proof))) vnb-launch--menu)
                 (string-match-p "vnb-thm-core-proof-at-point"
                                 (format "%S" (symbol-function 'vnb-thm-context-menu)))))
+
+;; r84 (the user, 2026-12-05): Case Split... as a command; a theorem proved in the session completes
+(vpc-check "Case Split... sends (use-em P), and (use-em) on empty input; it is on the menu and on C"
+           (let ((sent '()))
+             (cl-letf (((symbol-function 'vnb-launch--send-tactic) (lambda (s) (push s sent))))
+               (vnb-pf-case-split "x = 0")
+               (vnb-pf-case-split "  ")
+               (vnb-pf-case-split "\"x in a\""))
+             (and (equal (reverse sent) '("(use-em \"x = 0\")" "(use-em)" "(use-em \"x in a\")"))
+                  (eq (lookup-key vnb-proof-mode-map "C") 'vnb-pf-case-split)
+                  (let ((found nil))
+                    (cl-labels ((walk (x) (cond ((and (vectorp x) (> (length x) 1) (eq (aref x 1) 'vnb-pf-case-split))
+                                                 (setq found t))
+                                                ((consp x) (mapc #'walk x)))))
+                      (walk vnb-launch--menu))
+                    found))))
+(vpc-check "the prover takes the Case Split form: two open goals, P and not(P)"
+           (let ((r (vnb-eval-string
+                     (concat "(begin (sp (make-wff \"forall([x in zz], x <= 1 and 0 <= x implies x = 0 or x = 1)\"))"
+                             " (di) (di) (use-em \"x = 0\") (length (dk-open-leaves)))"))))
+             (eql (string-to-number (format "%s" r)) 2)))
+;; zz-ineq and the hypothesis pickers (2026-12-05)
+(defun vpc--menu-has (cmd)
+  (let ((found nil))
+    (cl-labels ((walk (x) (cond ((and (vectorp x) (> (length x) 1) (eq (aref x 1) cmd))
+                                 (setq found t))
+                                ((consp x) (mapc #'walk x)))))
+      (walk vnb-launch--menu))
+    found))
+(vpc-check "Inequality (ineq)... sends (ineq N ...) from #N picks, bare (ineq) on none; menu, <, delegate"
+           (let ((sent '()))
+             (cl-letf (((symbol-function 'vnb-launch--send-tactic) (lambda (s) (push s sent))))
+               (vnb-pf-ineq '("#2 a <= x" "#5 x <= a + 1"))
+               (vnb-pf-ineq '("3"))
+               (vnb-pf-ineq '()))
+             (and (equal (reverse sent) '("(ineq 2 5)" "(ineq 3)" "(ineq)"))
+                  (condition-case nil (progn (vnb-pf-ineq '("x <= 1")) nil) (user-error t))
+                  (eq (lookup-key vnb-proof-mode-map "<") 'vnb-pf-ineq)
+                  (eq (cdr (assq 'ineq vnb-cmd--delegate-map)) 'vnb-pf-ineq)
+                  (vpc--menu-has 'vnb-pf-ineq))))
+(vpc-check "Apply Implication (detach!)... sends (detach! N) from a #N pick, a quoted formula otherwise; menu, j, delegate"
+           (let ((sent '()))
+             (cl-letf (((symbol-function 'vnb-launch--send-tactic) (lambda (s) (push s sent))))
+               (vnb-pf-detach "#3 x in nn implies 1 <= x")
+               (vnb-pf-detach "x in nn implies 1 <= x"))
+             (and (equal (reverse sent) '("(detach! 3)" "(detach! \"x in nn implies 1 <= x\")"))
+                  (eq (lookup-key vnb-proof-mode-map "j") 'vnb-pf-detach)
+                  (eq (cdr (assq 'detach! vnb-cmd--delegate-map)) 'vnb-pf-detach)
+                  (vpc--menu-has 'vnb-pf-detach))))
+(vpc-check "Integer Arithmetic (zz-ineq) sends (zz-ineq); menu and z"
+           (let ((sent '()))
+             (cl-letf (((symbol-function 'vnb-launch--send-tactic) (lambda (s) (push s sent))))
+               (vnb-pf-zz-ineq))
+             (and (equal sent '("(zz-ineq)"))
+                  (eq (lookup-key vnb-proof-mode-map "z") 'vnb-pf-zz-ineq)
+                  (vpc--menu-has 'vnb-pf-zz-ineq))))
+(vpc-check "Normalize Atoms (normalize) sends (normalize); menu and N"
+           (let ((sent '()))
+             (cl-letf (((symbol-function 'vnb-launch--send-tactic) (lambda (s) (push s sent))))
+               (vnb-pf-normalize))
+             (and (equal sent '("(normalize)"))
+                  (eq (lookup-key vnb-proof-mode-map "N") 'vnb-pf-normalize)
+                  (vpc--menu-has 'vnb-pf-normalize))))
+(vpc-check "use-em is delegated to Case Split..., and M-x vnb-cmd-case-split exists"
+           (and (eq (cdr (assq 'use-em vnb-cmd--delegate-map)) 'vnb-pf-case-split)
+                (commandp 'vnb-cmd-case-split)
+                (eq (indirect-function 'vnb-cmd-case-split) (indirect-function 'vnb-pf-case-split))))
+(vpc-check "the hypothesis pickers read the focus assumptions, numbered as the panel numbers them"
+           (let ((vnb-proof--last-state
+                  "1 open goal(s).\nFocus:\n  [7] x <= a + 1, a <= x, forall([y, z in zz], y = z), x in zz  =>  x = a"))
+             (equal (vnb-pf--hyp-candidates)
+                    '("#1 x <= a + 1" "#2 a <= x" "#3 forall([y, z in zz], y = z)" "#4 x in zz"))))
+;; needs a band built with the zz-ineq section of driver-kit.scm
+(vpc-check "the prover takes (zz-ineq): a <= x <= a + 1 over ZZ closes, the same over RR does not"
+           (let ((r1 (vnb-eval-string
+                      (concat "(begin (sp (make-wff \"forall([x in zz, a in zz], a <= x and x <= a + 1 implies x = a or x = a + 1)\"))"
+                              " (zz-ineq) (proof-done? *ps*))")))
+                 (r2 (vnb-eval-string
+                      (concat "(begin (sp (make-wff \"forall([x in rr, a in rr], a <= x and x <= a + 1 implies x = a or x = a + 1)\"))"
+                              " (zz-ineq) (proof-done? *ps*))"))))
+             (and (string-match-p "#t" (format "%s" r1))
+                  (string-match-p "#f" (format "%s" r2))))
+           "rebuild the band with the new driver-kit.scm first")
+;; needs a band built with the normalize section of driver-kit.scm
+(vpc-check "the prover takes (normalize): 0 = x against x = 0, then prop closes"
+           (let ((r (vnb-eval-string
+                     (concat "(begin (sp (make-wff \"forall([x], x in nn implies (x in nn implies not(0 = x) implies 1 <= x) implies not(x = 0) implies 1 <= x)\"))"
+                             " (di) (di) (di) (di) (normalize) (prop) (proof-done? *ps*))"))))
+             (string-match-p "#t" (format "%s" r)))
+           "rebuild the band with the new driver-kit.scm first")
+(vpc-check "a qed clears the theorem-name completion pools; another form does not"
+           (progn
+             (setq vnb-thm--names-cache '("a") vnb-thm--proved-cache '("a"))
+             (vnb-thm--forget-names-after-qed "(ai 2)")
+             (and vnb-thm--names-cache vnb-thm--proved-cache
+                  (progn (vnb-thm--forget-names-after-qed "(qed 'zz-zero-or-one)")
+                         (and (null vnb-thm--names-cache) (null vnb-thm--proved-cache)))
+                  (progn (setq vnb-thm--names-cache '("a"))
+                         (vnb-thm--forget-names-after-qed "(tba-qed! 'foo)")
+                         (null vnb-thm--names-cache))
+                  (memq #'vnb-thm--forget-names-after-qed comint-input-filter-functions)
+                  t)))
 
 (message "=== PANEL CHECK: %d passed, %d failed ===" vpc--passed vpc--failed)
 (kill-emacs (if (> vpc--failed 0) 1 0))

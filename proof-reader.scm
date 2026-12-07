@@ -772,6 +772,95 @@
 (define (proof-reader--claims-text cs)
   (proof-tex--join (map (lambda (c) (string-append "Claim " (number->string (cadr c)))) cs) " and "))
 
+;;; --- the outline (the user, 2026-12-04, on disc-automorphism-rotation: "a
+;;; synopsis ... which would simply list the claims"; "many of the claims are
+;;; actually pretty trivial (e.g. 0 < 1)") ------------------------------------
+;;; Before the proof, the claims it states, in order, nested as their proofs nest,
+;;; each linked to the row that states it.  A ROUTINE claim is left out:
+;;;   - a typing, a structure predicate or a ground ordering (`trivial-wff?');
+;;;   - a claim proved in at most two content steps (an instance of one result,
+;;;     or one oracle call);
+;;;   - a claim proved in at most six content steps that cite no PROPOSITION
+;;;     (only definitions, axioms, hypotheses and the oracles).
+;;;   - an equation or inequality proved in at most six content steps, one of them
+;;;     an arithmetic oracle (ineq, arith, crs, sos).
+;;; A claim with a non-routine claim inside its proof is never routine.  The count
+;;; of claims left out is stated.
+(define *proof-reader-outline?* #t)
+;; N copies of S, joined (VNB's own `make-list' builds a TERM, not a list)
+(define (proof-reader--repeat-string n s)
+  (if (<= n 0) "" (string-append s (proof-reader--repeat-string (- n 1) s))))
+(define (proof-reader--claim-anchor c)
+  (string-append "vnbclaim:" *proof-reader-label-prefix* ":" (number->string (cadr c))))
+(define (proof-reader--claim-inside? inner outer)
+  (and (cadddr outer) (< (car outer) (car inner)) (<= (car inner) (cadddr outer))))
+(define (proof-reader--step-cites-proposition? ir)
+  (let* ((entry (car (ir-rec ir))) (args (cdr entry)))
+    (and (pair? args) (symbol? (car args))
+         (hash-table-ref/default *theorem-table* (car args) #f)
+         (not (memq (provenance-of (car args)) '(definitional asserted primitive)))
+         ;; a typing lemma (n in NN gives n in RR) is bookkeeping, not a result
+         (not (proof-reader--routine-wff?
+               (proof-reader--conclusion (hash-table-ref/default *theorem-table* (car args) #f)))))))
+;; a typing, a structure predicate, a ground fact (0 < 1, not 0 = 1), or a
+;; conjunction of such
+(define (proof-reader--routine-wff? w)
+  (and (pair? w)
+       (or (proof-reader--trivial-wff? w)
+           (and (memq (car w) '(= < <=)) (proof-reader--all? proof-reader--ground-arith? (cdr w)))
+           (and (eq? (car w) 'NOT) (pair? (cdr w)) (proof-reader--routine-wff? (cadr w)))
+           (and (eq? (car w) 'AND) (proof-reader--all? proof-reader--routine-wff? (cdr w))))))
+(define (proof-reader--claim-routine? c irecs claims)
+  (let ((f (caddr c)) (end (cadddr c)))
+    (cond ((proof-reader--routine-wff? f) #t)
+          ((not end) #f)
+          ((proof-reader--any (lambda (d) (and (proof-reader--claim-inside? d c)
+                                               (not (proof-reader--claim-routine? d irecs claims))))
+                              claims)
+           #f)
+          (#t
+           (let* ((steps (filter (lambda (ir) (and (< (car c) (ir-idx ir)) (<= (ir-idx ir) end))) irecs))
+                  (content (filter (lambda (ir) (proof-reader--content? (ir-rec ir))) steps)))
+             (or (<= (length content) 2)
+                 (and (<= (length content) 6)
+                      (or (not (proof-reader--any proof-reader--step-cites-proposition? content))
+                          ;; an equation or inequality settled by an arithmetic oracle
+                          ;; (n <= n + m from 0 <= m): a computation
+                          (and (pair? f) (memq (car f) '(= < <= > >=))
+                               (proof-reader--any (lambda (ir) (memq (proof-reader--tac (ir-rec ir)) '(ineq arith crs sos)))
+                                                  steps))))))))))
+(define (proof-reader--outline claims irecs)
+  (let* ((keep (filter (lambda (c) (not (proof-reader--claim-routine? c irecs claims))) claims))
+         (left (- (length claims) (length keep))))
+    (if (or (not *proof-reader-outline?*) (null? keep))
+        ""
+        (let loop ((cs keep) (depth 0) (out '()))
+          (if (null? cs)
+              (apply string-append
+                     "\\paragraph{Outline.} The proof states these claims, in order"
+                     (cond ((= left 0) "")
+                           ((= left 1) "; one routine claim (a typing, a computation or a direct instance of one result) is not listed")
+                           (else (string-append "; " (number->string left)
+                                                " routine claims (typings, computations and direct instances of one result) are not listed")))
+                     ".  Each is proved where it is stated below.\n\\begin{itemize}\n"
+                     (append (reverse out)
+                             (list (proof-reader--repeat-string depth "\\end{itemize}\n")
+                                   "\\end{itemize}\n")))
+              (let* ((c (car cs))
+                     (d (length (filter (lambda (o) (proof-reader--claim-inside? c o)) keep)))
+                     (opens (if (> d depth) (proof-reader--repeat-string (- d depth) "\\begin{itemize}\n") ""))
+                     (closes (if (< d depth) (proof-reader--repeat-string (- depth d) "\\end{itemize}\n") ""))
+                     (lo (+ (car c) 1)) (hi (cadddr c))
+                     (item (string-append
+                            opens closes
+                            "\\item \\hyperlink{" (proof-reader--claim-anchor c) "}{Claim "
+                            (number->string (cadr c)) "}"
+                            (cond ((not hi) "")
+                                  ((= lo hi) (string-append " (step " (number->string lo) ")"))
+                                  (else (string-append " (steps " (number->string lo) "--" (number->string hi) ")")))
+                            ":" (proof-reader--display (caddr c)) "\n")))
+                (loop (cdr cs) d (cons item out))))))))
+
 ;; formula -> the step index at which it first entered the context; the setup's
 ;; last index (the hypotheses of the proposition are in by then).  Bound by the body.
 (define *proof-reader-first-seen* #f)
@@ -1562,6 +1651,56 @@
          vars)
         (reverse out))))
 
+;; A DEFINITION keeps its own variable names (the user, 2026-12-05, r82): its comment is
+;; written against them ("m_1 and m_2 are modules ... tt the map"), and the display
+;; renaming had printed IS-LINEAR-MAP(m1, m2, tt) as (m, x, t).  Digits become subscripts
+;; as everywhere (m1 -> m_1); a Greek abbreviation prints as the letter (lam -> lambda).
+;; An agent's binder, spelled with a trailing underscore, is not a name anyone chose
+;; (r83, the user 2026-12-05: "Ba(zst)"): it prints as the last letter of its root, as
+;; the display renaming reads it (zst_ -> t, a_ -> a), else as its root.  A name already
+;; printed by another symbol of the formula, or picked for an earlier variable, is not
+;; reused; the variable then prints as itself.
+(define (proof-reader--own-variable-names formulas)
+  ;; -> alist symbol -> TeX string, one entry per variable of FORMULAS
+  (let* ((occ (proof-reader--symbol-occurrences formulas))
+         (vars (filter proof-reader--variable? (car occ)))
+         (plain (lambda (s) (fluid-let ((*tex-variable-names* '())) (tex--symbol->string s))))
+         (others (map plain (filter (lambda (s) (not (memq s vars))) (append (car occ) (cdr occ))))))
+    (let loop ((vs vars) (used others) (out '()))
+      (if (null? vs)
+          (reverse out)
+          (let* ((v (car vs))
+                 (name (symbol->string v))
+                 (n (string-length name))
+                 (tagged? (and (> n 1) (char=? (string-ref name (- n 1)) #\_)))
+                 (core (if tagged? (substring name 0 (- n 1)) name))
+                 (last (string-ref core (- (string-length core) 1)))
+                 (free (lambda (str) (and str (not (member str used)) str)))
+                 (pick (or (free (proof-reader--greek-abbrev core))
+                           (and tagged? (char-alphabetic? last) (free (string (char-downcase last))))
+                           (and tagged? (free (plain (string->symbol core))))
+                           (plain v))))
+            (loop (cdr vs) (cons pick used) (cons (cons v pick) out)))))))
+
+;; a name that ABBREVIATES a Greek letter's name (lam, eps, alp, sig, thet; with digits,
+;; lam1) -> the letter (lambda_1); else #f.  Stricter than `proof-reader--greek-root',
+;; which finds a root anywhere (metric -> eta): here the name must be a prefix of the
+;; letter's own name and start with the root.
+(define (proof-reader--greek-abbrev name)
+  (let* ((split (tex--split-trailing-digits name))
+         (letters (if split (car split) name))
+         (digits (if split (cdr split) "")))
+    (let loop ((rs proof-reader--greek-roots))
+      (cond ((null? rs) #f)
+            ((let* ((root (caar rs))
+                    (tex (cdar rs))
+                    (full (let ((s (substring tex 1 (string-length tex))))   ; drop the backslash
+                            (if (string-prefix? "var" s) (substring s 3 (string-length s)) s))))
+               (and (string-prefix? root letters)
+                    (string-prefix? letters full)))
+             (string-append (cdar rs) (if (string=? digits "") "" (string-append "_{" digits "}"))))
+            (else (loop (cdr rs)))))))
+
 ;; The step lists (the user, 2026-11-15): labels FLUSH LEFT in a box as wide as the widest
 ;; step range of this proof, so every row's text starts at one indent; a claim's block is one
 ;; label column further in.  enumitem's default (labels flush right in a 2.8em box) staggered
@@ -1606,6 +1745,7 @@
      (proof-reader--statement claim)
      "\n\\end{proposition*}\n\n"
      (if *proof-reader-with-types* (implied-types-tex claim) "")
+     (proof-reader--outline claims indexed)
      "\\begin{proof}\n"
      "{\\small\\emph{The numbers in the margin are step numbers of the full proof "
      "(\\texttt{proof-tex}); a range such as 13--15 is several steps shown as one row.  "
@@ -1655,7 +1795,7 @@
                                   (claim-here
                                    (let ((lo (+ (car claim-here) 1)) (hi (cadddr claim-here)))
                                      (string-append
-                                      "\\textbf{Claim " (number->string (cadr claim-here)) "}"
+                                      "\\hypertarget{" (proof-reader--claim-anchor claim-here) "}{\\textbf{Claim " (number->string (cadr claim-here)) "}}"
                                       (cond ((not opens?) "")
                                             ((= lo hi) (string-append " (proved in step " (number->string lo) ")"))
                                             (else (string-append " (proved in steps " (number->string lo)
@@ -2129,15 +2269,17 @@
          ;; name(params) := body, as DEFINITIONS.md writes a functoid
          ;; the body on its own display, row-broken like any statement (a
          ;; one-line \fit of CARD's IOTA body still ran off the page)
-         (string-append "$" (expr->tex (cons h (cadr def))) " :=$"
-                        (proof-reader--display (caddr def)))
+         (fluid-let ((*tex-variable-names*
+                      (proof-reader--own-variable-names (list (cons h (cadr def)) (caddr def)))))
+           (string-append "$" (expr->tex (cons h (cadr def))) " :=$"
+                          (proof-reader--display (caddr def))))
          ;; the defining axiom(s), read as a statement is
          ;; one defining axiom per line (reduce has several: notes-64)
          ;; notes-71 (1): each defining axiom under the display renaming the citation
          ;; uses for the same statement (agent binders `hau', `hap' read u, p in both)
          (proof-tex--join (map (lambda (ax)
                                  (fluid-let ((*tex-variable-names*
-                                              (proof-reader--variable-names (cdr ax) '())))
+                                              (proof-reader--own-variable-names (cdr ax))))
                                    (proof-reader--statement (cdr ax))))
                                (cdr def))
                           "\\par\n"))
@@ -2218,19 +2360,21 @@
                               (library-definitions *library*)))
                    => (lambda (e) (loop (cdr cs) (append defs (list (cons (car e) (cons 'axioms (cdr e))))) props)))
                   (else (loop (cdr cs) defs (cons c props)))))
-          (let ((props (reverse props)))
-            (if (and (null? defs) (null? props))
+          (let ((props (reverse props))
+                (pnote (proof-reader--primitive-note (list source defs))))
+            (if (and (null? defs) (null? props) (string=? pnote ""))
                 ""
                 (fluid-let ((*proof-reader-numbered* (and *proof-reader-cited* #t)))
                   (string-append
                    (if (pair? defs)
                        (string-append "\\section*{Definitions}\n"
                                       (if (proof-reader--has-numeral? source) proof-reader--numeral-note "")
+                                      pnote
                                       (apply string-append
                                              (map (lambda (d) (string-append (proof-reader--definition-tex d)
                                                                              (proof-reader--remarks-tex (car d))))
                                                   defs)))
-                       "")
+                       (if (string=? pnote "") "" (string-append "\\section*{Notation}\n" pnote)))
                    (if (pair? props)
                        (string-append "\\section*{Cited "
                                       (let ((axs? (proof-reader--any-axiom? props)) (prs? (proof-reader--any-prop? props)))
@@ -2384,6 +2528,37 @@
                  "The number classes are nested, $\\mathbb{N} \\subseteq \\mathbb{Z} \\subseteq \\mathbb{Q} \\subseteq \\mathbb{R} \\subseteq \\mathbb{C}$, "
                  "so $0$ is at once a natural, a real and a complex number; "
                  "a natural number is also an ordinal ($\\mathbb{N} \\subseteq \\mathrm{ORD}$).\n\n"))
+;; PRIMITIVE heads (the user, 2026-12-05, r82: "OS isn't defined anywhere").  A primitive
+;; has axioms and no definition, so the Definitions block has no entry for it; a printout
+;; that uses one says what it denotes.  Each row: head, a sample term, what the sample
+;; denotes (its variables named in the prose as the sample prints: a, b as A, B).
+(define proof-reader--primitive-readings
+  '((ord-segment (ord-segment alpha) "is the segment of the ordinal $\\alpha$, the set of the ordinals less than $\\alpha$")
+    (ord-lt (ord-lt beta alpha) "says that the ordinal $\\beta$ is less than the ordinal $\\alpha$")
+    (ord-le (ord-le beta alpha) "says that the ordinal $\\beta$ is at most the ordinal $\\alpha$")
+    (sup-ord (sup-ord a) "is the union of the ordinals in $A$, their least upper bound")
+    (bijection (bijection a b) "is the set of bijections from $A$ onto $B$")
+    (injection (injection a b) "is the set of injections from $A$ into $B$")
+    (dom (dom f) "is the domain of $f$")
+    (res (res f b) "is the restriction of $f$ to $B$")
+    (power (power a) "is the set of the subsets of $A$")
+    (image (image f a) "is the image of $A$ under $f$, the set of the values $f(x)$ for $x \\in A$")))
+(define (proof-reader--primitive-note forms)
+  (let* ((heads (cdr (proof-reader--symbol-occurrences forms)))
+         (rows (filter (lambda (r) (memq (car r) heads)) proof-reader--primitive-readings)))
+    (if (null? rows)
+        ""
+        (string-append
+         "\\noindent\\emph{Notation.} These symbols are primitive, fixed by axioms and not by a definition: "
+         (proof-tex--join
+          (map (lambda (r)
+                 (string-append "$" (fluid-let ((*tex-variable-names* '((a . "A") (b . "B"))))
+                                      (expr->tex (cadr r)))
+                                "$ " (caddr r)))
+               rows)
+          "; ")
+         ".\n\n"))))
+
 (define (proof-reader--any-axiom? props)
   (proof-reader--any (lambda (c) (string=? (proof-reader--cite-noun c) "axiom")) props))
 (define (proof-reader--any-prop? props)

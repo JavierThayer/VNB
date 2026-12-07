@@ -26,9 +26,9 @@
 ;;;     on bundles: precedes-strict-trans, precedes-strict-irreflexive, bundle-send-precedes,
 ;;;     bundle-ssb-precedes; PRECEDES: precedes-intro-strict, precedes-refl, precedes-elim.
 ;;;  5. LEMMA 2.7.  precedes-trans, precedes-antisym, precedes-set, precedes-partial-order
-;;;     (IS-PARTIAL-ORDER of structure-library/order-zorn.scm), finite-strict-minimal (any
-;;;     transitive irreflexive relation: every nonempty finite set has a minimal member, by
-;;;     finite-set-induction), bundle-minimal (every nonempty set of nodes of a bundle has a
+;;;     (IS-PARTIAL-ORDER of structure-library/order-zorn.scm), [finite-strict-minimal, proven
+;;;     here by S-2, moved 2026-12-06 to the core file theorem-library/finite-strict-minimal.scm],
+;;;     bundle-minimal (every nonempty set of nodes of a bundle has a
 ;;;     PRECEDES-STRICT-minimal member, the witness explicit), bundle-minimal-precedes (the same
 ;;;     with the paper's <=: no OTHER member precedes it).
 ;;;  6. LEMMA 2.8 (bundle-minimal-sent), the origination facts (originates-intro,
@@ -984,182 +984,9 @@
                     (ass))))))))))
 (qed 'precedes-partial-order)
 
-;;; MINIMAL ELEMENTS, for any transitive irreflexive relation R on a finite set: by
-;;; finite-set-induction at the class of the sets that are empty or have an R-minimal member.
-;;; The step ADDS a point x to S: if S is empty x is minimal; else S has a minimal m, and
-;;; either [x, m] in R -- then x is minimal in S u {x} (a z in S with [z, x] in R would give
-;;; [z, m] in R) -- or m stays minimal.
-
-;; The class, with R the relation (a symbol in context).
-(define (ssl-min-prop r xs)
-  `(IMPLIES (FORSOME mnw_ (IN mnw_ ,xs))
-            (FORSOME mnm_ (AND (IN mnm_ ,xs) (FORALL mnz_ (IMPLIES (IN mnz_ ,xs) (NOT (IN (LIST mnz_ mnm_) ,r))))))))
-(define (ssl-min-class r) `(COMP mnx_ ,(ssl-min-prop r 'mnx_)))
-
-;; With (IN z (UNION S (PAIR x x))) and (IN x SET) in context: ON-S with (IN z S), ON-EQ
-;; with (= z x).
-(define (ssl-union-cases! z ss x on-s on-eq)
-  (let* ((mem `(IN ,z (UNION ,ss (PAIR ,x ,x))))
-         (o `(OR (IN ,z ,ss) (IN ,z (PAIR ,x ,x)))))
-    (dk-have! o (lambda () (fact 'union-membership ss `(PAIR ,x ,x) z) (ssl-keep-prop! (iff-for mem) mem)))
-    (dk-each-leaf! (lambda () (ai o))
-      (lambda ()
-        (if (dk-asm? `(IN ,z ,ss))
-            (on-s)
-            (begin (fact 'pair-self-eq x z) (on-eq)))))))
-
-;; The goal (IN v (UNION S (PAIR x x))) from (IN v S), or v = x with (IN x SET).
-(define (ssl-union-in! v ss x)
-  (let ((g `(IN ,v (UNION ,ss (PAIR ,x ,x)))))
-    (fact 'union-membership ss `(PAIR ,x ,x) v)
-    (if (dk-asm? `(IN ,v ,ss))
-        (ssl-keep-prop! (iff-for g) `(IN ,v ,ss))
-        (begin (fact 'pair-self-member x)
-               (ssl-keep-prop! (iff-for g) `(IN ,x (PAIR ,x ,x)))))))
-
-;; With (= z x) and the formula F(z) in context, land F(x) (no hypothesis-side subst: the
-;; implication F(z) => F(x) is proved by rewriting z to x in its goal).
-(define (ssl-transport! fz z x)
-  (let* ((fx (subst-free z x fz))
-         (imp `(IMPLIES ,fz ,fx)))
-    (dk-have! imp (lambda () (subst `(= ,z ,x)) (di) (ass)))
-    (detach! imp)
-    fx))
-
-(sp (make-wff '(FORALL R (IMPLIES (FORALL x (FORALL y (FORALL z (IMPLIES (IN (LIST x y) R)
-                                   (IMPLIES (IN (LIST y z) R) (IN (LIST x z) R))))))
-   (IMPLIES (FORALL x (NOT (IN (LIST x x) R)))
-     (FORALL S (IMPLIES (IN S SET) (IMPLIES (IN (CARD S) NN) (IMPLIES (FORSOME w (IN w S))
-       (FORSOME m (AND (IN m S) (FORALL z (IMPLIES (IN z S) (NOT (IN (LIST z m) R)))))))))))))))
-(let* ((landed (dk-peel!))
-       (g0 (dk-goal))
-       (ss (caddr (cadr (caddr g0))))                   ; read S off (FORSOME m (AND (IN m S) ...))
-       (h-trans (find-first (lambda (f) (and (dk-head-is? f 'FORALL) (dk-contains? f 'IMPLIES))) landed))
-       (h-irr (find-first (lambda (f) (and (dk-head-is? f 'FORALL) (not (dk-contains? f 'IMPLIES)))) landed))
-       (r (caddr (cadr (caddr h-irr))))                  ; (FORALL x (NOT (IN (LIST x x) R)))
-       (cc (ssl-min-class r))
-       (ind0 (lookup-theorem 'finite-set-induction))
-       (ind (subst-free (quantifier-var ind0) cc (quantifier-body ind0)))
-       (prem (cadr ind))
-       (h-base (cadr prem))
-       (h-step (caddr prem)))
-  ;; base: the empty set has no member
-  (dk-have! h-base
-    (lambda ()
-      (dk-each-leaf! (lambda () (comp-mi))
-        (lambda ()
-          (if (dk-head-is? (dk-goal) 'IN)
-              (begin (fact 'empty-set-is-set) (ass))
-              (begin
-                (di)
-                (let* ((ex (dk-pick (lambda (f) (dk-head-is? f 'FORSOME)) "the member"))
-                       (w (dk-skolem! ex)))
-                  (fact 'empty-set-has-no-members w)
-                  (ai `(NOT (IN ,w EMPTY-SET))))))))))
-  ;; step: S finite with the property, x a new point
-  (dk-have! h-step
-    (lambda ()
-      (dk-peel!)
-      (dk-split-all!)
-      (let* ((g (dk-goal))                                   ; (IN (UNION S (PAIR x x)) C)
-             (un (cadr g)) (s1 (cadr un)) (x (cadr (caddr un))))
-        (comp-me `(IN ,s1 ,cc))
-        (dk-each-leaf! (lambda () (comp-mi))
-          (lambda ()
-            (if (dk-head-is? (dk-goal) 'IN)
-                ;; S u {x} is a set
-                (begin
-                  (ssl-have-and! `(IN ,x SET) `(IN ,x SET))
-                  (fact 'pairing x x)
-                  (ssl-have-and! `(IN ,s1 SET) `(IN (PAIR ,x ,x) SET))
-                  (fact 'union-set-closure s1 `(PAIR ,x ,x))
-                  (ass))
-                ;; the property at S u {x}
-                (begin
-                  (di)
-                  (let ((nonempty `(FORSOME mnw_ (IN mnw_ ,s1)))
-                        (min-of (lambda (m)                 ; claim: m is minimal in S u {x}
-                                  `(FORALL mnz_ (IMPLIES (IN mnz_ ,un) (NOT (IN (LIST mnz_ ,m) ,r)))))))
-                    (use-em nonempty
-                      ;; S nonempty: its minimal m0
-                      (lambda ()
-                        (let* ((pS (dk-pick (lambda (f) (and (dk-head-is? f 'IMPLIES) (alpha-equiv? (cadr f) nonempty)))
-                                            "the property at S"))
-                               (ex (dk-landed-1 (lambda () (detach! pS))))
-                               (m0 (dk-skolem! ex))
-                               (minS (dk-pick (lambda (f) (and (dk-head-is? f 'FORALL) (dk-contains? f m0)))
-                                              "m0 minimal in S")))
-                          (use-em `(IN (LIST ,x ,m0) ,r)
-                            ;; [x, m0] in R: x is minimal
-                            (lambda ()
-                              (ew x)
-                              (dk-conj-close!
-                                (lambda ()
-                                  (if (dk-head-is? (dk-goal) 'IN)
-                                      (ssl-union-in! x s1 x)
-                                      (begin
-                                        (dk-peel!)
-                                        (di)                         ; [z, x] in R; goal FALSITY
-                                        (let ((z (cadr (cadr (find-first (lambda (f) (and (dk-head-is? f 'IN) (dk-head-is? (cadr f) 'LIST)
-                                                                                         (equal? (caddr (cadr f)) x) (equal? (caddr f) r)))
-                                                                          (dk-asms))))))
-                                          (ssl-union-cases! z s1 x
-                                            (lambda ()
-                                              (dk-apply! h-trans z x m0)
-                                              (ai (dk-apply! minS z)))
-                                            (lambda ()
-                                              (ssl-transport! `(IN (LIST ,z ,x) ,r) z x)
-                                              (ai (dk-apply! h-irr x))))))))))
-                            ;; [x, m0] not in R: m0 stays minimal
-                            (lambda ()
-                              (ew m0)
-                              (dk-conj-close!
-                                (lambda ()
-                                  (if (dk-head-is? (dk-goal) 'IN)
-                                      (ssl-union-in! m0 s1 x)
-                                      (begin
-                                        (dk-peel!)
-                                        (let ((z (cadr (find-first (lambda (f) (and (dk-head-is? f 'IN) (equal? (caddr f) un)))
-                                                                   (dk-asms)))))
-                                          (ssl-union-cases! z s1 x
-                                            (lambda () (dk-apply! minS z) (ass))
-                                            (lambda ()
-                                              (dk-have! `(IMPLIES (NOT (IN (LIST ,x ,m0) ,r)) (NOT (IN (LIST ,z ,m0) ,r)))
-                                                (lambda () (subst `(= ,z ,x)) (di) (ass)))
-                                              (detach! `(IMPLIES (NOT (IN (LIST ,x ,m0) ,r)) (NOT (IN (LIST ,z ,m0) ,r))))
-                                              (ass))))))))))))
-                      ;; S empty: x is minimal
-                      (lambda ()
-                        (ew x)
-                        (dk-conj-close!
-                          (lambda ()
-                            (if (dk-head-is? (dk-goal) 'IN)
-                                (ssl-union-in! x s1 x)
-                                (begin
-                                  (dk-peel!)
-                                  (let ((z (cadr (find-first (lambda (f) (and (dk-head-is? f 'IN) (equal? (caddr f) un)))
-                                                             (dk-asms)))))
-                                    (ssl-union-cases! z s1 x
-                                      (lambda ()
-                                        (dk-have! nonempty (lambda () (ew z) (ass)))
-                                        (ai `(NOT ,nonempty)))
-                                      (lambda ()
-                                        (dk-have! `(IMPLIES (NOT (IN (LIST ,x ,x) ,r)) (NOT (IN (LIST ,z ,x) ,r)))
-                                          (lambda () (subst `(= ,z ,x)) (di) (ass)))
-                                        (dk-apply! h-irr x)
-                                        (detach! `(IMPLIES (NOT (IN (LIST ,x ,x) ,r)) (NOT (IN (LIST ,z ,x) ,r))))
-                                        (ass))))))))))))))))))
-  (dk-have! prem (lambda () (dk-conj-close! (lambda () (ass)))))
-  (ssl-have-and! `(IN ,ss SET) `(IN (CARD ,ss) NN))
-  (let* ((all (dk-cite! 'finite-set-induction cc))
-         (inS (dk-apply! all ss)))
-    (comp-me inS)
-    (dk-apply! (dk-pick (lambda (f) (and (dk-head-is? f 'IMPLIES) (dk-head-is? (cadr f) 'FORSOME)
-                                         (dk-contains? (cadr f) ss)))
-                        "the property at S")
-               )
-    (dk-ass!)))
-(qed 'finite-strict-minimal)
+;;; MINIMAL ELEMENTS: finite-strict-minimal (any transitive irreflexive relation: every nonempty
+;;; finite set has a minimal member) moved to the core file theorem-library/finite-strict-minimal.scm
+;;; (Sylvester-Gallai port, batch 0, G4, 2026-12-06); bundle-minimal below cites it there.
 
 ;;; LEMMA 2.7 (iii): every nonempty set of nodes of a bundle has a PRECEDES-STRICT-minimal
 ;;; member.  The finiteness used is CARD(BNODES) in NN, inherited by S (card-subset-nn).
@@ -1401,6 +1228,6 @@
             bundle-ssb-closed bundle-acyclic bundle-send-nodes ps-in-box ps-least ps-send
             ps-ssb ps-trans precedes-strict-trans precedes-strict-irreflexive bundle-send-precedes
             bundle-ssb-precedes precedes-intro-strict precedes-refl precedes-elim ps-last-step precedes-trans
-            precedes-antisym precedes-set precedes-partial-order finite-strict-minimal bundle-minimal
+            precedes-antisym precedes-set precedes-partial-order bundle-minimal
             bundle-minimal-precedes bundle-minimal-sent originates-elim originates-intro originates-sent
             originates-no-earlier originates-unique bundle-minimal-originates))

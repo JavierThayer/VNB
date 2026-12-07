@@ -9854,3 +9854,1270 @@
             (error "dk-list-guard!: no (IN L (TUPLES A)) in context for" ll))
         (fact 'tuples-in-tuples-set (cadr (caddr h)) ll)
         want)))))
+
+;;; =======================================================================
+;;; (zz-ineq [PREMISE ...]) -- LINEAR ARITHMETIC OVER THE INTEGERS.
+;;;
+;;; `ineq' decides linear order over RR, and over RR  a <= x <= a + 1  does not
+;;; give  x = a or x = a + 1  (x = a + 1/2).  What is missing is discreteness,
+;;; which zz-order.scm states in the form a linear procedure can use:
+;;; zz-lt-succ-le, a < b => a + 1 <= b for integers a, b.  zz-ineq is `ineq'
+;;; with that fact supplied, in four steps:
+;;;
+;;;   1. PEEL.  A goal headed FORALL / IMPLIES is peeled (dk-peel!); the
+;;;      conjunctions of order facts in the context are split.
+;;;   2. LIFT.  Every atom of the goal and of the context's order facts that the
+;;;      context types in ZZ or NN is typed in RR (zz-in-rr, nn-in-rr); an NN
+;;;      atom also gets 0 <= t (nn-zero-le).
+;;;   3. DISJUNCTIONS.  A goal  A or B  is split on A (use-em): the A branch
+;;;      closes by `ass', the NOT A branch proves B, recursively -- so
+;;;      x = c0 or ... or x = ck  becomes one equation per branch.  A goal NOT P
+;;;      assumes P (di) and refutes it; a conjunction is split (di).
+;;;   4. CLOSE, at an atomic goal.  NOT (s < t) and NOT (s <= t) become t <= s
+;;;      and t < s (rr-not-lt-ge, rr-not-le-lt); every strict s < t between
+;;;      integer terms becomes s + 1 <= t (zz-lt-succ-le); `ineq' is tried (on
+;;;      FALSITY, `dk-absurd!').  If it fails, a disequation NOT (s = t) between
+;;;      integer terms is split by rr-lt-trichotomy -- the case s = t refutes it,
+;;;      the two strict cases are strengthened -- and step 4 runs on each branch.
+;;;
+;;; An integer term is a numeral, a term typed (IN t ZZ) or (IN t NN) in
+;;; context, or + - * of integer terms; a compound one is typed by `dk-type!'.
+;;; The run is a TRANSACTION (`dk--transaction'): kept when it closes the goal,
+;;; otherwise undone, and a `;VNB warning' says what was tried and where it
+;;; stopped.  Every step is an ordinary recorded tactic (di, ai, use-em, fact,
+;;; ineq, ass, focus), so the page replays it and nothing enters the trusted
+;;; base.  PREMISEs -- formulas in context, as for `dk-ineq!' -- restrict the
+;;; order facts handed to `ineq' to the ones named plus the ones zz-ineq
+;;; derives; with none, every order fact whose atoms are typed in RR is passed.
+
+(define *zzi-log* '())                  ; what the current run did, newest first
+(define *zzi-stops* '())                ; where branches stopped, newest first
+(define *zzi-splits* 0)                 ; disequation splits in the current run
+(define *zzi-max-splits* 8)
+
+(define (zzi--note! . parts) (set! *zzi-log* (cons (apply string-append parts) *zzi-log*)))
+(define (zzi--str f) (expression->string f))
+
+(define (zzi--rel? f)
+  (and (pair? f) (memq (car f) '(< <= = > >=)) (= (length f) 3)))
+
+;; the maximal non-arithmetic subterms of E
+(define (zzi--atoms e acc)
+  (cond ((number? e) acc)
+        ((and (pair? e) (memq (car e) '(+ - * < <= = > >= NOT AND OR IMPLIES)))
+         (fold-left (lambda (a s) (zzi--atoms s a)) acc (cdr e)))
+        ((member e acc) acc)
+        (#t (cons e acc))))
+
+(define (zzi--int? t)
+  (cond ((number? t) (and (exact? t) (integer? t)))
+        ((and (pair? t) (memq (car t) '(+ - *)) (pair? (cdr t)))
+         (every zzi--int? (cdr t)))
+        (#t (or (dk-asm? (list 'IN t 'ZZ)) (dk-asm? (list 'IN t 'NN))))))
+
+(define (zzi--certified? f)
+  (every (lambda (a) (dk-asm? (list 'IN a 'RR))) (zzi--atoms f '())))
+
+;; an optional step: kept if THUNK runs without error, otherwise undone
+(define (zzi--attempt! what thunk)
+  (or (dk--transaction (lambda () (thunk) #t))
+      (begin (zzi--note! "could not " what) #f)))
+
+(define (zzi--ground-true? f) (eq? #t (vnb-guard (lambda () (arith-eval-formula f)))))
+
+(define (zzi--rr! t)
+  (let ((typ (list 'IN t 'RR)))
+    (cond ((dk-asm? typ) #t)
+          ((and (number? t) (zzi--ground-true? typ)) #t)
+          ((dk-asm? (list 'IN t 'ZZ)) (dk-cite! 'zz-in-rr t))
+          ((dk-asm? (list 'IN t 'NN)) (dk-cite! 'nn-in-rr t))
+          (#t (dk-type! t 'RR)))))
+
+(define (zzi--zz! t)
+  (let ((typ (list 'IN t 'ZZ)))
+    (cond ((dk-asm? typ) #t)
+          ((and (number? t) (zzi--ground-true? typ)) #t)
+          ((dk-asm? (list 'IN t 'NN)) (dk-cite! 'nn-subset-zz t))
+          (#t (dk-type! t 'ZZ)))))
+
+;; step 2 over the atoms of the goal and of every order fact (bare or negated)
+(define (zzi--lift!)
+  (let* ((fs (cons (dk-goal)
+                   (filter (lambda (f) (or (zzi--rel? f)
+                                           (and (pair? f) (eq? (car f) 'NOT) (zzi--rel? (cadr f)))))
+                           (dk-asms))))
+         (atoms (reverse (fold-left (lambda (a f) (zzi--atoms f a)) '() fs))))
+    (for-each
+     (lambda (a)
+       (cond ((dk-asm? (list 'IN a 'NN))
+              (if (not (dk-asm? (list 'IN a 'RR)))
+                  (if (zzi--attempt! (string-append "type " (zzi--str a) " in RR")
+                                    (lambda () (dk-cite! 'nn-in-rr a)))
+                      (zzi--note! "lifted " (zzi--str a) " (NN) to RR")))
+              (if (not (dk-asm? (list '<= 0 a)))
+                  (zzi--attempt! (string-append "land 0 <= " (zzi--str a))
+                                (lambda () (dk-cite! 'nn-zero-le a)))))
+             ((and (dk-asm? (list 'IN a 'ZZ)) (not (dk-asm? (list 'IN a 'RR))))
+              (if (zzi--attempt! (string-append "type " (zzi--str a) " in RR")
+                                (lambda () (dk-cite! 'zz-in-rr a)))
+                  (zzi--note! "lifted " (zzi--str a) " (ZZ) to RR")))))
+     atoms)))
+
+;; step 1's split: every conjunction in context all of whose leaves are order
+;; facts, memberships or negations
+(define (zzi--arith-and? f)
+  (and (pair? f) (eq? (car f) 'AND)
+       (every (lambda (c) (or (zzi--arith-and? c)
+                              (zzi--rel? c)
+                              (and (pair? c) (memq (car c) '(IN NOT)))))
+              (cdr f))))
+
+(define (zzi--peel!)
+  (let ((g (dk-goal)))
+    (if (and (pair? g) (memq (car g) '(FORALL IMPLIES)))
+        (begin (dk-peel!) (zzi--note! "peeled the goal"))))
+  (let ((ands (filter zzi--arith-and? (dk-asms))))
+    (if (pair? ands) (dk-split-all! ands))))
+
+;; NOT (s < t) => t <= s,  NOT (s <= t) => t < s
+(define (zzi--negations!)
+  (for-each
+   (lambda (f)
+     (if (and (pair? f) (eq? (car f) 'NOT) (zzi--rel? (cadr f)) (memq (car (cadr f)) '(< <=)))
+         (let* ((r (cadr f)) (s (cadr r)) (t (caddr r))
+                (want (if (eq? (car r) '<) (list '<= t s) (list '< t s)))
+                (thm  (if (eq? (car r) '<) 'rr-not-lt-ge 'rr-not-le-lt)))
+           (if (not (dk-asm? want))
+               (if (zzi--attempt! (string-append "turn " (zzi--str f) " into " (zzi--str want))
+                                 (lambda () (zzi--rr! s) (zzi--rr! t)
+                                         (dk-cite! thm s t)
+                                         (if (not (dk-asm? want)) (error "zz-ineq: not landed" want))))
+                   (zzi--note! (zzi--str f) " gives " (zzi--str want) " (" (symbol->string thm) ")"))))))
+   (dk-asms)))
+
+;; s < t between integer terms => s + 1 <= t; returns the facts landed
+(define (zzi--strengthen!)
+  (let loop ((as (dk-asms)) (acc '()))
+    (if (null? as)
+        acc
+        (let ((f (car as)))
+          (if (and (pair? f) (eq? (car f) '<) (= (length f) 3)
+                   (zzi--int? (cadr f)) (zzi--int? (caddr f)))
+              (let* ((s (cadr f)) (t (caddr f))
+                     (want (list '<= (list '+ s 1) t)))
+                (cond ((dk-asm? want) (loop (cdr as) (cons want acc)))
+                      ((zzi--attempt! (string-append "strengthen " (zzi--str f))
+                                     (lambda () (zzi--zz! s) (zzi--zz! t)
+                                             (dk-cite! 'zz-lt-succ-le s t)
+                                             (if (not (dk-asm? want)) (error "zz-ineq: not landed" want))))
+                       (zzi--note! (zzi--str f) " gives " (zzi--str want) " (zz-lt-succ-le)")
+                       (loop (cdr as) (cons want acc)))
+                      (#t (loop (cdr as) acc))))
+              (loop (cdr as) acc))))))
+
+;; the order facts handed to ineq, as formulas
+(define (zzi--premises prems derived)
+  (if (pair? prems)
+      (filter dk-asm? (append prems derived))
+      (filter (lambda (f) (and (zzi--rel? f) (zzi--certified? f))) (dk-asms))))
+
+(define (zzi--try-close! forms)
+  (let ((leaf (proof-state-focus *ps*)))
+    (dk--transaction
+     (lambda ()
+       (if (eq? (dk-goal) 'FALSITY)
+           (apply dk-absurd! forms)
+           (apply dk-ineq! forms))
+       (sequent-node-grounded? leaf)))))
+
+(define (zzi--stop! why)
+  (set! *zzi-stops*
+        (cons (string-append "at goal " (zzi--str (dk-goal)) ": " why) *zzi-stops*)))
+
+;; step 4
+(define (zzi--close! prems done)
+  (zzi--negations!)
+  (zzi--lift!)
+  (let* ((derived (zzi--strengthen!))
+         (forms   (zzi--premises prems derived)))
+    (cond
+     ((zzi--try-close! forms) #t)
+     (#t
+      (let ((diseq (find-first
+                    (lambda (f) (and (pair? f) (eq? (car f) 'NOT)
+                                     (pair? (cadr f)) (eq? (car (cadr f)) '=)
+                                     (= (length (cadr f)) 3)
+                                     (not (member f done))
+                                     (zzi--int? (cadr (cadr f))) (zzi--int? (caddr (cadr f)))))
+                    (dk-asms))))
+        (cond
+         ((and diseq (< *zzi-splits* *zzi-max-splits*))
+          (let ((s (cadr (cadr diseq))) (t (caddr (cadr diseq))))
+            (set! *zzi-splits* (+ *zzi-splits* 1))
+            (if (zzi--attempt! (string-append "type the sides of " (zzi--str diseq) " in RR")
+                              (lambda () (zzi--rr! s) (zzi--rr! t)))
+                (begin
+                  (zzi--note! "split " (zzi--str diseq) " into " (zzi--str (list '< s t))
+                             " / " (zzi--str (list '< t s)) " (rr-lt-trichotomy)")
+                  (dk-cite! 'rr-lt-trichotomy s t)
+                  (dk-use-cases-open! (list (list '< s t) (list '= s t) (list '< t s))
+                    (lambda () (zzi--close! prems (cons diseq done)))
+                    (lambda () (ai diseq))
+                    (lambda () (zzi--close! prems (cons diseq done)))))
+                (zzi--stop! (string-append "ineq fails, and the sides of "
+                                          (zzi--str diseq) " cannot be typed in RR")))))
+         (diseq (zzi--stop! "ineq fails, and the split limit is reached"))
+         (#t
+          (let ((uncert (filter (lambda (a) (not (dk-asm? (list 'IN a 'RR))))
+                                (zzi--atoms (dk-goal) '()))))
+            (zzi--stop!
+             (string-append
+              "ineq fails on the order facts {"
+              (let join ((fs forms) (acc ""))
+                (if (null? fs) acc
+                    (join (cdr fs) (string-append acc (if (string-null? acc) "" ", ")
+                                                  (zzi--str (car fs))))))
+              "}"
+              (if (pair? uncert)
+                  (string-append "; not typed in RR: "
+                                 (let join ((ts uncert) (acc ""))
+                                   (if (null? ts) acc
+                                       (join (cdr ts) (string-append acc (if (string-null? acc) "" ", ")
+                                                                     (zzi--str (car ts)))))))
+                  "")
+              "; no integer disequation is left to split"))))))))))
+
+;; step 3
+(define (zzi--solve! prems)
+  (let ((g (dk-goal)))
+    (cond
+     ((and (pair? g) (eq? (car g) 'OR) (= (length g) 3)
+           (not (and (pair? (cadr g)) (eq? (car (cadr g)) 'OR))))
+      (let ((a (cadr g)))
+        (cond ((dk-asm? a) (oi-l) (ass))
+              ((dk-asm? (list 'NOT a)) (oi-r) (zzi--solve! prems))
+              (#t
+               (zzi--note! "split on " (zzi--str a))
+               (let* ((r  (use-em a))
+                      (cs (cdr (assq 'cases r))))
+                 (for-each (lambda (mc body)
+                             (if (not (sequent-node-grounded? (cdr mc)))
+                                 (begin (dk-focus! (cdr mc)) (body))))
+                           cs
+                           (list (lambda () (oi-l) (ass))
+                                 (lambda () (oi-r) (zzi--solve! prems)))))))))
+     ((and (pair? g) (eq? (car g) 'AND))
+      (for-each (lambda (n)
+                  (if (not (sequent-node-grounded? n))
+                      (begin (dk-focus! n) (zzi--solve! prems))))
+                (dk-opened (lambda () (di)))))
+     ((and (pair? g) (eq? (car g) 'NOT))
+      (di)
+      (zzi--close! prems '()))
+     (#t (zzi--close! prems '())))))
+
+(define (zz-ineq . prems0)
+  (if (not (and (proof-state? *ps*) (not (proof-done? *ps*))))
+      (begin (vnb--print-warning "zz-ineq: no open goal") #f)
+      (let ((leaf  (proof-state-focus *ps*))
+            (g0    (dk-goal))
+            (prems (map ->raw-formula prems0)))
+        (set! *zzi-log* '()) (set! *zzi-stops* '()) (set! *zzi-splits* 0)
+        (if (dk--transaction
+             (lambda () (zzi--peel!) (zzi--solve! prems) (sequent-node-grounded? leaf)))
+            (begin (show) #t)
+            (let ((ints (filter zzi--int? (zzi--atoms g0 '()))))
+              (vnb--print-warning
+               (apply string-append
+                      "zz-ineq: the goal is not closed; nothing changed.  "
+                      (if (and (null? ints) (not (memq (car (if (pair? g0) g0 '(#f))) '(FORALL IMPLIES))))
+                          "No atom of the goal is typed in ZZ or NN in context -- over RR use (ineq).  "
+                          "")
+                      "Tried: "
+                      (let join ((ss (reverse *zzi-log*)) (acc ""))
+                        (if (null? ss) (if (string-null? acc) "nothing" acc)
+                            (join (cdr ss) (string-append acc (if (string-null? acc) "" "; ") (car ss)))))
+                      ".  Stopped "
+                      (let join ((ss (reverse *zzi-stops*)) (acc ""))
+                        (if (null? ss) (if (string-null? acc) "before closing (an error in a step)" acc)
+                            (join (cdr ss) (string-append acc (if (string-null? acc) "" "; and ") (car ss)))))
+                      (list ".")))
+              #f)))))
+
+
+;;; =======================================================================
+;;; (normalize) -- ONE SPELLING PER ATOM, SO THAT `prop' SEES IT.
+;;;
+;;; `prop' compares atoms up to alpha and nothing more: to it  0 = x  and
+;;; x = 0, or  not(1 < x)  and  x <= 1, are unrelated propositions, and a leaf
+;;; whose only mismatch is how an atom is written is declined.  normalize
+;;; rewrites the atoms of the context and of the goal to one normal form, so
+;;; that (normalize) (prop) closes such a leaf.
+;;;
+;;; The normal form of an atom, wherever it sits inside AND / OR / NOT /
+;;; IMPLIES / IFF (a FORALL or FORSOME is one opaque atom, as in prop):
+;;;
+;;;   1. EQUATION s = t, alone or inside a NOT.  A CLOSED side (a numeral, a
+;;;      registered constant, or an application of a registered head to closed
+;;;      arguments) goes on the right when the other side is not closed; else a
+;;;      bare symbol goes on the left when the other side is not one; else the
+;;;      side whose printed form sorts first goes on the left.  0 = x  becomes
+;;;      x = 0.  Bridge: eq-sym, both ways.
+;;;   2. NEGATED ORDER.  not(s < t)  becomes  t <= s  and  not(s <= t)  becomes
+;;;      t < s, when s and t are typed in RR: in context, as a numeral, through
+;;;      ZZ or NN (zz-in-rr, nn-in-rr), or by a typing plan (dk-type!).  Without
+;;;      the typing the atom is left as it is and the report says so.  Bridges:
+;;;      rr-not-lt-ge / rr-not-le-lt one way, rr-lt-not-le the other.
+;;;
+;;; s < t and s <= t are not reoriented.  s > t and s >= t are read but no
+;;; library lemma relates them to < and <=, so they are left as they are and
+;;; reported.
+;;;
+;;; A HYPOTHESIS H whose normal form H' differs gets H' beside it (H stays):
+;;; `have!' cuts H', and its side goal is closed by citing the bridges for the
+;;; atoms that changed and running `prop' (or `ass' when a bridge landed H'
+;;; outright).  The GOAL G, when its normal form G' differs, is replaced by G'
+;;; through a `cut': the branch that assumes G' proves G the same way, and the
+;;; focus is left on G'.  When G' is already in context that branch is the
+;;; whole leaf, and the goal closes.  When a hypothesis normalizes to the goal
+;;; itself, a cut of it would loop, so its bridges close the goal in place.
+;;;
+;;; The run is a TRANSACTION (`dk--transaction'): kept as a whole or undone.
+;;; Inside it each formula is its own transaction, so a formula whose bridge
+;;; cannot be landed is reported and the others still go through.  Every step
+;;; is an ordinary recorded tactic (cut, focus, fact, ass, prop), so the page
+;;; replays it and nothing enters the trusted base.  The report names each
+;;; rewrite, each hypothesis added, the new goal, and each atom left alone;
+;;; with nothing to do it says so and changes nothing.  The value is an alist
+;;; ((rewrites (OLD . NEW) ...) (added H' ...) (goal . G'-or-#f) (skipped ...)),
+;;; or 'unchanged.
+
+(define (nmz--str f) (expression->string f))
+
+(define (nmz--join strs sep)
+  (let loop ((ss strs) (acc ""))
+    (if (null? ss) acc
+        (loop (cdr ss) (string-append acc (if (string-null? acc) "" sep) (car ss))))))
+
+;; a term with no variables: a numeral, a registered constant, or a registered
+;; head applied to closed arguments
+(define (nmz--closed? t)
+  (cond ((number? t) #t)
+        ((symbol? t) (and (constant-head? t) #t))
+        ((pair? t)
+         (and (if (symbol? (car t)) (and (constant-head? (car t)) #t) (nmz--closed? (car t)))
+              (every nmz--closed? (cdr t))))
+        (#t #f)))
+
+;; #t when (= s t) is to be written (= t s)
+(define (nmz--swap? s t)
+  (let ((cs (nmz--closed? s)) (ct (nmz--closed? t)))
+    (cond ((and cs (not ct)) #t)
+          ((and ct (not cs)) #f)
+          ((and (symbol? t) (not (symbol? s))) #t)
+          ((and (symbol? s) (not (symbol? t))) #f)
+          (#t (string<? (nmz--str t) (nmz--str s))))))
+
+;; can T be typed in RR from the focus context?  Pure: nothing is landed.
+(define (nmz--rr-typable? t)
+  (or (dk-asm? (list 'IN t 'RR))
+      (and (number? t) (zzi--ground-true? (list 'IN t 'RR)))
+      (dk-asm? (list 'IN t 'ZZ))
+      (dk-asm? (list 'IN t 'NN))
+      (and (dk--silently (lambda () (type-term--plan t 'RR))) #t)))
+
+;; the normal form of F; NOTE! receives one record per atom met:
+;;   (eq OLD NEW s t)  (nlt OLD NEW s t)  (nle OLD NEW s t)  (skip OLD WHY)
+(define (nmz--walk f note!)
+  (cond
+   ((not (pair? f)) f)
+   ((memq (car f) '(AND OR IMPLIES IFF))
+    (cons (car f) (map (lambda (g) (nmz--walk g note!)) (cdr f))))
+   ((and (eq? (car f) 'NOT) (= (length f) 2))
+    (let ((r (cadr f)))
+      (if (and (pair? r) (memq (car r) '(< <=)) (= (length r) 3))
+          (let* ((s (cadr r)) (t (caddr r))
+                 (untyped (filter (lambda (u) (not (nmz--rr-typable? u))) (list s t))))
+            (if (null? untyped)
+                (let ((new (if (eq? (car r) '<) (list '<= t s) (list '< t s))))
+                  (note! (list (if (eq? (car r) '<) 'nlt 'nle) f new s t))
+                  new)
+                (begin
+                  (note! (list 'skip f (string-append
+                                        (nmz--join (map nmz--str untyped) ", ")
+                                        " not typed in RR (nor in ZZ or NN) in context")))
+                  f)))
+          (list 'NOT (nmz--walk r note!)))))
+   ((and (eq? (car f) '=) (= (length f) 3))
+    (let ((s (cadr f)) (t (caddr f)))
+      (if (nmz--swap? s t)
+          (let ((new (list '= t s)))
+            (note! (list 'eq f new s t))
+            new)
+          f)))
+   ((and (memq (car f) '(> >=)) (= (length f) 3))
+    (note! (list 'skip f "no library lemma relates > and >= to < and <="))
+    f)
+   (#t f)))
+
+;; (F' RECORDS): the normal form and the records, in order met
+(define (nmz--normal-form f)
+  (let* ((recs '())
+         (f2 (nmz--walk f (lambda (r) (set! recs (cons r recs))))))
+    (list f2 (reverse recs))))
+
+(define (nmz--rewrite? r) (memq (car r) '(eq nlt nle)))
+
+;; land the bridge facts for one rewrite record, in the focus context
+(define (nmz--bridge! r)
+  (let ((kind (car r)) (s (list-ref r 3)) (t (list-ref r 4)))
+    (case kind
+      ((eq)  (dk-cite! 'eq-sym s t)
+             (dk-cite! 'eq-sym t s))
+      ((nlt) (zzi--rr! s) (zzi--rr! t)
+             (dk-cite! 'rr-not-lt-ge s t)
+             (dk-cite! 'rr-lt-not-le s t))
+      ((nle) (zzi--rr! s) (zzi--rr! t)
+             (dk-cite! 'rr-not-le-lt s t)
+             (dk-cite! 'rr-lt-not-le t s)))))
+
+;; close the focus leaf, whose goal differs from a context formula only by the
+;; rewrites RECS, by their bridges and prop
+(define (nmz--close-by-bridges! recs)
+  (let ((leaf (proof-state-focus *ps*)))
+    (for-each nmz--bridge! recs)
+    (if (not (sequent-node-grounded? leaf))
+        (if (dk-asm? (dk-goal)) (ass) (prop)))
+    (if (not (sequent-node-grounded? leaf))
+        (error "normalize: the bridges and prop did not close" (nmz--str (dk-goal))))))
+
+;; run THUNK as its own transaction: #t when kept, else the reason it failed
+(define (nmz--try! thunk)
+  (let ((why #f))
+    (if (dk--transaction
+         (lambda ()
+           (call-with-current-continuation
+            (lambda (k)
+              (with-exception-handler
+               (lambda (e)
+                 (set! why (if (condition? e) (condition/report-string e) "a step failed"))
+                 (k #f))
+               (lambda () (thunk) #t))))))
+        #t
+        (or why "a step failed"))))
+
+;; H' beside H
+(define (nmz--add-hyp! h2 recs)
+  (have! h2 (lambda () (nmz--close-by-bridges! recs))))
+
+;; replace the goal G by G2; 'closed when G2 was in context, else 'replaced
+(define (nmz--replace-goal! g2 recs)
+  (if (dk-asm? g2)
+      (begin (nmz--close-by-bridges! recs) 'closed)
+      (let* ((new  (dk-opened (lambda () (cut g2))))
+             (side (or (any-pred (lambda (s) (alpha-equiv? (dk-goal-of s) g2)) new)
+                       (error "normalize: the cut opened no leaf for" (nmz--str g2))))
+             (main (or (any-pred (lambda (s) (not (eq? s side))) new)
+                       (error "normalize: the cut opened no main branch for" (nmz--str g2)))))
+        (dk-focus! main)
+        (nmz--close-by-bridges! recs)
+        (dk-focus! side)
+        'replaced)))
+
+(define (nmz--say . lines)
+  (if (not *vnb-quiet*)
+      (for-each (lambda (l) (display ";; normalize: ") (display l) (newline)) lines)))
+
+(define (normalize)
+  (cond
+   ((not (and (proof-state? *ps*) (not (proof-done? *ps*))
+              (proof-state-focus *ps*)
+              (not (sequent-node-grounded? (proof-state-focus *ps*)))))
+    (vnb--print-warning "normalize: no open goal")
+    #f)
+   (#t
+    (let* ((g      (dk-goal))
+           (gnf    (nmz--normal-form g))
+           (hyps   (map (lambda (h) (cons h (nmz--normal-form h))) (dk-asms*)))
+           ;; (H H' RECORDS) for each hypothesis that changes and whose H' is new
+           (todo   (let loop ((hs hyps) (seen '()) (acc '()))
+                     (if (null? hs) (reverse acc)
+                         (let* ((h (caar hs)) (h2 (cadr (car hs))) (recs (caddr (car hs))))
+                           (if (or (equal? h h2) (dk-asm? h2)
+                                   (any-pred (lambda (x) (alpha-equiv? x h2)) seen))
+                               (loop (cdr hs) seen acc)
+                               (loop (cdr hs) (cons h2 seen)
+                                     (cons (list h h2 (filter nmz--rewrite? recs)) acc)))))))
+           (g2     (car gnf))
+           (grecs  (filter nmz--rewrite? (cadr gnf)))
+           (gch?   (not (equal? g g2)))
+           (skips  (let loop ((rs (append (cadr gnf) (append-map caddr hyps))) (acc '()))
+                     (cond ((null? rs) (reverse acc))
+                           ((and (eq? (car (car rs)) 'skip)
+                                 (not (assoc (cadr (car rs)) acc)))
+                            (loop (cdr rs) (cons (cdr (car rs)) acc)))
+                           (#t (loop (cdr rs) acc)))))
+           (skip-lines (map (lambda (s) (string-append "left alone:  " (nmz--str (car s))
+                                                       "  -- " (cadr s)))
+                            skips)))
+      (if (and (null? todo) (not gch?))
+          (begin
+            (apply nmz--say
+                   "nothing to normalize; the proof is unchanged."
+                   skip-lines)
+            'unchanged)
+          (let* ((leaf (proof-state-focus *ps*)) (added '()) (failed '()) (goal-result #f) (closer #f)
+                 (ok (dk--transaction
+                      (lambda ()
+                        (for-each
+                         (lambda (e)
+                           (let ((h (car e)) (h2 (cadr e)) (recs (caddr e)))
+                             (cond
+                              ((sequent-node-grounded? leaf) #t)
+                              ((dk-asm? h2) #t)
+                              ((alpha-equiv? h2 (dk-goal))
+                               ;; H' is the goal: a cut of it would loop, so the
+                               ;; bridges close the leaf here
+                               (let ((r (nmz--try! (lambda () (nmz--close-by-bridges! recs)))))
+                                 (if (eq? r #t)
+                                     (begin (set! added (cons e added))
+                                            (set! closer e)
+                                            (set! goal-result 'closed-by-hyp))
+                                     (set! failed (cons (list h2 r) failed)))))
+                              (#t
+                               (let ((r (nmz--try! (lambda () (nmz--add-hyp! h2 recs)))))
+                                 (if (eq? r #t)
+                                     (set! added (cons e added))
+                                     (set! failed (cons (list h2 r) failed))))))))
+                         todo)
+                        (if (and gch? (not (sequent-node-grounded? leaf)))
+                            (let ((r (nmz--try!
+                                      (lambda () (set! goal-result (nmz--replace-goal! g2 grecs))))))
+                              (if (not (eq? r #t))
+                                  (begin (set! goal-result #f)
+                                         (set! failed (cons (list g2 r) failed))))))
+                        #t))))
+            (set! added (reverse added))
+            (set! failed (reverse failed))
+            (let* ((used  (append (append-map caddr added)
+                                  (if (memq goal-result '(replaced closed)) grecs '())))
+                   (pairs (let loop ((rs used) (acc '()))
+                            (cond ((null? rs) (reverse acc))
+                                  ((assoc (cadr (car rs)) acc) (loop (cdr rs) acc))
+                                  (#t (loop (cdr rs) (cons (cons (cadr (car rs)) (caddr (car rs))) acc))))))
+                   (fail-lines (map (lambda (f) (string-append "could not establish  " (nmz--str (car f))
+                                                               "  -- " (cadr f)))
+                                    failed)))
+              (if (or (not ok) (and (null? added) (not goal-result)))
+                  (begin
+                    (vnb--print-warning
+                     (string-append "normalize: nothing changed.  "
+                                    (if (pair? fail-lines) (nmz--join fail-lines "; ") "a step failed")
+                                    (if (pair? skip-lines)
+                                        (string-append "; " (nmz--join skip-lines "; "))
+                                        "")))
+                    #f)
+                  (begin
+                    (apply nmz--say
+                           (append
+                            (map (lambda (p) (string-append (nmz--str (car p)) "  ->  " (nmz--str (cdr p))))
+                                 pairs)
+                            (map (lambda (e)
+                                   (if (eq? e closer)
+                                       (string-append "goal closed: it is the normal form of the hypothesis  "
+                                                      (nmz--str (car e)))
+                                       (string-append "hypothesis added:  " (nmz--str (cadr e)))))
+                                 added)
+                            (case goal-result
+                              ((replaced) (list (string-append "goal is now:  " (nmz--str g2))))
+                              ((closed)   (list (string-append "goal closed: its normal form "
+                                                               (nmz--str g2) " is in context")))
+                              (else '()))
+                            fail-lines
+                            skip-lines))
+                    (if (and (not *vnb-quiet*) (not (proof-done? *ps*))) (show))
+                    (list (cons 'rewrites pairs)
+                          (cons 'added (map cadr (filter (lambda (e) (not (eq? e closer))) added)))
+                          (cons 'goal (case goal-result
+                                        ((replaced) g2)
+                                        ((closed closed-by-hyp) 'closed)
+                                        (else #f)))
+                          (cons 'skipped (map car skips))))))))))))
+
+;;; =======================================================================
+;;; (dk-finite-sub! [S]) -- A PART OF A FINITE SET IS FINITE.
+;;;
+;;; (2026-12-06, gap G6 of the Sylvester-Gallai port; the "dk-finite!" the kit
+;;; list has owed since batch 40.)  Closes a focus goal  card(t) in nn  where t is
+;;; a part of a set s whose finiteness  card(s) in nn  is in context:
+;;;
+;;;   t = intersection(s, X)   or  intersection(X, s)
+;;;   t = difference(s, X)
+;;;   t = SEP x s P            ({x in s: P})
+;;;   t any term with  t subset s  in context
+;;;
+;;; For an intersection both sides are tried, the left first.  S, when given,
+;;; names the finite set to use and the others are not tried.  The finiteness of s
+;;; need not be in context when s is itself such a part of a finite set: it is
+;;; then proved the same way, on a lane: the outer step and up to *dkfs-depth* (3)
+;;; nested ones, so  card({x in intersection(s, X): P}) in nn  from  card(s) in nn
+;;; is one call.  The candidates whose finiteness is in context are tried first.
+;;;
+;;; THE STEPS, each an ordinary recorded tactic, so the page replays them and
+;;; nothing enters the trusted base:
+;;;   1. s in set               card-nn-is-set at s (unless in context);
+;;;   2. forall z. z in t => z in s
+;;;                             on a lane: di, then the membership of the shape
+;;;                             (intersection-membership / difference-membership
+;;;                             by mac-h, sep-me for a SEP, subset-mem-fwd for a
+;;;                             context inclusion), split, ass;
+;;;   3. t in set               subset-def turns 2 into  t subset s;
+;;;                             subclass-of-set-is-set (unless in context);
+;;;   4. card(t) in nn          card-subset-nn at s, t, its two conjunctive
+;;;                             antecedents landed by dk-have! first; ass.
+;;; (and before 1, when card(s) in nn is not in context, steps 1-4 for s on a lane.)
+;;; The theorems cited: card-nn-is-set, subset-def, subclass-of-set-is-set,
+;;; card-subset-nn, and the shape's membership law.  It replaces the local copies
+;;; ma-finite-sub! (algnum-countable, measure-ch1-pullback) and ie-finite-sub!
+;;; (inclusion-exclusion, group-orders), which are the `t subset s' case.
+;;;
+;;; The run is a TRANSACTION (`dk--transaction'), per candidate s: kept when the
+;;; goal is closed, otherwise undone.  On success a `;; dk-finite-sub:' line says
+;;; which s and which shape closed it, and the value is the alist
+;;;   ((goal . G) (from . S) (shape . SHAPE) (chain (T S SHAPE) ...) (cited THM ...))
+;;; SHAPE one of intersection-left intersection-right difference sep subset; CHAIN
+;;; lists every step t -> s taken, outermost first (one entry unless a finiteness
+;;; was proved on the way); FROM is the set whose finiteness was in context.
+;;; On a refusal nothing changes, a `;VNB warning' says why -- the goal is not
+;;; card(t) in nn, t has none of the shapes, no candidate s has card(s) in nn in
+;;; context (the candidates are named), or each attempt failed (with its error) --
+;;; and the value is #f.
+
+(define (dkfs--str f) (expression->string f))
+
+(define (dkfs--join strs sep)
+  (let loop ((ss strs) (acc ""))
+    (if (null? ss) acc
+        (loop (cdr ss) (string-append acc (if (string-null? acc) "" sep) (car ss))))))
+
+;; the term t of a goal (IN (CARD t) NN), or #f
+(define (dkfs--goal-term g)
+  (and (pair? g) (eq? (car g) 'IN) (= (length g) 3)
+       (pair? (cadr g)) (eq? (car (cadr g)) 'CARD) (= (length (cadr g)) 2)
+       (eq? (caddr g) 'NN)
+       (cadr (cadr g))))
+
+;; the candidate finite sets T is a part of: a list of (S . SHAPE), shapes first,
+;; then the context inclusions (SUBSET T S)
+(define (dkfs--candidates t)
+  (append
+   (cond ((and (pair? t) (eq? (car t) 'INTERSECTION) (= (length t) 3))
+          (list (cons (cadr t) 'intersection-left) (cons (caddr t) 'intersection-right)))
+         ((and (pair? t) (eq? (car t) 'DIFFERENCE) (= (length t) 3))
+          (list (cons (cadr t) 'difference)))
+         ((and (pair? t) (eq? (car t) 'SEP) (= (length t) 4))
+          (list (cons (caddr t) 'sep)))
+         (#t '()))
+   (let loop ((as (dk-asms)) (acc '()))
+     (cond ((null? as) (reverse acc))
+           ((let ((h (car as)))
+              (and (pair? h) (eq? (car h) 'SUBSET) (= (length h) 3)
+                   (eq? #t (vnb-guard (lambda () (alpha-equiv? (cadr h) t))))))
+            (loop (cdr as) (cons (cons (caddr (car as)) 'subset) acc)))
+           (#t (loop (cdr as) acc))))))
+
+(define (dkfs--finite? s) (dk-asm? (list 'IN (list 'CARD s) 'NN)))
+
+;; step 2 on its lane: the goal is (IN z s) with (IN z t) just landed
+(define (dkfs--member! t s shape z)
+  (let ((h (list 'IN z t)))
+    (case shape
+      ((intersection-left intersection-right) (mac-h 'intersection-membership h))
+      ((difference) (mac-h 'difference-membership h))
+      ((sep) (sep-me h))
+      ((subset) (dk-cite! 'subset-mem-fwd t s z)))
+    (dk-split-all!)
+    (ass)))
+
+;; the shape's membership law, for the report
+(define (dkfs--shape-law shape)
+  (case shape
+    ((intersection-left intersection-right) 'intersection-membership)
+    ((difference) 'difference-membership)
+    ((sep) 'sep-me)
+    ((subset) 'subset-mem-fwd)
+    (else shape)))
+
+;; steps 1-4 at the focus leaf, for T a part of S by SHAPE; DEPTH bounds the proof
+;; of card(S) in nn when it is not in context.  Errors on a miss.
+(define (dkfs--close! t s shape depth)
+  (let* ((leaf (proof-state-focus *ps*))
+         (z    (dk--fresh-binder '(dkfz_ dkfy_ dkfw_) (list t s) "dk-finite-sub!"))
+         (memb (list 'FORALL z (list 'IMPLIES (list 'IN z t) (list 'IN z s)))))
+    (if (not (dkfs--finite? s))
+        (if (> depth 0)
+            (dk-have! (list 'IN (list 'CARD s) 'NN)
+              (lambda () (dkfs--close-goal! s (- depth 1))))
+            (error (string-append (dkfs--str (list 'IN (list 'CARD s) 'NN))
+                                  " is not in context, and the depth bound is reached"))))
+    (if (not (dk-asm? (list 'IN s 'SET)))
+        (dk-cite! 'card-nn-is-set s))
+    (dk-have! memb
+      (lambda ()
+        (let ((x (dk-di-var!)))
+          (dkfs--member! t s shape x))))
+    (if (not (dk-asm? (list 'IN t 'SET)))
+        (begin
+          (if (not (dk-asm? (list 'SUBSET t s)))
+              (dk-have! (list 'SUBSET t s)
+                (lambda () (mac 'subset-def) (ass))))
+          (dk-cite! 'subclass-of-set-is-set t s)))
+    (dk-have! (list 'AND (list 'IN s 'SET) (list 'IN (list 'CARD s) 'NN))
+      (lambda () (dk-conj-close!)))
+    (dk-have! (list 'AND (list 'IN t 'SET) memb)
+      (lambda () (dk-conj-close!)))
+    (dk-cite! 'card-subset-nn s t)
+    (if (not (sequent-node-grounded? leaf)) (ass))
+    (if (not (sequent-node-grounded? leaf))
+        (error "dk-finite-sub!: card-subset-nn landed, and the goal is still open"
+               (dkfs--str (dk-goal))))
+    #t))
+
+;; run THUNK as a transaction: #t when kept, else the reason it failed
+(define (dkfs--try! thunk)
+  (let ((why #f))
+    (if (dk--transaction
+         (lambda ()
+           (call-with-current-continuation
+            (lambda (k)
+              (with-exception-handler
+               (lambda (e)
+                 (set! why (if (condition? e) (condition/report-string e) "a step failed"))
+                 (k #f))
+               (lambda () (thunk)))))))
+        #t
+        (or why "a step failed"))))
+
+(define (dkfs--refuse! why)
+  (vnb--print-warning (string-append "dk-finite-sub!: nothing changed.  " why))
+  #f)
+
+(define *dkfs-depth* 3)
+(define *dkfs-chain* '())               ; the steps of the current run, newest first
+
+;; the candidates of T, those whose finiteness is in context first
+(define (dkfs--ordered cands)
+  (append (filter (lambda (c) (dkfs--finite? (car c))) cands)
+          (filter (lambda (c) (not (dkfs--finite? (car c)))) cands)))
+
+;; every set reachable from T through the shapes, to DEPTH (for the refusal)
+(define (dkfs--frontier t depth)
+  (let ((cs (map car (dkfs--candidates t))))
+    (if (= depth 0) cs
+        (append cs (append-map (lambda (s) (dkfs--frontier s (- depth 1))) cs)))))
+
+;; close the focus goal card(T) in nn from the candidates CANDS, each attempt its own
+;; transaction; errors with every attempt's reason
+(define (dkfs--close-from! t cands depth)
+  (let loop ((cs (dkfs--ordered cands)) (fails '()))
+    (if (null? cs)
+        (error (string-append "no route to " (dkfs--str (list 'IN (list 'CARD t) 'NN)) ": "
+                              (if (null? fails) "no candidate" (dkfs--join (reverse fails) "; "))))
+        (let* ((s (car (car cs))) (shape (cdr (car cs)))
+               (chain0 *dkfs-chain*)
+               (r (dkfs--try! (lambda () (dkfs--close! t s shape depth)))))
+          (if (eq? r #t)
+              (set! *dkfs-chain* (cons (list t s shape) *dkfs-chain*))
+              (loop (begin (set! *dkfs-chain* chain0) (cdr cs))
+                    (cons (string-append "from " (dkfs--str s) " (" (symbol->string shape) "): " r)
+                          fails)))))))
+
+(define (dkfs--close-goal! t depth)
+  (dkfs--close-from! t (dkfs--candidates t) depth))
+
+(define (dk-finite-sub! . opt)
+  (cond
+   ((not (and (proof-state? *ps*) (not (proof-done? *ps*))
+              (proof-state-focus *ps*)
+              (not (sequent-node-grounded? (proof-state-focus *ps*)))))
+    (dkfs--refuse! "No open goal."))
+   (#t
+    (let* ((g (dk-goal))
+           (t (dkfs--goal-term g)))
+      (if (not t)
+          (dkfs--refuse! (string-append "The goal " (dkfs--str g) " is not card(t) in nn."))
+          (let* ((all   (dkfs--candidates t))
+                 (cands (if (pair? opt)
+                            (filter (lambda (c) (eq? #t (vnb-guard (lambda () (alpha-equiv? (car c) (car opt))))))
+                                    all)
+                            all))
+                 (reach (append (map car cands)
+                                (append-map (lambda (c) (dkfs--frontier (car c) (- *dkfs-depth* 1))) cands))))
+            (cond
+             ((null? all)
+              (dkfs--refuse!
+               (string-append (dkfs--str t) " is not an intersection, a difference or a SEP,"
+                              " and no inclusion " (dkfs--str t) " subset S is in context.")))
+             ((null? cands)
+              (dkfs--refuse!
+               (string-append "The named set " (dkfs--str (car opt)) " is not one " (dkfs--str t)
+                              " is a part of; those are "
+                              (dkfs--join (map (lambda (c) (dkfs--str (car c))) all) ", ") ".")))
+             ((not (any (lambda (s) (dkfs--finite? s)) reach))
+              (dkfs--refuse!
+               (string-append "No finiteness fact in context: none of "
+                              (dkfs--join (map (lambda (s) (dkfs--str (list 'IN (list 'CARD s) 'NN)))
+                                               reach)
+                                          ", ")
+                              " is an assumption.")))
+             (#t
+              (set! *dkfs-chain* '())
+              (let ((r (dkfs--try! (lambda () (dkfs--close-from! t cands *dkfs-depth*)))))
+                (if (not (eq? r #t))
+                    (dkfs--refuse! (string-append "Each attempt failed: " r "."))
+                    ;; the outermost step closes last, so it heads the list
+                    (let* ((chain *dkfs-chain*)
+                           (outer (car chain))
+                           (base  (cadr (car (reverse chain)))))
+                      (if (not *vnb-quiet*)
+                          (begin
+                            (display ";; dk-finite-sub: ") (display (dkfs--str g))
+                            (display "  from  ") (display (dkfs--str (list 'IN (list 'CARD base) 'NN)))
+                            (for-each (lambda (st)
+                                        (display "  [") (display (dkfs--str (car st))) (display " <- ")
+                                        (display (dkfs--str (cadr st))) (display ", ") (display (caddr st))
+                                        (display "]"))
+                                      chain)
+                            (display ", by card-subset-nn")
+                            (newline)))
+                      (list (cons 'goal g) (cons 'from base) (cons 'shape (caddr outer))
+                            (cons 'chain chain)
+                            (cons 'cited (append '(card-nn-is-set)
+                                                 (map (lambda (st) (dkfs--shape-law (caddr st))) chain)
+                                                 '(subset-def subclass-of-set-is-set card-subset-nn)))))))))))))))
+
+
+;;; =======================================================================
+;;; (dk-coll!) / (dk-coll! 'neq) -- THE COLLINEARITY SEARCH of ordered geometry
+;;; (Sylvester-Gallai port, batch A, gap G5 of scratchpad/sylvester/MAP.md; 2026-12-06).
+;;; It replaces the IMPS scripts collinear-killer, collinear-triple-killer,
+;;; inequality-killer, bet-replacer and coll-replacer (~/imps/geometry/presentation.t).
+;;;
+;;; THE GOAL, in a context holding IS-ORDERED-GEOMETRY(g) and the point typings
+;;; (IN p (PTS g)):
+;;;   is-collinear(g, a, b, c)        derived;
+;;;   not(x = y)                      derived;
+;;;   not(is-collinear(g, a, b, c))   `di' assumes coll(a, b, c), then a contradiction;
+;;;   FALSITY, or any goal            a contradiction: a context not(coll(...)) whose
+;;;                                   positive is derived, or a derived not(r = r);
+;;;   is-between(g, a, b, c)          from is-between(g, c, b, a) in context (og-bet-sym),
+;;;                                   else only by a contradiction.
+;;; THE FACTS it reads off the context: is-between, is-collinear, not(is-collinear) and
+;;; not(=) hypotheses on g, and equations p = q, each used only when every point it names
+;;; is typed in PTS(g) (so no citation owes a definedness leaf).
+;;;
+;;; EQUATIONS.  The points are taken modulo the context's equations between points: each
+;;; class is represented by one of its members (the least in print order), and every
+;;; fact is read on the representatives.  A collinear triple or an inequality whose points
+;;; collapse is a contradiction (coll(r, r, s) gives not(r = r)).  The replay rewrites each
+;;; hypothesis it uses onto the representatives (`dk-rewrite-h!' along the equations) and
+;;; the goal by `subst'.  This is the work IMPS's `simplify' does in collinear-killer: the
+;;; cases `p = a' of a membership in le(a, b).
+;;;
+;;; THE SEARCH is untrusted and ground: forward chaining over the points those facts name.
+;;; A collinearity fact is kept in NORMAL FORM, the set of its three points (the six
+;;; orders are one fact: the job of IMPS's bet-replacer / coll-replacer), an inequality as
+;;; the set of its two points.  Rules, each a proven og- lemma:
+;;;   bet(a, b, c)                              => coll{a, b, c}        og-bet-coll
+;;;   coll{p, q, r}                             => neq{p, q}, {q, r}, {p, r}
+;;;                                                                     og-coll-distinct
+;;;   coll{x, y, a}, coll{x, y, b}, neq{a, b}   => coll{a, b, x}, coll{a, b, y}
+;;;                                                                     og-switching
+;;; breadth first, a round at a time, to a fixpoint or a bound (*dk-coll-rounds*,
+;;; *dk-coll-facts*), parent pointers kept.  og-triple-switching is three switchings, so
+;;; it needs no rule of its own; an extra pivot point (IMPS collinear-killer's argument)
+;;; adds nothing to a forward search over the hypotheses and is not taken.
+;;;
+;;; THE REPLAY: the derivation of the goal, pruned to the facts it uses, in derivation
+;;; order, each fact landed by `dk-cite!' of its lemma at its points (a hypothesis's
+;;; antecedents detach from context): og-bet-coll; og-coll-distinct and a split of the
+;;; conjunction; og-switching, after landing the orders it needs -- a collinearity in the
+;;; wrong order is turned by og-coll-perm-and (all six orders), an inequality by neq-sym.
+;;; The goal is then an assumption (`ass'), or a negation in context is eliminated against
+;;; the derived positive (`ai'; not(r = r) against `rfl').  Every step is a recorded
+;;; surface command: the page re-runs without this tactic.
+;;;
+;;; ON FAILURE it ERRORS and records nothing: the search runs before any step.  The report
+;;; says how many facts were derived, the goal's normal form, and the derived collinear
+;;; triples sharing two points with it.  It never closes a goal it did not derive.
+;;;
+;;; (dk-coll! 'neq) is IMPS's inequality-killer: not(x = y) from ONE is-between or
+;;; is-collinear hypothesis naming both points, one citation (og-bet-distinct-12 / -13 /
+;;; -23 or og-coll-distinct), plus neq-sym when the order is reversed.
+;;;
+;;; Returns the number of derived facts the replay used.  Suite: the "dk-coll!" block.
+
+(define *dk-coll-rounds* 8)
+(define *dk-coll-facts* 2000)
+
+(define (dk-coll--key . pts)
+  (sort pts (lambda (a b) (string<? (expression->string a) (expression->string b)))))
+
+(define (dk-coll--say . xs)
+  (if (not *vnb-loading*)
+      (begin (display ";; dk-coll!: ") (for-each display xs) (newline))))
+
+;; The geometry: the g of the goal's head when it names one, else the one structure
+;; hypothesis in context.
+(define (dk-coll--geometry goal)
+  (let* ((gs (map cadr (filter (lambda (f) (dk-head-is? f 'IS-ORDERED-GEOMETRY)) (dk-asms))))
+         (core (if (dk-head-is? goal 'NOT) (cadr goal) goal))
+         (gg (and (pair? core) (memq (car core) '(IS-COLLINEAR IS-BETWEEN)) (cadr core))))
+    (cond ((and gg (member gg gs)) gg)
+          (gg (error "dk-coll!: no IS-ORDERED-GEOMETRY hypothesis for the goal's geometry"
+                     (expression->string gg)))
+          ((= (length gs) 1) (car gs))
+          ((null? gs) (error "dk-coll!: no IS-ORDERED-GEOMETRY hypothesis in context"))
+          (#t (error "dk-coll!: several geometries in context and the goal names none")))))
+
+(define (dk-coll--typed? gg ps)
+  (every (lambda (p) (dk-asm? (list 'IN p (list 'PTS gg)))) ps))
+
+;; The context facts on GG: (bets colls neqs ncolls eqs), each a list of point lists as
+;; written in context, every point typed.
+(define (dk-coll--context gg)
+  (let loop ((as (dk-asms)) (bets '()) (colls '()) (neqs '()) (ncolls '()) (eqs '()))
+    (if (null? as)
+        (list (reverse bets) (reverse colls) (reverse neqs) (reverse ncolls) (reverse eqs))
+        (let* ((f (car as))
+               (on-g? (lambda (h) (and (pair? h) (= (length h) 5) (equal? (cadr h) gg)
+                                       (dk-coll--typed? gg (cddr h))))))
+          (cond ((and (dk-head-is? f 'IS-BETWEEN) (on-g? f))
+                 (loop (cdr as) (cons (cddr f) bets) colls neqs ncolls eqs))
+                ((and (dk-head-is? f 'IS-COLLINEAR) (on-g? f))
+                 (loop (cdr as) bets (cons (cddr f) colls) neqs ncolls eqs))
+                ((and (dk-head-is? f 'NOT) (dk-head-is? (cadr f) 'IS-COLLINEAR) (on-g? (cadr f)))
+                 (loop (cdr as) bets colls neqs (cons (cddr (cadr f)) ncolls) eqs))
+                ((and (dk-head-is? f 'NOT) (dk-head-is? (cadr f) '=)
+                      (dk-coll--typed? gg (cdr (cadr f))))
+                 (loop (cdr as) bets colls (cons (cdr (cadr f)) neqs) ncolls eqs))
+                ((and (dk-head-is? f '=) (not (equal? (cadr f) (caddr f)))
+                      (dk-coll--typed? gg (cdr f)))
+                 (loop (cdr as) bets colls neqs ncolls (cons (cdr f) eqs)))
+                (#t (loop (cdr as) bets colls neqs ncolls eqs)))))))
+
+;;; THE EQUATION CLASSES.  (dk-coll--classes EQS) -> (REP . PATH): (REP p) the class
+;;; representative of p (p itself when no equation names it), (PATH p) the list of steps
+;;; (u . v), each an equation of EQS read u -> v, leading from p to (REP p).
+(define (dk-coll--classes eqs)
+  (let* ((nbrs (lambda (p)
+                 (append (map cadr (filter (lambda (e) (equal? (car e) p)) eqs))
+                         (map car (filter (lambda (e) (equal? (cadr e) p)) eqs)))))
+         ;; breadth first from p: an alist (node . parent), in visit order
+         (bfs (lambda (p)
+                (let loop ((queue (list p)) (seen (list (cons p #f))))
+                  (if (null? queue)
+                      (reverse seen)
+                      (let* ((u (car queue))
+                             (new (filter (lambda (v) (not (assoc v seen))) (nbrs u))))
+                        (loop (append (cdr queue) (delete-duplicates new))
+                              (append (reverse (map (lambda (v) (cons v u)) (delete-duplicates new)))
+                                      seen)))))))
+         (rep (lambda (p)
+                (car (apply dk-coll--key (map car (bfs p))))))
+         (path (lambda (p)
+                 (let* ((r (rep p)) (tree (bfs r)))
+                   ;; tree is rooted at r: walk p's parent chain up to r
+                   (let walk ((u p) (acc '()))
+                     (if (equal? u r)
+                         (reverse acc)
+                         (let ((par (cdr (assoc u tree))))
+                           (walk par (cons (cons u par) acc)))))))))
+    (cons rep path)))
+
+;;; THE SEARCH.  A fact is (KIND KEY RULE ARGS PREMS INDEX): KIND 'coll or 'neq, KEY its
+;;; normal form on representatives (a neq key may repeat a point: a contradiction),
+;;; RULE 'hyp-coll / 'hyp-bet / 'hyp-neq (ARGS the points as written in context),
+;;; 'distinct (ARGS the collinear KEY), 'switch (ARGS (x y a b)); PREMS the (KIND KEY) of
+;;; its premises.  HYPS is a list of (RULE KEY ARGS).  Returns the facts, newest first.
+;;; DONE? is called with (FIND FACTS) after each round.
+(define (dk-coll--search hyps done?)
+  (let ((facts '()) (n 0))
+    (define (find kind key)
+      (find-first (lambda (r) (and (eq? (car r) kind) (equal? (cadr r) key))) facts))
+    (define (add! kind key rule args prems)
+      (if (find kind key)
+          #f
+          (begin (set! facts (cons (list kind key rule args prems n) facts))
+                 (set! n (+ n 1))
+                 #t)))
+    (for-each (lambda (h)
+                (add! (if (eq? (car h) 'hyp-neq) 'neq 'coll) (cadr h) (car h) (caddr h) '()))
+              hyps)
+    (let loop ((round 0))
+      (if (or (done? find facts) (>= round *dk-coll-rounds*) (> n *dk-coll-facts*))
+          facts
+          (let* ((changed #f)
+                 (cks (map cadr (filter (lambda (r) (eq? (car r) 'coll)) facts)))
+                 (proper (filter (lambda (k) (= 3 (length (delete-duplicates k)))) cks)))
+            (for-each
+             (lambda (k)
+               (for-each (lambda (pr)
+                           (if (add! 'neq (apply dk-coll--key pr) 'distinct k (list (list 'coll k)))
+                               (set! changed #t)))
+                         (list (list (car k) (cadr k)) (list (cadr k) (caddr k))
+                               (list (car k) (caddr k)))))
+             cks)
+            (for-each
+             (lambda (k1)
+               (for-each
+                (lambda (k2)
+                  (if (not (equal? k1 k2))
+                      (let ((common (filter (lambda (p) (member p k2)) k1)))
+                        (if (= (length common) 2)
+                            (let* ((x (car common)) (y (cadr common))
+                                   (a (car (filter (lambda (p) (not (member p common))) k1)))
+                                   (b (car (filter (lambda (p) (not (member p common))) k2)))
+                                   (nk (dk-coll--key a b)))
+                              (if (find 'neq nk)
+                                  (let ((prems (list (list 'coll k1) (list 'coll k2) (list 'neq nk))))
+                                    (if (add! 'coll (dk-coll--key a b x) 'switch (list x y a b) prems)
+                                        (set! changed #t))
+                                    (if (add! 'coll (dk-coll--key a b y) 'switch (list y x a b) prems)
+                                        (set! changed #t)))))))))
+                proper))
+             proper)
+            (if changed (loop (+ round 1)) facts))))))
+
+;; The facts the derivation of TARGETS (a list of (KIND KEY)) uses, oldest first.
+(define (dk-coll--needed facts targets)
+  (let ((seen '()))
+    (let walk ((ts targets))
+      (for-each
+       (lambda (t)
+         (let ((r (find-first (lambda (r) (and (eq? (car r) (car t)) (equal? (cadr r) (cadr t)))) facts)))
+           (if (and r (not (memq r seen)))
+               (begin (set! seen (cons r seen)) (walk (list-ref r 4))))))
+       ts))
+    (sort seen (lambda (r1 r2) (< (list-ref r1 5) (list-ref r2 5))))))
+
+;;; THE REPLAY.
+(define (dk-coll--coll gg p q r) (list 'IS-COLLINEAR gg p q r))
+(define (dk-coll--neq p q) (list 'NOT (list '= p q)))
+
+;; F in context: land F rewritten onto the representatives along PATH (of the classes);
+;; return it (F itself when nothing is to be rewritten).
+(define (dk-coll--rewrite-h! f pts path)
+  (let loop ((f f) (steps (append-map path pts)))
+    (cond ((null? steps) f)
+          ((dk-contains? f (car (car steps)))
+           (loop (dk-rewrite-h! f (car (car steps)) (cdr (car steps))) (cdr steps)))
+          (#t (loop f (cdr steps))))))
+
+;; The focus goal rewritten onto the representatives by `subst'.
+(define (dk-coll--subst-goal! pts path)
+  (for-each (lambda (st)
+              (if (dk-contains? (dk-goal) (car st))
+                  (subst (list '= (car st) (cdr st)))))
+            (append-map path pts)))
+
+;; coll(p, q, r) in exactly this order into the context, from any order already there.
+(define (dk-coll--ensure-coll! gg p q r)
+  (let ((want (dk-coll--coll gg p q r)))
+    (if (not (dk-asm? want))
+        (let* ((key (dk-coll--key p q r))
+               (have (find-first (lambda (f) (and (dk-head-is? f 'IS-COLLINEAR) (= (length f) 5)
+                                                  (equal? (cadr f) gg)
+                                                  (equal? (apply dk-coll--key (cddr f)) key)))
+                                 (dk-asms))))
+          (if (not have)
+              (error "dk-coll!: replay lost a collinearity it had derived" (expression->string want)))
+          (let ((iff (apply dk-cite! 'og-coll-perm-and gg (cddr have))))
+            (ai iff)
+            (detach! (list 'IMPLIES (cadr iff) (caddr iff)))
+            (dk-split! (caddr iff)))
+          (if (not (dk-asm? want))
+              (error "dk-coll!: og-coll-perm-and did not land" (expression->string want)))))
+    want))
+
+;; not(p = q) in exactly this order into the context.
+(define (dk-coll--ensure-neq! p q)
+  (let ((want (dk-coll--neq p q)))
+    (cond ((dk-asm? want) want)
+          ((dk-asm? (dk-coll--neq q p)) (dk-cite! 'neq-sym q p) want)
+          (#t (error "dk-coll!: replay lost an inequality it had derived" (expression->string want))))))
+
+;; Land one fact of the derivation.  PATH: the equation classes' paths.
+(define (dk-coll--land! gg r path)
+  (let ((rule (list-ref r 2)) (args (list-ref r 3)) (key (cadr r)))
+    (case rule
+      ((hyp-coll) (dk-coll--rewrite-h! (cons 'IS-COLLINEAR (cons gg args)) args path))
+      ((hyp-neq) (dk-coll--rewrite-h! (cons 'NOT (list (cons '= args))) args path))
+      ((hyp-bet)
+       (let ((b (dk-coll--rewrite-h! (cons 'IS-BETWEEN (cons gg args)) args path)))
+         (apply dk-cite! 'og-bet-coll gg (cddr b))))
+      ((distinct)
+       (if (not (or (dk-asm? (apply dk-coll--neq key)) (dk-asm? (dk-coll--neq (cadr key) (car key)))))
+           (let* ((have (find-first (lambda (f) (and (dk-head-is? f 'IS-COLLINEAR) (= (length f) 5)
+                                                     (equal? (cadr f) gg)
+                                                     (equal? (apply dk-coll--key (cddr f)) args)))
+                                    (dk-asms)))
+                  (conj (if have
+                            (apply dk-cite! 'og-coll-distinct gg (cddr have))
+                            (error "dk-coll!: replay lost a collinearity it had derived" args))))
+             (if (dk-head-is? conj 'AND) (dk-split! conj)))))
+      ((switch)
+       (let ((x (car args)) (y (cadr args)) (a (caddr args)) (b (cadddr args)))
+         (dk-coll--ensure-neq! a b)
+         (dk-coll--ensure-coll! gg x y a)
+         (dk-coll--ensure-coll! gg x y b)
+         (dk-cite! 'og-switching gg x y a b)
+         (if (not (dk-asm? (dk-coll--coll gg a b x)))
+             (error "dk-coll!: og-switching did not land" (expression->string (dk-coll--coll gg a b x))))))
+      (else (error "dk-coll!: unknown rule" rule)))))
+
+;; The failure report, then the error.
+(define (dk-coll--fail! what facts goal-key)
+  (let* ((colls (filter (lambda (r) (eq? (car r) 'coll)) facts))
+         (near (if goal-key
+                   (filter (lambda (r) (= 2 (length (filter (lambda (p) (member p goal-key)) (cadr r)))))
+                           colls)
+                   '())))
+    (display ";; dk-coll!: FAILED -- ") (display what) (newline)
+    (display ";; dk-coll!: ") (display (length facts)) (display " facts derived (")
+    (display (length colls)) (display " collinear triples, ")
+    (display (- (length facts) (length colls))) (display " inequalities)") (newline)
+    (if goal-key
+        (begin (display ";; dk-coll!: goal in normal form: ")
+               (display (map expression->string goal-key)) (newline)
+               (display ";; dk-coll!: derived triples sharing two of its points: ")
+               (display (map (lambda (r) (map expression->string (cadr r))) near)) (newline)))
+    (error (string-append "dk-coll!: " what " -- nothing was changed"))))
+
+;; (dk-coll! 'neq): one hypothesis naming both points.
+(define (dk-coll--neq-mode!)
+  (let ((g0 (dk-goal)))
+    (if (not (and (dk-head-is? g0 'NOT) (dk-head-is? (cadr g0) '=)))
+        (error "dk-coll! 'neq: the goal is not not(x = y)" (expression->string g0)))
+    (let* ((x (cadr (cadr g0))) (y (caddr (cadr g0)))
+           (gg (dk-coll--geometry g0))
+           (pos (lambda (p l) (let loop ((l l) (i 1)) (cond ((null? l) #f) ((equal? (car l) p) i)
+                                                              (#t (loop (cdr l) (+ i 1)))))))
+           (hyp (find-first (lambda (f) (and (or (dk-head-is? f 'IS-BETWEEN) (dk-head-is? f 'IS-COLLINEAR))
+                                             (= (length f) 5) (equal? (cadr f) gg)
+                                             (member x (cddr f)) (member y (cddr f))
+                                             (dk-coll--typed? gg (cddr f))))
+                            (dk-asms))))
+      (if (not hyp)
+          (error "dk-coll! 'neq: no is-between / is-collinear hypothesis names both points -- nothing was changed"
+                 (map expression->string (list x y))))
+      (let* ((pts (cddr hyp)) (i (pos x pts)) (j (pos y pts)) (lo (min i j)) (hi (max i j)))
+        (if (dk-head-is? hyp 'IS-BETWEEN)
+            (apply dk-cite! (cond ((and (= lo 1) (= hi 2)) 'og-bet-distinct-12)
+                                  ((and (= lo 1) (= hi 3)) 'og-bet-distinct-13)
+                                  (#t 'og-bet-distinct-23))
+                   gg pts)
+            (let ((conj (apply dk-cite! 'og-coll-distinct gg pts)))
+              (if (dk-head-is? conj 'AND) (dk-split! conj))))
+        (dk-coll--ensure-neq! x y)
+        (ass)
+        (dk-coll--say "closed " (expression->string g0) " from " (expression->string hyp))
+        1))))
+
+;; is-between(g, a, b, c) from itself or its mirror in context.
+(define (dk-coll--bet! gg g0)
+  (let ((mirror (list 'IS-BETWEEN gg (list-ref g0 4) (list-ref g0 3) (list-ref g0 2))))
+    (if (not (dk-asm? mirror))
+        (error "dk-coll!: is-between is closed only from itself or its mirror in context -- nothing was changed"
+               (expression->string g0)))
+    (let ((iff (dk-cite! 'og-bet-sym gg (list-ref g0 4) (list-ref g0 3) (list-ref g0 2))))
+      (ai iff)
+      (detach! (list 'IMPLIES (cadr iff) (caddr iff)))
+      (ass)
+      1)))
+
+(define (dk-coll! . opt)
+  (if (and (pair? opt) (eq? (car opt) 'neq))
+      (dk-coll--neq-mode!)
+      (let* ((g0 (dk-goal))
+             (kind (cond ((dk-asm? g0) 'in-context)
+                         ((and (dk-head-is? g0 'IS-COLLINEAR) (= (length g0) 5)) 'coll)
+                         ((and (dk-head-is? g0 'NOT) (dk-head-is? (cadr g0) '=)) 'neq)
+                         ((and (dk-head-is? g0 'NOT) (dk-head-is? (cadr g0) 'IS-COLLINEAR)
+                               (= (length (cadr g0)) 5))
+                          'ncoll)
+                         ((and (dk-head-is? g0 'IS-BETWEEN) (= (length g0) 5)
+                               (dk-asm? (list 'IS-BETWEEN (cadr g0) (list-ref g0 4) (list-ref g0 3)
+                                              (list-ref g0 2))))
+                          'bet)
+                         (#t 'other))))
+        (cond
+         ((eq? kind 'in-context) (ass) 0)
+         ((eq? kind 'bet) (dk-coll--bet! (dk-coll--geometry g0) g0))
+         (#t
+          (let* ((gg (dk-coll--geometry g0))
+                 (ctx (dk-coll--context gg))
+                 (bets (car ctx)) (colls (cadr ctx)) (neqs (caddr ctx))
+                 (ncolls (cadddr ctx)) (eqs (list-ref ctx 4))
+                 (cls (dk-coll--classes eqs)) (rep (car cls)) (path (cdr cls))
+                 (mkey (lambda (pts) (apply dk-coll--key (map rep pts))))
+                 ;; the not(coll) goal: its positive is assumed by `di' before the replay
+                 (extra (if (eq? kind 'ncoll) (list (cddr (cadr g0))) '()))
+                 (hyps (append (map (lambda (t) (list 'hyp-coll (mkey t) t)) (append extra colls))
+                               (map (lambda (t) (list 'hyp-bet (mkey t) t)) bets)
+                               (map (lambda (p) (list 'hyp-neq (mkey p) p)) neqs)))
+                 (goal-key (case kind
+                             ((coll) (mkey (cddr g0)))
+                             ((neq) (mkey (cdr (cadr g0))))
+                             ((ncoll) (mkey (cddr (cadr g0))))
+                             (else #f)))
+                 ;; what closes the goal: (TAG DATA TARGETS) or #f
+                 (targets
+                  (lambda (find facts)
+                    (let ((direct (case kind
+                                    ((coll) (and (find 'coll goal-key) 'coll))
+                                    ((neq) (and (find 'neq goal-key) 'neq))
+                                    (else #f)))
+                          (dup (find-first (lambda (r) (and (eq? (car r) 'neq)
+                                                            (equal? (car (cadr r)) (cadr (cadr r)))))
+                                           facts))
+                          (nc (find-first (lambda (t) (find 'coll (mkey t))) ncolls)))
+                      (cond (direct (list direct goal-key (list (list direct goal-key))))
+                            (dup (list 'dup (cadr dup) (list (list 'neq (cadr dup)))))
+                            (nc (list 'ncoll nc (list (list 'coll (mkey nc)))))
+                            (#t #f)))))
+                 (facts (dk-coll--search hyps (lambda (find facts) (if (targets find facts) #t #f))))
+                 (find (lambda (kd key) (find-first (lambda (r) (and (eq? (car r) kd) (equal? (cadr r) key)))
+                                                    facts)))
+                 (hit (targets find facts)))
+            (if (not hit)
+                (dk-coll--fail! (string-append "the goal is not derived: " (expression->string g0))
+                                facts goal-key))
+            ;; the search succeeded: now, and only now, take steps
+            (if (eq? kind 'ncoll) (di))
+            (let ((used (dk-coll--needed facts (caddr hit))))
+              (for-each (lambda (r) (dk-coll--land! gg r path)) used)
+              (case (car hit)
+                ((coll)
+                 (dk-coll--subst-goal! (cddr g0) path)
+                 (let ((m (map rep (cddr g0))))
+                   (dk-coll--ensure-coll! gg (car m) (cadr m) (caddr m)))
+                 (ass))
+                ((neq)
+                 (dk-coll--subst-goal! (cdr (cadr g0)) path)
+                 (dk-coll--ensure-neq! (rep (cadr (cadr g0))) (rep (caddr (cadr g0))))
+                 (ass))
+                ((dup)
+                 (let ((r (car (cadr hit))))
+                   (dk-coll--ensure-neq! r r)
+                   (dk-have! (list '= r r) (lambda () (rfl)))
+                   (ai (dk-coll--neq r r))))
+                (else
+                 (let* ((t (cadr hit))
+                        (n (dk-coll--rewrite-h! (list 'NOT (cons 'IS-COLLINEAR (cons gg t))) t path))
+                        (m (cddr (cadr n))))
+                   (dk-coll--ensure-coll! gg (car m) (cadr m) (caddr m))
+                   (ai n))))
+              (dk-coll--say "closed " (expression->string g0) ": " (length used) " of "
+                            (length facts) " derived facts used")
+              (length used))))))))

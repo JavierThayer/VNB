@@ -378,10 +378,43 @@
   (if (and *tex-infix?* tex--infix-render)
       (tex--infix-render e0 tex--expr->tex-plain)
       (tex--expr->tex-plain e0)))
+;; A notation template ("\\operatorname{magnitude}($1)") filled with the rendered
+;; arguments.  A slot that the template itself brackets -- "(" or "," before it, ")"
+;; or "," after -- takes the argument without parentheses of its own, as an
+;; application's argument does; any other slot ("$1 + $2") keeps them (r81).
+(define (tex--template-fill tmpl args)
+  (let ((n (string-length tmpl)))
+    (let loop ((i 0) (acc '()))
+      (cond
+       ((>= i n) (apply string-append (reverse acc)))
+       ((and (char=? (string-ref tmpl i) #\$) (< (+ i 1) n) (char-numeric? (string-ref tmpl (+ i 1))))
+        (let* ((k (- (char->digit (string-ref tmpl (+ i 1)) 10) 1))
+               (before (let back ((j (- i 1))) (cond ((< j 0) #f) ((char=? (string-ref tmpl j) #\space) (back (- j 1))) (else (string-ref tmpl j)))))
+               (after (let fwd ((j (+ i 2))) (cond ((>= j n) #f) ((char=? (string-ref tmpl j) #\space) (fwd (+ j 1))) (else (string-ref tmpl j)))))
+               (bare? (and (memv before '(#\( #\,)) (memv after '(#\) #\,))))
+               (a (and (>= k 0) (< k (length args)) (list-ref args k))))
+          (loop (+ i 2) (cons (cond ((not a) "?") (bare? (tex--app-arg->tex a)) (else (expr->tex a))) acc))))
+       (else (loop (+ i 1) (cons (string (string-ref tmpl i)) acc)))))))
+;; An argument sits between commas, so a binary operation there needs no parentheses
+;; of its own: magnitude(z - 0), not magnitude((z - 0)) (2026-12-04, r81).
+;; The outer pair goes when it encloses the whole argument and holds no comma at its
+;; own level (a pair or an interval written "(a, b)" keeps it).
 (define (tex--app-arg->tex a)
   (if *tex-infix?*
       (fluid-let ((*tex-infix-bare?* #t)) (expr->tex a))
-      (expr->tex a)))
+      (let* ((str (expr->tex a)) (in (tex--strip-outer-parens str)))
+        (if (and (pair? a) (not (eq? in str)) (not (tex--top-comma? in))
+                 ;; a binder's body would seem to run on past the comma
+                 (not (memq (car a) '(vnb-lambda lambdoid forall forsome iota sep set-of))))
+            in str))))
+(define (tex--top-comma? s)
+  (let ((n (string-length s)))
+    (let loop ((i 0) (depth 0))
+      (cond ((>= i n) #f)
+            ((memv (string-ref s i) '(#\( #\[ #\{)) (loop (+ i 1) (+ depth 1)))
+            ((memv (string-ref s i) '(#\) #\] #\})) (loop (+ i 1) (- depth 1)))
+            ((and (= depth 0) (char=? (string-ref s i) #\,)) #t)
+            (else (loop (+ i 1) depth))))))
 (define (tex--expr->tex-plain e0)
   (define e (if *tex-fold?* (tex--fold e0) e0))
   (cond
@@ -428,7 +461,7 @@
          ;; above the binop table it would do so at every level of every formula
          ;; -- rendering each subterm twice per level, i.e. 2^depth.
          ((let ((e (operator-ref op))) (and e (operator-tex e)))
-          => (lambda (tmpl) (op--fill tmpl (map expr->tex args))))
+          => (lambda (tmpl) (tex--template-fill tmpl args)))
          ;; binary infix (parenthesised; over-paren is acceptable in MVP)
          ((assq op *tex-binop-table*)
           (let ((sep (cdr (assq op *tex-binop-table*))))
@@ -479,9 +512,11 @@
 (tex--register-special! 'abs
   (lambda (args) (string-append "\\lvert " (expr->tex (car args)) " \\rvert")))
 
+;; Seg, not OS (the user, 2026-12-05, r82: "OS isn't defined anywhere").  ORD-SEGMENT
+;; is primitive, so no Definitions entry explains it; the reader's Notation note does.
 (tex--register-special! 'ord-segment
   (lambda (args)
-    (string-append "\\mathrm{OS}(" (expr->tex (car args)) ")")))
+    (string-append "\\mathrm{Seg}(" (expr->tex (car args)) ")")))
 
 (tex--register-special! 'union
   (lambda (args)
@@ -525,9 +560,10 @@
                       ")")))))
 
 (tex--register-special! 'cartesian
+  ;; every factor: (cartesian A B C) is A x B x C (an n-ary relation's typing,
+  ;; ORDERED-GEOMETRY's btw).  The binary output is unchanged.
   (lambda (args)
-    (string-append "(" (expr->tex (car args)) " \\times "
-                   (expr->tex (cadr args)) ")")))
+    (string-append "(" (tex--string-join (map expr->tex args) " \\times ") ")")))
 
 (tex--register-special! 'bijection
   (lambda (args)
@@ -627,7 +663,45 @@
 ;; characters for seven glyphs, so a one-line equation was broken at `='.  The
 ;; plain printed form (what the REPL shows) is about the typeset width in
 ;; characters, and that is what the thresholds were written for.
-(define (tex--width e) (string-length (expression->string e)))
+;; 2026-12-04 (the user, on disc-automorphism-rotation: "too many linebreaks in
+;; formulas"): the plain printed form is the wrong ruler too.  It spells the
+;; variables as the proof script names them (`dar-phi_', `gouz_'), while the page
+;; shows them renamed for display (*tex-variable-names*: phi, z), so a 40-glyph
+;; equation measured 90 and was broken at `='.  The ruler is now the VISIBLE width
+;; of the TeX that is printed: markup (\operatorname{..}, braces, ^, _) counts
+;; nothing, a command (\varphi) one glyph, a relation or connective with its
+;; spacing three.
+(define (tex--visible-width s)
+  (let ((n (string-length s)))
+    (let loop ((i 0) (w 0))
+      (if (>= i n)
+          w
+          (let ((c (string-ref s i)))
+            (cond
+             ((char=? c #\\)
+              (let scan ((j (+ i 1)))
+                (if (and (< j n) (char-alphabetic? (string-ref s j)))
+                    (scan (+ j 1))
+                    (if (= j (+ i 1))
+                        ;; \; \{ \} \_ count one glyph; \, \! \\ none
+                        (loop (min n (+ j 1))
+                              (+ w (if (and (< j n) (memv (string-ref s j) '(#\; #\{ #\} #\_ #\% #\&))) 1 0)))
+                        (let ((name (substring s (+ i 1) j)))
+                          (loop j (+ w (cond ((member name '("operatorname" "mathrm" "mathbb" "mathcal" "mathbf"
+                                                             "mathit" "mathsf" "text" "texttt" "emph" "left" "right"
+                                                             "bigl" "bigr" "Bigl" "Bigr" "displaystyle"))
+                                              0)
+                                             ((string=? name "quad") 2)
+                                             ((string=? name "qquad") 4)
+                                             ((member name '("Rightarrow" "Leftrightarrow" "leq" "geq" "subseteq"
+                                                             "subset" "in" "notin" "wedge" "vee" "to" "times" "cdot"
+                                                             "neq" "simeq" "mapsto" "equiv" "circ"))
+                                              3)
+                                             (else 1)))))))))
+             ((memv c '(#\{ #\} #\space #\^ #\_ #\$ #\newline)) (loop (+ i 1) w))
+             ((memv c '(#\= #\< #\> #\+)) (loop (+ i 1) (+ w 3)))
+             (else (loop (+ i 1) (+ w 1)))))))))
+(define (tex--width e) (tex--visible-width (expr->tex e)))
 
 ;;; Flatten a right- or left-nested run of the same operator OP.
 (define (tex--flatten-op op e)
@@ -710,14 +784,14 @@
           (reverse (if cur (cons (string-append prefix cur) out) out))
           (let* ((a (car as)) (last? (null? (cdr as)))
                  (suffix (if last? ")" ","))
-                 (w (tex--flat-len a)))
-            (if (> (+ (string-length (expr->tex a)) 0) tex--inline-threshold)
+                 (w (tex--visible-width (tex--app-arg->tex a))))
+            (if (> (tex--width a) tex--inline-threshold)
                 ;; wide argument: flush the current row, emit its own block
                 (let* ((blk (tex--suffix-last (tex--lines a ind) suffix))
                        (out1 (if cur (cons (string-append prefix cur) out) out)))
                   (loop (cdr as) #f 0 (append (reverse blk) out1)))
                 ;; short argument: pack onto the current row if it fits
-                (let ((piece (string-append (expr->tex a) suffix)))
+                (let ((piece (string-append (tex--app-arg->tex a) suffix)))
                   (if (and cur (> (+ curw 2 w) avail))
                       (loop (cdr as) piece w (cons (string-append prefix cur) out))
                       (loop (cdr as)

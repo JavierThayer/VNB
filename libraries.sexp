@@ -180,6 +180,8 @@
     "theorem-library/zorn-route-two"
     "theorem-library/nn-least-element"
     "theorem-library/pair-self-cartesian3"   ; pair-self-member, pair-self-eq, cartesian3-set (moved from strand-messages-laws, META-W1 2026-10-16)
+    "theorem-library/card-small"   ; Sylvester-Gallai batch 0 (G2, G3), 2026-12-06
+    "theorem-library/finite-strict-minimal"   ; moved from strand-space-laws (Sylvester-Gallai batch 0, G4), 2026-12-06
     "theorem-library/interval-widen"
     "theorem-library/rake-finsum-typing-nn"
     "structure-library/rr-ineq"
@@ -1634,6 +1636,10 @@
     "theorem-library/kl-mercer-form"   ; KL wave 2026-12-02 KL-DIAG
     "theorem-library/kl-mercer-shift"   ; KL wave 2026-12-02 KL-DIAG
     "theorem-library/kl-mercer-diag"   ; KL wave 2026-12-02 KL-DIAG
+    "theorem-library/kl-rsum"   ; KL wave 2026-12-03 KL-RSUM2
+    "theorem-library/kl-bridge-a"   ; KL wave 2026-12-03 KL-BRIDGE
+    "theorem-library/kl-bridge-b"   ; KL wave 2026-12-03 KL-BRIDGE
+    "theorem-library/kl-bridge-c"   ; KL wave 2026-12-03 KL-BRIDGE
     ))
 
 (library strand
@@ -1685,6 +1691,18 @@
     "theorem-library/meta-def-laws"
     "structure-library/meta-nbg"
     "theorem-library/meta-nbg-laws"
+  ))
+
+(library geometry
+  (title "Ordered Geometry")
+  (about "Ordered geometry on a betweenness relation (Hilbert's order axioms, after an IMPS formalization): the collinearity calculus; the line through two points and the line as a maximal collinear set, and their equivalence; the road to the Sylvester-Gallai theorem.")
+  (imports core)
+  (files
+    "structure-library/ordered-geometry"
+    "theorem-library/og-foundations"
+    "theorem-library/og-order"
+    "theorem-library/og-connecting"
+    "theorem-library/og-sylvester"
   ))
 
 ;;; files whose theorems belong to several books: each proven or asserted theorem is placed by

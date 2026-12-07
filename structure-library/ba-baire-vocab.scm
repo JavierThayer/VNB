@@ -15,4 +15,4 @@
 (notation! 'ZERO-SETS 'kind 'functoid 'arity 1 'english "the zero sets of continuous real functions on $1"
            'tex "\\mathcal{Z}({$1})")
 (notation! 'BAIRE-SIGMA 'kind 'functoid 'arity 1 'english "the Baire sets of $1"
-           'tex "\\mathcal{B}a({$1})")
+           'tex "\\mathrm{Ba}({$1})")

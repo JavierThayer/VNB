@@ -341,6 +341,14 @@
 
 ;;; --- the RELATION kind: SETOID -----------------------------------------------------
 ;;;
+;;; THE N-ARY RELATION KIND (2026-12-06, gap G1 of the Sylvester-Gallai port):
+;;; (relation R C C ... C) over the ONE carrier C, R(s) a set of n-tuples.  Its
+;;; clause is the binary one over n binders (structures.scm, build-hom-axiom); the
+;;; two drivers below take it by the same rules, entry by entry, and a binary
+;;; clause takes exactly the batch 40 path.  A structure with such a slot calls
+;;; hmk-prove-member-iff! / -relation-id! / -relation-compose! / -in-set! on its
+;;; name, as SETOID does below (ORDERED-GEOMETRY, batch A of that port).
+;;;
 ;;; Since batch 40 (2026-09-28, the user's decision) SETOID has ONE carrier, PTS,
 ;;; and REL is a slot of the RELATION kind, (relation REL PTS): a set of pairs of
 ;;; points.  The generated clause of IS-HOM-SETOID(a, b, f) is
@@ -365,20 +373,28 @@
 
 ;;; c = (FORALL x1 (IMPLIES (IN x1 D) (FORALL x2 (IMPLIES (IN x2 D)
 ;;;        (IMPLIES (IN (LIST x1 x2) (R v)) (IN (LIST ..) (R w)))))))
+;;; or, for an N-ARY relation slot (relation R C1 ... Cn) (2026-12-06, gap G1 of the
+;;; Sylvester-Gallai port), the same with n guarded binders, n >= 2, and n-tuples.
+;;; D is the FIRST binder's guard class; for a binary clause the value is what the
+;;; two-binder reader of batch 40 returned.
 (define (hmk-rel-parts c)             ; -> (D hyp concl) or #f
   (and (dk-head-is? c 'FORALL)
        (let ((b1 (caddr c)))
          (and (dk-head-is? b1 'IMPLIES) (dk-head-is? (cadr b1) 'IN)
-              (let ((f2 (caddr b1)))
-                (and (dk-head-is? f2 'FORALL)
-                     (let ((b2 (caddr f2)))
-                       (and (dk-head-is? b2 'IMPLIES)
-                            (let ((i3 (caddr b2)))
-                              (and (dk-head-is? i3 'IMPLIES)
-                                   (dk-head-is? (cadr i3) 'IN)
-                                   (dk-head-is? (cadr (cadr i3)) 'LIST)
-                                   (dk-head-is? (caddr i3) 'IN)
-                                   (list (caddr (cadr b1)) (cadr i3) (caddr i3))))))))))))
+              (let loop ((f (caddr b1)) (k 1))
+                (cond
+                  ((dk-head-is? f 'FORALL)
+                   (let ((b (caddr f)))
+                     (and (dk-head-is? b 'IMPLIES) (dk-head-is? (cadr b) 'IN)
+                          (loop (caddr b) (+ k 1)))))
+                  ((and (>= k 2)
+                        (dk-head-is? f 'IMPLIES)
+                        (dk-head-is? (cadr f) 'IN)
+                        (dk-head-is? (cadr (cadr f)) 'LIST)
+                        (= (length (cdr (cadr (cadr f)))) k)
+                        (dk-head-is? (caddr f) 'IN))
+                   (list (caddr (cadr b1)) (cadr f) (caddr f)))
+                  (#t #f)))))))
 (define (hmk-relation-clause? c) (and (hmk-rel-parts c) #t))
 
 ;;; the relation clause in context whose points range over DOM and whose
@@ -397,6 +413,22 @@
               (dk-lane-if! (lambda () (subst e2)))
               (dk-lane-if! ass)))))
 
+;;; the same for a LIST of equations (an n-ary relation clause, n >= 3)
+(define (hmk-substn-close! es)
+  ((dk-lane (lambda ()
+              (subst (car es))
+              (for-each (lambda (e) (dk-lane-if! (lambda () (subst e)))) (cdr es))
+              (dk-lane-if! ass)))))
+
+;;; (MAKE-EQ x) for each x of XS, in order: one recorded call at a time, never two
+;;; in one argument list
+(define (hmk-each-eq make-eq xs)
+  (let loop ((xs xs) (acc '()))
+    (if (null? xs)
+        (reverse acc)
+        (let ((e (make-eq (car xs))))
+          (loop (cdr xs) (cons e acc))))))
+
 (define (hmk-prove-relation-id! name)
   (let ((cacc (hmk-carrier name)))
     (sp (make-wff `(FORALL a (IMPLIES (,(hmk-is name) a)
@@ -414,10 +446,15 @@
                   ((hmk-relation-clause? g)
                    (dk-peel!)
                    ;; (IN (LIST ((ID-FUN cv) x1) ((ID-FUN cv) x2)) (R v))
-                   (let* ((pr (cadr (dk-goal)))
-                          (x1 (cadr (cadr pr))) (x2 (cadr (caddr pr))))
-                     (hmk-subst2-close! (dk-cite! 'id-fun-apply cv x1)
-                                        (dk-cite! 'id-fun-apply cv x2))))
+                   (if (= (length (cdr (cadr (dk-goal)))) 2)
+                       (let* ((pr (cadr (dk-goal)))
+                              (x1 (cadr (cadr pr))) (x2 (cadr (caddr pr))))
+                         (hmk-subst2-close! (dk-cite! 'id-fun-apply cv x1)
+                                            (dk-cite! 'id-fun-apply cv x2)))
+                       ;; an n-ary relation, n >= 3 (gap G1): the same, entry by entry
+                       (let ((xs (map cadr (cdr (cadr (dk-goal))))))
+                         (hmk-substn-close!
+                           (hmk-each-eq (lambda (x) (dk-cite! 'id-fun-apply cv x)) xs)))))
                   (#t (error "hmk-prove-relation-id!: unknown clause" (expression->string g)))))))
       (hmk-done! (hmk-thm name '-id)))))
 
@@ -451,13 +488,23 @@
                             (rg (hmk-rel-clause-in-ctx cb (list r vc) "g's relation clause")))
                        (dk-peel!)
                        ;; (IN (LIST ((COMPOSE g f) x1) ((COMPOSE g f) x2)) (R c))
-                       (let* ((pr (cadr (dk-goal)))
-                              (x1 (cadr (cadr pr))) (x2 (cadr (caddr pr))))
-                         (dk-apply! rf x1 x2)                        ; (f x1, f x2) in R(b)
-                         (dk-cite! 'fun-apply-type-c vf ca cb x1)    ; f x1 in PTS(b)
-                         (dk-cite! 'fun-apply-type-c vf ca cb x2)
-                         (dk-apply! rg (list vf x1) (list vf x2))    ; (g f x1, g f x2) in R(c)
-                         (hmk-subst2-close! (dk-apply! cu x1) (dk-apply! cu x2)))))
+                       (if (= (length (cdr (cadr (dk-goal)))) 2)
+                         (let* ((pr (cadr (dk-goal)))
+                                (x1 (cadr (cadr pr))) (x2 (cadr (caddr pr))))
+                           (dk-apply! rf x1 x2)                        ; (f x1, f x2) in R(b)
+                           (dk-cite! 'fun-apply-type-c vf ca cb x1)    ; f x1 in PTS(b)
+                           (dk-cite! 'fun-apply-type-c vf ca cb x2)
+                           (dk-apply! rg (list vf x1) (list vf x2))    ; (g f x1, g f x2) in R(c)
+                           (hmk-subst2-close! (dk-apply! cu x1) (dk-apply! cu x2)))
+                         ;; an n-ary relation, n >= 3 (gap G1): f's clause at x1 .. xn,
+                         ;; each f xi typed in PTS(b), g's clause at the f xi, then
+                         ;; compose-apply entry by entry
+                         (let ((xs (map cadr (cdr (cadr (dk-goal))))))
+                           (apply dk-apply! rf xs)                     ; (f x1, ..) in R(b)
+                           (for-each (lambda (x) (dk-cite! 'fun-apply-type-c vf ca cb x)) xs)
+                           (apply dk-apply! rg (map (lambda (x) (list vf x)) xs))
+                           (hmk-substn-close!
+                             (hmk-each-eq (lambda (x) (dk-apply! cu x)) xs))))))
                     (#t (error "hmk-prove-relation-compose!: unknown clause"
                                (expression->string g))))))))
       (hmk-done! (hmk-thm name '-compose)))))
@@ -466,6 +513,12 @@
 (hmk-prove-relation-id! 'SETOID)
 (hmk-prove-relation-compose! 'SETOID)
 (hmk-prove-in-set! 'SETOID)
+
+;; ORDERED-GEOMETRY (Sylvester-Gallai port, batch A): BTW a ternary relation on PTS.
+(hmk-prove-member-iff! 'ORDERED-GEOMETRY)
+(hmk-prove-relation-id! 'ORDERED-GEOMETRY)
+(hmk-prove-relation-compose! 'ORDERED-GEOMETRY)
+(hmk-prove-in-set! 'ORDERED-GEOMETRY)
 
 ;;; --- the view that forgets the measure is a functor ---------------------------
 ;;;

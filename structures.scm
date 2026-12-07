@@ -10,6 +10,9 @@
 ;;;                   (NAME family CARRIER)          a set of subsets of CARRIER
 ;;;                   (NAME family-fun FAMILY RANGE) a function on the family FAMILY
 ;;;                   (NAME relation CARRIER)        a set of pairs of points of CARRIER
+;;;                   (NAME relation C1 C2 ... Cn)   a set of n-tuples (LIST x1 ... xn),
+;;;                                                  xi a point of Ci (n >= 2; n = 2
+;;;                                                  with C1 = C2 is the line above)
 ;;;                 (also `derived' and `substructure', below).
 ;;;                 Carrier and op accessor names appear bare in domain/range;
 ;;;                 def-structure expands them to (ACCESSOR s) automatically.
@@ -530,6 +533,34 @@
 ;;; structure's accessors.  It becomes the conjunct (NAME (acc1 s) ...) of
 ;;; the IS-X definition, so IS-X carries the structure's characteristic
 ;;; laws, not just its shape.
+;;; THE CARRIERS OF A RELATION SLOT (2026-12-06, gap G1 of the Sylvester-Gallai
+;;; port).  A relation slot is stored as (R relation C) -- the BINARY relation on
+;;; the carrier C, batch 40's slot, read as C x C -- or (R relation C1 ... Cn),
+;;; n >= 2, an n-ary relation, a set of n-tuples (LIST x1 ... xn) with xi in Ci.
+;;; structure--relation-carriers returns C1 ... Cn, (C C) for the binary slot.
+(define (structure--relation-carriers slot)
+  (let ((cs (cddr slot)))
+    (if (and (pair? cs) (null? (cdr cs)))
+        (list (car cs) (car cs))
+        cs)))
+
+;;; The stored carriers of a declaration clause (relation R C1 ... Cn): (C) for one
+;;; name or for two equal names (the binary relation, one spelling), else the
+;;; names as written.  Refuses a clause without a carrier or with a non-symbol.
+(define (structure--relation-clause-carriers name clause)
+  (let ((cs (if (pair? (cdr clause)) (cddr clause) '())))
+    (if (or (not (pair? (cdr clause))) (not (symbol? (cadr clause)))
+            (null? cs) (not (every symbol? cs)))
+        (error (string-append
+                "declare-structure " (symbol->string name)
+                ": a (relation R C1 ... Cn) clause names the relation and at least one"
+                " carrier, all symbols; one carrier C is the binary relation on C")
+               clause))
+    (if (or (null? (cdr cs))
+            (and (null? (cddr cs)) (eq? (car cs) (cadr cs))))
+        (list (car cs))
+        cs)))
+
 (define (build-is-axiom struct-name slots properties #!optional laws ivar0)
   (let* ((ivar          (if (default-object? ivar0) 's ivar0))
          (all-accessors (map car slots))
@@ -602,9 +633,15 @@
                      ;; points of the carrier C (batch 40, 2026-09-28): SETOID's
                      ;; REL.  Its typing is the honest one, a subset of C x C;
                      ;; as a second carrier it was only (IN (R s) SET).
+                     ;; An N-ARY relation (relation R C1 ... Cn), n >= 3 or two
+                     ;; distinct carriers (2026-12-06, Sylvester-Gallai batch 0,
+                     ;; gap G1: ORDERED-GEOMETRY's betweenness), is a subset of
+                     ;; the n-ary CARTESIAN; the binary slot (R relation C) reads
+                     ;; as C x C, the text above unchanged.
                      ((relation)
-                      (let ((c (expand-accessors (caddr slot) all-accessors ivar)))
-                        `((IN (,name ,ivar) (POWER (CARTESIAN ,c ,c))))))
+                      (let ((cs (map (lambda (c) (expand-accessors c all-accessors ivar))
+                                     (structure--relation-carriers slot))))
+                        `((IN (,name ,ivar) (POWER (CARTESIAN ,@cs))))))
                      ;; A substructure slot is typed by its structure predicate:
                      ;; (substructure K FIELD) -> conjunct (IS-FIELD (K s)).
                      ((substructure)
@@ -1019,9 +1056,16 @@
             ;; second carrier.  IS-X types it R(s) in POWER(CARTESIAN(C s, C s));
             ;; the hom rule (build-hom-axiom) is "related points go to related
             ;; points" under the ONE map of C.
+            ;; (relation R C1 ... Cn) -- an n-ary relation, R(s) a set of
+            ;; n-tuples (2026-12-06, gap G1).  ONE carrier name is the binary
+            ;; relation on it, and so is (relation R C C): both store the slot
+            ;; (R relation C), so the binary case has one spelling and its
+            ;; generated text is the batch 40 text.
             ((eq? kind 'relation)
              (loop (cdr rest)
-                   (cons (list (cadr clause) 'relation (caddr clause)) slots)
+                   (cons (cons* (cadr clause) 'relation
+                                (structure--relation-clause-carriers name clause))
+                         slots)
                    props laws))
             ;; (substructure NAME TYPE) -- the slot holds a whole structure
             ;; (e.g. a vector space's base FIELD), typed by IS-TYPE rather than
@@ -1710,6 +1754,10 @@
 ;;;   forall u in F(b). M(b)(u) = M(a)(fi^-1(u))    for each FAMILY-FUN slot M on F
 ;;;   forall x1, x2 in Ci(a). (x1, x2) in R(a) => (fi x1, fi x2) in R(b)
 ;;;                                                 for each RELATION slot R on carrier i
+;;;   forall x1 in C1(a) ... xn in Cn(a).
+;;;     (x1, ..., xn) in R(a) => (f1 x1, ..., fn xn) in R(b)
+;;;                                                 for each N-ARY RELATION slot
+;;;                                                 (relation R C1 ... Cn)
 ;;;
 ;;; (the last two since batch 39, 2026-09-28: a sigma-algebra or a topology is
 ;;; pulled back, a measure transported; they were constant slots before and
@@ -1825,15 +1873,29 @@
                                 (list (list nm avar) (hom--preimage (caddr fam) 'u))))))))
           ;; A RELATION on carrier C is PRESERVED by C's map: related points go
           ;; to related points.  Pairs are (LIST x y), as is-equivalence spells
-          ;; them; the binders are the op clause's.
+          ;; them; the binders are the op clause's.  An N-ARY relation
+          ;; (2026-12-06, gap G1) is the same clause over n binders, the i-th
+          ;; ranging over Ci(a) and mapped by Ci's map:
+          ;;   forall x1_ in C1(a) ... xn_ in Cn(a).
+          ;;     (x1_, ..., xn_) in R(a) => (f1 x1_, ..., fn xn_) in R(b)
+          ;; For the binary slot (R relation C) this is the batch 40 text.
           ((relation)
-           (let* ((c    (caddr slot))
-                  (mapf (or (hom--map-for c carriers fvars dbase)
-                            (error "build-hom-axiom: a relation over a non-carrier" c name))))
-             `(FORALL x1_ (IMPLIES (IN x1_ (,c ,avar))
-                (FORALL x2_ (IMPLIES (IN x2_ (,c ,avar))
-                  (IMPLIES (IN (LIST x1_ x2_) (,nm ,avar))
-                           (IN (LIST (,mapf x1_) (,mapf x2_)) (,nm ,bvar)))))))))
+           (let* ((cs   (structure--relation-carriers slot))
+                  (maps (map (lambda (c)
+                               (or (hom--map-for c carriers fvars dbase)
+                                   (error "build-hom-axiom: a relation over a non-carrier" c name)))
+                             cs))
+                  (xs   (map (lambda (i)
+                               (symbol-append 'x (string->symbol (number->string i)) '_))
+                             (iota (length cs) 1)))
+                  (body `(IMPLIES (IN (LIST ,@xs) (,nm ,avar))
+                                  (IN (LIST ,@(map list maps xs)) (,nm ,bvar)))))
+             (let loop ((vs (reverse xs)) (ss (reverse cs)) (acc body))
+               (if (null? vs)
+                   acc
+                   (loop (cdr vs) (cdr ss)
+                         `(FORALL ,(car vs)
+                            (IMPLIES (IN ,(car vs) (,(car ss) ,avar)) ,acc)))))))
           ((constant)
            (let ((mapf (hom--map-for (caddr slot) carriers fvars dbase)))
              `(= ,(hom--apply mapf `(,nm ,avar)) (,nm ,bvar))))

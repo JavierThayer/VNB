@@ -77,7 +77,7 @@
 <p>The VNB universe has SETS (the elements of <code>SET</code>), CLASSES, and further entities about which VNB makes no commitment.  A term-forming operator is classified by WHAT IT DENOTES:</p>
 <ul><li>A <strong>function</strong> denotes an element of a set: specifically a set-function, an element of some <code>FUN(A, B)</code> with <code>A</code>,<code>B</code> sets.  This class is DERIVED, not listed: a head appears here exactly when some installed formula states <code>head in FUN(...)</code>, and the entry names that statement.  Being <em>applicable</em> is not the criterion and never was — <a class="x" href="THEOREMS.html#t-app-graph"><code>app-graph</code></a> makes <code>f(x)</code> a well-formed term for any <code>f</code> at all, defined or not.  <code>vnb-lambda</code> is the binder that constructs a set-function.</li><li>A <strong>syntax</strong> head forms terms and denotes NOTHING itself.  <code>+</code> is not an object of the theory: there is no <code>+ in SET</code> to be had, and <code>x + y + z</code> is the flat node <code>(+ x y z)</code>, so the head is not even of fixed arity (<code>nary-plus-3/4/5</code> interpret the 3-, 4- and 5-ary forms).  When a binary addition must be NAMED as an object, that object is <code>binplus</code>, tied to the syntax by <code>x + y == binplus(x, y)</code>.  The theory characterizes the APPLICATIONS of these heads by axiom and says nothing about the heads.</li><li>A <strong>functoid</strong> denotes something that is not required to be an element of <code>SET</code>.  This is a large, somewhat amorphous category: the kernel set- and tuple-builders (<code>union</code>, <code>sep</code>, <code>power</code>, <code>fun</code>, <code>image</code>, …) whose arguments range over a proper class; every library constructor (<a class="x" href="DEFINITIONS.html#d-matmul"><code>matmul</code></a>, <a class="x" href="DEFINITIONS.html#d-mat-ring"><code>mat-ring</code></a>, the structure accessors, …); and the recursively-defined ones.  Some functoids can be regarded as functions, but a functoid is not required to be one.  <code>lambdoid</code> is the binder that constructs a functoid — the class-domain sibling of <code>vnb-lambda</code>.  Application is implicit: writing <code>f(args)</code> denotes <code>apply-functoid(f, args)</code> when <code>f</code> is a functoid and <code>apply-function(f, args)</code> when <code>f</code> is a function — these two application operators are never written by hand.  Whether an operator is a kernel primitive or a library definition is a matter of ORIGIN, recorded as metadata; it is not a VNB distinction and carries no semantic weight.  A kernel set-former is a functoid exactly as a library constructor is.</li><li>A <strong>predicate</strong> is an operator whose application to argument terms is a proposition — an entity whose value is either true or false.  The proposition and its truth value are two separate things in the mathematical universe: a predicate applied to terms always denotes a proposition, but the truth value of that proposition may not be known.</li></ul>
 <p>Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An <strong>undeclared</strong> head is a defect.</p>
-<p>2282 operators: 3 functions, 11 syntax, 1331 functoids, 933 predicates, 4 undeclared.</p>
+<p>2298 operators: 3 functions, 11 syntax, 1338 functoids, 942 predicates, 4 undeclared.</p>
 <p>&gt; <strong>⚠ Undeclared heads (mushrooms):</strong> <code>cos</code> <code>delete-at</code> <code>exp</code> <code>sin</code> — registered and usable but backed by no def or axiom.</p>
 <h3 id="OPERATORS__functions-3">Functions  (3)</h3>
 <p>A head is listed here exactly when the theory STATES that it is an element of a <code>FUN</code> set; the statement is named.  Nothing is claimed on a head&#x27;s behalf: this section was a hand-typed list until 2026-08-31, and every one of the fifteen heads on it (<code>+ - * recip abs exp sin cos sqrt</code> …) turned out to have no such statement anywhere in the theory.</p>
@@ -95,7 +95,7 @@
 <h4 id="OPERATORS__recip-syntax-the-head-denotes-nothing"><code>recip</code>  — syntax: the head denotes nothing</h4>
 <h4 id="OPERATORS__rpow-syntax-the-head-denotes-nothing"><code>rpow</code>  — syntax: the head denotes nothing</h4>
 <h4 id="OPERATORS__succ-syntax-the-head-denotes-nothing"><code>succ</code>  — syntax: the head denotes nothing</h4>
-<h3 id="OPERATORS__functoids-1331">Functoids  (1331)</h3>
+<h3 id="OPERATORS__functoids-1338">Functoids  (1338)</h3>
 <p>Term-valued operators that do NOT denote an element of <code>SET</code> — the big amorphous category.  Sub-labelled by how each is declared (<code>kernel term-former</code>; <code>def-functoid</code> body; <code>def-by-nn-recursion</code>; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  <code>def-functor</code> bridges live in <code>STRUCTURE-INDEX.md</code>; <code>lambdoid</code> (the functoid binder) is a parser-level form, not a registered head.</p>
 <h4 id="OPERATORS__/-characterized-by-axiom-s"><code>/</code>  — characterized by axiom(s)</h4>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-amgm-2-sqrt"><code>amgm-2-sqrt</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-le-arg"><code>bdd-fn-le-arg</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-lt-one"><code>bdd-fn-lt-one</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-mono"><code>bdd-fn-mono</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-nonneg"><code>bdd-fn-nonneg</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-subadd"><code>bdd-fn-subadd</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-zero"><code>bdd-fn-zero</code></a> <a class="x" href="THEOREMS.html#t-bdd-metric-distance"><code>bdd-metric-distance</code></a></p>
@@ -303,6 +303,8 @@
 <p>&gt; _Reads as:_  the bsend slot of s</p>
 <h4 id="OPERATORS__bspace-structure-accessor-element-slot-value"><code>bspace</code>  — structure accessor · element (slot value)</h4>
 <p>&gt; _Reads as:_  the bspace slot of s</p>
+<h4 id="OPERATORS__btw-structure-accessor-element-slot-value"><code>btw</code>  — structure accessor · element (slot value)</h4>
+<p>&gt; _Reads as:_  the btw slot of s</p>
 <h4 id="OPERATORS__c-int-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-c-int"><code>c-int</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the integral of phi from a to b</p>
 <pre>c-int(phi, a, b) := iota(v_, v_ in rr and forsome([f_], is-antiderivative(f_, phi, a, b) and v_ = f_(b) - f_(a)))</pre>
@@ -728,6 +730,12 @@
 <h4 id="OPERATORS__connected-component-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-connected-component"><code>connected-component</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the connected component of ccx_ in ccs_</p>
 <pre>connected-component(ccs_, ccx_) := big-union(ccc_, {ccc_ in power(pts(ccs_)): is-connected-t(ccs_, ccc_) and ccx_ in ccc_}, ccc_)</pre>
+<h4 id="OPERATORS__connecting-lines-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-connecting-lines"><code>connecting-lines</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the lines of g meeting s in at least two points</p>
+<pre>connecting-lines(g, s) := {clm_ in power(pts(g)): is-line(g, clm_) and card(intersection(s, clm_)) in nn and 2 &lt;= card(intersection(s, clm_))}</pre>
+<h4 id="OPERATORS__connecting-lines-through-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-connecting-lines-through"><code>connecting-lines-through</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the lines of g through p meeting s in at least two points</p>
+<pre>connecting-lines-through(g, s, p) := {cltm_ in connecting-lines(g, s): p in cltm_}</pre>
 <h4 id="OPERATORS__cons-characterized-by-axiom-s"><code>cons</code>  — characterized by axiom(s)</h4>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-cons-in-tuples"><code>cons-in-tuples</code></a> <a class="x" href="THEOREMS.html#t-length-cons"><code>length-cons</code></a> <a class="x" href="THEOREMS.html#t-makeset-cons"><code>makeset-cons</code></a> <a class="x" href="THEOREMS.html#t-nth-cons-1"><code>nth-cons-1</code></a> <a class="x" href="THEOREMS.html#t-nth-cons-succ"><code>nth-cons-succ</code></a> <a class="x" href="THEOREMS.html#t-tuple-cons-decompose"><code>tuple-cons-decompose</code></a></p>
 <h4 id="OPERATORS__cont-fns-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-cont-fns"><code>cont-fns</code></a>  — def-functoid · set-valued</h4>
@@ -1622,6 +1630,9 @@
 <h4 id="OPERATORS__hom-nu-involutive-banach-algebra-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-hom-nu-involutive-banach-algebra"><code>hom-nu-involutive-banach-algebra</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the nu involutive banach algebra morphisms from a to b</p>
 <pre>hom-nu-involutive-banach-algebra(a, b) := {homf_ in fun(vec(a), vec(b)): is-hom-nu-involutive-banach-algebra(a, b, homf_)}</pre>
+<h4 id="OPERATORS__hom-ordered-geometry-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-hom-ordered-geometry"><code>hom-ordered-geometry</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the ordered geometry morphisms from a to b</p>
+<pre>hom-ordered-geometry(a, b) := {homf_ in fun(pts(a), pts(b)): is-hom-ordered-geometry(a, b, homf_)}</pre>
 <h4 id="OPERATORS__hom-pid-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-hom-pid"><code>hom-pid</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the pid morphisms from a to b</p>
 <pre>hom-pid(a, b) := {homf_ in fun(carr(a), carr(b)): is-hom-pid(a, b, homf_)}</pre>
@@ -2083,6 +2094,9 @@
 <h4 id="OPERATORS__line-int-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-line-int"><code>line-int</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the integral of pf along the road pgam with derivative dgam from a to b</p>
 <pre>line-int(pf, pgam, dgam, a, b) := cc-int(vnb-lambda(pat_, ccint(a, b), pf(pgam(pat_)) * dgam(pat_)), a, b)</pre>
+<h4 id="OPERATORS__line-through-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-line-through"><code>line-through</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the line through a and b in g</p>
+<pre>line-through(g, a, b) := {ltx_ in pts(g): ltx_ = a or ltx_ = b or is-collinear(g, a, b, ltx_)}</pre>
 <h4 id="OPERATORS__linf-norm-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-linf-norm"><code>linf-norm</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the essential supremum norm of f over omega with respect to mu</p>
 <pre>linf-norm(omega, ca, mu, f) := einf({lim_ in rr-pos-star: mu({lix_ in omega: lim_ &lt; abs(f(lix_))}) = 0})</pre>
@@ -2427,6 +2441,12 @@
 <h4 id="OPERATORS__ocint-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-ocint"><code>ocint</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the interval from a excluded to b included</p>
 <pre>ocint(a, b) := {osq_ in rr: a &lt; osq_ and osq_ &lt;= b}</pre>
+<h4 id="OPERATORS__on-connecting-line-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-on-connecting-line"><code>on-connecting-line</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the points of g on a line meeting s in at least two points</p>
+<pre>on-connecting-line(g, s) := {oclx_ in pts(g): forsome([oclm_ in connecting-lines(g, s)], oclx_ in oclm_)}</pre>
+<h4 id="OPERATORS__on-connecting-line-through-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-on-connecting-line-through"><code>on-connecting-line-through</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the points of g on a line through p meeting s in at least two points</p>
+<pre>on-connecting-line-through(g, s, p) := {ocltx_ in pts(g): forsome([ocltm_ in connecting-lines-through(g, s, p)], ocltx_ in ocltm_)}</pre>
 <h4 id="OPERATORS__onb-sets-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-onb-sets"><code>onb-sets</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the orthonormal basis sets of kqv_</p>
 <pre>onb-sets(kqv_) := {kqo_ in power(vec(kqv_)): is-orthonormal-basis(kqv_, kqo_, vnb-lambda(kqe_, kqo_, kqe_))}</pre>
@@ -3646,7 +3666,7 @@
 <h4 id="OPERATORS__zz-units-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-zz-units"><code>zz-units</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the unit vectors of Z^n</p>
 <pre>zz-units(n) := matof(n, 1, vnb-lambda([zua_, zub_], cartesian(interval(1, n), interval(1, 1)), vnb-lambda(zut_, interval(1, n), entry(unitrow(zz-ring, n, zua_), 1, zut_))))</pre>
-<h3 id="OPERATORS__predicates-933">Predicates  (933)</h3>
+<h3 id="OPERATORS__predicates-942">Predicates  (942)</h3>
 <p>Proposition-valued operators.  Their defining axiom is an <code>iff</code> on the applied head.  Full definitions in <code>DEFINITIONS.md</code>.</p>
 <h4 id="OPERATORS__&lt;-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-&lt;"><code>&lt;</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  x is less than y</p>
@@ -3708,6 +3728,8 @@
 <p>&gt; _Reads as:_  the head mch_ binds mcnb_ variables over mcn_ outside arguments</p>
 <h4 id="OPERATORS__borel-separated-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-borel-separated"><code>borel-separated</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  a and b are separated by a Borel set of s</p>
+<h4 id="OPERATORS__bt-coll-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-bt-coll"><code>bt-coll</code></a>  — def-predicate · proposition (arity 4)</h4>
+<p>&gt; _Reads as:_  x, y, z are collinear for the betweenness relation bt</p>
 <h4 id="OPERATORS__cc-hol-bounded-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-cc-hol-bounded"><code>cc-hol-bounded</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  a is a bounded set of holomorphic functions on u</p>
 <h4 id="OPERATORS__cc-series-converges-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-cc-series-converges"><code>cc-series-converges</code></a>  — def-predicate · proposition (arity 1)</h4>
@@ -4066,6 +4088,8 @@
 <p>&gt; _Reads as:_  a is an atom (a minimal non-empty element) of ca</p>
 <h4 id="OPERATORS__is-baire-continuous-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-baire-continuous"><code>is-baire-continuous</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  f is a continuous map from N^N to s</p>
+<h4 id="OPERATORS__is-between-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-is-between"><code>is-between</code></a>  — def-predicate · proposition (arity 4)</h4>
+<p>&gt; _Reads as:_  b lies between a and c in g</p>
 <h4 id="OPERATORS__is-bicharacter-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-bicharacter"><code>is-bicharacter</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  chw_ is a bicharacter on chk_</p>
 <h4 id="OPERATORS__is-bilinear-bicharacter-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-bilinear-bicharacter"><code>is-bilinear-bicharacter</code></a>  — def-predicate · proposition (arity 2)</h4>
@@ -4136,6 +4160,10 @@
 <p>&gt; _Reads as:_  g4rv_ is cofinal in g4rm_ for the order of the cone g4rc_</p>
 <h4 id="OPERATORS__is-cofinal-monotone-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-cofinal-monotone"><code>is-cofinal-monotone</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  h is a cofinal monotone map from e to d</p>
+<h4 id="OPERATORS__is-collinear-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-is-collinear"><code>is-collinear</code></a>  — def-predicate · proposition (arity 4)</h4>
+<p>&gt; _Reads as:_  a, b, c are collinear in g</p>
+<h4 id="OPERATORS__is-collinear-set-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-collinear-set"><code>is-collinear-set</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  s is a collinear set of g</p>
 <h4 id="OPERATORS__is-column-step-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-is-column-step"><code>is-column-step</code></a>  — def-predicate · proposition (arity 4)</h4>
 <p>&gt; _Reads as:_  b is an m-by-n column step matrix over r</p>
 <h4 id="OPERATORS__is-comm-monoid-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-comm-monoid"><code>is-comm-monoid</code></a>  — def-predicate · proposition (arity 1)</h4>
@@ -4444,6 +4472,8 @@
 <p>&gt; _Reads as:_  f is a homomorphism from a to b</p>
 <h4 id="OPERATORS__is-hom-nu-involutive-banach-algebra-def-predicate-proposition-arity-3"><code>is-hom-nu-involutive-banach-algebra</code>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  f is a homomorphism from a to b</p>
+<h4 id="OPERATORS__is-hom-ordered-geometry-def-predicate-proposition-arity-3"><code>is-hom-ordered-geometry</code>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  f is an ordered-geometry morphism from a to b</p>
 <h4 id="OPERATORS__is-hom-pid-def-predicate-proposition-arity-3"><code>is-hom-pid</code>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  f is a homomorphism from a to b</p>
 <h4 id="OPERATORS__is-hom-pk-space-def-predicate-proposition-arity-3"><code>is-hom-pk-space</code>  — def-predicate · proposition (arity 3)</h4>
@@ -4554,6 +4584,8 @@
 <p>&gt; _Reads as:_  rpf_ has left limit rpl_ at rpx_ within rpw_</p>
 <h4 id="OPERATORS__is-limit-along-def-predicate-proposition-arity-6"><a class="x" href="THEOREMS.html#t-is-limit-along"><code>is-limit-along</code></a>  — def-predicate · proposition (arity 6)</h4>
 <p>&gt; _Reads as:_  lmay_ is the limit of lmaf_(a) as a tends to lmax_ through lmaa_</p>
+<h4 id="OPERATORS__is-line-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-line"><code>is-line</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  l is a line of g</p>
 <h4 id="OPERATORS__is-linear-functional-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-linear-functional"><code>is-linear-functional</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  f is a linear functional on m</p>
 <h4 id="OPERATORS__is-linear-functional-on-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-linear-functional-on"><code>is-linear-functional-on</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -4598,6 +4630,8 @@
 <p>&gt; _Reads as:_  gmx-a_ is the matrix of gmx-t_ in the basis gmx-u_</p>
 <h4 id="OPERATORS__is-maximal-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-maximal"><code>is-maximal</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  mx is maximal in grd under porel</p>
+<h4 id="OPERATORS__is-maximal-collinear-set-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-maximal-collinear-set"><code>is-maximal-collinear-set</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  l is a maximal collinear set of g</p>
 <h4 id="OPERATORS__is-maximal-ideal-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-maximal-ideal"><code>is-maximal-ideal</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  bai_ is a maximal proper ideal of baa_</p>
 <h4 id="OPERATORS__is-maximal-left-ideal-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-maximal-left-ideal"><code>is-maximal-left-ideal</code></a>  — def-predicate · proposition (arity 2)</h4>
@@ -4740,6 +4774,10 @@
 <p>&gt; _Reads as:_  x is an ordinal</p>
 <h4 id="OPERATORS__is-order-iso-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-order-iso"><code>is-order-iso</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  oisf_ is an order isomorphism of oisa_ onto oisb_</p>
+<h4 id="OPERATORS__is-ordered-betweenness-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-ordered-betweenness"><code>is-ordered-betweenness</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  bt is an ordered betweenness relation on pp</p>
+<h4 id="OPERATORS__is-ordered-geometry-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-ordered-geometry"><code>is-ordered-geometry</code></a>  — def-predicate · proposition (arity 1)</h4>
+<p>&gt; _Reads as:_  s is an ordered geometry</p>
 <h4 id="OPERATORS__is-orthogonal-projection-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-orthogonal-projection"><code>is-orthogonal-projection</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  pk is the orthogonal projection of v onto ks</p>
 <h4 id="OPERATORS__is-orthogonal-subspaces-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-orthogonal-subspaces"><code>is-orthogonal-subspaces</code></a>  — def-predicate · proposition (arity 3)</h4>

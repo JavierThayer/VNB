@@ -1312,6 +1312,20 @@ Generous because a proof with no live trace is re-run to be printed.")
 (defvar vnb-thm--proved-cache nil
   "Cached names that have a recorded proof, as strings.")
 
+(defun vnb-thm--forget-names-after-qed (input)
+  "Clear both completion pools when INPUT installs a theorem.
+A `qed' form -- (qed 'NAME) or a file's own helper such as (tba-qed! 'NAME) --
+sent from a menu or typed in the Scratch Pad adds a name the pools predate;
+the next name prompt then re-asks the prover (2026-12-05: a theorem proved
+in the session did not complete in Display Proof)."
+  (when (and (stringp input)
+             (string-match-p "(\\(?:[a-z0-9-]+-\\)?qed!?[ \t\n]" input))
+    (setq vnb-thm--names-cache nil
+          vnb-thm--proved-cache nil)))
+
+;; typed input in the Scratch Pad (a comint buffer) passes through here too
+(add-hook 'comint-input-filter-functions #'vnb-thm--forget-names-after-qed)
+
 (defun vnb-thm--names (&optional refresh)
   "Every theorem-table name -- theorems, axioms and PSS entries alike.
 Cached; non-nil REFRESH re-asks the prover."
@@ -1675,7 +1689,7 @@ argument flips that for one call."
           (pdf (read-file-name "PDF file: " vnb-tex-cache-dir nil nil
                                (concat "reader-" name ".pdf")))
           (defs (completing-read "Definitions and cited propositions, numbered (none / with-defs / with-defs 2): "
-                                 '("none" "with-defs" "with-defs 2") nil t nil nil "none"))
+                                 '("none" "with-defs" "with-defs 2") nil t nil nil "with-defs 2"))
           (types (y-or-n-p "Add the implied types of the statement's variables? ")))
      (list name pdf
            (cond ((equal defs "with-defs") 1) ((equal defs "with-defs 2") 2))
@@ -4198,11 +4212,16 @@ monospace font is installed.")
       ["Direct Inference"     vnb-pf-direct-inference t]
       ["Undo Last Step"       vnb-pf-backup           t]
       ["Decompose Hyp..."     vnb-pf-antecedent-inference t]
+      ["Case Split..."        vnb-pf-case-split t]
       ["Assume"               vnb-pf-assumption       t]
       ["Assume All"           vnb-pf-assume-all       t]
       ["B+ (auto-close)"      vnb-pf-bplus            t]
       ["Theorem..."           vnb-pf-theorem          t]
       ["Cite Lemma (fact)..." vnb-pf-fact             t]
+      ["Apply Implication (detach!)..." vnb-pf-detach t]
+      ["Inequality (ineq)..." vnb-pf-ineq             t]
+      ["Integer Arithmetic (zz-ineq)" vnb-pf-zz-ineq  t]
+      ["Normalize Atoms (normalize)" vnb-pf-normalize t]
       ["Univ. Instantiate..." vnb-pf-instantiate      t]
       ;; Beside Univ. Instantiate deliberately: the two are the same move, and
       ;; differ only in who supplies the term.  No ellipsis -- it prompts for
@@ -4669,6 +4688,7 @@ and the GROUNDED flag; TEXDATA supplies the LaTeX."
     (define-key m "d" 'vnb-pf-direct-inference)
     (define-key m "u" 'vnb-pf-backup)               ; undo the last step
     (define-key m "D" 'vnb-pf-antecedent-inference) ; hyp-side dual of d
+    (define-key m "C" 'vnb-pf-case-split)            ; P / not(P), as use-em
     (define-key m "a" 'vnb-pf-assumption)
     (define-key m "A" 'vnb-pf-assume-all)
     (define-key m "+" 'vnb-pf-bplus)
@@ -4678,6 +4698,10 @@ and the GROUNDED flag; TEXDATA supplies the LaTeX."
     (define-key m "e" 'vnb-pf-sep-elim)
     (define-key m "t" 'vnb-pf-theorem)
     (define-key m "F" 'vnb-pf-fact)
+    (define-key m "j" 'vnb-pf-detach)               ; forward modus ponens on a hyp
+    (define-key m "<" 'vnb-pf-ineq)                 ; linear order over RR
+    (define-key m "z" 'vnb-pf-zz-ineq)              ; linear order over ZZ
+    (define-key m "N" 'vnb-pf-normalize)            ; one spelling per atom, before p
     (define-key m "i" 'vnb-pf-instantiate)
     (define-key m "w" 'vnb-pf-exists-witness)
     (define-key m "b" 'vnb-pf-backchain)
@@ -4863,9 +4887,11 @@ put back, clamped to the new end."
              (concat "  Keys\n"
                      "    goal:        d direct-inf  = close(a=a)  + bc+auto-close  u undo\n"
                      "    hypotheses:  a assume  A assume-all  D decompose-hyp  e sep-elim\n"
+                     "                 j detach (apply an implication)\n"
                      "    rewriting:   m rewrite-goal  M rewrite-hyp\n"
                      "    citing:      t theorem  F fact  i univ-inst  w witness  b bc  B cite-lemma\n"
-                     "    closers:     p prop  y mp (syllogism)  Y grind+mp\n"
+                     "    closers:     p prop  y mp (syllogism)  Y grind+mp  < ineq  z zz-ineq\n"
+                     "                 N normalize (one spelling per atom, then p)\n"
                      "    moving:      f focus  o overview  q qed  n what-now  I what-is\n"
                      "    workspace:   h home  r scratch-pad  S scratch-workspace  T tex-toggle\n"
                      "                 W save-script  g refresh\n")
@@ -5273,6 +5299,7 @@ the prover's `focus-id' (by node number), NOT `focus' (a 1-based position)."
 
 (defun vnb-launch--send-tactic (str)
   "Send a tactic-line STR to the running prover; auto-start if needed."
+  (vnb-thm--forget-names-after-qed str)
   (vnb-launch--ensure-prover)
   (let ((buf (get-buffer vnb-buffer-name)))
     (when buf
@@ -5488,6 +5515,121 @@ FORSOME hypothesis into a fresh witness plus its body, etc."
   (interactive
    (list (vnb-pf--read-asm-arg "Decompose which assumption (# or formula): ")))
   (vnb-launch--send-tactic (format "(ai %s)" sel)))
+
+(defun vnb-pf-case-split (prop)
+  "Split the focus goal into two cases: one with PROP assumed, one with not(PROP).
+Wraps (use-em PROP).  Both cases become open goals with the same conclusion.
+Empty input splits on the LEFT DISJUNCT of an `or' goal (on x = 0 or x = 1,
+the cases x = 0 and not(x = 0)).  The prover refuses, with the reason, a
+proposition the context already decides (the split would add nothing) and a
+disjunction (use (use-cases (list A B ...)) in the Scratch Pad for that)."
+  (interactive
+   (list (read-string "Case split on (formula; empty = the goal's left disjunct): ")))
+  (let ((p (vnb-launch--dequote prop)))
+    (vnb-launch--send-tactic
+     (if (string-match-p "\\`[ \t]*\\'" p) "(use-em)" (format "(use-em %S)" p)))))
+
+;; M-x vnb-cmd-case-split: the menu's name for `use-em', beside the generated
+;; vnb-cmd-use-em (which `vnb-cmd--delegate-map' aliases to the same front-end).
+(defalias 'vnb-cmd-case-split 'vnb-pf-case-split)
+
+;;; ----- Picking hypotheses from the focus sequent -----
+;;;
+;;; The candidates are the focus sequent's assumptions as the panel shows them,
+;;; numbered the same way ("#N formula"), read off the last state block
+;;; (`vnb-proof--last-state').  A pick resolves to the bare N, which is what the
+;;; prover's index-taking tactics expect; numbering is the prover's 1-based
+;;; context order, so the panel, the Scratch Pad and these prompts agree.
+
+;; `crm-separator' must be known special where `vnb-pf-ineq' binds it, or the
+;; byte-compiler makes the binding lexical and the `;' separator is ignored.
+(require 'crm)
+
+(defun vnb-pf--focus-hypotheses ()
+  "The focus sequent's assumptions, in the order the panel numbers them."
+  (let* ((parsed (vnb-launch--parse-state vnb-proof--last-state))
+         (focus  (and parsed (plist-get parsed :focus)))
+         (asms   (and focus (plist-get focus :asms))))
+    (if (or (null asms) (string= asms "()"))
+        nil
+      (mapcar #'vnb-launch--dequote (vnb-launch--split-top-level asms ", ")))))
+
+(defun vnb-pf--hyp-candidates ()
+  "The focus assumptions as completion candidates \"#N formula\"."
+  (let ((i 0))
+    (mapcar (lambda (a) (setq i (1+ i)) (format "#%d %s" i a))
+            (vnb-pf--focus-hypotheses))))
+
+(defun vnb-pf--hyp-index (choice)
+  "The assumption number in CHOICE (\"#N formula\", \"#N\" or \"N\"), as a
+string; nil when CHOICE names no number."
+  (and (stringp choice)
+       (string-match "\\`[ \t]*#?\\([0-9]+\\)\\(?:[ \t]\\|\\'\\)" choice)
+       (match-string 1 choice)))
+
+(defun vnb-pf-ineq (sels)
+  "Close a linear (in)equality goal over RR from chosen hypotheses.
+Wraps (ineq N ...).  The prompt offers the focus assumptions as \"#N formula\"
+for MULTIPLE selection (separate picks with `;', since formulas contain
+commas); a bare number is accepted too.  Empty input sends bare (ineq), which
+passes no premise.  Every atom must be typed (IN t RR) in context; for
+integers, Integer Arithmetic (zz-ineq) does the typing and the discreteness."
+  (interactive
+   (let* ((cands (vnb-pf--hyp-candidates))
+          (crm-separator "[ \t]*;[ \t]*"))
+     (list (if cands
+               (completing-read-multiple
+                "Inequality premises (#N; separate with ;, empty = none): "
+                cands nil nil)
+             (split-string (read-string "Inequality premises (assumption numbers, empty = none): "))))))
+  (let ((idx (mapcar (lambda (s)
+                       (or (vnb-pf--hyp-index (if (numberp s) (number-to-string s) s))
+                           (user-error "Not an assumption number: %s" s)))
+                     (cl-remove-if (lambda (s) (and (stringp s) (string-match-p "\\`[ \t]*\\'" s)))
+                                   sels))))
+    (vnb-launch--send-tactic
+     (if idx (format "(ineq %s)" (mapconcat #'identity idx " ")) "(ineq)"))))
+
+(defun vnb-pf-detach (sel)
+  "Apply an implication hypothesis: from A implies B with A in context, land B.
+Wraps (detach! SEL).  The prompt offers the focus assumptions as \"#N formula\",
+the implications first; a bare number or a typed formula is accepted too.
+The antecedent A must itself be an assumption."
+  (interactive
+   (let* ((cands (vnb-pf--hyp-candidates))
+          (impl  (cl-remove-if-not (lambda (c) (string-match-p " implies " c)) cands))
+          (rest  (cl-remove-if (lambda (c) (string-match-p " implies " c)) cands)))
+     (list (if cands
+               (completing-read "Apply which implication (#N or formula): "
+                                (append impl rest) nil nil nil nil (car impl))
+             (vnb-launch--read-required "Apply which implication (# or formula): ")))))
+  (let* ((s (vnb-launch--dequote sel))
+         (n (vnb-pf--hyp-index s)))
+    (when (string-match-p "\\`[ \t]*\\'" s) (user-error "Cancelled"))
+    (vnb-launch--send-tactic (format "(detach! %s)" (or n (vnb-pf--asm-arg s))))))
+
+(defun vnb-pf-zz-ineq ()
+  "Close a linear arithmetic goal over the INTEGERS.  Wraps (zz-ineq).
+`ineq' plus discreteness: the ZZ / NN atoms are typed in RR, each strict
+integer fact a < b becomes a + 1 <= b, a goal x = c0 or x = c1 ... is split
+one disjunct at a time, an integer disequation is split into its two strict
+cases, and each branch is closed by `ineq'.  A FORALL / IMPLIES goal is
+peeled first.  When it cannot close the goal nothing changes and the REPL
+warning says what it tried and where it stopped."
+  (interactive)
+  (vnb-launch--send-tactic "(zz-ineq)"))
+
+(defun vnb-pf-normalize ()
+  "Rewrite the atoms of the context and the goal to one spelling.  Wraps (normalize).
+An equation is oriented (a closed side on the right, else a bare symbol on
+the left, else a fixed order: 0 = x becomes x = 0); not(s < t) becomes
+t <= s and not(s <= t) becomes t < s when s and t are typed in RR.  A
+hypothesis whose normal form differs gets it added beside it; the goal is
+replaced by its normal form.  Then Prop closes a leaf whose only mismatch was
+how an atom is written.  With nothing to do the REPL says so and nothing
+changes."
+  (interactive)
+  (vnb-launch--send-tactic "(normalize)"))
 
 (defun vnb-pf-rewrite-hyp (name sel)
   "Rewrite an ASSUMPTION using named rule NAME -- the hypothesis-side dual of

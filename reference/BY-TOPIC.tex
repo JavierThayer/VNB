@@ -43,7 +43,7 @@
 \subsubsection*{\texttt{taylor-differentiable}}
 \emph{for every f, a, x, n, f is n times differentiable from a to x if and only if for every k, if k is in nn and k is at most n, then for every t in ccint(a, x), nth-deriv(f, k) is continuous at t and for every k, if k is in nn and k is at most n, then for every t, if a is less than t and t is less than x, then nth-deriv(f, k) is differentiable at t, with derivative (nth-deriv(f, succ(k)))(t)}
 {\small\[
-\forall f, a, x, n.\; (\operatorname{taylor\text{-}differentiable}(f, a, x, n) \Leftrightarrow (\forall k.\; (((k \in \mathbb{N}) \wedge (k \leq n)) \Rightarrow \forall t \in \operatorname{ccint}(a, x).\; \operatorname{is\text{-}continuous\text{-}at}(\operatorname{rr\text{-}ms}, \operatorname{rr\text{-}ms}, \operatorname{nth\text{-}deriv}(f, k), t)) \wedge \forall k.\; (((k \in \mathbb{N}) \wedge (k \leq n)) \Rightarrow \forall t.\; (((a < t) \wedge (t < x)) \Rightarrow \operatorname{is\text{-}diff\text{-}at}(\operatorname{nth\text{-}deriv}(f, k), t, \operatorname{nth\text{-}deriv}(f, (k + 1))(t))))))
+\forall f, a, x, n.\; (\operatorname{taylor\text{-}differentiable}(f, a, x, n) \Leftrightarrow (\forall k.\; (((k \in \mathbb{N}) \wedge (k \leq n)) \Rightarrow \forall t \in \operatorname{ccint}(a, x).\; \operatorname{is\text{-}continuous\text{-}at}(\operatorname{rr\text{-}ms}, \operatorname{rr\text{-}ms}, \operatorname{nth\text{-}deriv}(f, k), t)) \wedge \forall k.\; (((k \in \mathbb{N}) \wedge (k \leq n)) \Rightarrow \forall t.\; (((a < t) \wedge (t < x)) \Rightarrow \operatorname{is\text{-}diff\text{-}at}(\operatorname{nth\text{-}deriv}(f, k), t, \operatorname{nth\text{-}deriv}(f, k + 1)(t))))))
 \]}
 \noindent\textbf{Definition.}
 
@@ -80,21 +80,21 @@
 \subsubsection*{\texttt{deriv-sum}}
 \emph{for every f, g, a, l, m, if f is differentiable at a, with derivative l and g is differentiable at a, with derivative m, then vnb-lambda(x, rr, f(x) + g(x)) is differentiable at a, with derivative l + m}
 {\small\[
-\forall f, g, a, l, m.\; ((\operatorname{is\text{-}diff\text{-}at}(f, a, l) \wedge \operatorname{is\text{-}diff\text{-}at}(g, a, m)) \Rightarrow \operatorname{is\text{-}diff\text{-}at}((\lambda x \in \mathbb{R}.\; (f(x) + g(x))), a, (l + m)))
+\forall f, g, a, l, m.\; ((\operatorname{is\text{-}diff\text{-}at}(f, a, l) \wedge \operatorname{is\text{-}diff\text{-}at}(g, a, m)) \Rightarrow \operatorname{is\text{-}diff\text{-}at}((\lambda x \in \mathbb{R}.\; (f(x) + g(x))), a, l + m))
 \]}
 \noindent\textbf{Asserted}
 
 \subsubsection*{\texttt{deriv-product}}
 \emph{for every f, g, a, l, m, if f is differentiable at a, with derivative l and g is differentiable at a, with derivative m, then vnb-lambda(x, rr, f(x) * g(x)) is differentiable at a, with derivative l * g(a) + f(a) * m}
 {\small\[
-\forall f, g, a, l, m.\; ((\operatorname{is\text{-}diff\text{-}at}(f, a, l) \wedge \operatorname{is\text{-}diff\text{-}at}(g, a, m)) \Rightarrow \operatorname{is\text{-}diff\text{-}at}((\lambda x \in \mathbb{R}.\; (f(x) \cdot g(x))), a, ((l \cdot g(a)) + (f(a) \cdot m))))
+\forall f, g, a, l, m.\; ((\operatorname{is\text{-}diff\text{-}at}(f, a, l) \wedge \operatorname{is\text{-}diff\text{-}at}(g, a, m)) \Rightarrow \operatorname{is\text{-}diff\text{-}at}((\lambda x \in \mathbb{R}.\; (f(x) \cdot g(x))), a, (l \cdot g(a)) + (f(a) \cdot m)))
 \]}
 \noindent\textbf{Asserted}
 
 \subsubsection*{\texttt{deriv-chain}}
 \emph{for every f, g, a, l, m, if f is differentiable at a, with derivative l, then if g is differentiable at f(a), with derivative m, then compose(g, f) is differentiable at a, with derivative m * l}
 {\small\[
-\forall f, g, a, l, m.\; (\operatorname{is\text{-}diff\text{-}at}(f, a, l) \Rightarrow (\operatorname{is\text{-}diff\text{-}at}(g, f(a), m) \Rightarrow \operatorname{is\text{-}diff\text{-}at}(\operatorname{compose}(g, f), a, (m \cdot l))))
+\forall f, g, a, l, m.\; (\operatorname{is\text{-}diff\text{-}at}(f, a, l) \Rightarrow (\operatorname{is\text{-}diff\text{-}at}(g, f(a), m) \Rightarrow \operatorname{is\text{-}diff\text{-}at}(\operatorname{compose}(g, f), a, m \cdot l)))
 \]}
 \noindent\textbf{Asserted}
 
@@ -244,7 +244,7 @@
 \subsubsection*{\texttt{taylor-lagrange}}
 \emph{for every f, a, x, n, if f is in fun(rr, rr) and a is in rr and x is in rr and n is in nn and a is less than x, then if f is n times differentiable from a to x, then there is some theta in rr such that a is less than theta and theta is less than x and factorial(succ(n)) * (f(x) - taylor-poly(f, a, n, x)) equals (nth-deriv(f, succ(n)))(theta) * (x - a) \textasciicircum{} succ(n)}
 {\small\[
-\forall f, a, x, n.\; (((f \in (\mathbb{R} \to \mathbb{R})) \wedge ((a \in \mathbb{R}) \wedge ((x \in \mathbb{R}) \wedge ((n \in \mathbb{N}) \wedge (a < x))))) \Rightarrow (\operatorname{taylor\text{-}differentiable}(f, a, x, n) \Rightarrow \exists \theta \in \mathbb{R}.\; ((a < \theta) \wedge ((\theta < x) \wedge ((\operatorname{factorial}((n + 1)) \cdot (f(x) - \operatorname{taylor\text{-}poly}(f, a, n, x))) = (\operatorname{nth\text{-}deriv}(f, (n + 1))(\theta) \cdot \operatorname{power}((x - a), (n + 1))))))))
+\forall f, a, x, n.\; (((f \in (\mathbb{R} \to \mathbb{R})) \wedge ((a \in \mathbb{R}) \wedge ((x \in \mathbb{R}) \wedge ((n \in \mathbb{N}) \wedge (a < x))))) \Rightarrow (\operatorname{taylor\text{-}differentiable}(f, a, x, n) \Rightarrow \exists \theta \in \mathbb{R}.\; ((a < \theta) \wedge ((\theta < x) \wedge ((\operatorname{factorial}(n + 1) \cdot (f(x) - \operatorname{taylor\text{-}poly}(f, a, n, x))) = (\operatorname{nth\text{-}deriv}(f, n + 1)(\theta) \cdot \operatorname{power}(x - a, n + 1)))))))
 \]}
 \noindent\textbf{Asserted}. The Cauchy mean value theorem (generalized-mvt) applied to the Taylor remainder against (x-a)\textasciicircum{}(n+1).
 
@@ -272,7 +272,7 @@
 \subsubsection*{\texttt{is-noetherian}}
 \emph{for every m, m is Noetherian if and only if m is a module and for every f\_ in fun(nn, power(vec(m))), if for every n\_ in nn, f\_(n\_) is a submodule of m and for every n\_ in nn, f\_(n\_) is a subset of f\_(succ(n\_)), then there is some k\_ in nn such that for every n\_, if n\_ is in nn and k\_ is at most n\_, then f\_(n\_) equals f\_(k\_)}
 {\small\[
-\forall m.\; (\operatorname{is\text{-}noetherian}(m) \Leftrightarrow (\operatorname{is\text{-}module}(m) \wedge \forall \operatorname{f\_} \in (\mathbb{N} \to \operatorname{power}(\operatorname{vec}(m))).\; ((\forall \operatorname{n\_} \in \mathbb{N}.\; \operatorname{is\text{-}submodule}(m, \operatorname{f\_}(\operatorname{n\_})) \wedge \forall \operatorname{n\_} \in \mathbb{N}.\; (\operatorname{f\_}(\operatorname{n\_}) \subseteq \operatorname{f\_}((\operatorname{n\_} + 1)))) \Rightarrow \exists \operatorname{k\_} \in \mathbb{N}.\; \forall \operatorname{n\_}.\; (((\operatorname{n\_} \in \mathbb{N}) \wedge (\operatorname{k\_} \leq \operatorname{n\_})) \Rightarrow (\operatorname{f\_}(\operatorname{n\_}) = \operatorname{f\_}(\operatorname{k\_}))))))
+\forall m.\; (\operatorname{is\text{-}noetherian}(m) \Leftrightarrow (\operatorname{is\text{-}module}(m) \wedge \forall \operatorname{f\_} \in (\mathbb{N} \to \operatorname{power}(\operatorname{vec}(m))).\; ((\forall \operatorname{n\_} \in \mathbb{N}.\; \operatorname{is\text{-}submodule}(m, \operatorname{f\_}(\operatorname{n\_})) \wedge \forall \operatorname{n\_} \in \mathbb{N}.\; (\operatorname{f\_}(\operatorname{n\_}) \subseteq \operatorname{f\_}(\operatorname{n\_} + 1))) \Rightarrow \exists \operatorname{k\_} \in \mathbb{N}.\; \forall \operatorname{n\_}.\; (((\operatorname{n\_} \in \mathbb{N}) \wedge (\operatorname{k\_} \leq \operatorname{n\_})) \Rightarrow (\operatorname{f\_}(\operatorname{n\_}) = \operatorname{f\_}(\operatorname{k\_}))))))
 \]}
 \noindent\textbf{Definition.}
 
@@ -357,7 +357,7 @@
 \subsubsection*{\texttt{is-diff-at-v}}
 \emph{for every m, f, a, l, f is differentiable at a with derivative l, as a curve in m if and only if m is a normed vector space and f is in fun(rr, vec(m)) and a is in rr and l is in vec(m) and there is some phi in fun(rr, vec(m)) such that phi is continuous at a and phi(a) equals l and for every x\_ in rr, (vadd(m))(f(x\_), (vneg(m))(f(a))) equals (act(m))(x\_ - a, phi(x\_))}
 {\small\[
-\forall m, f, a, l.\; (\operatorname{is\text{-}diff\text{-}at\text{-}v}(m, f, a, l) \Leftrightarrow (\operatorname{is\text{-}normed\text{-}vector\text{-}space}(m) \wedge ((f \in (\mathbb{R} \to \operatorname{vec}(m))) \wedge ((a \in \mathbb{R}) \wedge ((l \in \operatorname{vec}(m)) \wedge \exists \varphi \in (\mathbb{R} \to \operatorname{vec}(m)).\; (\operatorname{is\text{-}continuous\text{-}at}(\operatorname{rr\text{-}ms}, \operatorname{nvs\text{-}metric\text{-}space}(m), \varphi, a) \wedge ((\varphi(a) = l) \wedge \forall \operatorname{x\_} \in \mathbb{R}.\; (\operatorname{vadd}(m)(f(\operatorname{x\_}), \operatorname{vneg}(m)(f(a))) = \operatorname{act}(m)((\operatorname{x\_} - a), \varphi(\operatorname{x\_}))))))))))
+\forall m, f, a, l.\; (\operatorname{is\text{-}diff\text{-}at\text{-}v}(m, f, a, l) \Leftrightarrow (\operatorname{is\text{-}normed\text{-}vector\text{-}space}(m) \wedge ((f \in (\mathbb{R} \to \operatorname{vec}(m))) \wedge ((a \in \mathbb{R}) \wedge ((l \in \operatorname{vec}(m)) \wedge \exists \varphi \in (\mathbb{R} \to \operatorname{vec}(m)).\; (\operatorname{is\text{-}continuous\text{-}at}(\operatorname{rr\text{-}ms}, \operatorname{nvs\text{-}metric\text{-}space}(m), \varphi, a) \wedge ((\varphi(a) = l) \wedge \forall \operatorname{x\_} \in \mathbb{R}.\; (\operatorname{vadd}(m)(f(\operatorname{x\_}), \operatorname{vneg}(m)(f(a))) = \operatorname{act}(m)(\operatorname{x\_} - a, \varphi(\operatorname{x\_}))))))))))
 \]}
 \noindent\textbf{Definition.}
 
@@ -373,7 +373,7 @@
 \subsubsection*{\texttt{taylor-differentiable-v}}
 \emph{for every m, f, a, x, n, f is n times differentiable from a to x, as a curve in m if and only if for every k, if k is in nn and k is at most n, then for every t in ccint(a, x), nth-deriv-v(m, f, k) is continuous at t and for every k, if k is in nn and k is at most n, then for every t, if a is less than t and t is less than x, then nth-deriv-v(m, f, k) is differentiable at t with derivative (nth-deriv-v(m, f, succ(k)))(t), as a curve in m}
 {\small\[
-\forall m, f, a, x, n.\; (\operatorname{taylor\text{-}differentiable\text{-}v}(m, f, a, x, n) \Leftrightarrow (\forall k.\; (((k \in \mathbb{N}) \wedge (k \leq n)) \Rightarrow \forall t \in \operatorname{ccint}(a, x).\; \operatorname{is\text{-}continuous\text{-}at}(\operatorname{rr\text{-}ms}, \operatorname{nvs\text{-}metric\text{-}space}(m), \operatorname{nth\text{-}deriv\text{-}v}(m, f, k), t)) \wedge \forall k.\; (((k \in \mathbb{N}) \wedge (k \leq n)) \Rightarrow \forall t.\; (((a < t) \wedge (t < x)) \Rightarrow \operatorname{is\text{-}diff\text{-}at\text{-}v}(m, \operatorname{nth\text{-}deriv\text{-}v}(m, f, k), t, \operatorname{nth\text{-}deriv\text{-}v}(m, f, (k + 1))(t))))))
+\forall m, f, a, x, n.\; (\operatorname{taylor\text{-}differentiable\text{-}v}(m, f, a, x, n) \Leftrightarrow (\forall k.\; (((k \in \mathbb{N}) \wedge (k \leq n)) \Rightarrow \forall t \in \operatorname{ccint}(a, x).\; \operatorname{is\text{-}continuous\text{-}at}(\operatorname{rr\text{-}ms}, \operatorname{nvs\text{-}metric\text{-}space}(m), \operatorname{nth\text{-}deriv\text{-}v}(m, f, k), t)) \wedge \forall k.\; (((k \in \mathbb{N}) \wedge (k \leq n)) \Rightarrow \forall t.\; (((a < t) \wedge (t < x)) \Rightarrow \operatorname{is\text{-}diff\text{-}at\text{-}v}(m, \operatorname{nth\text{-}deriv\text{-}v}(m, f, k), t, \operatorname{nth\text{-}deriv\text{-}v}(m, f, k + 1)(t))))))
 \]}
 \noindent\textbf{Definition.}
 
@@ -444,7 +444,7 @@
 \subsubsection*{\texttt{vector-taylor-remainder-bound}}
 \emph{for every m, f, a, x, n, if m is a normed vector space and normed-vector-space-as-module(m) is finite dimensional and f is in fun(rr, vec(m)) and a is in rr and x is in rr and n is in nn and a is less than x, then if f is n times differentiable from a to x, as a curve in m, then there is some theta in rr such that a is less than theta and theta is less than x and factorial(succ(n)) * (vnrm(m))((vadd(m))(f(x), (vneg(m))(taylor-poly-v(m, f, a, x, n)))) is at most (vnrm(m))((nth-deriv-v(m, f, succ(n)))(theta)) * (x - a) \textasciicircum{} succ(n)}
 {\small\[
-\forall m, f, a, x, n.\; ((\operatorname{is\text{-}normed\text{-}vector\text{-}space}(m) \wedge (\operatorname{is\text{-}finite\text{-}dimensional}(\operatorname{normed\text{-}vector\text{-}space\text{-}as\text{-}module}(m)) \wedge ((f \in (\mathbb{R} \to \operatorname{vec}(m))) \wedge ((a \in \mathbb{R}) \wedge ((x \in \mathbb{R}) \wedge ((n \in \mathbb{N}) \wedge (a < x))))))) \Rightarrow (\operatorname{taylor\text{-}differentiable\text{-}v}(m, f, a, x, n) \Rightarrow \exists \theta \in \mathbb{R}.\; ((a < \theta) \wedge ((\theta < x) \wedge ((\operatorname{factorial}((n + 1)) \cdot \operatorname{vnrm}(m)(\operatorname{vadd}(m)(f(x), \operatorname{vneg}(m)(\operatorname{taylor\text{-}poly\text{-}v}(m, f, a, x, n))))) \leq (\operatorname{vnrm}(m)(\operatorname{nth\text{-}deriv\text{-}v}(m, f, (n + 1))(\theta)) \cdot \operatorname{power}((x - a), (n + 1))))))))
+\forall m, f, a, x, n.\; ((\operatorname{is\text{-}normed\text{-}vector\text{-}space}(m) \wedge (\operatorname{is\text{-}finite\text{-}dimensional}(\operatorname{normed\text{-}vector\text{-}space\text{-}as\text{-}module}(m)) \wedge ((f \in (\mathbb{R} \to \operatorname{vec}(m))) \wedge ((a \in \mathbb{R}) \wedge ((x \in \mathbb{R}) \wedge ((n \in \mathbb{N}) \wedge (a < x))))))) \Rightarrow (\operatorname{taylor\text{-}differentiable\text{-}v}(m, f, a, x, n) \Rightarrow \exists \theta \in \mathbb{R}.\; ((a < \theta) \wedge ((\theta < x) \wedge ((\operatorname{factorial}(n + 1) \cdot \operatorname{vnrm}(m)(\operatorname{vadd}(m)(f(x), \operatorname{vneg}(m)(\operatorname{taylor\text{-}poly\text{-}v}(m, f, a, x, n))))) \leq (\operatorname{vnrm}(m)(\operatorname{nth\text{-}deriv\text{-}v}(m, f, n + 1)(\theta)) \cdot \operatorname{power}(x - a, n + 1)))))))
 \]}
 \noindent\textbf{Asserted}. Reduce the vector remainder to a scalar: a norming functional g (Hahn-Banach) turns ||remainder|| into g(remainder); scalar Taylor on g o f, then bound g(f\textasciicircum{}(n+1)) by ||f\textasciicircum{}(n+1)||.
 
@@ -565,7 +565,7 @@
 \subsubsection*{\texttt{matof-exists}}
 \emph{for every m, n, g, if m is in nn, then if n is in nn, then if for every i\_ in interval(1, m), j\_ in interval(1, n), g(i\_, j\_) is in set, then there is some p in mat(m, n, image(g, cartesian(interval(1, m), interval(1, n)))) such that for every i in interval(1, m), j in interval(1, n), entry(p, i, j) equals g(i, j)}
 {\small\[
-\forall m, n \in \mathbb{N}, g.\; (\forall \operatorname{i\_} \in \operatorname{interval}(1, m), \operatorname{j\_} \in \operatorname{interval}(1, n).\; (g(\operatorname{i\_}, \operatorname{j\_}) \in \mathbf{Set}) \Rightarrow \exists p \in \operatorname{mat}(m, n, \operatorname{image}(g, (\operatorname{interval}(1, m) \times \operatorname{interval}(1, n)))).\; \forall i \in \operatorname{interval}(1, m), j \in \operatorname{interval}(1, n).\; (\operatorname{entry}(p, i, j) = g(i, j)))
+\forall m, n \in \mathbb{N}, g.\; (\forall \operatorname{i\_} \in \operatorname{interval}(1, m), \operatorname{j\_} \in \operatorname{interval}(1, n).\; (g(\operatorname{i\_}, \operatorname{j\_}) \in \mathbf{Set}) \Rightarrow \exists p \in \operatorname{mat}(m, n, \operatorname{image}(g, \operatorname{interval}(1, m) \times \operatorname{interval}(1, n))).\; \forall i \in \operatorname{interval}(1, m), j \in \operatorname{interval}(1, n).\; (\operatorname{entry}(p, i, j) = g(i, j)))
 \]}
 \noindent\textbf{Asserted}
 
@@ -855,14 +855,14 @@
 \subsubsection*{\texttt{submat-type}}
 \emph{for every a, p, q, s, if p is in nn, then if q is in nn, then if s is in mat(succ(p), succ(q), carr(a)), then submat(s, p, q) is in mat(p, q, carr(a))}
 {\small\[
-\forall a.; \forall p, q \in \mathbb{N}, s \in \operatorname{mat}((p + 1), (q + 1), \operatorname{carr}(a)).\; (\operatorname{submat}(s, p, q) \in \operatorname{mat}(p, q, \operatorname{carr}(a)))
+\forall a.; \forall p, q \in \mathbb{N}, s \in \operatorname{mat}(p + 1, q + 1, \operatorname{carr}(a)).\; (\operatorname{submat}(s, p, q) \in \operatorname{mat}(p, q, \operatorname{carr}(a)))
 \]}
 \noindent\textbf{Asserted}
 
 \subsubsection*{\texttt{entry-of-submat}}
 \emph{for every s, p, q, i, j, x, if p is in nn, then if q is in nn, then if s is in mat(succ(p), succ(q), x), then if i is in interval(1, p), then if j is in interval(1, q), then entry(submat(s, p, q), i, j) equals entry(s, succ(i), succ(j))}
 {\small\[
-\forall s.; \forall p, q \in \mathbb{N}, i, j, x.\; ((s \in \operatorname{mat}((p + 1), (q + 1), x)) \Rightarrow ((i \in \operatorname{interval}(1, p)) \Rightarrow ((j \in \operatorname{interval}(1, q)) \Rightarrow (\operatorname{entry}(\operatorname{submat}(s, p, q), i, j) = \operatorname{entry}(s, (i + 1), (j + 1))))))
+\forall s.; \forall p, q \in \mathbb{N}, i, j, x.\; ((s \in \operatorname{mat}(p + 1, q + 1, x)) \Rightarrow ((i \in \operatorname{interval}(1, p)) \Rightarrow ((j \in \operatorname{interval}(1, q)) \Rightarrow (\operatorname{entry}(\operatorname{submat}(s, p, q), i, j) = \operatorname{entry}(s, i + 1, j + 1)))))
 \]}
 \noindent\textbf{Asserted}
 
@@ -876,14 +876,14 @@
 \subsubsection*{\texttt{snoc-col-type}}
 \emph{for every x, n, w, v, if n is in nn, then if w is in mat(n, 1, x), then if v is in x, then snoc-col(w, n, v) is in mat(succ(n), 1, x)}
 {\small\[
-\forall x.; \forall n \in \mathbb{N}, w \in \operatorname{mat}(n, 1, x), v \in x.\; (\operatorname{snoc\text{-}col}(w, n, v) \in \operatorname{mat}((n + 1), 1, x))
+\forall x.; \forall n \in \mathbb{N}, w \in \operatorname{mat}(n, 1, x), v \in x.\; (\operatorname{snoc\text{-}col}(w, n, v) \in \operatorname{mat}(n + 1, 1, x))
 \]}
 \noindent\textbf{Asserted}
 
 \subsubsection*{\texttt{snoc-col-last}}
 \emph{for every w, n, v, x, if n is in nn, then if w is in mat(n, 1, x), then if v is in x, then entry(snoc-col(w, n, v), succ(n), 1) equals v}
 {\small\[
-\forall w.; \forall n \in \mathbb{N}, v, x.\; ((w \in \operatorname{mat}(n, 1, x)) \Rightarrow ((v \in x) \Rightarrow (\operatorname{entry}(\operatorname{snoc\text{-}col}(w, n, v), (n + 1), 1) = v)))
+\forall w.; \forall n \in \mathbb{N}, v, x.\; ((w \in \operatorname{mat}(n, 1, x)) \Rightarrow ((v \in x) \Rightarrow (\operatorname{entry}(\operatorname{snoc\text{-}col}(w, n, v), n + 1, 1) = v)))
 \]}
 \noindent\textbf{Asserted}
 
@@ -897,14 +897,14 @@
 \subsubsection*{\texttt{snoc-row-type}}
 \emph{for every x, n, c, r, if n is in nn, then if c is in mat(1, n, x), then if r is in x, then snoc-row(c, n, r) is in mat(1, succ(n), x)}
 {\small\[
-\forall x.; \forall n \in \mathbb{N}, c \in \operatorname{mat}(1, n, x), r \in x.\; (\operatorname{snoc\text{-}row}(c, n, r) \in \operatorname{mat}(1, (n + 1), x))
+\forall x.; \forall n \in \mathbb{N}, c \in \operatorname{mat}(1, n, x), r \in x.\; (\operatorname{snoc\text{-}row}(c, n, r) \in \operatorname{mat}(1, n + 1, x))
 \]}
 \noindent\textbf{Asserted}
 
 \subsubsection*{\texttt{snoc-row-last}}
 \emph{for every c, n, r, x, if n is in nn, then if c is in mat(1, n, x), then if r is in x, then entry(snoc-row(c, n, r), 1, succ(n)) equals r}
 {\small\[
-\forall c.; \forall n \in \mathbb{N}, r, x.\; ((c \in \operatorname{mat}(1, n, x)) \Rightarrow ((r \in x) \Rightarrow (\operatorname{entry}(\operatorname{snoc\text{-}row}(c, n, r), 1, (n + 1)) = r)))
+\forall c.; \forall n \in \mathbb{N}, r, x.\; ((c \in \operatorname{mat}(1, n, x)) \Rightarrow ((r \in x) \Rightarrow (\operatorname{entry}(\operatorname{snoc\text{-}row}(c, n, r), 1, n + 1) = r)))
 \]}
 \noindent\textbf{Asserted}
 
@@ -1175,14 +1175,14 @@
 \subsubsection*{\texttt{lincomb-row-peel}}
 \emph{for every module md, for every n in nn, c in mat(1, succ(n), carr(scal(md))), u in mat(succ(n), 1, vec(md)), lincomb(md, succ(n), c, u) equals (vadd(md))(lincomb(md, n, block(c, 1, n), block(u, n, 1)), (act(md))(entry(c, 1, succ(n)), entry(u, succ(n), 1)))}
 {\small\[
-\forall \mathit{md}.\; (\operatorname{is\text{-}module}(\mathit{md}) \Rightarrow \forall n \in \mathbb{N}, c \in \operatorname{mat}(1, (n + 1), \operatorname{carr}(\operatorname{scal}(\mathit{md}))), u \in \operatorname{mat}((n + 1), 1, \operatorname{vec}(\mathit{md})).\; (\operatorname{lincomb}(\mathit{md}, (n + 1), c, u) = \operatorname{vadd}(\mathit{md})(\operatorname{lincomb}(\mathit{md}, n, \operatorname{block}(c, 1, n), \operatorname{block}(u, n, 1)), \operatorname{act}(\mathit{md})(\operatorname{entry}(c, 1, (n + 1)), \operatorname{entry}(u, (n + 1), 1)))))
+\forall \mathit{md}.\; (\operatorname{is\text{-}module}(\mathit{md}) \Rightarrow \forall n \in \mathbb{N}, c \in \operatorname{mat}(1, n + 1, \operatorname{carr}(\operatorname{scal}(\mathit{md}))), u \in \operatorname{mat}(n + 1, 1, \operatorname{vec}(\mathit{md})).\; (\operatorname{lincomb}(\mathit{md}, n + 1, c, u) = \operatorname{vadd}(\mathit{md})(\operatorname{lincomb}(\mathit{md}, n, \operatorname{block}(c, 1, n), \operatorname{block}(u, n, 1)), \operatorname{act}(\mathit{md})(\operatorname{entry}(c, 1, n + 1), \operatorname{entry}(u, n + 1, 1)))))
 \]}
 \noindent\textbf{Asserted}
 
 \subsubsection*{\texttt{lincomb-snoc}}
 \emph{for every module md, for every n in nn, c in mat(1, n, carr(scal(md))), u in mat(n, 1, vec(md)), r in carr(scal(md)), x in vec(md), lincomb(md, succ(n), snoc-row(c, n, r), snoc-col(u, n, x)) equals (vadd(md))(lincomb(md, n, c, u), (act(md))(r, x))}
 {\small\[
-\forall \mathit{md}.\; (\operatorname{is\text{-}module}(\mathit{md}) \Rightarrow \forall n \in \mathbb{N}, c \in \operatorname{mat}(1, n, \operatorname{carr}(\operatorname{scal}(\mathit{md}))), u \in \operatorname{mat}(n, 1, \operatorname{vec}(\mathit{md})), r \in \operatorname{carr}(\operatorname{scal}(\mathit{md})), x \in \operatorname{vec}(\mathit{md}).\; (\operatorname{lincomb}(\mathit{md}, (n + 1), \operatorname{snoc\text{-}row}(c, n, r), \operatorname{snoc\text{-}col}(u, n, x)) = \operatorname{vadd}(\mathit{md})(\operatorname{lincomb}(\mathit{md}, n, c, u), \operatorname{act}(\mathit{md})(r, x))))
+\forall \mathit{md}.\; (\operatorname{is\text{-}module}(\mathit{md}) \Rightarrow \forall n \in \mathbb{N}, c \in \operatorname{mat}(1, n, \operatorname{carr}(\operatorname{scal}(\mathit{md}))), u \in \operatorname{mat}(n, 1, \operatorname{vec}(\mathit{md})), r \in \operatorname{carr}(\operatorname{scal}(\mathit{md})), x \in \operatorname{vec}(\mathit{md}).\; (\operatorname{lincomb}(\mathit{md}, n + 1, \operatorname{snoc\text{-}row}(c, n, r), \operatorname{snoc\text{-}col}(u, n, x)) = \operatorname{vadd}(\mathit{md})(\operatorname{lincomb}(\mathit{md}, n, c, u), \operatorname{act}(\mathit{md})(r, x))))
 \]}
 \noindent\textbf{Asserted}
 
@@ -1253,7 +1253,7 @@
 \subsubsection*{\texttt{minor-type}}
 \emph{for every r, s, p, q, n, if r is a ring, then if p is in nn, then if q is in nn, then if n is in nn, then if s is in mat(succ(n), succ(n), carr(r)), then minor(s, p, q, n) is in mat(n, n, carr(r))}
 {\small\[
-\forall r, s, p, q, n.\; (\operatorname{is\text{-}ring}(r) \Rightarrow ((p \in \mathbb{N}) \Rightarrow ((q \in \mathbb{N}) \Rightarrow ((n \in \mathbb{N}) \Rightarrow ((s \in \operatorname{mat}((n + 1), (n + 1), \operatorname{carr}(r))) \Rightarrow (\operatorname{minor}(s, p, q, n) \in \operatorname{mat}(n, n, \operatorname{carr}(r))))))))
+\forall r, s, p, q, n.\; (\operatorname{is\text{-}ring}(r) \Rightarrow ((p \in \mathbb{N}) \Rightarrow ((q \in \mathbb{N}) \Rightarrow ((n \in \mathbb{N}) \Rightarrow ((s \in \operatorname{mat}(n + 1, n + 1, \operatorname{carr}(r))) \Rightarrow (\operatorname{minor}(s, p, q, n) \in \operatorname{mat}(n, n, \operatorname{carr}(r))))))))
 \]}
 \noindent\textbf{Asserted}
 
@@ -1267,7 +1267,7 @@
 \subsubsection*{\texttt{det-cofactor}}
 \emph{for every r, n, a, if r is a ring, then if n is in nn, then if a is in mat(succ(n), succ(n), carr(r)), then det(r, succ(n), a) is identical to finsum(ring-additive-ag(r), vnb-lambda(j, interval(1, succ(n)), (mul(r))(mpow(ring-multiplicative-monoid(r), (neg(r))(one(r)), succ(j)), (mul(r))(entry(a, 1, j), det(r, n, minor(a, 1, j, n))))), interval(1, succ(n)))}
 {\small\[
-\forall r, n, a.\; (\operatorname{is\text{-}ring}(r) \Rightarrow ((n \in \mathbb{N}) \Rightarrow ((a \in \operatorname{mat}((n + 1), (n + 1), \operatorname{carr}(r))) \Rightarrow (\operatorname{det}(r, (n + 1), a) \simeq \operatorname{finsum}(\operatorname{ring\text{-}additive\text{-}ag}(r), (\lambda j \in \operatorname{interval}(1, (n + 1)).\; \operatorname{mul}(r)(\operatorname{mpow}(\operatorname{ring\text{-}multiplicative\text{-}monoid}(r), \operatorname{neg}(r)(\operatorname{one}(r)), (j + 1)), \operatorname{mul}(r)(\operatorname{entry}(a, 1, j), \operatorname{det}(r, n, \operatorname{minor}(a, 1, j, n))))), \operatorname{interval}(1, (n + 1)))))))
+\forall r, n, a.\; (\operatorname{is\text{-}ring}(r) \Rightarrow ((n \in \mathbb{N}) \Rightarrow ((a \in \operatorname{mat}(n + 1, n + 1, \operatorname{carr}(r))) \Rightarrow (\operatorname{det}(r, n + 1, a) \simeq \operatorname{finsum}(\operatorname{ring\text{-}additive\text{-}ag}(r), (\lambda j \in \operatorname{interval}(1, n + 1).\; \operatorname{mul}(r)(\operatorname{mpow}(\operatorname{ring\text{-}multiplicative\text{-}monoid}(r), \operatorname{neg}(r)(\operatorname{one}(r)), j + 1), \operatorname{mul}(r)(\operatorname{entry}(a, 1, j), \operatorname{det}(r, n, \operatorname{minor}(a, 1, j, n))))), \operatorname{interval}(1, n + 1))))))
 \]}
 \noindent\textbf{Definition.}
 
@@ -1323,7 +1323,7 @@
 \subsubsection*{\texttt{det-expand-row}}
 \emph{for every r, n, a, i, if r is a commutative ring, then if n is in nn, then if a is in mat(succ(n), succ(n), carr(r)), then if i is in interval(1, succ(n)), then det(r, succ(n), a) equals finsum(ring-additive-ag(r), vnb-lambda(dxj\_, interval(1, succ(n)), (mul(r))(mpow(ring-multiplicative-monoid(r), (neg(r))(one(r)), i + dxj\_), (mul(r))(entry(a, i, dxj\_), det(r, n, minor(a, i, dxj\_, n))))), interval(1, succ(n)))}
 {\small\[
-\forall r, n, a, i.\; (\operatorname{is\text{-}commutative\text{-}ring}(r) \Rightarrow ((n \in \mathbb{N}) \Rightarrow ((a \in \operatorname{mat}((n + 1), (n + 1), \operatorname{carr}(r))) \Rightarrow ((i \in \operatorname{interval}(1, (n + 1))) \Rightarrow (\operatorname{det}(r, (n + 1), a) = \operatorname{finsum}(\operatorname{ring\text{-}additive\text{-}ag}(r), (\lambda \operatorname{dxj\_} \in \operatorname{interval}(1, (n + 1)).\; \operatorname{mul}(r)(\operatorname{mpow}(\operatorname{ring\text{-}multiplicative\text{-}monoid}(r), \operatorname{neg}(r)(\operatorname{one}(r)), (i + \operatorname{dxj\_})), \operatorname{mul}(r)(\operatorname{entry}(a, i, \operatorname{dxj\_}), \operatorname{det}(r, n, \operatorname{minor}(a, i, \operatorname{dxj\_}, n))))), \operatorname{interval}(1, (n + 1))))))))
+\forall r, n, a, i.\; (\operatorname{is\text{-}commutative\text{-}ring}(r) \Rightarrow ((n \in \mathbb{N}) \Rightarrow ((a \in \operatorname{mat}(n + 1, n + 1, \operatorname{carr}(r))) \Rightarrow ((i \in \operatorname{interval}(1, n + 1)) \Rightarrow (\operatorname{det}(r, n + 1, a) = \operatorname{finsum}(\operatorname{ring\text{-}additive\text{-}ag}(r), (\lambda \operatorname{dxj\_} \in \operatorname{interval}(1, n + 1).\; \operatorname{mul}(r)(\operatorname{mpow}(\operatorname{ring\text{-}multiplicative\text{-}monoid}(r), \operatorname{neg}(r)(\operatorname{one}(r)), i + \operatorname{dxj\_}), \operatorname{mul}(r)(\operatorname{entry}(a, i, \operatorname{dxj\_}), \operatorname{det}(r, n, \operatorname{minor}(a, i, \operatorname{dxj\_}, n))))), \operatorname{interval}(1, n + 1)))))))
 \]}
 \noindent\textbf{Asserted}
 
@@ -1353,14 +1353,14 @@
 \subsubsection*{\texttt{sum-expansion}}
 \emph{for every n in nn, r, if r is a commutative ring, then for every x in carr(r), y in carr(r), g in fun(zz, carr(r)), sum(r, vnb-lambda(k, zz, (add(r))((mul(r))(x, g(k - 1)), (mul(r))(y, g(k)))), succ(n)) equals (add(r))((add(r))((mul(r))((add(r))(x, y), sum(r, g, n)), (mul(r))(x, g(0 - 1))), (mul(r))(y, g(n)))}
 {\small\[
-\forall n \in \mathbb{N}, r.\; (\operatorname{is\text{-}commutative\text{-}ring}(r) \Rightarrow \forall x, y \in \operatorname{carr}(r), g \in (\mathbb{Z} \to \operatorname{carr}(r)).\; (\operatorname{sum}(r, (\lambda k \in \mathbb{Z}.\; \operatorname{add}(r)(\operatorname{mul}(r)(x, g((k - 1))), \operatorname{mul}(r)(y, g(k)))), (n + 1)) = \operatorname{add}(r)(\operatorname{add}(r)(\operatorname{mul}(r)(\operatorname{add}(r)(x, y), \operatorname{sum}(r, g, n)), \operatorname{mul}(r)(x, g(-1))), \operatorname{mul}(r)(y, g(n)))))
+\forall n \in \mathbb{N}, r.\; (\operatorname{is\text{-}commutative\text{-}ring}(r) \Rightarrow \forall x, y \in \operatorname{carr}(r), g \in (\mathbb{Z} \to \operatorname{carr}(r)).\; (\operatorname{sum}(r, (\lambda k \in \mathbb{Z}.\; \operatorname{add}(r)(\operatorname{mul}(r)(x, g(k - 1)), \operatorname{mul}(r)(y, g(k)))), n + 1) = \operatorname{add}(r)(\operatorname{add}(r)(\operatorname{mul}(r)(\operatorname{add}(r)(x, y), \operatorname{sum}(r, g, n)), \operatorname{mul}(r)(x, g(-1))), \operatorname{mul}(r)(y, g(n)))))
 \]}
 \noindent\textbf{Asserted}
 
 \subsubsection*{\texttt{binomial-theorem}}
 \emph{for every n in nn, r, if r is a commutative ring, then for every x in carr(r), y in carr(r), ring-power(r, (add(r))(x, y), n) equals sum(r, comb-kk(r, x, y, n), succ(n))}
 {\small\[
-\forall n \in \mathbb{N}, r.\; (\operatorname{is\text{-}commutative\text{-}ring}(r) \Rightarrow \forall x, y \in \operatorname{carr}(r).\; (\operatorname{ring\text{-}power}(r, \operatorname{add}(r)(x, y), n) = \operatorname{sum}(r, \operatorname{comb\text{-}kk}(r, x, y, n), (n + 1))))
+\forall n \in \mathbb{N}, r.\; (\operatorname{is\text{-}commutative\text{-}ring}(r) \Rightarrow \forall x, y \in \operatorname{carr}(r).\; (\operatorname{ring\text{-}power}(r, \operatorname{add}(r)(x, y), n) = \operatorname{sum}(r, \operatorname{comb\text{-}kk}(r, x, y, n), n + 1)))
 \]}
 \noindent\textbf{Asserted}. Induction on n via a multiply-and-shift sum expansion and Pascal's recurrence on the binomial coefficients, in integer-range SUM form (no bijections).
 
@@ -1383,14 +1383,14 @@
 \subsubsection*{\texttt{dc-on-nn}}
 \emph{for every x in set, a in x, r in set, if for every k in nn, u in x, there is some y in x such that [k, u, y] is in r, then there is some f in fun(nn, x) such that f(0) equals a and for every k in nn, [k, f(k), f(succ(k))] is in r}
 {\small\[
-\forall x \in \mathbf{Set}, a \in x, r \in \mathbf{Set}.\; (\forall k \in \mathbb{N}, u \in x.\; \exists y \in x.\; ({[}k, u, y] \in r) \Rightarrow \exists f \in (\mathbb{N} \to x).\; ((f(0) = a) \wedge \forall k \in \mathbb{N}.\; ({[}k, f(k), f((k + 1))] \in r)))
+\forall x \in \mathbf{Set}, a \in x, r \in \mathbf{Set}.\; (\forall k \in \mathbb{N}, u \in x.\; \exists y \in x.\; ({[}k, u, y] \in r) \Rightarrow \exists f \in (\mathbb{N} \to x).\; ((f(0) = a) \wedge \forall k \in \mathbb{N}.\; ({[}k, f(k), f(k + 1)] \in r)))
 \]}
 \noindent\textbf{Asserted}
 
 \subsubsection*{\texttt{dc-on-nn-pred}}
 \emph{for every x in set, a in x, nxt, if for every k in nn, u in x, there is some y in x such that y is in nxt(k, u), then there is some f in fun(nn, x) such that f(0) equals a and for every k in nn, f(succ(k)) is in nxt(k, f(k))}
 {\small\[
-\forall x \in \mathbf{Set}, a \in x, \mathit{nxt}.\; (\forall k \in \mathbb{N}, u \in x.\; \exists y \in x.\; (y \in \operatorname{nxt}(k, u)) \Rightarrow \exists f \in (\mathbb{N} \to x).\; ((f(0) = a) \wedge \forall k \in \mathbb{N}.\; (f((k + 1)) \in \operatorname{nxt}(k, f(k)))))
+\forall x \in \mathbf{Set}, a \in x, \mathit{nxt}.\; (\forall k \in \mathbb{N}, u \in x.\; \exists y \in x.\; (y \in \operatorname{nxt}(k, u)) \Rightarrow \exists f \in (\mathbb{N} \to x).\; ((f(0) = a) \wedge \forall k \in \mathbb{N}.\; (f(k + 1) \in \operatorname{nxt}(k, f(k)))))
 \]}
 \noindent\textbf{Asserted}
 
@@ -1413,7 +1413,7 @@
 \subsubsection*{\texttt{block-family-combinatorial}}
 \emph{for every v in set, f in fun(nn, v), cov, if for every k in nn, cov(k) is a finite cover of v, then there is some blk in fun(nn, inf-subsets(nn)) such that for every k in nn, blk(succ(k)) is a subset of blk(k) and for every k in nn, there is some u in cov(k) such that for every i in blk(k), f(i) is in u}
 {\small\[
-\forall v \in \mathbf{Set}, f \in (\mathbb{N} \to v), \mathit{cov}.\; (\forall k \in \mathbb{N}.\; \operatorname{is\text{-}finite\text{-}cover}(\operatorname{cov}(k), v) \Rightarrow \exists \mathit{blk} \in (\mathbb{N} \to \mathrm{Inf}(\mathbb{N})).\; (\forall k \in \mathbb{N}.\; (\operatorname{blk}((k + 1)) \subseteq \operatorname{blk}(k)) \wedge \forall k \in \mathbb{N}.\; \exists u \in \operatorname{cov}(k).\; \forall i \in \operatorname{blk}(k).\; (f(i) \in u)))
+\forall v \in \mathbf{Set}, f \in (\mathbb{N} \to v), \mathit{cov}.\; (\forall k \in \mathbb{N}.\; \operatorname{is\text{-}finite\text{-}cover}(\operatorname{cov}(k), v) \Rightarrow \exists \mathit{blk} \in (\mathbb{N} \to \mathrm{Inf}(\mathbb{N})).\; (\forall k \in \mathbb{N}.\; (\operatorname{blk}(k + 1) \subseteq \operatorname{blk}(k)) \wedge \forall k \in \mathbb{N}.\; \exists u \in \operatorname{cov}(k).\; \forall i \in \operatorname{blk}(k).\; (f(i) \in u)))
 \]}
 \noindent\textbf{Asserted}. Dependent choice on NN whose step is one infinite-pigeonhole refinement (cover-block-step): each block is an infinite monochromatic sub-block of the previous one for the next cover.  The index shift blk(k)=aux(succ k) aligns capture with level.
 
@@ -1422,21 +1422,21 @@
 \subsubsection*{\texttt{diagonalization}}
 \emph{for every s in fun(nn, inf-subsets(nn)), if for every k in nn, s(succ(k)) is a subset of s(k), then there is some f such that f is a strictly increasing sequence of naturals and for every k in nn, j in nn, if k is at most j, then f(j) is in s(k)}
 {\small\[
-\forall s \in (\mathbb{N} \to \mathrm{Inf}(\mathbb{N})).\; (\forall k \in \mathbb{N}.\; (s((k + 1)) \subseteq s(k)) \Rightarrow \exists f.\; (\operatorname{strictly\text{-}mono\text{-}nn}(f) \wedge \forall k, j \in \mathbb{N}.\; ((k \leq j) \Rightarrow (f(j) \in s(k)))))
+\forall s \in (\mathbb{N} \to \mathrm{Inf}(\mathbb{N})).\; (\forall k \in \mathbb{N}.\; (s(k + 1) \subseteq s(k)) \Rightarrow \exists f.\; (\operatorname{strictly\text{-}mono\text{-}nn}(f) \wedge \forall k, j \in \mathbb{N}.\; ((k \leq j) \Rightarrow (f(j) \in s(k)))))
 \]}
 \noindent\textbf{Asserted}. Dependent choice on NN (dc-on-nn-pred) builds a strictly increasing sequence, each term hopping into the next nested set; the nested chain then puts the whole tail inside every member.
 
 \subsubsection*{\texttt{nn-step-strictly-mono}}
 \emph{for every g in fun(nn, nn), if for every k in nn, g(k) is less than g(succ(k)), then g is a strictly increasing sequence of naturals}
 {\small\[
-\forall g \in (\mathbb{N} \to \mathbb{N}).\; (\forall k \in \mathbb{N}.\; (g(k) < g((k + 1))) \Rightarrow \operatorname{strictly\text{-}mono\text{-}nn}(g))
+\forall g \in (\mathbb{N} \to \mathbb{N}).\; (\forall k \in \mathbb{N}.\; (g(k) < g(k + 1)) \Rightarrow \operatorname{strictly\text{-}mono\text{-}nn}(g))
 \]}
 \noindent\textbf{Asserted}
 
 \subsubsection*{\texttt{nn-nested-subset-chain}}
 \emph{for every t, if for every k in nn, t(k) is in set, then if for every k in nn, t(succ(k)) is a subset of t(k), then for every k in nn, j in nn, if k is at most j, then t(j) is a subset of t(k)}
 {\small\[
-\forall t.\; (\forall k \in \mathbb{N}.\; (t(k) \in \mathbf{Set}) \Rightarrow (\forall k \in \mathbb{N}.\; (t((k + 1)) \subseteq t(k)) \Rightarrow \forall k, j \in \mathbb{N}.\; ((k \leq j) \Rightarrow (t(j) \subseteq t(k)))))
+\forall t.\; (\forall k \in \mathbb{N}.\; (t(k) \in \mathbf{Set}) \Rightarrow (\forall k \in \mathbb{N}.\; (t(k + 1) \subseteq t(k)) \Rightarrow \forall k, j \in \mathbb{N}.\; ((k \leq j) \Rightarrow (t(j) \subseteq t(k)))))
 \]}
 \noindent\textbf{Asserted}
 
@@ -1452,7 +1452,7 @@
 \subsubsection*{\texttt{well-ordering-principle}}
 \emph{for every s in set, there is some phi such that phi is in bijection(ord-segment(card(s)), s)}
 {\small\[
-\forall s \in \mathbf{Set}.\; \exists \varphi.\; (\varphi \in \mathrm{Bij}(\mathrm{OS}(|s|), s))
+\forall s \in \mathbf{Set}.\; \exists \varphi.\; (\varphi \in \mathrm{Bij}(\mathrm{Seg}(|s|), s))
 \]}
 \noindent\textbf{Asserted}
 
@@ -1609,7 +1609,7 @@
 \subsubsection*{\texttt{inter-of-opens-open}}
 \emph{for every metric space s, for every u, w, if u is open in s and w is open in s, then intersection(u, w) is open in s}
 {\small\[
-\forall s.\; (\operatorname{is\text{-}metric\text{-}space}(s) \Rightarrow \forall u, w.\; ((\operatorname{is\text{-}open}(s, u) \wedge \operatorname{is\text{-}open}(s, w)) \Rightarrow \operatorname{is\text{-}open}(s, (u \cap w))))
+\forall s.\; (\operatorname{is\text{-}metric\text{-}space}(s) \Rightarrow \forall u, w.\; ((\operatorname{is\text{-}open}(s, u) \wedge \operatorname{is\text{-}open}(s, w)) \Rightarrow \operatorname{is\text{-}open}(s, u \cap w)))
 \]}
 \noindent\textbf{Asserted}
 
@@ -1685,7 +1685,7 @@
 \subsubsection*{\texttt{cauchy-rapid-subsequence}}
 \emph{for every s, f, rad, if is-cauchy-seq(s, f) and rad is in fun(nn, rr) and for every k in nn, rad(k) is a positive real, then there is some phi in fun(nn, nn) such that for every m in nn, n\_ in nn, if m is less than n\_, then phi(m) is less than phi(n\_) and for every k in nn, (dist(s))(f(phi(k)), f(phi(succ(k)))) is at most rad(k)}
 {\small\[
-\forall s, f, \mathit{rad}.\; ((\operatorname{is\text{-}cauchy\text{-}seq}(s, f) \wedge ((\mathit{rad} \in (\mathbb{N} \to \mathbb{R})) \wedge \forall k \in \mathbb{N}.\; \operatorname{pos\text{-}rr}(\operatorname{rad}(k)))) \Rightarrow \exists \varphi \in (\mathbb{N} \to \mathbb{N}).\; (\forall m, \operatorname{n\_} \in \mathbb{N}.\; ((m < \operatorname{n\_}) \Rightarrow (\varphi(m) < \varphi(\operatorname{n\_}))) \wedge \forall k \in \mathbb{N}.\; (\operatorname{dist}(s)(f(\varphi(k)), f(\varphi((k + 1)))) \leq \operatorname{rad}(k))))
+\forall s, f, \mathit{rad}.\; ((\operatorname{is\text{-}cauchy\text{-}seq}(s, f) \wedge ((\mathit{rad} \in (\mathbb{N} \to \mathbb{R})) \wedge \forall k \in \mathbb{N}.\; \operatorname{pos\text{-}rr}(\operatorname{rad}(k)))) \Rightarrow \exists \varphi \in (\mathbb{N} \to \mathbb{N}).\; (\forall m, \operatorname{n\_} \in \mathbb{N}.\; ((m < \operatorname{n\_}) \Rightarrow (\varphi(m) < \varphi(\operatorname{n\_}))) \wedge \forall k \in \mathbb{N}.\; (\operatorname{dist}(s)(f(\varphi(k)), f(\varphi(k + 1))) \leq \operatorname{rad}(k))))
 \]}
 \noindent\textbf{Asserted}
 
@@ -1892,7 +1892,7 @@
 \subsubsection*{\texttt{is-bundle}}
 \emph{for every s, s is a bundle if and only if length(s) equals 3 and bspace(s) is a strand space and bnodes(s) is in set and bsend(s) is in power(cartesian(bnodes(s), bnodes(s))) and for every ssx\_ in bnodes(s), ssx\_ is in nodes(bspace(s)) and card(bnodes(s)) is in nn and for every ssx\_, ssy\_, if [ssx\_, ssy\_] is in bsend(s), then the node ssx\_ of bspace(s) sends to the node ssy\_ and for every ssy\_ in bnodes(s), if the node ssy\_ of bspace(s) is received, then there is some ssx\_ such that [ssx\_, ssy\_] is in bsend(s) and for every ssz\_, if [ssz\_, ssy\_] is in bsend(s), then ssz\_ equals ssx\_ and for every ssy\_ in bnodes(s), ssx\_, if ssx\_ comes strictly before ssy\_ on one strand of bspace(s), then ssx\_ is in bnodes(s) and for every ssx\_, [ssx\_, ssx\_] is not in prec-strict(bspace(s), bnodes(s), bsend(s)) and s is in set}
 {\small\[
-\forall s.\; (\operatorname{is\text{-}bundle}(s) \Leftrightarrow ((\operatorname{length}(s) = 3) \wedge (\operatorname{is\text{-}strand\text{-}space}(\operatorname{bspace}(s)) \wedge ((\operatorname{bnodes}(s) \in \mathbf{Set}) \wedge ((\operatorname{bsend}(s) \in \operatorname{power}((\operatorname{bnodes}(s) \times \operatorname{bnodes}(s)))) \wedge (\forall \operatorname{ssx\_} \in \operatorname{bnodes}(s).\; (\operatorname{ssx\_} \in \operatorname{nodes}(\operatorname{bspace}(s))) \wedge ((|\operatorname{bnodes}(s)| \in \mathbb{N}) \wedge (\forall \operatorname{ssx\_}, \operatorname{ssy\_}.\; (({[}\operatorname{ssx\_}, \operatorname{ssy\_}] \in \operatorname{bsend}(s)) \Rightarrow \operatorname{sends\text{-}to}(\operatorname{bspace}(s), \operatorname{ssx\_}, \operatorname{ssy\_})) \wedge (\forall \operatorname{ssy\_} \in \operatorname{bnodes}(s).\; (\operatorname{is\text{-}received}(\operatorname{bspace}(s), \operatorname{ssy\_}) \Rightarrow \exists \operatorname{ssx\_}.\; (({[}\operatorname{ssx\_}, \operatorname{ssy\_}] \in \operatorname{bsend}(s)) \wedge \forall \operatorname{ssz\_}.\; (({[}\operatorname{ssz\_}, \operatorname{ssy\_}] \in \operatorname{bsend}(s)) \Rightarrow (\operatorname{ssz\_} = \operatorname{ssx\_})))) \wedge (\forall \operatorname{ssy\_} \in \operatorname{bnodes}(s), \operatorname{ssx\_}.\; (\operatorname{same\text{-}strand\text{-}before}(\operatorname{bspace}(s), \operatorname{ssx\_}, \operatorname{ssy\_}) \Rightarrow (\operatorname{ssx\_} \in \operatorname{bnodes}(s))) \wedge (\forall \operatorname{ssx\_}.\; \neg ({[}\operatorname{ssx\_}, \operatorname{ssx\_}] \in \operatorname{prec\text{-}strict}(\operatorname{bspace}(s), \operatorname{bnodes}(s), \operatorname{bsend}(s))) \wedge (s \in \mathbf{Set}))))))))))))
+\forall s.\; (\operatorname{is\text{-}bundle}(s) \Leftrightarrow ((\operatorname{length}(s) = 3) \wedge (\operatorname{is\text{-}strand\text{-}space}(\operatorname{bspace}(s)) \wedge ((\operatorname{bnodes}(s) \in \mathbf{Set}) \wedge ((\operatorname{bsend}(s) \in \operatorname{power}(\operatorname{bnodes}(s) \times \operatorname{bnodes}(s))) \wedge (\forall \operatorname{ssx\_} \in \operatorname{bnodes}(s).\; (\operatorname{ssx\_} \in \operatorname{nodes}(\operatorname{bspace}(s))) \wedge ((|\operatorname{bnodes}(s)| \in \mathbb{N}) \wedge (\forall \operatorname{ssx\_}, \operatorname{ssy\_}.\; (({[}\operatorname{ssx\_}, \operatorname{ssy\_}] \in \operatorname{bsend}(s)) \Rightarrow \operatorname{sends\text{-}to}(\operatorname{bspace}(s), \operatorname{ssx\_}, \operatorname{ssy\_})) \wedge (\forall \operatorname{ssy\_} \in \operatorname{bnodes}(s).\; (\operatorname{is\text{-}received}(\operatorname{bspace}(s), \operatorname{ssy\_}) \Rightarrow \exists \operatorname{ssx\_}.\; (({[}\operatorname{ssx\_}, \operatorname{ssy\_}] \in \operatorname{bsend}(s)) \wedge \forall \operatorname{ssz\_}.\; (({[}\operatorname{ssz\_}, \operatorname{ssy\_}] \in \operatorname{bsend}(s)) \Rightarrow (\operatorname{ssz\_} = \operatorname{ssx\_})))) \wedge (\forall \operatorname{ssy\_} \in \operatorname{bnodes}(s), \operatorname{ssx\_}.\; (\operatorname{same\text{-}strand\text{-}before}(\operatorname{bspace}(s), \operatorname{ssx\_}, \operatorname{ssy\_}) \Rightarrow (\operatorname{ssx\_} \in \operatorname{bnodes}(s))) \wedge (\forall \operatorname{ssx\_}.\; \neg ({[}\operatorname{ssx\_}, \operatorname{ssx\_}] \in \operatorname{prec\text{-}strict}(\operatorname{bspace}(s), \operatorname{bnodes}(s), \operatorname{bsend}(s))) \wedge (s \in \mathbf{Set}))))))))))))
 \]}
 \noindent\textbf{Definition.}
 
@@ -1928,14 +1928,14 @@
 \subsubsection*{\texttt{is-concat-trace}}
 \emph{for every sasp\_, sas\_, sas\_ is a concatenation trace in the strand space sasp\_ if and only if there is some sal\_ in tuples(msg-set(tokens(sasp\_), keys(sasp\_))) such that length(sas\_) equals succ(length(sal\_)) and for every sai\_ in nn, if 1 is at most sai\_, then if sai\_ is at most length(sal\_), then nth(sai\_, sas\_) equals [received, nth(sai\_, sal\_)] and nth(succ(length(sal\_)), sas\_) equals [sent, lst(sal\_)]}
 {\small\[
-\forall \operatorname{sasp\_}, \operatorname{sas\_}.\; (\operatorname{is\text{-}concat\text{-}trace}(\operatorname{sasp\_}, \operatorname{sas\_}) \Leftrightarrow \exists \operatorname{sal\_} \in \operatorname{tuples}(\operatorname{msg\text{-}set}(\operatorname{tokens}(\operatorname{sasp\_}), \operatorname{keys}(\operatorname{sasp\_}))).\; ((\operatorname{length}(\operatorname{sas\_}) = (\operatorname{length}(\operatorname{sal\_}) + 1)) \wedge (\forall \operatorname{sai\_} \in \mathbb{N}.\; ((1 \leq \operatorname{sai\_}) \Rightarrow ((\operatorname{sai\_} \leq \operatorname{length}(\operatorname{sal\_})) \Rightarrow (\operatorname{nth}(\operatorname{sai\_}, \operatorname{sas\_}) = {[}\mathit{received}, \operatorname{nth}(\operatorname{sai\_}, \operatorname{sal\_})]))) \wedge (\operatorname{nth}((\operatorname{length}(\operatorname{sal\_}) + 1), \operatorname{sas\_}) = {[}\mathit{sent}, \operatorname{lst}(\operatorname{sal\_})]))))
+\forall \operatorname{sasp\_}, \operatorname{sas\_}.\; (\operatorname{is\text{-}concat\text{-}trace}(\operatorname{sasp\_}, \operatorname{sas\_}) \Leftrightarrow \exists \operatorname{sal\_} \in \operatorname{tuples}(\operatorname{msg\text{-}set}(\operatorname{tokens}(\operatorname{sasp\_}), \operatorname{keys}(\operatorname{sasp\_}))).\; ((\operatorname{length}(\operatorname{sas\_}) = (\operatorname{length}(\operatorname{sal\_}) + 1)) \wedge (\forall \operatorname{sai\_} \in \mathbb{N}.\; ((1 \leq \operatorname{sai\_}) \Rightarrow ((\operatorname{sai\_} \leq \operatorname{length}(\operatorname{sal\_})) \Rightarrow (\operatorname{nth}(\operatorname{sai\_}, \operatorname{sas\_}) = {[}\mathit{received}, \operatorname{nth}(\operatorname{sai\_}, \operatorname{sal\_})]))) \wedge (\operatorname{nth}(\operatorname{length}(\operatorname{sal\_}) + 1, \operatorname{sas\_}) = {[}\mathit{sent}, \operatorname{lst}(\operatorname{sal\_})]))))
 \]}
 \noindent\textbf{Definition.}
 
 \subsubsection*{\texttt{is-separate-trace}}
 \emph{for every sasp\_, sas\_, sas\_ is a separation trace in the strand space sasp\_ if and only if there is some sal\_ in tuples(msg-set(tokens(sasp\_), keys(sasp\_))) such that length(sas\_) equals succ(length(sal\_)) and nth(1, sas\_) equals [received, lst(sal\_)] and for every sai\_ in nn, if 1 is at most sai\_, then if sai\_ is at most length(sal\_), then nth(succ(sai\_), sas\_) equals [sent, nth(sai\_, sal\_)]}
 {\small\[
-\forall \operatorname{sasp\_}, \operatorname{sas\_}.\; (\operatorname{is\text{-}separate\text{-}trace}(\operatorname{sasp\_}, \operatorname{sas\_}) \Leftrightarrow \exists \operatorname{sal\_} \in \operatorname{tuples}(\operatorname{msg\text{-}set}(\operatorname{tokens}(\operatorname{sasp\_}), \operatorname{keys}(\operatorname{sasp\_}))).\; ((\operatorname{length}(\operatorname{sas\_}) = (\operatorname{length}(\operatorname{sal\_}) + 1)) \wedge ((\operatorname{nth}(1, \operatorname{sas\_}) = {[}\mathit{received}, \operatorname{lst}(\operatorname{sal\_})]) \wedge \forall \operatorname{sai\_} \in \mathbb{N}.\; ((1 \leq \operatorname{sai\_}) \Rightarrow ((\operatorname{sai\_} \leq \operatorname{length}(\operatorname{sal\_})) \Rightarrow (\operatorname{nth}((\operatorname{sai\_} + 1), \operatorname{sas\_}) = {[}\mathit{sent}, \operatorname{nth}(\operatorname{sai\_}, \operatorname{sal\_})]))))))
+\forall \operatorname{sasp\_}, \operatorname{sas\_}.\; (\operatorname{is\text{-}separate\text{-}trace}(\operatorname{sasp\_}, \operatorname{sas\_}) \Leftrightarrow \exists \operatorname{sal\_} \in \operatorname{tuples}(\operatorname{msg\text{-}set}(\operatorname{tokens}(\operatorname{sasp\_}), \operatorname{keys}(\operatorname{sasp\_}))).\; ((\operatorname{length}(\operatorname{sas\_}) = (\operatorname{length}(\operatorname{sal\_}) + 1)) \wedge ((\operatorname{nth}(1, \operatorname{sas\_}) = {[}\mathit{received}, \operatorname{lst}(\operatorname{sal\_})]) \wedge \forall \operatorname{sai\_} \in \mathbb{N}.\; ((1 \leq \operatorname{sai\_}) \Rightarrow ((\operatorname{sai\_} \leq \operatorname{length}(\operatorname{sal\_})) \Rightarrow (\operatorname{nth}(\operatorname{sai\_} + 1, \operatorname{sas\_}) = {[}\mathit{sent}, \operatorname{nth}(\operatorname{sai\_}, \operatorname{sal\_})]))))))
 \]}
 \noindent\textbf{Definition.}
 
@@ -2079,7 +2079,7 @@
 \subsubsection*{\texttt{subterm-least}}
 \emph{for every t, k, r in power(cartesian(msg-set(t, k), msg-set(t, k))), if r is closed under the subterm clauses over the tokens t and the keys k, then for every a, b, if a is a subterm of b over the tokens t and the keys k, then [a, b] is in r}
 {\small\[
-\forall t, k.; \forall r \in \operatorname{power}((\operatorname{msg\text{-}set}(t, k) \times \operatorname{msg\text{-}set}(t, k))).\; (\operatorname{is\text{-}subterm\text{-}closed}(t, k, r) \Rightarrow \forall a, b.\; (\operatorname{is\text{-}subterm}(t, k, a, b) \Rightarrow ({[}a, b] \in r)))
+\forall t, k.; \forall r \in \operatorname{power}(\operatorname{msg\text{-}set}(t, k) \times \operatorname{msg\text{-}set}(t, k)).\; (\operatorname{is\text{-}subterm\text{-}closed}(t, k, r) \Rightarrow \forall a, b.\; (\operatorname{is\text{-}subterm}(t, k, a, b) \Rightarrow ({[}a, b] \in r)))
 \]}
 \noindent\textbf{Asserted}
 
@@ -2251,7 +2251,7 @@
 \subsubsection*{\texttt{ps-last-step}}
 \emph{for every spa, nd, ed, if nd is in set, then if ed is in power(cartesian(nd, nd)), then for every x, y, if [x, y] is in prec-strict(spa, nd, ed), then there is some z such that [z, y] is in ed or z is in nd and z comes strictly before y on one strand of spa and z equals x or [x, z] is in prec-strict(spa, nd, ed)}
 {\small\[
-\forall \mathit{spa}.; \forall \mathit{nd} \in \mathbf{Set}, \mathit{ed} \in \operatorname{power}((\mathit{nd} \times \mathit{nd})).\; \forall x, y.\; (({[}x, y] \in \operatorname{prec\text{-}strict}(\mathit{spa}, \mathit{nd}, \mathit{ed})) \Rightarrow \exists z.\; ((({[}z, y] \in \mathit{ed}) \vee ((z \in \mathit{nd}) \wedge \operatorname{same\text{-}strand\text{-}before}(\mathit{spa}, z, y))) \wedge ((z = x) \vee ({[}x, z] \in \operatorname{prec\text{-}strict}(\mathit{spa}, \mathit{nd}, \mathit{ed})))))
+\forall \mathit{spa}.; \forall \mathit{nd} \in \mathbf{Set}, \mathit{ed} \in \operatorname{power}(\mathit{nd} \times \mathit{nd}).\; \forall x, y.\; (({[}x, y] \in \operatorname{prec\text{-}strict}(\mathit{spa}, \mathit{nd}, \mathit{ed})) \Rightarrow \exists z.\; ((({[}z, y] \in \mathit{ed}) \vee ((z \in \mathit{nd}) \wedge \operatorname{same\text{-}strand\text{-}before}(\mathit{spa}, z, y))) \wedge ((z = x) \vee ({[}x, z] \in \operatorname{prec\text{-}strict}(\mathit{spa}, \mathit{nd}, \mathit{ed})))))
 \]}
 \noindent\textbf{Asserted}
 

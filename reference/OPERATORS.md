@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2282 operators: 3 functions, 11 syntax, 1331 functoids, 933 predicates, 4 undeclared.
+2298 operators: 3 functions, 11 syntax, 1338 functoids, 942 predicates, 4 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -50,7 +50,7 @@ Heads that form terms and denote nothing themselves.  There is no `+ in SET` to 
 
 ### `succ`  — syntax: the head denotes nothing
 
-## Functoids  (1331)
+## Functoids  (1338)
 
 Term-valued operators that do NOT denote an element of `SET` — the big amorphous category.  Sub-labelled by how each is declared (`kernel term-former`; `def-functoid` body; `def-by-nn-recursion`; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  `def-functor` bridges live in `STRUCTURE-INDEX.md`; `lambdoid` (the functoid binder) is a parser-level form, not a registered head.
 
@@ -465,6 +465,10 @@ Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` 
 ### `bspace`  — structure accessor · element (slot value)
 
 > _Reads as:_  the bspace slot of s
+
+### `btw`  — structure accessor · element (slot value)
+
+> _Reads as:_  the btw slot of s
 
 ### `c-int`  — def-functoid · element/number-valued
 
@@ -1315,6 +1319,18 @@ Declared by: `comb-kk-zero` `comb-kk-succ`
 > _Reads as:_  the connected component of ccx_ in ccs_
 
     connected-component(ccs_, ccx_) := big-union(ccc_, {ccc_ in power(pts(ccs_)): is-connected-t(ccs_, ccc_) and ccx_ in ccc_}, ccc_)
+
+### `connecting-lines`  — def-functoid · set-valued
+
+> _Reads as:_  the lines of g meeting s in at least two points
+
+    connecting-lines(g, s) := {clm_ in power(pts(g)): is-line(g, clm_) and card(intersection(s, clm_)) in nn and 2 <= card(intersection(s, clm_))}
+
+### `connecting-lines-through`  — def-functoid · set-valued
+
+> _Reads as:_  the lines of g through p meeting s in at least two points
+
+    connecting-lines-through(g, s, p) := {cltm_ in connecting-lines(g, s): p in cltm_}
 
 ### `cons`  — characterized by axiom(s)
 
@@ -3104,6 +3120,12 @@ Declared by: `fam-of-list-apply`
 
     hom-nu-involutive-banach-algebra(a, b) := {homf_ in fun(vec(a), vec(b)): is-hom-nu-involutive-banach-algebra(a, b, homf_)}
 
+### `hom-ordered-geometry`  — def-functoid · set-valued
+
+> _Reads as:_  the ordered geometry morphisms from a to b
+
+    hom-ordered-geometry(a, b) := {homf_ in fun(pts(a), pts(b)): is-hom-ordered-geometry(a, b, homf_)}
+
 ### `hom-pid`  — def-functoid · set-valued
 
 > _Reads as:_  the pid morphisms from a to b
@@ -4026,6 +4048,12 @@ Declared by: `limit-ord-iff`
 
     line-int(pf, pgam, dgam, a, b) := cc-int(vnb-lambda(pat_, ccint(a, b), pf(pgam(pat_)) * dgam(pat_)), a, b)
 
+### `line-through`  — def-functoid · set-valued
+
+> _Reads as:_  the line through a and b in g
+
+    line-through(g, a, b) := {ltx_ in pts(g): ltx_ = a or ltx_ = b or is-collinear(g, a, b, ltx_)}
+
 ### `linf-norm`  — def-functoid · element/number-valued
 
 > _Reads as:_  the essential supremum norm of f over omega with respect to mu
@@ -4713,6 +4741,18 @@ Declared by: `nth-deriv-v-zero` `nth-deriv-v-succ`
 > _Reads as:_  the interval from a excluded to b included
 
     ocint(a, b) := {osq_ in rr: a < osq_ and osq_ <= b}
+
+### `on-connecting-line`  — def-functoid · set-valued
+
+> _Reads as:_  the points of g on a line meeting s in at least two points
+
+    on-connecting-line(g, s) := {oclx_ in pts(g): forsome([oclm_ in connecting-lines(g, s)], oclx_ in oclm_)}
+
+### `on-connecting-line-through`  — def-functoid · set-valued
+
+> _Reads as:_  the points of g on a line through p meeting s in at least two points
+
+    on-connecting-line-through(g, s, p) := {ocltx_ in pts(g): forsome([ocltm_ in connecting-lines-through(g, s, p)], ocltx_ in ocltm_)}
 
 ### `onb-sets`  — def-functoid · set-valued
 
@@ -7152,7 +7192,7 @@ Declared by: `zz-ring-def`
 
     zz-units(n) := matof(n, 1, vnb-lambda([zua_, zub_], cartesian(interval(1, n), interval(1, 1)), vnb-lambda(zut_, interval(1, n), entry(unitrow(zz-ring, n, zua_), 1, zut_))))
 
-## Predicates  (933)
+## Predicates  (942)
 
 Proposition-valued operators.  Their defining axiom is an `iff` on the applied head.  Full definitions in `DEFINITIONS.md`.
 
@@ -7275,6 +7315,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `borel-separated`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  a and b are separated by a Borel set of s
+
+### `bt-coll`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  x, y, z are collinear for the betweenness relation bt
 
 ### `cc-hol-bounded`  — def-predicate · proposition (arity 2)
 
@@ -7992,6 +8036,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  f is a continuous map from N^N to s
 
+### `is-between`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  b lies between a and c in g
+
 ### `is-bicharacter`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  chw_ is a bicharacter on chk_
@@ -8131,6 +8179,14 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-cofinal-monotone`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  h is a cofinal monotone map from e to d
+
+### `is-collinear`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  a, b, c are collinear in g
+
+### `is-collinear-set`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  s is a collinear set of g
 
 ### `is-column-step`  — def-predicate · proposition (arity 4)
 
@@ -8748,6 +8804,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  f is a homomorphism from a to b
 
+### `is-hom-ordered-geometry`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  f is an ordered-geometry morphism from a to b
+
 ### `is-hom-pid`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  f is a homomorphism from a to b
@@ -8968,6 +9028,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  lmay_ is the limit of lmaf_(a) as a tends to lmax_ through lmaa_
 
+### `is-line`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  l is a line of g
+
 ### `is-linear-functional`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  f is a linear functional on m
@@ -9055,6 +9119,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-maximal`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  mx is maximal in grd under porel
+
+### `is-maximal-collinear-set`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  l is a maximal collinear set of g
 
 ### `is-maximal-ideal`  — def-predicate · proposition (arity 2)
 
@@ -9339,6 +9407,14 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-order-iso`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  oisf_ is an order isomorphism of oisa_ onto oisb_
+
+### `is-ordered-betweenness`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  bt is an ordered betweenness relation on pp
+
+### `is-ordered-geometry`  — def-predicate · proposition (arity 1)
+
+> _Reads as:_  s is an ordered geometry
 
 ### `is-orthogonal-projection`  — def-predicate · proposition (arity 3)
 

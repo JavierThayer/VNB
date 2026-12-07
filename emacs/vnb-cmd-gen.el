@@ -104,7 +104,14 @@ Catalog order is preserved, which keeps the registry's logical grouping."
     ;; job is finding a name you cannot remember.  Their argument is a SUBSTRING,
     ;; so the front-ends complete without requiring a match.
     (find-thm . vnb-pf-find-theorem)
-    (find-mac . vnb-pf-find-macete))
+    (find-mac . vnb-pf-find-macete)
+    ;; Hypothesis pickers: the focus assumptions offered as "#N formula", so
+    ;; nobody has to read the numbers off the panel and type them.
+    (ineq    . vnb-pf-ineq)
+    (detach! . vnb-pf-detach)
+    ;; `use-em' with no argument splits on the goal's left disjunct; the front-end
+    ;; also takes a proposition (empty input = the no-argument form).
+    (use-em  . vnb-pf-case-split))
   "Tactics whose argument-gathering already has a curated `vnb-pf-*' front-end.
 For these, vnb-cmd-NAME is made an ALIAS of that front-end, so the M-x
 `vnb-cmd-' namespace covers them WITH the rich prompts intact (name-index
