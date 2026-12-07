@@ -4730,9 +4730,52 @@
     "theorem-library/kl-bridge-a"    ; KL wave 2026-12-03: KL-BRIDGE, scratchpad/kl/bridge/klb-a.scm
     "theorem-library/kl-bridge-b"    ; KL wave 2026-12-03: KL-BRIDGE, scratchpad/kl/bridge/klb-b.scm
     "theorem-library/kl-bridge-c"    ; KL wave 2026-12-03: KL-BRIDGE, scratchpad/kl/bridge/klb-c.scm
+    "theorem-library/kl-fin-zero"    ; FT3 2026-12-07: KL-FIN, scratchpad/kl/fin/klf-a.scm
+    "theorem-library/kl-fin-mercer"    ; FT3 2026-12-07: KL-FIN, scratchpad/kl/fin/klf-b.scm
+    "theorem-library/kl-fin-kl"    ; FT3 2026-12-07: KL-FIN, scratchpad/kl/fin/klf-c.scm
+    "theorem-library/kl-fin-bridge"    ; FT3 2026-12-07: KL-FIN, scratchpad/kl/fin/klf-d.scm
     "theorem-library/bsa-push"    ; BORELSA 2026-12-02: BORELSA, scratchpad/borelsa/bsa-push.scm
     "theorem-library/bsa-bridge"    ; BORELSA 2026-12-02: BORELSA, scratchpad/borelsa/bsa-bridge.scm
     "theorem-library/bsa-unique"    ; BORELSA 2026-12-02: BORELSA2, scratchpad/borelsa2/bs2-all.scm
+    "structure-library/csq-vocab"    ; FT3 2026-12-07: CC-SQRT, scratchpad/ft/ccsqrt/csq-vocab.scm
+    "theorem-library/csq-sqrt"    ; FT3 2026-12-07: CC-SQRT, scratchpad/ft/ccsqrt/csq-sqrt.scm
+    "structure-library/fmg-mvocab"    ; FT3 2026-12-07: FT-MGAUSS, scratchpad/ft/mgauss/final/fmg-mvocab.scm
+    "structure-library/ftc-vocab"    ; FT3 2026-12-07: FT-FTC, scratchpad/ft/ftc/ftc-vocab.scm
+    "theorem-library/ftc"    ; FT3 2026-12-07: FT-FTC, scratchpad/ft/ftc/ftc.scm
+    "theorem-library/ftc-improper"    ; FT3 2026-12-07: FT-FTC, scratchpad/ft/ftc/ftc-improper.scm
+    "structure-library/fcl-vocab"    ; FT3 2026-12-07: FT-CL1, scratchpad/ft/cl1/fcl-vocab.scm
+    "theorem-library/fcl-l1"    ; FT3 2026-12-07: FT-CL1, scratchpad/ft/cl1/fcl-l1.scm
+    "theorem-library/fcl-cl2d"    ; FT3 2026-12-07: FT-CL1, scratchpad/ft/cl1/fcl-cl2d.scm
+    "structure-library/fla-vocab"    ; FT3 2026-12-07: FT-LEB-A, scratchpad/ft/leba/fla-vocab.scm
+    "theorem-library/fla-leb"    ; FT3 2026-12-07: FT-LEB-A, scratchpad/ft/leba/fla-leb.scm
+    "structure-library/flb-vocab"    ; FT3 2026-12-07: FT-LEB-B, scratchpad/ft/lebb/flb-vocab.scm
+    "theorem-library/flb-leb"    ; FT3 2026-12-07: FT-LEB-B, scratchpad/ft/lebb/flb-leb.scm
+    "theorem-library/flb-cfub"    ; FT3 2026-12-07: FT-LEB-B, scratchpad/ft/lebb/flb-cfub.scm
+    "structure-library/fpt-vocab"    ; FT3 2026-12-07: FT-PART, scratchpad/ft/part/fpt-vocab.scm
+    "theorem-library/fpt-part"    ; FT3 2026-12-07: FT-PART, scratchpad/ft/part/fpt-part.scm
+    "structure-library/fbu-vocab"    ; FT3 2026-12-07: FT-BUMP, scratchpad/ft/bump/fbu-vocab.scm
+    "theorem-library/fbu-bump"    ; FT3 2026-12-07: FT-BUMP, scratchpad/ft/bump/fbu-bump.scm
+    "theorem-library/fbu-rn"    ; FT3 2026-12-07: FT-BUMP, scratchpad/ft/bump/fbu-rn.scm
+    "structure-library/fb2-vocab"    ; FT3 2026-12-07: FT-BUMP2, scratchpad/ft/bump2/fb2-vocab.scm
+    "theorem-library/fb2-line"    ; FT3 2026-12-07: FT-BUMP2, scratchpad/ft/bump2/fb2-line.scm
+    "theorem-library/fb2-rn"    ; FT3 2026-12-07: FT-BUMP2, scratchpad/ft/bump2/fb2-rn.scm
+    "theorem-library/fb3-sum"    ; FT3 2026-12-07: FT-BUMP3, scratchpad/ft/bump3/fb3-sum.scm
+    "theorem-library/fb3-line"    ; FT3 2026-12-07: FT-BUMP3, scratchpad/ft/bump3/fb3-line.scm
+    "theorem-library/fb3-pou"    ; FT3 2026-12-07: FT-BUMP3, scratchpad/ft/bump3/fb3-pou.scm
+    "structure-library/fb4-vocab"    ; FT3 2026-12-07: FT-BUMP4, scratchpad/ft/bump4/fb4-vocab.scm
+    "theorem-library/fb4-exh"    ; FT3 2026-12-07: FT-BUMP4, scratchpad/ft/bump4/fb4-exh.scm
+    "theorem-library/fb4-split"    ; FT3 2026-12-07: FT-BUMP4, scratchpad/ft/bump4/fb4-split.scm
+    "theorem-library/fb4-lf"    ; FT3 2026-12-07: FT-BUMP4, scratchpad/ft/bump4/fb4-lf.scm
+    "structure-library/fde-vocab"    ; FT3 2026-12-07: FT-DENSE, scratchpad/ft/dense/fde-vocab.scm
+    "theorem-library/fde-l12"    ; FT3 2026-12-07: FT-DENSE, scratchpad/ft/dense/fde-l12.scm
+    "structure-library/fl1-vocab"    ; FT3 2026-12-07: FT-L1, scratchpad/ft/l1/fl1-vocab.scm
+    "theorem-library/fl1-l1"    ; FT3 2026-12-07: FT-L1, scratchpad/ft/l1/fl1-l1.scm
+    "structure-library/fd2-vocab"    ; FT3 2026-12-07: FT-DENSE2, scratchpad/ft/dense2/fd2-vocab.scm
+    "theorem-library/fd2-ind"    ; FT3 2026-12-07: FT-DENSE2, scratchpad/ft/dense2/fd2-ind.scm
+    "theorem-library/fd2-rn"    ; FT3 2026-12-07: FT-DENSE2, scratchpad/ft/dense2/fd2-rn.scm
+    "theorem-library/fd2-l1"    ; FT3 2026-12-07: FT-DENSE2, scratchpad/ft/dense2/fd2-l1.scm
+    "theorem-library/fd2-tr"    ; FT3 2026-12-07: FT-DENSE2, scratchpad/ft/dense2/fd2-tr.scm
+    "theorem-library/fd2-rl"    ; FT3 2026-12-07: FT-DENSE2, scratchpad/ft/dense2/fd2-rl.scm
     ;; page-audit -- the gate on the PRINTED PAGE.  Reads *proof-script-table*
     ;; and emits each proof through `script--write-block', so it must come after
     ;; every proof file, after `interactive' (the emitter) and after

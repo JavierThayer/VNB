@@ -6331,6 +6331,7 @@ _(no membership witness installed)_
 - `ms-closure-intro` — forall([s], is-metric-space(s) implies forall([a], a subset pts(s) implies forall([x in pts(s)], forall([r], pos-rr(r) implies forsome([y in a], (dist(s))(x, y) <= r)) implies x in closure(s, a))))
 - `ms-closure-near` — forall([s], is-metric-space(s) implies forall([a, x in closure(s, a), r], pos-rr(r) implies forsome([y in a], (dist(s))(x, y) <= r)))
 - `ms-closure-tb` — forall([s], is-metric-space(s) implies forall([a], a subset pts(s) implies is-totally-bounded-in(s, a) implies is-totally-bounded-in(s, closure(s, a))))
+- `ms-compact-cover-by-balls` — forall([fbms_], is-metric-space(fbms_) implies forall([wcvs_], wcvs_ subset pts(fbms_) implies is-compact(subspace-ms(fbms_, wcvs_)) implies forall([wcvh_ in fun(wcvs_, rr)], forall([wcvx_ in wcvs_], 0 < wcvh_(wcvx_)) implies forsome([wcvp_], wcvp_ subset wcvs_ and card(wcvp_) in nn and forall([wcvy_ in wcvs_], forsome([wcvx_ in wcvp_], wcvy_ in ball(fbms_, wcvx_, wcvh_(wcvx_))))))))
 - `ms-const-continuous-at` — forall([mss_], is-metric-space(mss_) implies forall([mst_], is-metric-space(mst_) implies forall([msc_ in pts(mst_), msa_ in pts(mss_)], is-continuous-at(mss_, mst_, vnb-lambda(msz_, pts(mss_), msc_), msa_))))
 - `ms-const-lam-in-fun` — forall([mss_], is-metric-space(mss_) implies forall([mst_, msc_ in pts(mst_)], vnb-lambda(msz_, pts(mss_), msc_) in fun(pts(mss_), pts(mst_))))
 - `ms-diagonal-continuous` — forall([kl2s_], is-metric-space(kl2s_) implies is-continuous(kl2s_, product2-ms(kl2s_, kl2s_), vnb-lambda(kl2x_, pts(kl2s_), [kl2x_, kl2x_])))
@@ -9337,6 +9338,7 @@ _(no membership witness installed)_
 
 - `is-metric-space` (via `rr-is-metric-space`)
 - `is-complete` (via `rr-complete`)
+- `is-separable` (via `rr-ms-separable`)
 
 *Components* (mapped to inherited `metric-space` slots):
 

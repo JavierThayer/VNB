@@ -1,0 +1,65 @@
+;;; ====================================================================
+;;; flb-cfub.scm -- complex Fubini on R^(n+1) = R^n x R through the splice.
+;;; Agent FT-LEB-B, wave FT2 (2026-12-06).  Destination: theorem-library/flb-cfub.scm.  Library: measure.
+;;; Cites FT-CL1 (complex-change-of-variables, complex-fubini; vocabulary CX-SECTION-INTEGRAL) and
+;;; flb-leb (leb-rn-succ).  Helper prefix flbc-.
+;;; Load window: after theorem-library/fcl-l1 (FT-CL1) and theorem-library/flb-leb.
+;;; ====================================================================
+
+(define (flbc-done?) (sequent-node-grounded? (proof-state-focus *ps*)))
+(define (flbc-ass!) (if (and (pair? (dk-open-leaves)) (not (flbc-done?))) (dk-ass!)))
+(define (flbc-qed! name)
+  (if (not (proof-done? *ps*))
+      (begin
+        (display "\n*** flb: ") (display name) (display " did NOT close.  Open goals:\n")
+        (for-each (lambda (l)
+                    (display "   GOAL: ") (display (expression->string (dk-goal-of l))) (newline)
+                    (for-each (lambda (a) (display "      asm: ") (display (expression->string a)) (newline))
+                              (list-head (dk-asms-of l) (min 40 (length (dk-asms-of l))))))
+                  (dk-open-leaves))))
+  (qed name)
+  (topic! name 'analysis))
+(define (flbc-V n) (list 'FUN (list 'INTERVAL 1 n) 'RR))
+(define (flbc-bor n) (list 'BOREL-SETS (list 'RN-MS n)))
+(define flbc-b1 '(BOREL-SETS RR-MS))
+(define flbc-n1 '(succ n))
+(define (flbc-cart n) (list 'CARTESIAN (flbc-V n) 'RR))
+(define (flbc-psig n) (list 'PRODUCT-SIGMA (flbc-V n) (flbc-bor n) 'RR flbc-b1))
+(define (flbc-pm n) (list 'PRODUCT-MEASURE (flbc-V n) (flbc-bor n) (list 'LEB n) 'RR flbc-b1 'LEB-LINE))
+(define (flbc-nu n) (list 'PUSH-FORWARD (flbc-cart n) (flbc-bor (list 'succ n)) (flbc-pm n) (list 'RN-SPLICE n)))
+(define (flbc-g n f) (list 'VNB-LAMBDA 'pwz_ (flbc-cart n) (list f (list (list 'RN-SPLICE n) 'pwz_))))
+(define (flbc-cxsi g) (list 'CX-SECTION-INTEGRAL (flbc-V 'n) 'RR flbc-b1 'LEB-LINE g))
+(define (flbc-sec g x) (list 'FN-X-SECTION 'RR g x))
+
+;;; f c-integrable on R^(n+1) => the complex section integral C over R^n is c-integrable, its integral is the
+;;; integral of f, and for almost every x the section is c-integrable with integral C(x)
+(sp (make-wff (forall-guarded '(n f)
+   (list '(IN n NN) '(<= 1 n) (list 'IS-C-INTEGRABLE (flbc-V flbc-n1) (flbc-bor flbc-n1) (list 'LEB flbc-n1) 'f))
+   (let* ((cx (flbc-cxsi (flbc-g 'n 'f))) (vn (flbc-V 'n)) (bn (flbc-bor 'n)) (g (flbc-g 'n 'f)))
+     (list 'AND (list 'IS-C-INTEGRABLE vn bn '(LEB n) cx)
+       (list 'AND (list '= (list 'COMPLEX-INTEGRAL vn bn '(LEB n) cx)
+                           (list 'COMPLEX-INTEGRAL (flbc-V flbc-n1) (flbc-bor flbc-n1) (list 'LEB flbc-n1) 'f))
+         (list 'FORSOME 'fclen_
+           (list 'AND (list 'IS-NULL-SET vn bn '(LEB n) 'fclen_)
+             (list 'FORALL 'fclv_ (list 'IMPLIES (list 'IN 'fclv_ vn) (list 'IMPLIES '(NOT (IN fclv_ fclen_))
+               (list 'AND (list 'IS-C-INTEGRABLE 'RR flbc-b1 'LEB-LINE (flbc-sec g 'fclv_))
+                          (list '= (list cx 'fclv_) (list 'COMPLEX-INTEGRAL 'RR flbc-b1 'LEB-LINE (flbc-sec g 'fclv_)))))))))))))))
+(dk-peel!)
+(let* ((g (flbc-g 'n 'f)) (V1 (flbc-V flbc-n1)) (B1 (flbc-bor flbc-n1))
+       (hint (list 'IS-C-INTEGRABLE V1 B1 (list 'LEB flbc-n1) 'f)))
+  (dk-cite! 'leb-is-lebesgue 'n)
+  (dk-cite! 'leb-is-measure 'n)
+  (dk-cite! 'lebesgue-rn-sigma-finite 'n '(LEB n))
+  (dk-cite! 'leb-line-is-measure)
+  (dk-cite! 'leb-line-sigma-finite)
+  (dk-cite! 'rn-splice-measurable 'n)
+  (dk-cite! 'leb-rn-product-measure 'n '(LEB n))
+  (subst (dk-cite! 'leb-rn-succ 'n))
+  (dk-rewrite-h! hint (list 'LEB flbc-n1) (flbc-nu 'n))
+  (dk-split-all! (list (dk-cite! 'complex-change-of-variables (flbc-cart 'n) (flbc-psig 'n) (flbc-pm 'n)
+                                 V1 B1 (list 'RN-SPLICE 'n) 'f)))
+  (subst (list '= (list 'COMPLEX-INTEGRAL V1 B1 (flbc-nu 'n) 'f)
+                  (list 'COMPLEX-INTEGRAL (flbc-cart 'n) (flbc-psig 'n) (flbc-pm 'n) g)))
+  (dk-cite! 'complex-fubini (flbc-V 'n) (flbc-bor 'n) '(LEB n) 'RR flbc-b1 'LEB-LINE g)
+  (flbc-ass!))
+(flbc-qed! 'leb-rn-complex-fubini)

@@ -4291,7 +4291,7 @@
        (ref "1.44")
        (kind proposition)
        (title "L2 of a measure space is a (separable) Hilbert space; C_0(X) dense")
-       (names cl2d-hilbert-is-hilbert-space cl2d-hilbert-is-cips cl2d-class-eq-iff-ae cl2d-cont-dense l2-quotient-is-pre-hilbert cl2-quotient-is-cips cl2-quotient-is-cphs l2-quotient-is-real-hilbert cl2-hilbert-is-hilbert-space cont-dense-cl2 cont-closure-cl2)
+       (names cl2d-hilbert-is-hilbert-space cl2d-hilbert-is-cips cl2d-class-eq-iff-ae cl2d-cont-dense l2-quotient-is-pre-hilbert cl2-quotient-is-cips cl2-quotient-is-cphs l2-quotient-is-real-hilbert cl2-hilbert-is-hilbert-space cont-dense-cl2 cont-closure-cl2 l12-dense-general cont-cpt-l12-dense-of-indicators)
        (status partial)
        (deviation "REWRITE-HEADS: INTEGRAL, CLOSURE. Complex scalars (th-main read with complex scalars, the user's decision 2026-11-30). Complex L2 as classes of complex functions modulo a.e. equality, CL2D-HILBERT (cl2d-class-eq-iff-ae), is a Hilbert space (cl2d-hilbert-is-hilbert-space, by transport from the complexified model CL2-HILBERT through the unitary cl2d-bridge-unitary). The continuous functions are dense for a COMPACT metric space and a FINITE Borel measure (cl2d-cont-dense; on the pair model cont-dense-cl2, cont-closure-cl2). Real L2 modulo null functions is a real Hilbert space (l2-quotient-is-real-hilbert). Missing: separability, and density of C_0(X) for locally compact separable X with mu(K) < infinity on compacts.")
        (notes-statement "L2_mu(X) is a Hilbert space, separable iff (X,mu) is, and C_0(X) is dense in it for locally compact separable X with mu(K) < infinity on compacts."))
@@ -9156,10 +9156,10 @@
        (section "3.8")
        (kind theorem)
        (title "Karhunen-Loeve expansion of an abstract stochastic process")
-       (names karhunen-loeve karhunen-loeve-of-mercer klb-covariance-parts klb-eig-pointwise klb-ccont-ip klb-ccont-vec klk-kl-residual klk-kl-y-norm klk-kl-y-orth klk-kl-y-y klk-kl-process-y klk-weak-integral-exists klk-weak-integral-unique klk-weak-ip-iterated klk-covariance-continuous klk-covariance-pd klk-bessel-residual)
+       (names karhunen-loeve-any-rank karhunen-loeve karhunen-loeve-finite-rank karhunen-loeve-of-mercer karhunen-loeve-finite-of-mercer klb-covariance-parts klb-eig-pointwise klb-ccont-ip klb-ccont-vec klk-kl-residual klk-kl-residual-of-y klk-kl-y-norm klk-kl-y-orth klf-kl-y-norm-fin klf-kl-y-orth-fin klk-kl-y-y klk-kl-process-y klk-weak-integral-exists klk-weak-integral-unique klk-weak-ip-iterated klk-covariance-continuous klk-covariance-pd klk-bessel-residual)
        (definitions IS-WEAK-INTEGRAL)
-       (status partial)
-       (deviation "T is a compact metric space, nonempty, with a finite Borel measure mu whose support is T; X : T -> H is continuous into a complex inner product space H. The covariance K([t, s]) = <X_s | X_t> enters through its real and imaginary parts k1, k2, which are proven continuous and with K positive definite. The eigenfunctions e_k are continuous complex functions with real eigenvalues lambda_k; orthonormality, T_K e_k = lambda_k e_k and the completeness of the system (T_K z = sum_k lambda_k <z | e_k> e_k for every z in L^2(mu)) are stated in complex L^2(mu). Y_k is the weak integral of e_k(t) X_t dmu(t), defined by <Y | w> = int e_k(t) <X_t | w> dmu(t). Conclusion: ||Y_k||^2 = lambda_k, the Y_k are pairwise orthogonal, and sum_{k<n} conj(e_k(t)) Y_k converges to X_t in the norm of H uniformly in t (the conjugate because <. | .> is linear in the first argument). The uniform convergence comes from Mercer's theorem for the positive definite kernel K.")
+       (status proven)
+       (deviation "T is a compact metric space, nonempty, with a finite Borel measure mu whose support is T; X : T -> H is continuous into a complex inner product space H. The covariance K([t, s]) = <X_s | X_t> enters through its real and imaginary parts k1, k2, which are proven continuous and with K positive definite. The eigenfunctions e_k are continuous complex functions with real eigenvalues lambda_k, indexed by NN; T_K e_k = lambda_k e_k and the completeness of the system (T_K z = sum_k lambda_k <z | e_k> e_k for every z in L^2(mu)) are stated in complex L^2(mu). `karhunen-loeve-any-rank` covers both cases: either the e_k are orthonormal (`karhunen-loeve`), or, for some r, e_0, ..., e_{r-1} are orthonormal and lambda_k = 0 for k >= r (finite rank, `karhunen-loeve-finite-rank`). Y_k is the weak integral of e_k(t) X_t dmu(t), defined by <Y | w> = int e_k(t) <X_t | w> dmu(t). Conclusion: ||Y_k||^2 = lambda_k, the Y_k are pairwise orthogonal, and sum_{k<n} conj(e_k(t)) Y_k converges to X_t in the norm of H uniformly in t (the conjugate because <. | .> is linear in the first argument). The uniform convergence comes from Mercer's theorem for the positive definite kernel K. The existence of the eigen-system is a hypothesis.")
        (notes-statement "Y_k = int e_k(t) X_t dmu(t) satisfy ||Y_k||^2 = lambda_k, are pairwise orthogonal, and X_t = sum_k e_k(t) Y_k in the norm of H, uniformly in t."))
 
 (entry (doc "operadores")
@@ -9167,9 +9167,9 @@
        (section "3.8")
        (kind remark)
        (title "Karhunen-Loeve expansion, finite rank")
-       (names klk-kl-finite-rank)
-       (status partial)
-       (deviation "Stated as: if K(u, u) = sum_{k<n} lambda_k |e_k(u)|^2 for every u, then X_u - sum_{k<n} conj(e_k(u)) Y_k = 0 for every u. That the finite rank of the covariance operator gives this diagonal identity is not proven.")
+       (names karhunen-loeve-finite-rank karhunen-loeve-finite-of-mercer mercer-finite-rank klk-kl-finite-rank)
+       (status proven)
+       (deviation "Finite rank is stated as: for some r, e_0, ..., e_{r-1} are orthonormal in L^2(mu) and lambda_k = 0 for k >= r, in the setting of 3.49. Then X_t = sum_{k<r} conj(e_k(t)) Y_k for every t, with ||Y_k||^2 = lambda_k and the Y_k pairwise orthogonal. The diagonal identity K(t, t) = sum_{k<r} lambda_k |e_k(t)|^2 it rests on is `mercer-finite-rank`; `klk-kl-finite-rank` and `karhunen-loeve-finite-of-mercer` are the abstract forms that take it as a hypothesis.")
        (notes-statement "When the covariance operator has finite rank the expansion is a finite sum."))
 
 (entry (doc "operadores")
@@ -9177,9 +9177,9 @@
        (section "3.8")
        (kind theorem)
        (title "Mercer's theorem")
-       (names mercer mercer-pd mercer-diagonal)
-       (status partial)
-       (deviation "Stated for K = k1 + i k2 with k1, k2 continuous real, X compact and nonempty, mu a finite Borel measure with supp mu = X, and an NN-indexed orthonormal eigen-system with continuous representatives that lists every nonzero eigenvalue: the partial sums sum_{i<n} lambda_i e_i(x) conj(e_i(y)) converge to K uniformly on X x X. `mercer-pd` takes K positive definite, as the notes do; `mercer` takes T_K >= 0. The finite-rank case is not covered.")
+       (names mercer-pd-any-rank mercer mercer-pd mercer-diagonal mercer-finite-rank cont-kernel-zero-of-null-form op-null-form-ip-zero series-partial-sum-stable cc-series-partial-sum-stable)
+       (status proven)
+       (deviation "Stated for K = k1 + i k2 with k1, k2 continuous real, X compact and nonempty, mu a finite Borel measure with supp mu = X, and an NN-indexed eigen-system e_i = u_i + i v_i (u_i, v_i continuous real) with real lambda_i, T_K e_i = lambda_i e_i, and completeness: T_K z = sum_i lambda_i <z | e_i> e_i for every z in L^2(mu). `mercer-pd-any-rank` covers both cases: either the e_i are orthonormal (`mercer-pd`), or lambda_i = 0 for i >= r for some r (finite rank); in both, the partial sums sum_{i<n} lambda_i e_i(x) conj(e_i(y)) converge to K uniformly on X x X. In the finite-rank case `mercer-finite-rank` gives the exact identity K(x, y) = sum_{i<r} lambda_i e_i(x) conj(e_i(y)) for all x, y, without orthonormality or the eigen relations. `mercer-pd` and `mercer-pd-any-rank` take K positive definite, as the notes do; `mercer` takes T_K >= 0. The existence of the eigen-system is a hypothesis.")
        (notes-statement "X compact metric, mu a finite Borel measure on X, K : X x X -> C continuous positive definite, T_K the kernel operator on L^2_mu(X), (lambda_i) its normalized nonzero eigenvalues with eigenvectors (e_i). Then K(y, x) = sum_i lambda_i e_i(y) conj(e_i(x)), the series converging uniformly on X x X; moreover e_k in C(X)."))
 
 ;;; ===== operadores (5.2.1, Cayley transform) =====
@@ -9319,3 +9319,390 @@
        (status proven)
        (deviation "Unnumbered in the notes. On any nonempty compact K in CC (and on any compact t with a point-separating continuous h), two spectral homomorphisms into L(H), H nonzero, that agree at z |-> z (at h) agree on every bounded Baire function. Neither needs to send z |-> z to a given operator.")
        (notes-statement "A spectral homomorphism is determined by its value at z |-> z."))
+
+;;; ===== FT3 wave, batch B1 (INTEG-1207): Fourier road rows =====
+
+;;; FT-FTC
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-ftc-bridge")
+       (kind lemma)
+       (title "The integral over [a, b] of a continuous function is a Lebesgue integral on the line")
+       (names lebesgue-integral-ccint-pw-int)
+       (status proven)
+       (deviation "Unnumbered in the notes (used throughout). f continuous on [a, b]; the integral over [a, b] is written as the integral over the line of the zero extension h."))
+
+;;; FT-FTC
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-improper-half-line")
+       (kind lemma)
+       (title "An improper integral on [0, inf) is the Lebesgue integral (the Gamma integrals)")
+       (names improper-int-lebesgue)
+       (status proven)
+       (deviation "Unnumbered in the notes. f on the line, 0 on (-inf, 0], continuous on (0, inf); Lebesgue integrability is assumed and convergence of the improper integral is concluded."))
+
+;;; FT-FTC
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-improper-limit")
+       (kind lemma)
+       (title "An integral over R is the limit of integrals over [r, q]")
+       (names improper-limit-line)
+       (status proven)
+       (deviation "Unnumbered in the notes. f continuous on the line and Lebesgue integrable; the limit as r -> -inf, q -> inf is stated in epsilon form against PW-INT on [r, q]."))
+
+;;; FT-FTC
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-integral-derivative-zero")
+       (kind lemma)
+       (title "The integral of the derivative of a compactly supported function is 0")
+       (names lebesgue-integral-derivative-compact-support)
+       (status proven)
+       (deviation "Unnumbered in the notes (int_R d_k phi = 0). g is C^1 on the line with support in [a, b]; one variable only."))
+
+;;; FT-CL1
+(entry (doc "operadores")
+       (ref "unnumbered-7.1-dct")
+       (kind lemma)
+       (title "Dominated convergence for complex functions (foundation for Prop 7.1)")
+       (names complex-dominated-convergence)
+       (status proven)
+       (deviation "Used without proof in the notes. The limit's measurability is a hypothesis; convergence and domination hold everywhere."))
+
+;;; FT-CL1
+(entry (doc "operadores")
+       (ref "unnumbered-7.9-fubini")
+       (kind lemma)
+       (title "Fubini for complex functions (foundation for (7.9))")
+       (names complex-fubini)
+       (status proven)
+       (deviation "Used without proof in the notes. The section integral is set to 0 where it is not finite, as in signed-fubini."))
+
+;;; FT-CL1
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-4-pairing")
+       (kind lemma)
+       (title "The pairing of two L^2 functions is integrable (Cauchy-Schwarz, foundation for section 4)")
+       (names c-integrable-pairing c-integrable-pairing-cl2d)
+       (status proven)
+       (deviation "Used without proof in the notes (Fubini and Cauchy-Schwarz uses, section 4). The bound is stated in squared form."))
+
+;;; FT-CL1
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-4-complex-integrals")
+       (kind lemma)
+       (title "Foundations of the complex integral: absolute value, sums, scalars, the L^1 norm, change of variables")
+       (names complex-integral-abs-le c-integrable-add c-integrable-scale c-integrable-sub c-integrable-iff-cl1-norm complex-change-of-variables)
+       (status proven)
+       (deviation "Foundation results the notes use without proof."))
+
+;;; FT-LEB-B
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-leb-translation-invariance")
+       (kind lemma)
+       (title "Lebesgue measure on R^n is translation, reflection and dilation invariant (change of variables)")
+       (names leb-translation-invariant leb-translation-push-forward leb-reflection-invariant leb-reflection-push-forward leb-dilation leb-affine)
+       (status proven)
+       (deviation "Foundation. The statements are in preimage form; R^n carries the sup metric."))
+
+;;; FT-LEB-B
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-leb-rn-fubini")
+       (kind lemma)
+       (title "Tonelli and Fubini on R^n")
+       (names leb-rn-tonelli leb-rn-fubini leb-rn-complex-fubini)
+       (status proven)
+       (deviation "Foundation. R^(n+1) = R^n x R through the splice; the section integrals are set to 0 where not finite."))
+
+;;; FT-LEB-B
+(entry (doc "operadores")
+       (ref "unnumbered-leb-rn-foundation")
+       (kind lemma)
+       (title "Foundations on R^n: Heine-Borel, Cauchy-Schwarz, positivity of Lebesgue measure on open sets")
+       (names leb-open-positive rn-heine-borel rn-cauchy-schwarz rn-sup-le-enorm rn-enorm-le-sup)
+       (status proven)
+       (deviation "Foundation. Heine-Borel is for the sup metric."))
+
+;;; FT-PART
+(entry (doc "fourier-integrals")
+       (ref "5.5")
+       (kind proposition)
+       (title "Leibniz rule")
+       (names fpt-partial-mul fpt-ck-mul-ind fpt-smooth-mul)
+       (status partial)
+       (deviation "First-order Leibniz and closure of C^k and C^infty under products are proven; the multi-index formula d^al(fg) = sum_{be <= al} C(al, be) d^be f d^(al-be) g is open."))
+
+;;; FT-PART
+(entry (doc "operadores")
+       (ref "6.2")
+       (kind definition)
+       (title "The space C_0^infty(Omega) of test functions")
+       (names fpt-test-fns-module)
+       (definitions TEST-FNS)
+       (status proven)
+       (deviation "C_0^infty is TEST-FNS(n, u), a CC vector space, as CC-FN-MODULE(u, TEST-FNS(n, u)); the support is the closure in R^n, required to lie in u and to be compact."))
+
+;;; FT-PART
+(entry (doc "operadores")
+       (ref "6.7")
+       (kind definition)
+       (title "The derivative d^alpha and multi-indices")
+       (names fpt-smooth-mi-deriv fpt-mi-abs-nn fpt-mi-fact-nn)
+       (definitions MI-DERIV)
+       (status proven)
+       (deviation "d^alpha is the iterated partials in coordinate order; partials are taken through real and imaginary parts (HAS-DIR-DERIV)."))
+
+;;; FT-PART
+(entry (doc "operadores")
+       (ref "6.18")
+       (kind proposition)
+       (title "Integration by parts")
+       (names)
+       (status absent)
+       (deviation "Not stated in hypothesis form."))
+
+;;; FT-PART
+(entry (doc "fourier-integrals")
+       (ref "5.19")
+       (kind proposition)
+       (title "Integration by parts")
+       (names)
+       (status absent)
+       (deviation "As Prop 6.18 of th-main."))
+
+;;; FT-BUMP
+(entry (doc "operadores")
+       (ref "unnumbered-6.1-nonzero")
+       (kind remark)
+       (title "C_0^infty(Omega) is not {0} for Omega nonempty open")
+       (names test-fns-nonzero-at)
+       (status proven)
+       (deviation "Gives a test function positive at any chosen point of Omega; needs n >= 1."))
+
+;;; FT-BUMP
+(entry (doc "operadores")
+       (ref "unnumbered-6.1-bump")
+       (kind remark)
+       (title "exp(-1/t) (0 for t <= 0) is C^infty; the bump is smooth, positive inside a ball and zero off it")
+       (names exp-neg-recip-smooth rn-bump-smooth rn-bump-pos rn-bump-support rn-bump-support-compact)
+       (status proven)
+       (deviation "The ball is a ball of the sup metric (a cube); the bump is a product of one-variable factors."))
+
+;;; FT-BUMP2 (supersedes the open FT-BUMP row for the cutoff)
+(entry (doc "operadores")
+       (ref "unnumbered-6.1-cutoff")
+       (kind lemma)
+       (title "A smooth cutoff function for a compact set in an open set")
+       (names smooth-step-smooth smooth-step-zero smooth-step-one smooth-step-range rn-cutoff-exists)
+       (status proven)
+       (deviation "Needs n >= 1; \"psi = 1 near K\" is psi = 1 on an open V with K in V in U. The smooth step on the line is built as E(t)/(E(t)+E(a-t)) with the tree's total reciprocal RECIP-STAR."))
+
+;;; FT-BUMP3 (supersedes the open FT-BUMP and FT-BUMP2 rows for the finite partition of unity)
+(entry (doc "operadores")
+       (ref "unnumbered-6.1-partition-of-unity")
+       (kind lemma)
+       (title "A finite smooth partition of unity subordinate to a finite open cover of a compact set")
+       (names finsum-fn-smooth finsum-fn-smooth-cc rn-partition-of-unity)
+       (status proven)
+       (deviation "Needs n >= 1; the functions are indexed by a finite set jj with an index map ij into the cover, so several may share one cover member; \"sum = 1 on K\" is sum = 1 on an open V with K in V in u; the functions are complex-valued test functions with real values >= 0. Finite sums of test functions are test functions: the real version carries a realness hypothesis and adds linearity in a real factor and \"term <= sum\" for nonnegative terms."))
+
+;;; FT-BUMP4
+(entry (doc "operadores")
+       (ref "6.4(2)")
+       (kind remark)
+       (title "phi in C_0^infty(union Omega_i) is a finite sum of phi rho_j with Supp inside Omega_i(j)")
+       (names test-fn-finite-split)
+       (status proven)
+       (deviation "Needs n >= 1; the summands are test functions on the union u with support inside om(ij(j)) (not restricted to om(ij(j))); the sum is FINSUM over a finite index set."))
+
+;;; FT-BUMP4
+(entry (doc "operadores")
+       (ref "unnumbered-6.4-exhaustion")
+       (kind lemma)
+       (title "Exhaustion of an open Omega in R^n by compacts")
+       (names rn-exhaustion)
+       (status proven)
+       (deviation "K_m = { x in Omega : |x| + 2 <= m, B(x, 1/(m+1)) in Omega } for the sup metric; needs n >= 1 for compactness."))
+
+;;; FT-BUMP4 (supersedes the open FT-BUMP3 row for the locally finite partition)
+(entry (doc "operadores")
+       (ref "unnumbered-6.1-locally-finite-partition")
+       (kind lemma)
+       (title "Locally finite smooth partition of unity on an open Omega: the shells of the exhaustion")
+       (names rn-shell-partition rn-shell-far rn-shell-covers)
+       (status partial)
+       (deviation "The compact shells of the exhaustion carry finite smooth partitions of unity with supports inside the cover and inside a neighbourhood O_m meeting only finitely many shells. The locally finite partition of unity on Omega itself (one family summing to 1 on Omega) is not stated; th-main uses it only through Obs 6.4(2), which is proven directly from the finite theorem (test-fn-finite-split)."))
+
+;;; FT-DENSE2
+(entry (doc "operadores")
+       (ref "unnumbered-6-cc-dense")
+       (kind proposition)
+       (title "C_c(Omega) is dense in L^1 and L^2 (used in chapter 6)")
+       (names cont-cpt-l1-dense cont-cpt-l1-dense-lebesgue cont-cpt-l2-dense cont-cpt-l2-dense-lebesgue cont-cpt-l12-dense cont-cpt-l12-dense-lebesgue)
+       (status proven)
+       (deviation "L^2 is stated with the squared norm; f is a function on R^n vanishing off Omega; a general mu needs \"finite on closed boxes\"."))
+
+;;; FT-DENSE2
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-4-translation-l1")
+       (kind lemma)
+       (title "Continuity of translation in L^1 (used for Riemann-Lebesgue)")
+       (names translation-continuity-l1 translation-continuity-l1-sup)
+       (status proven)
+       (deviation "|h| is the Euclidean norm through h.h <= delta, or the sup of the coordinates."))
+
+;;; FT-DENSE2
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-4-translation-l2")
+       (kind lemma)
+       (title "Continuity of translation in L^2")
+       (names translation-continuity-l2 translation-continuity-l2-sup)
+       (status proven)
+       (deviation "Squared L^2 norm; f is complex Borel with finite squared norm."))
+
+;;; FT-DENSE2
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-4-riemann-lebesgue")
+       (kind lemma)
+       (title "The Riemann-Lebesgue lemma")
+       (names riemann-lebesgue)
+       (status proven)
+       (deviation "\"F f(t) -> 0 as |t| -> oo\" is stated as: for eps > 0 some rad with |F f(t)| <= eps when rad <= t.t."))
+
+;;; FT-DENSE2
+(entry (doc "fourier-integrals")
+       (ref "4.22")
+       (kind definition)
+       (title "Convolution")
+       (names convolve-integrand-c-integrable convolve-bound convolve-uniformly-continuous convolve-cont-cpt-uniformly-continuous)
+       (definitions CONVOLVE)
+       (status partial)
+       (deviation "Proven for f bounded (or in C_c) and g in L^1 only; Prop 4.23 (L^1 * L^1) is open."))
+
+;;; FT-L1
+(entry (doc "operadores")
+       (ref "unnumbered-7.1-def")
+       (kind definition)
+       (title "The Fourier transform F on L^1")
+       (names)
+       (definitions FOURIER)
+       (status proven)
+       (deviation "Definition; f is in L^1 (not L^2): the integral of an L^2 function need not exist (Obs 7.3)."))
+
+;;; FT-L1
+(entry (doc "operadores")
+       (ref "7.1")
+       (kind proposition)
+       (title "The Fourier transform of an L^1 function is bounded and continuous")
+       (names fourier-bound fourier-continuous fourier-fun)
+       (status proven)
+       (deviation "The bound is stated at every point; the sup norm is not formed."))
+
+;;; FT-L1
+(entry (doc "operadores")
+       (ref "unnumbered-7.1-linearity")
+       (kind lemma)
+       (title "F is linear (used throughout)")
+       (names fourier-add fourier-scale)
+       (status proven)
+       (deviation "Pointwise sum and scalar multiple."))
+
+;;; FT-L1
+(entry (doc "operadores")
+       (ref "unnumbered-7.2-reflection")
+       (kind lemma)
+       (title "F J = J F (notation J of Thm 7.2 (2))")
+       (names fourier-reflection)
+       (status proven)
+       (deviation "On L^1, at every point."))
+
+;;; FT-L1
+(entry (doc "operadores")
+       (ref "unnumbered-obs-7.9")
+       (kind remark)
+       (title "The inverse transform is J F on L^1")
+       (names fourier-inv-is-reflected-fourier)
+       (status proven)
+       (deviation "L^1 only; the L^2 statement is in the Plancherel material."))
+
+;;; FT-L1
+(entry (doc "operadores")
+       (ref "7.9")
+       (kind proposition)
+       (title "The multiplication formula")
+       (names rn-dot-product-continuous)
+       (status partial)
+       (deviation "Only a step is proven: the kernel's exponent is continuous on the product space (rn-dot-product-continuous). The formula itself is open."))
+
+;;; FT-L1
+(entry (doc "operadores")
+       (ref "unnumbered-obs-7.7")
+       (kind remark)
+       (title "The Fourier transform of Phi_{z, sigma}")
+       (names)
+       (status absent)
+       (deviation "Left."))
+
+;;; FT-L1
+(entry (doc "operadores")
+       (ref "unnumbered-ex-7.2")
+       (kind remark)
+       (title "Exercise 7.2 (a)-(e)")
+       (names)
+       (status absent)
+       (deviation "Not attempted."))
+
+;;; FT-L1
+(entry (doc "fourier-integrals")
+       (ref "4.16")
+       (kind definition)
+       (title "The Fourier transform and its inverse on L^1 (148), (149)")
+       (names fourier-inv-bound fourier-inv-continuous fourier-inv-add fourier-inv-scale fourier-inv-is-reflected-fourier)
+       (definitions FOURIER-INV FOURIER)
+       (home-elsewhere fourier-inv-is-reflected-fourier)
+       (status proven)
+       (deviation "W = R^n with the standard dot product and LEB(n)."))
+
+;;; FT-L1
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-4-modulate-translate")
+       (kind definition)
+       (title "Modulation and translation (144), (145)")
+       (names modulate-c-integrable translate-fn-c-integrable)
+       (definitions MODULATE TRANSLATE-FN)
+       (status proven)
+       (deviation "Integrability only; the L^p isometry (146) is not proved."))
+
+;;; FT-L1
+(entry (doc "fourier-integrals")
+       (ref "4.18(150)")
+       (kind proposition)
+       (title "Fourier transform of a modulated function (150)")
+       (names fourier-modulation-translation)
+       (status proven)
+       (deviation "At every point x."))
+
+;;; FT-L1
+(entry (doc "fourier-integrals")
+       (ref "4.18(151)")
+       (kind proposition)
+       (title "Fourier transform of a translated function (151)")
+       (names fourier-translation-modulation)
+       (status proven)
+       (deviation "At every point x."))
+
+;;; FT-L1
+(entry (doc "fourier-integrals")
+       (ref "4.18(proof)")
+       (kind lemma)
+       (title "The steps of the proof of Prop 4.18")
+       (names fourier-modulation fourier-translation)
+       (status proven)
+       (deviation "Foundation results stated for the proof steps."))
+
+;;; FT-L1
+(entry (doc "operadores")
+       (ref "unnumbered-7.8-riemann-lebesgue")
+       (kind lemma)
+       (title "Riemann-Lebesgue from continuity of translation (used for Prop 7.8 (i), C_omega)")
+       (names riemann-lebesgue-of-translation-continuity)
+       (status partial)
+       (deviation "The L^1 continuity of translation at f is a hypothesis; the limit is stated with t.t."))

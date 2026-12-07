@@ -1044,6 +1044,10 @@
     "structure-library/ba-sqrt-majorant-vocab"   ; wave 2026-11-25 BA-1125-B
     "structure-library/padded-onb-vocab"   ; WIRE-1130 2026-11-30 CHART
     "theorem-library/kl-mercer-gap"   ; KL wave 2026-12-02 KL-DIAG
+    "structure-library/fpt-vocab"   ; FT3 2026-12-07 FT-PART
+    "structure-library/fbu-vocab"   ; FT3 2026-12-07 FT-BUMP
+    "structure-library/fb2-vocab"   ; FT3 2026-12-07 FT-BUMP2
+    "structure-library/fb4-vocab"   ; FT3 2026-12-07 FT-BUMP4
     ))
 
 (library complex-analysis
@@ -1230,6 +1234,11 @@
     "theorem-library/ccr4f-poly"   ; wave 2026-11-11
     "theorem-library/ccr4g-coords"   ; wave 2026-11-11
     "theorem-library/ccr4g-residue"   ; wave 2026-11-11
+    "structure-library/csq-vocab"   ; FT3 2026-12-07 CC-SQRT
+    "theorem-library/csq-sqrt"   ; FT3 2026-12-07 CC-SQRT
+    "theorem-library/fbu-bump"   ; FT3 2026-12-07 FT-BUMP
+    "theorem-library/fb2-line"   ; FT3 2026-12-07 FT-BUMP2
+    "theorem-library/fb3-line"   ; FT3 2026-12-07 FT-BUMP3
     ))
 
 (library measure
@@ -1364,6 +1373,17 @@
     "theorem-library/ba-spec-measure"   ; wave 2026-11-25 BA-1125-C
     "structure-library/ba-baire-vocab"   ; wave 2026-11-25 BA-1125-C
     "structure-library/cl2-vec-vocab"   ; WIRE-1129 2026-11-29 CG-1
+    "structure-library/fmg-mvocab"   ; FT3 2026-12-07 FT-MGAUSS
+    "structure-library/ftc-vocab"   ; FT3 2026-12-07 FT-FTC
+    "theorem-library/ftc"   ; FT3 2026-12-07 FT-FTC
+    "structure-library/fcl-vocab"   ; FT3 2026-12-07 FT-CL1
+    "structure-library/fla-vocab"   ; FT3 2026-12-07 FT-LEB-A
+    "theorem-library/fla-leb"   ; FT3 2026-12-07 FT-LEB-A
+    "structure-library/flb-vocab"   ; FT3 2026-12-07 FT-LEB-B
+    "theorem-library/flb-leb"   ; FT3 2026-12-07 FT-LEB-B
+    "theorem-library/fb4-exh"   ; FT3 2026-12-07 FT-BUMP4
+    "structure-library/fde-vocab"   ; FT3 2026-12-07 FT-DENSE
+    "structure-library/fd2-vocab"   ; FT3 2026-12-07 FT-DENSE2
     ))
 
 (library operator-algebras
@@ -1598,6 +1618,17 @@
     "theorem-library/bsa-push"   ; BORELSA 2026-12-02 BORELSA
     "theorem-library/bsa-bridge"   ; BORELSA 2026-12-02 BORELSA
     "theorem-library/bsa-unique"   ; BORELSA 2026-12-02 BORELSA2
+    "theorem-library/ftc-improper"   ; FT3 2026-12-07 FT-FTC
+    "theorem-library/fcl-l1"   ; FT3 2026-12-07 FT-CL1
+    "theorem-library/flb-cfub"   ; FT3 2026-12-07 FT-LEB-B
+    "theorem-library/fde-l12"   ; FT3 2026-12-07 FT-DENSE
+    "structure-library/fl1-vocab"   ; FT3 2026-12-07 FT-L1
+    "theorem-library/fl1-l1"   ; FT3 2026-12-07 FT-L1
+    "theorem-library/fd2-ind"   ; FT3 2026-12-07 FT-DENSE2
+    "theorem-library/fd2-rn"   ; FT3 2026-12-07 FT-DENSE2
+    "theorem-library/fd2-l1"   ; FT3 2026-12-07 FT-DENSE2
+    "theorem-library/fd2-tr"   ; FT3 2026-12-07 FT-DENSE2
+    "theorem-library/fd2-rl"   ; FT3 2026-12-07 FT-DENSE2
     ))
 
 (library compact-groups
@@ -1640,6 +1671,18 @@
     "theorem-library/kl-bridge-a"   ; KL wave 2026-12-03 KL-BRIDGE
     "theorem-library/kl-bridge-b"   ; KL wave 2026-12-03 KL-BRIDGE
     "theorem-library/kl-bridge-c"   ; KL wave 2026-12-03 KL-BRIDGE
+    "theorem-library/kl-fin-zero"   ; FT3 2026-12-07 KL-FIN
+    "theorem-library/kl-fin-mercer"   ; FT3 2026-12-07 KL-FIN
+    "theorem-library/kl-fin-kl"   ; FT3 2026-12-07 KL-FIN
+    "theorem-library/kl-fin-bridge"   ; FT3 2026-12-07 KL-FIN
+    "theorem-library/fcl-cl2d"   ; FT3 2026-12-07 FT-CL1
+    "theorem-library/fpt-part"   ; FT3 2026-12-07 FT-PART
+    "theorem-library/fbu-rn"   ; FT3 2026-12-07 FT-BUMP
+    "theorem-library/fb2-rn"   ; FT3 2026-12-07 FT-BUMP2
+    "theorem-library/fb3-sum"   ; FT3 2026-12-07 FT-BUMP3
+    "theorem-library/fb3-pou"   ; FT3 2026-12-07 FT-BUMP3
+    "theorem-library/fb4-split"   ; FT3 2026-12-07 FT-BUMP4
+    "theorem-library/fb4-lf"   ; FT3 2026-12-07 FT-BUMP4
     ))
 
 (library strand
