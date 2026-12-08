@@ -4776,6 +4776,42 @@
     "theorem-library/fd2-l1"    ; FT3 2026-12-07: FT-DENSE2, scratchpad/ft/dense2/fd2-l1.scm
     "theorem-library/fd2-tr"    ; FT3 2026-12-07: FT-DENSE2, scratchpad/ft/dense2/fd2-tr.scm
     "theorem-library/fd2-rl"    ; FT3 2026-12-07: FT-DENSE2, scratchpad/ft/dense2/fd2-rl.scm
+    "structure-library/gf1-vocab"    ; FT3 2026-12-07: GF-1, scratchpad/ft/gf1/gf1-vocab.scm
+    "theorem-library/gf1-split"    ; FT3 2026-12-07: GF-1, scratchpad/ft/gf1/gf1-split.scm
+    "theorem-library/gf1-loc"    ; FT3 2026-12-07: GF-1, scratchpad/ft/gf1/gf1-loc.scm
+    "theorem-library/gf1-gen"    ; FT3 2026-12-07: GF-1, scratchpad/ft/gf1/gf1-gen.scm
+    "theorem-library/fp2-part2"    ; FT3 2026-12-07: FT-PART2, scratchpad/ft/part2/fp2-part2.scm
+    "structure-library/do1-vocab"    ; FT3 2026-12-07: DO-1, scratchpad/ft/do1/do1-vocab.scm
+    "theorem-library/do1-diffop"    ; FT3 2026-12-07: DO-1, scratchpad/ft/do1/do1-diffop.scm
+    "theorem-library/d1b-diffop"    ; FT3 2026-12-07: DO-1B, scratchpad/ft/do1b/d1b-diffop.scm
+    "structure-library/fli-vocab"    ; FT3 2026-12-07: FT-LIN, scratchpad/ft/lin/fli-vocab.scm
+    "structure-library/fmg-gvocab"    ; FT3 2026-12-07: FT-MGAUSS, scratchpad/ft/mgauss/final/fmg-gvocab.scm
+    "structure-library/fsd-vocab"    ; FT3 2026-12-07: SYM-DIAG, scratchpad/ft/symdiag/fsd-vocab.scm
+    "structure-library/cmg-vocab"    ; FT3 2026-12-07: CC-MAT, scratchpad/ft/ccmat/final/cmg-vocab.scm
+    "theorem-library/fli-lin"    ; FT3 2026-12-07: FT-LIN, scratchpad/ft/lin/fli-lin.scm
+    "theorem-library/fsd-spec"    ; FT3 2026-12-07: SYM-DIAG, scratchpad/ft/symdiag/fsd-spec.scm
+    "theorem-library/fmg-mat"    ; FT3 2026-12-07: FT-MGAUSS, scratchpad/ft/mgauss/final/fmg-mat.scm
+    "theorem-library/fp2-mipow"    ; FT3 2026-12-07: FT-PART2, scratchpad/ft/part2/fp2-mipow.scm
+    "theorem-library/fp3-part3"    ; FT3 2026-12-07: FT-PART3, scratchpad/ft/part3/fp3-part3.scm
+    "theorem-library/fp4-part4"    ; FT3 2026-12-07: FT-PART4, scratchpad/ft/part4/fp4-part4.scm
+    "theorem-library/fp5-part5"    ; FT3 2026-12-07: FT-PART5, scratchpad/ft/part5/fp5-part5.scm
+    "structure-library/d1c-vocab"    ; FT3 2026-12-07: DO-1C, scratchpad/ft/do1c/d1c-vocab.scm
+    "theorem-library/d1c-l2"    ; FT3 2026-12-07: DO-1C, scratchpad/ft/do1c/d1c-l2.scm
+    "structure-library/ccm-vocab"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-vocab.scm
+    "theorem-library/ccm-graph"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-graph.scm
+    "theorem-library/ccm-spec"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-spec.scm
+    "theorem-library/ccm-uspec"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-uspec.scm
+    "theorem-library/ccm-meas"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-meas.scm
+    "structure-library/ccm-mult-vocab"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-mult-vocab.scm
+    "theorem-library/ccm-mult"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-mult.scm
+    "structure-library/cc1-vocab"    ; FT3 2026-12-07: CC-1, scratchpad/ft/cc1/cc1-vocab.scm
+    "theorem-library/cc1-ess"    ; FT3 2026-12-07: CC-1, scratchpad/ft/cc1/cc1-ess.scm
+    "theorem-library/fd3-conv"    ; FT3 2026-12-07: FT-DENSE3, scratchpad/ft/dense3/fd3-conv.scm
+    "theorem-library/fd4-test"    ; FT3 2026-12-07: FT-DENSE4, scratchpad/ft/dense4/fd4-test.scm
+    "theorem-library/fd4-fl"    ; FT3 2026-12-07: FT-DENSE4, scratchpad/ft/dense4/fd4-fl.scm
+    "theorem-library/fd4-gfl"    ; FT3 2026-12-07: FT-DENSE4, scratchpad/ft/dense4/fd4-gfl.scm
+    "structure-library/fd5-vocab"    ; FT3 2026-12-07: FT-DENSE5, scratchpad/ft/dense5/fd5-vocab.scm
+    "theorem-library/fd5-dense"    ; FT3 2026-12-07: FT-DENSE5, scratchpad/ft/dense5/fd5-dense.scm
     ;; page-audit -- the gate on the PRINTED PAGE.  Reads *proof-script-table*
     ;; and emits each proof through `script--write-block', so it must come after
     ;; every proof file, after `interactive' (the emitter) and after

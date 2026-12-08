@@ -7104,8 +7104,8 @@ _(no membership witness installed)_
 
 *Views into `module`.*
 
-- `complex-inner-product-space-as-module` — from `complex-inner-product-space`: (scal vec vadd vzero vneg act) ↦ (scal vec vadd vzero vneg act)
 - `cnvs-as-module` — from `complex-normed-vector-space`: (scal vec vadd vzero vneg act) ↦ (scal vec vadd vzero vneg act)
+- `complex-inner-product-space-as-module` — from `complex-inner-product-space`: (scal vec vadd vzero vneg act) ↦ (scal vec vadd vzero vneg act)
 - `sip-as-module` — from `semi-inner-product-space`: (scal vec vadd vzero vneg act) ↦ (scal vec vadd vzero vneg act)
 - `cna-as-module` — from `complex-normed-algebra`: (scal vec vadd vzero vneg act) ↦ (scal vec vadd vzero vneg act)
 - `uba-as-module` — from `unital-banach-algebra`: (scal vec vadd vzero vneg act) ↦ (scal vec vadd vzero vneg act)

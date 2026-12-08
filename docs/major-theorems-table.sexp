@@ -9426,9 +9426,9 @@
        (ref "5.5")
        (kind proposition)
        (title "Leibniz rule")
-       (names fpt-partial-mul fpt-ck-mul-ind fpt-smooth-mul)
-       (status partial)
-       (deviation "First-order Leibniz and closure of C^k and C^infty under products are proven; the multi-index formula d^al(fg) = sum_{be <= al} C(al, be) d^be f d^(al-be) g is open."))
+       (names fpt-partial-mul fpt-ck-mul-ind fpt-smooth-mul fp2-leibniz-mi fp2-leibniz-1 fp2-pascal fp2-box-split fp2-mi-choose-nn)
+       (status proven)
+       (deviation "First-order Leibniz and closure of C^k and C^infty under products are proven (fpt-partial-mul, fpt-ck-mul-ind, fpt-smooth-mul). The multi-index formula d^al(fg) = sum_{be <= al} C(al, be) d^be f d^(al-be) g holds for f, g smooth (IS-SMOOTH-ON) on an open u; h = f g is a variable with its pointwise equation, and the sum runs over MI-BOX(n, al), shown finite. The binomial coefficient MI-CHOOSE is typed in NN (fp2-mi-choose-nn)."))
 
 ;;; FT-PART
 (entry (doc "operadores")
@@ -9455,18 +9455,19 @@
        (ref "6.18")
        (kind proposition)
        (title "Integration by parts")
-       (names)
-       (status absent)
-       (deviation "Not stated in hypothesis form."))
+       (names fp2-ibp-last-c1 fp3-ibp-coord fp4-ibp1 fp5-ibp1-rn fp5-ibp1-dim1 fp5-int-partial-zero-1 fp5-mi-ibp-rn)
+       (status proven)
+       (deviation "f smooth on R^n, g a test function (C_0^infty) on R^n, any coordinate, every n >= 1, with no integrability hypothesis; the multi-index form is fp5-mi-ibp-rn. Dimension one is stated through LEB(1), the push-forward of LEB-LINE. The stepping stones fp2-ibp-last-c1 (the last coordinate of R^(n+1) only, g vanishing off a slab a <= x(n+1) <= b, d(fg) continuous, integrability of dh, df g, f dg as hypotheses, partial derivatives given pointwise by HAS-PARTIAL), fp3-ibp-coord (any coordinate of R^(n+1)) and fp4-ibp1 (f smooth on R^n, g a test function on R^n; n >= 2; the c-integrability of a test function is a hypothesis) carry hypotheses. The version on an open set is unnumbered-6.2-ibp-open."))
 
 ;;; FT-PART
 (entry (doc "fourier-integrals")
        (ref "5.19")
        (kind proposition)
        (title "Integration by parts")
-       (names)
-       (status absent)
-       (deviation "As Prop 6.18 of th-main."))
+       (names fp2-ibp-last-c1 fp3-ibp-coord fp5-ibp1-dim1 fp5-int-partial-zero-1 fp5-mi-ibp-rn fp3-mi-ibp fp3-mi-ibp-smooth fp4-mi-ibp-rn fp5-ibp-open)
+       (home-elsewhere fp2-ibp-last-c1 fp3-ibp-coord fp5-ibp1-dim1 fp5-int-partial-zero-1 fp5-mi-ibp-rn)
+       (status proven)
+       (deviation "Integration by parts in R^n (fp5-mi-ibp-rn) and on an open set (fp5-ibp-open), n >= 1, in the multi-index form, for f smooth and g a test function; dimension one is fp5-ibp1-dim1. The stepping stones carry hypotheses: fp3-mi-ibp and fp3-mi-ibp-smooth take classes aa, bb closed under every d_i, partials commuting on bb, every product F G c-integrable and the one-coordinate identity as hypotheses; fp4-mi-ibp-rn takes the c-integrability of a test function as a hypothesis, n >= 2, and integrates over R^n."))
 
 ;;; FT-BUMP
 (entry (doc "operadores")
@@ -9508,10 +9509,11 @@
 (entry (doc "operadores")
        (ref "6.4(2)")
        (kind remark)
-       (title "phi in C_0^infty(union Omega_i) is a finite sum of phi rho_j with Supp inside Omega_i(j)")
-       (names test-fn-finite-split)
+       (title "Local vanishing and equality on a cover: u|Omega_i = 0 for all i implies u = 0; phi in C_0^infty(union Omega_i) is a finite sum of phi rho_j with Supp inside Omega_i(j)")
+       (names test-fn-finite-split gen-vanish-of-cover gen-vanish-of-cover-supp gen-loc-eq-of-cover)
+       (definitions GEN-LOC-EQ)
        (status proven)
-       (deviation "Needs n >= 1; the summands are test functions on the union u with support inside om(ij(j)) (not restricted to om(ij(j))); the sum is FINSUM over a finite index set."))
+       (deviation "Needs n >= 1. The summands of the finite split are test functions on the union u with support inside om(ij(j)) (not restricted to om(ij(j))); the sum is FINSUM over a finite index set. The cover is a family om: ii -> SET of open subsets of Omega."))
 
 ;;; FT-BUMP4
 (entry (doc "operadores")
@@ -9572,10 +9574,10 @@
        (ref "4.22")
        (kind definition)
        (title "Convolution")
-       (names convolve-integrand-c-integrable convolve-bound convolve-uniformly-continuous convolve-cont-cpt-uniformly-continuous)
+       (names convolve-integrand-c-integrable convolve-bound convolve-uniformly-continuous convolve-cont-cpt-uniformly-continuous convolve-l1 convolve-commute)
        (definitions CONVOLVE)
-       (status partial)
-       (deviation "Proven for f bounded (or in C_c) and g in L^1 only; Prop 4.23 (L^1 * L^1) is open."))
+       (status proven)
+       (deviation "For f bounded (or in C_c) and g in L^1 the integral exists at every point; for f, g in L^1 it exists off a Lebesgue-null set (convolve-l1). CONVOLVE is the complex integral of the integrand and takes the library's value when the integrand is not integrable."))
 
 ;;; FT-L1
 (entry (doc "operadores")
@@ -9706,3 +9708,625 @@
        (names riemann-lebesgue-of-translation-continuity)
        (status partial)
        (deviation "The L^1 continuity of translation at f is a hypothesis; the limit is stated with t.t."))
+
+;;; ===== FT3 wave, batch B2 (INTEG-1207) =====
+
+;;; GF-1
+(entry (doc "operadores")
+       (ref "6.1")
+       (kind definition)
+       (title "The spaces L^1_loc(Omega) and L^p_loc(Omega)")
+       (names)
+       (definitions L1-LOC LP-LOC)
+       (status proven)
+       (deviation "Measurability is that of the extension by 0 to R^n (Borel, LEB(n)). The theorems on L^1_loc state f in FUN(u, CC) together with the clauses of L1-LOC as hypotheses; membership in L1-LOC itself is not opened."))
+
+;;; GF-1
+(entry (doc "operadores")
+       (ref "6.2(generalized-functions)")
+       (kind definition)
+       (title "E(Omega) is a CC vector space")
+       (names gen-functions-iff gen-functions-module gen-functions-add gen-functions-scale)
+       (definitions GEN-FUNCTIONS GEN-MODULE)
+       (status proven)
+       (deviation "Elements are antilinear on C_0^infty(Omega), as in Def 6.2 of the notes."))
+
+;;; GF-1 (partial row superseded: the integrability of the integrands f conj(phi) for f in L^1_loc is proven in the compact-clause form)
+(entry (doc "operadores")
+       (ref "unnumbered-6-lambda-f")
+       (kind lemma)
+       (title "f in L^1_loc(Omega) defines the generalized function Lambda_f, and f -> Lambda_f is linear")
+       (names gen-lambda-in-of-integrable gen-lambda-linear-of-integrable gen-integrand-c-integrable complex-measurable-conjugate gen-lambda-integrand-loc gen-lambda-loc-in gen-lambda-smooth-in)
+       (definitions GEN-LAMBDA)
+       (status proven)
+       (deviation "Text before Def 6.2. Lambda_f is well defined and linear when the integrands x |-> f(x) conj(phi(x)) (extended by 0 off u) are integrable (gen-lambda-in-of-integrable, gen-lambda-linear-of-integrable). For f in FUN(u, CC) with the compact clause of L1-LOC (f extended by 0 off each compact K inside u is integrable) the integrands are integrable (gen-integrand-c-integrable); with the two clauses of L1-LOC (measurability of the zero extension, and the compact clause) Lambda_f is in GEN-FUNCTIONS (gen-lambda-loc-in). The clauses are hypotheses, not membership in L1-LOC. 1 <= n."))
+
+;;; GF-1 (the open row on injectivity of Lambda is superseded by the fundamental lemma, FT-DENSE4)
+(entry (doc "operadores")
+       (ref "unnumbered-ex-6.1")
+       (kind remark)
+       (title "Exercise 6.1: the fundamental lemma, Lambda_f(phi) = 0 for phi supported in o implies f = 0 a.e. on o")
+       (names gen-fundamental-lemma cutoff-annihilated-null weighted-cutoff-bound magnitude-density-finite indicator-product-c-integrable cutoff-product-c-integrable complex-zero-on-subsets-null)
+       (status proven)
+       (deviation "f in L^1_loc(Omega) is stated as f in FUN(u, CC) together with the compact clause of L1-LOC (f extended by 0 off each compact K inside u is integrable); the measurability clause is not needed. 1 <= n. The proof uses the regularity of the finite measure |h| dx and smooth cutoffs (rn-cutoff-exists); no mollifier is used. The cutoff is a complex-valued function with real values in [0, 1]."))
+
+;;; GF-1
+(entry (doc "operadores")
+       (ref "unnumbered-6.3-dirac-in-E")
+       (kind remark)
+       (title "Exemplo 6.3: delta_x is in E(Omega)")
+       (names gen-dirac-in)
+       (definitions GEN-DIRAC)
+       (status proven)
+       (deviation "delta_x(phi) = conj(phi(x)), antilinear as in Def 6.2."))
+
+;;; GF-1
+(entry (doc "operadores")
+       (ref "unnumbered-6.3-dirac-support")
+       (kind remark)
+       (title "Exemplo 6.3: Supp delta_x = {x}")
+       (names gen-dirac-support-eq gen-dirac-support gen-dirac-in-support)
+       (definitions GEN-SUPPORT)
+       (status proven)
+       (deviation "Supp is taken inside Omega (a separation over Omega); the open set quantified in GEN-SUPPORT ranges over POWER(u)."))
+
+;;; GF-1
+(entry (doc "operadores")
+       (ref "unnumbered-ex-6.3a")
+       (kind remark)
+       (title "Exercicio 6.3 (a): Sing Supp delta_x = {x}")
+       (names gen-dirac-sing-support-sub gen-dirac-in-sing-support-of)
+       (definitions GEN-SING-SUPPORT GEN-IS-SMOOTH-ON)
+       (status partial)
+       (deviation "The inclusion Sing Supp delta_x inside {x} is unconditional; x in Sing Supp delta_x takes \"Lambda defined and injective for smooth g on open subsets\" as the curried hypothesis HS. GEN-IS-SMOOTH-ON asks g in FUN(u1, CC) besides IS-SMOOTH-ON(n, u1, g)."))
+
+;;; GF-1
+(entry (doc "operadores")
+       (ref "unnumbered-ex-6.3bc")
+       (kind remark)
+       (title "Exercicio 6.3 (b), (c): Sing Supp of Lambda_{abs(t)^alpha} and of Lambda_sin + delta_x")
+       (names)
+       (status absent)
+       (deviation "Not attempted."))
+
+;;; GF-1
+(entry (doc "operadores")
+       (ref "unnumbered-ex-6.4")
+       (kind remark)
+       (title "Exercicio 6.4: a unitary U with U(C_0^infty) = C_0^infty extends to E")
+       (names)
+       (status absent)
+       (deviation "Not attempted (it needs Lambda on L^2 classes)."))
+
+;;; GF-1
+(entry (doc "operadores")
+       (ref "unnumbered-6.3-dirac-not-lambda")
+       (kind remark)
+       (title "Exemplo 6.3: delta_x is not a Lambda_f")
+       (names gen-dirac-not-lambda-of)
+       (status proven)
+       (deviation "Integrable integrands and the injectivity of Lambda on f (the curried hypothesis FL(f)) are hypotheses."))
+
+;;; GF-1
+(entry (doc "operadores")
+       (ref "6.4(1)")
+       (kind remark)
+       (title "The restriction u|Omega1 of u in E(Omega) lies in E(Omega1)")
+       (names gen-restrict-in gen-restrict-apply zero-extend-test restrict-test)
+       (definitions ZERO-EXTEND GEN-RESTRICT)
+       (status proven)
+       (deviation "None."))
+
+;;; GF-1
+(entry (doc "operadores")
+       (ref "6.4(3)")
+       (kind remark)
+       (title "u|(Omega - Supp u) = 0")
+       (names gen-vanishes-off-support gen-support-vanishing gen-support-off gen-support-open)
+       (definitions GEN-VANISHES-ON)
+       (status proven)
+       (deviation "Supp is taken inside Omega (a separation over Omega); Omega - Supp u is open."))
+
+;;; GF-1
+(entry (doc "operadores")
+       (ref "6.4(4)")
+       (kind remark)
+       (title "Extension by zero of u with compact support K: there is a unique w in E(R^n) with w|Omega = u and Supp w = K")
+       (names gen-extension-exists gen-extension-unique)
+       (status proven)
+       (deviation "Stated with Supp u inside the compact K and \"w vanishes on R^n - K\" (Supp w inside K); w = u(psi phi) with the smooth cutoff psi of rn-cutoff-exists."))
+
+;;; GF-1
+(entry (doc "operadores")
+       (ref "6.5")
+       (kind definition)
+       (title "The singular support Sing Supp u is closed")
+       (names gen-sing-support-open)
+       (status proven)
+       (deviation "Closed relative to Omega: Omega - Sing Supp u is open."))
+
+;;; GF-1
+(entry (doc "operadores")
+       (ref "6.6")
+       (kind definition)
+       (title "The weak topology on E(Omega); E(Omega) is a TVS")
+       (names gen-weak-top-is-tvs)
+       (definitions GEN-WEAK-SEMINORMS GEN-WEAK-TOP)
+       (status proven)
+       (deviation "The topology of the seminorms w -> abs(w(phi))."))
+
+;;; GF-1
+(entry (doc "operadores")
+       (ref "unnumbered-ex-6.2")
+       (kind remark)
+       (title "Exercicio 6.2: Supp u null implies u is not a Lambda_f")
+       (names gen-not-lambda-of-null-support)
+       (status proven)
+       (deviation "u /= 0 is added (the zero functional has empty support and is Lambda_0); integrable integrands and FL(f) are hypotheses."))
+
+;;; FT-PART2 / FT-PART3 / FT-PART4 / FT-PART5 (the open B1 rows are superseded: th-main 6.18 and FI 5.19 are proven in final form below)
+;;; DO-1 / DO-1B / DO-1C
+(entry (doc "operadores")
+       (ref "6.7(diff-op)")
+       (kind definition)
+       (title "The differential operator P = sum_{|al| <= m} a_al d^al on C_0^infty(Omega) (6.1)")
+       (names mi-ball-in-box mi-ball-finite mi-deriv-test test-of-supp-sub test-mul-smooth cc-scale-hom-ag finsum-cc-lin diff-op-test diff-op-linear diff-op-in-fun diff-op-test-linear diff-op-is-min diff-op-apply-smooth-fun)
+       (definitions MI-BALL IS-DIFF-COEFFS DIFF-OP-APPLY DIFF-OP IS-DIFF-OP-MIN IS-TEST-LINEAR)
+       (status proven)
+       (deviation "P maps C_0^infty(u) linearly into itself and is IS-DIFF-OP-MIN (the minimal domain C_0^infty(u)). Wherever LEB(n) or R^n integration is used, 1 <= n; f is smooth on u (IS-SMOOTH-ON), u open."))
+
+;;; DO-1 / DO-1B
+(entry (doc "operadores")
+       (ref "6.10(existence)")
+       (kind proposition)
+       (title "Prop 6.10, existence: P^0 phi = sum (-1)^|al| d^al(conj(a_al) phi) is a formal adjoint of P")
+       (names formal-adj-test formal-adj-linear formal-adj-in-fun formal-adj-test-linear formal-adj-support mul-support conj-partial conj-c0 conj-ck-ind conj-smooth gen-transpose-in diff-op-formal-adjoint-ibp formal-adjoint-of-ibp conj-test finsum-cc-conj cc-conj-hom-ag)
+       (definitions FORMAL-ADJ-APPLY FORMAL-ADJOINT IS-FORMAL-ADJOINT)
+       (status partial)
+       (deviation "P^0 maps C_0^infty(u) linearly into itself with supp P^0 phi inside supp phi. The coefficient is conj(a_al), as the pairing <f|g> = int f conj(g) of the notes is antilinear in g (it equals the notes' coefficient for real a_al). The identity <P phi, psi> = <phi, P^0 psi> (6.2) holds given integration by parts for d^al on u as a curried hypothesis (for every al in MI-BALL(n, m) and every test function p, Lambda_{d^al f}(p) = (-1)^|al| Lambda_f(d^al p)); integrability is proven. 1 <= n."))
+
+;;; DO-1B
+(entry (doc "operadores")
+       (ref "6.10(uniqueness)")
+       (kind proposition)
+       (title "Prop 6.10, uniqueness of the formal adjoint P^0")
+       (names test-fn-self-pairing-zero formal-adjoint-unique)
+       (status proven)
+       (deviation "Stated for any two formal adjoints of any operator on C_0^infty(u); equality is pointwise on u. 1 <= n."))
+
+;;; DO-1
+(entry (doc "operadores")
+       (ref "6.11")
+       (kind definition)
+       (title "P~ w (phi) = w(P^0 phi) is a generalized function")
+       (names weak-ext-in weak-ext-local gen-transpose-lambda-value)
+       (definitions GEN-TRANSPOSE WEAK-EXT)
+       (status proven)
+       (deviation "Antilinear convention of the notes: P~ w = GEN-TRANSPOSE(P^0, w)."))
+
+;;; DO-1 / DO-1B
+(entry (doc "operadores")
+       (ref "6.15")
+       (kind proposition)
+       (title "Prop 6.15: P~ Lambda_f = Lambda_{P f} for f smooth (P~ extends P)")
+       (names weak-ext-of-lambda weak-ext-extends-ibp gen-lambda-value gen-lambda-real-scale gen-lambda-test-congr)
+       (status partial)
+       (deviation "The integration-by-parts identity Lambda_{P f}(psi) = Lambda_f(P^0 psi) is a hypothesis (per al in MI-BALL(n, m) and test function p). 1 <= n."))
+
+;;; DO-1
+(entry (doc "operadores")
+       (ref "6.15(weak-derivative)")
+       (kind remark)
+       (title "The weak derivative d^al w of a generalized function; the weak derivative of a smooth f is d^al f")
+       (names gen-deriv-in gen-deriv-local weak-deriv-of-smooth)
+       (definitions GEN-DERIV IS-WEAK-DERIV)
+       (status partial)
+       (deviation "d^al w is a generalized function and is local (Def 6.11 for P = d^al). That the weak derivative of a smooth f is d^al f takes the integration-by-parts identity as a hypothesis."))
+
+;;; DO-1
+(entry (doc "operadores")
+       (ref "unnumbered-6.2-local-operators")
+       (kind remark)
+       (title "Differential operators are local: v = w on u1 implies P~ v = P~ w on u1")
+       (names gen-loc-eq-on-supp)
+       (status proven)
+       (deviation "u1 open, u1 subset u."))
+
+;;; DO-1
+(entry (doc "operadores")
+       (ref "unnumbered-6.2-supports")
+       (kind remark)
+       (title "Locality of d^al and supports: supp d^al f inside supp f; supp P^0 phi inside supp phi")
+       (names partial-iter-vanish-on mi-deriv-upto-vanish-on mi-deriv-vanish-on mi-deriv-support zero-extend-support partial-iter-linear mi-deriv-upto-linear mi-deriv-linear mi-abs-upto-bound)
+       (status proven)
+       (deviation "f smooth on u (IS-SMOOTH-ON), u open, u1 open and inside u."))
+
+;;; DO-1
+(entry (doc "operadores")
+       (ref "unnumbered-6.3-dirac-derivative")
+       (kind remark)
+       (title "Exemplo 6.3: d^al delta_x (phi) = (-1)^|al| conj(d^al phi (x))")
+       (names gen-deriv-dirac)
+       (status proven)
+       (deviation "delta_x(phi) = conj(phi(x)) (antilinear pairing of the notes)."))
+
+;;; DO-1B
+(entry (doc "operadores")
+       (ref "6.16")
+       (kind corollary)
+       (title "Cor 6.16: sums and products of differential operators")
+       (names formal-adjoint-compose gen-transpose-compose formal-adjoint-sum)
+       (status partial)
+       (deviation "Proven at the level of formal adjoints and transposes; the GEN-FUNCTIONS identities for P~ follow from gen-transpose-compose. The statement that P -> P~ is a homomorphism of the full operator algebras is not stated."))
+
+;;; DO-1 / DO-1B
+(entry (doc "operadores")
+       (ref "6.9")
+       (kind lemma)
+       (title "Lemma 6.9: PQ = QP + R with ord R <= m + n - 1")
+       (names)
+       (status absent)
+       (deviation "Not attempted. The commutator has to be regrouped into a coefficient family indexed by MI-BALL(n, m + n - 1), by the Leibniz rule (fp2-leibniz-mi) and a FINSUM reindexing over pairs of multi-indices."))
+
+;;; DO-1 / DO-1B
+(entry (doc "operadores")
+       (ref "unnumbered-obs-6.8-ex-6.6")
+       (kind remark)
+       (title "Obs 6.8 and Exercicio 6.6: uniqueness of the coefficients of P")
+       (names)
+       (status absent)
+       (deviation "Not attempted. It needs, at each point and each multi-index al, a test function equal to (x - x0)^al near x0 (a smooth cutoff times a monomial) with all its derivatives at x0."))
+
+;;; DO-1B / DO-1C
+(entry (doc "operadores")
+       (ref "unnumbered-6.2-symmetric")
+       (kind remark)
+       (title "P is symmetric on C_0^infty when P^0 = P: <P phi, psi> = <phi, P psi>")
+       (names diff-op-symmetric-of-self-adjoint-coeffs test-graph-symmetric-iff test-graph-symmetric-of-formal)
+       (status proven)
+       (deviation "Two forms. As a formal-adjoint statement on C_0^infty(u) (diff-op-symmetric-of-self-adjoint-coeffs), given integration by parts for test functions and P^0 phi = P phi on u. As IS-SYMMETRIC-GRAPH of the minimal-domain graph TEST-GRAPH(n, u, q): symmetric iff <q a, b> = <a, q b> for all test functions a, b (test-graph-symmetric-iff), and implied by q being its own formal adjoint (test-graph-symmetric-of-formal)."))
+
+;;; DO-1C
+(entry (doc "operadores")
+       (ref "unnumbered-6.2-graph")
+       (kind definition)
+       (title "P with domain C_0^infty as a graph in L^2(Omega)")
+       (names l2-omega-unfold test-graph-unfold weak-max-graph-unfold open-rn-borel leb-on-measure leb-on-value test-fn-l2-omega l2-omega-pairing l2-omega-pairing-conj restrict-integrable-iff restrict-rintegral restrict-c-integrable-iff restrict-complex-integral test-graph-pair-iff weak-max-graph-pair-iff test-graph-subset weak-max-graph-subset test-graph-dom-indep graph-dom-mono graph-dom-in-vec dense-superset functional-graph-subset)
+       (definitions LEB-ON L2-OMEGA TEST-GRAPH WEAK-MAX-GRAPH)
+       (status partial)
+       (deviation "L^2(Omega) is L^2 of the Lebesgue measure restricted to Omega, on functions defined on R^n; test functions enter by zero extension; the graph and its domain are defined. That the domain is dense is a hypothesis (\"P densely defined\"); linearity of the graph as IS-LINEAR-GRAPH is not proven. 1 <= n."))
+
+;;; DO-1C
+(entry (doc "operadores")
+       (ref "6.13")
+       (kind proposition)
+       (title "Prop 6.13: P* = P^0~ on L^2")
+       (names test-graph-adjoint-in-weak-max weak-max-in-test-graph-adjoint test-graph-adjoint-is-weak-max diff-op-ibp-test-fns diff-op-adjoint-is-weak-max)
+       (status proven)
+       (deviation "Graphs in L^2 of the restricted Lebesgue measure; test functions by zero extension; q is any map of the test functions into themselves (for a differential operator, diff-op-in-fun). P^0~ is WEAK-MAX-GRAPH(P): the pairs ([f], [g]) with Lambda_g(phi) = Lambda_f(P phi). 1 <= n."))
+
+;;; DO-1C
+(entry (doc "operadores")
+       (ref "unnumbered-ex-6.7")
+       (kind remark)
+       (title "Exercicio 6.7: P is closable")
+       (names formal-adjoint-l2 gen-lambda-zero-extend-test test-graph-in-adjoint-of-l2-adjoint test-graph-closable test-graph-closable-of-dense diff-op-closable)
+       (status proven)
+       (deviation "\"P densely defined\" is a hypothesis; no linearity of the graph is used (TG subset TG** is closed, TG* is linear, and dom TG* contains dom TG(P^0))."))
+
+;;; DO-1C
+(entry (doc "operadores")
+       (ref "unnumbered-6.2-closure-in-maximal")
+       (kind remark)
+       (title "The closure of P lies in P~, and P lies in P~")
+       (names test-graph-closure-in-maximal test-graph-in-maximal diff-op-closure-in-maximal)
+       (status proven)
+       (deviation "P~ is WEAK-MAX-GRAPH(P^0). 1 <= n."))
+
+;;; DO-1C
+(entry (doc "operadores")
+       (ref "6.14")
+       (kind corollary)
+       (title "Cor 6.14: self-adjoint extensions of P are restrictions of P~")
+       (names self-adjoint-extension-in-weak-max)
+       (status proven)
+       (deviation "Stated for any operator on test functions without the symmetry hypothesis: a self-adjoint extension tt (a graph in L^2) of TEST-GRAPH(q) lies in WEAK-MAX-GRAPH(q); for P^0 = P this is P~. 1 <= n."))
+
+;;; FT-PART2 / FT-PART3 / FT-PART4 / FT-PART5
+(entry (doc "operadores")
+       (ref "unnumbered-6.2-ibp-open")
+       (kind lemma)
+       (title "th-main (6.2): Lambda_{d^al f}(phi) = (-1)^|al| Lambda_f(d^al phi) for f smooth on Omega and phi in C_0^infty(Omega)")
+       (names fp5-ibp-open fp5-ibp-open-ball)
+       (home-elsewhere fp5-ibp-open)
+       (status proven)
+       (deviation "n >= 1; Lambda is GEN-LAMBDA (the integrand extended by 0 off Omega, the antilinear convention)."))
+
+;;; FT-PART4
+(entry (doc "operadores")
+       (ref "unnumbered-6.2-test-closure")
+       (kind lemma)
+       (title "d_i maps C_0^infty(u) into itself; smooth times test is test")
+       (names fp4-test-partial fp4-test-mul fp4-pd-support)
+       (status proven)
+       (deviation "None."))
+
+;;; FT-DENSE4 / DO-1B / FT-PART5
+(entry (doc "operadores")
+       (ref "unnumbered-6.2-test-fn-extension")
+       (kind lemma)
+       (title "A test function extended by zero is continuous with compact support, Borel measurable on R^n, bounded and integrable")
+       (names fd4-test-fn-cont-cpt test-fn-cont-cpt test-fn-zero-extend-measurable test-fn-bounded cont-cpt-c-integrable test-fn-c-integrable fp5-cont-cpt-c-integrable fp5-test-fn-c-integrable)
+       (status proven)
+       (deviation "Used in Ex 6.1 and before Def 6.2. The continuity statement is stated twice (fd4-test-fn-cont-cpt and test-fn-cont-cpt, alpha-equivalent), and the integrability statement three times (cont-cpt-c-integrable, test-fn-c-integrable, fp5-cont-cpt-c-integrable and fp5-test-fn-c-integrable), as declared alternatives. Integrability is for LEB(n), n >= 1."))
+
+;;; FT-PART2 (a replacement of the B1 row for FI 5.5 is in table-b2-replace.sexp)
+;;; FT-PART2 / FT-PART3
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-5-mi-pow-bound")
+       (kind lemma)
+       (title "The bound for x^alpha used for the Schwartz seminorms")
+       (names fp2-mi-pow-bound fp2-mi-pow-bound-upto)
+       (status partial)
+       (deviation "The bound is with the sup norm RN-MAXABS(x, n)."))
+
+;;; FT-PART2 / FT-PART3
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-5-d-x-alpha")
+       (kind lemma)
+       (title "d_i x^alpha = alpha(i) x^(alpha - e_i)")
+       (names fp3-partial-mono fp3-partial-pow fp3-partial-coord fp3-partial-mpu fp3-mpu-agree)
+       (status proven)
+       (deviation "The derivative is given as HAS-PARTIAL at each x on all of R^n; alpha - e_i is a multi-index beta with beta(i) = alpha(i) - 1 (truncated) and beta = alpha elsewhere. When alpha(i) = 0 both sides are 0."))
+
+;;; FT-PART4
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-5.19-schwarz")
+       (kind lemma)
+       (title "d_i d_j = d_j d_i (used in 5.19)")
+       (names fp4-schwarz-smooth fp4-schwarz-fn fp4-schwarz-real)
+       (status proven)
+       (deviation "f smooth (C^infty) on an open u of R^n; the real form needs only the four first and second partials on u and continuity of the two mixed partials at the point."))
+
+;;; FT-PART5
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-5.19-pushforward-integral")
+       (kind lemma)
+       (title "The push-forward integral formula: int F d(T_* mu) = int (F o T) d mu, for F >= 0, real and complex integrable")
+       (names pfw-change-of-variables pfw-change-of-variables-real complex-change-of-variables)
+       (home-elsewhere pfw-change-of-variables pfw-change-of-variables-real complex-change-of-variables)
+       (status proven)
+       (deviation "None."))
+
+;;; FT-LIN
+(entry (doc "operadores")
+       (ref "7.10")
+       (kind proposition)
+       (title "GL(n) preserves L^1 and int T_M f = abs(det M)^-1 int f; LEB(n)(M e) = abs(det M) LEB(n)(e)")
+       (names leb-linear-integral leb-linear-integral-real leb-linear-integral-complex leb-linear-scaling leb-linear-image)
+       (definitions RN-MATACT IS-LEB-SCALING)
+       (status proven)
+       (deviation "Stated for T_M f(x) = f(M x); the text defines T_M f(x) = f(M^-1 x), for which the factor is abs(det M), not abs(det M)^-1. Invertibility is stated as det M /= 0; n >= 1."))
+
+;;; FT-LIN
+(entry (doc "operadores")
+       (ref "7.11")
+       (kind remark)
+       (title "Obs 7.11: U_M = abs(det M)^(1/2) T_M is unitary on L^2")
+       (names leb-linear-integral-scaled)
+       (status partial)
+       (deviation "As Prop 7.10. The norm identity int abs(det M) g(M x) dx = int g (leb-linear-integral-scaled) is proven; the operator on L^2 is not stated."))
+
+;;; FT-LIN
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-linear-change-of-variables")
+       (kind lemma)
+       (title "Linear change of variables on R^n: measure (preimage and image forms) and integral (nonnegative, real integrable, complex)")
+       (names leb-linear-scaling leb-linear-image leb-linear-integral leb-linear-integral-real leb-linear-integral-complex integral-measure-scale rintegral-measure-scale cintegral-measure-scale)
+       (home-elsewhere leb-linear-scaling leb-linear-image leb-linear-integral leb-linear-integral-real leb-linear-integral-complex)
+       (status proven)
+       (deviation "Invertibility is stated as det M /= 0; n >= 1. The integrals against a constant multiple of a measure (integral-measure-scale, rintegral-measure-scale, cintegral-measure-scale) hold on general measure spaces."))
+
+;;; SYM-DIAG
+(entry (doc "operadores")
+       (ref "unnumbered-ex-7.4-7.5-symmetric")
+       (kind lemma)
+       (title "A real symmetric matrix is diagonalised by an orthogonal matrix, A = O D O^T (prerequisite of Ex 7.4, 7.5)")
+       (names real-symmetric-diagonalizable)
+       (definitions IS-SYMMETRIC-MAT IS-ORTHOGONAL-MAT)
+       (status proven)
+       (deviation "The notes use the result without proof. It is stated for MAT(n, n, RR), with products over FIELD-AS-INTEGRAL-DOMAIN(RR-FIELD) and o^T a o diagonal. 1 <= n where R^0 has no points (the eigenvector, the sphere, the Householder lemmas); the main theorem holds for every n in NN."))
+
+;;; SYM-DIAG
+(entry (doc "operadores")
+       (ref "unnumbered-ex-7.4-7.5-pos-def")
+       (kind lemma)
+       (title "A positive definite matrix has eigenvalues > 0 (prerequisite of Ex 7.4, 7.5 and FI 4.12-4.15)")
+       (names pos-def-diagonalizable pos-def-eigenvalue-pos)
+       (definitions IS-POS-DEF-MAT)
+       (status partial)
+       (deviation "A^{1/2} and A^{-1} are not stated."))
+
+;;; SYM-DIAG
+(entry (doc "fourier-integrals")
+       (ref "4.2-4.3")
+       (kind lemma)
+       (title "A real symmetric A is O D O^T with O orthogonal (prerequisite)")
+       (names real-symmetric-diagonalizable real-symmetric-orthonormal-eigenbasis)
+       (home-elsewhere real-symmetric-diagonalizable)
+       (status proven)
+       (deviation "The notes use the result without proof. It is stated for MAT(n, n, RR) with products over FIELD-AS-INTEGRAL-DOMAIN(RR-FIELD) and o^T a o diagonal."))
+
+;;; CC-MULT
+(entry (doc "operadores")
+       (ref "unnumbered-ex-5.1")
+       (kind definition)
+       (title "Exercise 5.1: the multiplication operator M(g) as a graph in L^2 x L^2")
+       (names ccm-mult-graph-unfold ccm-mult-graph-subset ccm-mult-graph-pair-iff ccm-mult-graph-pair-in ccm-mult-graph-functional ccm-cl2d-vzero)
+       (definitions MULT-GRAPH)
+       (status proven)
+       (deviation "M(g) is a graph in L^2 x L^2 of the direct complex L^2 (CL2D); its domain is {psi : g psi in L^2} as classes."))
+
+;;; CC-MULT
+(entry (doc "operadores")
+       (ref "unnumbered-ex-5.2")
+       (kind remark)
+       (title "Exercise 5.2: M(g)* = M(conj g); M(g) is self-adjoint for g real")
+       (names ccm-cmeas-mul ccm-cmeas-sub ccm-cmeas-conj ccm-magsq-measurable ccm-cl2d-dominated ccm-cl2d-ip ccm-cl2d-ip-ptwise ccm-cl2d-indicator-mul ccm-mult-trunc-in ccm-mult-trunc-classes-eq ccm-mult-adjoint-ae-on-trunc ccm-mult-adjoint-ae ccm-mult-graph-conj-in-adjoint ccm-mult-graph-adjoint-in-conj ccm-mult-graph-adjoint ccm-mult-graph-self-adjoint ccm-mult-graph-self-adjoint-real)
+       (status proven)
+       (deviation "M(g)* = M(conj g) for every measurable finite g, without sigma-finiteness; self-adjoint for g real (also stated as g = conj g pointwise). f measurable is a hypothesis of the M(f) theorems. The adjoint inclusion builds a family of null sets indexed by NN with no countable choice."))
+
+;;; CC-MULT
+(entry (doc "operadores")
+       (ref "unnumbered-5.1-closed-dense")
+       (kind remark)
+       (title "Section 5.1 text: M(g) is closed and densely defined")
+       (names ccm-mult-graph-closed ccm-mult-graph-linear ccm-mult-graph-dense-domain)
+       (status proven)
+       (deviation "Closedness and linearity are read off M(g) = M(conj g)*; density of the domain follows from the single-valuedness of M(conj g)."))
+
+;;; CC-MULT
+(entry (doc "operadores")
+       (ref "5.27(b)")
+       (kind definition)
+       (title "Def 5.27(b): a symmetric operator with a unique self-adjoint extension")
+       (names ccm-unique-sa-extension-of-ess-sa ccm-self-adjoint-graph-closed)
+       (definitions HAS-UNIQUE-SA-EXTENSION)
+       (status partial)
+       (deviation "Proven: if the closure is self-adjoint, the self-adjoint extension is unique. The converse is not proven."))
+
+;;; CC-MULT
+(entry (doc "operadores")
+       (ref "unnumbered-obs-5.29")
+       (kind remark)
+       (title "Obs 5.29: a core of a self-adjoint operator")
+       (names ccm-graph-restrict-unfold ccm-graph-restrict-subset ccm-ess-sa-iff-in-closure-restrict ccm-core-iff)
+       (definitions GRAPH-RESTRICT)
+       (status proven)
+       (deviation "Stated for a self-adjoint graph T and a subspace V of dom T: V is a core iff T lies in the closure of T restricted to V."))
+
+;;; CC-MULT
+(entry (doc "operadores")
+       (ref "5.27(c)")
+       (kind definition)
+       (title "Def 5.27(c): a core of an operator")
+       (names ccm-core-iff)
+       (home-elsewhere ccm-core-iff)
+       (definitions IS-CORE)
+       (status proven)
+       (deviation "IS-CORE is the definition; ccm-core-iff characterises it."))
+
+;;; CC-MULT
+(entry (doc "operadores")
+       (ref "unnumbered-5.4-unitary-conjugation")
+       (kind lemma)
+       (title "Unitary conjugation of a self-adjoint operator is self-adjoint")
+       (names ccm-unitary-conj-graph-unfold ccm-unitary-conj-graph-pair-iff ccm-unitary-conj-graph-subset ccm-unitary-conj-graph-self-adjoint ccm-unitary-conj-graph-twice)
+       (definitions UNITARY-CONJ-GRAPH)
+       (status proven)
+       (deviation "u T u^-1 is written as the preimage under r = u^-1; r is a hypothesis with the two inverse identities. The carrier VEC w is required to be a set (is-cips(w))."))
+
+;;; CC-MULT
+(entry (doc "operadores")
+       (ref "5.35")
+       (kind definition)
+       (title "Def 5.35: resolvent set and spectrum")
+       (names ccm-graph-resolvent-iff ccm-graph-spectrum-iff ccm-self-adjoint-resolvent-nonreal ccm-self-adjoint-spectrum-real ccm-resolvent-unitary-conj ccm-resolvent-unitary-conj-iff ccm-spectrum-unitary-conj-iff)
+       (definitions GRAPH-RESOLVENT-SET GRAPH-SPECTRUM)
+       (status proven)
+       (deviation "GRAPH-RESOLVENT-SET and GRAPH-SPECTRUM are defined for a graph. The spectrum of a self-adjoint operator is real, with H nonzero and T functional (a self-adjoint graph need not be functional). The spectrum and the resolvent set are invariant under unitary conjugation."))
+
+;;; CC-1
+(entry (doc "operadores")
+       (ref "7.4")
+       (kind theorem)
+       (title "f(D) = F^-1 M(f) F is self-adjoint for f real Borel")
+       (names fn-of-d-unfold rn-open-in-rn conj-mult-self-adjoint fn-of-d-self-adjoint)
+       (definitions FN-OF-D IS-POLY-GROWTH)
+       (status proven)
+       (deviation "The Fourier-Plancherel unitary is a parameter r with inverse ui (IS-UNITARY-OP, with the two inverse identities). f is in FUN(R^n, RR) and real Borel measurable; 1 <= n. IS-POLY-GROWTH(n, f), the growth condition of 7.4, is vocabulary only: its role in Prop 7.15 is carried by the hypotheses HFS and HCORE."))
+
+;;; CC-1
+(entry (doc "operadores")
+       (ref "unnumbered-7.4-sandwich")
+       (kind lemma)
+       (title "T subset A subset cl T with A self-adjoint implies cl T = A, and T is essentially self-adjoint")
+       (names cc1-closure-trans cc1-unitary-sq-dist graph-closure-eq-of-sandwich ess-self-adjoint-of-sandwich)
+       (status proven)
+       (deviation "None."))
+
+;;; CC-1
+(entry (doc "operadores")
+       (ref "7.15(2)")
+       (kind proposition)
+       (title "Prop 7.15 (2): P(D) psi = P psi on C_0^infty")
+       (names test-graph-in-conj-mult test-graph-in-fn-of-d)
+       (status partial)
+       (deviation "Stated for an operator q on C_0^infty with F(q p) = f F p (the symbol rule HD(f)); F p in L^2 (HFS) and F~ = F on C_0^infty (HPL) are hypotheses. u open, 1 <= n."))
+
+;;; CC-1
+(entry (doc "operadores")
+       (ref "7.15(1)")
+       (kind proposition)
+       (title "Prop 7.15 (1) and 7.4: C_0^infty is a core of f(D); P on C_0^infty is essentially self-adjoint with closure P(D)")
+       (names conj-mult-in-test-graph-closure test-graph-ess-self-adjoint-of-core fn-of-d-closure-of-test-graph)
+       (status partial)
+       (deviation "The core property on the Fourier side (HCORE: F C_0^infty is a core of M(f), steps (a)-(i) of the proof with Lemma 7.20) is a hypothesis, as are HFS, HPL and HD(f); the Fourier-Plancherel unitary is a parameter. Polynomial growth enters only through HFS and HCORE. f in FUN(R^n, RR) real Borel; u open, 1 <= n."))
+
+;;; FT-DENSE3
+(entry (doc "operadores")
+       (ref "unnumbered-rn-square-product-borel")
+       (kind lemma)
+       (title "The Borel sets of R^n x R^n (the product sigma-algebra), used for Fubini on convolutions")
+       (names rn-square-product-borel)
+       (status proven)
+       (deviation "R^n x R^n is PRODUCT2-MS with the max metric; RN(2n) itself is not named."))
+
+;;; FT-DENSE3
+(entry (doc "fourier-integrals")
+       (ref "4.23")
+       (kind proposition)
+       (title "f, g in L^1 implies f * g in L^1, ||f * g||_1 <= ||f||_1 ||g||_1, and f * g = g * f")
+       (names convolve-l1 convolve-commute convolve-kernel-l1 convolve-kernel-complex-measurable rn-square-product-borel)
+       (home-elsewhere convolve-l1 convolve-commute rn-square-product-borel)
+       (status proven)
+       (deviation "f * g is in L^1 as an a.e. class: it equals the integrable CX = x |-> int f(x - y) g(y) dy off a Lebesgue-null set, and the norm bound is for CX; commutativity holds at every x where the f * g integrand is integrable. 1 <= n."))
+
+;;; FT-DENSE5
+(entry (doc "operadores")
+       (ref "unnumbered-6-test-fns-dense")
+       (kind proposition)
+       (title "C_0^infty(Omega) is dense in L^1(Omega) and L^2(Omega)")
+       (names test-fns-rn-iff test-fns-rn-measurable test-fns-rn-add test-fns-rn-scale rn-smooth-indicator-cutoff test-fns-l1-dense test-fns-l2-dense test-fns-l12-dense)
+       (definitions TEST-FNS-RN)
+       (status proven)
+       (deviation "The approximants are smooth cutoffs of Borel sets (no mollifier). L^p(Omega) is the space of Borel functions on R^n vanishing off Omega; the L^2 statement is in the squared norm; the Lebesgue measure on R^n is used and 1 <= n. Omega = R^n is the case Omega = V. TEST-FNS-RN(n, om) is the set of zero extensions of the test functions."))
+
+;;; FT-DENSE5
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-4-test-fns-dense")
+       (kind proposition)
+       (title "C_0^infty(Omega) is dense in L^1(Omega) and L^2(Omega)")
+       (names test-fns-l1-dense test-fns-l2-dense test-fns-l12-dense)
+       (home-elsewhere test-fns-l1-dense test-fns-l2-dense test-fns-l12-dense)
+       (status proven)
+       (deviation "As the entry of the same title in operadores: the approximants are smooth cutoffs of Borel sets (no mollifier); L^p(Omega) is the space of Borel functions on R^n vanishing off Omega; the L^2 statement is in the squared norm."))
+
+;;; FT-DENSE5
+(entry (doc "operadores")
+       (ref "unnumbered-6-mollifiers")
+       (kind proposition)
+       (title "Mollifiers: phi_eps * f converges to f")
+       (names complex-measurable-pullback-first approx-kernel-complex-measurable approx-kernel-y-section convolve-approx-identity-l1 convolve-approx-identity-l1-limit complex-integral-of-nonneg mollifier-normalize rn-bump-mollifier-data mollifier-exists mollifier-l1-convergence)
+       (status partial)
+       (deviation "The L^1 statement only (the L^2 statement is open). The convolution is the integrable version C_{f,k} of f * k (equal to f * k almost everywhere); the support condition is the sup-norm cube; the smoothness of f * phi is open. The mollifiers are a family indexed by r > 0 through an existential (mollifier-exists), not a named function of r."))
+
+;;; FT-DENSE5
+(entry (doc "fourier-integrals")
+       (ref "unnumbered-4-mollifiers")
+       (kind proposition)
+       (title "Mollifiers: phi_eps * f converges to f")
+       (names mollifier-exists convolve-approx-identity-l1-limit mollifier-l1-convergence)
+       (home-elsewhere mollifier-exists convolve-approx-identity-l1-limit mollifier-l1-convergence)
+       (status partial)
+       (deviation "The L^1 statement only (the L^2 statement is open). The convolution is the integrable version C_{f,k} of f * k; the support condition is the sup-norm cube; the smoothness of f * phi is open."))

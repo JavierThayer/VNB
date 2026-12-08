@@ -1384,6 +1384,8 @@
     "theorem-library/fb4-exh"   ; FT3 2026-12-07 FT-BUMP4
     "structure-library/fde-vocab"   ; FT3 2026-12-07 FT-DENSE
     "structure-library/fd2-vocab"   ; FT3 2026-12-07 FT-DENSE2
+    "structure-library/fli-vocab"   ; FT3 2026-12-07 FT-LIN
+    "structure-library/fsd-vocab"   ; FT3 2026-12-07 SYM-DIAG
     ))
 
 (library operator-algebras
@@ -1629,6 +1631,19 @@
     "theorem-library/fd2-l1"   ; FT3 2026-12-07 FT-DENSE2
     "theorem-library/fd2-tr"   ; FT3 2026-12-07 FT-DENSE2
     "theorem-library/fd2-rl"   ; FT3 2026-12-07 FT-DENSE2
+    "structure-library/gf1-vocab"   ; FT3 2026-12-07 GF-1
+    "structure-library/do1-vocab"   ; FT3 2026-12-07 DO-1
+    "structure-library/fmg-gvocab"   ; FT3 2026-12-07 FT-MGAUSS
+    "structure-library/cmg-vocab"   ; FT3 2026-12-07 CC-MAT
+    "theorem-library/fli-lin"   ; FT3 2026-12-07 FT-LIN
+    "theorem-library/fsd-spec"   ; FT3 2026-12-07 SYM-DIAG
+    "theorem-library/fmg-mat"   ; FT3 2026-12-07 FT-MGAUSS
+    "structure-library/ccm-vocab"   ; FT3 2026-12-07 CC-MULT
+    "theorem-library/ccm-graph"   ; FT3 2026-12-07 CC-MULT
+    "theorem-library/ccm-spec"   ; FT3 2026-12-07 CC-MULT
+    "theorem-library/ccm-meas"   ; FT3 2026-12-07 CC-MULT
+    "theorem-library/fd4-fl"   ; FT3 2026-12-07 FT-DENSE4
+    "structure-library/fd5-vocab"   ; FT3 2026-12-07 FT-DENSE5
     ))
 
 (library compact-groups
@@ -1683,6 +1698,27 @@
     "theorem-library/fb3-pou"   ; FT3 2026-12-07 FT-BUMP3
     "theorem-library/fb4-split"   ; FT3 2026-12-07 FT-BUMP4
     "theorem-library/fb4-lf"   ; FT3 2026-12-07 FT-BUMP4
+    "theorem-library/gf1-split"   ; FT3 2026-12-07 GF-1
+    "theorem-library/gf1-loc"   ; FT3 2026-12-07 GF-1
+    "theorem-library/gf1-gen"   ; FT3 2026-12-07 GF-1
+    "theorem-library/fp2-part2"   ; FT3 2026-12-07 FT-PART2
+    "theorem-library/do1-diffop"   ; FT3 2026-12-07 DO-1
+    "theorem-library/d1b-diffop"   ; FT3 2026-12-07 DO-1B
+    "theorem-library/fp2-mipow"   ; FT3 2026-12-07 FT-PART2
+    "theorem-library/fp3-part3"   ; FT3 2026-12-07 FT-PART3
+    "theorem-library/fp4-part4"   ; FT3 2026-12-07 FT-PART4
+    "theorem-library/fp5-part5"   ; FT3 2026-12-07 FT-PART5
+    "structure-library/d1c-vocab"   ; FT3 2026-12-07 DO-1C
+    "theorem-library/d1c-l2"   ; FT3 2026-12-07 DO-1C
+    "theorem-library/ccm-uspec"   ; FT3 2026-12-07 CC-MULT
+    "structure-library/ccm-mult-vocab"   ; FT3 2026-12-07 CC-MULT
+    "theorem-library/ccm-mult"   ; FT3 2026-12-07 CC-MULT
+    "structure-library/cc1-vocab"   ; FT3 2026-12-07 CC-1
+    "theorem-library/cc1-ess"   ; FT3 2026-12-07 CC-1
+    "theorem-library/fd3-conv"   ; FT3 2026-12-07 FT-DENSE3
+    "theorem-library/fd4-test"   ; FT3 2026-12-07 FT-DENSE4
+    "theorem-library/fd4-gfl"   ; FT3 2026-12-07 FT-DENSE4
+    "theorem-library/fd5-dense"   ; FT3 2026-12-07 FT-DENSE5
     ))
 
 (library strand
