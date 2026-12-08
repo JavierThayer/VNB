@@ -104,6 +104,58 @@ Without it the command writes the \texttt{.tex} file and says so.
 
 %% =========================================================
 
+\section{Several proofs in one paper}
+\label{sec:display-proofs}
+
+\texttt{display-proofs}\index{display-proofs@\texttt{display-proofs}}
+typesets the proofs of several theorems as one paper.  At the REPL:
+\begin{VNBcode}
+(display-proofs 'T1 'T2 'T3)                    ; ~/vnb-proofs/proofs-T1-and-2-more.pdf
+(display-proofs 'T1 'T2 'pdf "file.pdf")        ; to that file
+(display-proofs 'T1 'T2 'with-defs 2)           ; deeper definitions
+(display-proofs 'T1 'T2 'with-types 'infix)     ; as for display-proof
+\end{VNBcode}
+The options are those of \texttt{display-proof}, plus \texttt{'pdf}.
+The Definitions block is always on, at depth~1 unless
+\texttt{'with-defs 2} is given.  A name given twice is used once.  A
+name that is not a theorem is reported with the closest theorem names.
+
+\paragraph{Order.}  Theorem $T_k$ needs $T_j$ when $T_j$ occurs in the
+transitive citation closure of the proof of $T_k$.  The closure passes
+through theorems outside the paper.  Each theorem comes after the
+theorems it needs.  Otherwise the theorems keep the order in which they
+were given.
+
+\paragraph{The preamble.}  The paper opens with the Definitions block of
+Section~\ref{sec:reading-contents}, formed over all the proofs, with
+each entry once.  A section headed ``Results used without proof here''
+follows.  It states every result that a proof cites and that the paper
+does not prove, numbered P1, P2, and so on.  Axioms and definitional
+facts come first.  Then come the propositions that are proved
+elsewhere in the library, in load order.
+
+\paragraph{The theorems.}  The theorems are numbered Theorem~1 to
+Theorem~$n$.  Each is printed with its statement and proof as
+\texttt{display-proof} prints them.  A citation of another theorem of
+the paper reads ``Theorem~$j$''.  A citation of a preamble result reads
+``P$i$''.  A citation of a Remark of the Definitions block reads
+``Remark~$k$''.  Each carries the result's name and a link.
+
+\paragraph{Certified theorems.}  The proof files of the certified
+theorems are run first.  The theorems are grouped by file, and each
+file runs once with all the requested proofs withheld from its
+certificates.  When a run fails, the error names the file and the
+theorems.  Nothing is written before every proof has run and the whole
+text exists.  The command returns the path of the PDF, or the path of
+the \texttt{.tex} file when \texttt{pdflatex} is missing.
+
+In the workspace, the menu entry \textsf{VNB > Display Proofs (paper)...}
+prompts for the theorems, separated by commas and completed over the
+theorem names.  It then prompts for the file and the options, and
+opens the PDF as \textsf{Display Proof...} does.
+
+%% =========================================================
+
 \section{What the printout contains}
 \label{sec:reading-contents}
 

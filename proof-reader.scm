@@ -481,8 +481,10 @@
                     (string c)
                     (string-append "x" (number->string (char->integer c)))))
               (string->list s))))
+(define *proof-reader-paper-prefix* #f)     ; display-proofs: ONE label prefix for the whole paper
 (define (proof-reader--ref-key name)
-  (string-append "vnb:" *proof-reader-label-prefix* ":" (proof-reader--key-part (symbol->string name))))
+  (string-append "vnb:" (or *proof-reader-paper-prefix* *proof-reader-label-prefix*) ":"
+                 (proof-reader--key-part (symbol->string name))))
 (define (proof-reader--cite-noun a)
   (case (provenance-of a)
     ((definitional) "definition")
@@ -2340,28 +2342,9 @@
                                      (filter (lambda (x) x)
                                              (map (lambda (c) (and (symbol? c) (hash-table-ref/default *theorem-table* c #f)))
                                                   cited))))))
-         (defs (if *proof-reader-with-defs*
-                   (proof-reader--order-defs
-                    (proof-reader--with-structures
-                     (filter (lambda (d) (not (eq? (car d) 'LIST)))
-                             (proof-reader--defined-heads source *proof-reader-with-defs*))
-                     source)
-                    source)
-                   '())))
-    (let loop ((cs cited) (defs defs) (props '()))
-      (if (pair? cs)
-          (let* ((c (car cs))
-                 (shown (append (apply append (map proof-reader--entry-names defs))
-                                (apply append (map (lambda (d) (proof-reader--remarks-of (car d))) defs)))))
-            (cond ((or (memq c shown) (memq c props)) (loop (cdr cs) defs props))
-                  ((and (eq? (provenance-of c) 'definitional)
-                        (find (lambda (e) (and (pair? e) (symbol? (car e)) (list? (cdr e))
-                                               (assq c (cdr e))))
-                              (library-definitions *library*)))
-                   => (lambda (e) (loop (cdr cs) (append defs (list (cons (car e) (cons 'axioms (cdr e))))) props)))
-                  (else (loop (cdr cs) defs (cons c props)))))
-          (let ((props (reverse props))
-                (pnote (proof-reader--primitive-note (list source defs))))
+         (parts (proof-reader--block-parts source cited)))
+    (let ((defs (car parts)) (props (cadr parts)))
+          (let ((pnote (proof-reader--primitive-note (list source defs))))
             (if (and (null? defs) (null? props) (string=? pnote ""))
                 ""
                 (fluid-let ((*proof-reader-numbered* (and *proof-reader-cited* #t)))
@@ -2384,7 +2367,34 @@
                                       "}\n"
                                       (apply string-append (map proof-reader--cited-tex props)))
                        "")
-                   "\\bigskip\n\n"))))))))
+                   "\\bigskip\n\n")))))))
+;; SOURCE (a LIST of the formulas the printout shows) and CITED (the theorems the
+;; proof cites, in order of first citation) -> (DEFS PROPS): the Definitions entries
+;; (the defined heads at the with-defs depth, structures, dependency order; a cited
+;; defining axiom brings its head's whole definition) and the cited theorems shown
+;; by statement, each once
+(define (proof-reader--block-parts source cited)
+  (let ((defs (if *proof-reader-with-defs*
+                  (proof-reader--order-defs
+                   (proof-reader--with-structures
+                    (filter (lambda (d) (not (eq? (car d) 'LIST)))
+                            (proof-reader--defined-heads source *proof-reader-with-defs*))
+                    source)
+                   source)
+                  '())))
+    (let loop ((cs cited) (defs defs) (props '()))
+      (if (pair? cs)
+          (let* ((c (car cs))
+                 (shown (append (apply append (map proof-reader--entry-names defs))
+                                (apply append (map (lambda (d) (proof-reader--remarks-of (car d))) defs)))))
+            (cond ((or (memq c shown) (memq c props)) (loop (cdr cs) defs props))
+                  ((and (eq? (provenance-of c) 'definitional)
+                        (find (lambda (e) (and (pair? e) (symbol? (car e)) (list? (cdr e))
+                                               (assq c (cdr e))))
+                              (library-definitions *library*)))
+                   => (lambda (e) (loop (cdr cs) (append defs (list (cons (car e) (cons 'axioms (cdr e))))) props)))
+                  (else (loop (cdr cs) defs (cons c props)))))
+          (list defs (reverse props))))))
 ;;; --- what the printout SHOWS (the user, 2026-12-03, disc-automorphism-rotation:
 ;;; "no indication of what is-normed-field means, in particular what the accessor carr
 ;;; is").  The Definitions block covered only the statement's heads; a head met first
@@ -2467,11 +2477,14 @@
                                                       n0 (hash-table-ref/default *theorem-table* n0 '()))))
                              (set-cdr! (cdr old) nm))))))))))
     best))
+(define *proof-reader-paper-set* '())        ; display-proofs: the theorems the paper proves
 (define (proof-reader--remarks-of d)
   (if *proof-reader-instance-index*
       (let loop ((bs *proof-reader-instance-index*) (acc '()))
         (cond ((null? bs) (sort acc (lambda (a b) (string<? (symbol->string a) (symbol->string b)))))
-              ((eq? (car (car bs)) d) (loop (cdr bs) (cons (cddr (car bs)) acc)))
+              ;; a theorem the paper proves is a Theorem of its body, not a Remark
+              ((and (eq? (car (car bs)) d) (not (memq (cddr (car bs)) *proof-reader-paper-set*)))
+               (loop (cdr bs) (cons (cddr (car bs)) acc)))
               (else (loop (cdr bs) acc))))
       '()))
 (define (proof-reader--entry-heads d)
@@ -2573,6 +2586,15 @@
 ;; exactly as before.
 (define (proof-reader name-or-names)
   (string-append
+   (proof-reader--preamble)
+   (if (pair? name-or-names)
+       (apply string-append
+              (map (lambda (n) (string-append (proof-reader--body* n) "\n\\bigskip\n\n"))
+                   name-or-names))
+       (proof-reader--body* name-or-names))
+   "\\end{document}\n"))
+;; the document preamble through \begin{document} (display-proofs writes it too)
+(define (proof-reader--preamble)
    (let ((pre (let ((p0 (proof-tex--preamble-text)))
                 ;; READER-SURVEY: claims nest past LaTeX's default list depth ("Too deeply
                 ;; nested" in 4 of 32 proofs); every item carries its own label
@@ -2587,13 +2609,7 @@
          (let ((k (string-search-forward "\\begin{document}" pre 0)))
            (string-append (substring pre 0 k) proof-reader--ref-preamble
                           (substring pre k (string-length pre))))
-         pre))
-   (if (pair? name-or-names)
-       (apply string-append
-              (map (lambda (n) (string-append (proof-reader--body* n) "\n\\bigskip\n\n"))
-                   name-or-names))
-       (proof-reader--body* name-or-names))
-   "\\end{document}\n"))
+         pre)))
 
 ;; A theorem installed from its certificate (certificates.scm) has no proof in this
 ;; image -- no trace, no script: say so, as `proof-tex' does, instead of dying with
@@ -2604,6 +2620,22 @@
   ;; notes-73: a title, and with the block on, three sections: Definitions, Cited
   ;; propositions and axioms, The main proposition.  The body is written twice
   ;; (numbered equations, above); with the block on it also collects the citations.
+  (proof-reader--body+
+   name
+   (lambda (body)
+     (let ((block (if *proof-reader-with-defs*
+                      (proof-reader--definitions-block name (reverse *proof-reader-cited*))
+                      (proof-reader--definitions-block name))))
+       (string-append
+        "\\begin{center}{\\Large\\bfseries " (proof-tex--escape-tt (symbol->string name)) "}\\end{center}\n\n"
+        block
+        (if (string-null? block) "" "\\section*{The main proposition}\n")
+        body)))))
+;; the body of NAME's printout (statement and proof), handed to K while the
+;; collect fluids still hold what it cited (*proof-reader-cited*) and showed
+;; (*proof-reader-shown-forms*): display-proof's block and display-proofs' paper
+;; both read them there
+(define (proof-reader--body+ name k)
   (fluid-let ((*proof-reader-cited* (and *proof-reader-with-defs* '()))
               (*proof-reader-label-prefix* (proof-reader--key-part (symbol->string name)))
               (*proof-reader-eq-wanted* '())
@@ -2625,15 +2657,8 @@
            (body (if (null? (cdr first))
                      (car first)            ; nothing referenced: the first pass is final
                      (begin (set! *proof-reader-eq-wanted* (cdr first))
-                            (car (pass 'final)))))
-           (block (if *proof-reader-with-defs*
-                      (proof-reader--definitions-block name (reverse *proof-reader-cited*))
-                      (proof-reader--definitions-block name))))
-      (string-append
-       "\\begin{center}{\\Large\\bfseries " (proof-tex--escape-tt (symbol->string name)) "}\\end{center}\n\n"
-       block
-       (if (string-null? block) "" "\\section*{The main proposition}\n")
-       body))))
+                            (car (pass 'final))))))
+      (k body))))
 ;;; A CERTIFIED theorem has no trace in this image.  Its proof is run here, by
 ;;; display-proof's route (`display-proof--run-source!': the theorem's file through
 ;;; the certified loader with this theorem's record withheld, under the fluid-let that
@@ -2786,17 +2811,26 @@
     (if (string-suffix? ".scm" rel) (substring rel 0 (- (string-length rel) 4)) rel)))
 
 (define (display-proof--run-source! name)
-  (let* ((src (display-proof--source name))
+  (display-proof--run-file! (display-proof--source name) (list name)))
+
+;; Run the proof file SRC for the theorems NAMES (all proved in it): one run, every
+;; requested record withheld, so the certified loader installs the file's other
+;; proofs from their records and runs exactly these (display-proofs groups its
+;; theorems by file and calls this once per file).
+(define (display-proof--run-file! src names)
+  (let* ((name (car names))
          (f (and src (display-proof--file-key src)))
          (store (and f (cert-read-file f)))
-         ;; the file's certificate records MINUS the requested theorem's: the
+         ;; the file's certificate records MINUS the requested theorems': the
          ;; certified loader then installs every other proof from its record and
-         ;; runs only this one (goursat.scm has 60 proofs; the user waited on all
+         ;; runs only these (goursat.scm has 60 proofs; the user waited on all
          ;; of them for one printout, 2026-10-05)
-         (records (and store (filter (lambda (r) (not (eq? (cert-rec-name r) name))) (cdr store)))))
+         (records (and store (filter (lambda (r) (not (memq (cert-rec-name r) names))) (cdr store)))))
     (if (not src) (error "display-proof: no proof script found for" name))
-    (display ";; display-proof: no trace of ") (display name)
-    (display " in this image; running its proof from ") (display src)
+    (display ";; display-proof: no trace of ")
+    (if (null? (cdr names)) (display name) (display (proof-tex--join (map symbol->string names) ", ")))
+    (display (if (null? (cdr names)) " in this image; running its proof from " " in this image; running their proofs from "))
+    (display src)
     (if store
         (begin (display " (the file's other ") (display (length records))
                (display " proofs installed from their certificates)")))
@@ -2836,8 +2870,10 @@
             (cert--load-certified! f src (lambda () (extend-top-level-environment *driver-kit-env*))
                                    'on records)
             (load src (extend-top-level-environment *driver-kit-env*)))))
-    (if (not (hash-table-ref/default *proof-live-trace* name #f))
-        (error "display-proof: the file ran but left no trace for" name src))
+    (for-each (lambda (name)
+                (if (not (hash-table-ref/default *proof-live-trace* name #f))
+                    (error "display-proof: the file ran but left no trace for" name src)))
+              names)
     src))
 
 ;;; (display-proof 'NAME "path.pdf")            the proof
@@ -2911,3 +2947,338 @@
           (else (display ";; display-proof: pdflatex produced no PDF (is it installed?); the TeX is ")
                 (display tex) (newline)
                 tex))))
+
+;;; =======================================================================
+;;; (display-proofs 'T1 ... 'Tn [options]) -- the user's request, 2026-12-08: ONE
+;;; paper with the proofs of T1 ... Tn, the definitions and the results they use
+;;; without proof in a preamble, the theorems ordered so that a theorem comes after
+;;; every member of the set its proof needs.  Returns the PDF path (the .tex without
+;;; pdflatex, saying so).
+;;;
+;;;   (display-proofs 'a 'b 'c)                       ~/vnb-proofs/proofs-a-and-2-more.pdf
+;;;   (display-proofs 'a 'b 'pdf "/tmp/ab.pdf")       to that path
+;;;   options: 'pdf PATH, 'with-defs [DEPTH] (on, depth 1, by default),
+;;;            'with-types, 'infix / 'no-infix -- as display-proof says them.
+;;;
+;;; ORDER.  Tk needs Tj when Tj is in the transitive citation closure of Tk's proof
+;;; (*proof-all-citations*, plus what the printed proof cites), the closure passing
+;;; through theorems outside the set; a topological sort, ties in the caller's order.
+;;; PREAMBLE.  Definitions: what display-proof 'with-defs prints, over all the
+;;; proofs, each once.  Results used without proof here: every theorem a proof cites
+;;; that the paper does not prove, numbered P1, P2, ...; axioms and definitional
+;;; facts first, then the propositions proved elsewhere in the library, in load
+;;; order.  BODY: Theorem 1 ... n, each its statement and proof as display-proof
+;;; prints them; a citation of a member reads "Theorem j", of a preamble result "Pi".
+;;; RUNNING: the certified theorems' files run first, each file ONCE with all its
+;;; requested records withheld (display-proof--run-file!).  Nothing is written
+;;; before every proof has run and every body is rendered.
+;;; =======================================================================
+(define display-proofs--option-words '(pdf with-defs with-types infix no-infix))
+
+(define (display-proofs . args)
+  (let split ((a args) (names '()))
+    (cond ((or (null? a) (memq (car a) display-proofs--option-words))
+           (let loop ((o a) (pdf #f) (depth 1) (types #f) (infix *tex-infix?*))
+             (cond ((null? o)
+                    (if (not (and (exact-nonnegative-integer? depth) (>= depth 1)))
+                        (error "display-proofs: the definitions depth must be 1 or more:" depth))
+                    (if infix (tex-infix--ensure-table!))
+                    (fluid-let ((*proof-reader-with-defs* depth)
+                                (*proof-reader-with-types* types)
+                                (*tex-infix?* infix))
+                      (display-proofs--to-pdf (reverse names) pdf)))
+                   ((eq? (car o) 'pdf)
+                    (if (not (and (pair? (cdr o)) (string? (cadr o))))
+                        (error "display-proofs: 'pdf wants a path string after it"))
+                    (loop (cddr o) (cadr o) depth types infix))
+                   ((eq? (car o) 'infix) (loop (cdr o) pdf depth types #t))
+                   ((eq? (car o) 'no-infix) (loop (cdr o) pdf depth types #f))
+                   ((eq? (car o) 'with-defs)
+                    (if (and (pair? (cdr o)) (number? (cadr o)))
+                        (loop (cddr o) pdf (cadr o) types infix)
+                        (loop (cdr o) pdf 1 types infix)))
+                   ((eq? (car o) 'with-types) (loop (cdr o) pdf depth #t infix))
+                   (else (error "display-proofs: unknown option" (car o))))))
+          ;; a list of names is accepted too: (display-proofs '(a b c) 'pdf "x.pdf")
+          ((and (pair? (car a)) (list? (car a))) (split (cdr a) (append (reverse (car a)) names)))
+          ((symbol? (car a)) (split (cdr a) (cons (car a) names)))
+          (else (error "display-proofs: not a theorem name:" (car a))))))
+
+;; NAMES without repeats, first occurrence kept
+(define (display-proofs--dedup names)
+  (let loop ((l names) (acc '()))
+    (cond ((null? l) (reverse acc))
+          ((memq (car l) acc) (loop (cdr l) acc))
+          (else (loop (cdr l) (cons (car l) acc))))))
+
+(define (display-proofs--replace-all s old new)
+  (let ((n (string-length old)))
+    (let loop ((start 0) (acc '()))
+      ;; searched in the tail: in this image string-search-forward refuses a start
+      ;; other than 0 ("not in the correct range")
+      (let ((i (let ((j (string-search-forward old (substring s start (string-length s)) 0)))
+                 (and j (+ j start)))))
+        (if i
+            (loop (+ i n) (cons new (cons (substring s start i) acc)))
+            (apply string-append (reverse (cons (substring s start (string-length s)) acc))))))))
+
+;; every theorem reachable from the citations FIRST (NAME's own) through
+;; *proof-all-citations*, a companion (-rev, view) also through its source
+(define (display-proofs--closure first)
+  (let ((seen (make-strong-eqv-hash-table)))
+    (let walk ((todo first))
+      (if (pair? todo)
+          (let ((c (car todo)))
+            (if (hash-table-ref/default seen c #f)
+                (walk (cdr todo))
+                (begin
+                  (hash-table-set! seen c #t)
+                  (walk (append (let ((src (pd-source-of c))) (if src (list src) '()))
+                                (proof-all-citations-of c)
+                                (cdr todo))))))))
+    seen))
+
+;; the members of NAMES ordered so that each comes after the members its proof needs
+;; (CITED: name -> what its printed proof cites); ties keep the caller's order
+(define (display-proofs--order names cited)
+  (let* ((needs (map (lambda (n)
+                       (let ((cl (display-proofs--closure
+                                  (append (proof-all-citations-of n)
+                                          (let ((p (assq n cited))) (if p (cdr p) '()))))))
+                         (cons n (filter (lambda (m) (and (not (eq? m n)) (hash-table-ref/default cl m #f)))
+                                         names))))
+                     names)))
+    ;; a cycle (A needs B and B needs A) cannot come from a load; say so if it does
+    (for-each (lambda (p)
+                (for-each (lambda (m)
+                            (if (memq (car p) (cdr (assq m needs)))
+                                (error "display-proofs: a citation cycle between" (car p) m)))
+                          (cdr p)))
+              needs)
+    (let loop ((left names) (out '()))
+      (if (null? left)
+          (reverse out)
+          (let ((next (find (lambda (n) (every (lambda (m) (memq m out)) (cdr (assq n needs)))) left)))
+            (if (not next) (error "display-proofs: no theorem can come next (a cycle) among" left))
+            (loop (delete next left) (cons next out)))))))
+
+;; run the files of the theorems with no trace here: grouped by file, each file once
+(define (display-proofs--run-files! names)
+  (let* ((todo (filter (lambda (n) (not (hash-table-ref/default *proof-live-trace* n #f))) names))
+         (groups (let loop ((ns todo) (acc '()))       ; ((src name ...) ...), first-occurrence order
+                   (if (null? ns)
+                       (reverse (map (lambda (g) (cons (car g) (reverse (cdr g)))) acc))
+                       (let ((src (display-proof--source (car ns))))
+                         (if (not src) (error "display-proofs: no proof script found for" (car ns)))
+                         (let ((g (assoc src acc)))
+                           (if g
+                               (begin (set-cdr! g (cons (car ns) (cdr g))) (loop (cdr ns) acc))
+                               (loop (cdr ns) (cons (list src (car ns)) acc)))))))))
+    (for-each
+     (lambda (g)
+       (let ((failure
+              (call-with-current-continuation
+               (lambda (k)
+                 (with-exception-handler
+                  (lambda (e) (k e))                       ; a warning does not come here
+                  (lambda () (display-proof--run-file! (car g) (cdr g)) #f))))))
+         (if failure
+             (error (string-append "display-proofs: running the proof"
+                                   (if (null? (cddr g)) " of " "s of ")
+                                   (proof-tex--join (map symbol->string (cdr g)) ", ")
+                                   " from " (car g) " failed: "
+                                   (if (condition? failure) (condition/report-string failure)
+                                       (call-with-output-string (lambda (p) (write failure p)))))))))
+     groups)
+    (length groups)))
+
+(define (display-proofs--default-pdf names)
+  (string-append (get-environment-variable "HOME") "/vnb-proofs/proofs-"
+                 (symbol->string (car names))
+                 (if (null? (cdr names)) ""
+                     (string-append "-and-" (number->string (length (cdr names))) "-more"))
+                 ".pdf"))
+
+;; the load-order position of each proven theorem (*proven-theorem-names* is newest first)
+(define (display-proofs--load-index)
+  (let ((ht (make-strong-eqv-hash-table)))
+    (let loop ((l (reverse *proven-theorem-names*)) (i 0))
+      (if (pair? l)
+          (begin (if (not (hash-table-ref/default ht (car l) #f)) (hash-table-set! ht (car l) i))
+                 (loop (cdr l) (+ i 1)))))
+    ht))
+
+;; one result used without proof: "P3 (proposition name). statement"
+(define (display-proofs--p-tex c)
+  (let ((stmt (hash-table-ref/default *theorem-table* c #f)))
+    (string-append
+     "\\par\\medskip\\noindent\\refstepcounter{vnbpref}\\label{" (proof-reader--ref-key c) "}"
+     "\\textbf{\\thevnbpref} (" (proof-reader--cite-noun c)
+     " \\texttt{" (proof-tex--escape-tt (symbol->string c)) "}).\\;"
+     (fluid-let ((*tex-variable-names* (proof-reader--variable-names stmt '())))
+       (proof-reader--statement stmt))
+     "\n")))
+
+;; The preamble: Definitions, then Results used without proof here.  ITEMS is the
+;; ordered list of (NAME BODY CITED SHOWN).  -> (TEX P-NAMES REMARK-NAMES)
+(define (display-proofs--preamble items)
+  (let* ((set (map car items))
+         (cited (display-proofs--dedup
+                 (filter (lambda (c) (not (memq c set))) (apply append (map caddr items)))))
+         (source (cons 'LIST
+                       (apply append
+                              (map (lambda (it)
+                                     (cons (lookup-theorem (car it))
+                                           (append (cadddr it)
+                                                   (filter (lambda (x) x)
+                                                           (map (lambda (c) (and (symbol? c) (hash-table-ref/default *theorem-table* c #f)))
+                                                                (caddr it))))))
+                                   items))))
+         (parts (proof-reader--block-parts source cited))
+         (defs (car parts))
+         (props (cadr parts))
+         (idx (display-proofs--load-index))
+         (proved-elsewhere? (lambda (c) (memq (provenance-of c) '(proven certified))))
+         (axs (filter (lambda (c) (not (proved-elsewhere? c))) props))
+         (prs (sort (filter proved-elsewhere? props)
+                    (lambda (a b) (< (hash-table-ref/default idx a 1000000000)
+                                     (hash-table-ref/default idx b 1000000000)))))
+         (pnote (proof-reader--primitive-note (list source defs))))
+    (fluid-let ((*proof-reader-numbered* #t))
+      (cons
+       (string-append
+        (if (pair? defs)
+            (string-append "\\section*{Definitions}\n"
+                           (if (proof-reader--has-numeral? source) proof-reader--numeral-note "")
+                           pnote
+                           (apply string-append
+                                  (map (lambda (d) (string-append (proof-reader--definition-tex d)
+                                                                  (proof-reader--remarks-tex (car d))))
+                                       defs)))
+            (if (string=? pnote "") "" (string-append "\\section*{Notation}\n" pnote)))
+        (if (pair? props)
+            (string-append
+             "\\section*{Results used without proof here}\n"
+             "\\noindent The proofs below cite these results; this paper states them and does not prove them.\n"
+             (if (pair? axs)
+                 (string-append "\\par\\medskip\\noindent\\emph{Axioms and definitional facts.}\\par\n"
+                                (apply string-append (map display-proofs--p-tex axs)))
+                 "")
+             (if (pair? prs)
+                 (string-append "\\par\\medskip\\noindent\\emph{Propositions proved elsewhere in the library.}\\par\n"
+                                (apply string-append (map display-proofs--p-tex prs)))
+                 ""))
+            "")
+        "\\bigskip\n\n")
+       (list (append axs prs)
+             (apply append (map (lambda (d) (proof-reader--remarks-of (car d))) defs)))))))
+
+;; a member's body, as display-proof prints it, under the paper's Theorem head
+(define (display-proofs--theorem-body name body)
+  (let* ((head (string-append "\\begin{proposition*}[" (proof-tex--escape-tt (symbol->string name)) "]"))
+         (n (string-length head)))
+    (if (not (and (>= (string-length body) n) (string=? (substring body 0 n) head)))
+        (error "display-proofs: the printout of" name "does not open with its statement"))
+    (let* ((rest (substring body n (string-length body)))
+           (e (string-search-forward "\\end{proposition*}" rest 0)))
+      (string-append "\\begin{vnbtheorem}[" (proof-tex--escape-tt (symbol->string name)) "]"
+                     "\\label{" (proof-reader--ref-key name) "}"
+                     (substring rest 0 e) "\\end{vnbtheorem}"
+                     (substring rest (+ e (string-length "\\end{proposition*}")) (string-length rest))))))
+
+;; the citation links: a member's reads "Theorem j", a preamble result's "Pi", a
+;; Remark's (an instance theorem printed after a definition) "Remark k"
+(define (display-proofs--retarget text set p-names remarks)
+  (let* ((link (lambda (c noun)
+                 (let ((k (proof-reader--ref-key c)))
+                   (string-append "\\hyperref[" k "]{" noun "\\ref*{" k "}}"))))
+         (cap (lambda (s) (string-append (string (char-upcase (string-ref s 0))) (substring s 1 (string-length s)))))
+         (text (fold-left (lambda (t m) (display-proofs--replace-all
+                                          t (link m (string-append (cap (proof-reader--cite-noun m)) "~"))
+                                          (link m "Theorem~")))
+                          text set)))
+    (fold-left (lambda (t r) (display-proofs--replace-all
+                              t (link r (string-append (cap (proof-reader--cite-noun r)) "~"))
+                              (link r "Remark~")))
+               (fold-left (lambda (t p) (display-proofs--replace-all
+                                         t (link p (string-append (cap (proof-reader--cite-noun p)) "~"))
+                                         (link p "")))
+                          text p-names)
+               remarks)))
+
+;; the paper's TeX: every proof run and every body rendered first (nothing is
+;; written until the whole text exists).  -> the TeX string
+(define (display-proofs--tex names)
+  (fluid-let ((*proof-reader-paper-prefix* (proof-reader--key-part (symbol->string (car names))))
+              (*proof-reader-paper-set* names))
+    (let* ((rendered (map (lambda (n)
+                            (proof-reader--body+
+                             n (lambda (body)
+                                 (list n body (reverse *proof-reader-cited*)
+                                       (if (pair? *proof-reader-shown-forms*) (reverse *proof-reader-shown-forms*) '())))))
+                          names))
+           (order (display-proofs--order names (map (lambda (r) (cons (car r) (caddr r))) rendered)))
+           (items (map (lambda (n) (assq n rendered)) order))
+           (pre (fluid-let ((*proof-reader-instance-index* (proof-reader--instance-index)))
+                  (display-proofs--preamble items)))
+           (p-names (cadr pre))
+           (remarks (caddr pre))
+           (doc-pre (let* ((p (proof-reader--preamble))
+                           (k (string-search-forward "\\begin{document}" p 0)))
+                      (string-append (substring p 0 k)
+                                     "\\newtheorem{vnbtheorem}{Theorem}\n"
+                                     "\\newcounter{vnbpref}\\renewcommand{\\thevnbpref}{P\\arabic{vnbpref}}\n"
+                                     (substring p k (string-length p))))))
+      (string-append
+       doc-pre
+       "\\begin{center}{\\Large\\bfseries "
+       (if (null? (cdr order))
+           (proof-tex--escape-tt (symbol->string (car order)))
+           (string-append "Proofs of " (number->string (length order)) " theorems"))
+       "}\\end{center}\n\n"
+       (if (null? (cdr order))
+           ""
+           (string-append "\\noindent In this order, each after the theorems its proof needs: "
+                          (proof-tex--join
+                           (let loop ((l order) (i 1) (acc '()))
+                             (if (null? l) (reverse acc)
+                                 (loop (cdr l) (+ i 1)
+                                       (cons (string-append "Theorem " (number->string i) " (\\texttt{"
+                                                            (proof-tex--escape-tt (symbol->string (car l))) "})")
+                                             acc))))
+                           ", ")
+                          ".\n\n"))
+       (display-proofs--retarget (car pre) order p-names remarks)
+       (if (null? (cdr order)) "\\section*{The theorem}\n" "\\section*{The theorems}\n")
+       (proof-tex--join
+        (map (lambda (it) (display-proofs--retarget (display-proofs--theorem-body (car it) (cadr it))
+                                                    order p-names remarks))
+             items)
+        "\n\\bigskip\n\n")
+       "\\end{document}\n"))))
+
+(define (display-proofs--to-pdf names pdf-path)
+  (let ((names (display-proofs--dedup names)))
+    (if (null? names) (error "display-proofs: no theorem named"))
+    (for-each display-proof--check-name! names)
+    (load-option 'synchronous-subprocess)
+    (display-proofs--run-files! names)
+    (let* ((tex-text (display-proofs--tex names))
+           (pdf  (->namestring (merge-pathnames (or pdf-path (display-proofs--default-pdf names)))))
+           (base (let ((n (string-length pdf)))
+                   (if (and (> n 4) (string-ci=? (substring pdf (- n 4) n) ".pdf")) (substring pdf 0 (- n 4)) pdf)))
+           (tex  (string-append base ".tex"))
+           (out  (string-append base ".pdf"))
+           (dir  (directory-namestring pdf)))
+      (tex--ensure-directory! dir)
+      (call-with-output-file tex (lambda (port) (write-string tex-text port)))
+      ;; an old PDF at the path must not pass for this one
+      (if (file-exists? out) (delete-file out))
+      ;; twice: the second pass resolves the numbers (Definition k, Pi, Theorem j)
+      (let ((cmd (string-append "pdflatex -interaction=nonstopmode -output-directory=" dir " " tex " > /dev/null 2>&1")))
+        (run-shell-command cmd)
+        (run-shell-command cmd))
+      (cond ((file-exists? out) out)
+            (else (display ";; display-proofs: pdflatex produced no PDF (is it installed?); the TeX is ")
+                  (display tex) (newline)
+                  tex)))))

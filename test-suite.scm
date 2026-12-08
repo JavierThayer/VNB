@@ -20135,6 +20135,90 @@
         (set! *proof-script* saved-script)
         r))))
 
+;;; display-proofs (the user, 2026-12-08): ONE paper with the proofs of T1 ... Tn, the
+;;; definitions and the results used without proof in a preamble, each theorem after
+;;; the members of the set its proof needs.  Ready to paste into test-suite.scm.
+;;; The PDFs go to /tmp; the checks read the .tex beside them.
+(define (dps-read-file path)
+  (call-with-input-file path
+    (lambda (port)
+      (let loop ((acc '()))
+        (let ((c (read-char port)))
+          (if (eof-object? c) (list->string (reverse acc)) (loop (cons c acc))))))))
+(define (dps-pos s pat) (string-search-forward pat s 0))
+;; PAT in S from START (string-search-forward takes a start of 0 only, in this image)
+(define (dps-search pat s start)
+  (let ((j (string-search-forward pat (substring s start (string-length s)) 0)))
+    (and j (+ j start))))
+;; a printout's body with the citation NOUNS taken out of every link
+;; (\hyperref[K]{Noun~\ref*{K}} -> \hyperref[K]{\ref*{K}}) and the paper's Theorem
+;; head read back as the reader's proposition head
+(define (dps-normalise s)
+  (let loop ((i 0) (acc '()))
+    (let ((h (dps-search "\\hyperref[" s i)))
+      (if (not h)
+          (let* ((t (apply string-append (reverse (cons (substring s i (string-length s)) acc))))
+                 (b (dps-pos t "\\begin{vnbtheorem}[")))
+            (if (not b)
+                t
+                (let* ((lab (dps-search "]\\label{" t b))
+                       (lab-end (dps-search "}" t (+ lab 8)))
+                       (e (dps-pos t "\\end{vnbtheorem}")))
+                  (string-append (substring t 0 b) "\\begin{proposition*}["
+                                 (substring t (+ b 19) (+ lab 1))
+                                 (substring t (+ lab-end 1) e) "\\end{proposition*}"
+                                 (substring t (+ e 16) (string-length t))))))
+          (let* ((open (dps-search "]{" s h))
+                 (ref (dps-search "\\ref*{" s open))
+                 (brace (dps-search "}" s (+ open 2))))
+            (if (and ref brace (< ref brace))      ; a citation link: drop its noun
+                (loop ref (cons (substring s i (+ open 2)) acc))
+                (loop (+ open 2) (cons (substring s i (+ open 2)) acc))))))))
+
+(check-true "display-proofs: ONE theorem prints display-proof's body (the citation nouns aside), under a Theorem head"
+  (lambda ()
+    (let* ((p (display-proofs 'seg-path-apply 'pdf "/tmp/vnb-suite-dps-one.pdf"))
+           (paper (dps-read-file "/tmp/vnb-suite-dps-one.tex"))
+           (q (display-proof 'seg-path-apply "/tmp/vnb-suite-dp-one.pdf" 'with-defs))
+           (dp (dps-read-file "/tmp/vnb-suite-dp-one.tex"))
+           (pb (substring paper (dps-pos paper "\\begin{vnbtheorem}[") (string-length paper)))
+           (db (substring dp (dps-pos dp "\\begin{proposition*}[") (string-length dp))))
+      (string=? (dps-normalise pb) (dps-normalise db)))))
+
+(check-true "display-proofs: a chain passed backwards comes out T1 T2 T3, each citing the one before as Theorem k"
+  (lambda ()
+    (display-proofs 'fpt-partial-add 'fpt-dir-deriv-add 'fpt-segment-in-open 'fpt-partial-add
+                    'pdf "/tmp/vnb-suite-dps-chain.pdf")
+    (let* ((s (dps-read-file "/tmp/vnb-suite-dps-chain.tex"))
+           (t1 (dps-pos s "\\begin{vnbtheorem}[fpt-segment-in-open]"))
+           (t2 (dps-pos s "\\begin{vnbtheorem}[fpt-dir-deriv-add]"))
+           (t3 (dps-pos s "\\begin{vnbtheorem}[fpt-partial-add]"))
+           (k (lambda (n) (string-append "vnb:fpt-partial-add:" n))))
+      (and t1 t2 t3 (< t1 t2 t3)
+           ;; the duplicate argument is dropped: three theorems
+           (not (dps-search "\\begin{vnbtheorem}[fpt-partial-add]" s (+ t3 1)))
+           ;; T3 cites T2 and T2 cites T1 by "Theorem", after the theorem it cites
+           (let ((c2 (dps-search (string-append "{Theorem~\\ref*{" (k "fpt-dir-deriv-add") "}}") s t3))
+                 (c1 (dps-search (string-append "{Theorem~\\ref*{" (k "fpt-segment-in-open") "}}") s t2)))
+             (and c2 c1 (< c1 t3)))
+           ;; nothing is cited as a "Proposition": a member is a Theorem, a result used
+           ;; without proof a P, an instance theorem after its definition a Remark
+           (not (dps-pos s "{Proposition~\\ref*{"))
+           (dps-pos s "{Remark~\\ref*{")
+           (or (not (dps-pos s "\\section*{Results used without proof here}"))
+               (dps-pos s "\\refstepcounter{vnbpref}"))
+           #t))))
+
+(check-true "display-proofs: the order follows citations through a theorem outside the set"
+  (lambda ()
+    ;; seg-trace-in-convex cites seg-trace-elim (outside), which cites seg-path-apply
+    (and (not (memq 'seg-path-apply (proof-all-citations-of 'seg-trace-in-convex)))
+         (equal? (display-proofs--order '(seg-trace-in-convex seg-path-apply) '())
+                 '(seg-path-apply seg-trace-in-convex))
+         ;; no dependency: the caller's order is kept
+         (equal? (display-proofs--order '(card-insert seg-path-apply) '())
+                 '(card-insert seg-path-apply)))))
+
 (display "=== SUMMARY: ")
 (display *pass-count*) (display " passed, ")
 (display *fail-count*) (display " failed ===\n")

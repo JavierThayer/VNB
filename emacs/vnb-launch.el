@@ -1719,6 +1719,70 @@ argument flips that for one call."
            (find-file-other-window out)
            (message "pdflatex produced no PDF; this is the TeX it was given"))
           (t (user-error "display-proof of `%s': no file came back (prover: %s)" name res)))))
+;;;###autoload
+(defun vnb-display-proofs (names pdf &optional with-defs external with-types)
+  "Typeset ONE paper with the READER-MODE proofs of NAMES: `display-proofs'.
+
+The prompts are the arguments of `(display-proofs T1 ... Tn [pdf PATH]
+[with-defs [2]] [with-types])': the theorems (several, separated by commas;
+completion over every theorem name, as `vnb-display-proof' completes), the PDF
+file (default proofs-T1-and-N-more.pdf in ~/vnb-proofs/), the depth of the
+Definitions (the statements' defined heads, or those plus the heads of their
+definitions) and whether to add the implied types of the statements'
+variables.  The paper orders the theorems so that each comes after the ones
+its proof needs, cites them as \"Theorem k\", and states the results used
+without proof in a preamble (P1, P2, ...).  A certified theorem's proof file is
+run first, each file once, which may take minutes.  The PDF opens where
+`vnb-pdf-open-externally' says; a prefix argument flips that for one call."
+  (interactive
+   (let* ((completion-styles (cons 'substring completion-styles))
+          (names (mapcar (lambda (s) (downcase (string-trim s)))
+                         (completing-read-multiple "Theorems for the paper (comma-separated): "
+                                                   (vnb-thm--names) nil 'confirm)))
+          (names (cl-remove-if #'string-empty-p names))
+          (_ (unless names (user-error "No theorem name given")))
+          (dir (expand-file-name "~/vnb-proofs/"))
+          (pdf (read-file-name "PDF file: " dir nil nil
+                               (concat "proofs-" (car names)
+                                       (if (cdr names) (format "-and-%d-more" (length (cdr names))) "")
+                                       ".pdf")))
+          (defs (completing-read "Definitions in the preamble (with-defs / with-defs 2): "
+                                 '("with-defs" "with-defs 2") nil t nil nil "with-defs"))
+          (types (y-or-n-p "Add the implied types of the statements' variables? ")))
+     (list names pdf (if (equal defs "with-defs 2") 2 1) current-prefix-arg types)))
+  (vnb-launch--ensure-prover)
+  (when (null names) (user-error "No theorem name given"))
+  (let* ((pdf  (expand-file-name pdf))
+         (pdf  (if (string-suffix-p ".pdf" pdf t) pdf (concat pdf ".pdf")))
+         (_    (make-directory (file-name-directory pdf) t))
+         (opts (concat (format " 'pdf %S" pdf)
+                       (if (eql (or with-defs 1) 1) "" (format " 'with-defs %d" with-defs))
+                       (if with-types " 'with-types" "")))
+         (title (if (cdr names) (format "Proofs of %d theorems" (length names)) (format "Proof of %s" (car names))))
+         (_    (when (file-exists-p pdf) (ignore-errors (delete-file pdf))))
+         (_    (message "VNB: display-proofs of %s (certified theorems run their files first) ..."
+                        (string-join names ", ")))
+         (res  (string-trim (or (vnb-eval-string
+                                 (format "(display-proofs %s%s)"
+                                         (mapconcat (lambda (n) (concat "'" n)) names " ")
+                                         opts)
+                                 vnb-long-command-budget)
+                                "")))
+         (out  (condition-case nil
+                   (let ((v (car (read-from-string res)))) (and (stringp v) v))
+                 (error nil))))
+    (cond ((string-prefix-p ";; error" res)
+           (user-error "display-proofs failed: %s" res))
+          ((and out (string-suffix-p ".pdf" out t) (file-exists-p out))
+           (vnb-thm--show-pdf out title external))
+          ((and out (file-exists-p out))
+           (find-file-other-window out)
+           (message "pdflatex produced no PDF; this is the TeX it was given"))
+          (t (user-error "display-proofs: no file came back (prover: %s)" res)))))
+
+;; display-proofs runs proof files like display-proof: the LONG command budget
+(with-eval-after-load 'vnb
+  (add-to-list 'vnb-long-commands "display-proofs"))
 
 ;;; -----------------------------------------------------------------------
 ;;; The optional infix layer (tex-infix.scm; the base table notation/base.tbl)
@@ -4175,6 +4239,7 @@ monospace font is installed.")
     ["Find Theorem..."    vnb-find-theorem      t]
     ["View Proof as PDF..." vnb-view-proof-pdf  t]
     ["Display Proof..."   vnb-display-proof     t]
+    ["Display Proofs (paper)..." vnb-display-proofs t]
     ["Open PDFs in External Viewer" vnb-pdf-toggle-external
      :style toggle :selected vnb-pdf-open-externally]
     ["View Proof Script..." vnb-show-proof-script t]
