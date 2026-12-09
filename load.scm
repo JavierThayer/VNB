@@ -4812,6 +4812,43 @@
     "theorem-library/fd4-gfl"    ; FT3 2026-12-07: FT-DENSE4, scratchpad/ft/dense4/fd4-gfl.scm
     "structure-library/fd5-vocab"    ; FT3 2026-12-07: FT-DENSE5, scratchpad/ft/dense5/fd5-vocab.scm
     "theorem-library/fd5-dense"    ; FT3 2026-12-07: FT-DENSE5, scratchpad/ft/dense5/fd5-dense.scm
+    "structure-library/fdi-vocab"    ; FT3 2026-12-07: FT-DIFFINT, scratchpad/ft/diffint/fdi-vocab.scm
+    "theorem-library/fdi-diffint"    ; FT3 2026-12-07: FT-DIFFINT, scratchpad/ft/diffint/fdi-diffint.scm
+    "structure-library/fga-vocab"    ; FT3 2026-12-07: FT-GAUSS1, scratchpad/ft/gauss/fga-vocab.scm
+    "theorem-library/fga-mct"    ; FT3 2026-12-07: FT-GAUSS1, scratchpad/ft/gauss/fga-mct.scm
+    "theorem-library/fga-aff"    ; FT3 2026-12-07: FT-GAUSS1, scratchpad/ft/gauss/fga-aff.scm
+    "theorem-library/fga-cauchy"    ; FT3 2026-12-07: FT-GAUSS1, scratchpad/ft/gauss/fga-cauchy.scm
+    "theorem-library/fga-laplace"    ; FT3 2026-12-07: FT-GAUSS1, scratchpad/ft/gauss/fga-laplace.scm
+    "theorem-library/fan-anal"    ; FT3 2026-12-07: FT-ANAL, scratchpad/ft/anal/fan-anal.scm+ft/anal/fan-gauss.scm
+    "theorem-library/fjm-cont"    ; FT3 2026-12-07: FT-JMEAS, scratchpad/ft/jmeas/fjm-cont.scm
+    "theorem-library/fjm-meas"    ; FT3 2026-12-07: FT-JMEAS, scratchpad/ft/jmeas/fjm-meas.scm
+    "theorem-library/fjm-cexp"    ; FT3 2026-12-07: FT-JMEAS, scratchpad/ft/jmeas/fjm-cexp.scm
+    "theorem-library/fjm-gauss"    ; FT3 2026-12-07: FT-JMEAS, scratchpad/ft/jmeas/fjm-gauss.scm
+    "theorem-library/fg2-one"    ; FT3 2026-12-07: FT-GAUSS2, scratchpad/ft/gauss2/fg2-one.scm
+    "theorem-library/fg2-rn"    ; FT3 2026-12-07: FT-GAUSS2, scratchpad/ft/gauss2/fg2-rn.scm
+    "theorem-library/fg2-zhol"    ; FT3 2026-12-07: FT-GAUSS2, scratchpad/ft/gauss2/fg2-zhol.scm
+    "theorem-library/fg2-vcont"    ; FT3 2026-12-07: FT-GAUSS2, scratchpad/ft/gauss2/fg2-vcont.scm
+    "theorem-library/cmg-diag"    ; FT3 2026-12-07: CC-MAT, scratchpad/ft/ccmat/final/cmg-diag.scm
+    "theorem-library/csq-fi45"    ; FT3 2026-12-07: CC-SQRT, scratchpad/ft/ccsqrt/csq-fi45.scm
+    "structure-library/flb2-vocab"    ; FT3 2026-12-07: FT-L1B, scratchpad/ft/l1b/flb2-vocab.scm
+    "theorem-library/flb2-l1b"    ; FT3 2026-12-07: FT-L1B, scratchpad/ft/l1b/flb2-l1b.scm
+    "theorem-library/fmg-gauss"    ; FT3 2026-12-07: FT-MGAUSS, scratchpad/ft/mgauss/final/fmg-gauss.scm
+    "theorem-library/cmg-hplus"    ; FT3 2026-12-07: CC-MAT, scratchpad/ft/ccmat/final/cmg-hplus.scm
+    "structure-library/sch-vocab"    ; FT3 2026-12-07: SCH-1, scratchpad/ft/sch/sch-vocab.scm
+    "theorem-library/sch-basic"    ; FT3 2026-12-07: SCH-1, scratchpad/ft/sch/sch-basic.scm
+    "theorem-library/sch-l1"    ; FT3 2026-12-07: SCH-1, scratchpad/ft/sch/sch-l1.scm
+    "theorem-library/sch-l2"    ; FT3 2026-12-07: SCH-1, scratchpad/ft/sch/sch-l2.scm
+    "theorem-library/sc2-deriv"    ; FT3 2026-12-07: SCH-2, scratchpad/ft/sch2/sc2-deriv.scm
+    "theorem-library/sc2-gclass"    ; FT3 2026-12-07: SCH-2, scratchpad/ft/sch2/sc2-gclass.scm
+    "theorem-library/sc2-gauss"    ; FT3 2026-12-07: SCH-2, scratchpad/ft/sch2/sc2-gauss.scm
+    "theorem-library/sc2-frechet"    ; FT3 2026-12-07: SCH-2, scratchpad/ft/sch2/sc2-frechet.scm
+    "theorem-library/sch-test"    ; FT3 2026-12-07: SCH-1, scratchpad/ft/sch/sch-test.scm
+    "theorem-library/sc3-a"    ; FT3 2026-12-07: SCH-3, scratchpad/ft/sch3/sc3-a.scm+ft/sch3/sc3-b.scm+ft/sch3/sc3-c.scm+ft/sch3/sc3-d.scm+ft/sch3/sc3-e.scm+ft/sch3/sc3-f.scm
+    "theorem-library/fpl-inv"    ; FT3 2026-12-07: FT-PL, scratchpad/ft/pl/fpl-inv.scm+ft/pl/fpl-e.scm+ft/pl/fpl-f.scm+ft/pl/fpl-g.scm+ft/pl/fpl-s.scm+ft/pl/fpl-c.scm
+    "theorem-library/fex-mgauss-lp"    ; FT3 2026-12-07: FT-EX, scratchpad/ft/ex/final/fex-mgauss-lp.scm
+    "theorem-library/fex-ex72"    ; FT3 2026-12-07: FT-EX, scratchpad/ft/ex/final/fex-ex72.scm
+    "theorem-library/sc4-a"    ; FT3 2026-12-07: SCH-4, scratchpad/ft/sch4/sc4-a.scm+ft/sch4/sc4-b.scm+ft/sch4/sc4-d.scm+ft/sch4/sc4-c.scm
+    "theorem-library/fp2l-hilb"    ; FT3 2026-12-07: FT-PL2, scratchpad/ft/pl2/fp2l-hilb.scm+ft/pl2/fp2l-pl.scm
     ;; page-audit -- the gate on the PRINTED PAGE.  Reads *proof-script-table*
     ;; and emits each proof through `script--write-block', so it must come after
     ;; every proof file, after `interactive' (the emitter) and after

@@ -7104,8 +7104,8 @@ _(no membership witness installed)_
 
 *Views into `module`.*
 
-- `cnvs-as-module` — from `complex-normed-vector-space`: (scal vec vadd vzero vneg act) ↦ (scal vec vadd vzero vneg act)
 - `complex-inner-product-space-as-module` — from `complex-inner-product-space`: (scal vec vadd vzero vneg act) ↦ (scal vec vadd vzero vneg act)
+- `cnvs-as-module` — from `complex-normed-vector-space`: (scal vec vadd vzero vneg act) ↦ (scal vec vadd vzero vneg act)
 - `sip-as-module` — from `semi-inner-product-space`: (scal vec vadd vzero vneg act) ↦ (scal vec vadd vzero vneg act)
 - `cna-as-module` — from `complex-normed-algebra`: (scal vec vadd vzero vneg act) ↦ (scal vec vadd vzero vneg act)
 - `uba-as-module` — from `unital-banach-algebra`: (scal vec vadd vzero vneg act) ↦ (scal vec vadd vzero vneg act)
@@ -9339,6 +9339,7 @@ _(no membership witness installed)_
 - `is-metric-space` (via `rr-is-metric-space`)
 - `is-complete` (via `rr-complete`)
 - `is-separable` (via `rr-ms-separable`)
+- `is-separable` (via `fga-rr-ms-separable`)
 
 *Components* (mapped to inherited `metric-space` slots):
 

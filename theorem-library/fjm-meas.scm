@@ -1,0 +1,100 @@
+;;; ====================================================================
+;;; fjm-meas.scm -- A CONTINUOUS REAL FUNCTION ON A METRIC SPACE IS BOREL MEASURABLE (no compactness, no
+;;; bound); on a product of two separable metric spaces it is measurable for the product sigma-algebra;
+;;; real measurability transfers along pointwise equality.
+;;; Agent FT-JMEAS, wave FT3 (2026-12-07).  Destination: theorem-library/fjm-meas.scm.
+;;; Library: measure.  Helper prefix fjn-.  Load window: after theorem-library/fjm-cont (fjm-ray-open),
+;;; push-forward (pfw-*), mb4-borel-product (borel-sets-product), real-integral (real-measurable-of-tails),
+;;; cont-fns-laws (rmc-cont-fns-mem).  Nothing asserted.
+;;; The tree has the compact case (cont-fns-borel-measurable) and FT-GAUSS1 the bounded case
+;;; (fga-bounded-continuous-borel-measurable); this is the general one.
+;;; ====================================================================
+(define (fjn-done?) (sequent-node-grounded? (proof-state-focus *ps*)))
+(define (fjn-open?) (and *ps* (not (proof-done? *ps*)) (not (fjn-done?))))
+(define (fjn-qed! name)
+  (if (not (proof-done? *ps*))
+      (begin
+        (display "\n*** fjn: ") (display name) (display " did NOT close.  Open goals:\n")
+        (for-each (lambda (l)
+                    (display "   GOAL: ") (display (expression->string (dk-goal-of l))) (newline)
+                    (for-each (lambda (a) (display "      asm: ") (display (expression->string a)) (newline))
+                              (list-head (dk-asms-of l) (min 40 (length (dk-asms-of l))))))
+                  (dk-open-leaves))))
+  (qed name)
+  (topic! name 'analysis))
+(define (fjn-close!)
+  (cond ((not (fjn-open?)) #t)
+        ((dk-asm? (dk-goal)) (ass))
+        ((dk-head-is? (dk-goal) '==) (qrfl))
+        ((and (dk-head-is? (dk-goal) '=) (equal? (cadr (dk-goal)) (caddr (dk-goal)))) (rfl))
+        (#t (error "fjn-close!: cannot close" (expression->string (dk-goal))))))
+(define (fjn-by-iff! iff body)
+  (dk-have! (caddr iff) body)
+  (dk-iff-bwd! iff)
+  (if (and (fjn-open?) (dk-asm? (dk-goal))) (ass)))
+
+;;; (1) continuous => Borel measurable
+(sp (make-wff (dk-foralls '(s h) (dk-curry '((IS-METRIC-SPACE s) (IN h (CONT-FNS s)))
+  '(IS-REAL-MEASURABLE-FN (PTS s) (BOREL-SETS s) h)))))
+(dk-peel!)
+(fact 'rr-is-metric-space)
+(dk-iff-fwd! (dk-cite! 'rmc-cont-fns-mem 's 'h))
+(dk-cite! 'pfw-borel-sigma-algebra 's)
+(dk-cite! 'pfw-continuous-borel-measurable 's 'RR-MS 'h)
+(dk-iff-fwd! (dk-cite! 'is-measurable-map '(PTS s) '(BOREL-SETS s) '(PTS RR-MS) '(BOREL-SETS RR-MS) 'h))
+(define fjn-pre (dk-pick (lambda (f) (and (dk-head-is? f 'FORALL) (dk-contains? f '(BOREL-SETS s)) (dk-contains? f '(BOREL-SETS RR-MS)))) "preimages"))
+(dk-cite! 'r7q-rr-pts)
+(dk-have! (list 'FORALL 'al (list 'IMPLIES '(IN al RR) (list 'IN '(SEP x_ (PTS s) (< al (h x_))) '(BOREL-SETS s))))
+  (lambda ()
+    (let* ((al (dk-di-var!))
+           (O (list 'SEP 'fjy_ 'RR (list '< al 'fjy_)))
+           (L (list 'SEP 'x_ '(PTS s) (list '< al '(h x_))))
+           (R (list 'SEP 'x_ '(PTS s) (list 'IN '(h x_) O))))
+      (dk-cite! 'fjm-ray-open al)
+      (dk-cite! 'pfw-open-borel 'RR-MS O)
+      (dk-apply! fjn-pre O)
+      (dk-class-ext! L R
+        (lambda (w)
+          (dk-sep-parts! (list 'IN w L))
+          (dk-cite! 'fun-apply-type-c 'h '(PTS s) 'RR w)
+          (in-sep! (lambda () (fjn-close!))
+                   (lambda () (in-sep! (lambda () (fjn-close!)) (lambda () (fjn-close!))))))
+        (lambda (w)
+          (dk-sep-parts! (list 'IN w R))
+          (dk-sep-parts! (list 'IN (list 'h w) O))
+          (in-sep! (lambda () (fjn-close!)) (lambda () (fjn-close!)))))
+      (subst (list '= L R))
+      (fjn-close!))))
+(dk-cite! 'real-measurable-of-tails '(PTS s) '(BOREL-SETS s) 'h)
+(fjn-close!)
+(fjn-qed! 'fjm-continuous-borel-measurable)
+
+;;; (2) on product2-ms(s, t), s and t separable: measurable for the product sigma-algebra
+(define fjn-P '(PRODUCT2-MS s t))
+(define fjn-PS '(PRODUCT-SIGMA (PTS s) (BOREL-SETS s) (PTS t) (BOREL-SETS t)))
+(sp (make-wff (dk-foralls '(s t h) (dk-curry (list '(IS-SEPARABLE s) '(IS-SEPARABLE t) (list 'IN 'h (list 'CONT-FNS fjn-P)))
+  (list 'IS-REAL-MEASURABLE-FN '(CARTESIAN (PTS s) (PTS t)) fjn-PS 'h)))))
+(dk-peel!)
+(dk-project! '(IS-METRIC-SPACE s) 'is-separable '(IS-SEPARABLE s))
+(dk-project! '(IS-METRIC-SPACE t) 'is-separable '(IS-SEPARABLE t))
+(dk-cite! 'product2-is-metric-space 's 't)
+(dk-cite! 'product2-pts 's 't)
+(define fjn-rm (dk-cite! 'fjm-continuous-borel-measurable fjn-P 'h))
+(define fjn-bp (dk-cite! 'borel-sets-product 's))
+(dk-apply! fjn-bp 't)
+(define fjn-rm2 (dk-rewrite-h! fjn-rm (list 'BOREL-SETS fjn-P) fjn-PS))
+(dk-rewrite-h! fjn-rm2 (list 'PTS fjn-P) '(CARTESIAN (PTS s) (PTS t)))
+(fjn-close!)
+(fjn-qed! 'fjm-product-continuous-measurable)
+
+;;; (3) real measurability transfers along pointwise equality
+(sp (make-wff (dk-foralls '(omega ca f g) (dk-curry '((IS-REAL-MEASURABLE-FN omega ca f) (IN g (FUN omega RR))
+     (FORALL fjq_ (IMPLIES (IN fjq_ omega) (= (g fjq_) (f fjq_)))))
+  '(IS-REAL-MEASURABLE-FN omega ca g)))))
+(dk-peel!)
+(dk-project! '(IN f (FUN omega RR)) 'is-real-measurable-fn '(IS-REAL-MEASURABLE-FN omega ca f))
+(define fjn-pw (dk-pick (lambda (f) (and (dk-head-is? f 'FORALL) (dk-contains? f 'fjq_))) "pointwise"))
+(dk-fun-ext! 'g 'f 'omega 'RR #f #f (lambda (v) (dk-apply! fjn-pw v) (fjn-close!)))
+(subst '(= g f))
+(fjn-close!)
+(fjn-qed! 'fjm-real-measurable-transfer)

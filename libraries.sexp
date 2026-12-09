@@ -1048,6 +1048,7 @@
     "structure-library/fbu-vocab"   ; FT3 2026-12-07 FT-BUMP
     "structure-library/fb2-vocab"   ; FT3 2026-12-07 FT-BUMP2
     "structure-library/fb4-vocab"   ; FT3 2026-12-07 FT-BUMP4
+    "theorem-library/fjm-cont"   ; FT3 2026-12-07 FT-JMEAS
     ))
 
 (library complex-analysis
@@ -1239,6 +1240,7 @@
     "theorem-library/fbu-bump"   ; FT3 2026-12-07 FT-BUMP
     "theorem-library/fb2-line"   ; FT3 2026-12-07 FT-BUMP2
     "theorem-library/fb3-line"   ; FT3 2026-12-07 FT-BUMP3
+    "theorem-library/fjm-cexp"   ; FT3 2026-12-07 FT-JMEAS
     ))
 
 (library measure
@@ -1386,6 +1388,12 @@
     "structure-library/fd2-vocab"   ; FT3 2026-12-07 FT-DENSE2
     "structure-library/fli-vocab"   ; FT3 2026-12-07 FT-LIN
     "structure-library/fsd-vocab"   ; FT3 2026-12-07 SYM-DIAG
+    "structure-library/fdi-vocab"   ; FT3 2026-12-07 FT-DIFFINT
+    "theorem-library/fdi-diffint"   ; FT3 2026-12-07 FT-DIFFINT
+    "theorem-library/fga-mct"   ; FT3 2026-12-07 FT-GAUSS1
+    "theorem-library/fga-aff"   ; FT3 2026-12-07 FT-GAUSS1
+    "theorem-library/fjm-meas"   ; FT3 2026-12-07 FT-JMEAS
+    "structure-library/flb2-vocab"   ; FT3 2026-12-07 FT-L1B
     ))
 
 (library operator-algebras
@@ -1644,6 +1652,8 @@
     "theorem-library/ccm-meas"   ; FT3 2026-12-07 CC-MULT
     "theorem-library/fd4-fl"   ; FT3 2026-12-07 FT-DENSE4
     "structure-library/fd5-vocab"   ; FT3 2026-12-07 FT-DENSE5
+    "structure-library/fga-vocab"   ; FT3 2026-12-07 FT-GAUSS1
+    "structure-library/sch-vocab"   ; FT3 2026-12-07 SCH-1
     ))
 
 (library compact-groups
@@ -1719,6 +1729,33 @@
     "theorem-library/fd4-test"   ; FT3 2026-12-07 FT-DENSE4
     "theorem-library/fd4-gfl"   ; FT3 2026-12-07 FT-DENSE4
     "theorem-library/fd5-dense"   ; FT3 2026-12-07 FT-DENSE5
+    "theorem-library/fga-cauchy"   ; FT3 2026-12-07 FT-GAUSS1
+    "theorem-library/fga-laplace"   ; FT3 2026-12-07 FT-GAUSS1
+    "theorem-library/fan-anal"   ; FT3 2026-12-07 FT-ANAL
+    "theorem-library/fjm-gauss"   ; FT3 2026-12-07 FT-JMEAS
+    "theorem-library/fg2-one"   ; FT3 2026-12-07 FT-GAUSS2
+    "theorem-library/fg2-rn"   ; FT3 2026-12-07 FT-GAUSS2
+    "theorem-library/fg2-zhol"   ; FT3 2026-12-07 FT-GAUSS2
+    "theorem-library/fg2-vcont"   ; FT3 2026-12-07 FT-GAUSS2
+    "theorem-library/cmg-diag"   ; FT3 2026-12-07 CC-MAT
+    "theorem-library/csq-fi45"   ; FT3 2026-12-07 CC-SQRT
+    "theorem-library/flb2-l1b"   ; FT3 2026-12-07 FT-L1B
+    "theorem-library/fmg-gauss"   ; FT3 2026-12-07 FT-MGAUSS
+    "theorem-library/cmg-hplus"   ; FT3 2026-12-07 CC-MAT
+    "theorem-library/sch-basic"   ; FT3 2026-12-07 SCH-1
+    "theorem-library/sch-l1"   ; FT3 2026-12-07 SCH-1
+    "theorem-library/sch-l2"   ; FT3 2026-12-07 SCH-1
+    "theorem-library/sc2-deriv"   ; FT3 2026-12-07 SCH-2
+    "theorem-library/sc2-gclass"   ; FT3 2026-12-07 SCH-2
+    "theorem-library/sc2-gauss"   ; FT3 2026-12-07 SCH-2
+    "theorem-library/sc2-frechet"   ; FT3 2026-12-07 SCH-2
+    "theorem-library/sch-test"   ; FT3 2026-12-07 SCH-1
+    "theorem-library/sc3-a"   ; FT3 2026-12-07 SCH-3
+    "theorem-library/fpl-inv"   ; FT3 2026-12-07 FT-PL
+    "theorem-library/fex-mgauss-lp"   ; FT3 2026-12-07 FT-EX
+    "theorem-library/fex-ex72"   ; FT3 2026-12-07 FT-EX
+    "theorem-library/sc4-a"   ; FT3 2026-12-07 SCH-4
+    "theorem-library/fp2l-hilb"   ; FT3 2026-12-07 FT-PL2
     ))
 
 (library strand
