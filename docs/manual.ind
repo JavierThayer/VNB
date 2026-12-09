@@ -22,7 +22,7 @@
     \subitem \texttt{-sw} (owed sequents), \hyperpage{146}
   \item \texttt{adm-forall-intro-k}, \hyperpage{140}
   \item \texttt{adm-theorem-assumption-k}, \hyperpage{140}
-  \item admissibility, \hyperxindexformat{\see{K2}}{305}
+  \item admissibility, \hyperxindexformat{\see{K2}}{309}
   \item admissible rule, \hyperpage{111}, \hyperpage{125}, 
 		\hyperpage{135}
   \item \texttt{ai} (tactic), \hyperpage{217}
@@ -82,7 +82,7 @@
   \item Borel functional calculus, \hyperpage{173}
   \item bounded linear map, \hyperpage{174}
   \item bridge, \hyperpage{111}, \hyperpage{136}, \hyperpage{138}, 
-		\hyperxindexformat{\seealso{tabulation bridge}}{305}
+		\hyperxindexformat{\seealso{tabulation bridge}}{309}
     \subitem definedness premise omitted, \hyperpage{139}
   \item \texttt{bu-me} (tactic), \hyperpage{234}
   \item \texttt{bu-mi} (tactic), \hyperpage{234}
@@ -129,7 +129,7 @@
     \subitem typing, \hyperpage{70}
     \subitem VNB test stamp, \hyperpage{75}
   \item certificate key, \hyperpage{122}
-  \item certified build, \hyperxindexformat{\see{certified load}}{305}
+  \item certified build, \hyperxindexformat{\see{certified load}}{309}
   \item certified load, \hyperpage{122}, \hyperpage{261}
   \item certified position, \hyperpage{145}
   \item characteristic law, \hyperpage{83}
@@ -216,10 +216,10 @@
     \subitem does not propagate backwards, \hyperpage{177}
   \item definedness certificate, \hyperpage{25}, \hyperpage{47}, 
 		\hyperpage{177}, 
-		\hyperxindexformat{\seealso{definedness test}}{305}
+		\hyperxindexformat{\seealso{definedness test}}{309}
   \item definedness lemma, \hyperpage{118}, \hyperpage{146}
   \item definedness test, \hyperpage{110}, 
-		\hyperxindexformat{\seealso{definedness certificate}}{305}
+		\hyperxindexformat{\seealso{definedness certificate}}{309}
     \subitem not a decision procedure, \hyperpage{110}
     \subitem shared by builders and checkers, \hyperpage{120}
   \item definedness through the body, \hyperpage{150}
@@ -246,22 +246,22 @@
   \item \texttt{dial} (tactic), \hyperpage{236}
   \item \texttt{dial-wff} (tactic), \hyperpage{236}
   \item directories
-    \subitem \texttt{archive/}, \hyperpage{273}
-    \subitem \texttt{calculus/}, \hyperpage{273}
-    \subitem \texttt{certificates/}, \hyperpage{273}
-    \subitem \texttt{docs/}, \hyperpage{273}
-    \subitem \texttt{emacs/}, \hyperpage{273}
-    \subitem \texttt{libraries.sexp}, \hyperpage{273}
-    \subitem \texttt{notation/}, \hyperpage{273}
-    \subitem \texttt{preambles/}, \hyperpage{273}
-    \subitem \texttt{reference/}, \hyperpage{273}
-    \subitem root, \hyperpage{273}
-    \subitem \texttt{structure-library/}, \hyperpage{273}
-    \subitem \texttt{theorem-library/}, \hyperpage{273}
+    \subitem \texttt{archive/}, \hyperpage{277}
+    \subitem \texttt{calculus/}, \hyperpage{277}
+    \subitem \texttt{certificates/}, \hyperpage{277}
+    \subitem \texttt{docs/}, \hyperpage{277}
+    \subitem \texttt{emacs/}, \hyperpage{277}
+    \subitem \texttt{libraries.sexp}, \hyperpage{277}
+    \subitem \texttt{notation/}, \hyperpage{277}
+    \subitem \texttt{preambles/}, \hyperpage{277}
+    \subitem \texttt{reference/}, \hyperpage{277}
+    \subitem root, \hyperpage{277}
+    \subitem \texttt{structure-library/}, \hyperpage{277}
+    \subitem \texttt{theorem-library/}, \hyperpage{277}
   \item discharge (of a PSS member), \hyperpage{242}
   \item display convention, \hyperpage{254}
   \item \texttt{display-proof}, \hyperpage{265}
-  \item \texttt{display-proofs}, \hyperpage{266}
+  \item \texttt{display-proofs}, \hyperpage{268}
   \item domain
     \subitem of a function, \hyperpage{33}
     \subitem of a lambda, \hyperpage{36}
@@ -272,7 +272,7 @@
   \item eigenvariable, \hyperpage{48}
     \subitem condition, \hyperpage{48}
   \item eliminable head, \hyperpage{149}, 
-		\hyperxindexformat{\seealso{functoid}}{305}
+		\hyperxindexformat{\seealso{functoid}}{309}
     \subitem not strict, \hyperpage{150}
   \item elimination lemma, \hyperpage{116}, \hyperpage{155}
   \item elimination map $E$, \hyperpage{149}
@@ -297,7 +297,7 @@
   \indexspace
 
   \item \texttt{fact} (tactic), \hyperpage{219}
-  \item faithfulness, \hyperxindexformat{\see{K3}}{305}
+  \item faithfulness, \hyperxindexformat{\see{K3}}{309}
   \item figure convention
     \subitem arity, \hyperpage{47}
     \subitem assumption, \hyperpage{47}
@@ -390,7 +390,7 @@
   \item head, \hyperpage{113}
     \subitem compound term as, \hyperpage{39}
     \subitem eliminable, \hyperpage{149}, 
-		\hyperxindexformat{\see{eliminable head}}{305}
+		\hyperxindexformat{\see{eliminable head}}{309}
     \subitem fixed total (the twelve), \hyperpage{127}
     \subitem registered, \hyperpage{39}
     \subitem strict, \hyperpage{125}
@@ -475,8 +475,8 @@
   \item kernel, \hyperpage{7}, \hyperpage{13}, \hyperpage{119}
   \item kernel hash, \hyperpage{74}
   \item kernel operation, \hyperpage{15}, \hyperpage{44}
-  \item kernel page, \hyperpage{269, 270}
-  \item kernel replay, \hyperpage{269, 270}
+  \item kernel page, \hyperpage{273, 274}
+  \item kernel replay, \hyperpage{273, 274}
   \item kernel rule, \hyperpage{110}
   \item \texttt{kernel-callers-audit}, \hyperpage{68}, \hyperpage{121}
   \item Kuratowski pair, \hyperpage{113}
@@ -496,7 +496,7 @@
     \subitem soundness, \hyperpage{117}
   \item \texttt{lambdoid}, \hyperpage{36}
   \item lane, \hyperpage{251}
-  \item language model, \hyperpage{269}
+  \item language model, \hyperpage{273}
     \subitem authorship by, \hyperpage{11}
     \subitem use of the PSS, \hyperpage{242}
   \item lemma
@@ -638,13 +638,13 @@
   \item primitive constant, \hyperpage{12}
   \item primitive constructor, \hyperpage{12}
   \item primitive inference kernel, 
-		\hyperxindexformat{\see{kernel}}{305}
+		\hyperxindexformat{\see{kernel}}{309}
   \item primitive operator symbol, \hyperpage{176}
     \subitem function typing unsound, \hyperpage{178}
   \item primitive shelf, \hyperpage{121}
   \item proof
     \subitem complete, \hyperpage{43}
-  \item proof script, \hyperpage{269}
+  \item proof script, \hyperpage{273}
     \subitem is the transcript, \hyperpage{213}
   \item proof state, \hyperpage{43}, \hyperpage{209}
     \subitem focus, \hyperpage{43}, \hyperpage{209}
@@ -664,7 +664,7 @@
   \item provenance, \hyperpage{73}
     \subitem of a copy, \hyperpage{12}
   \item PS exclusions, \hyperpage{145}
-  \item PSS, \hyperxindexformat{\see{Proof Support Set (PSS)}}{305}
+  \item PSS, \hyperxindexformat{\see{Proof Support Set (PSS)}}{309}
   \item \texttt{PSS.md}, \hyperpage{241}
 
   \indexspace
@@ -677,7 +677,7 @@
   \item quasi-equality, \hyperpage{24}, \hyperpage{117}, 
 		\hyperpage{125}
     \subitem says nothing about definedness, \hyperpage{25}
-  \item quasi-equation, \hyperxindexformat{\see{quasi-equality}}{305}
+  \item quasi-equation, \hyperxindexformat{\see{quasi-equality}}{309}
     \subitem in the core, \hyperpage{134}
   \item \texttt  {quasi-reflexivity} (kernel operation), \hyperpage{45}
   \item \texttt{quietly} (tactic), \hyperpage{237}
@@ -866,7 +866,7 @@
 
   \item \texttt{ue} (tactic), \hyperpage{220}
   \item \texttt{ui} (tactic), \hyperpage{217}
-  \item undefined term, \hyperxindexformat{\see{denote}}{305}
+  \item undefined term, \hyperxindexformat{\see{denote}}{309}
   \item underdetermined term, \hyperpage{24}, \hyperpage{176}
   \item \texttt{undo} (tactic), \hyperpage{236}
   \item unfold (of a functoid), \hyperpage{150}

@@ -455,8 +455,22 @@
     ((mt--imp? c) (mt--merge-imp (list 'AND a (cadr c)) (caddr c)))
     (#t (list 'IMPLIES a c))))
 
+;;; BOOK MODE (BOOK-BREAK, 2026-12-09): the statement breaks into rows of at most
+;;; `tex--wide-cols' glyphs (tex-output.scm, `*tex-break-wide?*') instead of being set on
+;;; rows that \vnbstmt then shrinks.  A statement of several rows is \vnbstmtrows, one
+;;; \vnbrow per row: a page may break between rows (an array cannot, and the longest
+;;; statements ran off the foot of the page), and the shrink, kept as the backstop for a
+;;; row the breaker cannot split (a notation! template, a long binder run), scales that
+;;; row alone, not the whole statement.  A one-row statement is \vnbstmt as before.
 (define (mt--statement-tex formula)
-  (string-append "\\vnbstmt{" (expr->tex-display (mt--pretty-vars (mt--flatten formula))) "}"))
+  (fluid-let ((*tex-break-wide?* #t))
+    (let ((rows (tex--lines (mt--pretty-vars (mt--flatten formula)) 0)))
+      (if (null? (cdr rows))
+          (string-append "\\vnbstmt{" (car rows) "}")
+          (apply string-append
+                 (append (list "\\vnbstmtrows{")
+                         (map (lambda (r) (string-append "\\vnbrow{" r "}")) rows)
+                         (list "}")))))))
 
 (define (mt--statement-block names notes-statement)
   (cond
@@ -816,6 +830,13 @@
    "  \\leavevmode\\par\\nobreak\\smallskip\\noindent\n"
    "  \\resizebox{\\ifdim\\width>\\linewidth\\linewidth\\else\\width\\fi}{!}{$\\displaystyle #1$}%\n"
    "  \\par\\smallskip}\n"
+   "% \\vnbstmtrows / \\vnbrow -- a statement of several rows (BOOK-BREAK, 2026-12-09): each\n"
+   "% row its own line, so a page can break between rows; a row wider than the line\n"
+   "% shrinks alone (the backstop), and the \\quad indents of the rows stay as they were.\n"
+   "\\providecommand{\\vnbrow}[1]{\\par\\noindent\n"
+   "  \\resizebox{\\ifdim\\width>\\linewidth\\linewidth\\else\\width\\fi}{!}{$\\displaystyle #1$}}\n"
+   "\\providecommand{\\vnbstmtrows}[1]{%\n"
+   "  \\leavevmode\\par\\nobreak\\smallskip{\\parskip=0pt #1\\par}\\smallskip}\n"
    "\\providecommand{\\vnbmissing}[1]{\\textit{No theorem \\texttt{#1} is installed"
    " in the library.}}\n"
    "% \\vnbprf -- one paragraph of the proof block.  Set RAGGED RIGHT: these are\n"

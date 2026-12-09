@@ -69,6 +69,131 @@ sentence can always be checked against the steps behind it.
 
 %% =========================================================
 
+\section{From the graph to the text}
+\label{sec:reading-graph-text}
+
+A finished proof is not a sequence.  It is a deduction graph of
+sequents, each a context of hypotheses and a goal, and \texttt{qed}
+accepts it when every node is grounded.  A step of the proof does one
+of two things to the leaf in focus.  It replaces the leaf by one or
+more children, working backward from the goal: \texttt{di} peels a
+quantifier or an implication, a citation leaves its side conditions,
+\texttt{cut} opens a claim beside the main goal.  Or it adds formulas
+to the leaf's context, working forward: \texttt{fact}, \texttt{ai},
+\texttt{mac-h}, \texttt{obtain}.
+
+As the proof runs, the trace records one entry per step: the command,
+the goal in focus after it with its hypotheses, and the set of leaves
+still open.  The reader reads what each step added to the context by
+comparing consecutive entries.
+
+The text follows the order in which the steps were executed.  Since a
+step acts on the leaf in focus, this order is a walk of the graph
+that visits the leaves in the order the commands visited them.  A
+proof that finishes each branch before starting the next produces a
+depth-first walk, and its text reads as one argument.
+
+Each kind of step has a form in the text.  A backward step is printed
+by what it adds to the context, not by the change to the goal.
+Introducing a hypothesis reads ``Suppose''; a variable introduced
+without a guard reads ``Let $x$ be arbitrary''.  A citation reads ``By the proposition \emph{name},
+instantiating its variables as $x := t$'', followed by the formula it
+adds.  A side condition
+closed within the same row is printed as part of that row.
+
+A \texttt{cut} opens a numbered claim.  Its proof is the run of steps
+that follows, up to the first step after which none of the goals
+opened by the cut or by the steps inside its proof is open, apart
+from the main goal that carries the claim onward.  The open-leaf sets
+of the trace locate that step.  The claim's proof is printed as an
+indented block, and the step that ends it says that it proves the
+claim.  After that the claim is a hypothesis of the main argument.
+A case split prints as one block per case.
+
+Figure~\ref{fig:reading-graph-text} shows a short proof both ways:
+its deduction graph, with the step that produced each node, and the
+text the reader prints for it.
+
+\begin{figure}[tbp]
+\centering
+\newsavebox{\vnbforestbox}%
+\begin{lrbox}{\vnbforestbox}%
+\begin{forest}
+  for tree={draw, rounded corners, font=\small, align=center,
+            inner sep=2pt, l sep=7mm, s sep=5mm, edge={->}},
+  steplabel/.style={edge label={node[midway, right, font=\scriptsize]{#1}}},
+  closed/.style={label={[font=\scriptsize]below:{#1}}}
+  [{$\vdash \forall S, U, V.\; S \subseteq V \Rightarrow
+       U \subseteq V \Rightarrow S \cup U \subseteq V$}
+   [{$\Gamma \vdash S \cup U \subseteq V$}, steplabel={1--3 \texttt{di}}
+    [{$\Gamma \vdash \forall x.\; x \in S \cup U \Rightarrow x \in V$},
+     steplabel={4 \texttt{mac subset-def}}
+     [{$\Gamma,\ x \in S \cup U \vdash x \in V$}, steplabel={5 \texttt{di}}
+      [{$\Gamma,\ x \in S \cup U,\ (\ast) \vdash x \in V$},
+       steplabel={6 \texttt{fact union-membership}}
+       [{$\ldots \vdash x \in S \vee x \in U$\\[1pt]\scriptsize Claim 1},
+        steplabel={7 \texttt{cut}}, closed={8 \texttt{prop}: closed}]
+       [{$\ldots,\ x \in S \vee x \in U \vdash x \in V$},
+        steplabel={7 \texttt{cut}}
+        [{$\ldots,\ x \in S \vdash x \in V$}, steplabel={9 \texttt{ai}}
+         [{$\ldots,\ x \in V \vdash x \in V$},
+          steplabel={10 \texttt{fact}}, closed={11 \texttt{ass}: closed}]]
+        [{$\ldots,\ x \in U \vdash x \in V$}, steplabel={9 \texttt{ai}}
+         [{$\ldots,\ x \in V \vdash x \in V$},
+          steplabel={12 \texttt{fact}}, closed={13 \texttt{ass}: closed}]]]]]]]]
+\end{forest}%
+\end{lrbox}%
+\resizebox{\linewidth}{!}{\usebox{\vnbforestbox}}
+
+\medskip
+\begin{minipage}{0.92\linewidth}\small
+\begin{description}[leftmargin=3.2em, labelwidth=2.8em, itemsep=2pt]
+\item[1--3] The variables and hypotheses of the statement are
+  introduced.
+\item[4] By the axiom \emph{subset-def}, reduce to
+  $\forall x \in (S \cup U).\; (x \in V)$.
+\item[5--6] Suppose $x \in (S \cup U)$.  By the axiom
+  \emph{union-membership}, instantiating its variables as $a := S$,
+  $b := U$, $x := x$, we obtain
+  $(\ast)\colon\ x \in (S \cup U) \Leftrightarrow
+  (x \in S \vee x \in U)$.
+\item[7] \textbf{Claim 1}: $x \in S \vee x \in U$.
+  \begin{description}[leftmargin=3.2em, labelwidth=2.8em]
+  \item[8] Holds by propositional logic from $(\ast)$ and the
+    hypotheses in force.  This proves Claim 1.
+  \end{description}
+\item[9] \emph{Split into cases} on Claim~1,
+  $x \in S \vee x \in U$.
+\item[] \textbf{Case 1} (steps 10--11): $x \in S$.
+  \begin{description}[leftmargin=3.2em, labelwidth=2.8em]
+  \item[10--11] Clearly $x \in V$.  Its antecedent holds, so this
+    gives the goal $x \in V$.
+  \end{description}
+\item[] \textbf{Case 2} (steps 12--13): $x \in U$.
+  \begin{description}[leftmargin=3.2em, labelwidth=2.8em]
+  \item[12--13] Clearly $x \in V$.  Its antecedent holds, so this
+    gives the goal $x \in V$.
+  \end{description}
+\end{description}
+\end{minipage}
+\caption{The proof of \texttt{union-subset-both}.  Top: its deduction
+  graph, with $\Gamma$ the hypotheses $S \subseteq V$ and
+  $U \subseteq V$, and ``$\ldots$'' the context of the node above.  Each
+  edge carries the number of the step that produced it; a leaf is
+  marked with the step that closed it.  Bottom: the reader's text, as
+  \texttt{display-proof} prints it, with the step numbers in the
+  margin.}
+\label{fig:reading-graph-text}
+\end{figure}
+
+The text explains the proof in the order in which it was built.  When
+a proof leaves a branch unfinished, works on another, and returns, the
+text interleaves the two branches.  Every row remains correct, but the
+nesting of the argument is harder to follow.  A claim whose end cannot
+be located this way is printed without its range of steps.
+
+%% =========================================================
+
 \section{The command}
 \label{sec:display-proof}
 
@@ -79,11 +204,22 @@ At the REPL:
 (display-proof 'NAME "file.pdf" 'with-defs 2)  ; ... and the definitions it uses
 (display-proof 'NAME "file.pdf" 'with-types)   ; with the implied types
 (display-proof 'NAME "file.pdf" 'infix)        ; through the infix layer
+(display-proof 'NAME "file.pdf" 'title "TEXT") ; with that title
 \end{VNBcode}
 The options combine.  \texttt{'with-types} adds a paragraph giving the
 types implied for the statement's variables.  \texttt{'infix} prints
 this one proof through the optional infix layer
 (Section~\ref{sec:infix-layer}).
+
+\paragraph{Title, footnote and contents.}  The title of the paper is
+the theorem's name, or the text given with \texttt{'title}.  In that
+text, a part between dollar signs is mathematics and is kept as given.
+Elsewhere the characters that \TeX{} reserves print as themselves.  A
+footnote on the first page says that VNB generated the document
+automatically from the proofs in its library.  The footnote carries no
+number.  When the paper has sections, that is, with a Definitions or
+Notation block, a table of contents follows the title.  It lists the
+sections, which are also the bookmarks of the PDF.
 
 In the workspace, the menu entry \textsf{VNB > Display Proof...}
 prompts for the theorem name, the file and the options.  The PDF opens
@@ -114,11 +250,20 @@ typesets the proofs of several theorems as one paper.  At the REPL:
 (display-proofs 'T1 'T2 'pdf "file.pdf")        ; to that file
 (display-proofs 'T1 'T2 'with-defs 2)           ; deeper definitions
 (display-proofs 'T1 'T2 'with-types 'infix)     ; as for display-proof
+(display-proofs 'T1 'T2 'title "TEXT")          ; with that title
 \end{VNBcode}
 The options are those of \texttt{display-proof}, plus \texttt{'pdf}.
 The Definitions block is always on, at depth~1 unless
 \texttt{'with-defs 2} is given.  A name given twice is used once.  A
 name that is not a theorem is reported with the closest theorem names.
+
+\paragraph{Title and contents.}  The default title is ``Proofs of $n$
+theorems'', or the theorem's name when there is one theorem.
+\texttt{'title} replaces it, as for \texttt{display-proof}.  The
+first page carries the same footnote.  A table of contents follows the
+title.  It lists Definitions, Results used without proof here, and one
+section per theorem, ``Theorem~$j$'' with the theorem's name.  The same
+entries are the bookmarks of the PDF.
 
 \paragraph{Order.}  Theorem $T_k$ needs $T_j$ when $T_j$ occurs in the
 transitive citation closure of the proof of $T_k$.  The closure passes
@@ -152,7 +297,8 @@ the \texttt{.tex} file when \texttt{pdflatex} is missing.
 In the workspace, the menu entry \textsf{VNB > Display Proofs (paper)...}
 prompts for the theorems, separated by commas and completed over the
 theorem names.  It then prompts for the file and the options, and
-opens the PDF as \textsf{Display Proof...} does.
+opens the PDF as \textsf{Display Proof...} does.  The last prompt asks
+for a title; an empty answer keeps the default.
 
 %% =========================================================
 
@@ -177,6 +323,73 @@ proposition that the object is an instance of that structure.  The
 block ends with the propositions, definitions and axioms that the proof
 cites, each numbered.  The proof cites them by number, with a link.
 
+\paragraph{Number sets.}  The blackboard font is for sets of numbers
+only.
+\begin{center}
+\begin{tabular}{ll}
+\texttt{NN}, \texttt{ZZ}, \texttt{QQ}, \texttt{RR}, \texttt{CC} &
+  $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ \\
+\texttt{ORD}, the ordinals & $\mathbb{O}$ \\
+\texttt{RR-STAR}, the extended reals $[-\infty, +\infty]$ &
+  $\overline{\mathbb{R}}$ \\
+\texttt{RR-POS-STAR}, the nonnegative extended reals $[0, +\infty]$ &
+  $\overline{\mathbb{R}}_{\geq 0}$ \\
+\texttt{ZP(p)}, the $p$-adic integers & $\mathbb{Z}_{p}$ \\
+\texttt{CARR(FP(p))}, the set $\mathbb{Z}/p\mathbb{Z}$ & $\mathbb{F}_{p}$ \\
+\texttt{CARR(QP-FIELD(p))}, the $p$-adic numbers & $\mathbb{Q}_{p}$
+\end{tabular}
+\end{center}
+\texttt{RR-POS-STAR} contains~$0$, so its symbol carries the subscript
+${\geq 0}$.
+
+\paragraph{Structures over number sets.}  A structure on a number set
+is a tuple whose carrier slot is that set.  It prints as the set's
+symbol with a roman tag in the subscript.  The tag says what kind of
+structure it is.
+\begin{center}
+\begin{tabular}{lll}
+tag & kind & example \\ \hline
+$\mathrm{ms}$ & metric space & \texttt{CC-MS}, $\mathbb{C}_{\mathrm{ms}}$ \\
+$\mathrm{nf}$ & normed field & \texttt{CC-NORMED-FIELD}, $\mathbb{C}_{\mathrm{nf}}$ \\
+$\mathrm{f}$ & field & \texttt{RR-FIELD}, $\mathbb{R}_{\mathrm{f}}$ \\
+$\mathrm{r}$ & ring & \texttt{ZZ-RING}, $\mathbb{Z}_{\mathrm{r}}$ \\
+$\mathrm{nvs}$ & normed vector space & \texttt{RR-NVS}, $\mathbb{R}_{\mathrm{nvs}}$ \\
+$\mathrm{alg}$ & algebra & \texttt{CC-ALGEBRA}, $\mathbb{C}_{\mathrm{alg}}$ \\
+$\mathrm{am}$ & additive monoid & \texttt{NN-ADD-MONOID}, $\mathbb{N}_{\mathrm{am}}$ \\
+$\mathrm{nag}$ & normed abelian group & \texttt{CC-NAG}, $\mathbb{C}_{\mathrm{nag}}$ \\
+$\mathrm{line}$ & the set as a vector space over its own field &
+  \texttt{QQ-LINE}, $\mathbb{Q}_{\mathrm{line}}$ \\
+$\mathrm{dir}$ & directed set & \texttt{NN-DIRECTED}, $\mathbb{N}_{\mathrm{dir}}$
+\end{tabular}
+\end{center}
+The rule reads the name and the definition.  A constant named
+\texttt{S-KIND} is tagged when \texttt{S} is \texttt{NN}, \texttt{ZZ},
+\texttt{QQ}, \texttt{RR}, \texttt{CC}, \texttt{RR-STAR} or
+\texttt{RR-POS-STAR}, \texttt{KIND} is a row of the table, and its definition is a
+tuple $[S, \ldots]$, or $[R, S, \ldots]$ with a scalar ring~$R$ first.
+A name of that form that is not such a tuple prints as before:
+\texttt{CC-EXP}, \texttt{RR-CK-FNS} and \texttt{ZZ-DIVIDES} are
+functions, sets and predicates, and \texttt{RR-BOUNDED-MS} is a metric
+space built by \texttt{BDD-METRIC}, not a tuple.  A structure over
+\texttt{RR-POS-STAR} keeps the set's subscript and adds the tag:
+\texttt{RR-POS-STAR-ADD-MONOID} is $\overline{\mathbb{R}}_{\geq
+0,\mathrm{am}}$.
+
+The indexed families put the index first.
+\begin{center}
+\begin{tabular}{ll}
+\texttt{FP(p)}, the ring $\mathbb{Z}/p\mathbb{Z}$ (a field for $p$ prime) & $\mathbb{F}_{p,\mathrm{r}}$ \\
+\texttt{QP(p)}, the $p$-adic numbers as a metric space & $\mathbb{Q}_{p,\mathrm{ms}}$ \\
+\texttt{QP-FIELD(p)}, the field of $p$-adic numbers & $\mathbb{Q}_{p,\mathrm{f}}$
+\end{tabular}
+\end{center}
+The points of \texttt{QP(p)}, \texttt{PTS(QP(p))}, print as an
+application: they equal $\mathbb{Q}_{p}$ by a theorem
+(\texttt{ccr-1-26-carrier}, for $p$ prime), not by definition.
+
+The Notation paragraph of a printout lists the tags it uses, each with
+one example, and says what $\mathbb{O}$ is when the ordinals occur.
+
 \paragraph{The proof.}  The body follows these conventions.
 \begin{itemize}
 \item A run of steps that only introduce hypotheses or split a
@@ -186,12 +399,18 @@ cites, each numbered.  The proof cites them by number, with a link.
   $a$--$b$)''.  Its proof is an indented block, and the row that
   finishes it says so.
 \item A citation names the result and its kind (proposition,
-  definition or axiom).  It gives the values substituted (``at
-  $x := t$'') and the hypotheses discharged from context.
+  definition or axiom).  It gives the values substituted (``instantiating
+  its variables as $x := t$'') and the hypotheses discharged from
+  context.
 \item ``Clearly'' is used only for typings, for structure predicates
   read off the registry, and for orderings of explicit numbers.  Any
   other step that cites a result names it.
-\item A case split by excluded middle is printed as two cases.
+\item A case split is printed as its cases, each headed by its
+  hypothesis.  A split by excluded middle is printed as two cases.  An
+  elimination of a disjunction (\texttt{ai} on $P \vee Q$, as
+  \texttt{use-cases} does it) is printed as ``Case~1'', ``Case~2'',
+  and so on, one per disjunct, each an indented block like the proof
+  of a claim.
 \end{itemize}
 
 \paragraph{Variable names.}  The printout renames the variables of a
@@ -224,6 +443,10 @@ by surveying such proofs.  They are not yet repaired.
   places and in functional form in others.
 \item A claim that is already a hypothesis is described as holding
   ``by assumption'' rather than as proved earlier.
+\item The text follows the order in which the proof was built, not the
+  nesting of its argument.  A proof that moves between unfinished
+  branches prints with the branches interleaved
+  (Section~\ref{sec:reading-graph-text}).
 \item Long proofs remain long.  The printout of the fundamental theorem
   of algebra runs to 29 pages.
 \end{itemize}

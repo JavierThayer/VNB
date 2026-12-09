@@ -58,11 +58,132 @@
     (qq        . "\\mathbb{Q}")
     (zz        . "\\mathbb{Z}")
     (cc        . "\\mathbb{C}")
-    (ord       . "\\mathrm{Ord}")
+    ;; the number types in the blackboard font, as N, R, Q, Z, C (the user, 2026-12-08):
+    ;; the ordinals O; the extended reals [-inf, +inf]; RR-POS-STAR = [0, +inf], the
+    ;; nonnegative extended reals (0 belongs to it, hence ">= 0" and not "+")
+    (ord       . "\\mathbb{O}")
+    (rr-star   . "\\overline{\\mathbb{R}}")
+    (rr-pos-star . "\\overline{\\mathbb{R}}_{\\geq 0}")
     (set       . "\\mathbf{Set}")
     (empty-set . "\\emptyset")
     (true      . "\\top")
     (false     . "\\bot")))
+
+;;; --- number SETS and the STRUCTURES over them ---------------------------
+;;;
+;;; Blackboard bold is for SETS only (the user, 2026-12-08): \mathbb{C} is the set
+;;; of complex numbers.  A STRUCTURE over a number set -- a tuple whose carrier slot
+;;; is that set -- prints as the set's letter with a ROMAN subscript tag saying what
+;;; kind of structure it is: cc-ms is \mathbb{C}_{\mathrm{ms}}, cc-normed-field
+;;; \mathbb{C}_{\mathrm{nf}}, rr-field \mathbb{R}_{\mathrm{f}}.  An indexed family
+;;; puts the index first: QP(p) is \mathbb{Q}_{p,\mathrm{ms}}.
+;;;
+;;; THE RULE, decided once per name: a constant SET-KIND (SET one of the sets below,
+;;; the longest that is a prefix of the name; KIND a row of the tag table) is tagged
+;;; when its defining axiom (the definitions registry, else the theorem SET-KIND-def)
+;;; reads SET-KIND = [SET, ...] (the carrier first: metric spaces, rings, fields,
+;;; monoids) or SET-KIND = [R, SET, ...] with R a compound term (the scalar ring
+;;; first, then the carrier: modules, normed vector spaces, algebras).  Any other
+;;; name of that form (a function, a predicate, a set of functions, a structure
+;;; built some other way) prints as before.  The tags are the ONE table below.
+
+;;; set symbol -> (the set's TeX . a subscript it already carries, or #f).
+;;; Longest names first: rr-pos-star-add-monoid is over rr-pos-star, not rr.
+(define *tex-number-sets*
+  '((rr-pos-star "\\overline{\\mathbb{R}}" . "\\geq 0")
+    (rr-star     "\\overline{\\mathbb{R}}" . #f)
+    (nn          "\\mathbb{N}" . #f)
+    (zz          "\\mathbb{Z}" . #f)
+    (qq          "\\mathbb{Q}" . #f)
+    (rr          "\\mathbb{R}" . #f)
+    (cc          "\\mathbb{C}" . #f)))
+
+;;; THE TAG LIST: name suffix (KIND) -> (tag . what the tag says, with its article).  The rows are the
+;;; kinds of the structures the library defines over the number sets.
+(define *tex-structure-tags*
+  '(("ms"           "ms"   . "a metric space")
+    ("normed-field" "nf"   . "a normed field")
+    ("field"        "f"    . "a field")
+    ("ring"         "r"    . "a ring")
+    ("nvs"          "nvs"  . "a normed vector space")
+    ("algebra"      "alg"  . "an algebra")
+    ("add-monoid"   "am"   . "an additive monoid")
+    ("nag"          "nag"  . "a normed abelian group")
+    ("line"         "line" . "a line (a vector space of dimension one over its own field)")
+    ("directed"     "dir"  . "a directed set")))
+
+;;; The indexed families (number-type constructors of one index) that are
+;;; structures: head -> (set letter . KIND).  FP(p) = Z/pZ is a ring (a
+;;; ringoid-quotient-ring), QP(p) the p-adic numbers as a metric space (a
+;;; completion), QP-FIELD(p) the p-adic numbers as a normed field, its tuple laid
+;;; out as cc-normed-field's, the absolute value last (structure-library/qp-vocab.scm;
+;;; the user, 2026-12-09: tag nf, no longer f).  QQ-PADIC(p) and QQ-NV(f) are normed
+;;; fields on Q itself, [qq, +, *, -, 0, 1, |.|] (structure-library/padic-vocab.scm):
+;;; Q with the p-adic norm and Q with the norm f.  They are not complete, so they
+;;; must not look like the completion Q_p: their index is a SUPERSCRIPT,
+;;; \mathbb{Q}^{(p)}_{\mathrm{nf}} (the user, 2026-12-09; *tex-indexed-superscript*).
+(define *tex-indexed-structures*
+  '((fp       "F" . "ring")
+    (qp       "Q" . "ms")
+    (qp-field "Q" . "normed-field")
+    (qq-padic "Q" . "normed-field")
+    (qq-nv    "Q" . "normed-field")))
+;;; the families above whose index is written as a superscript in parentheses
+(define *tex-indexed-superscript* '(qq-padic qq-nv))
+
+;;; BASE (the set's TeX), SUB (a subscript already there, or #f), TAG -> the tagged form.
+(define (tex--tagged base sub tag)
+  (string-append base "_{" (if sub (string-append sub ",") "")
+                 "\\mathrm{" tag "}}"))
+
+;;; The definiens of the nullary constant SYM, or #f.
+(define (tex--constant-definiens sym)
+  (let ((read (lambda (f)
+                (and (pair? f) (memq (car f) '(= ==)) (= (length f) 3)
+                     (eq? (cadr f) sym) (caddr f))))
+        (reg (assq sym (library-definitions *library*))))
+    (or (and reg
+             (let loop ((axs (cdr reg)))
+               (and (pair? axs)
+                    (or (and (pair? (car axs)) (read (cdar axs)))
+                        (loop (cdr axs))))))
+        (read (hash-table-ref/default
+               *theorem-table*
+               (string->symbol (string-append (symbol->string sym) "-def")) #f)))))
+
+;;; Is DEF the tuple [SET, ...] or [R, SET, ...] with R compound?
+(define (tex--tuple-over? def set)
+  (and (pair? def) (eq? (car def) 'list) (pair? (cdr def))
+       (or (eq? (cadr def) set)
+           (and (pair? (cadr def)) (pair? (cddr def)) (eq? (caddr def) set)))))
+
+;;; positive decisions, once per name
+(define *tex-structure-cache* (make-strong-eqv-hash-table))
+
+;;; SYM -> (TeX tag kind-words set) when SYM is a structure over a number set by the
+;;; rule above, else #f.
+(define (tex-structure-reading sym)
+  (or (hash-table-ref/default *tex-structure-cache* sym #f)
+      (let ((name (symbol->string sym)))
+        (let loop ((sets *tex-number-sets*))
+          (and (pair? sets)
+               (let* ((set (caar sets))
+                      (pre (string-append (symbol->string set) "-"))
+                      (row (and (string-prefix? pre name)
+                                (assoc (string-tail name (string-length pre))
+                                       *tex-structure-tags*))))
+                 (if row
+                     (and (tex--tuple-over? (tex--constant-definiens sym) set)
+                          (let ((r (list (tex--tagged (cadr (car sets)) (cddr (car sets)) (cadr row))
+                                         (cadr row) (cddr row) set)))
+                            (hash-table-set! *tex-structure-cache* sym r)
+                            r))
+                     (loop (cdr sets)))))))))
+
+;;; The tag row of an indexed family head: (tag . words), or #f.
+(define (tex-indexed-structure-tag head)
+  (let ((e (assq head *tex-indexed-structures*)))
+    (and e (cdr (assoc (cddr e) *tex-structure-tags*)))))
 
 ;;; Multi-character symbols that should render as their Greek letter.
 (define *tex-greek-table*
@@ -157,6 +278,8 @@
       (named (cdr named))
       (atom  (cdr atom))
       (greek (cdr greek))
+      ;; A structure over a number set: the set's letter with its roman tag.
+      ((tex-structure-reading s) => car)
       ;; Hyphenated identifier -> operator (\operatorname).
       ((tex--has-hyphen? name)
        (tex--operatorname name))
@@ -518,6 +641,42 @@
   (lambda (args)
     (string-append "\\mathrm{Seg}(" (expr->tex (car args)) ")")))
 
+;; Number SETS with a parameter, in the blackboard font with the parameter as a
+;; subscript (the user, 2026-12-08): ZP(p), the p-adic integers Z_p, is a set
+;; (structure-library/qp-vocab.scm).  FP, QP and QP-FIELD are STRUCTURES: they print
+;; with their tag after the index (*tex-indexed-structures*), and the carrier of FP(p)
+;; or QP-FIELD(p) is the set F_p or Q_p.  Another arity prints as an application.
+(define (tex--default-app head args)
+  (string-append (tex--head->tex head) "("
+                 (tex--string-join (map tex--app-arg->tex args) ", ") ")"))
+(define (tex--subscripted-type head letter #!optional tag)
+  (lambda (args)
+    (cond
+     ((not (= (length args) 1)) (tex--default-app head args))
+     ;; QQ-PADIC(p), QQ-NV(f): \mathbb{Q}^{(p)}_{\mathrm{nf}}
+     ((and (memq head *tex-indexed-superscript*) (not (default-object? tag)))
+      (string-append "\\mathbb{" letter "}^{(" (tex--app-arg->tex (car args)) ")}_{\\mathrm{"
+                     tag "}}"))
+     (else
+      (string-append "\\mathbb{" letter "}_{" (tex--app-arg->tex (car args))
+                     (if (default-object? tag) "" (string-append ",\\mathrm{" tag "}"))
+                     "}")))))
+(tex--register-special! 'zp (tex--subscripted-type 'zp "Z"))
+(for-each (lambda (e)
+            (tex--register-special! (car e)
+              (tex--subscripted-type (car e) (cadr e) (car (tex-indexed-structure-tag (car e))))))
+          *tex-indexed-structures*)
+;; The carrier of FP(p) is the set F_p, of QP-FIELD(p) the set Q_p; any other CARR
+;; prints as an application.  (PTS(QP p) is the same set as CARR(QP-FIELD p) only by a
+;; theorem, ccr-1-26-carrier, for p prime: it prints as an application.)
+(tex--register-special! 'carr
+  (lambda (args)
+    (let ((a (and (= (length args) 1) (car args))))
+      (cond ((and (pair? a) (= (length a) 2) (memq (car a) '(fp qp-field)))
+             (string-append "\\mathbb{" (if (eq? (car a) 'fp) "F" "Q") "}_{"
+                            (tex--app-arg->tex (cadr a)) "}"))
+            (else (tex--default-app 'carr args))))))
+
 (tex--register-special! 'union
   (lambda (args)
     (string-append "(" (expr->tex (car args)) " \\cup "
@@ -656,6 +815,32 @@
 ;;; row of quantifiers plus body is wider than a bare conjunct.
 (define tex--short-row 80)
 
+;;; BOOK MODE (BOOK-BREAK, 2026-12-09; the user, 2026-12-08: "teaching the book's printer
+;;; to break long statements, as the proof reader already does").  The library book and
+;;; the major-theorems list print each statement in a box that is SHRUNK to the text width
+;;; when it is wider (\vnbstmt), and their definitions in an equation* that is not: on the
+;;; 2026-12-09 baseline 2315 statements were shrunk (263 below half size) and 303
+;;; definition displays ran into the margin (the worst by 5218 pt).  The rows the breaker
+;;; below left wide were (a) every row of 80 to 100 glyphs, which the thresholds above let
+;;; through, and (b) shapes it never broke: an arithmetic chain, ==, a negation, a list
+;;; literal, a set former, an if-then-else, an iota.  While `*tex-break-wide?*' is true
+;;; (bound by the book and major-theorems writers only) the thresholds become ONE row
+;;; budget, `tex--wide-cols' glyphs of visible width INCLUDING the row's indent, and those
+;;; shapes break too (`tex--wide-rows').  While it is false, which is everywhere else (the
+;;; proof reader, display-proof, the Focus panel), every decision below is the one it was.
+(define *tex-break-wide?* #f)
+;;; ~4.9 pt per glyph of visible width in 11 pt display math (measured on the book,
+;;; median of 4880 one-row statements), so 80 glyphs is about 390 pt of a 470 pt line.
+(define tex--wide-cols 80)
+(define (tex--short? e ind)
+  (if *tex-break-wide?*
+      (<= (+ (tex--width e) (* 2 ind)) tex--wide-cols)
+      (<= (tex--width e) tex--short-row)))
+(define (tex--over? e ind)
+  (if *tex-break-wide?*
+      (> (+ (tex--width e) (* 2 ind)) tex--wide-cols)
+      (> (tex--width e) tex--inline-threshold)))
+
 ;; THE WIDTH OF A FORMULA, for the row-breaking decisions below (2026-10-04, the
 ;; user's notes-58: "flatten formulas as much as possible", one line for
 ;; one(r) = add(r)(sum(r, comb-kk(r, x, y, 0), 0), comb-kk(r, x, y, 0)(0))).
@@ -771,21 +956,22 @@
 ;;; Approximate visual width available on a wrapped row: page columns minus the
 ;;; indent already consumed (each \quad ~ 2 columns).
 (define tex--row-cols 72)
-(define (tex--row-avail ind) (max 24 (- tex--row-cols (* 2 ind))))
+(define (tex--row-avail ind)
+  (max 24 (- (if *tex-break-wide?* tex--wide-cols tex--row-cols) (* 2 ind))))
 
 ;;; Wrap an application's argument list.  Short single-line arguments are PACKED
 ;;; greedily onto shared rows (up to the row width); an argument that is itself
 ;;; wide breaks onto its own multi-row block via tex--lines.  Every argument is
 ;;; comma-suffixed except the last, which carries the closing ')'.
-(define (tex--arg-rows args ind)
+(define (tex--arg-rows args ind #!optional close)
   (let ((prefix (tex--ind ind)) (avail (tex--row-avail ind)))
     (let loop ((as args) (cur #f) (curw 0) (out '()))
       (if (null? as)
           (reverse (if cur (cons (string-append prefix cur) out) out))
           (let* ((a (car as)) (last? (null? (cdr as)))
-                 (suffix (if last? ")" ","))
+                 (suffix (if last? (if (default-object? close) ")" close) ","))
                  (w (tex--visible-width (tex--app-arg->tex a))))
-            (if (> (tex--width a) tex--inline-threshold)
+            (if (tex--over? a ind)
                 ;; wide argument: flush the current row, emit its own block
                 (let* ((blk (tex--suffix-last (tex--lines a ind) suffix))
                        (out1 (if cur (cons (string-append prefix cur) out) out)))
@@ -809,17 +995,26 @@
       ;; curried implication used to be set one antecedent per row,
       ;;   0 < a =>  /  0 < b =>  /  0 < a b,
       ;; whatever its length.
-      ((<= (tex--width e) tex--short-row)
+      ((tex--short? e ind)
        (list (string-append (tex--ind ind) (expr->tex-top e))))
+      ;; book mode: a quantifier run too wide for one row, its binders packed into rows
+      ((and *tex-break-wide?* qs (tex--quant-wide-rows e ind))
+       => (lambda (rows) rows))
       ;; a maximal run of quantifiers collapses onto one row
       (qs
        (let loop ((step qs) (parts '()))
          (let ((next (tex--quant-step (cdr step))))
            (if next
                (loop next (cons (car step) parts))
-               (cons (string-append (tex--ind ind)
-                       (tex--string-join (reverse (cons (car step) parts)) " "))
-                     (tex--lines (cdr step) (+ ind 1)))))))
+               (let ((prefixes (reverse (cons (car step) parts))))
+                 (if (and *tex-break-wide?* (pair? (cdr prefixes))
+                          (> (+ (tex--visible-width (tex--string-join prefixes " ")) (* 2 ind))
+                             tex--wide-cols))
+                     ;; book mode: a prefix too wide for one row, one quantifier run a row
+                     (append (map (lambda (p) (string-append (tex--ind ind) p)) prefixes)
+                             (tex--lines (cdr step) (+ ind 1)))
+                     (cons (string-append (tex--ind ind) (tex--string-join prefixes " "))
+                           (tex--lines (cdr step) (+ ind 1)))))))))
       ;; implication: antecedent + => , consequent on the next (indented) row
       ;; A LONG antecedent is broken like any other formula (2026-09-21: it used to
       ;; be set on ONE row whatever its length -- an eleven-conjunct hypothesis made
@@ -833,7 +1028,7 @@
               (conseq (caddr e))
               (chain? (and (pair? conseq) (eq? (car conseq) 'implies) (= (length conseq) 3)))
               (cind (if chain? ind (+ ind 1))))
-         (if (<= (tex--width (cadr e)) tex--inline-threshold)
+         (if (not (tex--over? (cadr e) ind))
              (cons (string-append (tex--ind ind) ante " \\Rightarrow ")
                    (tex--lines conseq cind))
              (append (tex--suffix-last (tex--lines (cadr e) ind) " \\Rightarrow")
@@ -842,20 +1037,28 @@
       ;; a long `iff' was set on ONE row whatever its length, and a definition's
       ;; iff ran off the page in a with-defs printout).
       ((and (pair? e) (eq? (car e) 'iff) (= (length e) 3)
-            (> (tex--width e) tex--inline-threshold))
+            (tex--over? e ind))
        (append (tex--lines (cadr e) ind)
                (tex--rel-rows "\\Leftrightarrow" (caddr e) ind)))
       ;; and/or: keep short ones inline; break long ones into one operand
       ;; block per (flattened) conjunct, connective trailing all but the last
       ((and (pair? e) (memq (car e) '(and or)) (>= (length e) 2))
        (let ((inline (expr->tex e)))
-         (if (<= (tex--width e) tex--inline-threshold)
+         (if (not (tex--over? e ind))
              (list (string-append (tex--ind ind) inline))
              (let ((conn (if (eq? (car e) 'and) " \\wedge" " \\vee")))
                (let loop ((ps (tex--flatten-op (car e) e)) (out '()))
                  (if (null? ps)
                      out
-                     (let ((rows (tex--lines (car ps) ind)))
+                     (let ((rows (if (and *tex-break-wide?* (pair? (car ps))
+                                          (memq (caar ps) '(and or implies iff))
+                                          (not (eq? (caar ps) (car e))))
+                                     ;; book mode: an OR among ANDs (or the reverse, or an
+                                     ;; implication) keeps its parentheses on its rows; the
+                                     ;; reader's rows dropped them, and `a = 1 \wedge' over
+                                     ;; `b = 2 \vee' reads either way
+                                     (tex--connective-operand-rows (car ps) ind)
+                                     (tex--lines (car ps) ind))))
                        (loop (cdr ps)
                              (append out (if (null? (cdr ps))
                                              rows
@@ -863,28 +1066,220 @@
       ;; top-level relation: LHS block, then a row per RHS starting with the
       ;; relation symbol.  Short ones stay inline.
       ((and (pair? e) (memq (car e) *tex-relation-ops*) (= (length e) 3)
-            (> (tex--width e) tex--inline-threshold))
+            (tex--over? e ind))
        (fluid-let ((*tex-fold?* (and *tex-fold?* (not (tex--fold-collapses? e)))))
          (append (tex--lines (cadr e) ind)
                  (tex--rel-rows (string-trim (cdr (assq (car e) *tex-binop-table*)))
                                 (caddr e) ind))))
       ;; long lambda: "(\lambda v.\;" on this row, body indented, ')' trailing.
       ((and (pair? e) (eq? (car e) 'vnb-lambda) (= (length e) 4)
-            (> (tex--width e) tex--inline-threshold))
-       (cons (string-append (tex--ind ind) "(\\lambda " (expr->tex (cadr e))
-                            " \\in " (expr->tex (caddr e)) ".\\;")
-             (tex--suffix-last (tex--lines (cadddr e) (+ ind 1)) ")")))
+            (tex--over? e ind))
+       (if (and *tex-break-wide?* (tex--over? (caddr e) (+ ind 2)))
+           ;; book mode: a domain too wide for the row gets rows of its own
+           (append (list (string-append (tex--ind ind) "(\\lambda " (expr->tex (cadr e)) " \\in"))
+                   (tex--suffix-last (tex--lines (caddr e) (+ ind 2)) ".\\;")
+                   (tex--suffix-last (tex--lines (cadddr e) (+ ind 1)) ")"))
+           (cons (string-append (tex--ind ind) "(\\lambda " (expr->tex (cadr e))
+                                " \\in " (expr->tex (caddr e)) ".\\;")
+                 (tex--suffix-last (tex--lines (cadddr e) (+ ind 1)) ")"))))
       ;; long application: "head(" merged onto the first argument row (so a short
       ;; leading arg like sum(r, ... stays with the head), remaining args packed.
+      ;; book mode: an application whose HEAD is itself a wide term (an applied
+      ;; lambda, a beta-redex left for display): the head's rows, then the arguments
+      ((and *tex-break-wide?* (pair? e) (pair? (car e)) (tex--breakable-app? e)
+            (tex--over? e ind) (tex--over? (car e) ind))
+       (let ((hrows (tex--lines (car e) ind))
+             (inline (string-append "(" (tex--string-join (map tex--app-arg->tex (cdr e)) ", ") ")")))
+         (if (<= (+ (tex--visible-width (string-append (car (last-pair hrows)) inline))) tex--wide-cols)
+             (tex--suffix-last hrows inline)
+             (append (tex--suffix-last hrows "(") (tex--arg-rows (cdr e) (+ ind 1))))))
       ((and (tex--breakable-app? e)
-            (> (tex--width e) tex--inline-threshold))
+            (tex--over? e ind))
        (let ((rows (tex--arg-rows (cdr e) (+ ind 1)))
              (head (string-append (tex--ind ind) (tex--head->tex (car e)) "(")))
          (if (null? rows)
              (list (string-append head ")"))
-             (cons (string-append head (tex--drop-ind (car rows) (+ ind 1)))
-                   (cdr rows)))))
+             (tex--head-rows head rows (+ ind 1)))))
+      ;; book mode only: the shapes above do not cover (tex--wide-rows)
+      ((and *tex-break-wide?* (tex--over? e ind) (tex--wide-rows e ind))
+       => (lambda (rows) rows))
       (else (list (string-append (tex--ind ind) (expr->tex-top e)))))))
+
+;;; --- book mode: the further shapes (only while *tex-break-wide?*) ----
+;;; Each returns the rows of E at indent IND, or #f to leave E on one row.  Each
+;;; recurses through `tex--lines' on PROPER subterms only.  A head that declared its
+;;; own TeX template (notation!) or prints prefix in statement mode is left alone,
+;;; as `tex--breakable-app?' leaves it, except `==', whose template is ($1 \simeq $2).
+
+;; LEAD spliced in after the indent of the first row of ROWS (all at IND).
+(define (tex--lead-rows lead rows ind)
+  (cons (string-append (tex--ind ind) lead (tex--drop-ind (car rows) ind)) (cdr rows)))
+;; An operand of an infix chain: its rows, in parentheses when it is itself an infix
+;; term (expr->tex-top would drop them, and a + b inside a product must keep them).
+(define (tex--operand-rows a ind)
+  (if (tex--short? a ind)
+      (list (string-append (tex--ind ind) (expr->tex a)))
+      (let ((rows (tex--lines a ind)))
+        (if (and (pair? a) (assq (car a) *tex-binop-table*))
+            (tex--suffix-last (tex--lead-rows "(" rows ind) ")")
+            rows))))
+;; HEAD (a row string ending in "(" or "{[}") merged onto the first of ROWS (at IND),
+;; as the application clause always did; in book mode only when the merged row fits,
+;; else HEAD stands alone above its arguments (a chain of one-argument heads
+;; f(g(h(... used to pile onto one row whatever its width).
+(define (tex--head-rows head rows ind)
+  (let ((merged (string-append head (tex--drop-ind (car rows) ind))))
+    (if (and *tex-break-wide?* (> (tex--visible-width merged) tex--wide-cols))
+        (cons head rows)
+        (cons merged (cdr rows)))))
+;; (PREFIX . SUFFIX) when TMPL is PREFIX $1 SUFFIX, $1 once, both parts brace-balanced
+(define (tex--template-wrap tmpl)
+  (let ((i (string-search-forward "$1" tmpl 0)))
+    (and i
+         (let ((pre (substring tmpl 0 i)) (suf (substring tmpl (+ i 2) (string-length tmpl))))
+           (and (not (string-search-forward "$" pre 0)) (not (string-search-forward "$" suf 0))
+                (tex--balanced? pre) (tex--balanced? suf)
+                ;; a \left / \right pair cannot be split across rows
+                (not (string-search-forward "\\left" tmpl 0))
+                (not (string-search-forward "\\right" tmpl 0))
+                (cons pre suf))))))
+(define (tex--balanced? s)
+  (let loop ((i 0) (d 0))
+    (cond ((>= i (string-length s)) (= d 0))
+          ((char=? (string-ref s i) #\\) (loop (+ i 2) d))
+          ((char=? (string-ref s i) #\{) (loop (+ i 1) (+ d 1)))
+          ((char=? (string-ref s i) #\}) (and (> d 0) (loop (+ i 1) (- d 1))))
+          (else (loop (+ i 1) d)))))
+;; HEAD when the notation template TMPL is exactly HEAD($1, $2, ..., $N), else #f
+(define (tex--template-app-head tmpl n)
+  (and (>= n 1)
+       (let* ((tail (string-append
+                     "("
+                     (tex--string-join (map (lambda (k) (string-append "$" (number->string k)))
+                                            (iota n 1))
+                                       ", ")
+                     ")"))
+              (lt (string-length tail)) (lm (string-length tmpl)))
+         (and (> lm lt)
+              (string=? (substring tmpl (- lm lt) lm) tail)
+              (let ((head (substring tmpl 0 (- lm lt))))
+                (and (not (string-search-forward "$" head 0)) head))))))
+;; A run of quantifiers none of whose prefixes may be wider than the row: each run on
+;; rows of its own, its binders packed greedily (continuation rows two \quad in), then
+;; the body one \quad in.  #f when every run's prefix fits (the plain clause handles it).
+(define (tex--quant-wide-rows e ind)
+  (let loop ((x e) (runs '()))
+    (let ((run (tex--quant-run x)))
+      (if run
+          (loop (caddr run) (cons run runs))
+          (let* ((runs (reverse runs))
+                 (prefix (lambda (r) (string-append (car r) (tex--string-join (cadr r) ", ") "."))))
+            (and (pair? runs)
+                 (> (+ (apply max (map (lambda (r) (tex--visible-width (prefix r))) runs)) (* 2 ind))
+                    tex--wide-cols)
+                 (append (apply append (map (lambda (r) (tex--binder-rows (car r) (cadr r) ind)) runs))
+                         (tex--lines x (+ ind 1)))))))))
+(define (tex--binder-rows head bs ind)
+  (let ((avail (tex--row-avail ind)))
+    (let loop ((bs (cdr bs)) (cur (string-append head (car bs))) (rind ind) (out '()))
+      (if (null? bs)
+          (reverse (cons (string-append (tex--ind rind) cur ".") out))
+          (let ((next (string-append cur ", " (car bs))))
+            (if (<= (+ (tex--visible-width next) (* 2 (- rind ind))) avail)
+                (loop (cdr bs) next rind out)
+                (loop (cdr bs) (car bs) (+ ind 2)
+                      (cons (string-append (tex--ind rind) cur ",") out))))))))
+;; a connective operand of another connective, parenthesised whether on one row or many
+(define (tex--connective-operand-rows a ind)
+  (if (tex--short? a ind)
+      (list (string-append (tex--ind ind) (expr->tex a)))
+      (tex--suffix-last (tex--lead-rows "(" (tex--lines a ind) ind) ")")))
+;; (a SEP b SEP c), one operand block per row, SEP trailing all but the last
+(define (tex--chain-rows sep args ind)
+  (let loop ((as args) (out '()))
+    (if (null? as)
+        (tex--suffix-last (tex--lead-rows "(" out ind) ")")
+        (let ((rows (tex--operand-rows (car as) ind)))
+          (loop (cdr as)
+                (append out (if (null? (cdr as)) rows
+                                (tex--suffix-last rows (string-append " " sep)))))))))
+(define (tex--wide-rows e ind)
+  (and (pair? e) (list? e) (symbol? (car e))
+       (let ((op (car e)) (args (cdr e))
+             (templated? (let ((en (operator-ref (car e)))) (and en (operator-tex en)))))
+         (cond
+          ;; a == b: LHS rows, then a row beginning with \simeq, as a relation
+          ((and (eq? op '==) (= (length args) 2))
+           (fluid-let ((*tex-fold?* (and *tex-fold?* (not (tex--fold-collapses? e)))))
+             (append (tex--lines (car args) ind)
+                     (tex--rel-rows "\\simeq" (cadr args) ind))))
+          ;; a template that is an application in all but name, HEAD($1, ..., $n)
+          ((and templated? (tex--template-app-head templated? (length args)))
+           => (lambda (head)
+                (let ((rows (tex--arg-rows args (+ ind 1)))
+                      (h (string-append (tex--ind ind) head "(")))
+                  (if (null? rows)
+                      (list (string-append h ")"))
+                      (tex--head-rows h rows (+ ind 1))))))
+          ;; a one-argument template PREFIX $1 SUFFIX whose two parts are brace-balanced
+          ;; (\lVert $1 \rVert, \lvert $1 \rvert): the argument's rows between them
+          ((and templated? (= (length args) 1) (tex--template-wrap templated?))
+           => (lambda (ps)
+                (tex--suffix-last (tex--lead-rows (car ps) (tex--lines (car args) ind) ind)
+                                  (cdr ps))))
+          (templated? #f)
+          ((and *tex-arith-prefix?* (assq op *tex-arith-prefix-head*)) #f)
+          ;; an arithmetic chain (a + b + c), one operand block per row, the
+          ;; operator trailing all but the last; only where the numeral fold
+          ;; leaves the term as it is
+          ((and (memq op '(+ binplus * bintimes)) (>= (length args) 2)
+                (let ((f (if *tex-fold?* (tex--fold e) e)))
+                  (and (pair? f) (eq? (car f) op) (= (length f) (length e)))))
+           ;; the operands as the inline printer shows them: after the numeral fold
+           (tex--chain-rows (string-trim (cdr (assq op *tex-binop-table*)))
+                            (cdr (if *tex-fold?* (tex--fold e) e)) ind))
+          ;; a - b (the special's two-argument form; unary and n-ary minus stay)
+          ((and (eq? op '-) (= (length args) 2)
+                (let ((f (if *tex-fold?* (tex--fold e) e)))
+                  (and (pair? f) (eq? (car f) '-) (= (length f) 3))))
+           (tex--chain-rows "-" (cdr (if *tex-fold?* (tex--fold e) e)) ind))
+          ;; -a (the special's one-argument form)
+          ((and (eq? op '-) (= (length args) 1))
+           (tex--lead-rows "-" (tex--operand-rows (car args) ind) ind))
+          ;; \varepsilon(S), the choice special
+          ((and (eq? op 'choice) (= (length args) 1))
+           (tex--suffix-last (tex--lead-rows "\\varepsilon(" (tex--lines (car args) ind) ind) ")"))
+          ;; A \times B \times C, A \to B (the specials cartesian and fun)
+          ((and (eq? op 'cartesian) (>= (length args) 2))
+           (tex--chain-rows "\\times" args ind))
+          ((and (eq? op 'fun) (= (length args) 2))
+           (tex--chain-rows "\\to" args ind))
+          ;; A \cup B, A \cap B (the specials of the two-argument forms)
+          ((and (memq op '(union intersection)) (= (length args) 2))
+           (tex--chain-rows (if (eq? op 'union) "\\cup" "\\cap") args ind))
+          ((and (eq? op 'not) (= (length args) 1))
+           (tex--lead-rows "\\neg " (tex--operand-rows (car args) ind) ind))
+          ;; a list literal: "{[}" on the first element's row, the elements packed
+          ((and (eq? op 'list) (pair? args))
+           (tex--head-rows (string-append (tex--ind ind) "{[}")
+                           (tex--arg-rows args (+ ind 1) "]") (+ ind 1)))
+          ;; {x \in A : body}, the body indented under it
+          ((and (eq? op 'sep) (= (length args) 3))
+           (cons (string-append (tex--ind ind) "\\{" (expr->tex (car args)) " \\in "
+                                (expr->tex (cadr args)) " :")
+                 (tex--suffix-last (tex--lines (caddr args) (+ ind 1)) "\\}")))
+          ;; (if C then A else B), each part on its own row(s)
+          ((and (eq? op 'if) (= (length args) 3))
+           (append (tex--lead-rows "(\\text{if } " (tex--lines (car args) ind) ind)
+                   (tex--lead-rows "\\text{then } " (tex--lines (cadr args) (+ ind 1)) (+ ind 1))
+                   (tex--suffix-last
+                    (tex--lead-rows "\\text{else } " (tex--lines (caddr args) (+ ind 1)) (+ ind 1))
+                    ")")))
+          ;; (\iota v.\; body)
+          ((and (eq? op 'iota) (= (length args) 2))
+           (cons (string-append (tex--ind ind) "(\\iota\\, " (expr->tex (car args)) ".\\;")
+                 (tex--suffix-last (tex--lines (cadr args) (+ ind 1)) ")")))
+          (else #f)))))
 
 ;;; Public: render E, breaking long formulas across rows.  A single-row
 ;;; result is returned bare (no array) so short formulas are unaffected.

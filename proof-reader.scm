@@ -195,6 +195,131 @@
                 (loop (list-tail rs 13) (cons (cons (ir-idx fst) syn) out)))
               (loop (cdr rs) (cons (car rs) out)))))))
 
+;;; --- elimination of a disjunction: one block per case (READER-CASES, 2026-12-09) ---
+;;; `ai' on a hypothesis P or Q opens two leaves, one per disjunct (`use-cases',
+;;; `dk-split!' on an OR, `dk-use-cases-open!', a bare `ai').  The rows of both
+;;; branches used to run together and only the first case was named.  A split is
+;;; found from the open sets the records carry: a node stays open until its whole
+;;; subtree is closed, so a case ENDS at the step after which the number of the
+;;; split's leaves still open drops.  `use-cases' flattens P or (Q or R) by an `ai' on
+;;; the inner disjunction right after the outer one; that chain is one split with
+;;; three cases.  A split is printed as cases only when every case ends this way, one
+;;; after the other, and the ids opened inside a case are closed when it ends;
+;;; otherwise the rows print as before.  Each case's disjunct is read off the context
+;;; of the records inside it.
+;;; A split: (first-idx last-idx F cases), a case (disjunct s e): the case's steps are
+;;; s+1 .. e.  The split's records collapse to one synthetic record (OR-CASES F last-idx).
+(define (proof-reader--or-form? f)
+  (and (pair? f) (memq (car f) '(or OR)) (= (length f) 3)))
+(define (proof-reader--rec-open r) (if (> (length r) 4) (list-ref r 4) '()))
+(define (proof-reader--ai-or r)          ; (ai F), F a disjunction, two leaves opened -> F
+  (let ((e (car r)))
+    (and (pair? e) (eq? (car e) 'ai) (pair? (cdr e))
+         (proof-reader--or-form? (cadr e))
+         (= (length (list-ref r 3)) 2)
+         (cadr e))))
+(define (proof-reader--or-split irecs)
+  (let ((F (proof-reader--ai-or (ir-rec (car irecs)))))
+    (and F
+         (let flat ((rest (cdr irecs)) (ds (list (cadr F) (caddr F)))
+                    (C (list-ref (ir-rec (car irecs)) 3)) (h (car irecs)))
+           (let ((G (and (pair? rest) (proof-reader--ai-or (ir-rec (car rest))))))
+             (if (and G (member G ds))
+                 (flat (cdr rest)
+                       (apply append (map (lambda (d) (if (equal? d G) (list (cadr G) (caddr G)) (list d))) ds))
+                       (append C (list-ref (ir-rec (car rest)) 3))
+                       (car rest))
+                 (let* ((count (lambda (r) (length (filter (lambda (k) (memv k C)) (proof-reader--rec-open r)))))
+                        (ends (let scan ((rs rest) (prev (count (ir-rec h))) (later '()) (acc '()))
+                                (if (null? rs) #f
+                                    (let* ((r (ir-rec (car rs)))
+                                           (later (append (list-ref r 3) later))
+                                           (c (count r)))
+                                      (cond ((>= c prev) (scan (cdr rs) prev later acc))
+                                            ((proof-reader--any (lambda (k) (memv k later)) (proof-reader--rec-open r)) #f)
+                                            ((= c 0) (reverse (cons (ir-idx (car rs)) acc)))
+                                            (else (scan (cdr rs) c '() (cons (ir-idx (car rs)) acc)))))))))
+                   (and ends (= (length ends) (length ds))
+                        (let ((labels (proof-reader--case-labels irecs ds (ir-idx h) ends)))
+                          (and labels
+                               (list (ir-idx (car irecs)) (ir-idx h) F
+                                     (map (lambda (d s e) (list d s e))
+                                          labels (cons (ir-idx h) (except-last-pair ends)) ends))))))))))))
+;; The disjunct of each case, read off the contexts of the records inside it: first
+;; the cases whose inner records (s+1 .. e-1) favour one disjunct, then a one-step case
+;; by the record before it, then what is left in order.  #f when two cases claim one.
+(define (proof-reader--case-labels irecs ds h ends)
+  (let* ((asms-at (lambda (i) (let ((ir (find-first (lambda (ir) (= (ir-idx ir) i)) irecs)))
+                                (if ir (caddr (ir-rec ir)) '()))))
+         (vote (lambda (lo hi)
+                 (let ((scores (map (lambda (d)
+                                      (let loop ((i lo) (n 0))
+                                        (if (> i hi) n
+                                            (let ((as (asms-at i)))
+                                              (loop (+ i 1)
+                                                    (if (and (member d as)
+                                                             (not (proof-reader--any (lambda (o) (and (not (equal? o d)) (member o as))) ds)))
+                                                        (+ n 1) n))))))
+                                    ds)))
+                   (let ((best (apply max 0 scores)))
+                     (and (> best 0) (= 1 (length (filter (lambda (s) (= s best)) scores)))
+                          (list-ref ds (- (length ds) (length (member best scores)))))))))
+         (starts (cons h (except-last-pair ends)))
+         (inner (map (lambda (s e) (vote (+ s 1) (- e 1))) starts ends))
+         (taken (filter (lambda (x) x) inner)))
+    (and (= (length taken) (length (proof-reader--uniq taken)))
+         (let loop ((ins inner) (ss starts) (free (filter (lambda (d) (not (member d taken))) ds)) (acc '()))
+           (cond ((null? ins) (reverse acc))
+                 ((car ins) (loop (cdr ins) (cdr ss) free (cons (car ins) acc)))
+                 (else
+                  (let* ((v (vote (car ss) (car ss)))
+                         (d (if (and v (member v free)) v (car free))))
+                    (loop (cdr ins) (cdr ss) (filter (lambda (x) (not (equal? x d))) free) (cons d acc)))))))))
+(define (proof-reader--uniq l)
+  (let loop ((l l) (acc '()))
+    (cond ((null? l) (reverse acc))
+          ((member (car l) acc) (loop (cdr l) acc))
+          (else (loop (cdr l) (cons (car l) acc))))))
+;; every split of the proof, in order; a split's chain records are not tried again
+(define (proof-reader--or-splits irecs)
+  (let loop ((rs irecs) (out '()))
+    (if (null? rs) (reverse out)
+        (let ((sp (proof-reader--or-split rs)))
+          (if sp
+              (loop (let skip ((rs (cdr rs))) (if (and (pair? rs) (<= (ir-idx (car rs)) (cadr sp))) (skip (cdr rs)) rs))
+                    (cons sp out))
+              (loop (cdr rs) out))))))
+(define (proof-reader--collapse-or irecs splits)
+  (if (null? splits) irecs
+      (let loop ((rs irecs) (out '()))
+        (if (null? rs) (reverse out)
+            (let ((sp (find-first (lambda (sp) (= (car sp) (ir-idx (car rs)))) splits)))
+              (if (not sp)
+                  (loop (cdr rs) (cons (car rs) out))
+                  (let* ((blk (filter (lambda (ir) (<= (car sp) (ir-idx ir) (cadr sp))) rs))
+                         (rec (ir-rec (car (last-pair blk))))
+                         (syn (list (list 'OR-CASES (caddr sp) (cadr sp)) (cadr rec) (caddr rec)
+                                    (apply append (map (lambda (ir) (list-ref (ir-rec ir) 3)) blk))
+                                    (proof-reader--rec-open rec))))
+                    (loop (list-tail rs (length blk)) (cons (cons (car sp) syn) out)))))))))
+;; the cases of SPLITS as (k disjunct s e n), k counted from 1, n the split's case count
+;; the text of a row of structural steps only that closes a case: `ai' on NOT P
+;; closes the branch when P is in context
+(define (proof-reader--structural-close-text g)
+  (let* ((e (car (ir-rec (car (last-pair g)))))
+         (f (and (pair? e) (eq? (car e) 'ai) (pair? (cdr e)) (cadr e))))
+    (if (and (pair? f) (memq (car f) '(not NOT)) (pair? (cdr f)))
+        (string-append "This contradicts the hypothesis" (proof-reader--display f))
+        "\\emph{Closes by unpacking a hypothesis.}")))
+(define (proof-reader--case-list splits)
+  (apply append
+         (map (lambda (sp)
+                (let ((n (length (cadddr sp))))
+                  (let loop ((cs (cadddr sp)) (k 1) (acc '()))
+                    (if (null? cs) (reverse acc)
+                        (loop (cdr cs) (+ k 1) (cons (cons k (append (car cs) (list n))) acc))))))
+              splits)))
+
 (define (proof-reader--all? p lst)
   (or (null? lst) (and (p (car lst)) (proof-reader--all? p (cdr lst)))))
 
@@ -229,9 +354,12 @@
 ;; group (so "by lemma L" and "which holds" become one bullet).
 ;; STOPS (optional): step indices at which a claim's proof ends; no merge joins the
 ;; row ending there to the next one, so a claim's block closes where its proof does.
-(define (proof-reader--group irecs #!optional stops)
+(define (proof-reader--group irecs #!optional stops flush)
+  ;; FLUSH (optional): step indices after which a row always ends, even on a
+  ;; structural step (the end of a case of a disjunction elimination)
   (let* ((ht (proof-reader--annotate irecs))
          (stops (if (default-object? stops) '() stops))
+         (flush (if (default-object? flush) '() flush))
          (stop-after? (lambda (g) (and (pair? g) (memv (ir-idx (car (last-pair g))) stops) #t)))
          (first-content
           (let loop ((rs irecs))
@@ -246,7 +374,7 @@
       (for-each
        (lambda (ir)
          (set! buf (cons ir buf))
-         (when (proof-reader--content? (ir-rec ir))
+         (when (or (proof-reader--content? (ir-rec ir)) (memv (ir-idx ir) flush))
            (set! groups (cons (reverse buf) groups))
            (set! buf '())))
        body)
@@ -450,7 +578,7 @@
          (his (let lp ((rs g) (acc '()))
                 (if (null? rs) acc
                     (let ((e (car (ir-rec (car rs)))))
-                      (lp (cdr rs) (if (and (eq? (car e) 'CASE-SPLIT) (pair? (cddr e)))
+                      (lp (cdr rs) (if (and (memq (car e) '(CASE-SPLIT OR-CASES)) (pair? (cddr e)))
                                        (cons (caddr e) acc) acc))))))
          (lo (apply min idxs)) (hi (apply max (append idxs his))))
     (if (= lo hi) (number->string lo)
@@ -1041,6 +1169,17 @@
       ((CASE-SPLIT)
        (string-append "\\emph{Split into cases} on whether"
                       (proof-reader--display (car args)) "."))
+      ((OR-CASES)
+       ;; the disjunction a case split eliminates: a claim by its number, else a
+       ;; hypothesis by its origin
+       (let* ((f (car args))
+              (c (find-first (lambda (c) (and (number? (cadr c)) (equal? (caddr c) f)
+                                              (proof-reader--claim-visible? c)))
+                             *proof-reader-scope-claims*)))
+         (string-append "\\emph{Split into cases} on "
+                        (if c (string-append (proof-reader--claims-text (list c)) ",")
+                            (string-append "the hypothesis" (proof-reader--hyp-origin f)))
+                        (proof-reader--display f))))
       ((cut)
        (if (pair? args)
            (string-append "Claim:" (proof-reader--display (car args)))
@@ -1723,10 +1862,26 @@
   (let* ((records (proof-reader--derename (proof-reader--records name)))
          (claim   (cadr (car records)))            ; sp record's goal
          (guards  (begin (set! *proof-reader-claim-guards* (proof-reader--claim-guards claim)) #t))
-         (indexed (proof-reader--collapse-em (proof-reader--index records)))
+         (indexed0 (proof-reader--collapse-em (proof-reader--index records)))
+         ;; disjunction eliminations: one indented block per case (READER-CASES)
+         (splits  (proof-reader--or-splits indexed0))
+         (cases   (proof-reader--case-list splits))      ; (k disjunct s e n)
+         (case-ends (map cadddr cases))
+         ;; the goal each split's cases prove (the goal after its last `ai'): a row
+         ;; closing it closes its case, not a side condition, though it is an IN
+         (case-goals (map (lambda (sp)
+                            (let ((ir (find-first (lambda (ir) (= (ir-idx ir) (cadr sp))) indexed0)))
+                              (and ir (cadr (ir-rec ir)))))
+                          splits))
+         (indexed (proof-reader--collapse-or indexed0 splits))
          (ht      (proof-reader--annotate indexed))
          (claims  (proof-reader--claims indexed))
-         (grp     (proof-reader--group indexed (filter (lambda (x) x) (map cadddr claims))))
+         (grp     (if (null? splits)
+                      (proof-reader--group indexed (filter (lambda (x) x) (map cadddr claims)))
+                      (proof-reader--group indexed
+                                           (append (filter (lambda (x) x) (map cadddr claims))
+                                                   (map cadr splits) case-ends)
+                                           case-ends)))
          (setup   (car grp))
          (groups  (cdr grp))
          ;; setup sequent = state just before the first content step = the last
@@ -1739,7 +1894,9 @@
    (fluid-let ((*tex-variable-names* (proof-reader--variable-names claim records))
                (*proof-reader-first-seen* (proof-reader--first-seen-table indexed ht))
                (*proof-reader-seen-all* (proof-reader--seen-all-table indexed ht))
-               (*proof-reader-scope-claims* claims)
+               ;; a case's steps are a scope too: what case 1 obtained is not in force in case 2
+               (*proof-reader-scope-claims* (append claims
+                                                    (map (lambda (c) (list (caddr c) 'case #f (cadddr c))) cases)))
                (*proof-reader-cur* #f)
                (*proof-reader-setup-hi* (if (pair? setup) (apply max (map ir-idx setup)) 0)))
     (apply string-append
@@ -1751,7 +1908,9 @@
      "\\begin{proof}\n"
      "{\\small\\emph{The numbers in the margin are step numbers of the full proof "
      "(\\texttt{proof-tex}); a range such as 13--15 is several steps shown as one row.  "
-     "A claim is proved by the indented rows under it.}}\\par\\smallskip\n"
+     (if (null? cases)
+         "A claim is proved by the indented rows under it.}}\\par\\smallskip\n"
+         "A claim, and each case of a case split, is proved by the indented rows under it.}}\\par\\smallskip\n")
      (proof-reader--steplist-width setup groups)
      proof-reader--steplist-open
      ;; the setup steps (di / ai / wk / keep before the first content step) are not shown
@@ -1775,6 +1934,24 @@
             (reverse (cons (apply string-append (map (lambda (c) "  \\end{itemize}\n") opened)) rows))
             (let* ((g (car gs))
                    (_cur (begin (set! *proof-reader-cur* (apply max (map ir-idx g))) #t))
+                   ;; the case whose steps begin with this row: its header opens a block,
+                   ;; and its disjunct is in force from the start (no "Hence" for it)
+                   (case-here (and (pair? cases)
+                                   (find-first (lambda (c) (= (+ (caddr c) 1) (apply min (map ir-idx g)))) cases)))
+                   (pre-asms (if (and case-here (not (member (cadr case-here) pre-asms)))
+                                 (cons (cadr case-here) pre-asms)
+                                 pre-asms))
+                   (case-open
+                    (if case-here
+                        (let ((lo (+ (caddr case-here) 1)) (hi (cadddr case-here)))
+                          (string-append
+                           "  \\item[] \\textbf{Case " (number->string (car case-here)) "}"
+                           (if (= lo hi)
+                               (string-append " (step " (number->string lo) ")")
+                               (string-append " (steps " (number->string lo) "--" (number->string hi) ")"))
+                           ":" (proof-reader--display (cadr case-here)) "\n"
+                           proof-reader--steplist-open))
+                        ""))
                    (primary (proof-reader--group-primary g))
                    (main    (and primary (ir-rec primary)))
                    (kind    (and primary (proof-reader--kind primary ht)))
@@ -1804,13 +1981,19 @@
                                                                  "--" (number->string hi) ")")))
                                       ":" (proof-reader--display (caddr claim-here)))))
                                   (main (proof-reader--gloss main main-pre-goal pre-asms))
+                                  ;; a case closed by a structural step alone (`ai' on NOT P with P,
+                                  ;; the case's hypothesis, in context): say so, not an empty row
+                                  ((and (pair? cases) (find-first (lambda (c) (memv (cadddr c) idxs)) cases))
+                                   (proof-reader--structural-close-text g))
                                   (else "")))
                    ;; What a merged closer closed depends on what it followed: a
                    ;; `cut' opens a SIDE goal and the steps after it prove that,
                    ;; and a typing row is a side condition; anything else and the
                    ;; closer closed the branch's own goal.  Saying "(closes)" for
                    ;; both read as though the auxiliary claim closed the theorem.
-                   (side?   (and closer (proof-reader--side-closer? g closer indexed setup-goal)))
+                   (side?   (and closer (proof-reader--side-closer? g closer indexed setup-goal)
+                                 (not (member (proof-reader--closed-goal g closer main-pre-goal)
+                                              (filter (lambda (x) x) case-goals)))))
                    (by-ass? (and closer (eq? (proof-reader--tac closer) 'ass)))
                    ;; WHAT closed it: the oracle or rule, by name (notes-62, 2026-10-07:
                    ;; "(the claim is established)" said nothing about how; the user asked
@@ -1888,15 +2071,24 @@
                            (cons (proof-reader--branch-hdr indvar 'step) 'step))
                           (else (cons "" phase))))
                    (ch+cs   (proof-reader--case-hdr csplits main (and main (caddr main))))
+                   (cases-ending (filter (lambda (c) (memv (cadddr c) (map ir-idx g))) cases))
                    (row (string-append
+                         case-open
                          (car hdr+phase)
                          (car ch+cs)
                          "  \\item[\\textbf{" (proof-reader--range g) "}] "
                          (proof-reader--suppose-prefix g primary pre-asms setup-asms indvar)
                          gloss close-txt "\n"
                          ;; close the blocks of the claims proved here, then open this claim's
-                         (apply string-append
-                                (map (lambda (c) (if (memq c opened) "  \\end{itemize}\n" "")) named))
+                         (if (null? cases-ending)
+                             (apply string-append
+                                    (map (lambda (c) (if (memq c opened) "  \\end{itemize}\n" "")) named))
+                             ;; with cases ending here too: innermost block first (the later start)
+                             (apply string-append
+                                    (map (lambda (x) "  \\end{itemize}\n")
+                                         (sort (append (map car (filter (lambda (c) (memq c opened)) named))
+                                                       (map caddr cases-ending))
+                                               >))))
                          (if opens? proof-reader--steplist-open "")))
                    (opened! (begin (set! opened (filter (lambda (c) (not (memq c named))) opened))
                              (if opens? (set! opened (cons claim-here opened)))))
@@ -2344,27 +2536,29 @@
                                                   cited))))))
          (parts (proof-reader--block-parts source cited)))
     (let ((defs (car parts)) (props (cadr parts)))
-          (let ((pnote (proof-reader--primitive-note (list source defs))))
+          (let ((pnote (string-append (proof-reader--primitive-note (list source defs))
+                              (proof-reader--types-note (list source defs)))))
             (if (and (null? defs) (null? props) (string=? pnote ""))
                 ""
                 (fluid-let ((*proof-reader-numbered* (and *proof-reader-cited* #t)))
                   (string-append
                    (if (pair? defs)
-                       (string-append "\\section*{Definitions}\n"
+                       (string-append (proof-reader--section "Definitions")
                                       (if (proof-reader--has-numeral? source) proof-reader--numeral-note "")
                                       pnote
                                       (apply string-append
                                              (map (lambda (d) (string-append (proof-reader--definition-tex d)
                                                                              (proof-reader--remarks-tex (car d))))
                                                   defs)))
-                       (if (string=? pnote "") "" (string-append "\\section*{Notation}\n" pnote)))
+                       (if (string=? pnote "") "" (string-append (proof-reader--section "Notation") pnote)))
                    (if (pair? props)
-                       (string-append "\\section*{Cited "
-                                      (let ((axs? (proof-reader--any-axiom? props)) (prs? (proof-reader--any-prop? props)))
-                                        (cond ((and axs? prs?) "propositions and axioms")
-                                              (axs? "axioms")
-                                              (else "propositions")))
-                                      "}\n"
+                       (string-append (proof-reader--section
+                                       (string-append
+                                        "Cited "
+                                        (let ((axs? (proof-reader--any-axiom? props)) (prs? (proof-reader--any-prop? props)))
+                                          (cond ((and axs? prs?) "propositions and axioms")
+                                                (axs? "axioms")
+                                                (else "propositions")))))
                                       (apply string-append (map proof-reader--cited-tex props)))
                        "")
                    "\\bigskip\n\n")))))))
@@ -2540,7 +2734,7 @@
   (string-append "\\noindent\\emph{Notation.} A numeral ($0$, $1$, $\\tfrac12$, \\dots) denotes an exact rational number. "
                  "The number classes are nested, $\\mathbb{N} \\subseteq \\mathbb{Z} \\subseteq \\mathbb{Q} \\subseteq \\mathbb{R} \\subseteq \\mathbb{C}$, "
                  "so $0$ is at once a natural, a real and a complex number; "
-                 "a natural number is also an ordinal ($\\mathbb{N} \\subseteq \\mathrm{ORD}$).\n\n"))
+                 "a natural number is also an ordinal ($\\mathbb{N} \\subseteq \\mathbb{O}$, the ordinals).\n\n"))
 ;; PRIMITIVE heads (the user, 2026-12-05, r82: "OS isn't defined anywhere").  A primitive
 ;; has axioms and no definition, so the Definitions block has no entry for it; a printout
 ;; that uses one says what it denotes.  Each row: head, a sample term, what the sample
@@ -2572,6 +2766,63 @@
           "; ")
          ".\n\n"))))
 
+;; NUMBER SETS AND STRUCTURES (the user, 2026-12-08): blackboard letters are sets; a
+;; structure on a number set prints as the set with a roman tag (tex-output.scm,
+;; *tex-structure-tags*).  The printout says what each tag it uses means, with one
+;; example, and what O is when the ordinals occur.  FORMS as for the primitive note.
+(define (proof-reader--carriers-out x)  ; CARR(FP p), CARR(QP-FIELD p) print as sets, untagged
+  (define (term x)
+    (if (and (pair? x) (eq? (car x) 'carr) (pair? (cdr x)) (null? (cddr x))
+             (pair? (cadr x)) (memq (car (cadr x)) '(fp qp-field)))
+        (cons 'carr (elts (cdr (cadr x))))
+        (if (pair? x) (elts x) x)))
+  (define (elts l)
+    (if (pair? l) (cons (term (car l)) (elts (cdr l))) l))
+  (term x))
+(define (proof-reader--types-note forms)
+  (let* ((occ (proof-reader--symbol-occurrences (proof-reader--carriers-out forms)))
+         (syms (append (car occ) (cdr occ)))
+         (rows                          ; (tag words example name), one per tag, first occurrence
+          (let loop ((ss syms) (acc '()))
+            (if (null? ss)
+                (reverse acc)
+                (let* ((s (car ss))
+                       (r (tex-structure-reading s))
+                       (i (and (not r) (memq s (cdr occ)) (tex-indexed-structure-tag s)))
+                       (row (cond (r (list (cadr r) (caddr r) (car r)
+                                           (string-append "\\texttt{" (proof-tex--escape-tt (symbol->string s)) "}")))
+                                  ;; the index letter the family's glossary uses: QQ-NV takes a norm f
+                                  (i (let ((ix (if (eq? s 'qq-nv) 'f 'p)))
+                                       (list (car i) (cdr i)
+                                             (fluid-let ((*tex-variable-names* '())) (expr->tex (list s ix)))
+                                             (string-append "\\texttt{" (proof-tex--escape-tt (symbol->string s)) "}$("
+                                                            (symbol->string ix) ")$"))))
+                                  (else #f))))
+                  (loop (cdr ss)
+                        (if (and row (not (assoc (car row) acc))) (cons row acc) acc))))))
+         (ord? (memq 'ord (car occ)))
+         (indexed? (proof-reader--any (lambda (s) (and (memq s (cdr occ)) (tex-indexed-structure-tag s)))
+                                      (cdr occ))))
+    (if (and (null? rows) (not ord?))
+        ""
+        (string-append
+         "\\noindent\\emph{Notation.} "
+         (if ord? "$\\mathbb{O}$ is the class of the ordinals. " "")
+         (if (null? rows)
+             ""
+             (string-append
+              "Blackboard letters name sets of numbers; a structure on such a set is written as the set with a roman tag"
+              (if indexed? ", after the index" "")
+              ": "
+              (proof-tex--join
+               (map (lambda (r)
+                      (string-append "$\\mathrm{" (car r) "}$, " (cadr r)
+                                     " ($" (caddr r) "$ is " (cadddr r) ")"))
+                    rows)
+               "; ")
+              "."))
+         "\n\n"))))
+
 (define (proof-reader--any-axiom? props)
   (proof-reader--any (lambda (c) (string=? (proof-reader--cite-noun c) "axiom")) props))
 (define (proof-reader--any-prop? props)
@@ -2580,6 +2831,91 @@
 ;; the preamble additions the numbered block needs: links and the counter
 (define proof-reader--ref-preamble
   "\\usepackage[colorlinks,linkcolor=blue]{hyperref}\n\\newcounter{vnbref}\n")
+
+;;; THE PAPERS (the user, 2026-12-08).  What display-proof and display-proofs write
+;;; carries a title the caller may give ('title TEXT), a footnote on the first page
+;;; saying how the document was made, and a table of contents listing its sections.
+;;; The fluids are off for (proof-reader ...), whose text does not change.
+(define *proof-reader-paper?* #f)        ; #t while display-proof / display-proofs write
+(define *proof-reader-paper-title* #f)   ; the caller's title (a string), #f: the default
+(define *proof-reader-toc?* #f)          ; section headings go into the table of contents
+(define proof-reader--generated-note
+  "This document was generated automatically by VNB from the proofs in its library.")
+
+;; A section heading.  With the table of contents on, the heading is entered there
+;; (and, with hyperref loaded, as a PDF bookmark: \phantomsection gives it an anchor);
+;; PDF-TITLE is the bookmark's plain text when TITLE holds markup.
+(define (proof-reader--section title #!optional pdf-title)
+  (if *proof-reader-toc?*
+      (string-append (if *proof-reader-with-defs* "\\phantomsection" "")
+                     "\\section*{" title "}\\addcontentsline{toc}{section}{"
+                     (if (or (default-object? pdf-title) (not *proof-reader-with-defs*))
+                         title
+                         (string-append "\\texorpdfstring{" title "}{" pdf-title "}"))
+                     "}\n")
+      (string-append "\\section*{" title "}\n")))
+
+;; a theorem name as bookmark text: the characters a PDF string takes without markup
+(define (proof-reader--pdf-text s)
+  (list->string (filter (lambda (c) (or (char-alphabetic? c) (char-numeric? c)
+                                        (memv c '(#\- #\space #\. #\, #\: #\( #\) #\< #\> #\= #\+ #\* #\/ #\! #\?))))
+                        (string->list s))))
+
+;; The caller's title as TeX: text between $...$ is mathematics and kept as given;
+;; elsewhere the characters TeX reserves print as themselves.  An odd number of $
+;; is not mathematics: every $ then prints.
+(define (proof-reader--title-text s)
+  (let* ((chars (string->list s))
+         (math? (even? (length (filter (lambda (c) (char=? c #\$)) chars)))))
+    (let loop ((cs chars) (in-math #f) (acc '()))
+      (if (null? cs)
+          (apply string-append (reverse acc))
+          (let ((c (car cs)))
+            (cond ((and math? (char=? c #\$)) (loop (cdr cs) (not in-math) (cons "$" acc)))
+                  (in-math (loop (cdr cs) in-math (cons (string c) acc)))
+                  (else
+                   (loop (cdr cs) in-math
+                         (cons (case c
+                                 ((#\$) "\\$") ((#\_) "\\_") ((#\#) "\\#") ((#\%) "\\%")
+                                 ((#\&) "\\&") ((#\{) "\\{") ((#\}) "\\}")
+                                 ((#\~) "\\textasciitilde{}") ((#\^) "\\textasciicircum{}")
+                                 ((#\\) "\\textbackslash{}")
+                                 (else (string c)))
+                               acc)))))))))
+
+;; The title (the caller's, else DEFAULT, already TeX) and, in a paper, the footnote:
+;; unmarked, so no footnote number is spent and no theorem counter moves.  NoHyper
+;; (hyperref's; \relax when hyperref is not loaded) keeps hyperref from giving the
+;; markless footnote an empty anchor.
+;; the table of contents: the sections only (a proof's \paragraph{Outline.} stays out)
+(define proof-reader--toc-tex "\\setcounter{tocdepth}{1}\\tableofcontents\n\n")
+
+;; Run pdflatex CMD twice, and a third time when the log still asks for a rerun: the
+;; table of contents, read on the second pass, moves the pages after it.
+(define (proof-reader--latex-passes! cmd log)
+  (run-shell-command cmd)
+  (run-shell-command cmd)
+  (if (and (file-exists? log)
+           (string-search-forward "Rerun to get"
+                                  (call-with-input-file log
+                                    (lambda (port)
+                                      (let loop ((acc '()))
+                                        (let ((l (read-line port)))
+                                          (if (eof-object? l) (apply string-append (reverse acc))
+                                              (loop (cons l acc)))))))
+                                  0))
+      (run-shell-command cmd)))
+
+(define (proof-reader--title-tex default)
+  (string-append
+   "\\begin{center}{\\Large\\bfseries "
+   (if *proof-reader-paper-title* (proof-reader--title-text *proof-reader-paper-title*) default)
+   "}\\end{center}\n"
+   (if *proof-reader-paper?*
+       (string-append "{\\renewcommand{\\thefootnote}{}\\csname NoHyper\\endcsname\\footnotetext{"
+                      proof-reader--generated-note "}\\csname endNoHyper\\endcsname}\n")
+       "")
+   "\n"))
 
 ;; render one proof, or a LIST of proofs into a single document (each its own
 ;; numbered proposition + proof), sharing one preamble.  A single symbol renders
@@ -2627,9 +2963,11 @@
                       (proof-reader--definitions-block name (reverse *proof-reader-cited*))
                       (proof-reader--definitions-block name))))
        (string-append
-        "\\begin{center}{\\Large\\bfseries " (proof-tex--escape-tt (symbol->string name)) "}\\end{center}\n\n"
+        (proof-reader--title-tex (proof-tex--escape-tt (symbol->string name)))
+        ;; a paper with sections (the block and the main proposition) lists them
+        (if (and *proof-reader-paper?* (not (string-null? block))) proof-reader--toc-tex "")
         block
-        (if (string-null? block) "" "\\section*{The main proposition}\n")
+        (if (string-null? block) "" (proof-reader--section "The main proposition"))
         body)))))
 ;; the body of NAME's printout (statement and proof), handed to K while the
 ;; collect fluids still hold what it cited (*proof-reader-cited*) and showed
@@ -2883,22 +3221,30 @@
 ;;; (display-proof 'NAME "path.pdf" 'with-types) ... with the implied types of the
 ;;;                                              statement's variables; combines with 'with-defs [n]
 (define (display-proof name pdf-path . opts)
-  (let loop ((o opts) (depth #f) (types #f) (infix *tex-infix?*))
+  (let loop ((o opts) (depth #f) (types #f) (infix *tex-infix?*) (title #f))
     (cond ((null? o)
            (if infix (tex-infix--ensure-table!))
            (fluid-let ((*proof-reader-with-defs* depth)
                        (*proof-reader-with-types* types)
-                       (*tex-infix?* infix))
+                       (*tex-infix?* infix)
+                       (*proof-reader-paper?* #t)
+                       (*proof-reader-paper-title* title)
+                       (*proof-reader-toc?* #t))
              (display-proof--to-pdf name pdf-path)))
           ;; 'infix: this printout through the optional infix layer (tex-infix.scm),
           ;; whatever (tex-infix! ...) says; 'no-infix: through the plain printer
-          ((eq? (car o) 'infix) (loop (cdr o) depth types #t))
-          ((eq? (car o) 'no-infix) (loop (cdr o) depth types #f))
+          ((eq? (car o) 'infix) (loop (cdr o) depth types #t title))
+          ((eq? (car o) 'no-infix) (loop (cdr o) depth types #f title))
           ((eq? (car o) 'with-defs)
            (if (and (pair? (cdr o)) (number? (cadr o)))
-               (loop (cddr o) (cadr o) types infix)
-               (loop (cdr o) 1 types infix)))
-          ((eq? (car o) 'with-types) (loop (cdr o) depth #t infix))
+               (loop (cddr o) (cadr o) types infix title)
+               (loop (cdr o) 1 types infix title)))
+          ((eq? (car o) 'with-types) (loop (cdr o) depth #t infix title))
+          ;; 'title TEXT: the paper's title in place of the theorem's name
+          ((eq? (car o) 'title)
+           (if (not (and (pair? (cdr o)) (string? (cadr o))))
+               (error "display-proof: 'title wants a string after it"))
+           (loop (cddr o) depth types infix (display-proofs--title-arg (cadr o))))
           (#t (error "display-proof: unknown option" (car o))))))
 ;;; A name that is not a theorem is said to be one, with the names that contain it
 ;;; (the user typed frechet-open-mapping, a FILE name, 2026-10-21, and was told "no
@@ -2939,10 +3285,12 @@
          (tex  (string-append base ".tex"))
          (dir  (directory-namestring pdf)))
     (write-proof-reader name tex)
-    ;; twice with the definitions block: the second pass resolves its numbers (notes-72)
+    ;; twice (a third time if the log asks) with the definitions block or the table of
+    ;; contents: the later passes resolve the numbers (notes-72) and the contents
     (let ((cmd (string-append "pdflatex -interaction=nonstopmode -output-directory=" dir " " tex " > /dev/null 2>&1")))
-      (run-shell-command cmd)
-      (if *proof-reader-with-defs* (run-shell-command cmd)))
+      (if (or *proof-reader-with-defs* *proof-reader-toc?*)
+          (proof-reader--latex-passes! cmd (string-append base ".log"))
+          (run-shell-command cmd)))
     (cond ((file-exists? (string-append base ".pdf")) (string-append base ".pdf"))
           (else (display ";; display-proof: pdflatex produced no PDF (is it installed?); the TeX is ")
                 (display tex) (newline)
@@ -2973,31 +3321,42 @@
 ;;; requested records withheld (display-proof--run-file!).  Nothing is written
 ;;; before every proof has run and every body is rendered.
 ;;; =======================================================================
-(define display-proofs--option-words '(pdf with-defs with-types infix no-infix))
+(define display-proofs--option-words '(pdf with-defs with-types infix no-infix title))
+
+;; a title given as "" (the Emacs prompt left empty) is no title: the default stands
+(define (display-proofs--title-arg s)
+  (if (string-null? (string-trim s)) #f s))
 
 (define (display-proofs . args)
   (let split ((a args) (names '()))
     (cond ((or (null? a) (memq (car a) display-proofs--option-words))
-           (let loop ((o a) (pdf #f) (depth 1) (types #f) (infix *tex-infix?*))
+           (let loop ((o a) (pdf #f) (depth 1) (types #f) (infix *tex-infix?*) (title #f))
              (cond ((null? o)
                     (if (not (and (exact-nonnegative-integer? depth) (>= depth 1)))
                         (error "display-proofs: the definitions depth must be 1 or more:" depth))
                     (if infix (tex-infix--ensure-table!))
                     (fluid-let ((*proof-reader-with-defs* depth)
                                 (*proof-reader-with-types* types)
-                                (*tex-infix?* infix))
+                                (*tex-infix?* infix)
+                                (*proof-reader-paper?* #t)
+                                (*proof-reader-paper-title* title))
                       (display-proofs--to-pdf (reverse names) pdf)))
                    ((eq? (car o) 'pdf)
                     (if (not (and (pair? (cdr o)) (string? (cadr o))))
                         (error "display-proofs: 'pdf wants a path string after it"))
-                    (loop (cddr o) (cadr o) depth types infix))
-                   ((eq? (car o) 'infix) (loop (cdr o) pdf depth types #t))
-                   ((eq? (car o) 'no-infix) (loop (cdr o) pdf depth types #f))
+                    (loop (cddr o) (cadr o) depth types infix title))
+                   ;; 'title TEXT: the paper's title in place of the default
+                   ((eq? (car o) 'title)
+                    (if (not (and (pair? (cdr o)) (string? (cadr o))))
+                        (error "display-proofs: 'title wants a string after it"))
+                    (loop (cddr o) pdf depth types infix (display-proofs--title-arg (cadr o))))
+                   ((eq? (car o) 'infix) (loop (cdr o) pdf depth types #t title))
+                   ((eq? (car o) 'no-infix) (loop (cdr o) pdf depth types #f title))
                    ((eq? (car o) 'with-defs)
                     (if (and (pair? (cdr o)) (number? (cadr o)))
-                        (loop (cddr o) pdf (cadr o) types infix)
-                        (loop (cdr o) pdf 1 types infix)))
-                   ((eq? (car o) 'with-types) (loop (cdr o) pdf depth #t infix))
+                        (loop (cddr o) pdf (cadr o) types infix title)
+                        (loop (cdr o) pdf 1 types infix title)))
+                   ((eq? (car o) 'with-types) (loop (cdr o) pdf depth #t infix title))
                    (else (error "display-proofs: unknown option" (car o))))))
           ;; a list of names is accepted too: (display-proofs '(a b c) 'pdf "x.pdf")
           ((and (pair? (car a)) (list? (car a))) (split (cdr a) (append (reverse (car a)) names)))
@@ -3143,22 +3502,23 @@
          (prs (sort (filter proved-elsewhere? props)
                     (lambda (a b) (< (hash-table-ref/default idx a 1000000000)
                                      (hash-table-ref/default idx b 1000000000)))))
-         (pnote (proof-reader--primitive-note (list source defs))))
+         (pnote (string-append (proof-reader--primitive-note (list source defs))
+                              (proof-reader--types-note (list source defs)))))
     (fluid-let ((*proof-reader-numbered* #t))
       (cons
        (string-append
         (if (pair? defs)
-            (string-append "\\section*{Definitions}\n"
+            (string-append (proof-reader--section "Definitions")
                            (if (proof-reader--has-numeral? source) proof-reader--numeral-note "")
                            pnote
                            (apply string-append
                                   (map (lambda (d) (string-append (proof-reader--definition-tex d)
                                                                   (proof-reader--remarks-tex (car d))))
                                        defs)))
-            (if (string=? pnote "") "" (string-append "\\section*{Notation}\n" pnote)))
+            (if (string=? pnote "") "" (string-append (proof-reader--section "Notation") pnote)))
         (if (pair? props)
             (string-append
-             "\\section*{Results used without proof here}\n"
+             (proof-reader--section "Results used without proof here")
              "\\noindent The proofs below cite these results; this paper states them and does not prove them.\n"
              (if (pair? axs)
                  (string-append "\\par\\medskip\\noindent\\emph{Axioms and definitional facts.}\\par\n"
@@ -3219,7 +3579,8 @@
                           names))
            (order (display-proofs--order names (map (lambda (r) (cons (car r) (caddr r))) rendered)))
            (items (map (lambda (n) (assq n rendered)) order))
-           (pre (fluid-let ((*proof-reader-instance-index* (proof-reader--instance-index)))
+           (pre (fluid-let ((*proof-reader-instance-index* (proof-reader--instance-index))
+                            (*proof-reader-toc?* #t))
                   (display-proofs--preamble items)))
            (p-names (cadr pre))
            (remarks (caddr pre))
@@ -3231,11 +3592,11 @@
                                      (substring p k (string-length p))))))
       (string-append
        doc-pre
-       "\\begin{center}{\\Large\\bfseries "
-       (if (null? (cdr order))
-           (proof-tex--escape-tt (symbol->string (car order)))
-           (string-append "Proofs of " (number->string (length order)) " theorems"))
-       "}\\end{center}\n\n"
+       (proof-reader--title-tex
+        (if (null? (cdr order))
+            (proof-tex--escape-tt (symbol->string (car order)))
+            (string-append "Proofs of " (number->string (length order)) " theorems")))
+       proof-reader--toc-tex
        (if (null? (cdr order))
            ""
            (string-append "\\noindent In this order, each after the theorems its proof needs: "
@@ -3249,12 +3610,24 @@
                            ", ")
                           ".\n\n"))
        (display-proofs--retarget (car pre) order p-names remarks)
-       (if (null? (cdr order)) "\\section*{The theorem}\n" "\\section*{The theorems}\n")
+       ;; one section per theorem, in the table of contents and the PDF bookmarks
        (proof-tex--join
-        (map (lambda (it) (display-proofs--retarget (display-proofs--theorem-body (car it) (cadr it))
-                                                    order p-names remarks))
-             items)
-        "\n\\bigskip\n\n")
+        (let loop ((l items) (j 1) (acc '()))
+          (if (null? l)
+              (reverse acc)
+              (let* ((it (car l))
+                     (nm (symbol->string (car it)))
+                     (head (fluid-let ((*proof-reader-toc?* #t))
+                             (proof-reader--section
+                              (string-append "Theorem " (number->string j) " (\\texttt{" (proof-tex--escape-tt nm) "})")
+                              (string-append "Theorem " (number->string j) " (" (proof-reader--pdf-text nm) ")")))))
+                (loop (cdr l) (+ j 1)
+                      (cons (string-append
+                             head
+                             (display-proofs--retarget (display-proofs--theorem-body (car it) (cadr it))
+                                                       order p-names remarks))
+                            acc)))))
+        "\n")
        "\\end{document}\n"))))
 
 (define (display-proofs--to-pdf names pdf-path)
@@ -3274,10 +3647,10 @@
       (call-with-output-file tex (lambda (port) (write-string tex-text port)))
       ;; an old PDF at the path must not pass for this one
       (if (file-exists? out) (delete-file out))
-      ;; twice: the second pass resolves the numbers (Definition k, Pi, Theorem j)
+      ;; twice, a third time if the log asks: the later passes resolve the numbers
+      ;; (Definition k, Pi, Theorem j) and the table of contents
       (let ((cmd (string-append "pdflatex -interaction=nonstopmode -output-directory=" dir " " tex " > /dev/null 2>&1")))
-        (run-shell-command cmd)
-        (run-shell-command cmd))
+        (proof-reader--latex-passes! cmd (string-append base ".log")))
       (cond ((file-exists? out) out)
             (else (display ";; display-proofs: pdflatex produced no PDF (is it installed?); the TeX is ")
                   (display tex) (newline)

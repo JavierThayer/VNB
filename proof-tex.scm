@@ -334,7 +334,15 @@
     (qq      . "$\\mathbb{Q}$ -- the rationals")
     (zz      . "$\\mathbb{Z}$ -- the integers")
     (cc      . "$\\mathbb{C}$ -- the complex numbers")
-    (ord     . "$\\mathrm{Ord}$ -- the ordinals")
+    (ord     . "$\\mathbb{O}$ -- the ordinals")
+    (rr-star . "$\\overline{\\mathbb{R}}$ -- the extended reals, $[-\\infty, +\\infty]$")
+    (rr-pos-star . "$\\overline{\\mathbb{R}}_{\\geq 0}$ -- the nonnegative extended reals, $[0, +\\infty]$")
+    (fp      . "$\\mathbb{F}_{p,\\mathrm{r}}$ -- the ring $\\mathbb{Z}/p\\mathbb{Z}$ (a field for $p$ prime); its carrier is the set $\\mathbb{F}_{p}$")
+    (qp      . "$\\mathbb{Q}_{p,\\mathrm{ms}}$ -- the $p$-adic numbers as a metric space, the completion of $\\mathbb{Q}$ under $|\\cdot|_p$")
+    (qp-field . "$\\mathbb{Q}_{p,\\mathrm{nf}}$ -- the $p$-adic numbers as a normed field; its carrier is the set $\\mathbb{Q}_{p}$")
+    (qq-padic . "$\\mathbb{Q}^{(p)}_{\\mathrm{nf}}$ -- $\\mathbb{Q}$ with the $p$-adic absolute value, a normed field (not complete; its completion is $\\mathbb{Q}_{p,\\mathrm{ms}}$)")
+    (qq-nv   . "$\\mathbb{Q}^{(f)}_{\\mathrm{nf}}$ -- $\\mathbb{Q}$ with the norm $f$, a normed field")
+    (zp      . "$\\mathbb{Z}_{p}$ -- the $p$-adic integers")
     (empty-set . "$\\emptyset$ -- the empty set")
     (in      . "$\\in$ -- set membership")
     (subset  . "$\\subseteq$ -- subset")
@@ -369,11 +377,19 @@
                 entries)
            (list "\\end{itemize}\n\n"))))))
 
+;; A structure over a number set (tex-output.scm, *tex-structure-tags*): its tagged
+;; form, its name and what the tag says.
+(define (proof-tex--structure-doc s)
+  (let ((r (tex-structure-reading s)))
+    (string-append "$" (car r) "$ -- \\texttt{" (proof-tex--escape-tt (symbol->string s))
+                   "}, " (caddr r) " with carrier $" (expr->tex (cadddr r)) "$")))
+
 ;; Itemised glossary of the notation used: known glyphs from the notation
 ;; table, plus any application head that is a registered definition (pointed at
 ;; the Definitions reference, which carries its full defining formula).
 (define (proof-tex--notation-glossary syms heads)
-  (let* ((noted (filter (lambda (s) (assq s *proof-tex-notation-doc*)) syms))
+  (let* ((noted (append (filter (lambda (s) (assq s *proof-tex-notation-doc*)) syms)
+                        (filter (lambda (s) (and (symbol? s) (tex-structure-reading s))) syms)))
          (defs  (map car (library-definitions *library*)))
          (defheads (filter (lambda (h) (and (memq h defs)
                                             (not (assq h *proof-tex-notation-doc*))))
@@ -384,7 +400,10 @@
           "\\subsection*{Notation}\n\\begin{itemize}\n"
           (append
            (map (lambda (s)
-                  (string-append "\\item " (cdr (assq s *proof-tex-notation-doc*)) "\n"))
+                  (string-append "\\item "
+                                 (cond ((assq s *proof-tex-notation-doc*) => cdr)
+                                       (else (proof-tex--structure-doc s)))
+                                 "\n"))
                 noted)
            (map (lambda (h)
                   (string-append

@@ -125,7 +125,8 @@
                               (memq (car (cadr d)) names)
                               (begin (for-each (lambda (ax) (consume! (car ax))) (cdr d))
                                      (list 'definition (car d)
-                                           (proof-reader--definition-tex-1 (car d) (cons 'axioms (cdr d)))))))
+                                           (lb--ragged
+                                            (proof-reader--definition-tex-1 (car d) (cons 'axioms (cdr d))))))))
                        defl)))
          (functoids
           (if (not home?) '()
@@ -135,7 +136,8 @@
                            (and reg (not (lookup-view-as h)) (pair? (cddr reg))
                                 (equal? (library-rel-of-path (caddr reg)) rel)
                                 (list 'definition h
-                                      (proof-reader--definition-tex-1 h (list 'functoid (car reg) (cadr reg)))))))
+                                      (lb--ragged
+                                       (proof-reader--definition-tex-1 h (list 'functoid (car reg) (cadr reg))))))))
                        (hash-table-keys *functoid-registry*)))))
          (other-defs
           (filter (lambda (e) e)
@@ -179,9 +181,17 @@
             (lb--sort-by-text rel other-defs cadr)
             axioms assumptions props)))
 
+;;; A definition set RAGGED RIGHT (BOOK-BREAK, 2026-12-09).  The reader's definition
+;;; paragraph is `Definition (name).\; $f(x) :=$ $body$': its first line has two or three
+;;; interword spaces, so breaking after `:=' would stretch them past any tolerance, and TeX
+;;; set head and body on one overfull line instead (24 Overfull \hbox, up to 72 pt).
+;;; Ragged right makes that break free; the displays inside are unaffected.
+(define (lb--ragged tex)
+  (string-append "{\\raggedright\n" tex "\\par}\n"))
+
 (define lb--macro-block
   (string-append
-   "\\providecommand{\\vnbstructdef}[2]{\\par\\medskip\\noindent\\textbf{Structure definition} (\\texttt{#1}).\\par\\nopagebreak#2\\par}\n"
+   "\\providecommand{\\vnbstructdef}[2]{\\par\\medskip\\noindent\\textbf{Structure definition} (\\texttt{#1}).\\par\\nopagebreak{\\raggedright #2\\par}}\n"
    "\\providecommand{\\vnbdef}[2]{\\par\\medskip\\noindent\\textbf{Definition} (\\texttt{#1}).\\par\\nopagebreak#2\\par}\n"
    "\\providecommand{\\vnbaxiom}[2]{\\par\\medskip\\noindent\\textbf{Axiom} (\\texttt{#1}).\\par\\nopagebreak#2\\par}\n"
    "\\providecommand{\\vnbassume}[3]{\\par\\medskip\\noindent\\textbf{Assumption} (\\texttt{#1}; warrant: #2).\\par\\nopagebreak#3\\par}\n"
@@ -372,6 +382,17 @@
                       (if (= j 0) "?" (substring ref 0 j))
                       (word (+ j 1)))))))))
 
+;;; rows for results the notes do not number carry a ref "unnumbered-..." (a key, not a
+;;; number); the book prints them as "(unnumbered, \S SEC)" or "(unnumbered)" instead
+(define lbn--unnumbered-chapter "Results without a number in the notes")
+(define (lbn--unnumbered-ref? ref) (string-prefix? "unnumbered-" ref))
+(define (lbn--ref-display v)
+  (if (lbn--unnumbered-ref? (lbn--e-ref v))
+      (if (vector-ref v 11)                       ; has-section?
+          (string-append "(unnumbered, \\S\\," (mt--escape-tex (lbn--e-sec v)) ")")
+          "(unnumbered)")
+      (mt--escape-tex (lbn--e-ref v))))
+
 ;;; one entry as a vector:
 ;;;  0 index  1 doc  2 ref  3 kind  4 title  5 home names  6 elsewhere  7 definitions+companions
 ;;;  8 status  9 chapter  10 section key  11 has-section?  12 notes statement  13 all names
@@ -380,8 +401,12 @@
          (else-names (mt--list e 'home-elsewhere))
          (home (filter (lambda (n) (and (book? n) (not (memq n else-names)))) names))
          (ref (mt--string e 'ref ""))
-         (chap (lbn--chapter-of-ref ref))
-         (sec (mt--string e 'section #f)))
+         (sec (mt--string e 'section #f))
+         ;; a row the notes do not number (ref "unnumbered-..."): its chapter comes from its
+         ;; section; without a section it goes to the document's one chapter of such results
+         (chap (if (lbn--unnumbered-ref? ref)
+                   (if sec (lbn--chapter-of-ref sec) lbn--unnumbered-chapter)
+                   (lbn--chapter-of-ref ref))))
     (vector i (mt--string e 'doc "unknown") ref (mt--one e 'kind 'theorem) (mt--string e 'title "")
             home else-names (append (mt--list e 'definitions) (mt--list e 'companions))
             (mt--one e 'status (mt--status-of-names names)) chap (or sec chap) (and sec #t)
@@ -687,10 +712,14 @@
 
 (define (lbn--label v) (string-append "nb:" (number->string (lbn--e-index v))))
 
+;;; A lemma at DEPTH is set 18 pt per level to the right (\vnbpropat's \leftmargin), so its
+;;; rows get about 4 glyphs fewer per level (BOOK-BREAK, 2026-12-09; ~4.9 pt a glyph).
 (define (lbn--prop-tex n depth)
   (string-append "\\vnbpropat{" (number->string (* 18 (min depth lbn--max-depth))) "}{"
                  (mt--escape-tt (symbol->string n)) "}{"
-                 (mt--statement-tex (mt--formula n)) "}\n"))
+                 (fluid-let ((tex--wide-cols (- tex--wide-cols (* 4 (min depth lbn--max-depth)))))
+                   (mt--statement-tex (mt--formula n)))
+                 "}\n"))
 
 ;;; print MEMBERS (a list, any order) as a forest: a member's parent is its immediate
 ;;; dominator when that is a member too; siblings in book order
@@ -713,7 +742,7 @@
 
 (define (lbn--ref-text v this-doc)
   (string-append "\\hyperref[" (lbn--label v) "]{" (lbn--kind-word (lbn--e-kind v)) " "
-                 (mt--escape-tex (lbn--e-ref v)) "}"
+                 (lbn--ref-display v) "}"
                  (if (string=? (lbn--e-doc v) this-doc) ""
                      (string-append " (" (mt--escape-tex (mt--doc-title (lbn--e-doc v))) ")"))))
 
@@ -726,7 +755,7 @@
          (home (lbn--e-home v))
          (uses (hash-table-ref/default (lbn--plan-ref plan 'uses) (lbn--e-index v) '())))
     (display "\\vnbmajor{\\textbf{") (display (lbn--kind-word (lbn--e-kind v))) (display " ")
-    (display (mt--escape-tex (lbn--e-ref v))) (display "}")
+    (display (lbn--ref-display v)) (display "}")
     (if (not (string=? (lbn--e-title v) ""))
         (begin (display " (\\emph{") (display (mt--escape-tex (lbn--e-title v))) (display "})")))
     (display "}{") (display (lbn--label v)) (display "}\n")
@@ -835,7 +864,11 @@
 (define (lbn--write-document doc plan by-place titles)
   (let* ((idom (lbn--plan-ref plan 'idom)) (order (lbn--plan-ref plan 'order))
          (es (filter (lambda (v) (string=? (lbn--e-doc v) doc)) (lbn--plan-ref plan 'entries)))
-         (chapters (lbn--uniq (map lbn--e-chap es)))
+         (chapters (let ((cs (lbn--uniq (map lbn--e-chap es))))   ; unnumbered results last
+                     (if (member lbn--unnumbered-chapter cs)
+                         (append (filter (lambda (c) (not (string=? c lbn--unnumbered-chapter))) cs)
+                                 (list lbn--unnumbered-chapter))
+                         cs)))
          (tools (lambda (key) (hash-table-ref/default by-place key '()))))
     (display "\\part{")
     (display (mt--escape-tex (hash-table-ref/default titles (cons doc 'title) (mt--doc-title doc))))
@@ -1023,7 +1056,11 @@
 
 ;;; THE ENTRY POINT.  LAYOUT 'notes (the default since 2026-11-12) or 'by-library (the
 ;;; book as it was: one part per library, files in load order).
+;;; BOOK MODE for the whole book (BOOK-BREAK, 2026-12-09): the statements (through
+;;; `mt--statement-tex') and the definitions (the reader's renderers, `expr->tex-display')
+;;; break into rows that fit the page; see `*tex-break-wide?*' in tex-output.scm.
 (define (write-library-book-tex! out-path #!optional layout)
-  (if (and (not (default-object? layout)) (eq? layout 'by-library))
-      (lb--write-by-library! out-path)
-      (lbn--write-by-notes! out-path)))
+  (fluid-let ((*tex-break-wide?* #t))
+    (if (and (not (default-object? layout)) (eq? layout 'by-library))
+        (lb--write-by-library! out-path)
+        (lbn--write-by-notes! out-path))))

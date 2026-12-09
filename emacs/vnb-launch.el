@@ -1720,16 +1720,19 @@ argument flips that for one call."
            (message "pdflatex produced no PDF; this is the TeX it was given"))
           (t (user-error "display-proof of `%s': no file came back (prover: %s)" name res)))))
 ;;;###autoload
-(defun vnb-display-proofs (names pdf &optional with-defs external with-types)
+(defun vnb-display-proofs (names pdf &optional with-defs external with-types paper-title)
   "Typeset ONE paper with the READER-MODE proofs of NAMES: `display-proofs'.
 
 The prompts are the arguments of `(display-proofs T1 ... Tn [pdf PATH]
-[with-defs [2]] [with-types])': the theorems (several, separated by commas;
+[with-defs [2]] [with-types] [title TEXT])': the theorems (several, separated by commas;
 completion over every theorem name, as `vnb-display-proof' completes), the PDF
 file (default proofs-T1-and-N-more.pdf in ~/vnb-proofs/), the depth of the
 Definitions (the statements' defined heads, or those plus the heads of their
-definitions) and whether to add the implied types of the statements'
-variables.  The paper orders the theorems so that each comes after the ones
+definitions), whether to add the implied types of the statements'
+variables, and the paper's title (empty: the default, \"Proofs of N
+theorems\" or the theorem's name; text between $...$ is mathematics).  The
+paper has a table of contents and a first-page footnote saying VNB generated
+it.  The paper orders the theorems so that each comes after the ones
 its proof needs, cites them as \"Theorem k\", and states the results used
 without proof in a preamble (P1, P2, ...).  A certified theorem's proof file is
 run first, each file once, which may take minutes.  The PDF opens where
@@ -1748,8 +1751,10 @@ run first, each file once, which may take minutes.  The PDF opens where
                                        ".pdf")))
           (defs (completing-read "Definitions in the preamble (with-defs / with-defs 2): "
                                  '("with-defs" "with-defs 2") nil t nil nil "with-defs"))
-          (types (y-or-n-p "Add the implied types of the statements' variables? ")))
-     (list names pdf (if (equal defs "with-defs 2") 2 1) current-prefix-arg types)))
+          (types (y-or-n-p "Add the implied types of the statements' variables? "))
+          (ptitle (string-trim (read-string "Title of the paper (empty for the default): "))))
+     (list names pdf (if (equal defs "with-defs 2") 2 1) current-prefix-arg types
+           (and (not (string-empty-p ptitle)) ptitle))))
   (vnb-launch--ensure-prover)
   (when (null names) (user-error "No theorem name given"))
   (let* ((pdf  (expand-file-name pdf))
@@ -1757,7 +1762,9 @@ run first, each file once, which may take minutes.  The PDF opens where
          (_    (make-directory (file-name-directory pdf) t))
          (opts (concat (format " 'pdf %S" pdf)
                        (if (eql (or with-defs 1) 1) "" (format " 'with-defs %d" with-defs))
-                       (if with-types " 'with-types" "")))
+                       (if with-types " 'with-types" "")
+                       (if (and paper-title (not (string-empty-p paper-title)))
+                           (format " 'title %S" paper-title) "")))
          (title (if (cdr names) (format "Proofs of %d theorems" (length names)) (format "Proof of %s" (car names))))
          (_    (when (file-exists-p pdf) (ignore-errors (delete-file pdf))))
          (_    (message "VNB: display-proofs of %s (certified theorems run their files first) ..."

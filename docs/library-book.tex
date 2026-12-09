@@ -17,6 +17,12 @@
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \setcounter{tocdepth}{1}
+% the page numbers of a 3000-page book have four digits: the standard 1.55em box overfilled
+% every contents line past page 999 by 4.9pt (389 Overfull \hbox lines; BOOK-BREAK, 2026-12-09)
+\makeatletter
+\renewcommand{\@pnumwidth}{2.4em}
+\renewcommand{\@tocrmarg}{3.2em}
+\makeatother
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{2pt}
 \setlength{\emergencystretch}{3em}

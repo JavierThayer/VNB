@@ -17362,6 +17362,33 @@
                   (not (string-search-forward "Claim 1 holds by assumption." s 0))
                   #t))))))
 
+;; READER-CASES (the user, 2026-12-09: "Yes please fix it"): an elimination of a
+;; disjunction (`ai' on P or Q, here through `use-cases') prints as cases, each an indented
+;; block headed by its disjunct.  union-subset-both used to print its steps 9--13 as ONE
+;; row, "Hence x in S.  Clearly x in V and x in V.", and never named the case x in U.
+(check-true "reader: union-subset-both's or-elimination prints Case 1 (x in S) and Case 2 (x in U), not one merged row"
+  (lambda ()
+    (let* ((s (proof-reader 'union-subset-both))
+           (c1 (string-search-forward "\\textbf{Case 1}" s 0))
+           (c2 (string-search-forward "\\textbf{Case 2}" s 0))
+           ;; search from I on a copy of the tail: string-search-forward with a
+           ;; nonzero start raised "not in the correct range" on this string
+           (after (lambda (pat i)
+                    (and i (let ((j (string-search-forward pat (substring s i (string-length s)) 0)))
+                             (and j (+ i j)))))))
+      (and c1 c2 (< c1 c2)
+           (string-search-forward "\\emph{Split into cases}" s 0)
+           ;; each case's formula, in its own header
+           (let ((p1 (after "$x \\in S$" c1))) (and p1 (< p1 c2)))
+           (after "$x \\in U$" c2)
+           (not (string-search-forward "\\textbf{Case 3}" s 0))
+           ;; the merged row is gone
+           (not (string-search-forward "Clearly $x \\in V$ and $x \\in V$" s 0))
+           (not (string-search-forward "9--13" s 0))
+           ;; a case's own goal is its goal, not a side condition (the user, 2026-12-09)
+           (not (string-search-forward "side condition $x \\in V$" s 0))
+           #t))))
+
 ;; ----- implied-types (statement-types.scm), 2026-10-17
 (define st-test--stmt
   '(FORALL fld (FORALL m (IMPLIES (IS-MODULE m)
@@ -20218,6 +20245,134 @@
          ;; no dependency: the caller's order is kept
          (equal? (display-proofs--order '(card-insert seg-path-apply) '())
                  '(card-insert seg-path-apply)))))
+
+;; display-proof / display-proofs papers (the user, 2026-12-08): 'title TEXT replaces the
+;; default title (mathematics between $...$ kept, the reserved characters escaped
+;; elsewhere), the first page carries the unnumbered footnote, and the table of contents
+;; lists the sections, one per theorem in a display-proofs paper; (proof-reader ...) has
+;; neither.  Runs after the chain check above: its files have run, so this is quick.
+(check-true "display-proofs: 'title, the first-page footnote and the table of contents (one entry per theorem)"
+  (lambda ()
+    (display-proofs 'fpt-dir-deriv-add 'fpt-segment-in-open
+                    'title "Two results on $\\mathbb{R}^n$ & segments"
+                    'pdf "/tmp/vnb-suite-dps-title.pdf")
+    (display-proofs 'fpt-segment-in-open 'pdf "/tmp/vnb-suite-dps-default.pdf")
+    (display-proof 'fpt-segment-in-open "/tmp/vnb-suite-dp-title.pdf" 'with-defs 'title "One")
+    (let* ((s (dps-read-file "/tmp/vnb-suite-dps-title.tex"))
+           (d (dps-read-file "/tmp/vnb-suite-dps-default.tex"))
+           (p (dps-read-file "/tmp/vnb-suite-dp-title.tex"))
+           (toc (and (file-exists? "/tmp/vnb-suite-dps-title.toc") (dps-read-file "/tmp/vnb-suite-dps-title.toc")))
+           (note "\\footnotetext{This document was generated automatically by VNB from the proofs in its library.}")
+           (sec (lambda (j n) (string-append "\\section*{Theorem " j " (\\texttt{" n "})}")))
+           (s1 (dps-pos s (sec "1" "fpt-segment-in-open")))
+           (s2 (dps-pos s (sec "2" "fpt-dir-deriv-add")))
+           (t1 (dps-pos s "\\begin{vnbtheorem}[fpt-segment-in-open]"))
+           (t2 (dps-pos s "\\begin{vnbtheorem}[fpt-dir-deriv-add]"))
+           (plain (proof-reader 'fpt-segment-in-open)))
+      (and (dps-pos s "{\\Large\\bfseries Two results on $\\mathbb{R}^n$ \\& segments}")
+           (= 1 (length (string-search-all note s)))
+           (< (dps-pos s note) (dps-pos s "\\tableofcontents") (dps-pos s "\\section*{Definitions}"))
+           (dps-pos s "\\addcontentsline{toc}{section}{Definitions}")
+           (dps-pos s "\\addcontentsline{toc}{section}{Results used without proof here}")
+           s1 s2 t1 t2 (< s1 t1 s2 t2)
+           ;; the TOC resolved: the second pdflatex pass read the .toc the first wrote.
+           ;; Only where pdflatex ran: the exam's worker has no TeX, and there the .tex
+           ;; is written without a PDF or a .toc.
+           (or (and (not (file-exists? "/tmp/vnb-suite-dps-title.pdf"))
+                    (begin (display ";; display-proofs: toc check SKIPPED: no PDF (no pdflatex on this host)")
+                           (newline) #t))
+               (and toc (string-search-forward "Theorem 2 (\\texttt {fpt-dir-deriv-add})" toc 0)))
+           ;; the default title, the same footnote and contents
+           (dps-pos d "{\\Large\\bfseries fpt-segment-in-open}")
+           (dps-pos d note) (dps-pos d "\\tableofcontents")
+           (dps-pos d (sec "1" "fpt-segment-in-open"))
+           ;; display-proof: the title, the footnote, contents over its sections
+           (dps-pos p "{\\Large\\bfseries One}") (dps-pos p note) (dps-pos p "\\tableofcontents")
+           (dps-pos p "\\addcontentsline{toc}{section}{The main proposition}")
+           ;; the reader's own text has none of it
+           (not (dps-pos plain "footnotetext")) (not (dps-pos plain "tableofcontents"))
+           #t))))
+
+;; Blackboard bold for number SETS only (the user, 2026-12-08); a structure over a number
+;; set prints as the set with a roman tag (tex-output.scm, *tex-structure-tags*), decided
+;; from the name and the definition: cc-ms = [cc, ...] is C_ms, rr-nvs = [R, rr, ...] is
+;; R_nvs; cc-exp (a function) and rr-bounded-ms (bdd-metric(rr-ms), not a tuple) are not
+;; tagged.  FP, QP, QP-FIELD take the index first; the carriers of FP(p) and QP-FIELD(p) are
+;; the sets F_p and Q_p, PTS(QP p) is not (a theorem, not the definition).  The reader's
+;; Notation paragraph lists the tags a printout uses and says what O is.
+(check-true "number sets in the blackboard font, structures over them with a roman tag; the Notation paragraph lists the tags"
+  (lambda ()
+    (let ((t (lambda (e s) (string=? (expr->tex e) s)))
+          (note (proof-reader--types-note
+                 '(list (in x ord) (is-continuous cc-ms rr-ms f) (= (carr (qp-field p)) (fp p)) cc-exp (is-field (qp-field p))))))
+      (and (t 'cc "\\mathbb{C}")
+           (t 'cc-ms "\\mathbb{C}_{\\mathrm{ms}}")
+           (t 'cc-normed-field "\\mathbb{C}_{\\mathrm{nf}}")
+           (t 'rr-field "\\mathbb{R}_{\\mathrm{f}}")
+           (t 'zz-ring "\\mathbb{Z}_{\\mathrm{r}}")
+           (t 'rr-nvs "\\mathbb{R}_{\\mathrm{nvs}}")
+           (t 'rr-pos-star-add-monoid "\\overline{\\mathbb{R}}_{\\geq 0,\\mathrm{am}}")
+           (t 'cc-exp "\\operatorname{cc\\text{-}exp}")
+           (t 'rr-bounded-ms "\\operatorname{rr\\text{-}bounded\\text{-}ms}")
+           (t '(fp p) "\\mathbb{F}_{p,\\mathrm{r}}")
+           (t '(qp p) "\\mathbb{Q}_{p,\\mathrm{ms}}")
+           ;; 12-09 (the user): QP-FIELD(p) is a normed field, tag nf (was f)
+           (t '(qp-field p) "\\mathbb{Q}_{p,\\mathrm{nf}}")
+           (t '(zp p) "\\mathbb{Z}_{p}")
+           (t '(carr (fp p)) "\\mathbb{F}_{p}")
+           (t '(carr (qp-field p)) "\\mathbb{Q}_{p}")
+           (t '(pts (qp p)) "\\operatorname{pts}(\\mathbb{Q}_{p,\\mathrm{ms}})")
+           (t '(carr zz-ring) "\\operatorname{carr}(\\mathbb{Z}_{\\mathrm{r}})")
+           (string-search-forward "$\\mathbb{O}$ is the class of the ordinals" note 0)
+           (string-search-forward "$\\mathrm{ms}$, a metric space ($\\mathbb{C}_{\\mathrm{ms}}$ is \\texttt{cc-ms})" note 0)
+           (string-search-forward "$\\mathrm{nf}$, a normed field ($\\mathbb{Q}_{p,\\mathrm{nf}}$ is \\texttt{qp-field}$(p)$)" note 0)
+           (string-search-forward "$\\mathrm{r}$, a ring ($\\mathbb{F}_{p,\\mathrm{r}}$ is \\texttt{fp}$(p)$)" note 0)
+           ;; one row per tag (rr-ms adds no second ms row); no row for an untagged name
+           (= 1 (length (string-search-all "\\mathrm{ms}$," note)))
+           (not (string-search-forward "cc-exp" note 0))
+           (string=? (proof-reader--types-note '(list (in x nn) (= y 0))) "")
+           ;; F_p, the carrier, is a set: no tag row
+           (string=? (proof-reader--types-note '(list (in x (carr (fp p))))) "")
+           ;; the numeral note keeps N in O
+           (string-search-forward "$\\mathbb{N} \\subseteq \\mathbb{O}$" proof-reader--numeral-note 0)
+           #t))))
+
+;;; Notation follow-ups (the user, 2026-12-09): QP-FIELD(p) prints with the tag nf; QQ-PADIC(p)
+;;; and QQ-NV(f), the normed fields on Q itself (not complete), print with the index as a
+;;; SUPERSCRIPT so that they cannot be read as the completion Q_p; PTS(QP p) is unchanged.
+(check-true "notation 12-09: Q_{p,nf}; Q^{(p)}_{nf} and Q^{(f)}_{nf} for qq-padic / qq-nv; pts(Q_{p,ms}) unchanged"
+  (lambda ()
+    (let ((t (lambda (e s) (string=? (expr->tex e) s)))
+          (note (proof-reader--types-note '(list (is-normed-field (qq-nv f)))))
+          (gloss (lambda (h) (cdr (assq h *proof-tex-notation-doc*)))))
+      (and (t '(qp-field p) "\\mathbb{Q}_{p,\\mathrm{nf}}")
+           (t '(qq-padic p) "\\mathbb{Q}^{(p)}_{\\mathrm{nf}}")
+           (t '(qq-nv f) "\\mathbb{Q}^{(f)}_{\\mathrm{nf}}")
+           (t '(carr (qp-field p)) "\\mathbb{Q}_{p}")
+           (t '(pts (qp p)) "\\operatorname{pts}(\\mathbb{Q}_{p,\\mathrm{ms}})")
+           (string-search-forward "$\\mathrm{nf}$, a normed field ($\\mathbb{Q}^{(f)}_{\\mathrm{nf}}$ is \\texttt{qq-nv}$(f)$)" note 0)
+           (string-search-forward "\\mathbb{Q}_{p,\\mathrm{nf}}" (gloss 'qp-field) 0)
+           (string-search-forward "\\mathbb{Q}^{(p)}_{\\mathrm{nf}}" (gloss 'qq-padic) 0)
+           (string-search-forward "\\mathbb{Q}^{(f)}_{\\mathrm{nf}}" (gloss 'qq-nv) 0)
+           #t))))
+
+;;; BOOK-BREAK (2026-12-09): the book's printer breaks wide statements (tex-output.scm,
+;;; *tex-break-wide?*, bound by the library book and major-theorems writers only).  Off, a
+;;; wide list literal stays on one row as it always did (the reader, display-proof); on, it
+;;; breaks into rows, and mt--statement-tex sets the rows as \vnbstmtrows / \vnbrow.
+(check-true "book mode breaks a wide list literal into rows; off, the display is unchanged"
+  (lambda ()
+    (let* ((e (list '= 'x (cons 'list (map (lambda (i) (string->symbol (string-append "long-element-name-" (number->string i))))
+                                           '(1 2 3 4 5 6 7 8 9 10 11 12)))))
+           (off (expr->tex-display e))
+           (on (fluid-let ((*tex-break-wide?* #t)) (expr->tex-display e)))
+           (stmt (mt--statement-tex e)))
+      (and (not *tex-break-wide?*)
+           (not (string-search-forward "\\begin{array}" (expr->tex-display (caddr e)) 0))
+           (string-search-forward "\\begin{array}" on 0)
+           (> (length (string-search-all " \\\\ " on)) (length (string-search-all " \\\\ " off)))
+           (string-search-forward "\\vnbstmtrows{\\vnbrow{" stmt 0)
+           #t))))
 
 (display "=== SUMMARY: ")
 (display *pass-count*) (display " passed, ")
