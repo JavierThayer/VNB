@@ -189,6 +189,22 @@ pull_slice() { # pull_slice K WORKER PORT [SUBDIR ...]  (default: certificates c
   return $rc
 }
 
+# ---- disk space on the primary (USER 12-10 "check space").  On 2026-12-10 the primary's disk
+# was full when the slices ended: every pull failed with ENOSPC, slice-3/4.out were written EMPTY,
+# and the night failed after all four slices had passed.  Below NEED GB free the run stops HERE,
+# with the numbers, before any worker time is spent or any pull writes.  Nothing is deleted or
+# moved here: vnb-exam-prune (cron 05:40Z) moves old runs to worker-05.  VNB_EXAM_NEED_GB overrides
+# NEED (a test with a fake threshold).
+space_check() { # space_check NEED_GB WHERE
+  local need=${VNB_EXAM_NEED_GB:-$1} where=$2 free
+  free=$(df -BG --output=avail / | tail -1 | tr -dc 0-9)
+  if [ "$free" -ge "$need" ]; then say "disk: $free GB free on the primary before $where (need $need)"; return 0; fi
+  say "FAIL: disk: $free GB free on the primary before $where, need $need GB; free space (vnb-exam-prune), then rerun or --resume $RUN"
+  record failed "disk: $free GB free before $where, need $need"
+  exit 2
+}
+[ -z "$RESUME" ] && space_check 8 "the night"
+
 if [ -n "$RESUME" ]; then
 # ---- resume: wake the workers, read the slices' rows back, go to step 4
   say "resume $RUN from step 4 on $WORKERS"
@@ -344,6 +360,7 @@ done
 say "all $N slices passed: longest $WALL s, sum $SUMW s"
 fi   # resume
 
+space_check 5 "the pull"   # products are still on the workers: free space, then --resume
 # ---- 4. pull and merge
 for k in $(seq 1 $N); do
   [ -f "$RUN/slice-$k/exam-slice/manifest.tsv" ] && continue
