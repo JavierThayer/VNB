@@ -875,6 +875,49 @@ contains a short file of first-order axioms, the set-formation operations
 of the kernel, and the axioms that give the class $\mathtt{tuples}$ its
 meaning.  This section lists them by kind and says where each lives.
 
+\subsection*{No axiom schemas}
+\label{sec:no-schemas}\index{axiom schema}
+
+VNB installs no axiom schema.  Every axiom of the trusted base is one
+closed formula.  A principle that a first-order presentation states as a
+schema, one axiom for each formula, takes one of the forms below.
+
+\emph{One axiom over classes.}  VNB quantifies over classes, so a schema
+whose formula only names a collection becomes one axiom with a class
+variable.  Replacement is the axiom \texttt{image-set}: the image of a set
+under a class function is a set (\texttt{structure-library/injection.scm}).
+Induction on $\mathtt{nn}$ is the axiom \texttt{nn-induction}, and
+transfinite induction is the axiom \texttt{transfinite-induction}
+(Section~\ref{sec:ord-induction}); each quantifies over a class.  Principles
+of the same form, such as induction over tuples
+(Section~\ref{sec:list-recursion}), are theorems.
+
+\emph{A kernel operation.}  Where a formula must enter, it enters through
+an inference rule.  The rule applies to every formula of the required
+shape, and a checker verifies each application.  These rules are
+separation, class comprehension and indexed union (below), the description
+and lambda rules, substitution of equals (\texttt{eq-subst}), and the three
+induction rules behind the commands \texttt{(ni)}, \texttt{(tfi)} and
+\texttt{(tfi3)}, which apply induction to the formula of the goal.  The
+logic itself is natural deduction, so the logical axiom schemas of a
+Hilbert-style system have no counterpart: their work is done by kernel
+operations as well (Section~\ref{sec:kernel-boundary}).
+
+\emph{Predicativity.}  The rules that form a class from a formula
+(comprehension, separation, indexed union, \texttt{vnb-lambda}) and the
+three induction rules accept the formula only when each of its quantifiers
+ranges over sets, read through the definitions of defined heads (design
+specification DS-38).  For such formulas NBG proves comprehension from its
+finitely many axioms, so every instance the kernel admits is a theorem of
+NBG.
+
+\emph{Schema variables in rewriting.}  A macete
+(Section~\ref{sec:macetes}) has schema variables that match any term.  This
+is the instantiation of one installed formula, not an axiom schema: the
+kernel checks each rewrite against the theorem or definition it is read
+from.  The unfolding of a \texttt{def-functoid} is schematic in the same
+sense (design specification DS-34).
+
 \subsection*{The axioms of \texttt{theorem-library/axioms.scm}}
 
 The file is loaded with provenance \texttt{primitive}
