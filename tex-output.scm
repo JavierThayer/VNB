@@ -407,7 +407,7 @@
                   ((and (not (cdr (car gs))) (pair? (cdr gs)) (cdr (cadr gs)))
                    ;; bare group, typed group next: one string, the quantifier reopened
                    (merge (cddr gs)
-                          (cons (string-append (car (car gs)) ".\; " head (car (cadr gs))) out)))
+                          (cons (string-append (car (car gs)) ".\\; " head (car (cadr gs))) out)))
                   (#t (merge (cdr gs) (cons (car (car gs)) out)))))
           (let* ((dom (cdr (car bs)))
                  (take (let grab ((rest bs) (vars '()))
@@ -481,9 +481,15 @@
        (equal? (tex--fold (cadr e)) (tex--fold (caddr e)))))
 
 (define (expr->tex e0)
-  (if (and *tex-fold?* (tex--fold-collapses? e0))
-      (fluid-let ((*tex-fold?* #f)) (tex--expr->tex-1 e0))
-      (tex--expr->tex-1 e0)))
+  (cond
+   ;; a matrix position (MATNOT, 2026-12-10; the tables are beside the MAT special): a
+   ;; matrix written out prints as a pmatrix, and the position ends here either way
+   (*tex-matrix-position?*
+    (fluid-let ((*tex-matrix-position?* #f))
+      (if (tex--matrix-literal? e0) (tex--pmatrix e0) (expr->tex e0))))
+   ((and *tex-fold?* (tex--fold-collapses? e0))
+    (fluid-let ((*tex-fold?* #f)) (tex--expr->tex-1 e0)))
+   (else (tex--expr->tex-1 e0))))
 ;;; THE OPTIONAL INFIX LAYER (tex-infix.scm; the user, 2026-11-12/14).  OFF by default, and
 ;;; while it is off nothing below changes: `tex--expr->tex-1' is the plain printer and an
 ;;; application's arguments are rendered by `expr->tex' as before.  When it is ON,
@@ -587,8 +593,16 @@
           => (lambda (tmpl) (tex--template-fill tmpl args)))
          ;; binary infix (parenthesised; over-paren is acceptable in MVP)
          ((assq op *tex-binop-table*)
-          (let ((sep (cdr (assq op *tex-binop-table*))))
-            (string-append "(" (tex--string-join (map expr->tex args) sep)
+          (let ((sep (cdr (assq op *tex-binop-table*)))
+                ;; IN / = with a side in a matrix position (MATNOT)
+                (pos (tex--relation-matrix-sides op args)))
+            (string-append "("
+                           (tex--string-join
+                            (if (or (car pos) (cadr pos))
+                                (list (tex--in-matrix-position (car pos) (lambda () (expr->tex (car args))))
+                                      (tex--in-matrix-position (cadr pos) (lambda () (expr->tex (cadr args)))))
+                                (map expr->tex args))
+                            sep)
                            ")")))
          ;; specially-rendered operators (NOT, CARD, PAIR, FUN, ...)
          ((assq op *tex-special-table*)
@@ -596,7 +610,7 @@
          ;; default: application  (f a b c) -> f(a, b, c)
          (else
           (string-append (tex--head->tex op) "("
-                         (tex--string-join (map tex--app-arg->tex args) ", ")
+                         (tex--string-join (tex--app-args->tex op args) ", ")
                          ")")))))
     (else
      (string-append "\\text{?}\\{"
@@ -677,15 +691,139 @@
                             (tex--app-arg->tex (cadr a)) "}"))
             (else (tex--default-app 'carr args))))))
 
+;;; --- MATRICES (MATNOT, the user, 2026-12-10) ------------------------------
+;;; MAT(m, n, S) is \mathrm{Mat}_{m \times n}(S).  MAT-RING(A, n), the ring 6-tuple, is
+;;; \mathbb{M}_n(A); its carrier, MAT(n, n, CARR(A)) -- exactly that shape: the two
+;;; dimensions the same term, the set CARR of something -- is plain M_n(A).  The rule of
+;;; L^p: the structure gets the special font, the carrier is plain.
+;;; A matrix written out, a LIST of LISTs with equal rows (at least one row of at least
+;;; one entry), prints as \begin{pmatrix} a & b \\ c & d \end{pmatrix} ONLY in a matrix
+;;; position: a matrix slot of a head in `*tex-matrix-slots*', the element side of IN
+;;; whose set side is a matrix set (`tex--matrix-set?'), the other side of an = whose
+;;; one side is a matrix-valued application (`*tex-matrix-valued*').  Everywhere else a
+;;; list of lists keeps its brackets.  The position is passed DOWN as the fluid
+;;; `*tex-matrix-position?*', bound #t around ONE argument and cleared by the first
+;;; printer entry that sees it (`expr->tex', `tex--lines'), so it never reaches a subterm.
+
+;;; head -> its matrix slots (1-based).  Read off the definitions: a parameter that the
+;;; body reads by ENTRY / SIZE, multiplies by MATMUL or asserts IN MAT(...), and the heads
+;;; built on those (DET, ADJ, MAT-POWER, ...).
+(define *tex-matrix-slots*
+  '((entry 1) (size 1)
+    (matmul 2 3) (matadd 2 3) (matneg 2) (matscale 3)
+    (mat-power 3) (mat-poly-eval 4) (krylov-mat 3 4) (zpoly-alg 3)
+    (mat-map 4) (mat-act 3 4) (matact 2 3) (lincomb 3 4) (map-seq 3) (spans 3)
+    (det 3) (adj 3) (minor 1) (sdet 4) (submat 1) (submatrix 1) (transpose 1) (block 1)
+    (border 3) (snoc-col 1) (snoc-row 1) (col-of 1) (col-as-row 1)
+    (char-mat 2) (cmat-re 2) (cmat-im 2) (cn-matact 2) (rn-matact 2) (rmat-inv 2)
+    (gauss-phi-mat 3) (gauss-phi-cmat 3) (sqrt-det-h 2) (mat-lft 1)
+    (mat-equiv 4 5) (elem-equiv 4 5) (col-equiv 3 4) (col-step-row 3)
+    (is-invertible-mat 3) (is-diagonal 4) (smith-staircase 4) (is-column-step 4)
+    (is-lower-triangular 3) (is-upper-triangular 3) (is-symmetric-mat 2)
+    (is-orthogonal-mat 2) (is-hplus-mat 2) (is-hplus-diag 3 4) (is-irreducible-mat 3)
+    (is-power-bounded-by 3) (is-mat-bound 4) (is-mat-close 4 5) (is-matrix-of 3 5)
+    (is-fin-ext 5) (is-norm-data 4 5 6) (is-principal-sequence 4 5)))
+
+;;; heads whose value is a matrix (the other side of an = with one of these is a matrix
+;;; position)
+(define *tex-matrix-valued*
+  '(matmul matadd matneg matscale matof zeromat identmat matunit unitrow mat-power
+    mat-poly-eval krylov-mat transpose block snoc-col snoc-row submat submatrix minor
+    adj border char-mat cmat-re cmat-im rmat-inv rdiagmat diag-mat cc-matrix-of op-mat
+    mult-mat mat-map))
+
+(define *tex-matrix-position?* #f)
+
+(define (tex--matrix-slot? head k)
+  (let ((r (and (symbol? head) (assq head *tex-matrix-slots*))))
+    (and r (memv k (cdr r)) #t)))
+
+;; a set of matrices: MAT(...), MATRIX(S), CARR(MAT-RING(A, n))
+(define (tex--matrix-set? s)
+  (and (pair? s)
+       (or (memq (car s) '(mat matrix))
+           (and (eq? (car s) 'carr) (pair? (cdr s)) (pair? (cadr s))
+                (eq? (car (cadr s)) 'mat-ring)))
+       #t))
+
+(define (tex--matrix-valued? x)
+  (and (pair? x) (symbol? (car x)) (memq (car x) *tex-matrix-valued*) #t))
+
+;; a list of >= 1 lists, each of >= 1 entries, all of one length
+(define (tex--matrix-literal? a)
+  (and (pair? a) (eq? (car a) 'list) (list? a) (pair? (cdr a))
+       (every (lambda (r) (and (pair? r) (eq? (car r) 'list) (list? r) (pair? (cdr r))))
+              (cdr a))
+       (let ((n (length (cadr a))))
+         (every (lambda (r) (= (length r) n)) (cdr a)))))
+
+;; an entry sits in a cell, so it takes no parentheses of its own (as an argument)
+(define (tex--pmatrix a)
+  (string-append "\\begin{pmatrix} "
+                 (tex--string-join
+                  (map (lambda (row) (tex--string-join (map tex--app-arg->tex (cdr row)) " & "))
+                       (cdr a))
+                  " \\\\ ")
+                 " \\end{pmatrix}"))
+
+;; THUNK's printout with the term it prints in a matrix position when POS? is true
+(define (tex--in-matrix-position pos? thunk)
+  (if pos?
+      (fluid-let ((*tex-matrix-position?* #t)) (thunk))
+      (thunk)))
+
+;; HEAD's arguments as an application prints them, a matrix slot in a matrix position
+(define (tex--app-args->tex head args)
+  (let loop ((as args) (k 1) (acc '()))
+    (if (null? as)
+        (reverse acc)
+        (loop (cdr as) (+ k 1)
+              (cons (tex--in-matrix-position (tex--matrix-slot? head k)
+                                             (lambda () (tex--app-arg->tex (car as))))
+                    acc)))))
+
+;; For a relation (IN a S) or (= a b): which of the two sides stand in a matrix position.
+(define (tex--relation-matrix-sides op args)
+  (if (not (and (pair? args) (pair? (cdr args)) (null? (cddr args))))
+      (list #f #f)
+      (case op
+        ((in) (list (tex--matrix-set? (cadr args)) #f))
+        ((=)  (list (tex--matrix-valued? (cadr args)) (tex--matrix-valued? (car args))))
+        (else (list #f #f)))))
+
+(tex--register-special! 'mat
+  (lambda (args)
+    (if (not (= (length args) 3))
+        (tex--default-app 'mat args)
+        (let ((m (car args)) (n (cadr args)) (s (caddr args)))
+          (if (and (equal? m n) (pair? s) (eq? (car s) 'carr) (= (length s) 2))
+              ;; the carrier of MAT-RING(A, n): plain M_n(A)
+              (string-append "M_{" (tex--app-arg->tex n) "}(" (tex--app-arg->tex (cadr s)) ")")
+              (string-append "\\mathrm{Mat}_{" (expr->tex m) " \\times " (expr->tex n) "}("
+                             (tex--app-arg->tex s) ")"))))))
+
+(tex--register-special! 'mat-ring
+  (lambda (args)
+    (if (not (= (length args) 2))
+        (tex--default-app 'mat-ring args)
+        (string-append "\\mathbb{M}_{" (tex--app-arg->tex (cadr args)) "}("
+                       (tex--app-arg->tex (car args)) ")"))))
+
+;; (A \cup B) only for the binary form; any other arity -- the catalog's variadic
+;; (UNION (RESTVAR AS)) in union-decompose, which took cadr of () -- prints as an application
 (tex--register-special! 'union
   (lambda (args)
-    (string-append "(" (expr->tex (car args)) " \\cup "
-                   (expr->tex (cadr args)) ")")))
+    (if (not (= (length args) 2))
+        (tex--default-app 'union args)
+        (string-append "(" (expr->tex (car args)) " \\cup "
+                       (expr->tex (cadr args)) ")"))))
 
 (tex--register-special! 'intersection
   (lambda (args)
-    (string-append "(" (expr->tex (car args)) " \\cap "
-                   (expr->tex (cadr args)) ")")))
+    (if (not (= (length args) 2))
+        (tex--default-app 'intersection args)
+        (string-append "(" (expr->tex (car args)) " \\cap "
+                       (expr->tex (cadr args)) ")"))))
 
 (tex--register-special! 'pair
   (lambda (args)
@@ -963,24 +1101,27 @@
 ;;; greedily onto shared rows (up to the row width); an argument that is itself
 ;;; wide breaks onto its own multi-row block via tex--lines.  Every argument is
 ;;; comma-suffixed except the last, which carries the closing ')'.
-(define (tex--arg-rows args ind #!optional close)
+(define (tex--arg-rows args ind #!optional close head)
   (let ((prefix (tex--ind ind)) (avail (tex--row-avail ind)))
-    (let loop ((as args) (cur #f) (curw 0) (out '()))
+    (let loop ((as args) (k 1) (cur #f) (curw 0) (out '()))
       (if (null? as)
           (reverse (if cur (cons (string-append prefix cur) out) out))
           (let* ((a (car as)) (last? (null? (cdr as)))
                  (suffix (if last? (if (default-object? close) ")" close) ","))
-                 (w (tex--visible-width (tex--app-arg->tex a))))
-            (if (tex--over? a ind)
+                 ;; a matrix slot of HEAD is a matrix position (MATNOT)
+                 (pos? (and (not (default-object? head)) (tex--matrix-slot? head k)))
+                 (str (tex--in-matrix-position pos? (lambda () (tex--app-arg->tex a))))
+                 (w (tex--visible-width str)))
+            (if (and (tex--over? a ind) (not (and pos? (tex--matrix-literal? a))))
                 ;; wide argument: flush the current row, emit its own block
                 (let* ((blk (tex--suffix-last (tex--lines a ind) suffix))
                        (out1 (if cur (cons (string-append prefix cur) out) out)))
-                  (loop (cdr as) #f 0 (append (reverse blk) out1)))
+                  (loop (cdr as) (+ k 1) #f 0 (append (reverse blk) out1)))
                 ;; short argument: pack onto the current row if it fits
-                (let ((piece (string-append (tex--app-arg->tex a) suffix)))
+                (let ((piece (string-append str suffix)))
                   (if (and cur (> (+ curw 2 w) avail))
-                      (loop (cdr as) piece w (cons (string-append prefix cur) out))
-                      (loop (cdr as)
+                      (loop (cdr as) (+ k 1) piece w (cons (string-append prefix cur) out))
+                      (loop (cdr as) (+ k 1)
                             (if cur (string-append cur " " piece) piece)
                             (+ curw (if cur 2 0) w) out)))))))))
 
@@ -989,8 +1130,15 @@
 ;;; threshold, at a top-level relation, a lambda body, or an application's
 ;;; argument list (keeping prefix notation).  IND = current indent depth.
 (define (tex--lines e ind)
-  (let ((qs (tex--quant-step e)))
+  (let ((qs (and (not *tex-matrix-position?*) (tex--quant-step e))))
     (cond
+      ;; a matrix position (MATNOT): a matrix written out is one row, a pmatrix; the
+      ;; position ends here either way
+      (*tex-matrix-position?*
+       (fluid-let ((*tex-matrix-position?* #f))
+         (if (tex--matrix-literal? e)
+             (list (string-append (tex--ind ind) (tex--pmatrix e)))
+             (tex--lines e ind))))
       ;; A formula that fits on one row stays on one row (2026-09-21): a short
       ;; curried implication used to be set one antecedent per row,
       ;;   0 < a =>  /  0 < b =>  /  0 < a b,
@@ -1068,9 +1216,13 @@
       ((and (pair? e) (memq (car e) *tex-relation-ops*) (= (length e) 3)
             (tex--over? e ind))
        (fluid-let ((*tex-fold?* (and *tex-fold?* (not (tex--fold-collapses? e)))))
-         (append (tex--lines (cadr e) ind)
-                 (tex--rel-rows (string-trim (cdr (assq (car e) *tex-binop-table*)))
-                                (caddr e) ind))))
+         ;; IN / = with a side in a matrix position (MATNOT)
+         (let ((pos (tex--relation-matrix-sides (car e) (cdr e))))
+           (append (tex--in-matrix-position (car pos) (lambda () (tex--lines (cadr e) ind)))
+                   (tex--in-matrix-position (cadr pos)
+                     (lambda ()
+                       (tex--rel-rows (string-trim (cdr (assq (car e) *tex-binop-table*)))
+                                      (caddr e) ind)))))))
       ;; long lambda: "(\lambda v.\;" on this row, body indented, ')' trailing.
       ((and (pair? e) (eq? (car e) 'vnb-lambda) (= (length e) 4)
             (tex--over? e ind))
@@ -1095,7 +1247,7 @@
              (append (tex--suffix-last hrows "(") (tex--arg-rows (cdr e) (+ ind 1))))))
       ((and (tex--breakable-app? e)
             (tex--over? e ind))
-       (let ((rows (tex--arg-rows (cdr e) (+ ind 1)))
+       (let ((rows (tex--arg-rows (cdr e) (+ ind 1) ")" (car e)))
              (head (string-append (tex--ind ind) (tex--head->tex (car e)) "(")))
          (if (null? rows)
              (list (string-append head ")"))

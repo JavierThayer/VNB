@@ -20374,6 +20374,121 @@
            (string-search-forward "\\vnbstmtrows{\\vnbrow{" stmt 0)
            #t))))
 
+;;; MATNOT (the user, 2026-12-10): MAT(m, n, S) is \mathrm{Mat}_{m \times n}(S); MAT-RING(A, n)
+;;; is \mathbb{M}_n(A) and its carrier MAT(n, n, CARR(A)) plain M_n(A); a list of lists is a
+;;; pmatrix ONLY in a matrix position (a matrix slot of MATMUL, ENTRY, ...; the element of IN a
+;;; matrix set; the other side of an = with a matrix-valued side).  A list of pairs anywhere
+;;; else keeps its brackets, and so does a ragged list in a matrix slot.
+(check-true "matrix notation: Mat_{m x n}(S), M_n(A) / \\mathbb{M}_n(A), pmatrix only in a matrix position"
+  (lambda ()
+    (let* ((lit '(list (list a b) (list c d)))
+           (pm "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}")
+           (shown '())
+           (t (lambda (e want)
+                (let ((got (expr->tex-top e)))
+                  (set! shown (cons got shown))
+                  (or (string=? got want)
+                      (begin (display ";; matrix notation: ") (write e) (display " gave ") (write got)
+                             (display ", wanted ") (write want) (newline) #f))))))
+      (let ((ok (and
+                 (t '(mat m n s) "\\mathrm{Mat}_{m \\times n}(s)")
+                 (t '(mat (succ n) 2 rr) "\\mathrm{Mat}_{(n + 1) \\times 2}(\\mathbb{R})")
+                 (t '(mat n n (carr a)) "M_{n}(a)")
+                 (t '(mat m n (carr a)) "\\mathrm{Mat}_{m \\times n}(\\operatorname{carr}(a))")
+                 (t '(mat-ring a n) "\\mathbb{M}_{n}(a)")
+                 (t '(is-ring (mat-ring a n)) "\\operatorname{is\\text{-}ring}(\\mathbb{M}_{n}(a))")
+                 (t `(matmul r ,lit q) (string-append "\\operatorname{matmul}(r, " pm ", q)"))
+                 (t `(entry ,lit 1 2) (string-append "\\operatorname{entry}(" pm ", 1, 2)"))
+                 (t `(in ,lit (mat 2 2 x)) (string-append pm " \\in \\mathrm{Mat}_{2 \\times 2}(x)"))
+                 (t `(= (cc-matrix-of a b) (list (list a b) (list (- b) a)))
+                    "\\operatorname{cc\\text{-}matrix\\text{-}of}(a, b) = \\begin{pmatrix} a & b \\\\ -b & a \\end{pmatrix}")
+                 ;; entries are cells: no parentheses of their own
+                 (t '(entry (list (list (+ a b))) 1 1) "\\operatorname{entry}(\\begin{pmatrix} a + b \\end{pmatrix}, 1, 1)")
+                 ;; NOT a matrix position: brackets as before
+                 (t `(= x ,lit) "x = {[}{[}a, b], {[}c, d]]")
+                 (t `(f ,lit) "f({[}{[}a, b], {[}c, d]])")
+                 (t '(== (list (list received m1) (list sent m2)) (s 2))
+                    "({[}{[}\\mathit{received}, m_{1}], {[}\\mathit{sent}, m_{2}]] \\simeq s(2))")
+                 ;; a matrix slot holding a ragged list, or a list inside a matrix's entry
+                 (t '(entry (list (list a b) (list c)) 1 1) "\\operatorname{entry}({[}{[}a, b], {[}c]], 1, 1)")
+                 (t `(matmul r (f ,lit) q) "\\operatorname{matmul}(r, f({[}{[}a, b], {[}c, d]]), q)")
+                 ;; the display printer, and the book's wide-row printer, agree
+                 (string=? (expr->tex-display `(in ,lit (mat 2 2 x)))
+                           (string-append pm " \\in \\mathrm{Mat}_{2 \\times 2}(x)"))
+                 (fluid-let ((*tex-break-wide?* #t))
+                   (let ((d (expr->tex-display
+                             `(= (matmul a-very-long-ring-name-for-the-test
+                                         (list (list entry-one-one entry-one-two) (list entry-two-one entry-two-two))
+                                         another-long-matrix-name-here)
+                                 yet-another-long-matrix-name-on-the-right))))
+                     (and (string-search-forward "\\begin{pmatrix} \\operatorname{entry\\text{-}one\\text{-}one} & " d 0)
+                          (not (string-search-forward "{[}" d 0)))))
+                 #t)))
+        (for-each (lambda (s) (display ";; matrix notation: ") (display s) (newline)) (reverse shown))
+        ok))))
+
+;;; DOTSEMI (the user, 2026-12-10): a bare binder group followed by a typed one is closed
+;;; with a period and a thick space and the quantifier reopened ("\forall x.\; \forall a, b
+;;; \in x").  The Scheme literal once had ONE backslash before the semicolon -- an unknown
+;;; string escape, read as ";" -- so ".;" was printed.  Every stored statement is checked:
+;;; no printing of it may carry ".;".
+(check-true "binder groups: a bare group before a typed one closes with a thick space (no stray .;)"
+  (lambda ()
+    (let* ((close (string #\. (integer->char 92) #\;))
+           (f '(forall x (forall a (implies (in a x) (forall b (implies (in b x) (in (pair a b) (prod x x))))))))
+           (want (string-append "\\forall x" close " \\forall a, b \\in x" close " "))
+           (got (expr->tex-top f))
+           (bad '()))
+      (display ";; binder groups: ") (display got) (newline)
+      (hash-table-walk *theorem-table*
+        (lambda (name s)
+          ;; a statement the printer cannot print at all (4 on 2026-12-10, the
+          ;; union-/intersection-decompose pair: car of ()) is not this check's business
+          (let ((stray? (lambda (pr)
+                          (call-with-current-continuation
+                           (lambda (k)
+                             (with-exception-handler
+                              (lambda (e) (k #f))
+                              (lambda () (string-search-forward ".;" (pr s) 0))))))))
+            (if (and s (or (stray? expr->tex-top) (stray? expr->tex-display)))
+                (set! bad (cons name bad))))))
+      (if (pair? bad)
+          (begin (display ";; binder groups: stray .; in ") (write bad) (newline)))
+      (and (string-prefix? want got)
+           (string=? (car (tex--binder-groups '((x . #f) (a . x) (b . x))))
+                     (string-append "x" close " \\forall a, b \\in x"))
+           (null? bad)))))
+
+;;; UNPRINT (2026-12-10): the TeX specials for UNION and INTERSECTION took (cadr args)
+;;; unconditionally, so the catalog's variadic (UNION (RESTVAR AS)) -- one argument --
+;;; raised "car of ()" in all three printers on union-decompose, intersection-decompose
+;;; and their -rev twins.  Any arity other than 2 now prints as an application.
+(check-true "union/intersection specials: a non-binary form prints as an application (union-decompose)"
+  (lambda ()
+    (let* ((safe (lambda (pr s)
+                   (call-with-current-continuation
+                    (lambda (k)
+                      (with-exception-handler
+                       (lambda (e) (k #f))
+                       (lambda () (pr s)))))))
+           (names '(union-decompose union-decompose-rev
+                    intersection-decompose intersection-decompose-rev))
+           (got (safe expr->tex-top (lookup-theorem 'union-decompose)))
+           (failed (filter (lambda (n)
+                             (let ((s (lookup-theorem n)))
+                               (not (and (safe expr->tex-top s) (safe expr->tex-display s)
+                                         (fluid-let ((*tex-break-wide?* #t))
+                                           (safe expr->tex-display s))))))
+                           names)))
+      (display ";; union-decompose: ") (display got) (newline)
+      (if (pair? failed)
+          (begin (display ";; union/intersection specials: unprintable ") (write failed) (newline)))
+      (and got
+           (string-search-forward "\\operatorname{union}(\\operatorname{restvar}(\\mathit{as}))" got 0)
+           (string=? (expr->tex '(UNION a b)) "(a \\cup b)")
+           (string=? (expr->tex '(INTERSECTION a b)) "(a \\cap b)")
+           (null? failed)))))
+
 (display "=== SUMMARY: ")
 (display *pass-count*) (display " passed, ")
 (display *fail-count*) (display " failed ===\n")
