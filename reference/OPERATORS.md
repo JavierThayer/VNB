@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2437 operators: 3 functions, 11 syntax, 1449 functoids, 970 predicates, 4 undeclared.
+2439 operators: 3 functions, 11 syntax, 1451 functoids, 970 predicates, 4 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -50,7 +50,7 @@ Heads that form terms and denote nothing themselves.  There is no `+ in SET` to 
 
 ### `succ`  — syntax: the head denotes nothing
 
-## Functoids  (1449)
+## Functoids  (1451)
 
 Term-valued operators that do NOT denote an element of `SET` — the big amorphous category.  Sub-labelled by how each is declared (`kernel term-former`; `def-functoid` body; `def-by-nn-recursion`; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  `def-functor` bridges live in `STRUCTURE-INDEX.md`; `lambdoid` (the functoid binder) is a parser-level form, not a registered head.
 
@@ -4687,6 +4687,16 @@ Declared by: `nn-max-closed` `rn-maxabs-succ` `rr-le-max-left` `rr-le-max-right`
 ### `mi-fact-upto`  — kernel primitive (notation-declared, no def-*)
 
 > _Reads as:_  mi-fact-upto()
+
+### `mi-fall`  — def-functoid · element/number-valued
+
+> _Reads as:_  the falling factorial of the multi-index be by the multi-index al on [1, n]
+
+    mi-fall(n, be, al) := mi-fall-upto(be, al, n)
+
+### `mi-fall-upto`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  mi-fall-upto()
 
 ### `mi-pow`  — def-functoid · element/number-valued
 

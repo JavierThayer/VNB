@@ -699,6 +699,7 @@
     ;; before the first contained proof file: its position is the boundary before
     ;; which an extension refuses to reload anything.
     "extend-band"
+    "theorem-library/fun-ext-from-graph"    ; FUN-EXT-THM 2026-12-08: fun-domain-extensionality-from-graph (fun-no-junk + class-extensionality)
     "structure-library/basw-vocab"    ; WAVE 2026-11-09/10: basw-1109/basw-vocab.scm
     "structure-library/hilbert-onb-vocab"    ; WAVE 2026-11-09/10: baonb-1109/hilbert-onb-vocab.scm
     "structure-library/l2-families-vocab"    ; WAVE 2026-11-09/10: baonb2-1109/bo2-l2-vocab.scm
@@ -4849,6 +4850,17 @@
     "theorem-library/fex-ex72"    ; FT3 2026-12-07: FT-EX, scratchpad/ft/ex/final/fex-ex72.scm
     "theorem-library/sc4-a"    ; FT3 2026-12-07: SCH-4, scratchpad/ft/sch4/sc4-a.scm+ft/sch4/sc4-b.scm+ft/sch4/sc4-d.scm+ft/sch4/sc4-c.scm
     "theorem-library/fp2l-hilb"    ; FT3 2026-12-07: FT-PL2, scratchpad/ft/pl2/fp2l-hilb.scm+ft/pl2/fp2l-pl.scm
+    "theorem-library/c1b-cc"    ; FT3 2026-12-07: CC-1B, scratchpad/ft/cc1b/c1b-cc.scm
+    "theorem-library/fp3l-pl"    ; FT3 2026-12-07: FT-PL3, scratchpad/ft/pl3/fp3l-pl.scm
+    "theorem-library/c1c-cc"    ; FT3 2026-12-07: CC-1C, scratchpad/ft/cc1c/c1c-cc.scm
+    "theorem-library/c1d-cc"    ; FT3 2026-12-07: CC-1D, scratchpad/ft/cc1d/c1d-cc.scm
+    "theorem-library/c1e-cc"    ; FT3 2026-12-07: CC-1E, scratchpad/ft/cc1e/c1e-cc.scm
+    "theorem-library/c1f-cc"    ; FT3 2026-12-07: CC-1F, scratchpad/ft/cc1f/c1f-cc.scm
+    "theorem-library/sc5-a"    ; FT3 2026-12-07: SCH-5, scratchpad/ft/sch5/sc5-all.scm
+    "theorem-library/fx2-a"    ; FT3 2026-12-07: FT-EX2, scratchpad/ft/ex2/fx2-kit.scm+fx2-a.scm+fx2-c.scm
+    "theorem-library/fx2-b"    ; FT3 2026-12-07: FT-EX2, scratchpad/ft/ex2/fx2-kit.scm+fx2-b.scm
+    "structure-library/fx3-vocab"    ; FT3 2026-12-07: FT-EX3, scratchpad/ft/ex3/fx3-vocab.scm
+    "theorem-library/fx3-mono"    ; FT3 2026-12-07: FT-EX3, scratchpad/ft/ex3/fx3-mono.scm
     ;; page-audit -- the gate on the PRINTED PAGE.  Reads *proof-script-table*
     ;; and emits each proof through `script--write-block', so it must come after
     ;; every proof file, after `interactive' (the emitter) and after

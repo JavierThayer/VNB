@@ -9603,9 +9603,9 @@
        (ref "unnumbered-7.1-linearity")
        (kind lemma)
        (title "F is linear (used throughout)")
-       (names fourier-add fourier-scale)
+       (names fourier-add fourier-scale fourier-finsum)
        (status proven)
-       (deviation "Pointwise sum and scalar multiple."))
+       (deviation "Pointwise sum and scalar multiple; F of a finite sum of integrable functions is the finite sum of the transforms (fourier-finsum)."))
 
 ;;; FT-L1
 (entry (doc "operadores")
@@ -9648,9 +9648,9 @@
        (ref "unnumbered-ex-7.2")
        (kind remark)
        (title "Exercise 7.2 (a)-(e)")
-       (names fex-ex72a fex-ex72b fex-ex72c fourier-interval-indicator fourier-interval-indicator-zero fex-ray-exp-integral fourier-interval-indicator-line fex-ex72a-integrable fex-ex72b-integrable fex-fourier-fb-c-integrable)
-       (status partial)
-       (deviation "(a) f(t) = exp(-lambda t) on t >= 0 and 0 on t < 0 (fex-ex72a), (b) exp(-lambda |t|) (fex-ex72b) and (c) lambda (lambda^2 + t^2)^-1 (fex-ex72c, with the constant written 1/(2 FOURIER-CONST(1)) = sqrt(pi/2)) are proven for lambda real with 0 < lambda, and (e) the indicator of [a, b] with a < b is proven (fourier-interval-indicator for t(1) /= 0, fourier-interval-indicator-zero for t(1) = 0). The transform is the L^1 transform, equal to the L^2 transform on L^1 cap L^2; R is R^1 = FUN(INTERVAL(1, 1), RR). (d) P(t) exp(-t^2/2) is not proven."))
+       (names fex-ex72a fex-ex72b fex-ex72c fx2-ex72d-poly fx2-ex72d-mono fx2-gauss-fourier-fixed fx2-fourier-coord-pow-gauss-ind fourier-interval-indicator fourier-interval-indicator-zero fex-ray-exp-integral fourier-interval-indicator-line fex-ex72a-integrable fex-ex72b-integrable fex-fourier-fb-c-integrable)
+       (status proven)
+       (deviation "(a) f(t) = exp(-lambda t) on t >= 0 and 0 on t < 0 (fex-ex72a), (b) exp(-lambda |t|) (fex-ex72b) and (c) lambda (lambda^2 + t^2)^-1 (fex-ex72c, with the constant written 1/(2 FOURIER-CONST(1)) = sqrt(pi/2)) are proven for lambda real with 0 < lambda, and (e) the indicator of [a, b] with a < b (fourier-interval-indicator for t(1) /= 0, fourier-interval-indicator-zero for t(1) = 0); R is R^1 = FUN(INTERVAL(1, 1), RR). (d) is stated on R^n for coordinate j and a polynomial in x_j with complex coefficients (fx2-ex72d-poly; fx2-ex72d-mono for one monomial), 1 <= n; n = 1, j = 1 is the notes' case, and F G = G for G = exp(-|t|^2/2) is fx2-gauss-fourier-fixed. The transform is the L^1 transform, equal to the L^2 transform on L^1 cap L^2."))
 
 ;;; FT-L1
 (entry (doc "fourier-integrals")
@@ -9973,9 +9973,9 @@
        (ref "unnumbered-obs-6.8-ex-6.6")
        (kind remark)
        (title "Obs 6.8 and Exercicio 6.6: uniqueness of the coefficients of P")
-       (names)
-       (status absent)
-       (deviation "Not attempted. It needs, at each point and each multi-index al, a test function equal to (x - x0)^al near x0 (a smooth cutoff times a monomial) with all its derivatives at x0."))
+       (names fx3-diff-coeffs-zero fx3-diff-coeffs-unique fx3-coeff-zero-at fx3-mono-deriv)
+       (status proven)
+       (deviation "Ex 6.6: if P phi = 0 on u for every test function phi then every coefficient vanishes on u (fx3-diff-coeffs-zero); Obs 6.8.1: two coefficient families of the same operator coincide (fx3-diff-coeffs-unique), the two families sharing the order bound m. The operator is DO-1's DIFF-OP-APPLY with coefficients IS-DIFF-COEFFS(n, u, m, a) indexed by MI-BALL(n, m); \"P phi = 0\" is read pointwise on u. 1 <= n."))
 
 ;;; DO-1B / DO-1C
 (entry (doc "operadores")
@@ -9991,10 +9991,10 @@
        (ref "unnumbered-6.2-graph")
        (kind definition)
        (title "P with domain C_0^infty as a graph in L^2(Omega)")
-       (names l2-omega-unfold test-graph-unfold weak-max-graph-unfold open-rn-borel leb-on-measure leb-on-value test-fn-l2-omega l2-omega-pairing l2-omega-pairing-conj restrict-integrable-iff restrict-rintegral restrict-c-integrable-iff restrict-complex-integral test-graph-pair-iff weak-max-graph-pair-iff test-graph-subset weak-max-graph-subset test-graph-dom-indep graph-dom-mono graph-dom-in-vec dense-superset functional-graph-subset)
+       (names diff-op-densely-defined test-graph-dom-dense l2-omega-unfold test-graph-unfold weak-max-graph-unfold open-rn-borel leb-on-measure leb-on-value test-fn-l2-omega l2-omega-pairing l2-omega-pairing-conj restrict-integrable-iff restrict-rintegral restrict-c-integrable-iff restrict-complex-integral test-graph-pair-iff weak-max-graph-pair-iff test-graph-subset weak-max-graph-subset test-graph-dom-indep graph-dom-mono graph-dom-in-vec dense-superset functional-graph-subset)
        (definitions LEB-ON L2-OMEGA TEST-GRAPH WEAK-MAX-GRAPH)
        (status partial)
-       (deviation "L^2(Omega) is L^2 of the Lebesgue measure restricted to Omega, on functions defined on R^n; test functions enter by zero extension; the graph and its domain are defined. That the domain is dense is a hypothesis (\"P densely defined\"); linearity of the graph as IS-LINEAR-GRAPH is not proven. 1 <= n."))
+       (deviation "L^2(Omega) is L^2 of the Lebesgue measure restricted to Omega, on functions defined on R^n; test functions enter by zero extension; the graph and its domain are defined, and the domain is dense (test-graph-dom-dense, diff-op-densely-defined). Linearity of the graph as IS-LINEAR-GRAPH is not proven. 1 <= n."))
 
 ;;; DO-1C
 (entry (doc "operadores")
@@ -10010,9 +10010,9 @@
        (ref "unnumbered-ex-6.7")
        (kind remark)
        (title "Exercicio 6.7: P is closable")
-       (names formal-adjoint-l2 gen-lambda-zero-extend-test test-graph-in-adjoint-of-l2-adjoint test-graph-closable test-graph-closable-of-dense diff-op-closable)
+       (names diff-op-closable-unconditional test-graph-closable-of-formal-adjoint formal-adjoint-l2 gen-lambda-zero-extend-test test-graph-in-adjoint-of-l2-adjoint test-graph-closable test-graph-closable-of-dense diff-op-closable)
        (status proven)
-       (deviation "\"P densely defined\" is a hypothesis; no linearity of the graph is used (TG subset TG** is closed, TG* is linear, and dom TG* contains dom TG(P^0))."))
+       (deviation "No hypothesis: the density of the domain is a theorem (diff-op-closable-unconditional). No linearity of the graph is used (TG subset TG** is closed, TG* is linear, and dom TG* contains dom TG(P^0))."))
 
 ;;; DO-1C
 (entry (doc "operadores")
@@ -10260,18 +10260,18 @@
        (ref "7.15(2)")
        (kind proposition)
        (title "Prop 7.15 (2): P(D) psi = P psi on C_0^infty")
-       (names test-graph-in-conj-mult test-graph-in-fn-of-d)
-       (status partial)
-       (deviation "Stated for an operator q on C_0^infty with F(q p) = f F p (the symbol rule HD(f)); F p in L^2 (HFS) and F~ = F on C_0^infty (HPL) are hypotheses. u open, 1 <= n."))
+       (names diff-op-const-symbol fourier-finsum fourier-symbol-partial fourier-symbol-second-partial test-graph-in-conj-mult test-graph-in-fn-of-d)
+       (status proven)
+       (deviation "For constant coefficients, F(P psi) = p F psi on C_0^infty(R^n) with p(t) = sum c(al) (i t)^al (diff-op-const-symbol), in the d^al form; constant coefficients satisfy IS-DIFF-COEFFS (c1d-const-diff-coeffs). The general statement for an operator q with the symbol rule F(q p) = f F p is test-graph-in-fn-of-d. 1 <= n."))
 
 ;;; CC-1
 (entry (doc "operadores")
        (ref "7.15(1)")
        (kind proposition)
        (title "Prop 7.15 (1) and 7.4: C_0^infty is a core of f(D); P on C_0^infty is essentially self-adjoint with closure P(D)")
-       (names conj-mult-in-test-graph-closure test-graph-ess-self-adjoint-of-core fn-of-d-closure-of-test-graph)
-       (status partial)
-       (deviation "The core property on the Fourier side (HCORE: F C_0^infty is a core of M(f), steps (a)-(i) of the proof with Lemma 7.20) is a hypothesis, as are HFS, HPL and HD(f); the Fourier-Plancherel unitary is a parameter. Polynomial growth enters only through HFS and HCORE. f in FUN(R^n, RR) real Borel; u open, 1 <= n."))
+       (names c1f-const-coeff-closure c1f-poly-symbol-measurable c1e-poly-symbol-hchi c1e-const-coeff-closure-meas c1d-const-coeff-closure-hchi c1d-poly-symbol-hb c1d-const-diff-coeffs const-coeff-closure-plancherel fn-of-d-closure-plancherel plancherel-cc1-frame fn-of-d-closure-of-test-approx fourier-core-of-test-approx l2-weighted-core-approx l2-truncation-two conj-mult-in-test-graph-closure test-graph-ess-self-adjoint-of-core fn-of-d-closure-of-test-graph)
+       (status proven)
+       (deviation "For P(D) = sum c(al) D^al with constant coefficients and a real symbol f (\"P symmetric\" is stated as \"the symbol is real\"), P on C_0^infty(R^n) is essentially self-adjoint with closure f(D) and a unique self-adjoint extension, with no further hypothesis (c1f-const-coeff-closure). f(D) is stated for every unitary U on L^2 agreeing with F on S; such a U exists and is unique (plancherel-unitary-extension). The polynomial symbol is bounded on compacts (c1d-poly-symbol-hb) and Borel measurable (c1f-poly-symbol-measurable), and the core property HCHI is a theorem for it (c1e-poly-symbol-hchi). For a general real Borel f the core theorems carry HFS, HPL, HD(f) and HCHI(f) as hypotheses (fn-of-d-closure-of-test-approx, fn-of-d-closure-plancherel); HCORE is a theorem (fourier-core-of-test-approx). 1 <= n."))
 
 ;;; FT-DENSE3
 (entry (doc "operadores")
@@ -10564,9 +10564,9 @@
        (ref "4.15-4.20")
        (kind proposition)
        (title "The p-th power of the modulated translated Gaussian: (147) and (154)")
-       (names fex-mgauss-lp fex-gauss-k0-value fex-gauss-quad-scale)
+       (names fx2-mgauss-lp-norm fx2-ep-norm-of-magnitude fex-mgauss-lp fex-gauss-k0-value fex-gauss-quad-scale)
        (status partial)
-       (deviation "M is real symmetric positive definite (the notes allow M in H+) and xi, eta are real (Cor 4.20 allows complex eta). The statement is in integral form: for p > 0 and f = M_xi T_eta K_M, |f| and |f|^p are integrable and int |f|^p = |sqrt p|^(-n) int |f|, which is (147) raised to the power p; the L^p norm form and p = infinity are not stated. T_eta is written with RN-AFFINE(n, 1, -eta) and M_xi as exp(i (-<xi, x>)). n >= 1."))
+       (deviation "M is real symmetric positive definite (the notes allow M in H+) and xi, eta are real (Cor 4.20 allows complex eta). For 0 < p and f = M_xi T_eta K_M the norm identity ||f||_p = (p^(-n/2) ||f||_1)^(1/p) is proven, with the norms EP-NORM of |f| for Lebesgue measure on R^n (fx2-mgauss-lp-norm); the integral form int |f|^p = |sqrt p|^(-n) int |f| is fex-mgauss-lp. p = infinity is not stated. T_eta is written with RN-AFFINE(n, 1, -eta) and M_xi as exp(i (-<xi, x>)). n >= 1."))
 
 ;;; SCH-1
 (entry (doc "fourier-integrals")
@@ -10683,9 +10683,9 @@
        (ref "5.2(frechet)")
        (kind proposition)
        (title "S(R^n) is a Frechet space")
-       (names schwartz-seminorm-family schwartz-seminorm-family-exists has-partial-of-uniform-limits has-partial-of-uniform-limits-seq has-partial-of-little-o line-step-partial)
-       (status partial)
-       (deviation "The p_{al,be} enumerated along NN form an IS-SEMINORM-FAMILY on SCHWARTZ-SPACE(n) over CC (schwartz-seminorm-family; every p_{al,be} occurs in the family). Proven toward completeness: if f_k -> f and d_j f_k -> g uniformly and g is continuous along e_j, then d_j f exists and equals g (has-partial-of-uniform-limits). Completeness of S (IS-FRECHET-STRUCTURE) is not proven: it needs a uniform limit for uniformly Cauchy CC-valued functions on R^n."))
+       (names schwartz-is-frechet schwartz-complete sc5c-smooth sc5c-mi-deriv-limit cc-unif-cauchy-limit cc-unif-cauchy-limit-rn uniform-limit-continuous-rn cont-along-line schwartz-is-set schwartz-seminorm-family schwartz-seminorm-family-exists has-partial-of-uniform-limits has-partial-of-uniform-limits-seq has-partial-of-little-o line-step-partial)
+       (status proven)
+       (deviation "S is the structure IS-FRECHET-STRUCTURE(CC-NORMED-FIELD, SCHWARTZ-SPACE(n), fam(e)) for a countable enumeration e of the pairs of multi-indices (schwartz-is-frechet, with SCH-2's seminorm family); FI's metric is not constructed. Completeness (schwartz-complete): Cauchy and convergence are stated seminorm by seminorm with \"<= eps\", and the seminorm of a difference is p_{al,be}(x |-> u(x) - w(x)). A uniform limit of smooth functions whose derivatives all converge uniformly is smooth, with the derivatives converging to its derivatives (sc5c-smooth, sc5c-mi-deriv-limit). n >= 1."))
 
 ;;; SCH-3
 (entry (doc "fourier-integrals")
@@ -10782,45 +10782,103 @@
        (ref "7.2")
        (kind theorem)
        (title "The unique unitary extension of F to L^2")
-       (names plancherel-of-schwartz-dense-and-fourier-inv-maps-schwartz)
-       (status partial)
-       (deviation "There is exactly one unitary U of CL2D-HILBERT(R^n, Borel, LEB(n)) with U[u] = [F u] for every u in S; agreement is with F on S, not on L^1 cap L^2, and uniqueness is among unitaries. The hypothesis HSI (F^ maps S into S) is discharged by fourier-inv-schwartz-hs; the hypothesis HDS (the classes of S are dense in CL2D-HILBERT) remains a hypothesis. n >= 1."))
+       (names plancherel-l1-l2 plancherel-agrees-on-l1-l2 plancherel-unitary-extension schwartz-classes-dense cl2d-class-of-ae-eq ae-eq-of-local-approximation plancherel-of-schwartz-dense-and-fourier-inv-maps-schwartz)
+       (status proven)
+       (deviation "There is exactly one unitary U of CL2D-HILBERT(R^n, Borel, LEB(n)) with U[f] = [F f] for every f in L^1 cap L^2, and F f is in L^2 for such f (plancherel-l1-l2, plancherel-agrees-on-l1-l2). Uniqueness is among unitary operators, not among all continuous ones. The same U is the unique unitary with U[u] = [F u] on S (plancherel-unitary-extension); the classes of S are dense in L^2 (schwartz-classes-dense). n >= 1."))
 
 ;;; FT-PL / FT-PL2
 (entry (doc "operadores")
        (ref "7.2(1)")
        (kind theorem)
        (title "F~ is unitary on L^2, with inverse the extension of F^")
-       (names plancherel-inverse-of-schwartz-dense-and-fourier-inv-maps-schwartz plancherel-hpl-form-of-schwartz-dense-and-fourier-inv-maps-schwartz)
+       (names plancherel-unitary-extension plancherel-inverse plancherel-hpl-form plancherel-inverse-of-schwartz-dense-and-fourier-inv-maps-schwartz plancherel-hpl-form-of-schwartz-dense-and-fourier-inv-maps-schwartz)
        (status proven)
-       (deviation "U^-1 is the unitary extending F^ (U(W z) = z and W(U z) = z). The theorems carry the hypotheses HSI and HDS: HSI is discharged by fourier-inv-schwartz-hs and HDS (density of the S-classes in CL2D-HILBERT) remains a hypothesis. The second theorem gives the unitary ui and the map r with ui(r z) = z, r(ui z) = z and r[u] = [F u] on S. Agreement of the extension with F on L^1 cap L^2 is open. F^ F = F F^ = id on S and the isometry on S are the 5.12 and isometry-step entries. n >= 1."))
+       (deviation "U^-1 is the unitary W extending F^ from S: U(W z) = z and W(U z) = z (plancherel-inverse). plancherel-hpl-form gives the unitary ui and the map r with ui(r z) = z, r(ui z) = z and r[u] = [F u] on S with no hypothesis besides n. Agreement with F on L^1 cap L^2 is the 7.2 entry. n >= 1."))
 
 ;;; FT-PL / FT-PL2 / SCH-4
 (entry (doc "operadores")
        (ref "7.2(2)")
        (kind theorem)
        (title "F~^2 = J")
-       (names plancherel-square-on-schwartz plancherel-square-of-schwartz-dense-and-fourier-inv-maps-schwartz fpl-fourier-twice schwartz-fourier-twice)
+       (names plancherel-square plancherel-square-on-schwartz plancherel-square-of-schwartz-dense-and-fourier-inv-maps-schwartz fpl-fourier-twice schwartz-fourier-twice)
        (home-elsewhere fpl-fourier-twice schwartz-fourier-twice)
        (status proven)
-       (deviation "U U[u] = [J u] on S has no hypothesis (plancherel-square-on-schwartz). The statement for all of L^2 (plancherel-square-of-schwartz-dense-and-fourier-inv-maps-schwartz) is U(U z) = W z for z in the space, W any unitary with W[u] = [J u] on S, under the hypotheses HSI (discharged by fourier-inv-schwartz-hs) and HDS (remains a hypothesis). The extension of J to all of L^2 as f -> [J f] is not stated. n >= 1."))
+       (deviation "U(U z) = W z for every z in L^2, where W is the unitary with W[u] = [J u] on S (plancherel-square); U U[u] = [J u] on S is plancherel-square-on-schwartz. J~ is that unitary W. n >= 1."))
 
 ;;; FT-PL2
 (entry (doc "fourier-integrals")
        (ref "7.19")
        (kind proposition)
        (title "F^ has a unique bounded extension to L^2")
-       (names plancherel-inverse-of-schwartz-dense-and-fourier-inv-maps-schwartz isometry-extends-to-unitary)
-       (home-elsewhere plancherel-inverse-of-schwartz-dense-and-fourier-inv-maps-schwartz isometry-extends-to-unitary)
-       (status partial)
-       (deviation "The extension is from S and uniqueness is among unitaries, as for Thm 7.2; the hypothesis HSI is discharged by fourier-inv-schwartz-hs and HDS remains a hypothesis. The intertwining statement for the notes' R -> S is not addressed."))
+       (names plancherel-unitary-extension plancherel-l1-l2 plancherel-agrees-on-l1-l2 isometry-extends-to-unitary)
+       (home-elsewhere plancherel-unitary-extension plancherel-l1-l2 plancherel-agrees-on-l1-l2 isometry-extends-to-unitary)
+       (status proven)
+       (deviation "Uniqueness is among unitary operators; the extension is stated from S (plancherel-unitary-extension) and from L^1 cap L^2 (plancherel-l1-l2). The intertwining statement for the notes' R -> S is not addressed. n >= 1."))
 
 ;;; FT-PL2
 (entry (doc "fourier-integrals")
        (ref "7.20")
        (kind proposition)
        (title "F^ and F-check are unitary and mutually inverse")
-       (names plancherel-of-schwartz-dense-and-fourier-inv-maps-schwartz plancherel-inverse-of-schwartz-dense-and-fourier-inv-maps-schwartz)
-       (home-elsewhere plancherel-of-schwartz-dense-and-fourier-inv-maps-schwartz plancherel-inverse-of-schwartz-dense-and-fourier-inv-maps-schwartz)
+       (names plancherel-inverse plancherel-of-schwartz-dense-and-fourier-inv-maps-schwartz plancherel-inverse-of-schwartz-dense-and-fourier-inv-maps-schwartz)
+       (home-elsewhere plancherel-inverse plancherel-of-schwartz-dense-and-fourier-inv-maps-schwartz plancherel-inverse-of-schwartz-dense-and-fourier-inv-maps-schwartz)
        (status proven)
-       (deviation "F-check is FOURIER-INV. The theorems carry the hypotheses HSI (discharged by fourier-inv-schwartz-hs) and HDS (the S-classes are dense; remains a hypothesis). n >= 1."))
+       (deviation "F-check is FOURIER-INV; its extension is the unitary W with W[u] = [F-check u] on S, and U W = W U = id on L^2 (plancherel-inverse). n >= 1."))
+
+;;; ===== FT3 wave, batch B4 (INTEG-1209) =====
+
+;;; CC-1B
+(entry (doc "operadores")
+       (ref "unnumbered-leb-on-full")
+       (kind lemma)
+       (title "LEB-ON(n, u) is LEB(n) on the Borel subsets of u; L^2(R^n) is CL2D-HILBERT of LEB(n)")
+       (names leb-on-agrees leb-on-full l2-omega-full leb-on-sqnorm-restrict cl2d-ip-self-sqnorm cl2d-dist-classes cl2d-sqdist-classes cl2-sqdist-triangle)
+       (status proven)
+       (deviation "u open in R^n, 1 <= n. For u = R^n, LEB-ON(n, R^n) = LEB(n) and L2-OMEGA(n, R^n) is CL2D-HILBERT(R^n, Borel, LEB(n))."))
+
+;;; CC-1C
+(entry (doc "operadores")
+       (ref "7.16")
+       (kind proposition)
+       (title "F(d^b phi)(t) = (i t)^b F phi(t) on S")
+       (names fourier-mi-deriv-rule fourier-mi-deriv-upto-rule fourier-partial-iter-rule)
+       (status proven)
+       (deviation "Stated in the d^b form; the notes write theta^b F phi = (-i)^|b| F(d^b phi). n >= 1."))
+
+;;; CC-1C
+(entry (doc "fourier-integrals")
+       (ref "5.10(F-multi-index)")
+       (kind proposition)
+       (title "F(d^al u) = (i t)^al F u for u in S")
+       (names fourier-mi-deriv-rule fourier-mi-deriv-upto-rule fourier-partial-iter-rule)
+       (home-elsewhere fourier-mi-deriv-rule fourier-mi-deriv-upto-rule fourier-partial-iter-rule)
+       (status proven)
+       (deviation "The multi-index form of 5.10(F-derivative), by iteration over the coordinates. n >= 1."))
+
+;;; CC-1D / CC-1E
+(entry (doc "operadores")
+       (ref "7.20")
+       (kind lemma)
+       (title "Lemma 7.20 (with Prop 7.19): F(C_0^infty) approximates in the graph norm of f")
+       (names c1e-poly-symbol-hchi c1e-fsum-hchi c1e-hchi-of-rule c1e-fourier-l2-bound c1d-g-qnorm-bound c1d-g-weight-bound c1d-witness-test c1d-cutoff-box c1d-mi-deriv-dilate)
+       (status proven)
+       (deviation "Stated as HCHI(f): every ch in the domain of M(f) is approximated in the graph norm of f by Fourier images of test functions, for every symbol of a constant-coefficient operator (c1e-poly-symbol-hchi, c1e-fsum-hchi). The approximants are chi(r .) F^-1(ch). The cutoff step holds in the weighted sup norms of S with rate r^2: q_{k,al}(phi - chi(r .) phi) <= r^2 M_{k,al} (c1d-g-qnorm-bound), and the L^2 bound comes from it through the Plancherel unitary, not through INTEGRAL or COMPLEX-INTEGRAL. n >= 1."))
+
+;;; CC-1B / CC-1C / CC-1E
+(entry (doc "operadores")
+       (ref "7.22")
+       (kind theorem)
+       (title "Def 7.22 and section 7.5: -Delta on C_0^infty(R^n) is essentially self-adjoint, with closure f(D), f(t) = |t|^2")
+       (names c1e-laplacian-closure c1e-laplacian-hchi laplacian-closure-full laplacian-closure-plancherel laplacian-test laplacian-symbol laplacian-ess-self-adjoint-of-test-approx rn-sq-borel-measurable rn-sq-bounded-on-compacts)
+       (status proven)
+       (deviation "No hypothesis (c1e-laplacian-closure). f(D) is stated for every unitary U on L^2 agreeing with F on S; such a U exists and is unique (plancherel-unitary-extension). The domain H^2 is not stated. n >= 1."))
+
+;;; FT-EX3
+(entry (doc "operadores")
+       (ref "unnumbered-6.6-shifted-monomial")
+       (kind lemma)
+       (title "Derivatives of a shifted monomial: d^be (y + c)^al = MI-FALL(n, al, be) (y + c)^(al - be)")
+       (names fx3-mono-deriv fx3-mdu-mono fx3-iter-mono fx3-partial-mono-shift fx3-partial-shift fx3-mono-shift-smooth)
+       (definitions MI-FALL MI-FALL-UPTO)
+       (status proven)
+       (deviation "Stated on R^n for y |-> K (y + c)^al (c = -x0 in the use for Ex 6.6). The coefficient MI-FALL(n, al, be) = prod falling(al(i), be(i)) is al!/(al - be)! for be <= al and 0 otherwise."))

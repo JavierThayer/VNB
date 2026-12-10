@@ -197,6 +197,7 @@
     "theorem-library/union-subset-both"   ; wave 2026-11-09/10
     "theorem-library/th3-sort"   ; wave 2026-11-09/10
     "theorem-library/make-set-one"   ; WIRE-1130 2026-11-30 (copied from meta-core-laws for cg-orth)
+    "theorem-library/fun-ext-from-graph"   ; FUN-EXT-THM 2026-12-08
     ))
 
 (library algebra
@@ -1049,6 +1050,7 @@
     "structure-library/fb2-vocab"   ; FT3 2026-12-07 FT-BUMP2
     "structure-library/fb4-vocab"   ; FT3 2026-12-07 FT-BUMP4
     "theorem-library/fjm-cont"   ; FT3 2026-12-07 FT-JMEAS
+    "structure-library/fx3-vocab"   ; FT3 2026-12-07 FT-EX3
     ))
 
 (library complex-analysis
@@ -1756,6 +1758,16 @@
     "theorem-library/fex-ex72"   ; FT3 2026-12-07 FT-EX
     "theorem-library/sc4-a"   ; FT3 2026-12-07 SCH-4
     "theorem-library/fp2l-hilb"   ; FT3 2026-12-07 FT-PL2
+    "theorem-library/c1b-cc"   ; FT3 2026-12-07 CC-1B
+    "theorem-library/fp3l-pl"   ; FT3 2026-12-07 FT-PL3
+    "theorem-library/c1c-cc"   ; FT3 2026-12-07 CC-1C
+    "theorem-library/c1d-cc"   ; FT3 2026-12-07 CC-1D
+    "theorem-library/c1e-cc"   ; FT3 2026-12-07 CC-1E
+    "theorem-library/c1f-cc"   ; FT3 2026-12-07 CC-1F
+    "theorem-library/sc5-a"   ; FT3 2026-12-07 SCH-5
+    "theorem-library/fx2-a"   ; FT3 2026-12-07 FT-EX2
+    "theorem-library/fx2-b"   ; FT3 2026-12-07 FT-EX2
+    "theorem-library/fx3-mono"   ; FT3 2026-12-07 FT-EX3
     ))
 
 (library strand
