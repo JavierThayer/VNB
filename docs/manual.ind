@@ -261,7 +261,7 @@
   \item discharge (of a PSS member), \hyperpage{242}
   \item display convention, \hyperpage{254}
   \item \texttt{display-proof}, \hyperpage{265}
-  \item \texttt{display-proofs}, \hyperpage{268}
+  \item \texttt{display-proofs}, \hyperpage{269}
   \item domain
     \subitem of a function, \hyperpage{33}
     \subitem of a lambda, \hyperpage{36}

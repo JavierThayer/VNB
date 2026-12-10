@@ -186,6 +186,50 @@ text the reader prints for it.
 \label{fig:reading-graph-text}
 \end{figure}
 
+\subsection{Where the proof branches}
+\label{sec:reading-branches}
+
+A step that leaves two or more open leaves makes the proof branch.  The
+text shows only some kinds of branch with a heading and an indented
+block.  The kinds are:
+
+\begin{description}[leftmargin=1.5em]
+\item[A cut]  \texttt{cut}, and every command built on it
+  (\texttt{have!}, \texttt{dk-have!}, \texttt{have-f!} and the kit
+  helpers that prove a formula on a side lane), opens two leaves: the
+  claimed formula and the goal with the claim added.  The text prints
+  ``Claim~$k$ (proved in steps $a$--$b$)'' with its proof as an
+  indented block; the row that finishes it says ``This proves
+  Claim~$k$''.  The tag \emph{Claim} is used for cuts and for nothing
+  else.  A cut of a formula already in context, or equal to the goal,
+  is not numbered.
+\item[A case split]  A split by excluded middle (\texttt{use-em} and
+  the helpers built on it) and an elimination of a disjunction
+  (\texttt{ai} on $P \vee Q$, as \texttt{use-cases},
+  \texttt{dk-split!} and \texttt{dk-use-cases-open!} do it) open one
+  leaf per case.  The text prints ``Case~1'', ``Case~2'', \dots, each
+  headed by its hypothesis and followed by an indented block.  A case
+  is not a claim and takes no claim number.
+\item[An induction]  \texttt{ni} opens the base case and the
+  inductive step.  The text prints the headings ``Base case'' and
+  ``Inductive step''; the rows under them are not indented.
+\item[A conjunction or an equivalence to prove]  A goal $A \wedge B$
+  split by \texttt{di}, or an equivalence split into its two
+  implications, opens one leaf per part.  The text has no heading for
+  the parts: their rows follow one another.
+\item[A side condition]  A command may post an auxiliary leaf beside
+  the main one: the typing a citation or a $\beta$-reduction owes, the
+  definedness $t = t$ of a term it instantiates at, the sethood leaf
+  of \texttt{lam-t}, the guard of a guarded rewrite.  The text closes
+  such a leaf in the row of the step that posted it (``the side
+  condition \dots{} is established''), with no block of its own.
+\end{description}
+
+\noindent
+Only claims and cases are printed as indented blocks.  The other
+branches are read from the order of the rows, which is the order in
+which the proof visited the leaves.
+
 The text explains the proof in the order in which it was built.  When
 a proof leaves a branch unfinished, works on another, and returns, the
 text interleaves the two branches.  Every row remains correct, but the
@@ -397,7 +441,8 @@ one example, and says what $\mathbb{O}$ is when the ordinals occur.
   in force are not repeated.
 \item A cut is a numbered claim: ``Claim~$k$ (proved in steps
   $a$--$b$)''.  Its proof is an indented block, and the row that
-  finishes it says so.
+  finishes it says so.  Claims and cases are the only branches printed
+  as indented blocks (Section~\ref{sec:reading-branches}).
 \item A citation names the result and its kind (proposition,
   definition or axiom).  It gives the values substituted (``instantiating
   its variables as $x := t$'') and the hypotheses discharged from

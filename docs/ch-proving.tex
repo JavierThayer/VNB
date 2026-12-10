@@ -616,20 +616,20 @@ $x \neq 0$.
 \subsection{Three uses}\index{Proof Support Set (PSS)!three uses}
 
 \begin{description}[style=nextline]
-\item[Well-known results with a warrant.]
+\item[Well-known results with a warrant]
   A standard result that a development needs and that is not the
   subject of the work: a textbook theorem from another area, or a
   classical fact whose proof would take a development of its own.  Its
   warrant is \texttt{reference}, citing the source
   (\texttt{cite-book!}, Section~\ref{sec:warrants}), \texttt{informal},
   when a rigorous paper proof is at hand, or \texttt{well-known}.
-\item[Results set aside.]\index{deferred result}
+\item[Results set aside]\index{deferred result}
   A result believed true but tedious to prove, or one whose proof is
   deferred.  Its warrant says how strong the belief is:
   \texttt{hand-wave} for a plausibility argument, \texttt{informal} for
   a proof sketched in the comment.  The bill of every theorem that uses
   it shows that tier, so a reader sees what the theorem waits on.
-\item[Reducing a hard theorem to lemmas.]\index{lemma!reducing a theorem to}\index{top-down proof}
+\item[Reducing a hard theorem to lemmas]\index{lemma!reducing a theorem to}\index{top-down proof}
   To prove a hard theorem, state the lemmas its proof needs as members,
   prove the theorem from them, and then prove the lemmas one at a time.
   At \texttt{qed} the theorem reports \texttt{proven modulo \{$L_1$,

@@ -231,16 +231,16 @@ cores it takes about 7 hours.
 \label{sec:install-trouble}
 
 \begin{description}
-\item[\texttt{make doctor} reports a Scheme other than 12.1.]
+\item[\texttt{make doctor} reports a Scheme other than 12.1]
   Repeat Step~2.  If compiled files were made with the other release, remove them before
   compiling again: \texttt{make clean-binaries}, then \texttt{make setup}.
-\item[Everything is very slow.]
+\item[Everything is very slow]
   The tree is not compiled.  \texttt{make doctor} shows \texttt{compiled core files at the
   root: 0}.  Run \texttt{make setup}.
-\item[\texttt{make setup} stops with \texttt{Aborting!: out of memory}.]
+\item[\texttt{make setup} stops with \texttt{Aborting!: out of memory}]
   The machine has less memory than the build needs.  Close other programs and run it
   again.
-\item[The workspace says the prover is still loading for minutes.]
+\item[The workspace says the prover is still loading for minutes]
   There is no saved image, or it is older than a source file.  Quit Emacs, run
   \texttt{make band}, and start again.
 \end{description}
