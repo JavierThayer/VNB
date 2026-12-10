@@ -1,0 +1,212 @@
+\documentclass[11pt]{article}
+\usepackage[fleqn]{amsmath}
+\setlength{\mathindent}{1em}
+\usepackage{amssymb, amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem*{proposition*}{Proposition}
+\newcommand{\fit}[1]{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{#1}}
+\setlength{\parindent}{0pt}
+\providecommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\setlistdepth{20}\renewlist{itemize}{itemize}{20}\setlist[itemize]{label=\textbullet}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[colorlinks,linkcolor=blue]{hyperref}
+\newcounter{vnbref}
+\begin{document}
+\begin{center}{\Large\bfseries mvt-on-interval}\end{center}
+
+\section*{Definitions}
+\noindent\emph{Notation.} A numeral ($0$, $1$, $\tfrac12$, \dots) denotes an exact rational number. The number classes are nested, $\mathbb{N} \subseteq \mathbb{Z} \subseteq \mathbb{Q} \subseteq \mathbb{R} \subseteq \mathbb{C}$, so $0$ is at once a natural, a real and a complex number; a natural number is also an ordinal ($\mathbb{N} \subseteq \mathrm{ORD}$).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:x60}\textbf{Definition \thevnbref} (\texttt{<}).\;For all $x$ and $y$,  $(x < y) \Leftrightarrow ((x \leq y) \wedge \neg (x = y))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:ccint}\textbf{Definition \thevnbref} (\texttt{ccint}).\;$\operatorname{ccint}(a, b) :=$ $\{x \in \mathbb{R} : ((a \leq x) \wedge (x \leq b))\}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:metric-space}\textbf{Structure definition \thevnbref} (\texttt{metric-space}).\;A metric space $s$ is a 2-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{pts}(s) = \operatorname{nth}(1, s)$, a carrier (\texttt{carriers}): $\operatorname{pts}(s) \in \mathbf{Set}$.
+\item $\operatorname{dist}(s) = \operatorname{nth}(2, s)$, an operation (\texttt{op}): $\operatorname{dist}(s) \in ((\operatorname{pts}(s) \times \operatorname{pts}(s)) \to \mathbb{R})$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}metric}(\operatorname{dist}(s), \operatorname{pts}(s))$
+\end{itemize}
+The characteristic law (the axiom \texttt{is-metric-space}): $\operatorname{is\text{-}metric\text{-}space}(s)$ holds if and only if $\operatorname{length}(s) = 2$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:is-continuous-at}\textbf{Definition \thevnbref} (\texttt{is-continuous-at}).\;For all $s$, $t$, $f$ and $a$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}continuous\text{-}at}(s, t, f, a) \\ \Leftrightarrow\; \operatorname{is\text{-}metric\text{-}space}(s) \wedge \\ \operatorname{is\text{-}metric\text{-}space}(t) \wedge \\ f \in (\operatorname{pts}(s) \to \operatorname{pts}(t)) \wedge \\ a \in \operatorname{pts}(s) \wedge \\ \forall \varepsilon. \\ \quad \operatorname{pos\text{-}rr}(\varepsilon) \Rightarrow  \\ \quad \quad \exists \delta. \\ \quad \quad \quad \operatorname{pos\text{-}rr}(\delta) \wedge \\ \quad \quad \quad \forall b \in \operatorname{pts}(s). \\ \quad \quad \quad \quad (\operatorname{dist}(s)(a, b) \leq \delta) \Rightarrow (\operatorname{dist}(t)(f(a), f(b)) \leq \varepsilon) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:rr-ms}\label{vnb:mvt-on-interval:rr-ms-def}\textbf{Definition \thevnbref} (\texttt{rr-ms}).\;
+\begin{equation*}
+\operatorname{rr\text{-}ms} = {[}\mathbb{R}, (\lambda {[}x, y] \in (\mathbb{R} \times \mathbb{R}).\; \lvert (x - y) \rvert)]
+\end{equation*}
+
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:rr-is-metric-space}\textbf{Remark \thevnbref} (proposition \texttt{rr-is-metric-space}).\; $\operatorname{is\text{-}metric\text{-}space}(\operatorname{rr\text{-}ms})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:is-continuous-on}\textbf{Definition \thevnbref} (\texttt{is-continuous-on}).\;For all $f$ and $d$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}continuous\text{-}on}(f, d) \\ \Leftrightarrow\; ((f \in (d \to \mathbb{R})) \wedge \forall p \in d.\; \operatorname{is\text{-}continuous\text{-}at}(\operatorname{subspace\text{-}ms}(\operatorname{rr\text{-}ms}, d), \operatorname{rr\text{-}ms}, f, p)) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:ooint}\textbf{Definition \thevnbref} (\texttt{ooint}).\;$\operatorname{ooint}(a, b) :=$ $\{\operatorname{icx\_} \in \mathbb{R} : ((a < \operatorname{icx\_}) \wedge (\operatorname{icx\_} < b))\}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:has-deriv-at}\textbf{Definition \thevnbref} (\texttt{has-deriv-at}).\;For all $f$, $a$ and $l$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{has\text{-}deriv\text{-}at}(f, a, l) \\ \Leftrightarrow\; \exists e. \\ \quad \operatorname{pos\text{-}rr}(e) \wedge \\ \quad \operatorname{is\text{-}diff\text{-}on}(\operatorname{rr\text{-}normed\text{-}field}, \operatorname{ooint}((a - e), (a + e)), \operatorname{restrict}(f, \operatorname{ooint}((a - e), (a + e))), a, l) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:extend-const}\textbf{Definition \thevnbref} (\texttt{extend-const}).\;$\operatorname{extend\text{-}const}(f, a, b) :=$ $(\lambda \operatorname{ecx\_} \in \mathbb{R}.\; f(\operatorname{clamp}(a, b, \operatorname{ecx\_})))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:is-diff-at}\textbf{Definition \thevnbref} (\texttt{is-diff-at}).\;For all $f$, $a$ and $l$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}diff\text{-}at}(f, a, l) \\ \Leftrightarrow\; f \in (\mathbb{R} \to \mathbb{R}) \wedge \\ a \in \mathbb{R} \wedge \\ l \in \mathbb{R} \wedge \\ \exists \varphi \in (\mathbb{R} \to \mathbb{R}). \\ \quad \operatorname{is\text{-}continuous\text{-}at}(\operatorname{rr\text{-}ms}, \operatorname{rr\text{-}ms}, \varphi, a) \wedge \\ \quad \varphi(a) = l \wedge \\ \quad \forall x \in \mathbb{R}.\; ((f(x) - f(a)) = (\varphi(x) \cdot (x - a))) \end{array}
+\end{equation*}
+
+\section*{Cited propositions and axioms}
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:extend-const-continuous-at}\textbf{Proposition \thevnbref} (\texttt{extend-const-continuous-at}).\;Suppose $a \in \mathbb{R}$ and $b \in \mathbb{R}$. If $a \leq b$, then for every $f \text{ s.t. } \operatorname{is\text{-}continuous\text{-}on}(f, \operatorname{ccint}(a, b))$, for every $t \in \mathbb{R}$,  $\operatorname{is\text{-}continuous\text{-}at}(\operatorname{rr\text{-}ms}, \operatorname{rr\text{-}ms}, \operatorname{extend\text{-}const}(f, a, b), t)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:ooint-membership}\textbf{Proposition \thevnbref} (\texttt{ooint-membership}).\;For all $a$, $b$ and $y$,  $(y \in \operatorname{ooint}(a, b)) \Leftrightarrow ((y \in \mathbb{R}) \wedge ((a < y) \wedge (y < b)))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:extend-const-deriv-fwd}\textbf{Proposition \thevnbref} (\texttt{extend-const-deriv-fwd}).\;Suppose $a \in \mathbb{R}$ and $b \in \mathbb{R}$. If $a \leq b$, then for all $f \in (\operatorname{ccint}(a, b) \to \mathbb{R}), x \in \operatorname{ooint}(a, b)$, for every $l \text{ s.t. } \operatorname{has\text{-}deriv\text{-}at}(f, x, l)$,  $\operatorname{is\text{-}diff\text{-}at}(\operatorname{extend\text{-}const}(f, a, b), x, l)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:extend-const-fixes}\textbf{Proposition \thevnbref} (\texttt{extend-const-fixes}).\;Suppose $a \in \mathbb{R}$, $b \in \mathbb{R}$ and $z \in \mathbb{R}$. If $a \leq z$, then if $z \leq b$ then for every $f$,  $(\operatorname{extend\text{-}const}(f, a, b)(z) \simeq f(z))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:ccint-membership}\textbf{Proposition \thevnbref} (\texttt{ccint-membership}).\;For all $a$, $b$ and $x$,  $(x \in \operatorname{ccint}(a, b)) \Leftrightarrow ((x \in \mathbb{R}) \wedge ((a \leq x) \wedge (x \leq b)))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:rr-pos-ne-zero}\textbf{Proposition \thevnbref} (\texttt{rr-pos-ne-zero}).\;Suppose $c \in \mathbb{R}$. If $0 < c$, then  $\neg (c = 0)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:rr-mul-comm}\textbf{Axiom \thevnbref} (\texttt{rr-mul-comm}).\;Let $a$ be arbitrary. Let $b \text{ be s.t. } ((a \in \mathbb{R}) \wedge (b \in \mathbb{R}))$. Then $(a \cdot b) = (b \cdot a)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:mvt}\textbf{Proposition \thevnbref} (\texttt{mvt}).\;Let $f$ and $a$ be arbitrary. Let $b \text{ be s.t. } ((f \in (\mathbb{R} \to \mathbb{R})) \wedge ((a \in \mathbb{R}) \wedge ((b \in \mathbb{R}) \wedge (a < b))))$. If $\forall x \in \operatorname{ccint}(a, b).\; \operatorname{is\text{-}continuous\text{-}at}(\operatorname{rr\text{-}ms}, \operatorname{rr\text{-}ms}, f, x)$, then if $\forall x.\; (((x \in \mathbb{R}) \wedge ((a < x) \wedge (x < b))) \Rightarrow \exists l.\; \operatorname{is\text{-}diff\text{-}at}(f, x, l))$ then 
+\begin{equation*}
+\begin{array}{@{}l@{}} \exists \theta \in \mathbb{R}. \\ \quad ((a < \theta) \wedge ((\theta < b) \wedge \exists l.\; (\operatorname{is\text{-}diff\text{-}at}(f, \theta, l) \wedge ((l \cdot (b - a)) = (f(b) - f(a)))))) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:extend-const-deriv-bwd}\textbf{Proposition \thevnbref} (\texttt{extend-const-deriv-bwd}).\;Suppose $a \in \mathbb{R}$ and $b \in \mathbb{R}$. If $a \leq b$, then for all $f \in (\operatorname{ccint}(a, b) \to \mathbb{R}), x \in \operatorname{ooint}(a, b)$, for every $l \text{ s.t. } \operatorname{is\text{-}diff\text{-}at}(\operatorname{extend\text{-}const}(f, a, b), x, l)$,  $\operatorname{has\text{-}deriv\text{-}at}(f, x, l)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:mvt-on-interval:rr-recip-solve}\textbf{Proposition \thevnbref} (\texttt{rr-recip-solve}).\;Suppose $c \in \mathbb{R}$. If $\neg (c = 0)$, then for all $u \in \mathbb{R}, v \in \mathbb{R}$, if $u = (c \cdot v)$ then  $v = (\operatorname{recip}(c) \cdot u)$
+\bigskip
+
+\section*{The main proposition}
+\begin{proposition*}[mvt-on-interval]
+Suppose $a \in \mathbb{R}$ and $b \in \mathbb{R}$. If $a < b$, then for every $f \in (\operatorname{ccint}(a, b) \to \mathbb{R})$, if $\operatorname{is\text{-}continuous\text{-}on}(f, \operatorname{ccint}(a, b))$ then if $\forall x \in \operatorname{ooint}(a, b).\; \exists l.\; \operatorname{has\text{-}deriv\text{-}at}(f, x, l)$ then 
+\begin{equation*}
+\begin{array}{@{}l@{}} \exists \theta \in \operatorname{ooint}(a, b), l. \\ \quad \operatorname{has\text{-}deriv\text{-}at}(f, \theta, l) \wedge (l = ((f(b) - f(a)) \cdot \operatorname{recip}((b - a)))) \end{array}
+\end{equation*}
+
+\end{proposition*}
+
+\begin{proof}
+{\small\emph{The numbers in the margin are step numbers of the full proof (\texttt{proof-tex}); a range such as 13--15 is several steps shown as one row.  A claim is proved by the indented rows under it.}}\par\smallskip
+\ifdefined\vnbstepw\else\newlength{\vnbstepw}\fi\settowidth{\vnbstepw}{\textbf{103--104}}%
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{1--5}] Steps 1--5 take the proposition apart: they introduce the variables and hypotheses of the statement and are not shown one by one.
+  \item[\textbf{6--7}] \textbf{Claim 1}: $a \leq b$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{8}] Clearly $\operatorname{extend\text{-}const}(f, a, b) \in (\mathbb{R} \to \mathbb{R})$.
+  \item[\textbf{9--16}] \textbf{Claim 2}:
+\begin{equation*}
+(\operatorname{extend\text{-}const}(f, a, b) \in (\mathbb{R} \to \mathbb{R})) \wedge ((a \in \mathbb{R}) \wedge ((b \in \mathbb{R}) \wedge (a < b)))
+\end{equation*}
+  Each conjunct is a hypothesis.
+  \item[\textbf{17}] \textbf{Claim 3} (proved in steps 18--21):
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall x \in \operatorname{ccint}(a, b). \\ \quad \operatorname{is\text{-}continuous\text{-}at}(\operatorname{rr\text{-}ms}, \operatorname{rr\text{-}ms}, \operatorname{extend\text{-}const}(f, a, b), x) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{18--19}] Suppose $x \in \operatorname{ccint}(a, b)$. Clearly $x \in \mathbb{R}$.
+  \item[\textbf{20--21}] By \hyperref[vnb:mvt-on-interval:extend-const-continuous-at]{Proposition~\ref*{vnb:mvt-on-interval:extend-const-continuous-at}} (\emph{extend-const-continuous-at}), instantiating its variables as $a := a$, $b := b$, $f := f$, $t := x$ (its hypotheses $x \in \mathbb{R}$, $\operatorname{is\text{-}continuous\text{-}on}(f, \operatorname{ccint}(a, b))$, $a \leq b$, $b \in \mathbb{R}$ and $a \in \mathbb{R}$ are in context), we obtain $\operatorname{is\text{-}continuous\text{-}at}(\operatorname{rr\text{-}ms}, \operatorname{rr\text{-}ms}, \operatorname{extend\text{-}const}(f, a, b), x)$  Its antecedent holds, so this gives the goal $\operatorname{is\text{-}continuous\text{-}at}(\operatorname{rr\text{-}ms}, \operatorname{rr\text{-}ms}, \operatorname{extend\text{-}const}(f, a, b), x)$.  This proves Claim 3.
+  \end{itemize}
+  \item[\textbf{22}] \textbf{Claim 4} (proved in steps 23--41):
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall x. \\ \quad ((x \in \mathbb{R}) \wedge ((a < x) \wedge (x < b))) \Rightarrow  \\ \quad \quad \exists l.\; \operatorname{is\text{-}diff\text{-}at}(\operatorname{extend\text{-}const}(f, a, b), x, l) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{23--30}] Suppose $(x \in \mathbb{R}) \wedge ((a < x) \wedge (x < b))$. Hence $x \in \mathbb{R}$, $x < b$, $a < x$, $(a \in \mathbb{R}) \wedge ((b \in \mathbb{R}) \wedge (a < b))$ and $(b \in \mathbb{R}) \wedge (a < b)$. \textbf{Claim 5} (proved in steps 31--36): $x \in \operatorname{ooint}(a, b)$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{31--36}] By \hyperref[vnb:mvt-on-interval:ooint-membership]{Proposition~\ref*{vnb:mvt-on-interval:ooint-membership}} (\emph{ooint-membership}), reduce to $(x \in \mathbb{R}) \wedge ((a < x) \wedge (x < b))$  The goal $x \in \mathbb{R}$ is now a hypothesis.  This proves Claim 5.
+  \end{itemize}
+  \item[\textbf{37}] Instantiate the hypothesis: $\exists l.\; \operatorname{has\text{-}deriv\text{-}at}(f, x, l)$
+  \item[\textbf{38--39}] Hence $\operatorname{has\text{-}deriv\text{-}at}(f, x, l)$. By \hyperref[vnb:mvt-on-interval:extend-const-deriv-fwd]{Proposition~\ref*{vnb:mvt-on-interval:extend-const-deriv-fwd}} (\emph{extend-const-deriv-fwd}), instantiating its variables as $a := a$, $b := b$, $f := f$, $x := x$, $l := l$ (its hypotheses $x \in \operatorname{ooint}(a, b)$, $f \in (\operatorname{ccint}(a, b) \to \mathbb{R})$, $a \leq b$, $b \in \mathbb{R}$ and $a \in \mathbb{R}$ are in context), we obtain
+\begin{equation}\label{vnbeq:mvt-on-interval:2}
+\operatorname{is\text{-}diff\text{-}at}(\operatorname{extend\text{-}const}(f, a, b), x, l)
+\end{equation}
+
+  \item[\textbf{40--41}] Take $l :=$ $l$.  The goal $\operatorname{is\text{-}diff\text{-}at}(\operatorname{extend\text{-}const}(f, a, b), x, l)$ is \eqref{vnbeq:mvt-on-interval:2}, obtained in step 39.  This proves Claim 4.
+  \end{itemize}
+  \item[\textbf{42--43}] \textbf{Claim 6}: $a \leq a$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{44--45}] \textbf{Claim 7}: $b \leq b$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{46}] By \hyperref[vnb:mvt-on-interval:extend-const-fixes]{Proposition~\ref*{vnb:mvt-on-interval:extend-const-fixes}} (\emph{extend-const-fixes}), instantiating its variables as $a := a$, $b := b$, $z := a$, $f := f$ (its hypotheses $a \leq b$, $a \leq a$, $a \in \mathbb{R}$ and $b \in \mathbb{R}$ are in context), we obtain
+\begin{equation}\label{vnbeq:mvt-on-interval:3}
+(\operatorname{extend\text{-}const}(f, a, b)(a) \simeq f(a))
+\end{equation}
+
+  \item[\textbf{47}] By \hyperref[vnb:mvt-on-interval:extend-const-fixes]{Proposition~\ref*{vnb:mvt-on-interval:extend-const-fixes}} (\emph{extend-const-fixes}), instantiating its variables as $a := a$, $b := b$, $z := b$, $f := f$ (its hypotheses $b \leq b$, $a \leq b$ and $b \in \mathbb{R}$ are in context), we obtain
+\begin{equation}\label{vnbeq:mvt-on-interval:4}
+(\operatorname{extend\text{-}const}(f, a, b)(b) \simeq f(b))
+\end{equation}
+
+  \item[\textbf{48}] \textbf{Claim 8} (proved in steps 49--54): $a \in \operatorname{ccint}(a, b)$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{49--54}] By \hyperref[vnb:mvt-on-interval:ccint-membership]{Proposition~\ref*{vnb:mvt-on-interval:ccint-membership}} (\emph{ccint-membership}), reduce to $(a \in \mathbb{R}) \wedge ((a \leq a) \wedge (a \leq b))$  The goal $a \in \mathbb{R}$ is a hypothesis of the proposition.  This proves Claim 8.
+  \end{itemize}
+  \item[\textbf{55}] \textbf{Claim 9} (proved in steps 56--61): $b \in \operatorname{ccint}(a, b)$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{56--61}] By \hyperref[vnb:mvt-on-interval:ccint-membership]{Proposition~\ref*{vnb:mvt-on-interval:ccint-membership}} (\emph{ccint-membership}), reduce to $(b \in \mathbb{R}) \wedge ((a \leq b) \wedge (b \leq b))$  The goal $b \in \mathbb{R}$ is a hypothesis of the proposition.  This proves Claim 9.
+  \end{itemize}
+  \item[\textbf{62--65}] Clearly $f(a) \in \mathbb{R}$, $f(b) \in \mathbb{R}$, $(f(b) - f(a)) \in \mathbb{R}$ and $(b - a) \in \mathbb{R}$.
+  \item[\textbf{66--67}] \textbf{Claim 10}: $0 < (b - a)$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{68}] By \hyperref[vnb:mvt-on-interval:rr-pos-ne-zero]{Proposition~\ref*{vnb:mvt-on-interval:rr-pos-ne-zero}} (\emph{rr-pos-ne-zero}), instantiating its variables as $c := (b - a)$ (its hypotheses $0 < (b - a)$ and $(b - a) \in \mathbb{R}$ are in context), we obtain
+\begin{equation}\label{vnbeq:mvt-on-interval:5}
+\neg ((b - a) = 0)
+\end{equation}
+
+  \item[\textbf{69--72}] \textbf{Claim 11}: $((b - a) \in \mathbb{R}) \wedge \neg ((b - a) = 0)$  Both conjuncts are hypotheses.
+  \item[\textbf{73}] Clearly $\operatorname{recip}((b - a)) \in \mathbb{R}$.
+  \item[\textbf{74--77}] \textbf{Claim 12}: $((f(b) - f(a)) \in \mathbb{R}) \wedge (\operatorname{recip}((b - a)) \in \mathbb{R})$  Both conjuncts are hypotheses.
+  \item[\textbf{78}] By \hyperref[vnb:mvt-on-interval:rr-mul-comm]{Axiom~\ref*{vnb:mvt-on-interval:rr-mul-comm}} (\emph{rr-mul-comm}), instantiating its variables as $a := (f(b) - f(a))$, $b := \operatorname{recip}((b - a))$ (its hypothesis $((f(b) - f(a)) \in \mathbb{R}) \wedge (\operatorname{recip}((b - a)) \in \mathbb{R})$ is in context), we obtain
+\begin{equation}\label{vnbeq:mvt-on-interval:6}
+((f(b) - f(a)) \cdot \operatorname{recip}((b - a))) = (\operatorname{recip}((b - a)) \cdot (f(b) - f(a)))
+\end{equation}
+
+  \item[\textbf{79}] By \hyperref[vnb:mvt-on-interval:mvt]{Proposition~\ref*{vnb:mvt-on-interval:mvt}} (\emph{mvt}), instantiating its variables as $f := \operatorname{extend\text{-}const}(f, a, b)$, $a := a$, $b := b$ (its 3 hypotheses are in context), we obtain
+\begin{equation*}
+\begin{array}{@{}l@{}} \exists \theta \in \mathbb{R}. \\ \quad a < \theta \wedge \\ \quad \theta < b \wedge \\ \quad \exists l. \\ \quad \quad \operatorname{is\text{-}diff\text{-}at}(\operatorname{extend\text{-}const}(f, a, b), \theta, l) \wedge \\ \quad \quad (l \cdot (b - a)) = (\operatorname{extend\text{-}const}(f, a, b)(b) - \operatorname{extend\text{-}const}(f, a, b)(a)) \end{array}
+\end{equation*}
+
+  \item[\textbf{80--89}] Hence 
+\begin{equation*}
+\begin{array}{@{}l@{}}
+\theta \in \mathbb{R} \\
+a < \theta \\
+\begin{array}{@{}l@{}} \exists l. \\ \quad \operatorname{is\text{-}diff\text{-}at}(\operatorname{extend\text{-}const}(f, a, b), \theta, l) \wedge \\ \quad (l \cdot (b - a)) = (\operatorname{extend\text{-}const}(f, a, b)(b) - \operatorname{extend\text{-}const}(f, a, b)(a)) \end{array} \\
+\theta < b \\
+(a \in \mathbb{R}) \wedge ((b \in \mathbb{R}) \wedge (a < b)) \\
+(b \in \mathbb{R}) \wedge (a < b)
+\end{array}
+\end{equation*}
+\textbf{Claim 13} (proved in steps 90--95): $\theta \in \operatorname{ooint}(a, b)$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{90--95}] By \hyperref[vnb:mvt-on-interval:ooint-membership]{Proposition~\ref*{vnb:mvt-on-interval:ooint-membership}} (\emph{ooint-membership}), reduce to $(\theta \in \mathbb{R}) \wedge ((a < \theta) \wedge (\theta < b))$  The goal $\theta \in \mathbb{R}$ was obtained in step 81.  This proves Claim 13.
+  \end{itemize}
+  \item[\textbf{96--98}] Hence $(l_{2} \cdot (b - a)) = (\operatorname{extend\text{-}const}(f, a, b)(b) - \operatorname{extend\text{-}const}(f, a, b)(a))$ and $\operatorname{is\text{-}diff\text{-}at}(\operatorname{extend\text{-}const}(f, a, b), \theta, l_{2})$. By \hyperref[vnb:mvt-on-interval:extend-const-deriv-bwd]{Proposition~\ref*{vnb:mvt-on-interval:extend-const-deriv-bwd}} (\emph{extend-const-deriv-bwd}), instantiating its variables as $a := a$, $b := b$, $f := f$, $x := \theta$, $l := l_{2}$ (its hypotheses $\theta \in \operatorname{ooint}(a, b)$, $f \in (\operatorname{ccint}(a, b) \to \mathbb{R})$, $a \leq b$, $b \in \mathbb{R}$ and $a \in \mathbb{R}$ are in context), we obtain
+\begin{equation}\label{vnbeq:mvt-on-interval:8}
+\operatorname{has\text{-}deriv\text{-}at}(f, \theta, l_{2})
+\end{equation}
+
+  \item[\textbf{99}] Clearly $l_{2} \in \mathbb{R}$.
+  \item[\textbf{100}] \textbf{Claim 14} (proved in steps 101--104): $(f(b) - f(a)) = ((b - a) \cdot l_{2})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{101}] Substituting $f(a) = \operatorname{extend\text{-}const}(f, a, b)(a)$ from \eqref{vnbeq:mvt-on-interval:3}, reduce to $(f(b) - \operatorname{extend\text{-}const}(f, a, b)(a)) = ((b - a) \cdot l_{2})$
+  \item[\textbf{102}] Substituting $f(b) = \operatorname{extend\text{-}const}(f, a, b)(b)$ from \eqref{vnbeq:mvt-on-interval:4}, reduce to
+\begin{equation*}
+(\operatorname{extend\text{-}const}(f, a, b)(b) - \operatorname{extend\text{-}const}(f, a, b)(a)) = ((b - a) \cdot l_{2})
+\end{equation*}
+
+  \item[\textbf{103--104}] Substituting $(\operatorname{extend\text{-}const}(f, a, b)(b) - \operatorname{extend\text{-}const}(f, a, b)(a)) = (l_{2} \cdot (b - a))$, reduce to $(l_{2} \cdot (b - a)) = ((b - a) \cdot l_{2})$  The goal $(l_{2} \cdot (b - a)) = ((b - a) \cdot l_{2})$ is established by commutative-ring simplification.  This proves Claim 14.
+  \end{itemize}
+  \item[\textbf{105}] By \hyperref[vnb:mvt-on-interval:rr-recip-solve]{Proposition~\ref*{vnb:mvt-on-interval:rr-recip-solve}} (\emph{rr-recip-solve}), instantiating its variables as $c := (b - a)$, $u := (f(b) - f(a))$, $v := l_{2}$ (its hypotheses $(f(b) - f(a)) = ((b - a) \cdot l_{2})$, $\neg ((b - a) = 0)\text{ \eqref{vnbeq:mvt-on-interval:5}}$, $l_{2} \in \mathbb{R}$, $(f(b) - f(a)) \in \mathbb{R}$ and $(b - a) \in \mathbb{R}$ are in context), we obtain
+\begin{equation}\label{vnbeq:mvt-on-interval:9}
+l_{2} = (\operatorname{recip}((b - a)) \cdot (f(b) - f(a)))
+\end{equation}
+
+  \item[\textbf{106--108}] Take $\theta :=$ $\theta$.  Claim 13 holds by assumption.
+  \item[\textbf{109--111}] Take $l :=$ $l_{2}$.  The goal $\operatorname{has\text{-}deriv\text{-}at}(f, \theta, l_{2})$ is \eqref{vnbeq:mvt-on-interval:8}, obtained in step 98.
+  \item[\textbf{112--113}] Substituting $((f(b) - f(a)) \cdot \operatorname{recip}((b - a))) = (\operatorname{recip}((b - a)) \cdot (f(b) - f(a)))$ from \eqref{vnbeq:mvt-on-interval:6}, reduce to $l_{2} = (\operatorname{recip}((b - a)) \cdot (f(b) - f(a)))$  The goal $l_{2} = (\operatorname{recip}((b - a)) \cdot (f(b) - f(a)))$ is \eqref{vnbeq:mvt-on-interval:9}, obtained in step 105.
+\end{itemize}
+\end{proof}
+\end{document}

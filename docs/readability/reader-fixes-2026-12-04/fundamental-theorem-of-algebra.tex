@@ -1,0 +1,1189 @@
+\documentclass[11pt]{article}
+\usepackage[fleqn]{amsmath}
+\setlength{\mathindent}{1em}
+\usepackage{amssymb, amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem*{proposition*}{Proposition}
+\newcommand{\fit}[1]{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{#1}}
+\setlength{\parindent}{0pt}
+\providecommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\setlistdepth{20}\renewlist{itemize}{itemize}{20}\setlist[itemize]{label=\textbullet}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[colorlinks,linkcolor=blue]{hyperref}
+\newcounter{vnbref}
+\begin{document}
+\begin{center}{\Large\bfseries fundamental-theorem-of-algebra}\end{center}
+
+\section*{Definitions}
+\noindent\emph{Notation.} A numeral ($0$, $1$, $\tfrac12$, \dots) denotes an exact rational number. The number classes are nested, $\mathbb{N} \subseteq \mathbb{Z} \subseteq \mathbb{Q} \subseteq \mathbb{R} \subseteq \mathbb{C}$, so $0$ is at once a natural, a real and a complex number; a natural number is also an ordinal ($\mathbb{N} \subseteq \mathrm{ORD}$).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-series-partial-sum}\textbf{Definition \thevnbref} (\texttt{cc-series-partial-sum}).\;$\operatorname{cc\text{-}series\text{-}partial\text{-}sum}(f, k) :=$ $\operatorname{sum\text{-}ag}(\operatorname{normed\text{-}field\text{-}additive\text{-}ag}(\operatorname{cc\text{-}normed\text{-}field}), f, k)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:metric-space}\textbf{Structure definition \thevnbref} (\texttt{metric-space}).\;A metric space $s$ is a 2-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{pts}(s) = \operatorname{nth}(1, s)$, a carrier (\texttt{carriers}): $\operatorname{pts}(s) \in \mathbf{Set}$.
+\item $\operatorname{dist}(s) = \operatorname{nth}(2, s)$, an operation (\texttt{op}): $\operatorname{dist}(s) \in ((\operatorname{pts}(s) \times \operatorname{pts}(s)) \to \mathbb{R})$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}metric}(\operatorname{dist}(s), \operatorname{pts}(s))$
+\end{itemize}
+The characteristic law (the axiom \texttt{is-metric-space}): $\operatorname{is\text{-}metric\text{-}space}(s)$ holds if and only if $\operatorname{length}(s) = 2$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-ms}\label{vnb:fundamental-theorem-of-algebra:cc-ms-def}\textbf{Definition \thevnbref} (\texttt{cc-ms}).\; $\operatorname{cc\text{-}ms} = {[}\mathbb{C}, (\lambda {[}x, y] \in (\mathbb{C} \times \mathbb{C}).\; \operatorname{magnitude}(x - y))]$
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-is-metric-space}\textbf{Remark \thevnbref} (proposition \texttt{cc-is-metric-space}).\; $\operatorname{is\text{-}metric\text{-}space}(\operatorname{cc\text{-}ms})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:ball}\textbf{Definition \thevnbref} (\texttt{ball}).\;$\operatorname{ball}(s, c, r) :=$ $\{y \in \operatorname{pts}(s) : ((\operatorname{dist}(s)(c, y) \leq r) \wedge \neg (\operatorname{dist}(s)(c, y) = r))\}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:is-open}\textbf{Definition \thevnbref} (\texttt{is-open}).\;For all $s$ and $u$, 
+\begin{equation*}
+\operatorname{is\text{-}open}(s, u) \Leftrightarrow (\operatorname{is\text{-}metric\text{-}space}(s) \wedge ((u \subseteq \operatorname{pts}(s)) \wedge \forall y \in u.\; \exists r.\; (\operatorname{pos\text{-}rr}(r) \wedge (\operatorname{ball}(s, y, r) \subseteq u))))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:holomorphic-on}\textbf{Definition \thevnbref} (\texttt{holomorphic-on}).\;For all $u$ and $f$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{holomorphic\text{-}on}(u, f) \\ \Leftrightarrow\; \operatorname{is\text{-}open}(\operatorname{nf\text{-}metric\text{-}space}(\operatorname{cc\text{-}normed\text{-}field}), u) \wedge \\ f \in (u \to \mathbb{C}) \wedge \\ \forall a \in u.\; \exists l.\; \operatorname{is\text{-}diff\text{-}on}(\operatorname{cc\text{-}normed\text{-}field}, u, f, a, l) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:x60}\textbf{Definition \thevnbref} (\texttt{<}).\;For all $x$ and $y$,  $(x < y) \Leftrightarrow ((x \leq y) \wedge \neg (x = y))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:ccint}\textbf{Definition \thevnbref} (\texttt{ccint}).\;$\operatorname{ccint}(a, b) :=$ $\{x \in \mathbb{R} : ((a \leq x) \wedge (x \leq b))\}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:is-path}\textbf{Definition \thevnbref} (\texttt{is-path}).\;For all $\gamma$, $a$ and $b$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}path}(\gamma, a, b) \\ \Leftrightarrow\; a \in \mathbb{R} \wedge \\ b \in \mathbb{R} \wedge \\ a < b \wedge \\ \gamma \in (\operatorname{ccint}(a, b) \to \mathbb{C}) \wedge \\ \forall x \in \operatorname{ccint}(a, b).\; \operatorname{is\text{-}continuous\text{-}at}(\operatorname{subspace\text{-}ms}(\operatorname{rr\text{-}ms}, \operatorname{ccint}(a, b)), \operatorname{cc\text{-}ms}, \gamma, x) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:is-road}\textbf{Definition \thevnbref} (\texttt{is-road}).\;For all $\gamma$, $\gamma'$, $a$ and $b$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}road}(\gamma, \gamma', a, b) \\ \Leftrightarrow\; \operatorname{is\text{-}path}(\gamma, a, b) \wedge \\ \gamma' \in (\operatorname{ccint}(a, b) \to \mathbb{C}) \wedge \\ \operatorname{is\text{-}regulated\text{-}on}((\lambda t \in \operatorname{ccint}(a, b).\; \operatorname{real\text{-}part}(\gamma'(t))), a, b) \wedge \\ \operatorname{is\text{-}regulated\text{-}on}((\lambda t \in \operatorname{ccint}(a, b).\; \operatorname{imag\text{-}part}(\gamma'(t))), a, b) \wedge \\ \operatorname{is\text{-}primitive}((\lambda t \in \operatorname{ccint}(a, b).\; \operatorname{real\text{-}part}(\gamma(t))), (\lambda t \in \operatorname{ccint}(a, b).\; \operatorname{real\text{-}part}(\gamma'(t))), a, b) \wedge \\ \operatorname{is\text{-}primitive}((\lambda t \in \operatorname{ccint}(a, b).\; \operatorname{imag\text{-}part}(\gamma(t))), (\lambda t \in \operatorname{ccint}(a, b).\; \operatorname{imag\text{-}part}(\gamma'(t))), a, b) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:pi}\label{vnb:fundamental-theorem-of-algebra:pi-def}\textbf{Definition \thevnbref} (\texttt{pi}).\;
+\begin{equation*}
+(\pi \simeq (\iota\, p.\;((p \in \mathbb{R}) \wedge ((0 < p) \wedge \forall z \in \mathbb{C}.\; ((\exp z = 1) \Leftrightarrow \exists k \in \mathbb{Z}.\; (z = (k \cdot ((2 \cdot p) \cdot +i))))))))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:circle-path}\textbf{Definition \thevnbref} (\texttt{circle-path}).\;$\operatorname{circle\text{-}path}(\operatorname{wnc\_}, \operatorname{wnr\_}) :=$ $(\lambda \operatorname{wnt\_} \in \operatorname{ccint}(0, 2 \cdot \pi).\; (\operatorname{wnc\_} + (\operatorname{wnr\_} \cdot \exp (+i \cdot \operatorname{wnt\_}))))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:circle-deriv}\textbf{Definition \thevnbref} (\texttt{circle-deriv}).\;$\operatorname{circle\text{-}deriv}(\operatorname{wnc\_}, \operatorname{wnr\_}) :=$ $(\lambda \operatorname{wnt\_} \in \operatorname{ccint}(0, 2 \cdot \pi).\; (+i \cdot (\operatorname{wnr\_} \cdot \exp (+i \cdot \operatorname{wnt\_}))))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:trace}\textbf{Definition \thevnbref} (\texttt{trace}).\;$\operatorname{trace}(\mathit{pgam}, a, b) :=$ $\operatorname{image}(\mathit{pgam}, \operatorname{ccint}(a, b))$
+\section*{Cited propositions and axioms}
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:carrier-is-open}\textbf{Proposition \thevnbref} (\texttt{carrier-is-open}).\;Suppose $s \text{ s.t. } \operatorname{is\text{-}metric\text{-}space}(s)$. Then $\operatorname{is\text{-}open}(s, \operatorname{pts}(s))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:polynomial-holomorphic}\textbf{Proposition \thevnbref} (\texttt{polynomial-holomorphic}).\;Suppose $j \in \mathbb{N}$ and $p \in (\mathbb{N} \to \mathbb{C})$. Then
+\begin{equation*}
+\operatorname{holomorphic\text{-}on}(\mathbb{C}, (\lambda w \in \mathbb{C}.\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(w, k))), j)))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:power-typing-nonneg}\textbf{Axiom \thevnbref} (\texttt{power-typing-nonneg}).\;Let $x$ be arbitrary. Let $n \text{ be s.t. } ((x \in \mathbb{C}) \wedge (n \in \mathbb{N}))$. Then $\operatorname{power}(x, n) \in \mathbb{C}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-mul-closed}\textbf{Axiom \thevnbref} (\texttt{cc-mul-closed}).\;Let $a$ be arbitrary. Let $b \text{ be s.t. } ((a \in \mathbb{C}) \wedge (b \in \mathbb{C}))$. Then $(a \cdot b) \in \mathbb{C}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-is-set}\textbf{Axiom \thevnbref} (\texttt{cc-is-set}).\; $\mathbb{C} \in \mathbf{Set}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-recip-closed}\textbf{Axiom \thevnbref} (\texttt{cc-recip-closed}).\;Suppose $a \text{ s.t. } ((a \in \mathbb{C}) \wedge \neg (a = 0))$. Then $\operatorname{recip}(a) \in \mathbb{C}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:holomorphic-recip-of}\textbf{Proposition \thevnbref} (\texttt{holomorphic-recip-of}).\;Let $u$ be arbitrary. Let $f \text{ be s.t. } \operatorname{holomorphic\text{-}on}(u, f)$. If $\forall y \in u.\; \neg (f(y) = 0)$, then for every $q \in (u \to \mathbb{C})$, if $\forall y \in u.\; (q(y) \simeq \operatorname{recip}(f(y)))$ then  $\operatorname{holomorphic\text{-}on}(u, q)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-magnitude-nonneg}\textbf{Proposition \thevnbref} (\texttt{cc-magnitude-nonneg}).\;Suppose $z \in \mathbb{C}$. Then $0 \leq \operatorname{magnitude}(z)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-magnitude-zero-iff}\textbf{Proposition \thevnbref} (\texttt{cc-magnitude-zero-iff}).\;Suppose $z \in \mathbb{C}$. Then $(\operatorname{magnitude}(z) = 0) \Leftrightarrow (z = 0)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:eq-sym}\textbf{Proposition \thevnbref} (\texttt{eq-sym}).\;Let $a$ be arbitrary. Let $b \text{ be s.t. } (a = b)$. Then $b = a$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-le-ne-lt}\textbf{Proposition \thevnbref} (\texttt{rr-le-ne-lt}).\;Suppose $u \in \mathbb{R}$ and $v \in \mathbb{R}$. If $(u \leq v) \wedge \neg (u = v)$, then  $u < v$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:polynomial-growth-bound}\textbf{Proposition \thevnbref} (\texttt{polynomial-growth-bound}).\;Suppose $j \in \mathbb{N}$ and $p \in (\mathbb{N} \to \mathbb{C})$. Then
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), j + 1) \in \mathbb{R} \wedge \\ 0 \leq \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), j + 1) \wedge \\ \forall w \in \mathbb{C}. \\ \quad (1 \leq \operatorname{magnitude}(w)) \Rightarrow  \\ \quad \quad \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(w, k))), j + 1)) \\ \quad \quad \leq\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), j + 1) \cdot \operatorname{power}(\operatorname{magnitude}(w), j) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-pos-ne-zero}\textbf{Proposition \thevnbref} (\texttt{rr-pos-ne-zero}).\;Suppose $c \in \mathbb{R}$. If $0 < c$, then  $\neg (c = 0)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-recip-inverse}\textbf{Axiom \thevnbref} (\texttt{rr-recip-inverse}).\;Suppose $a \text{ s.t. } ((a \in \mathbb{R}) \wedge \neg (a = 0))$. Then $(a \cdot \operatorname{recip}(a)) = 1$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-recip-pos}\textbf{Proposition \thevnbref} (\texttt{rr-recip-pos}).\;Suppose $a \in \mathbb{R}$. If $0 < a$, then  $0 < \operatorname{recip}(a)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-leq-mul-nonneg}\textbf{Axiom \thevnbref} (\texttt{rr-leq-mul-nonneg}).\;Let $a$ be arbitrary. Let $b \text{ be s.t. } ((a \in \mathbb{R}) \wedge (b \in \mathbb{R}))$. If $(0 \leq a) \wedge (0 \leq b)$, then  $0 \leq (a \cdot b)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-recip-closed}\textbf{Axiom \thevnbref} (\texttt{rr-recip-closed}).\;Suppose $a \text{ s.t. } ((a \in \mathbb{R}) \wedge \neg (a = 0))$. Then $\operatorname{recip}(a) \in \mathbb{R}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-mul-in-rr}\textbf{Proposition \thevnbref} (\texttt{rr-mul-in-rr}).\;Suppose $a \in \mathbb{R}$ and $b \in \mathbb{R}$. Then $(a \cdot b) \in \mathbb{R}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:circle-is-road}\textbf{Proposition \thevnbref} (\texttt{circle-is-road}).\;Suppose $c \in \mathbb{C}$ and $r \in \mathbb{R}$. Then $\operatorname{is\text{-}road}(\operatorname{circle\text{-}path}(c, r), \operatorname{circle\text{-}deriv}(c, r), 0, 2 \cdot \pi)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:is-road-is-path}\textbf{Proposition \thevnbref} (\texttt{is-road-is-path}).\;Let $\gamma$, $\gamma'$ and $a$ be arbitrary. Let $b \text{ be s.t. } \operatorname{is\text{-}road}(\gamma, \gamma', a, b)$. Then $\operatorname{is\text{-}path}(\gamma, a, b)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:trace-subset-cc}\textbf{Proposition \thevnbref} (\texttt{trace-subset-cc}).\;Let $\gamma$ and $a$ be arbitrary. Let $b \text{ be s.t. } (\gamma \in (\operatorname{ccint}(a, b) \to \mathbb{C}))$. Then $\operatorname{trace}(\gamma, a, b) \subseteq \mathbb{C}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:nn-is-set}\textbf{Axiom \thevnbref} (\texttt{nn-is-set}).\; $\mathbb{N} \in \mathbf{Set}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-series-partial-sum-in-cc}\textbf{Proposition \thevnbref} (\texttt{cc-series-partial-sum-in-cc}).\;Suppose $k \in \mathbb{N}$ and $f \in (\mathbb{N} \to \mathbb{C})$. Then $\operatorname{cc\text{-}series\text{-}partial\text{-}sum}(f, k) \in \mathbb{C}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:circle-trace-magnitude}\textbf{Proposition \thevnbref} (\texttt{circle-trace-magnitude}).\;Suppose $c \in \mathbb{C}$ and $r \in \mathbb{R}$. If $0 \leq r$, then for every $y \in \operatorname{trace}(\operatorname{circle\text{-}path}(c, r), 0, 2 \cdot \pi)$,  $\operatorname{magnitude}(y - c) = r$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-magnitude-closed}\textbf{Proposition \thevnbref} (\texttt{cc-magnitude-closed}).\;Suppose $z \in \mathbb{C}$. Then $\operatorname{magnitude}(z) \in \mathbb{R}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:fun-apply-type-c}\textbf{Proposition \thevnbref} (\texttt{fun-apply-type-c}).\;Let $f$ and $a$ be arbitrary. Let $b \text{ be s.t. } (f \in (a \to b))$. Suppose $x \in a$. Then $f(x) \in b$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-series-partial-sum-succ}\textbf{Proposition \thevnbref} (\texttt{cc-series-partial-sum-succ}).\;Let $f$ be arbitrary. Let $k \in \mathbb{N}$. If $\operatorname{cc\text{-}series\text{-}partial\text{-}sum}(f, k) \in \mathbb{C}$, then if $f(k) \in \mathbb{C}$ then 
+\begin{equation*}
+(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}(f, k + 1) \simeq (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}(f, k) + f(k)))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-neg-closed}\textbf{Axiom \thevnbref} (\texttt{cc-neg-closed}).\;Suppose $a \in \mathbb{C}$. Then $-a \in \mathbb{C}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-magnitude-triangle}\textbf{Proposition \thevnbref} (\texttt{cc-magnitude-triangle}).\;Let $a$ be arbitrary. Let $b \text{ be s.t. } ((a \in \mathbb{C}) \wedge (b \in \mathbb{C}))$. Then $\operatorname{magnitude}(a + b) \leq (\operatorname{magnitude}(a) + \operatorname{magnitude}(b))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-magnitude-neg}\textbf{Proposition \thevnbref} (\texttt{cc-magnitude-neg}).\;Suppose $z \in \mathbb{C}$. Then $\operatorname{magnitude}(-z) = \operatorname{magnitude}(z)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-magnitude-mul}\textbf{Proposition \thevnbref} (\texttt{cc-magnitude-mul}).\;Let $a$ be arbitrary. Let $b \text{ be s.t. } ((a \in \mathbb{C}) \wedge (b \in \mathbb{C}))$. Then $\operatorname{magnitude}(a \cdot b) = (\operatorname{magnitude}(a) \cdot \operatorname{magnitude}(b))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-magnitude-power}\textbf{Proposition \thevnbref} (\texttt{cc-magnitude-power}).\;Suppose $k \in \mathbb{N}$ and $z \in \mathbb{C}$. Then $\operatorname{magnitude}(\operatorname{power}(z, k)) = \operatorname{power}(\operatorname{magnitude}(z), k)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:power-succ}\textbf{Axiom \thevnbref} (\texttt{power-succ}).\;Let $x$ be arbitrary. Let $n \text{ be s.t. } ((x \in \mathbb{C}) \wedge (n \in \mathbb{N}))$. Then $\operatorname{power}(x, n + 1) = (x \cdot \operatorname{power}(x, n))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-one-in}\textbf{Axiom \thevnbref} (\texttt{rr-one-in}).\; $1 \in \mathbb{R}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-power-mono-base}\textbf{Proposition \thevnbref} (\texttt{rr-power-mono-base}).\;Suppose $k \in \mathbb{N}$, $x \in \mathbb{R}$ and $y \in \mathbb{R}$. If $x \leq y$, then if $0 \leq x$ then  $\operatorname{power}(x, k) \leq \operatorname{power}(y, k)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-power-one}\textbf{Proposition \thevnbref} (\texttt{rr-power-one}).\;Suppose $k \in \mathbb{N}$. Then $\operatorname{power}(1, k) = 1$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-le-scale-nonneg}\textbf{Proposition \thevnbref} (\texttt{rr-le-scale-nonneg}).\;Suppose $c \in \mathbb{R}$, $x \in \mathbb{R}$ and $y \in \mathbb{R}$. If $(0 \leq c) \wedge (x \leq y)$, then  $(c \cdot x) \leq (c \cdot y)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-sub-in-rr}\textbf{Proposition \thevnbref} (\texttt{rr-sub-in-rr}).\;Suppose $u \in \mathbb{R}$ and $v \in \mathbb{R}$. Then $(u - v) \in \mathbb{R}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-mul-pos}\textbf{Proposition \thevnbref} (\texttt{rr-mul-pos}).\;Suppose $a \in \mathbb{R}$ and $b \in \mathbb{R}$. If $0 < b$, then if $0 < a$ then  $0 < (a \cdot b)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:aif-magnitude-recip}\textbf{Proposition \thevnbref} (\texttt{aif-magnitude-recip}).\;Suppose $d \in \mathbb{C}$. If $\neg (d = 0)$, then  $\operatorname{magnitude}(\operatorname{recip}(d)) = \operatorname{recip}(\operatorname{magnitude}(d))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-recip-antitone}\textbf{Proposition \thevnbref} (\texttt{rr-recip-antitone}).\;Suppose $u \in \mathbb{R}$ and $v \in \mathbb{R}$. If $u \leq v$, then if $0 < u$ then  $\operatorname{recip}(v) \leq \operatorname{recip}(u)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-recip-solve}\textbf{Proposition \thevnbref} (\texttt{rr-recip-solve}).\;Suppose $c \in \mathbb{R}$. If $\neg (c = 0)$, then for all $u \in \mathbb{R}, v \in \mathbb{R}$, if $u = (c \cdot v)$ then  $v = (\operatorname{recip}(c) \cdot u)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-add-in-rr}\textbf{Proposition \thevnbref} (\texttt{rr-add-in-rr}).\;Suppose $a \in \mathbb{R}$ and $b \in \mathbb{R}$. Then $(a + b) \in \mathbb{R}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:subset-def}\textbf{Axiom \thevnbref} (\texttt{subset-def}).\;For all $a$ and $b$,  $(a \subseteq b) \Leftrightarrow \forall x \in a.\; (x \in b)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:ball-membership}\textbf{Proposition \thevnbref} (\texttt{ball-membership}).\;For all $s$, $x$, $r$ and $y$, 
+\begin{equation*}
+(y \in \operatorname{ball}(s, x, r)) \Leftrightarrow ((y \in \operatorname{pts}(s)) \wedge ((\operatorname{dist}(s)(x, y) \leq r) \wedge \neg (\operatorname{dist}(s)(x, y) = r)))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cauchy-estimate-center}\textbf{Proposition \thevnbref} (\texttt{cauchy-estimate-center}).\;Let $u$ be arbitrary. Let $f \text{ be s.t. } \operatorname{holomorphic\text{-}on}(u, f)$. Suppose $c \in \mathbb{C}$ and $s \in \mathbb{R}$. If $0 < s$, then if $\operatorname{ball}(\operatorname{cc\text{-}ms}, c, s) \subseteq u$ then for every $r \in \mathbb{R}$, if $0 < r$ then if $r < s$ then for every $d \in \mathbb{R}$, if $\forall y \in \operatorname{trace}(\operatorname{circle\text{-}path}(c, r), 0, 2 \cdot \pi).\; (\operatorname{magnitude}(f(y)) \leq d)$ then  $\operatorname{magnitude}(f(c)) \leq d$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cie-squeeze}\textbf{Proposition \thevnbref} (\texttt{cie-squeeze}).\;Suppose $x \in \mathbb{R}$, $k \in \mathbb{R}$ and $a \in \mathbb{R}$. If $0 \leq a$, then if $\forall q \in \mathbb{R}.\; ((a < q) \Rightarrow (x \leq (k \cdot \operatorname{recip}(q))))$ then if $0 \leq k$ then  $x \leq 0$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:cc-recip-inverse}\textbf{Axiom \thevnbref} (\texttt{cc-recip-inverse}).\;Suppose $a \text{ s.t. } ((a \in \mathbb{C}) \wedge \neg (a = 0))$. Then $(a \cdot \operatorname{recip}(a)) = 1$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:fundamental-theorem-of-algebra:rr-lt-irrefl}\textbf{Proposition \thevnbref} (\texttt{rr-lt-irrefl}).\;Suppose $a \in \mathbb{R}$. Then $\neg (a < a)$
+\bigskip
+
+\section*{The main proposition}
+\begin{proposition*}[fundamental-theorem-of-algebra]
+Suppose $p \in (\mathbb{N} \to \mathbb{C})$ and $m \in \mathbb{N}$. If $\neg (p(m + 1) = 0)$, then 
+\begin{equation*}
+\exists z \in \mathbb{C}.\; (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(z, k))), (m + 1) + 1) = 0)
+\end{equation*}
+
+\end{proposition*}
+
+\paragraph{Outline.} The proof states these claims, in order; 95 routine claims (typings, computations and direct instances of one result) are not listed.  Each is proved where it is stated below.
+\begin{itemize}
+\item \hyperlink{vnbclaim:fundamental-theorem-of-algebra:14}{Claim 14} (steps 80--106):
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall u \in \mathbb{C}. \\ \quad \neg ((\lambda w \in \mathbb{C}.\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(w, k))), (m + 1) + 1))(u) = 0) \end{array}
+\end{equation*}
+
+\item \hyperlink{vnbclaim:fundamental-theorem-of-algebra:19}{Claim 19} (steps 108--134):
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall u \in \mathbb{C}. \\ \quad ((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(u) \simeq \operatorname{recip}((\lambda w \in \mathbb{C}.\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(w, k))), (m + 1) + 1))(u))) \end{array}
+\end{equation*}
+
+\item \hyperlink{vnbclaim:fundamental-theorem-of-algebra:24}{Claim 24} (steps 141--146): $\neg (0 = \operatorname{magnitude}(p(m + 1)))$
+\item \hyperlink{vnbclaim:fundamental-theorem-of-algebra:46}{Claim 46} (steps 256--516):
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall \operatorname{cieq\_} \in \mathbb{R}. \\ \quad ((1 + (2 \cdot d)) < \operatorname{cieq\_}) \Rightarrow  \\ \quad \quad \operatorname{magnitude}((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0)) \\ \quad \quad \leq\; (2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_}) \end{array}
+\end{equation*}
+
+\begin{itemize}
+\item \hyperlink{vnbclaim:fundamental-theorem-of-algebra:50}{Claim 50} (steps 275--497):
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall \operatorname{ciey\_} \in \operatorname{trace}(\operatorname{circle\text{-}path}(0, \operatorname{cieq\_}), 0, 2 \cdot \pi). \\ \quad \operatorname{magnitude}((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(\operatorname{ciey\_})) \\ \quad \leq\; (2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_}) \end{array}
+\end{equation*}
+
+\begin{itemize}
+\item \hyperlink{vnbclaim:fundamental-theorem-of-algebra:72}{Claim 72} (steps 402--408): $\operatorname{magnitude}(p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1)) = \operatorname{dknv\_5}$
+\item \hyperlink{vnbclaim:fundamental-theorem-of-algebra:88}{Claim 88} (steps 464--466): $0 < \operatorname{dknv\_4}$
+\item \hyperlink{vnbclaim:fundamental-theorem-of-algebra:90}{Claim 90} (steps 474--481): $1 = ((1/2 \cdot \operatorname{dknv\_4}) \cdot ((2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_})))$
+\end{itemize}
+\item \hyperlink{vnbclaim:fundamental-theorem-of-algebra:97}{Claim 97} (steps 504--514): $\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, \operatorname{cieq\_} + 1) \subseteq \mathbb{C}$
+\end{itemize}
+\end{itemize}
+\begin{proof}
+{\small\emph{The numbers in the margin are step numbers of the full proof (\texttt{proof-tex}); a range such as 13--15 is several steps shown as one row.  A claim is proved by the indented rows under it.}}\par\smallskip
+\ifdefined\vnbstepw\else\newlength{\vnbstepw}\fi\settowidth{\vnbstepw}{\textbf{100--103}}%
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{1--2}] Steps 1--2 take the proposition apart: they introduce the variables and hypotheses of the statement and are not shown one by one.
+  \item[\textbf{3}] Suppose the contrary; we derive a contradiction.
+  \item[\textbf{4}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:1}{\textbf{Claim 1}} (proved in steps 5--12):
+\begin{equation*}
+\forall x \in \mathbb{C}.\; \neg (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(x, k))), (m + 1) + 1) = 0)
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{5--7}] Suppose $x \in \mathbb{C}$ and $\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(x, k))), (m + 1) + 1) = 0$. \hypertarget{vnbclaim:fundamental-theorem-of-algebra:2}{\textbf{Claim 2}} (proved in steps 8--11):
+\begin{equation*}
+\exists z \in \mathbb{C}.\; (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(z, k))), (m + 1) + 1) = 0)
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{8--11}] Take $z :=$ $x$.  The goal $x \in \mathbb{C}$ was obtained in step 5.  This proves Claim 2.
+  \end{itemize}
+  \item[\textbf{12--13}] Clearly $\operatorname{is\text{-}metric\text{-}space}(\operatorname{cc\text{-}ms})$.  This proves Claim 1.
+  \end{itemize}
+  \item[\textbf{14}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:3}{\textbf{Claim 3}} (proved in steps 15--16): $(\operatorname{pts}(\operatorname{cc\text{-}ms}) \simeq \mathbb{C})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{15--16}] Read off the component the definition \emph{pts} of the structure, reduce to $(\mathbb{C} \simeq \mathbb{C})$  The goal $(\mathbb{C} \simeq \mathbb{C})$ is established by reflexivity.  This proves Claim 3.
+  \end{itemize}
+  \item[\textbf{17}] By \hyperref[vnb:fundamental-theorem-of-algebra:carrier-is-open]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:carrier-is-open}} (\emph{carrier-is-open}), instantiating its variables as $s := \operatorname{cc\text{-}ms}$ (its hypothesis $\operatorname{is\text{-}metric\text{-}space}(\operatorname{cc\text{-}ms})$ is in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:1}
+\operatorname{is\text{-}open}(\operatorname{cc\text{-}ms}, \operatorname{pts}(\operatorname{cc\text{-}ms}))
+\end{equation}
+
+  \item[\textbf{18}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:4}{\textbf{Claim 4}} (proved in steps 19--20): $\operatorname{is\text{-}open}(\operatorname{cc\text{-}ms}, \mathbb{C})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{19--20}] Substituting $\mathbb{C} = \operatorname{pts}(\operatorname{cc\text{-}ms})$, reduce to $\operatorname{is\text{-}open}(\operatorname{cc\text{-}ms}, \operatorname{pts}(\operatorname{cc\text{-}ms}))$  The goal $\operatorname{is\text{-}open}(\operatorname{cc\text{-}ms}, \operatorname{pts}(\operatorname{cc\text{-}ms}))$ is \eqref{vnbeq:fundamental-theorem-of-algebra:1}, obtained in step 17.  This proves Claim 4.
+  \end{itemize}
+  \item[\textbf{21--23}] Clearly $\mathbb{C} \in \mathbf{Set}$, $(m + 1) \in \mathbb{N}$ and $((m + 1) + 1) \in \mathbb{N}$.
+  \item[\textbf{24}] By \hyperref[vnb:fundamental-theorem-of-algebra:polynomial-holomorphic]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:polynomial-holomorphic}} (\emph{polynomial-holomorphic}), instantiating its variables as $j := ((m + 1) + 1)$, $p := p$ (its hypotheses $p \in (\mathbb{N} \to \mathbb{C})$ and $((m + 1) + 1) \in \mathbb{N}$ are in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:2}
+\operatorname{holomorphic\text{-}on}(\mathbb{C}, (\lambda w \in \mathbb{C}.\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(w, k))), (m + 1) + 1)))
+\end{equation}
+
+  \item[\textbf{25}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:5}{\textbf{Claim 5}} (proved in steps 26--48):
+\begin{equation*}
+(\lambda w \in \mathbb{C}.\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(w, k))), (m + 1) + 1)) \in (\mathbb{C} \to \mathbb{C})
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{26}] The $\lambda$-term is a function: its values are typed pointwise, on a domain that is a set.
+  \item[\textbf{27--28}] Suppose $w \in \mathbb{C}$. \hypertarget{vnbclaim:fundamental-theorem-of-algebra:6}{\textbf{Claim 6}} (proved in steps 29--44): $(\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(w, k))) \in (\mathbb{N} \to \mathbb{C})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{29}] The $\lambda$-term is a function: its values are typed pointwise, on a domain that is a set.
+  \item[\textbf{30--31}] Suppose $k \in \mathbb{N}$. Clearly $p(k) \in \mathbb{C}$.
+  \item[\textbf{32--35}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:7}{\textbf{Claim 7}}: $(w \in \mathbb{C}) \wedge (k \in \mathbb{N})$  Both conjuncts are hypotheses.
+  \item[\textbf{36}] By \hyperref[vnb:fundamental-theorem-of-algebra:power-typing-nonneg]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:power-typing-nonneg}} (\emph{power-typing-nonneg}), instantiating its variables as $x := w$, $n := k$, we obtain $\operatorname{power}(w, k) \in \mathbb{C}$
+  \item[\textbf{37--40}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:8}{\textbf{Claim 8}}: $(p(k) \in \mathbb{C}) \wedge (\operatorname{power}(w, k) \in \mathbb{C})$  Both conjuncts are hypotheses.
+  \item[\textbf{41--42}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-mul-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-mul-closed}} (\emph{cc-mul-closed}), instantiating its variables as $a := p(k)$, $b := \operatorname{power}(w, k)$, we obtain $(p(k) \cdot \operatorname{power}(w, k)) \in \mathbb{C}$  Since Claim 8 holds, this gives the side condition $(p(k) \cdot \operatorname{power}(w, k)) \in \mathbb{C}$.
+  \item[\textbf{43--44}] Clearly $\mathbb{N} \in \mathbf{Set}$.  This is the goal.  This proves Claim 6.
+  \end{itemize}
+  \item[\textbf{45--46}] Clearly $\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(w, k))), (m + 1) + 1) \in \mathbb{C}$.  Since Claim 6 holds, this gives the side condition
+\begin{equation*}
+\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(w, k))), (m + 1) + 1) \in \mathbb{C}
+\end{equation*}
+.
+  \item[\textbf{47--48}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-is-set]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-is-set}} (\emph{cc-is-set}), reduce to $\mathbb{C} \in \mathbf{Set}$  The goal $\mathbb{C} \in \mathbf{Set}$ was obtained in step 21.  This proves Claim 5.
+  \end{itemize}
+  \item[\textbf{49}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:9}{\textbf{Claim 9}} (proved in steps 50--78):
+\begin{equation*}
+(\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1))) \in (\mathbb{C} \to \mathbb{C})
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{50}] The $\lambda$-term is a function: its values are typed pointwise, on a domain that is a set.
+  \item[\textbf{51--52}] Suppose $v \in \mathbb{C}$. \hypertarget{vnbclaim:fundamental-theorem-of-algebra:10}{\textbf{Claim 10}} (proved in steps 53--68): $(\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))) \in (\mathbb{N} \to \mathbb{C})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{53}] The $\lambda$-term is a function: its values are typed pointwise, on a domain that is a set.
+  \item[\textbf{54--55}] Suppose $i \in \mathbb{N}$. Clearly $p(i) \in \mathbb{C}$.
+  \item[\textbf{56--59}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:11}{\textbf{Claim 11}}: $(v \in \mathbb{C}) \wedge (i \in \mathbb{N})$  Both conjuncts are hypotheses.
+  \item[\textbf{60}] By \hyperref[vnb:fundamental-theorem-of-algebra:power-typing-nonneg]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:power-typing-nonneg}} (\emph{power-typing-nonneg}), instantiating its variables as $x := v$, $n := i$, we obtain $\operatorname{power}(v, i) \in \mathbb{C}$
+  \item[\textbf{61--64}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:12}{\textbf{Claim 12}}: $(p(i) \in \mathbb{C}) \wedge (\operatorname{power}(v, i) \in \mathbb{C})$  Both conjuncts are hypotheses.
+  \item[\textbf{65--66}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-mul-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-mul-closed}} (\emph{cc-mul-closed}), instantiating its variables as $a := p(i)$, $b := \operatorname{power}(v, i)$, we obtain $(p(i) \cdot \operatorname{power}(v, i)) \in \mathbb{C}$  Since Claim 12 holds, this gives the side condition $(p(i) \cdot \operatorname{power}(v, i)) \in \mathbb{C}$.
+  \item[\textbf{67--68}] Clearly $\mathbb{N} \in \mathbf{Set}$.  This is the goal.  This proves Claim 10.
+  \end{itemize}
+  \item[\textbf{69}] Clearly $\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1) \in \mathbb{C}$.
+  \item[\textbf{70}] Instantiate the hypothesis:
+\begin{equation*}
+\neg (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1) = 0)
+\end{equation*}
+
+  \item[\textbf{71--74}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:13}{\textbf{Claim 13}}:
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1) \in \mathbb{C} \wedge \\ \neg (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1) = 0) \end{array}
+\end{equation*}
+  Both conjuncts are hypotheses.
+  \item[\textbf{75--76}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-recip-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-recip-closed}} (\emph{cc-recip-closed}), instantiating its variables as $a := \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)$, we obtain
+\begin{equation*}
+\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)) \in \mathbb{C}
+\end{equation*}
+  Since Claim 13 holds, this gives the side condition
+\begin{equation*}
+\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)) \in \mathbb{C}
+\end{equation*}
+.
+  \item[\textbf{77--78}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-is-set]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-is-set}} (\emph{cc-is-set}), reduce to $\mathbb{C} \in \mathbf{Set}$  The goal $\mathbb{C} \in \mathbf{Set}$ was obtained in step 21.  This proves Claim 9.
+  \end{itemize}
+  \item[\textbf{79}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:14}{\textbf{Claim 14}} (proved in steps 80--106):
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall u \in \mathbb{C}. \\ \quad \neg ((\lambda w \in \mathbb{C}.\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(w, k))), (m + 1) + 1))(u) = 0) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{80--81}] Suppose $u \in \mathbb{C}$. \hypertarget{vnbclaim:fundamental-theorem-of-algebra:15}{\textbf{Claim 15}} (proved in steps 82--97): $(\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))) \in (\mathbb{N} \to \mathbb{C})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{82}] The $\lambda$-term is a function: its values are typed pointwise, on a domain that is a set.
+  \item[\textbf{83--84}] Suppose $l \in \mathbb{N}$. Clearly $p(l) \in \mathbb{C}$.
+  \item[\textbf{85--88}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:16}{\textbf{Claim 16}}: $(u \in \mathbb{C}) \wedge (l \in \mathbb{N})$  Both conjuncts are hypotheses.
+  \item[\textbf{89}] By \hyperref[vnb:fundamental-theorem-of-algebra:power-typing-nonneg]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:power-typing-nonneg}} (\emph{power-typing-nonneg}), instantiating its variables as $x := u$, $n := l$, we obtain $\operatorname{power}(u, l) \in \mathbb{C}$
+  \item[\textbf{90--93}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:17}{\textbf{Claim 17}}: $(p(l) \in \mathbb{C}) \wedge (\operatorname{power}(u, l) \in \mathbb{C})$  Both conjuncts are hypotheses.
+  \item[\textbf{94--95}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-mul-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-mul-closed}} (\emph{cc-mul-closed}), instantiating its variables as $a := p(l)$, $b := \operatorname{power}(u, l)$, we obtain $(p(l) \cdot \operatorname{power}(u, l)) \in \mathbb{C}$  Since Claim 17 holds, this gives the side condition $(p(l) \cdot \operatorname{power}(u, l)) \in \mathbb{C}$.
+  \item[\textbf{96--97}] Clearly $\mathbb{N} \in \mathbf{Set}$.  This is the goal.  This proves Claim 15.
+  \end{itemize}
+  \item[\textbf{98}] Clearly $\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1) \in \mathbb{C}$.
+  \item[\textbf{99}] Instantiate the hypothesis:
+\begin{equation*}
+\neg (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1) = 0)
+\end{equation*}
+
+  \item[\textbf{100--103}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:18}{\textbf{Claim 18}}:
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1) \in \mathbb{C} \wedge \\ \neg (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1) = 0) \end{array}
+\end{equation*}
+  Both conjuncts are hypotheses.
+  \item[\textbf{104}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-recip-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-recip-closed}} (\emph{cc-recip-closed}), instantiating its variables as $a := \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1)$, we obtain
+\begin{equation*}
+\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1)) \in \mathbb{C}
+\end{equation*}
+
+  \item[\textbf{105--106}] $\beta$-reduce the applied $\lambda$.  The goal
+\begin{equation*}
+\neg (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1) = 0)
+\end{equation*}
+ was obtained in step 104.  This proves Claim 14.
+  \end{itemize}
+  \item[\textbf{107}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:19}{\textbf{Claim 19}} (proved in steps 108--134):
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall u \in \mathbb{C}. \\ \quad ((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(u) \simeq \operatorname{recip}((\lambda w \in \mathbb{C}.\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(w, k))), (m + 1) + 1))(u))) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{108--109}] Suppose $u \in \mathbb{C}$. \hypertarget{vnbclaim:fundamental-theorem-of-algebra:20}{\textbf{Claim 20}} (proved in steps 110--125): $(\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))) \in (\mathbb{N} \to \mathbb{C})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{110}] The $\lambda$-term is a function: its values are typed pointwise, on a domain that is a set.
+  \item[\textbf{111--112}] Suppose $q \in \mathbb{N}$. Clearly $p(q) \in \mathbb{C}$.
+  \item[\textbf{113--116}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:21}{\textbf{Claim 21}}: $(u \in \mathbb{C}) \wedge (q \in \mathbb{N})$  Both conjuncts are hypotheses.
+  \item[\textbf{117}] By \hyperref[vnb:fundamental-theorem-of-algebra:power-typing-nonneg]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:power-typing-nonneg}} (\emph{power-typing-nonneg}), instantiating its variables as $x := u$, $n := q$, we obtain $\operatorname{power}(u, q) \in \mathbb{C}$
+  \item[\textbf{118--121}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:22}{\textbf{Claim 22}}: $(p(q) \in \mathbb{C}) \wedge (\operatorname{power}(u, q) \in \mathbb{C})$  Both conjuncts are hypotheses.
+  \item[\textbf{122--123}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-mul-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-mul-closed}} (\emph{cc-mul-closed}), instantiating its variables as $a := p(q)$, $b := \operatorname{power}(u, q)$, we obtain $(p(q) \cdot \operatorname{power}(u, q)) \in \mathbb{C}$  Since Claim 22 holds, this gives the side condition $(p(q) \cdot \operatorname{power}(u, q)) \in \mathbb{C}$.
+  \item[\textbf{124--125}] Clearly $\mathbb{N} \in \mathbf{Set}$.  This is the goal.  This proves Claim 20.
+  \end{itemize}
+  \item[\textbf{126}] Clearly $\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1) \in \mathbb{C}$.
+  \item[\textbf{127}] Instantiate the hypothesis:
+\begin{equation*}
+\neg (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1) = 0)
+\end{equation*}
+
+  \item[\textbf{128--131}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:23}{\textbf{Claim 23}}:
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1) \in \mathbb{C} \wedge \\ \neg (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1) = 0) \end{array}
+\end{equation*}
+  Both conjuncts are hypotheses.
+  \item[\textbf{132}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-recip-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-recip-closed}} (\emph{cc-recip-closed}), instantiating its variables as $a := \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1)$, we obtain
+\begin{equation*}
+\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1)) \in \mathbb{C}
+\end{equation*}
+
+  \item[\textbf{133--134}] $\beta$-reduce the applied $\lambda$.  The goal
+\begin{equation*}
+(\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1)) \simeq \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(u, k))), (m + 1) + 1)))
+\end{equation*}
+ is established by reflexivity.  This proves Claim 19.
+  \end{itemize}
+  \item[\textbf{135}] By \hyperref[vnb:fundamental-theorem-of-algebra:holomorphic-recip-of]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:holomorphic-recip-of}} (\emph{holomorphic-recip-of}), instantiating its variables as $u := \mathbb{C}$, $f := (\lambda w \in \mathbb{C}.\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(w, k))), (m + 1) + 1))$, $q := (\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))$ (its 4 hypotheses are in context, among them \eqref{vnbeq:fundamental-theorem-of-algebra:2}), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:14}
+\operatorname{holomorphic\text{-}on}(\mathbb{C}, (\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1))))
+\end{equation}
+
+  \item[\textbf{136--137}] Clearly $p(m + 1) \in \mathbb{C}$ and $\operatorname{magnitude}(p(m + 1)) \in \mathbb{R}$.
+  \item[\textbf{138}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-magnitude-nonneg]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cc-magnitude-nonneg}} (\emph{cc-magnitude-nonneg}), instantiating its variables as $z := p(m + 1)$ (its hypothesis $p(m + 1) \in \mathbb{C}$ is in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:15}
+0 \leq \operatorname{magnitude}(p(m + 1))
+\end{equation}
+
+  \item[\textbf{139}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-magnitude-zero-iff]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cc-magnitude-zero-iff}} (\emph{cc-magnitude-zero-iff}), instantiating its variables as $z := p(m + 1)$ (its hypothesis $p(m + 1) \in \mathbb{C}$ is in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:16}
+(\operatorname{magnitude}(p(m + 1)) = 0) \Leftrightarrow (p(m + 1) = 0)
+\end{equation}
+
+  \item[\textbf{140}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:24}{\textbf{Claim 24}} (proved in steps 141--146): $\neg (0 = \operatorname{magnitude}(p(m + 1)))$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{141--142}] Suppose $0 = \operatorname{magnitude}(p(m + 1))$. By \hyperref[vnb:fundamental-theorem-of-algebra:eq-sym]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:eq-sym}} (\emph{eq-sym}), instantiating its variables as $a := 0$, $b := \operatorname{magnitude}(p(m + 1))$, we obtain $\operatorname{magnitude}(p(m + 1)) = 0$
+  \item[\textbf{143}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:25}{\textbf{Claim 25}} (proved in steps 144--145): $p(m + 1) = 0$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{144--145}] \emph{Holds by propositional logic} from \eqref{vnbeq:fundamental-theorem-of-algebra:16} and the hypotheses in force.  This proves Claim 25.
+  \end{itemize}
+  \item[\textbf{146--150}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:26}{\textbf{Claim 26}}: $(0 \leq \operatorname{magnitude}(p(m + 1))) \wedge \neg (0 = \operatorname{magnitude}(p(m + 1)))$  This proves Claim 24.
+  \end{itemize}
+  \item[\textbf{151}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-le-ne-lt]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-le-ne-lt}} (\emph{rr-le-ne-lt}), instantiating its variables as $u := 0$, $v := \operatorname{magnitude}(p(m + 1))$ (its hypotheses $(0 \leq \operatorname{magnitude}(p(m + 1))) \wedge \neg (0 = \operatorname{magnitude}(p(m + 1)))$ and $\operatorname{magnitude}(p(m + 1)) \in \mathbb{R}$ are in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:18}
+0 < \operatorname{magnitude}(p(m + 1))
+\end{equation}
+
+  \item[\textbf{152}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:27}{\textbf{Claim 27}} (proved in steps 153--159): $(\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))) \in (\mathbb{N} \to \mathbb{R})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{153}] The $\lambda$-term is a function: its values are typed pointwise, on a domain that is a set.
+  \item[\textbf{154--159}] Suppose $k_{5} \in \mathbb{N}$. Clearly $p(k_{5}) \in \mathbb{C}$, $\operatorname{magnitude}(p(k_{5})) \in \mathbb{R}$ and $\mathbb{N} \in \mathbf{Set}$.  This is the goal.  This proves Claim 27.
+  \end{itemize}
+  \item[\textbf{160}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:28}{\textbf{Claim 28}} (proved in steps 161--168): $(\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))) \in (\mathbb{N} \to \mathbb{C})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{161}] The $\lambda$-term is a function: its values are typed pointwise, on a domain that is a set.
+  \item[\textbf{162--168}] Suppose $k_{6} \in \mathbb{N}$. Clearly $p(k_{6}) \in \mathbb{C}$, $\operatorname{magnitude}(p(k_{6})) \in \mathbb{R}$, $\operatorname{magnitude}(p(k_{6})) \in \mathbb{C}$ and $\mathbb{N} \in \mathbf{Set}$.  This is the goal.  This proves Claim 28.
+  \end{itemize}
+  \item[\textbf{169}] By \hyperref[vnb:fundamental-theorem-of-algebra:polynomial-growth-bound]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:polynomial-growth-bound}} (\emph{polynomial-growth-bound}), instantiating its variables as $j := m$, $p := p$ (its hypotheses $p \in (\mathbb{N} \to \mathbb{C})$ and $m \in \mathbb{N}$ are in context), we obtain
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \in \mathbb{R} \wedge \\ 0 \leq \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \wedge \\ \forall \operatorname{ciew\_} \in \mathbb{C}. \\ \quad (1 \leq \operatorname{magnitude}(\operatorname{ciew\_})) \Rightarrow  \\ \quad \quad \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciew\_}, k))), m + 1)) \\ \quad \quad \leq\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{power}(\operatorname{magnitude}(\operatorname{ciew\_}), m) \end{array}
+\end{equation*}
+
+  \item[\textbf{170--172}] Hence 
+\begin{equation*}
+\begin{array}{@{}l@{}}
+\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \in \mathbb{R} \\
+\begin{array}{@{}l@{}} \forall \operatorname{ciew\_} \in \mathbb{C}. \\ \quad (1 \leq \operatorname{magnitude}(\operatorname{ciew\_})) \Rightarrow  \\ \quad \quad \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciew\_}, k))), m + 1)) \\ \quad \quad \leq\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{power}(\operatorname{magnitude}(\operatorname{ciew\_}), m) \end{array} \\
+0 \leq \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)
+\end{array}
+\end{equation*}
+By \hyperref[vnb:fundamental-theorem-of-algebra:rr-pos-ne-zero]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-pos-ne-zero}} (\emph{rr-pos-ne-zero}), instantiating its variables as $c := \operatorname{magnitude}(p(m + 1))$ (its hypotheses $0 < \operatorname{magnitude}(p(m + 1))\text{ \eqref{vnbeq:fundamental-theorem-of-algebra:18}}$ and $\operatorname{magnitude}(p(m + 1)) \in \mathbb{R}$ are in context), we obtain $\neg (\operatorname{magnitude}(p(m + 1)) = 0)$
+  \item[\textbf{173--176}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:29}{\textbf{Claim 29}}: $(\operatorname{magnitude}(p(m + 1)) \in \mathbb{R}) \wedge \neg (\operatorname{magnitude}(p(m + 1)) = 0)$  Both conjuncts are hypotheses.
+  \item[\textbf{177}] Clearly $\operatorname{recip}(\operatorname{magnitude}(p(m + 1))) \in \mathbb{R}$.
+  \item[\textbf{178}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-recip-inverse]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:rr-recip-inverse}} (\emph{rr-recip-inverse}), instantiating its variables as $a := \operatorname{magnitude}(p(m + 1))$ (its hypothesis $(\operatorname{magnitude}(p(m + 1)) \in \mathbb{R}) \wedge \neg (\operatorname{magnitude}(p(m + 1)) = 0)$ is in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:21}
+(\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{recip}(\operatorname{magnitude}(p(m + 1)))) = 1
+\end{equation}
+
+  \item[\textbf{179}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-recip-pos]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-recip-pos}} (\emph{rr-recip-pos}), instantiating its variables as $a := \operatorname{magnitude}(p(m + 1))$ (its hypotheses $0 < \operatorname{magnitude}(p(m + 1))\text{ \eqref{vnbeq:fundamental-theorem-of-algebra:18}}$ and $\operatorname{magnitude}(p(m + 1)) \in \mathbb{R}$ are in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:22}
+0 < \operatorname{recip}(\operatorname{magnitude}(p(m + 1)))
+\end{equation}
+
+  \item[\textbf{180}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:30}{\textbf{Claim 30}} (proved in steps 181--184): $\exists \operatorname{dknv\_} \in \mathbb{R}.\; (\operatorname{dknv\_} = \operatorname{recip}(\operatorname{magnitude}(p(m + 1))))$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{181--184}] Take $\operatorname{dknv\_} :=$ $\operatorname{recip}(\operatorname{magnitude}(p(m + 1)))$  The goal $\operatorname{recip}(\operatorname{magnitude}(p(m + 1))) \in \mathbb{R}$ was obtained in step 177.  This proves Claim 30.
+  \end{itemize}
+  \item[\textbf{185--187}] Hence $\operatorname{dknv\_} = \operatorname{recip}(\operatorname{magnitude}(p(m + 1)))$ and $\operatorname{dknv\_} \in \mathbb{R}$. \hypertarget{vnbclaim:fundamental-theorem-of-algebra:31}{\textbf{Claim 31}} (proved in steps 188--189): $(\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{dknv\_}) = 1$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{188--189}] Substituting $\operatorname{dknv\_} = \operatorname{recip}(\operatorname{magnitude}(p(m + 1)))$, reduce to $(\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{recip}(\operatorname{magnitude}(p(m + 1)))) = 1$  The goal $(\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{recip}(\operatorname{magnitude}(p(m + 1)))) = 1$ is \eqref{vnbeq:fundamental-theorem-of-algebra:21}, obtained in step 178.  This proves Claim 31.
+  \end{itemize}
+  \item[\textbf{190}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:32}{\textbf{Claim 32}} (proved in steps 191--192): $0 < \operatorname{dknv\_}$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{191--192}] Substituting $\operatorname{dknv\_} = \operatorname{recip}(\operatorname{magnitude}(p(m + 1)))$, reduce to $0 < \operatorname{recip}(\operatorname{magnitude}(p(m + 1)))$  The goal $0 < \operatorname{recip}(\operatorname{magnitude}(p(m + 1)))$ is \eqref{vnbeq:fundamental-theorem-of-algebra:22}, obtained in step 179.  This proves Claim 32.
+  \end{itemize}
+  \item[\textbf{193--194}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:33}{\textbf{Claim 33}}: $2 \in \mathbb{R}$  \emph{(the claim is established by ground arithmetic)}
+  \item[\textbf{195}] Clearly $(2 \cdot \operatorname{dknv\_}) \in \mathbb{R}$.
+  \item[\textbf{196--197}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:34}{\textbf{Claim 34}}: $0 \leq (2 \cdot \operatorname{dknv\_})$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{198--201}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:35}{\textbf{Claim 35}}:
+\begin{equation*}
+(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \in \mathbb{R}) \wedge (\operatorname{dknv\_} \in \mathbb{R})
+\end{equation*}
+  Both conjuncts are hypotheses.
+  \item[\textbf{202--203}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:36}{\textbf{Claim 36}}: $0 \leq \operatorname{dknv\_}$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{204--207}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:37}{\textbf{Claim 37}}:
+\begin{equation*}
+(0 \leq \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \wedge (0 \leq \operatorname{dknv\_})
+\end{equation*}
+  The goal $0 \leq \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)$ was obtained in step 171.
+  \item[\textbf{208}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-leq-mul-nonneg]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:rr-leq-mul-nonneg}} (\emph{rr-leq-mul-nonneg}), instantiating its variables as $a := \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)$, $b := \operatorname{dknv\_}$ (its 2 hypotheses are in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:23}
+0 \leq (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_})
+\end{equation}
+
+  \item[\textbf{209}] Clearly $(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_}) \in \mathbb{R}$.
+  \item[\textbf{210}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:38}{\textbf{Claim 38}} (proved in steps 211--214):
+\begin{equation*}
+\begin{array}{@{}l@{}} \exists \operatorname{dknv\_} \in \mathbb{R}. \\ \quad \operatorname{dknv\_} = (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_}) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{211--214}] Take $\operatorname{dknv\_} :=$
+\begin{equation*}
+\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_}
+\end{equation*}
+  The goal
+\begin{equation*}
+(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_}) \in \mathbb{R}
+\end{equation*}
+ was obtained in step 209.  This proves Claim 38.
+  \end{itemize}
+  \item[\textbf{215--217}] Hence 
+\begin{equation*}
+\begin{array}{@{}l@{}}
+d = (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_}) \\
+d \in \mathbb{R}
+\end{array}
+\end{equation*}
+\hypertarget{vnbclaim:fundamental-theorem-of-algebra:39}{\textbf{Claim 39}} (proved in steps 218--219): $0 \leq d$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{218--219}] Substituting $d = (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_})$, reduce to
+\begin{equation*}
+0 \leq (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_})
+\end{equation*}
+  The goal
+\begin{equation*}
+0 \leq (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_})
+\end{equation*}
+ is \eqref{vnbeq:fundamental-theorem-of-algebra:23}, obtained in step 208.  This proves Claim 39.
+  \end{itemize}
+  \item[\textbf{220--222}] Clearly $1 \in \mathbb{R}$, $(2 \cdot d) \in \mathbb{R}$ and $(1 + (2 \cdot d)) \in \mathbb{R}$.
+  \item[\textbf{223--224}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:40}{\textbf{Claim 40}}: $0 \leq (1 + (2 \cdot d))$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{225}] Clearly $0 \in \mathbb{C}$.
+  \item[\textbf{226}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:41}{\textbf{Claim 41}} (proved in steps 227--242): $(\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))) \in (\mathbb{N} \to \mathbb{C})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{227}] The $\lambda$-term is a function: its values are typed pointwise, on a domain that is a set.
+  \item[\textbf{228--229}] Suppose $k_{7} \in \mathbb{N}$. Clearly $p(k_{7}) \in \mathbb{C}$.
+  \item[\textbf{230--233}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:42}{\textbf{Claim 42}}: $(0 \in \mathbb{C}) \wedge (k_{7} \in \mathbb{N})$  Both conjuncts are hypotheses.
+  \item[\textbf{234}] By \hyperref[vnb:fundamental-theorem-of-algebra:power-typing-nonneg]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:power-typing-nonneg}} (\emph{power-typing-nonneg}), instantiating its variables as $x := 0$, $n := k_{7}$, we obtain $\operatorname{power}(0, k_{7}) \in \mathbb{C}$
+  \item[\textbf{235--238}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:43}{\textbf{Claim 43}}: $(p(k_{7}) \in \mathbb{C}) \wedge (\operatorname{power}(0, k_{7}) \in \mathbb{C})$  Both conjuncts are hypotheses.
+  \item[\textbf{239--240}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-mul-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-mul-closed}} (\emph{cc-mul-closed}), instantiating its variables as $a := p(k_{7})$, $b := \operatorname{power}(0, k_{7})$, we obtain $(p(k_{7}) \cdot \operatorname{power}(0, k_{7})) \in \mathbb{C}$  Since Claim 43 holds, this gives the side condition $(p(k_{7}) \cdot \operatorname{power}(0, k_{7})) \in \mathbb{C}$.
+  \item[\textbf{241--242}] Clearly $\mathbb{N} \in \mathbf{Set}$.  This is the goal.  This proves Claim 41.
+  \end{itemize}
+  \item[\textbf{243}] Clearly $\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1) \in \mathbb{C}$.
+  \item[\textbf{244}] Instantiate the hypothesis:
+\begin{equation*}
+\neg (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1) = 0)
+\end{equation*}
+
+  \item[\textbf{245--248}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:44}{\textbf{Claim 44}}:
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1) \in \mathbb{C} \wedge \\ \neg (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1) = 0) \end{array}
+\end{equation*}
+  Both conjuncts are hypotheses.
+  \item[\textbf{249}] Clearly $\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1)) \in \mathbb{C}$.
+  \item[\textbf{250}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:45}{\textbf{Claim 45}} (proved in steps 251--252):
+\begin{equation*}
+(\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0) \in \mathbb{C}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{251--252}] $\beta$-reduce the applied $\lambda$.  The goal
+\begin{equation*}
+\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1)) \in \mathbb{C}
+\end{equation*}
+ was obtained in step 249.  This proves Claim 45.
+  \end{itemize}
+  \item[\textbf{253}] Clearly $\operatorname{magnitude}((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0)) \in \mathbb{R}$.
+  \item[\textbf{254}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-magnitude-nonneg]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cc-magnitude-nonneg}} (\emph{cc-magnitude-nonneg}), instantiating its variables as $z := (\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0)$ (its 1 hypotheses are in context), we obtain
+\begin{equation*}
+\begin{array}{@{}l@{}} 0 \\ \leq\; \operatorname{magnitude}((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0)) \end{array}
+\end{equation*}
+
+  \item[\textbf{255}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:46}{\textbf{Claim 46}} (proved in steps 256--516):
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall \operatorname{cieq\_} \in \mathbb{R}. \\ \quad ((1 + (2 \cdot d)) < \operatorname{cieq\_}) \Rightarrow  \\ \quad \quad \operatorname{magnitude}((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0)) \\ \quad \quad \leq\; (2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_}) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{256--259}] Suppose $\operatorname{cieq\_} \in \mathbb{R}$ and $(1 + (2 \cdot d)) < \operatorname{cieq\_}$. \hypertarget{vnbclaim:fundamental-theorem-of-algebra:47}{\textbf{Claim 47}}: $0 < \operatorname{cieq\_}$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{260}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-pos-ne-zero]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-pos-ne-zero}} (\emph{rr-pos-ne-zero}), instantiating its variables as $c := \operatorname{cieq\_}$, we obtain $\neg (\operatorname{cieq\_} = 0)$
+  \item[\textbf{261--264}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:48}{\textbf{Claim 48}}: $(\operatorname{cieq\_} \in \mathbb{R}) \wedge \neg (\operatorname{cieq\_} = 0)$  Both conjuncts are hypotheses.
+  \item[\textbf{265}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-recip-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:rr-recip-closed}} (\emph{rr-recip-closed}), instantiating its variables as $a := \operatorname{cieq\_}$, we obtain $\operatorname{recip}(\operatorname{cieq\_}) \in \mathbb{R}$
+  \item[\textbf{266}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-recip-inverse]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:rr-recip-inverse}} (\emph{rr-recip-inverse}), instantiating its variables as $a := \operatorname{cieq\_}$ (its hypothesis $(\operatorname{cieq\_} \in \mathbb{R}) \wedge \neg (\operatorname{cieq\_} = 0)$ is in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:29}
+(\operatorname{cieq\_} \cdot \operatorname{recip}(\operatorname{cieq\_})) = 1
+\end{equation}
+
+  \item[\textbf{267--268}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:49}{\textbf{Claim 49}}: $0 \leq \operatorname{cieq\_}$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{269}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-mul-in-rr]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-mul-in-rr}} (\emph{rr-mul-in-rr}), instantiating its variables as $a := 2 \cdot \operatorname{dknv\_}$, $b := \operatorname{recip}(\operatorname{cieq\_})$ (its hypothesis $(2 \cdot \operatorname{dknv\_}) \in \mathbb{R}$ is in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:30}
+((2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_})) \in \mathbb{R}
+\end{equation}
+
+  \item[\textbf{270}] By \hyperref[vnb:fundamental-theorem-of-algebra:circle-is-road]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:circle-is-road}} (\emph{circle-is-road}), instantiating its variables as $c := 0$, $r := \operatorname{cieq\_}$ (its hypotheses $\operatorname{cieq\_} \in \mathbb{R}$ and $0 \in \mathbb{C}$ are in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:31}
+\operatorname{is\text{-}road}(\operatorname{circle\text{-}path}(0, \operatorname{cieq\_}), \operatorname{circle\text{-}deriv}(0, \operatorname{cieq\_}), 0, 2 \cdot \pi)
+\end{equation}
+
+  \item[\textbf{271}] By \hyperref[vnb:fundamental-theorem-of-algebra:is-road-is-path]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:is-road-is-path}} (\emph{is-road-is-path}), instantiating its variables as $\gamma := \operatorname{circle\text{-}path}(0, \operatorname{cieq\_})$, $\gamma' := \operatorname{circle\text{-}deriv}(0, \operatorname{cieq\_})$, $a := 0$, $b := 2 \cdot \pi$ (its hypothesis $\operatorname{is\text{-}road}(\operatorname{circle\text{-}path}(0, \operatorname{cieq\_}), \operatorname{circle\text{-}deriv}(0, \operatorname{cieq\_}), 0, 2 \cdot \pi)\text{ \eqref{vnbeq:fundamental-theorem-of-algebra:31}}$ is in context), we obtain $\operatorname{is\text{-}path}(\operatorname{circle\text{-}path}(0, \operatorname{cieq\_}), 0, 2 \cdot \pi)$
+  \item[\textbf{272}] Clearly $\operatorname{circle\text{-}path}(0, \operatorname{cieq\_}) \in (\operatorname{ccint}(0, 2 \cdot \pi) \to \mathbb{C})$.
+  \item[\textbf{273}] By \hyperref[vnb:fundamental-theorem-of-algebra:trace-subset-cc]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:trace-subset-cc}} (\emph{trace-subset-cc}), instantiating its variables as $\gamma := \operatorname{circle\text{-}path}(0, \operatorname{cieq\_})$, $a := 0$, $b := 2 \cdot \pi$ (its hypothesis $\operatorname{circle\text{-}path}(0, \operatorname{cieq\_}) \in (\operatorname{ccint}(0, 2 \cdot \pi) \to \mathbb{C})$ is in context), we obtain $\operatorname{trace}(\operatorname{circle\text{-}path}(0, \operatorname{cieq\_}), 0, 2 \cdot \pi) \subseteq \mathbb{C}$
+  \item[\textbf{274}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:50}{\textbf{Claim 50}} (proved in steps 275--497):
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall \operatorname{ciey\_} \in \operatorname{trace}(\operatorname{circle\text{-}path}(0, \operatorname{cieq\_}), 0, 2 \cdot \pi). \\ \quad \operatorname{magnitude}((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(\operatorname{ciey\_})) \\ \quad \leq\; (2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_}) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{275--276}] Suppose $\operatorname{ciey\_} \in \operatorname{trace}(\operatorname{circle\text{-}path}(0, \operatorname{cieq\_}), 0, 2 \cdot \pi)$. Clearly $\operatorname{ciey\_} \in \mathbb{C}$.
+  \item[\textbf{277}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:51}{\textbf{Claim 51}} (proved in steps 278--293): $(\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))) \in (\mathbb{N} \to \mathbb{C})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{278}] The $\lambda$-term is a function: its values are typed pointwise, on a domain that is a set.
+  \item[\textbf{279--280}] Suppose $k_{8} \in \mathbb{N}$. Clearly $p(k_{8}) \in \mathbb{C}$.
+  \item[\textbf{281--284}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:52}{\textbf{Claim 52}}: $(\operatorname{ciey\_} \in \mathbb{C}) \wedge (k_{8} \in \mathbb{N})$  Both conjuncts are hypotheses.
+  \item[\textbf{285}] By \hyperref[vnb:fundamental-theorem-of-algebra:power-typing-nonneg]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:power-typing-nonneg}} (\emph{power-typing-nonneg}), instantiating its variables as $x := \operatorname{ciey\_}$, $n := k_{8}$, we obtain $\operatorname{power}(\operatorname{ciey\_}, k_{8}) \in \mathbb{C}$
+  \item[\textbf{286--289}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:53}{\textbf{Claim 53}}: $(p(k_{8}) \in \mathbb{C}) \wedge (\operatorname{power}(\operatorname{ciey\_}, k_{8}) \in \mathbb{C})$  Both conjuncts are hypotheses.
+  \item[\textbf{290--291}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-mul-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-mul-closed}} (\emph{cc-mul-closed}), instantiating its variables as $a := p(k_{8})$, $b := \operatorname{power}(\operatorname{ciey\_}, k_{8})$, we obtain $(p(k_{8}) \cdot \operatorname{power}(\operatorname{ciey\_}, k_{8})) \in \mathbb{C}$  Since Claim 53 holds, this gives the side condition $(p(k_{8}) \cdot \operatorname{power}(\operatorname{ciey\_}, k_{8})) \in \mathbb{C}$.
+  \item[\textbf{292--293}] By \hyperref[vnb:fundamental-theorem-of-algebra:nn-is-set]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:nn-is-set}} (\emph{nn-is-set}), we obtain $\mathbb{N} \in \mathbf{Set}$  This is the goal.  This proves Claim 51.
+  \end{itemize}
+  \item[\textbf{294}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-series-partial-sum-in-cc]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cc-series-partial-sum-in-cc}} (\emph{cc-series-partial-sum-in-cc}), instantiating its variables as $k := ((m + 1) + 1)$, $f := (\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k)))$, we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:37}
+\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) \in \mathbb{C}
+\end{equation}
+
+  \item[\textbf{295}] Instantiate the hypothesis:
+\begin{equation*}
+\neg (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) = 0)
+\end{equation*}
+
+  \item[\textbf{296--299}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:54}{\textbf{Claim 54}}:
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) \in \mathbb{C} \wedge \\ \neg (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) = 0) \end{array}
+\end{equation*}
+  Both conjuncts are hypotheses.
+  \item[\textbf{300}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-recip-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-recip-closed}} (\emph{cc-recip-closed}), instantiating its variables as $a := \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)$, we obtain
+\begin{equation*}
+\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)) \in \mathbb{C}
+\end{equation*}
+
+  \item[\textbf{301}] $\beta$-reduce the applied $\lambda$.
+  \item[\textbf{302}] By \hyperref[vnb:fundamental-theorem-of-algebra:circle-trace-magnitude]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:circle-trace-magnitude}} (\emph{circle-trace-magnitude}), instantiating its variables as $c := 0$, $r := \operatorname{cieq\_}$, $y := \operatorname{ciey\_}$ (its hypotheses $\operatorname{ciey\_} \in \operatorname{trace}(\operatorname{circle\text{-}path}(0, \operatorname{cieq\_}), 0, 2 \cdot \pi)$, $0 \leq \operatorname{cieq\_}$, $\operatorname{cieq\_} \in \mathbb{R}$ and $0 \in \mathbb{C}$ are in context), we obtain $\operatorname{magnitude}(\operatorname{ciey\_}) = \operatorname{cieq\_}$
+  \item[\textbf{303}] Clearly $\operatorname{ciey\_} \in \mathbb{C}$.
+  \item[\textbf{304--305}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:55}{\textbf{Claim 55}}: $(\operatorname{ciey\_} - 0) = \operatorname{ciey\_}$  \emph{(the claim is established by commutative-ring simplification)}
+  \item[\textbf{306}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-magnitude-closed]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cc-magnitude-closed}} (\emph{cc-magnitude-closed}), instantiating its variables as $z := \operatorname{ciey\_}$, we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:40}
+\operatorname{magnitude}(\operatorname{ciey\_}) \in \mathbb{R}
+\end{equation}
+
+  \item[\textbf{307}] Clearly $\operatorname{magnitude}(\operatorname{ciey\_}) \in \mathbb{R}$.
+  \item[\textbf{308}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:56}{\textbf{Claim 56}} (proved in steps 309--310): $\operatorname{magnitude}(\operatorname{ciey\_} - 0) = \operatorname{magnitude}(\operatorname{ciey\_})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{309--310}] Substituting $\operatorname{ciey\_} = \operatorname{ciey\_}$, reduce to $\operatorname{magnitude}(\operatorname{ciey\_}) = \operatorname{magnitude}(\operatorname{ciey\_})$  The goal $\operatorname{magnitude}(\operatorname{ciey\_}) = \operatorname{magnitude}(\operatorname{ciey\_})$ is established by reflexivity.  This proves Claim 56.
+  \end{itemize}
+  \item[\textbf{311--312}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:57}{\textbf{Claim 57}}: $\operatorname{magnitude}(\operatorname{ciey\_}) = \operatorname{cieq\_}$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{313--314}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:58}{\textbf{Claim 58}}: $1 \leq \operatorname{magnitude}(\operatorname{ciey\_})$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{315}] Instantiate the hypothesis:
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \\ \leq\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m) \end{array}
+\end{equation*}
+
+  \item[\textbf{316}] Clearly $\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) \in \mathbb{C}$.
+  \item[\textbf{317}] By \hyperref[vnb:fundamental-theorem-of-algebra:fun-apply-type-c]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:fun-apply-type-c}} (\emph{fun-apply-type-c}), instantiating its variables as $f := p$, $a := \mathbb{N}$, $b := \mathbb{C}$, $x := (m + 1)$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1))) \\ \leq\; (2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_}) \end{array}
+\end{equation*}
+
+  \item[\textbf{318--321}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:59}{\textbf{Claim 59}}: $(\operatorname{ciey\_} \in \mathbb{C}) \wedge ((m + 1) \in \mathbb{N})$  Both conjuncts are hypotheses.
+  \item[\textbf{322}] By \hyperref[vnb:fundamental-theorem-of-algebra:power-typing-nonneg]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:power-typing-nonneg}} (\emph{power-typing-nonneg}), instantiating its variables as $x := \operatorname{ciey\_}$, $n := (m + 1)$ (its hypothesis $(m + 1) \in \mathbb{N}$ is in context), we obtain $\operatorname{power}(\operatorname{ciey\_}, m + 1) \in \mathbb{C}$
+  \item[\textbf{323--326}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:60}{\textbf{Claim 60}}: $(p(m + 1) \in \mathbb{C}) \wedge (\operatorname{power}(\operatorname{ciey\_}, m + 1) \in \mathbb{C})$  Both conjuncts are hypotheses.
+  \item[\textbf{327}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-mul-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-mul-closed}} (\emph{cc-mul-closed}), instantiating its variables as $a := p(m + 1)$, $b := \operatorname{power}(\operatorname{ciey\_}, m + 1)$, we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:42}
+(p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1)) \in \mathbb{C}
+\end{equation}
+
+  \item[\textbf{328}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:61}{\textbf{Claim 61}} (proved in steps 329--330): $(\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k)))(m + 1) \in \mathbb{C}$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{329--330}] $\beta$-reduce the applied $\lambda$.  The goal $(p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1)) \in \mathbb{C}$ is \eqref{vnbeq:fundamental-theorem-of-algebra:42}, obtained in step 327.  This proves Claim 61.
+  \end{itemize}
+  \item[\textbf{331}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-series-partial-sum-succ]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cc-series-partial-sum-succ}} (\emph{cc-series-partial-sum-succ}), instantiating its variables as $f := (\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k)))$, $k := (m + 1)$ (its hypothesis $(m + 1) \in \mathbb{N}$ is in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:43}
+(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) \simeq (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) + (\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k)))(m + 1)))
+\end{equation}
+
+  \item[\textbf{332}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:62}{\textbf{Claim 62}} (proved in steps 333--335):
+\begin{equation*}
+(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) \simeq (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) + (p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1))))
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{333}] Substituting $\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) = (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) + (\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k)))(m + 1))$ from \eqref{vnbeq:fundamental-theorem-of-algebra:43}, reduce to
+\begin{equation*}
+((\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) + (\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k)))(m + 1)) \simeq (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) + (p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1))))
+\end{equation*}
+
+  \item[\textbf{334--335}] $\beta$-reduce the applied $\lambda$.  The goal
+\begin{equation*}
+((\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) + (p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1))) \simeq (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) + (p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1))))
+\end{equation*}
+ is established by reflexivity.  This proves Claim 62.
+  \end{itemize}
+  \item[\textbf{336}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-neg-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-neg-closed}} (\emph{cc-neg-closed}), instantiating its variables as $a := \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)$, we obtain
+\begin{equation*}
+-\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) \in \mathbb{C}
+\end{equation*}
+
+  \item[\textbf{337}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:63}{\textbf{Claim 63}} (proved in steps 338--339):
+\begin{equation*}
+\begin{array}{@{}l@{}} p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1) \\ =\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) + -\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{338--339}] Substituting $\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) = (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) + (p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1)))$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1) \\ =\; (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) + (p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1))) + -\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) \end{array}
+\end{equation*}
+  The goal
+\begin{equation*}
+\begin{array}{@{}l@{}} p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1) \\ =\; (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) + (p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1))) + -\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) \end{array}
+\end{equation*}
+ is established by commutative-ring simplification.  This proves Claim 63.
+  \end{itemize}
+  \item[\textbf{340--343}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:64}{\textbf{Claim 64}}:
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) \in \mathbb{C} \wedge \\ -\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) \in \mathbb{C} \end{array}
+\end{equation*}
+  Since Claim 51 holds, this gives Claim 64.
+  \item[\textbf{344}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-magnitude-triangle]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cc-magnitude-triangle}} (\emph{cc-magnitude-triangle}), instantiating its variables as $a := \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)$, $b := -\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)$, we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:45}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) + -\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \\ \leq\; \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)) + \operatorname{magnitude}(-\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \end{array}
+\end{equation}
+
+  \item[\textbf{345}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-magnitude-neg]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cc-magnitude-neg}} (\emph{cc-magnitude-neg}), instantiating its variables as $z := \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)$ (its hypothesis $\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) \in \mathbb{C}$ is in context), we obtain
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(-\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \\ =\; \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \end{array}
+\end{equation*}
+
+  \item[\textbf{346}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-magnitude-mul]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cc-magnitude-mul}} (\emph{cc-magnitude-mul}), instantiating its variables as $a := p(m + 1)$, $b := \operatorname{power}(\operatorname{ciey\_}, m + 1)$ (its hypothesis $(p(m + 1) \in \mathbb{C}) \wedge (\operatorname{power}(\operatorname{ciey\_}, m + 1) \in \mathbb{C})$ is in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:47}
+\operatorname{magnitude}(p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1)) = (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{power}(\operatorname{ciey\_}, m + 1)))
+\end{equation}
+
+  \item[\textbf{347}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-magnitude-power]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cc-magnitude-power}} (\emph{cc-magnitude-power}), instantiating its variables as $k := (m + 1)$, $z := \operatorname{ciey\_}$ (its hypotheses $\operatorname{ciey\_} \in \mathbb{C}$ and $(m + 1) \in \mathbb{N}$ are in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:48}
+\operatorname{magnitude}(\operatorname{power}(\operatorname{ciey\_}, m + 1)) = \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m + 1)
+\end{equation}
+
+  \item[\textbf{348--349}] Clearly $\operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m) \in \mathbb{R}$ and $\operatorname{magnitude}(\operatorname{ciey\_}) \in \mathbb{C}$.
+  \item[\textbf{350--353}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:65}{\textbf{Claim 65}}: $(\operatorname{magnitude}(\operatorname{ciey\_}) \in \mathbb{C}) \wedge (m \in \mathbb{N})$  Both conjuncts are hypotheses.
+  \item[\textbf{354}] By \hyperref[vnb:fundamental-theorem-of-algebra:power-succ]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:power-succ}} (\emph{power-succ}), instantiating its variables as $x := \operatorname{magnitude}(\operatorname{ciey\_})$, $n := m$ (its hypothesis $m \in \mathbb{N}$ is in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:49}
+\operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m + 1) = (\operatorname{magnitude}(\operatorname{ciey\_}) \cdot \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m))
+\end{equation}
+
+  \item[\textbf{355}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:66}{\textbf{Claim 66}} (proved in steps 356--359): $\exists \operatorname{dknv\_} \in \mathbb{R}.\; (\operatorname{dknv\_} = \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m))$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{356--359}] Take $\operatorname{dknv\_} :=$ $\operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m)$  The goal $\operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m) \in \mathbb{R}$ was obtained in step 354.  This proves Claim 66.
+  \end{itemize}
+  \item[\textbf{360--367}] Hence $\operatorname{dknv\_3} = \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m)$ and $\operatorname{dknv\_3} \in \mathbb{R}$. Clearly
+\begin{equation*}
+\begin{array}{@{}l@{}}
+\operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)) \in \mathbb{R} \\
+\operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \in \mathbb{R} \\
+\operatorname{magnitude}(p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1)) \in \mathbb{R} \\
+\operatorname{magnitude}(-\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \in \mathbb{R} \\
+\begin{array}{@{}l@{}} \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) + -\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1) \\ \in\; \mathbb{C} \end{array} \\
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) + -\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \\ \in\; \mathbb{R} \end{array}
+\end{array}
+\end{equation*}
+
+  \item[\textbf{368}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-one-in]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:rr-one-in}} (\emph{rr-one-in}), reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1))) \\ \leq\; (2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_}) \end{array}
+\end{equation*}
+
+  \item[\textbf{369--370}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:67}{\textbf{Claim 67}}: $0 \leq 1$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{371}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-power-mono-base]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-power-mono-base}} (\emph{rr-power-mono-base}), instantiating its variables as $k := m$, $x := 1$, $y := \operatorname{magnitude}(\operatorname{ciey\_})$ (its hypotheses $1 \in \mathbb{R}$ and $m \in \mathbb{N}$ are in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:50}
+\operatorname{power}(1, m) \leq \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m)
+\end{equation}
+
+  \item[\textbf{372}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-power-one]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-power-one}} (\emph{rr-power-one}), instantiating its variables as $k := m$ (its hypothesis $m \in \mathbb{N}$ is in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:51}
+\operatorname{power}(1, m) = 1
+\end{equation}
+
+  \item[\textbf{373}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:68}{\textbf{Claim 68}} (proved in steps 374--376): $1 \leq \operatorname{dknv\_3}$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{374}] Substituting $\operatorname{dknv\_3} = \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m)$, reduce to $1 \leq \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m)$
+  \item[\textbf{375--376}] Substituting $1 = \operatorname{power}(1, m)$ from \eqref{vnbeq:fundamental-theorem-of-algebra:51}, reduce to $\operatorname{power}(1, m) \leq \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m)$  The goal $\operatorname{power}(1, m) \leq \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m)$ is \eqref{vnbeq:fundamental-theorem-of-algebra:50}, obtained in step 371.  This proves Claim 68.
+  \end{itemize}
+  \item[\textbf{377}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-mul-in-rr]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-mul-in-rr}} (\emph{rr-mul-in-rr}), instantiating its variables as $a := \operatorname{magnitude}(p(m + 1))$, $b := \operatorname{magnitude}(\operatorname{ciey\_})$ (its hypothesis $\operatorname{magnitude}(p(m + 1)) \in \mathbb{R}$ is in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:52}
+(\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_})) \in \mathbb{R}
+\end{equation}
+
+  \item[\textbf{378}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:69}{\textbf{Claim 69}} (proved in steps 379--382):
+\begin{equation*}
+\exists \operatorname{dknv\_} \in \mathbb{R}.\; (\operatorname{dknv\_} = (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_})))
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{379--382}] Take $\operatorname{dknv\_} :=$ $\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_})$  The goal $(\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_})) \in \mathbb{R}$ is \eqref{vnbeq:fundamental-theorem-of-algebra:52}, obtained in step 377.  This proves Claim 69.
+  \end{itemize}
+  \item[\textbf{383--385}] Hence $\operatorname{dknv\_4} = (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_}))$ and $\operatorname{dknv\_4} \in \mathbb{R}$. Clearly $(\operatorname{dknv\_4} \cdot \operatorname{dknv\_3}) \in \mathbb{R}$.
+  \item[\textbf{386}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:70}{\textbf{Claim 70}} (proved in steps 387--390): $\exists \operatorname{dknv\_} \in \mathbb{R}.\; (\operatorname{dknv\_} = (\operatorname{dknv\_4} \cdot \operatorname{dknv\_3}))$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{387--390}] Take $\operatorname{dknv\_} :=$ $\operatorname{dknv\_4} \cdot \operatorname{dknv\_3}$  The goal $(\operatorname{dknv\_4} \cdot \operatorname{dknv\_3}) \in \mathbb{R}$ was obtained in step 385.  This proves Claim 70.
+  \end{itemize}
+  \item[\textbf{391--393}] Hence $\operatorname{dknv\_5} = (\operatorname{dknv\_4} \cdot \operatorname{dknv\_3})$ and $\operatorname{dknv\_5} \in \mathbb{R}$. Clearly $(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_3}) \in \mathbb{R}$.
+  \item[\textbf{394}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:71}{\textbf{Claim 71}} (proved in steps 395--398):
+\begin{equation*}
+\begin{array}{@{}l@{}} \exists \operatorname{dknv\_} \in \mathbb{R}. \\ \quad \operatorname{dknv\_} = (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_3}) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{395--398}] Take $\operatorname{dknv\_} :=$
+\begin{equation*}
+\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_3}
+\end{equation*}
+  The goal
+\begin{equation*}
+(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_3}) \in \mathbb{R}
+\end{equation*}
+ was obtained in step 393.  This proves Claim 71.
+  \end{itemize}
+  \item[\textbf{399--401}] Hence 
+\begin{equation*}
+\begin{array}{@{}l@{}}
+\operatorname{dknv\_6} = (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_3}) \\
+\operatorname{dknv\_6} \in \mathbb{R}
+\end{array}
+\end{equation*}
+\hypertarget{vnbclaim:fundamental-theorem-of-algebra:72}{\textbf{Claim 72}} (proved in steps 402--408): $\operatorname{magnitude}(p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1)) = \operatorname{dknv\_5}$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{402}] Substituting $\operatorname{magnitude}(p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1)) = (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{power}(\operatorname{ciey\_}, m + 1)))$ from \eqref{vnbeq:fundamental-theorem-of-algebra:47}, reduce to
+\begin{equation*}
+(\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{power}(\operatorname{ciey\_}, m + 1))) = \operatorname{dknv\_5}
+\end{equation*}
+
+  \item[\textbf{403}] Substituting $\operatorname{magnitude}(\operatorname{power}(\operatorname{ciey\_}, m + 1)) = \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m + 1)$ from \eqref{vnbeq:fundamental-theorem-of-algebra:48}, reduce to
+\begin{equation*}
+(\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m + 1)) = \operatorname{dknv\_5}
+\end{equation*}
+
+  \item[\textbf{404}] Substituting $\operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m + 1) = (\operatorname{magnitude}(\operatorname{ciey\_}) \cdot \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m))$ from \eqref{vnbeq:fundamental-theorem-of-algebra:49}, reduce to
+\begin{equation*}
+(\operatorname{magnitude}(p(m + 1)) \cdot (\operatorname{magnitude}(\operatorname{ciey\_}) \cdot \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m))) = \operatorname{dknv\_5}
+\end{equation*}
+
+  \item[\textbf{405}] Substituting $\operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m) = \operatorname{dknv\_3}$, reduce to
+\begin{equation*}
+(\operatorname{magnitude}(p(m + 1)) \cdot (\operatorname{magnitude}(\operatorname{ciey\_}) \cdot \operatorname{dknv\_3})) = \operatorname{dknv\_5}
+\end{equation*}
+
+  \item[\textbf{406}] Substituting $\operatorname{dknv\_5} = (\operatorname{dknv\_4} \cdot \operatorname{dknv\_3})$, reduce to
+\begin{equation*}
+(\operatorname{magnitude}(p(m + 1)) \cdot (\operatorname{magnitude}(\operatorname{ciey\_}) \cdot \operatorname{dknv\_3})) = (\operatorname{dknv\_4} \cdot \operatorname{dknv\_3})
+\end{equation*}
+
+  \item[\textbf{407--408}] Substituting $\operatorname{dknv\_4} = (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_}))$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(p(m + 1)) \cdot (\operatorname{magnitude}(\operatorname{ciey\_}) \cdot \operatorname{dknv\_3}) \\ =\; (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_})) \cdot \operatorname{dknv\_3} \end{array}
+\end{equation*}
+  The goal
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(p(m + 1)) \cdot (\operatorname{magnitude}(\operatorname{ciey\_}) \cdot \operatorname{dknv\_3}) \\ =\; (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_})) \cdot \operatorname{dknv\_3} \end{array}
+\end{equation*}
+ is established by commutative-ring simplification.  This proves Claim 72.
+  \end{itemize}
+  \item[\textbf{409}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:73}{\textbf{Claim 73}} (proved in steps 410--412):
+\begin{equation*}
+\operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \leq \operatorname{dknv\_6}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{410}] Substituting $\operatorname{dknv\_6} = (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_3})$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \\ \leq\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_3} \end{array}
+\end{equation*}
+
+  \item[\textbf{411--412}] Substituting $\operatorname{dknv\_3} = \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m)$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \\ \leq\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m) \end{array}
+\end{equation*}
+  The goal
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \\ \leq\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{power}(\operatorname{magnitude}(\operatorname{ciey\_}), m) \end{array}
+\end{equation*}
+ was obtained in step 409.  This proves Claim 73.
+  \end{itemize}
+  \item[\textbf{413--414}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:74}{\textbf{Claim 74}}: $(1 + (2 \cdot d)) \leq \operatorname{magnitude}(\operatorname{ciey\_})$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{415--418}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:75}{\textbf{Claim 75}}:
+\begin{equation*}
+(0 \leq \operatorname{magnitude}(p(m + 1))) \wedge ((1 + (2 \cdot d)) \leq \operatorname{magnitude}(\operatorname{ciey\_}))
+\end{equation*}
+  The goal $0 \leq \operatorname{magnitude}(p(m + 1))$ is \eqref{vnbeq:fundamental-theorem-of-algebra:15}, obtained in step 138.
+  \item[\textbf{419}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-le-scale-nonneg]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-le-scale-nonneg}} (\emph{rr-le-scale-nonneg}), instantiating its variables as $c := \operatorname{magnitude}(p(m + 1))$, $x := 1 + (2 \cdot d)$, $y := \operatorname{magnitude}(\operatorname{ciey\_})$ (its hypotheses $(1 + (2 \cdot d)) \in \mathbb{R}$ and $\operatorname{magnitude}(p(m + 1)) \in \mathbb{R}$ are in context), we obtain
+\begin{equation*}
+(\operatorname{magnitude}(p(m + 1)) \cdot (1 + (2 \cdot d))) \leq (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_}))
+\end{equation*}
+
+  \item[\textbf{420}] Clearly $(\operatorname{magnitude}(p(m + 1)) \cdot (1 + (2 \cdot d))) \in \mathbb{R}$.
+  \item[\textbf{421}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:76}{\textbf{Claim 76}} (proved in steps 422--427):
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(p(m + 1)) \cdot (1 + (2 \cdot d)) \\ =\; \operatorname{magnitude}(p(m + 1)) + (2 \cdot \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{422}] Substituting $d = (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_})$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(p(m + 1)) \cdot (1 + (2 \cdot (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_}))) \\ =\; \operatorname{magnitude}(p(m + 1)) + (2 \cdot \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \end{array}
+\end{equation*}
+
+  \item[\textbf{423--424}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:77}{\textbf{Claim 77}}:
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(p(m + 1)) \cdot (1 + (2 \cdot (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_}))) \\ =\; \operatorname{magnitude}(p(m + 1)) + ((2 \cdot \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{dknv\_})) \end{array}
+\end{equation*}
+  \emph{(the claim is established by commutative-ring simplification)}
+  \item[\textbf{425}] Substituting $(\operatorname{magnitude}(p(m + 1)) \cdot (1 + (2 \cdot (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_})))) = (\operatorname{magnitude}(p(m + 1)) + ((2 \cdot \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{dknv\_})))$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(p(m + 1)) + ((2 \cdot \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{dknv\_})) \\ =\; \operatorname{magnitude}(p(m + 1)) + (2 \cdot \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \end{array}
+\end{equation*}
+
+  \item[\textbf{426--427}] Substituting $(\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{dknv\_}) = 1$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(p(m + 1)) + ((2 \cdot \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot 1) \\ =\; \operatorname{magnitude}(p(m + 1)) + (2 \cdot \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \end{array}
+\end{equation*}
+  The goal
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(p(m + 1)) + ((2 \cdot \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot 1) \\ =\; \operatorname{magnitude}(p(m + 1)) + (2 \cdot \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \end{array}
+\end{equation*}
+ is established by commutative-ring simplification.  This proves Claim 76.
+  \end{itemize}
+  \item[\textbf{428--429}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:78}{\textbf{Claim 78}}:
+\begin{equation*}
+(2 \cdot \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \leq \operatorname{dknv\_4}
+\end{equation*}
+  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{430}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-sub-in-rr]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-sub-in-rr}} (\emph{rr-sub-in-rr}), instantiating its variables as $u := \operatorname{dknv\_4}$, $v := \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)$ (its hypothesis $\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \in \mathbb{R}$ is in context), we obtain
+\begin{equation*}
+(\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \in \mathbb{R}
+\end{equation*}
+
+  \item[\textbf{431--432}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:79}{\textbf{Claim 79}}:
+\begin{equation*}
+0 \leq (\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1))
+\end{equation*}
+  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{433--436}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:80}{\textbf{Claim 80}}:
+\begin{equation*}
+((0 \leq (\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1))) \wedge (1 \leq \operatorname{dknv\_3}))
+\end{equation*}
+  This proves Claim 80.
+  \item[\textbf{437}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-le-scale-nonneg]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-le-scale-nonneg}} (\emph{rr-le-scale-nonneg}), instantiating its variables as $c := (\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1))$, $x := 1$, $y := \operatorname{dknv\_3}$ (its hypothesis $1 \in \mathbb{R}$ is in context), we obtain
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \\ \leq\; (\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot \operatorname{dknv\_3} \end{array}
+\end{equation*}
+
+  \item[\textbf{438}] Clearly $((\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot \operatorname{dknv\_3}) \in \mathbb{R}$.
+  \item[\textbf{439}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:81}{\textbf{Claim 81}} (proved in steps 440--443):
+\begin{equation*}
+\begin{array}{@{}l@{}} \exists \operatorname{dknv\_} \in \mathbb{R}. \\ \quad \operatorname{dknv\_} = ((\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot \operatorname{dknv\_3}) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{440--443}] Take $\operatorname{dknv\_} :=$
+\begin{equation*}
+(\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot \operatorname{dknv\_3}
+\end{equation*}
+  The goal
+\begin{equation*}
+((\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot \operatorname{dknv\_3}) \in \mathbb{R}
+\end{equation*}
+ was obtained in step 438.  This proves Claim 81.
+  \end{itemize}
+  \item[\textbf{444--446}] Hence 
+\begin{equation*}
+\begin{array}{@{}l@{}}
+\operatorname{dknv\_7} = ((\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot \operatorname{dknv\_3}) \\
+\operatorname{dknv\_7} \in \mathbb{R}
+\end{array}
+\end{equation*}
+\hypertarget{vnbclaim:fundamental-theorem-of-algebra:82}{\textbf{Claim 82}} (proved in steps 447--450): $\operatorname{dknv\_7} = (\operatorname{dknv\_5} - \operatorname{dknv\_6})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{447}] Substituting $\operatorname{dknv\_7} = ((\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot \operatorname{dknv\_3})$, reduce to
+\begin{equation*}
+((\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot \operatorname{dknv\_3}) = (\operatorname{dknv\_5} - \operatorname{dknv\_6})
+\end{equation*}
+
+  \item[\textbf{448}] Substituting $\operatorname{dknv\_5} = (\operatorname{dknv\_4} \cdot \operatorname{dknv\_3})$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} (\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot \operatorname{dknv\_3} \\ =\; ((\operatorname{dknv\_4} \cdot \operatorname{dknv\_3}) - \operatorname{dknv\_6}) \end{array}
+\end{equation*}
+
+  \item[\textbf{449--450}] Substituting $\operatorname{dknv\_6} = (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_3})$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} (\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot \operatorname{dknv\_3} \\ =\; ((\operatorname{dknv\_4} \cdot \operatorname{dknv\_3}) - (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_3})) \end{array}
+\end{equation*}
+  The goal
+\begin{equation*}
+\begin{array}{@{}l@{}} (\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \cdot \operatorname{dknv\_3} \\ =\; ((\operatorname{dknv\_4} \cdot \operatorname{dknv\_3}) - (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1) \cdot \operatorname{dknv\_3})) \end{array}
+\end{equation*}
+ is established by commutative-ring simplification.  This proves Claim 82.
+  \end{itemize}
+  \item[\textbf{451--452}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:83}{\textbf{Claim 83}}:
+\begin{equation*}
+(\operatorname{dknv\_4} - \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; \operatorname{magnitude}(p(k))), m + 1)) \leq \operatorname{dknv\_7}
+\end{equation*}
+  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{453}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:84}{\textbf{Claim 84}} (proved in steps 454--455):
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1)) \\ \leq\; \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)) + \operatorname{magnitude}(-\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{454--455}] Substituting $(p(m + 1) \cdot \operatorname{power}(\operatorname{ciey\_}, m + 1)) = (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) + -\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1))$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) + -\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \\ \leq\; \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)) + \operatorname{magnitude}(-\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \end{array}
+\end{equation*}
+  The goal
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) + -\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \\ \leq\; \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)) + \operatorname{magnitude}(-\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), m + 1)) \end{array}
+\end{equation*}
+ is \eqref{vnbeq:fundamental-theorem-of-algebra:45}, obtained in step 453.  This proves Claim 84.
+  \end{itemize}
+  \item[\textbf{456--457}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:85}{\textbf{Claim 85}}:
+\begin{equation*}
+(1/2 \cdot \operatorname{dknv\_4}) \leq \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1))
+\end{equation*}
+  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{458--459}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:86}{\textbf{Claim 86}}: $1/2 \in \mathbb{R}$  \emph{(the claim is established by ground arithmetic)}
+  \item[\textbf{460}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-mul-in-rr]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-mul-in-rr}} (\emph{rr-mul-in-rr}), instantiating its variables as $a := 1/2$, $b := \operatorname{dknv\_4}$, we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:56}
+(1/2 \cdot \operatorname{dknv\_4}) \in \mathbb{R}
+\end{equation}
+
+  \item[\textbf{461--462}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:87}{\textbf{Claim 87}}: $0 < \operatorname{magnitude}(\operatorname{ciey\_})$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{463}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:88}{\textbf{Claim 88}} (proved in steps 464--466): $0 < \operatorname{dknv\_4}$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{464}] Substituting $\operatorname{dknv\_4} = (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_}))$, reduce to $0 < (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_}))$
+  \item[\textbf{465--466}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-mul-pos]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-mul-pos}} (\emph{rr-mul-pos}), instantiating its variables as $a := \operatorname{magnitude}(p(m + 1))$, $b := \operatorname{magnitude}(\operatorname{ciey\_})$ (its hypotheses $0 < \operatorname{magnitude}(\operatorname{ciey\_})$, $0 < \operatorname{magnitude}(p(m + 1))\text{ \eqref{vnbeq:fundamental-theorem-of-algebra:18}}$, $\operatorname{magnitude}(\operatorname{ciey\_}) \in \mathbb{R}\text{ \eqref{vnbeq:fundamental-theorem-of-algebra:40}}$ and $\operatorname{magnitude}(p(m + 1)) \in \mathbb{R}$ are in context), we obtain $0 < (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_}))$  Since Claim 87 holds, this gives the goal $0 < (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_}))$.  This proves Claim 88.
+  \end{itemize}
+  \item[\textbf{467--468}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:89}{\textbf{Claim 89}}: $0 < (1/2 \cdot \operatorname{dknv\_4})$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{469}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-magnitude-zero-iff]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cc-magnitude-zero-iff}} (\emph{cc-magnitude-zero-iff}), instantiating its variables as $z := \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)$, we obtain
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)) = 0 \\ \Leftrightarrow\; \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1) = 0 \end{array}
+\end{equation*}
+
+  \item[\textbf{470}] By \hyperref[vnb:fundamental-theorem-of-algebra:aif-magnitude-recip]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:aif-magnitude-recip}} (\emph{aif-magnitude-recip}), instantiating its variables as $d := \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)$ (its 2 hypotheses are in context, among them \eqref{vnbeq:fundamental-theorem-of-algebra:37}), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:59}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1))) \\ =\; \operatorname{recip}(\operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1))) \end{array}
+\end{equation}
+
+  \item[\textbf{471}] Substituting $\operatorname{magnitude}(\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1))) = \operatorname{recip}(\operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)))$ from \eqref{vnbeq:fundamental-theorem-of-algebra:59}, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{recip}(\operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1))) \\ \leq\; (2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_}) \end{array}
+\end{equation*}
+
+  \item[\textbf{472}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-recip-antitone]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-recip-antitone}} (\emph{rr-recip-antitone}), instantiating its variables as $u := 1/2 \cdot \operatorname{dknv\_4}$, $v := \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1))$ (its 4 hypotheses are in context, among them \eqref{vnbeq:fundamental-theorem-of-algebra:56}), we obtain
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{recip}(\operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1))) \\ \leq\; \operatorname{recip}(1/2 \cdot \operatorname{dknv\_4}) \end{array}
+\end{equation*}
+
+  \item[\textbf{473}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:90}{\textbf{Claim 90}} (proved in steps 474--481): $1 = ((1/2 \cdot \operatorname{dknv\_4}) \cdot ((2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_})))$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{474}] Substituting $\operatorname{dknv\_4} = (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_}))$, reduce to
+\begin{equation*}
+1 = ((1/2 \cdot (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{magnitude}(\operatorname{ciey\_}))) \cdot ((2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_})))
+\end{equation*}
+
+  \item[\textbf{475}] Substituting $\operatorname{magnitude}(\operatorname{ciey\_}) = \operatorname{cieq\_}$, reduce to
+\begin{equation*}
+1 = ((1/2 \cdot (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{cieq\_})) \cdot ((2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_})))
+\end{equation*}
+
+  \item[\textbf{476--477}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:91}{\textbf{Claim 91}}:
+\begin{equation*}
+\begin{array}{@{}l@{}} (1/2 \cdot (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{cieq\_})) \cdot ((2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_})) \\ =\; (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{dknv\_}) \cdot (\operatorname{cieq\_} \cdot \operatorname{recip}(\operatorname{cieq\_})) \end{array}
+\end{equation*}
+  \emph{(the claim is established by commutative-ring simplification)}
+  \item[\textbf{478}] Substituting $((1/2 \cdot (\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{cieq\_})) \cdot ((2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_}))) = ((\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{dknv\_}) \cdot (\operatorname{cieq\_} \cdot \operatorname{recip}(\operatorname{cieq\_})))$, reduce to
+\begin{equation*}
+1 = ((\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{dknv\_}) \cdot (\operatorname{cieq\_} \cdot \operatorname{recip}(\operatorname{cieq\_})))
+\end{equation*}
+
+  \item[\textbf{479}] Substituting $(\operatorname{magnitude}(p(m + 1)) \cdot \operatorname{dknv\_}) = 1$, reduce to $1 = (\operatorname{cieq\_} \cdot \operatorname{recip}(\operatorname{cieq\_}))$
+  \item[\textbf{480--481}] Substituting $(\operatorname{cieq\_} \cdot \operatorname{recip}(\operatorname{cieq\_})) = 1$ from \eqref{vnbeq:fundamental-theorem-of-algebra:29}, reduce to $1 = (1 \cdot 1)$  The goal $1 = (1 \cdot 1)$ is established by commutative-ring simplification.  This proves Claim 90.
+  \end{itemize}
+  \item[\textbf{482}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-pos-ne-zero]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-pos-ne-zero}} (\emph{rr-pos-ne-zero}), instantiating its variables as $c := 1/2 \cdot \operatorname{dknv\_4}$, we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:61}
+\neg ((1/2 \cdot \operatorname{dknv\_4}) = 0)
+\end{equation}
+
+  \item[\textbf{483}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-recip-solve]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-recip-solve}} (\emph{rr-recip-solve}), instantiating its variables as $c := 1/2 \cdot \operatorname{dknv\_4}$, $u := 1$, $v := (2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_})$ (its 5 hypotheses are in context, among them \eqref{vnbeq:fundamental-theorem-of-algebra:61}, \eqref{vnbeq:fundamental-theorem-of-algebra:30} and \eqref{vnbeq:fundamental-theorem-of-algebra:56}), we obtain $((2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_})) = \operatorname{recip}(1/2 \cdot \operatorname{dknv\_4})$
+  \item[\textbf{484--487}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:92}{\textbf{Claim 92}}: $((1/2 \cdot \operatorname{dknv\_4}) \in \mathbb{R}) \wedge \neg ((1/2 \cdot \operatorname{dknv\_4}) = 0)$  Both conjuncts are hypotheses.
+  \item[\textbf{488}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-recip-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:rr-recip-closed}} (\emph{rr-recip-closed}), instantiating its variables as $a := 1/2 \cdot \operatorname{dknv\_4}$, we obtain $\operatorname{recip}(1/2 \cdot \operatorname{dknv\_4}) \in \mathbb{R}$
+  \item[\textbf{489--490}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:93}{\textbf{Claim 93}}:
+\begin{equation*}
+0 < \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1))
+\end{equation*}
+  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{491}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-pos-ne-zero]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-pos-ne-zero}} (\emph{rr-pos-ne-zero}), instantiating its variables as $c := \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1))$, we obtain
+\begin{equation*}
+\neg (\operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)) = 0)
+\end{equation*}
+
+  \item[\textbf{492--495}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:94}{\textbf{Claim 94}}:
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)) \in \mathbb{R} \wedge \\ \neg (\operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1)) = 0) \end{array}
+\end{equation*}
+  Both conjuncts are hypotheses.
+  \item[\textbf{496--497}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-recip-closed]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:rr-recip-closed}} (\emph{rr-recip-closed}), instantiating its variables as $a := \operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1))$, we obtain
+\begin{equation*}
+\operatorname{recip}(\operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1))) \in \mathbb{R}
+\end{equation*}
+  The goal
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{recip}(\operatorname{magnitude}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(\operatorname{ciey\_}, k))), (m + 1) + 1))) \\ \leq\; (2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_}) \end{array}
+\end{equation*}
+ is established by linear arithmetic.  This proves Claim 50.
+  \end{itemize}
+  \item[\textbf{498}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-add-in-rr]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-add-in-rr}} (\emph{rr-add-in-rr}), instantiating its variables as $a := \operatorname{cieq\_}$, $b := 1$ (its hypothesis $1 \in \mathbb{R}$ is in context), we obtain $(\operatorname{cieq\_} + 1) \in \mathbb{R}$
+  \item[\textbf{499--500}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:95}{\textbf{Claim 95}}: $0 < (\operatorname{cieq\_} + 1)$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{501--502}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:96}{\textbf{Claim 96}}: $\operatorname{cieq\_} < (\operatorname{cieq\_} + 1)$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{503}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:97}{\textbf{Claim 97}} (proved in steps 504--514): $\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, \operatorname{cieq\_} + 1) \subseteq \mathbb{C}$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{504}] By \hyperref[vnb:fundamental-theorem-of-algebra:subset-def]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:subset-def}} (\emph{subset-def}), reduce to $\forall c \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, \operatorname{cieq\_} + 1).\; (c \in \mathbb{C})$
+  \item[\textbf{505--506}] Suppose $c \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, \operatorname{cieq\_} + 1)$. By \hyperref[vnb:fundamental-theorem-of-algebra:cc-is-metric-space]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cc-is-metric-space}} (\emph{cc-is-metric-space}), we obtain $c \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, \operatorname{cieq\_} + 1)$
+  \item[\textbf{507}] By \hyperref[vnb:fundamental-theorem-of-algebra:ball-membership]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:ball-membership}} (\emph{ball-membership}), instantiating its variables as $s := \operatorname{cc\text{-}ms}$, $x := 0$, $r := \operatorname{cieq\_} + 1$, $y := c$, we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:68}
+\begin{array}{@{}l@{}} c \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, \operatorname{cieq\_} + 1) \\ \Leftrightarrow\; ((c \in \operatorname{pts}(\operatorname{cc\text{-}ms})) \wedge ((\operatorname{dist}(\operatorname{cc\text{-}ms})(0, c) \leq (\operatorname{cieq\_} + 1)) \wedge \neg (\operatorname{dist}(\operatorname{cc\text{-}ms})(0, c) = (\operatorname{cieq\_} + 1)))) \end{array}
+\end{equation}
+
+  \item[\textbf{508}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:98}{\textbf{Claim 98}} (proved in steps 509--510):
+\begin{equation*}
+((c \in \operatorname{pts}(\operatorname{cc\text{-}ms})) \wedge ((\operatorname{dist}(\operatorname{cc\text{-}ms})(0, c) \leq (\operatorname{cieq\_} + 1)) \wedge \neg (\operatorname{dist}(\operatorname{cc\text{-}ms})(0, c) = (\operatorname{cieq\_} + 1))))
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{509--510}] \emph{Holds by propositional logic} from \eqref{vnbeq:fundamental-theorem-of-algebra:68} and the hypotheses in force.  This proves Claim 98.
+  \end{itemize}
+  \item[\textbf{511--514}] Hence $c \in \operatorname{pts}(\operatorname{cc\text{-}ms})$, $\neg (\operatorname{dist}(\operatorname{cc\text{-}ms})(0, c) = (\operatorname{cieq\_} + 1))$ and $\operatorname{dist}(\operatorname{cc\text{-}ms})(0, c) \leq (\operatorname{cieq\_} + 1)$. Substituting $\mathbb{C} = \operatorname{pts}(\operatorname{cc\text{-}ms})$, reduce to $c \in \operatorname{pts}(\operatorname{cc\text{-}ms})$  The goal $c \in \operatorname{pts}(\operatorname{cc\text{-}ms})$ is now a hypothesis.  This proves Claim 97.
+  \end{itemize}
+  \item[\textbf{515--516}] By \hyperref[vnb:fundamental-theorem-of-algebra:cauchy-estimate-center]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cauchy-estimate-center}} (\emph{cauchy-estimate-center}), instantiating its variables as $u := \mathbb{C}$, $f := (\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))$, $c := 0$, $s := \operatorname{cieq\_} + 1$, $r := \operatorname{cieq\_}$, $d := (2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_})$ (its 2 hypotheses are in context, among them \eqref{vnbeq:fundamental-theorem-of-algebra:14}), we obtain
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0)) \\ \leq\; (2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_}) \end{array}
+\end{equation*}
+  Since Claim 50 holds, this gives the goal
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0)) \\ \leq\; (2 \cdot \operatorname{dknv\_}) \cdot \operatorname{recip}(\operatorname{cieq\_}) \end{array}
+\end{equation*}
+.  This proves Claim 46.
+  \end{itemize}
+  \item[\textbf{517}] By \hyperref[vnb:fundamental-theorem-of-algebra:cie-squeeze]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cie-squeeze}} (\emph{cie-squeeze}), instantiating its variables as $x := \operatorname{magnitude}((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0))$, $k := 2 \cdot \operatorname{dknv\_}$, $a := 1 + (2 \cdot d)$ (its 6 hypotheses are in context), we obtain
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0)) \\ \leq\; 0 \end{array}
+\end{equation*}
+
+  \item[\textbf{518--519}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:99}{\textbf{Claim 99}}:
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0)) \\ =\; 0 \end{array}
+\end{equation*}
+  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{520}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-magnitude-zero-iff]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:cc-magnitude-zero-iff}} (\emph{cc-magnitude-zero-iff}), instantiating its variables as $z := (\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0)$ (its 1 hypotheses are in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:71}
+\begin{array}{@{}l@{}} \operatorname{magnitude}((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0)) \\ =\; 0 \\ \Leftrightarrow\; (\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0) = 0 \end{array}
+\end{equation}
+
+  \item[\textbf{521}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:100}{\textbf{Claim 100}} (proved in steps 522--523):
+\begin{equation*}
+(\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0) = 0
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{522--523}] \emph{Holds by propositional logic} from \eqref{vnbeq:fundamental-theorem-of-algebra:71} and the hypotheses in force.  This proves Claim 100.
+  \end{itemize}
+  \item[\textbf{524}] By \hyperref[vnb:fundamental-theorem-of-algebra:cc-recip-inverse]{Axiom~\ref*{vnb:fundamental-theorem-of-algebra:cc-recip-inverse}} (\emph{cc-recip-inverse}), instantiating its variables as $a := \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1)$ (its 1 hypotheses are in context), we obtain
+\begin{equation}\label{vnbeq:fundamental-theorem-of-algebra:72}
+\begin{array}{@{}l@{}} \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1) \cdot \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1)) \\ =\; 1 \end{array}
+\end{equation}
+
+  \item[\textbf{525}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:101}{\textbf{Claim 101}} (proved in steps 526--527):
+\begin{equation*}
+((\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0) \simeq \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1)))
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{526--527}] $\beta$-reduce the applied $\lambda$.  The goal
+\begin{equation*}
+(\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1)) \simeq \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1)))
+\end{equation*}
+ is established by reflexivity.  This proves Claim 101.
+  \end{itemize}
+  \item[\textbf{528}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:102}{\textbf{Claim 102}} (proved in steps 529--530):
+\begin{equation*}
+\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1)) = 0
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{529--530}] Substituting $\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1)) = (\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0)$, reduce to
+\begin{equation*}
+(\lambda v \in \mathbb{C}.\; \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(v, k))), (m + 1) + 1)))(0) = 0
+\end{equation*}
+  This is Claim 100.  This proves Claim 102.
+  \end{itemize}
+  \item[\textbf{531}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:103}{\textbf{Claim 103}} (proved in steps 532--534): $1 = 0$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{532}] Substituting $1 = (\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1) \cdot \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1)))$ from \eqref{vnbeq:fundamental-theorem-of-algebra:72}, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1) \cdot \operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1)) \\ =\; 0 \end{array}
+\end{equation*}
+
+  \item[\textbf{533--534}] Substituting $\operatorname{recip}(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1)) = 0$, reduce to
+\begin{equation*}
+(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1) \cdot 0) = 0
+\end{equation*}
+  The goal
+\begin{equation*}
+(\operatorname{cc\text{-}series\text{-}partial\text{-}sum}((\lambda k \in \mathbb{N}.\; (p(k) \cdot \operatorname{power}(0, k))), (m + 1) + 1) \cdot 0) = 0
+\end{equation*}
+ is established by commutative-ring simplification.  This proves Claim 103.
+  \end{itemize}
+  \item[\textbf{535--536}] \hypertarget{vnbclaim:fundamental-theorem-of-algebra:104}{\textbf{Claim 104}}: $0 < 0$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{537}] By \hyperref[vnb:fundamental-theorem-of-algebra:rr-lt-irrefl]{Proposition~\ref*{vnb:fundamental-theorem-of-algebra:rr-lt-irrefl}} (\emph{rr-lt-irrefl}), instantiating its variables as $a := 0$ (its hypothesis $0 \in \mathbb{R}$ is in context), we obtain $\neg (0 < 0)$
+  \item[\textbf{538}] 
+\end{itemize}
+\end{proof}
+\end{document}

@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage[fleqn]{amsmath}
+\setlength{\mathindent}{1em}
+\usepackage{amssymb, amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem*{proposition*}{Proposition}
+\newcommand{\fit}[1]{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{#1}}
+\setlength{\parindent}{0pt}
+\providecommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\setlistdepth{20}\renewlist{itemize}{itemize}{20}\setlist[itemize]{label=\textbullet}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[colorlinks,linkcolor=blue]{hyperref}
+\newcounter{vnbref}
+\begin{document}
+\begin{center}{\Large\bfseries closed-iff-contains-accumulation-points}\end{center}
+
+\section*{Definitions}
+\noindent\emph{Notation.} A numeral ($0$, $1$, $\tfrac12$, \dots) denotes an exact rational number. The number classes are nested, $\mathbb{N} \subseteq \mathbb{Z} \subseteq \mathbb{Q} \subseteq \mathbb{R} \subseteq \mathbb{C}$, so $0$ is at once a natural, a real and a complex number; a natural number is also an ordinal ($\mathbb{N} \subseteq \mathrm{ORD}$).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:metric-space}\textbf{Structure definition \thevnbref} (\texttt{metric-space}).\;A metric space $s$ is a 2-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{pts}(s) = \operatorname{nth}(1, s)$, a carrier (\texttt{carriers}): $\operatorname{pts}(s) \in \mathbf{Set}$.
+\item $\operatorname{dist}(s) = \operatorname{nth}(2, s)$, an operation (\texttt{op}): $\operatorname{dist}(s) \in ((\operatorname{pts}(s) \times \operatorname{pts}(s)) \to \mathbb{R})$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}metric}(\operatorname{dist}(s), \operatorname{pts}(s))$
+\end{itemize}
+The characteristic law (the axiom \texttt{is-metric-space}): $\operatorname{is\text{-}metric\text{-}space}(s)$ holds if and only if $\operatorname{length}(s) = 2$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:pos-rr}\textbf{Definition \thevnbref} (\texttt{pos-rr}).\;For every $r$,  $\operatorname{pos\text{-}rr}(r) \Leftrightarrow ((r \in \mathbb{R}) \wedge ((0 \leq r) \wedge \neg (0 = r)))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:ball}\textbf{Definition \thevnbref} (\texttt{ball}).\;$\operatorname{ball}(s, c, r) :=$
+\begin{equation*}
+\{y \in \operatorname{pts}(s) : ((\operatorname{dist}(s)(c, y) \leq r) \wedge \neg (\operatorname{dist}(s)(c, y) = r))\}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:is-open}\textbf{Definition \thevnbref} (\texttt{is-open}).\;For all $s$ and $u$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}open}(s, u) \\ \Leftrightarrow\; \operatorname{is\text{-}metric\text{-}space}(s) \wedge \\ u \subseteq \operatorname{pts}(s) \wedge \\ \forall y \in u.\; \exists r.\; (\operatorname{pos\text{-}rr}(r) \wedge (\operatorname{ball}(s, y, r) \subseteq u)) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:is-closed}\textbf{Definition \thevnbref} (\texttt{is-closed}).\;For all $s$ and $a$, 
+\begin{equation*}
+\operatorname{is\text{-}closed}(s, a) \Leftrightarrow (\operatorname{is\text{-}metric\text{-}space}(s) \wedge ((a \subseteq \operatorname{pts}(s)) \wedge \operatorname{is\text{-}open}(s, \operatorname{complement\text{-}in}(\operatorname{pts}(s), a))))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:is-accumulation-point}\textbf{Definition \thevnbref} (\texttt{is-accumulation-point}).\;For all $s$, $a$ and $x$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}accumulation\text{-}point}(s, a, x) \\ \Leftrightarrow\; \operatorname{is\text{-}metric\text{-}space}(s) \wedge \\ x \in \operatorname{pts}(s) \wedge \\ \forall r. \\ \quad \operatorname{pos\text{-}rr}(r) \Rightarrow  \\ \quad \quad \exists y \in a. \\ \quad \quad \quad (y \in \operatorname{ball}(s, x, r)) \wedge \neg (y = x) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:closure}\textbf{Definition \thevnbref} (\texttt{closure}).\;$\operatorname{closure}(s, a) :=$
+\begin{equation*}
+\{x \in \operatorname{pts}(s) : \forall u.\; (((u \in \operatorname{power}(\operatorname{pts}(s))) \wedge (\operatorname{is\text{-}open}(s, u) \wedge (x \in u))) \Rightarrow \exists y \in u.\; (y \in a))\}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:x60}\textbf{Definition \thevnbref} (\texttt{<}).\;For all $x$ and $y$,  $(x < y) \Leftrightarrow ((x \leq y) \wedge \neg (x = y))$
+\section*{Cited propositions and axioms}
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:complement-in-membership}\textbf{Axiom \thevnbref} (\texttt{complement-in-membership}).\;For all $a$, $b$ and $x$,  $(x \in \operatorname{complement\text{-}in}(a, b)) \Leftrightarrow ((x \in a) \wedge \neg (x \in b))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:subset-def}\textbf{Axiom \thevnbref} (\texttt{subset-def}).\;For all $a$ and $b$,  $(a \subseteq b) \Leftrightarrow \forall x \in a.\; (x \in b)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:closure-in-carrier}\textbf{Proposition \thevnbref} (\texttt{closure-in-carrier}).\;Suppose $s \text{ s.t. } \operatorname{is\text{-}metric\text{-}space}(s)$. Let $a$ be arbitrary. Then $\operatorname{closure}(s, a) \subseteq \operatorname{pts}(s)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:rr-lt-of-pos-rr}\textbf{Proposition \thevnbref} (\texttt{rr-lt-of-pos-rr}).\;Suppose $t \text{ s.t. } \operatorname{pos\text{-}rr}(t)$. Then $0 < t$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:ball-is-open}\textbf{Proposition \thevnbref} (\texttt{ball-is-open}).\;Suppose $s \text{ s.t. } \operatorname{is\text{-}metric\text{-}space}(s)$. Let $x \in \operatorname{pts}(s)$. Suppose $r \text{ s.t. } ((r \in \mathbb{R}) \wedge ((0 \leq r) \wedge \neg (0 = r)))$. Then $\operatorname{is\text{-}open}(s, \operatorname{ball}(s, x, r))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:closure-membership}\textbf{Proposition \thevnbref} (\texttt{closure-membership}).\;For all $s$, $a$ and $x$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} x \in \operatorname{closure}(s, a) \\ \Leftrightarrow\; ((x \in \operatorname{pts}(s)) \wedge \forall u.\; ((\operatorname{is\text{-}open}(s, u) \wedge (x \in u)) \Rightarrow \exists y \in u.\; (y \in a))) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:closed-iff-contains-accumulation-points:closure-subset-closed}\textbf{Proposition \thevnbref} (\texttt{closure-subset-closed}).\;Suppose $s \text{ s.t. } \operatorname{is\text{-}metric\text{-}space}(s)$. Let $a \text{ be s.t. } (a \subseteq \operatorname{pts}(s))$. If $\operatorname{closure}(s, a) \subseteq a$, then  $\operatorname{is\text{-}closed}(s, a)$
+\bigskip
+
+\section*{The main proposition}
+\begin{proposition*}[closed-iff-contains-accumulation-points]
+Suppose $s \text{ s.t. } \operatorname{is\text{-}metric\text{-}space}(s)$. Let $A \text{ be s.t. } (A \subseteq \operatorname{pts}(s))$. Then
+\begin{equation*}
+\operatorname{is\text{-}closed}(s, A) \Leftrightarrow \forall x.\; (\operatorname{is\text{-}accumulation\text{-}point}(s, A, x) \Rightarrow (x \in A))
+\end{equation*}
+
+\end{proposition*}
+
+\begin{proof}
+{\small\emph{The numbers in the margin are step numbers of the full proof (\texttt{proof-tex}); a range such as 13--15 is several steps shown as one row.  A claim is proved by the indented rows under it.}}\par\smallskip
+\ifdefined\vnbstepw\else\newlength{\vnbstepw}\fi\settowidth{\vnbstepw}{\textbf{104--105}}%
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{1--7}] Steps 1--7 take the proposition apart: they introduce the variables and hypotheses of the statement and are not shown one by one.
+  \item[\textbf{8}] Unfolding \hyperref[vnb:closed-iff-contains-accumulation-points:is-accumulation-point]{Definition~\ref*{vnb:closed-iff-contains-accumulation-points:is-accumulation-point}} (\emph{is-accumulation-point}) in the hypothesis $\operatorname{is\text{-}accumulation\text{-}point}(s, A, x)$ of the proposition, we get
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}metric\text{-}space}(s) \wedge \\ x \in \operatorname{pts}(s) \wedge \\ \forall r. \\ \quad \operatorname{pos\text{-}rr}(r) \Rightarrow  \\ \quad \quad \exists y \in A.\; ((y \in \operatorname{ball}(s, x, r)) \wedge \neg (y = x)) \end{array}
+\end{equation*}
+
+  \item[\textbf{9--24}] Hence 
+\begin{equation*}
+\begin{array}{@{}l@{}}
+\begin{array}{@{}l@{}} \forall r. \\ \quad \operatorname{pos\text{-}rr}(r) \Rightarrow  \\ \quad \quad \exists y \in A.\; ((y \in \operatorname{ball}(s, x, r)) \wedge \neg (y = x)) \end{array} \\
+x \in \operatorname{pts}(s)
+\end{array}
+\end{equation*}
+\emph{Split into cases} on whether $x \in A$.  The goal $\operatorname{is\text{-}closed}(s, A)$ is a hypothesis of the proposition.
+  \item[]\emph{Case} $\lnot (x \in A)$:
+  \item[\textbf{25}] \textbf{Claim 1} (proved in steps 26--29): $x \in \operatorname{complement\text{-}in}(\operatorname{pts}(s), A)$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{26--29}] By \hyperref[vnb:closed-iff-contains-accumulation-points:complement-in-membership]{Axiom~\ref*{vnb:closed-iff-contains-accumulation-points:complement-in-membership}} (\emph{complement-in-membership}), reduce to $(x \in \operatorname{pts}(s)) \wedge \neg (x \in A)$  The goal $x \in \operatorname{pts}(s)$ was obtained in step 25.  This proves Claim 1.
+  \end{itemize}
+  \item[\textbf{30}] Unfolding \hyperref[vnb:closed-iff-contains-accumulation-points:is-closed]{Definition~\ref*{vnb:closed-iff-contains-accumulation-points:is-closed}} (\emph{is-closed}) in the hypothesis $\operatorname{is\text{-}closed}(s, A)$ (from step 25), we get
+\begin{equation*}
+\operatorname{is\text{-}metric\text{-}space}(s) \wedge ((A \subseteq \operatorname{pts}(s)) \wedge \operatorname{is\text{-}open}(s, \operatorname{complement\text{-}in}(\operatorname{pts}(s), A)))
+\end{equation*}
+
+  \item[\textbf{31--33}] Hence $(A \subseteq \operatorname{pts}(s)) \wedge \operatorname{is\text{-}open}(s, \operatorname{complement\text{-}in}(\operatorname{pts}(s), A))$ and $\operatorname{is\text{-}open}(s, \operatorname{complement\text{-}in}(\operatorname{pts}(s), A))$. Unfolding \hyperref[vnb:closed-iff-contains-accumulation-points:is-open]{Definition~\ref*{vnb:closed-iff-contains-accumulation-points:is-open}} (\emph{is-open}) in the hypothesis $\operatorname{is\text{-}open}(s, \operatorname{complement\text{-}in}(\operatorname{pts}(s), A))$ (from step 32), we get
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}metric\text{-}space}(s) \wedge \\ \operatorname{complement\text{-}in}(\operatorname{pts}(s), A) \subseteq \operatorname{pts}(s) \wedge \\ \forall z \in \operatorname{complement\text{-}in}(\operatorname{pts}(s), A). \exists a. \\ \quad \operatorname{pos\text{-}rr}(a) \wedge (\operatorname{ball}(s, z, a) \subseteq \operatorname{complement\text{-}in}(\operatorname{pts}(s), A)) \end{array}
+\end{equation*}
+
+  \item[\textbf{34--39}] Hence 
+\begin{equation*}
+\begin{array}{@{}l@{}}
+\begin{array}{@{}l@{}} \forall z \in \operatorname{complement\text{-}in}(\operatorname{pts}(s), A). \exists a. \\ \quad \operatorname{pos\text{-}rr}(a) \wedge (\operatorname{ball}(s, z, a) \subseteq \operatorname{complement\text{-}in}(\operatorname{pts}(s), A)) \end{array} \\
+\operatorname{complement\text{-}in}(\operatorname{pts}(s), A) \subseteq \operatorname{pts}(s)
+\end{array}
+\end{equation*}
+Instantiate the hypothesis:
+\begin{equation*}
+\exists y \in A.\; ((y \in \operatorname{ball}(s, x, a)) \wedge \neg (y = x))
+\end{equation*}
+
+  \item[\textbf{40--43}] Hence $y \in A$, $\neg (y = x)$ and $y \in \operatorname{ball}(s, x, a)$. Clearly $y \in \operatorname{complement\text{-}in}(\operatorname{pts}(s), A)$.
+  \item[\textbf{44}] Unfolding \hyperref[vnb:closed-iff-contains-accumulation-points:complement-in-membership]{Axiom~\ref*{vnb:closed-iff-contains-accumulation-points:complement-in-membership}} (\emph{complement-in-membership}) in the hypothesis $y \in \operatorname{complement\text{-}in}(\operatorname{pts}(s), A)$ (from step 43), we get $(y \in \operatorname{pts}(s)) \wedge \neg (y \in A)$
+  \item[\textbf{45--47}] Hence $\neg (y \in A)$ and $y \in \operatorname{pts}(s)$. \textbf{Claim 2} (proved in steps 48--110): $\operatorname{closure}(s, A) \subseteq A$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{48}] By \hyperref[vnb:closed-iff-contains-accumulation-points:subset-def]{Axiom~\ref*{vnb:closed-iff-contains-accumulation-points:subset-def}} (\emph{subset-def}), reduce to $\forall x \in \operatorname{closure}(s, A).\; (x \in A)$
+  \item[\textbf{49--50}] Suppose $x \in \operatorname{closure}(s, A)$. By \hyperref[vnb:closed-iff-contains-accumulation-points:closure-in-carrier]{Proposition~\ref*{vnb:closed-iff-contains-accumulation-points:closure-in-carrier}} (\emph{closure-in-carrier}), instantiating its variables as $s := s$, $a := A$ (its hypothesis $\operatorname{is\text{-}metric\text{-}space}(s)$ is in context), we obtain $\operatorname{closure}(s, A) \subseteq \operatorname{pts}(s)$
+  \item[\textbf{51}] Clearly $x \in \operatorname{pts}(s)$.
+  \item[\textbf{52--65}] \emph{Split into cases} on whether $x \in A$.  The goal $\operatorname{is\text{-}closed}(s, A)$ was obtained in step 25.
+  \item[]\emph{Case} $\lnot (x \in A)$:
+  \item[\textbf{66}] \textbf{Claim 3} (proved in steps 67--108): $\operatorname{is\text{-}accumulation\text{-}point}(s, A, x)$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{67--71}] By \hyperref[vnb:closed-iff-contains-accumulation-points:is-accumulation-point]{Definition~\ref*{vnb:closed-iff-contains-accumulation-points:is-accumulation-point}} (\emph{is-accumulation-point}), reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}metric\text{-}space}(s) \wedge \\ x \in \operatorname{pts}(s) \wedge \\ \forall r. \\ \quad \operatorname{pos\text{-}rr}(r) \Rightarrow  \\ \quad \quad \exists y \in A.\; ((y \in \operatorname{ball}(s, x, r)) \wedge \neg (y = x)) \end{array}
+\end{equation*}
+  The goal $\operatorname{is\text{-}metric\text{-}space}(s)$ is a hypothesis of the proposition.
+  \item[\textbf{72--74}] Suppose $\operatorname{pos\text{-}rr}(r)$. Clearly $r \in \mathbb{R}$.
+  \item[\textbf{75}] By \hyperref[vnb:closed-iff-contains-accumulation-points:rr-lt-of-pos-rr]{Proposition~\ref*{vnb:closed-iff-contains-accumulation-points:rr-lt-of-pos-rr}} (\emph{rr-lt-of-pos-rr}), instantiating its variables as $t := r$ (its hypothesis $\operatorname{pos\text{-}rr}(r)$ is in context), we obtain
+\begin{equation}\label{vnbeq:closed-iff-contains-accumulation-points:6}
+0 < r
+\end{equation}
+
+  \item[\textbf{76}] \textbf{Claim 4} (proved in steps 77--78): $(0 \leq r) \wedge \neg (0 = r)$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{77--78}] Unfolding \hyperref[vnb:closed-iff-contains-accumulation-points:x60]{Definition~\ref*{vnb:closed-iff-contains-accumulation-points:x60}} (\emph{<}) in the hypothesis $0 < r$ \eqref{vnbeq:closed-iff-contains-accumulation-points:6}, we get $(0 \leq r) \wedge \neg (0 = r)$  This proves Claim 4.
+  \end{itemize}
+  \item[\textbf{79--85}] Hence $\neg (0 = r)$ and $0 \leq r$. \textbf{Claim 5}: $(r \in \mathbb{R}) \wedge ((0 \leq r) \wedge \neg (0 = r))$  Its antecedent holds, so this gives Claim 5.
+  \item[\textbf{86}] By \hyperref[vnb:closed-iff-contains-accumulation-points:ball-is-open]{Proposition~\ref*{vnb:closed-iff-contains-accumulation-points:ball-is-open}} (\emph{ball-is-open}), instantiating its variables as $s := s$, $x := x$, $r := r$ (its hypothesis $\operatorname{is\text{-}metric\text{-}space}(s)$ is in context), we obtain
+\begin{equation}\label{vnbeq:closed-iff-contains-accumulation-points:8}
+\operatorname{is\text{-}open}(s, \operatorname{ball}(s, x, r))
+\end{equation}
+
+  \item[\textbf{87}] Clearly $x \in \operatorname{ball}(s, x, r)$.
+  \item[\textbf{88}] Unfolding \hyperref[vnb:closed-iff-contains-accumulation-points:closure-membership]{Proposition~\ref*{vnb:closed-iff-contains-accumulation-points:closure-membership}} (\emph{closure-membership}) in the hypothesis $x \in \operatorname{closure}(s, A)$ (from step 86), we get
+\begin{equation*}
+((x \in \operatorname{pts}(s)) \wedge \forall u.\; ((\operatorname{is\text{-}open}(s, u) \wedge (x \in u)) \Rightarrow \exists z \in u.\; (z \in A)))
+\end{equation*}
+
+  \item[\textbf{89--95}] Hence $\forall u.\; ((\operatorname{is\text{-}open}(s, u) \wedge (x \in u)) \Rightarrow \exists z \in u.\; (z \in A))$ and $(0 \leq r) \wedge \neg (0 = r)$. \textbf{Claim 6}: $\operatorname{is\text{-}open}(s, \operatorname{ball}(s, x, r)) \wedge (x \in \operatorname{ball}(s, x, r))$  The goal $\operatorname{is\text{-}open}(s, \operatorname{ball}(s, x, r))$ is \eqref{vnbeq:closed-iff-contains-accumulation-points:8}, obtained in step 86.
+  \item[\textbf{96}] Instantiate the hypothesis: $\exists z \in \operatorname{ball}(s, x, r).\; (z \in A)$
+  \item[\textbf{97--103}] Hence $z \in A$ and $z \in \operatorname{ball}(s, x, r)$. Take $y :=$ $z$.  The side condition $z \in A$ is now a hypothesis.
+  \item[\textbf{104--105}] Suppose $z = x$. \textbf{Claim 7} (proved in steps 106--107): $x \in A$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{106--107}] Substituting $x = z$, reduce to $z \in A$  The goal $z \in A$ was obtained in step 104.  This proves Claim 7.
+  \end{itemize}
+  \item[\textbf{108--109}] Instantiate the hypothesis: $x \in A$  This proves Claim 3.
+  \end{itemize}
+  \item[\textbf{110--112}] Hence $\operatorname{closure}(s, A) \subseteq A$. By \hyperref[vnb:closed-iff-contains-accumulation-points:closure-subset-closed]{Proposition~\ref*{vnb:closed-iff-contains-accumulation-points:closure-subset-closed}} (\emph{closure-subset-closed}), instantiating its variables as $s := s$, $a := A$ (its hypotheses $A \subseteq \operatorname{pts}(s)$ and $\operatorname{is\text{-}metric\text{-}space}(s)$ are in context), we obtain $\operatorname{is\text{-}closed}(s, A)$  Since Claim 2 holds, this gives the goal $\operatorname{is\text{-}closed}(s, A)$.  This proves Claim 2.
+  \end{itemize}
+\end{itemize}
+\end{proof}
+\end{document}

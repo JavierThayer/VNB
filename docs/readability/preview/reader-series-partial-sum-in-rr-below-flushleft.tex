@@ -1,0 +1,63 @@
+\documentclass[11pt]{article}
+\usepackage[fleqn]{amsmath}
+\setlength{\mathindent}{1em}
+\usepackage{amssymb, amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem*{proposition*}{Proposition}
+\newcommand{\fit}[1]{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{#1}}
+\setlength{\parindent}{0pt}
+\providecommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\begin{document}
+\begin{proposition*}[series-partial-sum-in-rr-below]
+Suppose $n \in \mathbb{N}$. Let $f \text{ be s.t. } \forall k \in \mathbb{N}.\; ((k < n) \Rightarrow (f(k) \in \mathbb{R}))$. Then $\operatorname{series\text{-}partial\text{-}sum}(f, n) \in \mathbb{R}$
+\end{proposition*}
+
+\begin{proof}
+{\small\emph{The numbers in the margin are step numbers of the full proof (\texttt{proof-tex}); a range such as 13--15 is several steps shown as one row.  A claim is proved by the indented rows under it.}}\par\smallskip
+\ifdefined\vnbstepw\else\newlength{\vnbstepw}\fi\settowidth{\vnbstepw}{\textbf{12--18}}%
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{1}] Step 1 takes the proposition apart: it introduces the variables and hypotheses of the statement.
+  \item[\textbf{2}] \textbf{Claim 1} (proved in steps 3--5):
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall n \in \mathbb{N}. \\ \quad \forall k \in \mathbb{N}.\; ((k < n) \Rightarrow (f(k) \in \mathbb{R})) \Rightarrow  \\ \quad \quad \operatorname{series\text{-}partial\text{-}sum}(f, n) \in \mathbb{R} \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{3}] Clearly $(n \in \mathbb{N}) \Rightarrow (\forall k \in \mathbb{N}.\; ((k < n) \Rightarrow (f(k) \in \mathbb{R})) \Rightarrow (\operatorname{series\text{-}partial\text{-}sum}(f, n) \in \mathbb{R}))$.
+  \item[\textbf{4--5}] Since $n \in \mathbb{N}$ holds, the implication gives
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall k \in \mathbb{N}.\; ((k < n) \Rightarrow (f(k) \in \mathbb{R})) \Rightarrow  \\ \quad \operatorname{series\text{-}partial\text{-}sum}(f, n) \in \mathbb{R} \end{array}
+\end{equation*}
+  This is the goal.  This proves Claim 1.
+  \end{itemize}
+  \item[\textbf{6--7}] By induction on $n$.
+  \item[]\textbf{Base case} ($n = 0$):
+  \item[\textbf{8--11}] Suppose 
+\begin{equation*}
+\begin{array}{@{}l@{}}
+\begin{array}{@{}l@{}} \forall k \in \mathbb{N}.\; ((k < n) \Rightarrow (f(k) \in \mathbb{R})) \Rightarrow  \\ \quad \operatorname{series\text{-}partial\text{-}sum}(f, n) \in \mathbb{R} \end{array} \\
+\forall k \in \mathbb{N}.\; ((k < 0) \Rightarrow (f(k) \in \mathbb{R}))
+\end{array}
+\end{equation*}
+By the proposition \emph{series-partial-sum-zero}, reduce to $0 \in \mathbb{R}$
+  \item[\textbf{12--18}] Clearly $0 \in \mathbb{R}$, $(n + 1) \in \mathbb{N}$, $n \in \mathbb{R}$, $(n + 1) \in \mathbb{R}$ and $n < (n + 1)$.  This is the side condition.
+  \item[]\textbf{Inductive step} ($n \to n + 1$):
+  \item[\textbf{19}] \textbf{Claim 2} (proved in steps 20--26): $\forall k \in \mathbb{N}.\; ((k < n) \Rightarrow (f(k) \in \mathbb{R}))$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{20--22}] Suppose $k \in \mathbb{N}$ and $k < n$. Clearly $k \in \mathbb{R}$.
+  \item[\textbf{23--24}] \textbf{Claim 3}: $k < (n + 1)$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{25--26}] Clearly $f(k) \in \mathbb{R}$.  Since Claim 3 holds, this gives the goal $f(k) \in \mathbb{R}$.  This proves Claim 2.
+  \end{itemize}
+  \item[\textbf{27}] Since $\forall k \in \mathbb{N}.\; ((k < n) \Rightarrow (f(k) \in \mathbb{R}))$ holds, the implication gives $\operatorname{series\text{-}partial\text{-}sum}(f, n) \in \mathbb{R}$
+  \item[\textbf{28}] Clearly $f(n) \in \mathbb{R}$.
+  \item[\textbf{29}] By the proposition \emph{series-partial-sum-succ}, reduce to $(\operatorname{series\text{-}partial\text{-}sum}(f, n) + f(n)) \in \mathbb{R}$
+  \item[\textbf{30--33}] \textbf{Claim 4}: $(\operatorname{series\text{-}partial\text{-}sum}(f, n) \in \mathbb{R}) \wedge (f(n) \in \mathbb{R})$  Both conjuncts are hypotheses.
+  \item[\textbf{34--35}] Clearly $(\operatorname{series\text{-}partial\text{-}sum}(f, n) + f(n)) \in \mathbb{R}$.  Since Claim 4 holds, this gives the side condition $(\operatorname{series\text{-}partial\text{-}sum}(f, n) + f(n)) \in \mathbb{R}$.
+\end{itemize}
+\end{proof}
+\end{document}

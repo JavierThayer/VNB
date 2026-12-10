@@ -1,0 +1,186 @@
+\documentclass[11pt]{article}
+\usepackage[fleqn]{amsmath}
+\setlength{\mathindent}{1em}
+\usepackage{amssymb, amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem*{proposition*}{Proposition}
+\newcommand{\fit}[1]{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{#1}}
+\setlength{\parindent}{0pt}
+\providecommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\setlistdepth{20}\renewlist{itemize}{itemize}{20}\setlist[itemize]{label=\textbullet}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[colorlinks,linkcolor=blue]{hyperref}
+\newcounter{vnbref}
+\begin{document}
+\begin{center}{\Large\bfseries sn-cont-iff-bound-cc}\end{center}
+
+\section*{Definitions}
+\noindent\emph{Notation.} A numeral ($0$, $1$, $\tfrac12$, \dots) denotes an exact rational number. The number classes are nested, $\mathbb{N} \subseteq \mathbb{Z} \subseteq \mathbb{Q} \subseteq \mathbb{R} \subseteq \mathbb{C}$, so $0$ is at once a natural, a real and a complex number; a natural number is also an ordinal ($\mathbb{N} \subseteq \mathrm{ORD}$).
+
+\noindent\emph{Notation.} These symbols are primitive, fixed by axioms and not by a definition: $\mathrm{Seg}(\alpha)$ is the segment of the ordinal $\alpha$, the set of the ordinals less than $\alpha$; $\operatorname{ord\text{-}lt}(\beta, \alpha)$ says that the ordinal $\beta$ is less than the ordinal $\alpha$; $\mathrm{Bij}(A, B)$ is the set of bijections from $A$ onto $B$; $\operatorname{power}(A)$ is the set of the subsets of $A$.
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:sn-cont-iff-bound-cc:ring}\textbf{Structure definition \thevnbref} (\texttt{ring}).\;A ring $s$ is a 6-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{carr}(s) = \operatorname{nth}(1, s)$, a carrier (\texttt{carriers}): $\operatorname{carr}(s) \in \mathbf{Set}$.
+\item $\operatorname{add}(s) = \operatorname{nth}(2, s)$, an operation (\texttt{op}): $\operatorname{add}(s) \in ((\operatorname{carr}(s) \times \operatorname{carr}(s)) \to \operatorname{carr}(s))$.
+\item $\operatorname{mul}(s) = \operatorname{nth}(3, s)$, an operation (\texttt{op}): $\operatorname{mul}(s) \in ((\operatorname{carr}(s) \times \operatorname{carr}(s)) \to \operatorname{carr}(s))$.
+\item $\operatorname{neg}(s) = \operatorname{nth}(4, s)$, an operation (\texttt{op}): $\operatorname{neg}(s) \in (\operatorname{carr}(s) \to \operatorname{carr}(s))$.
+\item $\operatorname{zero}(s) = \operatorname{nth}(5, s)$, a constant (\texttt{constant}): $\operatorname{zero}(s) \in \operatorname{carr}(s)$.
+\item $\operatorname{one}(s) = \operatorname{nth}(6, s)$, a constant (\texttt{constant}): $\operatorname{one}(s) \in \operatorname{carr}(s)$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}associative}(\operatorname{add}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}commutative}(\operatorname{add}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}identity}(\operatorname{add}(s), \operatorname{zero}(s), \operatorname{carr}(s))$
+\item $\operatorname{has\text{-}inverses}(\operatorname{add}(s), \operatorname{zero}(s), \operatorname{neg}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}associative}(\operatorname{mul}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}identity}(\operatorname{mul}(s), \operatorname{one}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}distributive}(\operatorname{add}(s), \operatorname{mul}(s), \operatorname{carr}(s))$
+\end{itemize}
+The characteristic law (the axiom \texttt{is-ring}): $\operatorname{is\text{-}ring}(s)$ holds if and only if $\operatorname{length}(s) = 6$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:sn-cont-iff-bound-cc:module}\textbf{Structure definition \thevnbref} (\texttt{module}).\;A module $s$ is a 6-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{scal}(s) = \operatorname{nth}(1, s)$, a substructure (\texttt{substructure}): $\operatorname{is\text{-}ring}(\operatorname{scal}(s))$.
+\item $\operatorname{vec}(s) = \operatorname{nth}(2, s)$, a carrier (\texttt{carriers}): $\operatorname{vec}(s) \in \mathbf{Set}$.
+\item $\operatorname{vadd}(s) = \operatorname{nth}(3, s)$, an operation (\texttt{op}): $\operatorname{vadd}(s) \in ((\operatorname{vec}(s) \times \operatorname{vec}(s)) \to \operatorname{vec}(s))$.
+\item $\operatorname{vzero}(s) = \operatorname{nth}(4, s)$, a constant (\texttt{constant}): $\operatorname{vzero}(s) \in \operatorname{vec}(s)$.
+\item $\operatorname{vneg}(s) = \operatorname{nth}(5, s)$, an operation (\texttt{op}): $\operatorname{vneg}(s) \in (\operatorname{vec}(s) \to \operatorname{vec}(s))$.
+\item $\operatorname{act}(s) = \operatorname{nth}(6, s)$, an operation (\texttt{op}): $\operatorname{act}(s) \in ((\operatorname{carr}(\operatorname{scal}(s)) \times \operatorname{vec}(s)) \to \operatorname{vec}(s))$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}associative}(\operatorname{vadd}(s), \operatorname{vec}(s))$
+\item $\operatorname{is\text{-}commutative}(\operatorname{vadd}(s), \operatorname{vec}(s))$
+\item $\operatorname{is\text{-}identity}(\operatorname{vadd}(s), \operatorname{vzero}(s), \operatorname{vec}(s))$
+\item $\operatorname{has\text{-}inverses}(\operatorname{vadd}(s), \operatorname{vzero}(s), \operatorname{vneg}(s), \operatorname{vec}(s))$
+\item
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall \operatorname{r\_} \in \operatorname{carr}(\operatorname{scal}(s)), \operatorname{x\_}, \operatorname{y\_} \in \operatorname{vec}(s). \\ \quad \operatorname{act}(s)(\operatorname{r\_}, \operatorname{vadd}(s)(\operatorname{x\_}, \operatorname{y\_})) = \operatorname{vadd}(s)(\operatorname{act}(s)(\operatorname{r\_}, \operatorname{x\_}), \operatorname{act}(s)(\operatorname{r\_}, \operatorname{y\_})) \end{array}
+\end{equation*}
+
+\item
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall \operatorname{r\_}, \operatorname{s\_} \in \operatorname{carr}(\operatorname{scal}(s)), \operatorname{x\_} \in \operatorname{vec}(s). \\ \quad \operatorname{act}(s)(\operatorname{add}(\operatorname{scal}(s))(\operatorname{r\_}, \operatorname{s\_}), \operatorname{x\_}) = \operatorname{vadd}(s)(\operatorname{act}(s)(\operatorname{r\_}, \operatorname{x\_}), \operatorname{act}(s)(\operatorname{s\_}, \operatorname{x\_})) \end{array}
+\end{equation*}
+
+\item
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall \operatorname{r\_}, \operatorname{s\_} \in \operatorname{carr}(\operatorname{scal}(s)), \operatorname{x\_} \in \operatorname{vec}(s). \\ \quad \operatorname{act}(s)(\operatorname{mul}(\operatorname{scal}(s))(\operatorname{r\_}, \operatorname{s\_}), \operatorname{x\_}) = \operatorname{act}(s)(\operatorname{r\_}, \operatorname{act}(s)(\operatorname{s\_}, \operatorname{x\_})) \end{array}
+\end{equation*}
+
+\item $\forall \operatorname{x\_} \in \operatorname{vec}(s).\; (\operatorname{act}(s)(\operatorname{one}(\operatorname{scal}(s)), \operatorname{x\_}) = \operatorname{x\_})$
+\end{itemize}
+The characteristic law (the axiom \texttt{is-module}): $\operatorname{is\text{-}module}(s)$ holds if and only if $\operatorname{length}(s) = 6$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:sn-cont-iff-bound-cc:normed-field}\textbf{Structure definition \thevnbref} (\texttt{normed-field}).\;A normed field $s$ is a 7-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{carr}(s) = \operatorname{nth}(1, s)$, a carrier (\texttt{carriers}): $\operatorname{carr}(s) \in \mathbf{Set}$.
+\item $\operatorname{add}(s) = \operatorname{nth}(2, s)$, an operation (\texttt{op}): $\operatorname{add}(s) \in ((\operatorname{carr}(s) \times \operatorname{carr}(s)) \to \operatorname{carr}(s))$.
+\item $\operatorname{mul}(s) = \operatorname{nth}(3, s)$, an operation (\texttt{op}): $\operatorname{mul}(s) \in ((\operatorname{carr}(s) \times \operatorname{carr}(s)) \to \operatorname{carr}(s))$.
+\item $\operatorname{neg}(s) = \operatorname{nth}(4, s)$, an operation (\texttt{op}): $\operatorname{neg}(s) \in (\operatorname{carr}(s) \to \operatorname{carr}(s))$.
+\item $\operatorname{zero}(s) = \operatorname{nth}(5, s)$, a constant (\texttt{constant}): $\operatorname{zero}(s) \in \operatorname{carr}(s)$.
+\item $\operatorname{one}(s) = \operatorname{nth}(6, s)$, a constant (\texttt{constant}): $\operatorname{one}(s) \in \operatorname{carr}(s)$.
+\item $\operatorname{fnrm}(s) = \operatorname{nth}(7, s)$, an operation (\texttt{op}): $\operatorname{fnrm}(s) \in (\operatorname{carr}(s) \to \mathbb{R})$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}associative}(\operatorname{add}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}commutative}(\operatorname{add}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}identity}(\operatorname{add}(s), \operatorname{zero}(s), \operatorname{carr}(s))$
+\item $\operatorname{has\text{-}inverses}(\operatorname{add}(s), \operatorname{zero}(s), \operatorname{neg}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}associative}(\operatorname{mul}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}commutative}(\operatorname{mul}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}identity}(\operatorname{mul}(s), \operatorname{one}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}distributive}(\operatorname{add}(s), \operatorname{mul}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}norm}(\operatorname{fnrm}(s), \operatorname{add}(s), \operatorname{mul}(s), \operatorname{zero}(s), \operatorname{carr}(s))$
+\item $\neg (\operatorname{zero}(s) = \operatorname{one}(s))$
+\item
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall \operatorname{a\_} \in \operatorname{carr}(s). \\ \quad \neg (\operatorname{a\_} = \operatorname{zero}(s)) \Rightarrow \exists \operatorname{b\_} \in \operatorname{carr}(s).\; (\neg (\operatorname{b\_} = \operatorname{zero}(s)) \wedge (\operatorname{mul}(s)(\operatorname{a\_}, \operatorname{b\_}) = \operatorname{one}(s))) \end{array}
+\end{equation*}
+
+\end{itemize}
+The characteristic law (the axiom \texttt{is-normed-field}): $\operatorname{is\text{-}normed\text{-}field}(s)$ holds if and only if $\operatorname{length}(s) = 7$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:sn-cont-iff-bound-cc:is-seminorm-family-on}\textbf{Definition \thevnbref} (\texttt{is-seminorm-family-on}).\;For all $\mathit{fld}$, $m$, $\mathit{ix}$ and $\mathit{pf}$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}seminorm\text{-}family\text{-}on}(\mathit{fld}, m, \mathit{ix}, \mathit{pf}) \\ \Leftrightarrow\; \operatorname{is\text{-}normed\text{-}field}(\mathit{fld}) \wedge \\ \operatorname{is\text{-}module}(m) \wedge \\ \operatorname{scal}(m) = \operatorname{normed\text{-}field\text{-}as\text{-}commutative\text{-}ring}(\mathit{fld}) \wedge \\ \mathit{ix} \in \mathbf{Set} \wedge \\ \mathit{pf} \in (\mathit{ix} \to (\operatorname{vec}(m) \to \mathbb{R})) \wedge \\ \forall \mathit{sni} \in \mathit{ix}.\; \operatorname{is\text{-}seminorm}(\mathit{fld}, m, \mathit{pf}(\mathit{sni})) \wedge \\ \forall \mathit{snx} \in \operatorname{vec}(m).\; (\forall \mathit{sni} \in \mathit{ix}.\; (\mathit{pf}(\mathit{sni})(\mathit{snx}) = 0) \Rightarrow (\mathit{snx} = \operatorname{vzero}(m))) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:sn-cont-iff-bound-cc:cc-normed-field}\label{vnb:sn-cont-iff-bound-cc:cc-normed-field-def}\textbf{Definition \thevnbref} (\texttt{cc-normed-field}).\;
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{cc\text{-}normed\text{-}field} \\ =\; {[}\mathbb{C}, (\lambda {[}x, y] \in (\mathbb{C} \times \mathbb{C}).\; (x + y)), (\lambda {[}x, y] \in (\mathbb{C} \times \mathbb{C}).\; (x \cdot y)), (\lambda x \in \mathbb{C}.\; -x), 0, 1, (\lambda x \in \mathbb{C}.\; \operatorname{magnitude}(x))] \end{array}
+\end{equation*}
+
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:sn-cont-iff-bound-cc:cc-is-normed-field}\textbf{Remark \thevnbref} (proposition \texttt{cc-is-normed-field}).\; $\operatorname{is\text{-}normed\text{-}field}(\operatorname{cc\text{-}normed\text{-}field})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:sn-cont-iff-bound-cc:is-linear-map}\textbf{Definition \thevnbref} (\texttt{is-linear-map}).\;For all $m_{1}$, $m_{2}$ and $\mathit{tt}$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}linear\text{-}map}(m_{1}, m_{2}, \mathit{tt}) \\ \Leftrightarrow\; \operatorname{is\text{-}module}(m_{1}) \wedge \\ \operatorname{is\text{-}module}(m_{2}) \wedge \\ \operatorname{scal}(m_{1}) = \operatorname{scal}(m_{2}) \wedge \\ \mathit{tt} \in (\operatorname{vec}(m_{1}) \to \operatorname{vec}(m_{2})) \wedge \\ \forall x, y \in \operatorname{vec}(m_{1}).\; (\mathit{tt}(\operatorname{vadd}(m_{1})(x, y)) = \operatorname{vadd}(m_{2})(\mathit{tt}(x), \mathit{tt}(y))) \wedge \\ \forall \lambda \in \operatorname{carr}(\operatorname{scal}(m_{1})), x \in \operatorname{vec}(m_{1}).\; (\mathit{tt}(\operatorname{act}(m_{1})(\lambda, x)) = \operatorname{act}(m_{2})(\lambda, \mathit{tt}(x))) \end{array}
+\end{equation*}
+\par\noindent{\small\textit{Comment.} $m_1$ and $m_2$ are modules over one scalar ring, $\mathit{tt} : \operatorname{vec}(m_1) \to \operatorname{vec}(m_2)$ the map.}\par
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:sn-cont-iff-bound-cc:top-space}\textbf{Structure definition \thevnbref} (\texttt{top-space}).\;A top space $s$ is a 2-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{pts}(s) = \operatorname{nth}(1, s)$, a carrier (\texttt{carriers}): $\operatorname{pts}(s) \in \mathbf{Set}$.
+\item $\operatorname{opens}(s) = \operatorname{nth}(2, s)$, a family of subsets (\texttt{family}): $\operatorname{opens}(s) \in \operatorname{power}(\operatorname{power}(\operatorname{pts}(s)))$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\emptyset \in \operatorname{opens}(s)$
+\item $\operatorname{pts}(s) \in \operatorname{opens}(s)$
+\item $\forall u, v \in \operatorname{opens}(s).\; ((u \cap v) \in \operatorname{opens}(s))$
+\item $\forall \mathit{fam} \in \mathbf{Set}.\; ((\mathit{fam} \subseteq \operatorname{opens}(s)) \Rightarrow (\operatorname{big\text{-}union}(u, \mathit{fam}, u) \in \operatorname{opens}(s)))$
+\end{itemize}
+The characteristic law (the axiom \texttt{is-top-space}): $\operatorname{is\text{-}top\text{-}space}(s)$ holds if and only if $\operatorname{length}(s) = 2$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:sn-cont-iff-bound-cc:seminorm-top}\textbf{Definition \thevnbref} (\texttt{seminorm-top}).\;$\operatorname{seminorm\text{-}top}(m, \mathit{ix}, \mathit{pf}) :=$ ${[}\operatorname{vec}(m), \{\mathit{snu} \in \operatorname{power}(\operatorname{vec}(m)) : \operatorname{is\text{-}sn\text{-}open}(m, \mathit{ix}, \mathit{pf}, \mathit{snu})\}]$
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:sn-cont-iff-bound-cc:sntop-is-top-space}\textbf{Remark \thevnbref} (proposition \texttt{sntop-is-top-space}).\;Let $f$, $m$ and $i$ be arbitrary. Let $p \text{ be s.t. } \operatorname{is\text{-}seminorm\text{-}family\text{-}on}(f, m, i, p)$. Then $\operatorname{is\text{-}top\text{-}space}(\operatorname{seminorm\text{-}top}(m, i, p))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:sn-cont-iff-bound-cc:card}\textbf{Definition \thevnbref} (\texttt{card}).\;$|a| :=$
+\begin{equation*}
+(\iota\, \alpha.\;((\alpha \in \mathrm{Ord}) \wedge (\exists \varphi.\; (\varphi \in \mathrm{Bij}(a, \mathrm{Seg}(\alpha))) \wedge \forall \beta.\; (\operatorname{ord\text{-}lt}(\beta, \alpha) \Rightarrow \neg \exists \psi.\; (\psi \in \mathrm{Bij}(a, \mathrm{Seg}(\beta)))))))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:sn-cont-iff-bound-cc:pos-rr}\textbf{Definition \thevnbref} (\texttt{pos-rr}).\;For every $r$,  $\operatorname{pos\text{-}rr}(r) \Leftrightarrow ((r \in \mathbb{R}) \wedge ((0 \leq r) \wedge \neg (0 = r)))$
+\section*{Cited propositions}
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:sn-cont-iff-bound-cc:sn-bound-of-cont-cc}\textbf{Proposition \thevnbref} (\texttt{sn-bound-of-cont-cc}).\;Let $m$ and $i$ be arbitrary. Let $p \text{ be s.t. } \operatorname{is\text{-}seminorm\text{-}family\text{-}on}(\operatorname{cc\text{-}normed\text{-}field}, m, i, p)$. Let $x$ and $y$ be arbitrary. Let $z \text{ be s.t. } \operatorname{is\text{-}seminorm\text{-}family\text{-}on}(\operatorname{cc\text{-}normed\text{-}field}, x, y, z)$. Suppose $t \text{ s.t. } \operatorname{is\text{-}linear\text{-}map}(m, x, t)$. If $\operatorname{is\text{-}hom\text{-}top\text{-}space}(\operatorname{seminorm\text{-}top}(m, i, p), \operatorname{seminorm\text{-}top}(x, y, z), t)$, then for every $j \in y$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \exists f \in \mathbf{Set}. \\ \quad |f| \in \mathbb{N} \wedge \\ \quad f \subseteq i \wedge \\ \quad \exists c \in \mathbb{R}. \\ \quad \quad (\operatorname{pos\text{-}rr}(c) \wedge \forall a \in \operatorname{vec}(m), b \in \mathbb{R}.\; ((0 \leq b) \Rightarrow (\forall s \in f.\; (p(s)(a) \leq b) \Rightarrow (z(j)(t(a)) \leq (c \cdot b))))) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:sn-cont-iff-bound-cc:sn-cont-of-bound}\textbf{Proposition \thevnbref} (\texttt{sn-cont-of-bound}).\;Let $f$, $m$ and $i$ be arbitrary. Let $p \text{ be s.t. } \operatorname{is\text{-}seminorm\text{-}family\text{-}on}(f, m, i, p)$. Let $x$ and $y$ be arbitrary. Let $z \text{ be s.t. } \operatorname{is\text{-}seminorm\text{-}family\text{-}on}(f, x, y, z)$. Suppose $t \text{ s.t. } \operatorname{is\text{-}linear\text{-}map}(m, x, t)$. If $\forall j \in y.\; \exists a \in \mathbf{Set}.\; ((|a| \in \mathbb{N}) \wedge ((a \subseteq i) \wedge \exists c \in \mathbb{R}.\; (\operatorname{pos\text{-}rr}(c) \wedge \forall b \in \operatorname{vec}(m), s \in \mathbb{R}.\; ((0 \leq s) \Rightarrow (\forall r \in a.\; (p(r)(b) \leq s) \Rightarrow (z(j)(t(b)) \leq (c \cdot s)))))))$, then  $\operatorname{is\text{-}hom\text{-}top\text{-}space}(\operatorname{seminorm\text{-}top}(m, i, p), \operatorname{seminorm\text{-}top}(x, y, z), t)$
+\bigskip
+
+\section*{The main proposition}
+\begin{proposition*}[sn-cont-iff-bound-cc]
+Let $m$ and $I$ be arbitrary. Let $p \text{ be s.t. } \operatorname{is\text{-}seminorm\text{-}family\text{-}on}(\operatorname{cc\text{-}normed\text{-}field}, m, I, p)$. Let $x$ and $U$ be arbitrary. Let $f \text{ be s.t. } \operatorname{is\text{-}seminorm\text{-}family\text{-}on}(\operatorname{cc\text{-}normed\text{-}field}, x, U, f)$. Suppose $t \text{ s.t. } \operatorname{is\text{-}linear\text{-}map}(m, x, t)$. Then
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}hom\text{-}top\text{-}space}(\operatorname{seminorm\text{-}top}(m, I, p), \operatorname{seminorm\text{-}top}(x, U, f), t) \\ \Leftrightarrow\; \forall j \in U. \exists y \in \mathbf{Set}. \\ \quad |y| \in \mathbb{N} \wedge \\ \quad y \subseteq I \wedge \\ \quad \exists c \in \mathbb{R}. \\ \quad \quad (\operatorname{pos\text{-}rr}(c) \wedge \forall z \in \operatorname{vec}(m), a \in \mathbb{R}.\; ((0 \leq a) \Rightarrow (\forall i \in y.\; (p(i)(z) \leq a) \Rightarrow (f(j)(t(z)) \leq (c \cdot a))))) \end{array}
+\end{equation*}
+
+\end{proposition*}
+
+\begin{proof}
+{\small\emph{The numbers in the margin are step numbers of the full proof (\texttt{proof-tex}); a range such as 13--15 is several steps shown as one row.  A claim is proved by the indented rows under it.}}\par\smallskip
+\ifdefined\vnbstepw\else\newlength{\vnbstepw}\fi\settowidth{\vnbstepw}{\textbf{1--5}}%
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{1--5}] Steps 1--5 take the proposition apart: they introduce the variables and hypotheses of the statement and are not shown one by one.
+  \item[\textbf{6--7}] By \hyperref[vnb:sn-cont-iff-bound-cc:sn-bound-of-cont-cc]{Proposition~\ref*{vnb:sn-cont-iff-bound-cc:sn-bound-of-cont-cc}} (\emph{sn-bound-of-cont-cc}), instantiating its variables as $m := m$, $i := I$, $p := p$, $x := x$, $y := U$, $z := f$, $t := t$ (its 4 hypotheses are in context), we obtain
+\begin{equation}\label{vnbeq:sn-cont-iff-bound-cc:1}
+\begin{array}{@{}l@{}} \forall j \in U. \exists y \in \mathbf{Set}. \\ \quad |y| \in \mathbb{N} \wedge \\ \quad y \subseteq I \wedge \\ \quad \exists c \in \mathbb{R}. \\ \quad \quad (\operatorname{pos\text{-}rr}(c) \wedge \forall z \in \operatorname{vec}(m), a \in \mathbb{R}.\; ((0 \leq a) \Rightarrow (\forall i \in y.\; (p(i)(z) \leq a) \Rightarrow (f(j)(t(z)) \leq (c \cdot a))))) \end{array}
+\end{equation}
+  Its antecedent holds, so this gives the goal
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall j \in U. \exists y \in \mathbf{Set}. \\ \quad |y| \in \mathbb{N} \wedge \\ \quad y \subseteq I \wedge \\ \quad \exists c \in \mathbb{R}. \\ \quad \quad (\operatorname{pos\text{-}rr}(c) \wedge \forall z \in \operatorname{vec}(m), a \in \mathbb{R}.\; ((0 \leq a) \Rightarrow (\forall i \in y.\; (p(i)(z) \leq a) \Rightarrow (f(j)(t(z)) \leq (c \cdot a))))) \end{array}
+\end{equation*}
+.
+  \item[\textbf{8--9}] By \hyperref[vnb:sn-cont-iff-bound-cc:sn-cont-of-bound]{Proposition~\ref*{vnb:sn-cont-iff-bound-cc:sn-cont-of-bound}} (\emph{sn-cont-of-bound}), instantiating its variables as $f := \operatorname{cc\text{-}normed\text{-}field}$, $m := m$, $i := I$, $p := p$, $x := x$, $y := U$, $z := f$, $t := t$ (its 4 hypotheses are in context, among them \eqref{vnbeq:sn-cont-iff-bound-cc:1}), we obtain $\operatorname{is\text{-}hom\text{-}top\text{-}space}(\operatorname{seminorm\text{-}top}(m, I, p), \operatorname{seminorm\text{-}top}(x, U, f), t)$  Its antecedent holds, so this gives the goal $\operatorname{is\text{-}hom\text{-}top\text{-}space}(\operatorname{seminorm\text{-}top}(m, I, p), \operatorname{seminorm\text{-}top}(x, U, f), t)$.
+\end{itemize}
+\end{proof}
+\end{document}

@@ -1,0 +1,650 @@
+\documentclass[11pt]{article}
+\usepackage[fleqn]{amsmath}
+\setlength{\mathindent}{1em}
+\usepackage{amssymb, amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem*{proposition*}{Proposition}
+\newcommand{\fit}[1]{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{#1}}
+\setlength{\parindent}{0pt}
+\providecommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\setlistdepth{20}\renewlist{itemize}{itemize}{20}\setlist[itemize]{label=\textbullet}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[colorlinks,linkcolor=blue]{hyperref}
+\newcounter{vnbref}
+\begin{document}
+\begin{center}{\Large\bfseries disc-automorphism-rotation}\end{center}
+
+\section*{Definitions}
+\noindent\emph{Notation.} A numeral ($0$, $1$, $\tfrac12$, \dots) denotes an exact rational number. The number classes are nested, $\mathbb{N} \subseteq \mathbb{Z} \subseteq \mathbb{Q} \subseteq \mathbb{R} \subseteq \mathbb{C}$, so $0$ is at once a natural, a real and a complex number; a natural number is also an ordinal ($\mathbb{N} \subseteq \mathrm{ORD}$).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:metric-space}\textbf{Structure definition \thevnbref} (\texttt{metric-space}).\;A metric space $s$ is a 2-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{pts}(s) = \operatorname{nth}(1, s)$, a carrier (\texttt{carriers}): $\operatorname{pts}(s) \in \mathbf{Set}$.
+\item $\operatorname{dist}(s) = \operatorname{nth}(2, s)$, an operation (\texttt{op}): $\operatorname{dist}(s) \in ((\operatorname{pts}(s) \times \operatorname{pts}(s)) \to \mathbb{R})$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}metric}(\operatorname{dist}(s), \operatorname{pts}(s))$
+\end{itemize}
+The characteristic law (the axiom \texttt{is-metric-space}): $\operatorname{is\text{-}metric\text{-}space}(s)$ holds if and only if $\operatorname{length}(s) = 2$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:ball}\textbf{Definition \thevnbref} (\texttt{ball}).\;$\operatorname{ball}(s, c, r) :=$
+\begin{equation*}
+\{y \in \operatorname{pts}(s) : ((\operatorname{dist}(s)(c, y) \leq r) \wedge \neg (\operatorname{dist}(s)(c, y) = r))\}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:pos-rr}\textbf{Definition \thevnbref} (\texttt{pos-rr}).\;For every $r$,  $\operatorname{pos\text{-}rr}(r) \Leftrightarrow ((r \in \mathbb{R}) \wedge ((0 \leq r) \wedge \neg (0 = r)))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:is-open}\textbf{Definition \thevnbref} (\texttt{is-open}).\;For all $s$ and $u$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}open}(s, u) \\ \Leftrightarrow\; \operatorname{is\text{-}metric\text{-}space}(s) \wedge \\ u \subseteq \operatorname{pts}(s) \wedge \\ \forall y \in u.\; \exists r.\; (\operatorname{pos\text{-}rr}(r) \wedge (\operatorname{ball}(s, y, r) \subseteq u)) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:normed-field}\textbf{Structure definition \thevnbref} (\texttt{normed-field}).\;A normed field $s$ is a 7-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{carr}(s) = \operatorname{nth}(1, s)$, a carrier (\texttt{carriers}): $\operatorname{carr}(s) \in \mathbf{Set}$.
+\item $\operatorname{add}(s) = \operatorname{nth}(2, s)$, an operation (\texttt{op}): $\operatorname{add}(s) \in ((\operatorname{carr}(s) \times \operatorname{carr}(s)) \to \operatorname{carr}(s))$.
+\item $\operatorname{mul}(s) = \operatorname{nth}(3, s)$, an operation (\texttt{op}): $\operatorname{mul}(s) \in ((\operatorname{carr}(s) \times \operatorname{carr}(s)) \to \operatorname{carr}(s))$.
+\item $\operatorname{neg}(s) = \operatorname{nth}(4, s)$, an operation (\texttt{op}): $\operatorname{neg}(s) \in (\operatorname{carr}(s) \to \operatorname{carr}(s))$.
+\item $\operatorname{zero}(s) = \operatorname{nth}(5, s)$, a constant (\texttt{constant}): $\operatorname{zero}(s) \in \operatorname{carr}(s)$.
+\item $\operatorname{one}(s) = \operatorname{nth}(6, s)$, a constant (\texttt{constant}): $\operatorname{one}(s) \in \operatorname{carr}(s)$.
+\item $\operatorname{fnrm}(s) = \operatorname{nth}(7, s)$, an operation (\texttt{op}): $\operatorname{fnrm}(s) \in (\operatorname{carr}(s) \to \mathbb{R})$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}associative}(\operatorname{add}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}commutative}(\operatorname{add}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}identity}(\operatorname{add}(s), \operatorname{zero}(s), \operatorname{carr}(s))$
+\item $\operatorname{has\text{-}inverses}(\operatorname{add}(s), \operatorname{zero}(s), \operatorname{neg}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}associative}(\operatorname{mul}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}commutative}(\operatorname{mul}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}identity}(\operatorname{mul}(s), \operatorname{one}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}distributive}(\operatorname{add}(s), \operatorname{mul}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}norm}(\operatorname{fnrm}(s), \operatorname{add}(s), \operatorname{mul}(s), \operatorname{zero}(s), \operatorname{carr}(s))$
+\item $\neg (\operatorname{zero}(s) = \operatorname{one}(s))$
+\item
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall \operatorname{a\_} \in \operatorname{carr}(s). \\ \quad \neg (\operatorname{a\_} = \operatorname{zero}(s)) \Rightarrow  \\ \quad \quad \exists \operatorname{b\_} \in \operatorname{carr}(s).\; (\neg (\operatorname{b\_} = \operatorname{zero}(s)) \wedge (\operatorname{mul}(s)(\operatorname{a\_}, \operatorname{b\_}) = \operatorname{one}(s))) \end{array}
+\end{equation*}
+
+\end{itemize}
+The characteristic law (the axiom \texttt{is-normed-field}): $\operatorname{is\text{-}normed\text{-}field}(s)$ holds if and only if $\operatorname{length}(s) = 7$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:nf-metric-space}\textbf{Definition \thevnbref} (\texttt{nf-metric-space}).\;$\operatorname{nf\text{-}metric\text{-}space}(\mathit{nf}) :=$
+\begin{equation*}
+{[}\operatorname{carr}(\mathit{nf}), (\lambda {[}x, y] \in (\operatorname{carr}(\mathit{nf}) \times \operatorname{carr}(\mathit{nf})).\; \operatorname{fnrm}(\mathit{nf})(\operatorname{add}(\mathit{nf})(x, \operatorname{neg}(\mathit{nf})(y))))]
+\end{equation*}
+
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:nf-metric-space-is-metric-space}\textbf{Remark \thevnbref} (proposition \texttt{nf-metric-space-is-metric-space}).\;Suppose $n \text{ s.t. } \operatorname{is\text{-}normed\text{-}field}(n)$. Then $\operatorname{is\text{-}metric\text{-}space}(\operatorname{nf\text{-}metric\text{-}space}(n))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:cc-normed-field}\label{vnb:disc-automorphism-rotation:cc-normed-field-def}\textbf{Definition \thevnbref} (\texttt{cc-normed-field}).\;
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{cc\text{-}normed\text{-}field} \\ =\; {[}\mathbb{C}, (\lambda {[}x, y] \in (\mathbb{C} \times \mathbb{C}).\; (x + y)), (\lambda {[}x, y] \in (\mathbb{C} \times \mathbb{C}).\; (x \cdot y)), (\lambda x \in \mathbb{C}.\; -x), 0, 1, (\lambda x \in \mathbb{C}.\; \operatorname{magnitude}(x))] \end{array}
+\end{equation*}
+
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:cc-is-normed-field}\textbf{Remark \thevnbref} (proposition \texttt{cc-is-normed-field}).\; $\operatorname{is\text{-}normed\text{-}field}(\operatorname{cc\text{-}normed\text{-}field})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:is-diff-on}\textbf{Definition \thevnbref} (\texttt{is-diff-on}).\;For all $k$, $u$, $f$, $a$ and $l$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}diff\text{-}on}(k, u, f, a, l) \\ \Leftrightarrow\; \operatorname{is\text{-}normed\text{-}field}(k) \wedge \\ \operatorname{is\text{-}open}(\operatorname{nf\text{-}metric\text{-}space}(k), u) \wedge \\ f \in (u \to \operatorname{carr}(k)) \wedge \\ a \in u \wedge \\ l \in \operatorname{carr}(k) \wedge \\ \exists \varphi \in (u \to \operatorname{carr}(k)). \\ \quad \operatorname{is\text{-}continuous\text{-}at}(\operatorname{subspace\text{-}ms}(\operatorname{nf\text{-}metric\text{-}space}(k), u), \operatorname{nf\text{-}metric\text{-}space}(k), \varphi, a) \wedge \\ \quad \varphi(a) = l \wedge \\ \quad \forall x \in u. \\ \quad \quad \operatorname{add}(k)(f(x), \operatorname{neg}(k)(f(a))) = \operatorname{mul}(k)(\varphi(x), \operatorname{add}(k)(x, \operatorname{neg}(k)(a))) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:holomorphic-on}\textbf{Definition \thevnbref} (\texttt{holomorphic-on}).\;For all $u$ and $f$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{holomorphic\text{-}on}(u, f) \\ \Leftrightarrow\; \operatorname{is\text{-}open}(\operatorname{nf\text{-}metric\text{-}space}(\operatorname{cc\text{-}normed\text{-}field}), u) \wedge \\ f \in (u \to \mathbb{C}) \wedge \\ \forall a \in u.\; \exists l.\; \operatorname{is\text{-}diff\text{-}on}(\operatorname{cc\text{-}normed\text{-}field}, u, f, a, l) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:is-holomorphic-automorphism}\textbf{Definition \thevnbref} (\texttt{is-holomorphic-automorphism}).\;For all $u$ and $p$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}holomorphic\text{-}automorphism}(u, p) \\ \Leftrightarrow\; (p \in \mathrm{Bij}(u, u)) \wedge \operatorname{holomorphic\text{-}on}(u, p) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:cc-ms}\label{vnb:disc-automorphism-rotation:cc-ms-def}\textbf{Definition \thevnbref} (\texttt{cc-ms}).\;
+\begin{equation*}
+\operatorname{cc\text{-}ms} = {[}\mathbb{C}, (\lambda {[}x, y] \in (\mathbb{C} \times \mathbb{C}).\; \operatorname{magnitude}((x - y)))]
+\end{equation*}
+
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:cc-is-metric-space}\textbf{Remark \thevnbref} (proposition \texttt{cc-is-metric-space}).\; $\operatorname{is\text{-}metric\text{-}space}(\operatorname{cc\text{-}ms})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:inverse-bij}\textbf{Definition \thevnbref} (\texttt{inverse-bij}).\;$\varphi^{-1} :=$ $(\lambda \operatorname{y\_} \in y.\; \varepsilon(\{\operatorname{x\_} \in x : (\varphi(\operatorname{x\_}) = \operatorname{y\_})\}))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:x60}\textbf{Definition \thevnbref} (\texttt{<}).\;For all $x$ and $y$,  $(x < y) \Leftrightarrow ((x \leq y) \wedge \neg (x = y))$
+\section*{Cited propositions and axioms}
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:cc-open-subset-cc}\textbf{Proposition \thevnbref} (\texttt{cc-open-subset-cc}).\;Suppose $u \text{ s.t. } \operatorname{is\text{-}open}(\operatorname{nf\text{-}metric\text{-}space}(\operatorname{cc\text{-}normed\text{-}field}), u)$. Then $u \subseteq \mathbb{C}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:inverse-bij-left}\textbf{Proposition \thevnbref} (\texttt{inverse-bij-left}).\;Let $d$ and $c$ be arbitrary. Let $\varphi \in \mathrm{Bij}(d, c)$ and $x \in d$. Then $\varphi^{-1}(\varphi(x)) = x$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:cc-ms-ball-membership}\textbf{Proposition \thevnbref} (\texttt{cc-ms-ball-membership}).\;Suppose $c \in \mathbb{C}$ and $r \in \mathbb{R}$. Let $y$ be arbitrary. Then $(y \in \operatorname{ball}(\operatorname{cc\text{-}ms}, c, r)) \Leftrightarrow ((y \in \mathbb{C}) \wedge (\operatorname{magnitude}((y - c)) < r))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:cc-zero-in}\textbf{Axiom \thevnbref} (\texttt{cc-zero-in}).\; $0 \in \mathbb{C}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:cc-magnitude-closed}\textbf{Proposition \thevnbref} (\texttt{cc-magnitude-closed}).\;Suppose $z \in \mathbb{C}$. Then $\operatorname{magnitude}(z) \in \mathbb{R}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:cc-ms-dist}\textbf{Proposition \thevnbref} (\texttt{cc-ms-dist}).\;Suppose $u \in \mathbb{C}$ and $v \in \mathbb{C}$. Then $(\operatorname{dist}(\operatorname{cc\text{-}ms})(u, v) \simeq \operatorname{magnitude}((u - v)))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:cc-magnitude-neg}\textbf{Proposition \thevnbref} (\texttt{cc-magnitude-neg}).\;Suppose $z \in \mathbb{C}$. Then $\operatorname{magnitude}(-z) = \operatorname{magnitude}(z)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:schwarz-lemma}\textbf{Proposition \thevnbref} (\texttt{schwarz-lemma}).\;Suppose $f \text{ s.t. } \operatorname{holomorphic\text{-}on}(\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), f)$. If $f(0) = 0$, then if $\forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1).\; (\operatorname{magnitude}(f(z)) < 1)$ then 
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1).\; (\operatorname{magnitude}(f(z)) \leq \operatorname{magnitude}(z)) \wedge \\ \exists u \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1).\; (\neg (u = 0) \wedge (\operatorname{magnitude}(f(u)) = \operatorname{magnitude}(u))) \Rightarrow  \\ \quad \exists r \in \mathbb{C}. \\ \quad \quad (\operatorname{magnitude}(r) = 1) \wedge \forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1).\; (f(z) = (r \cdot z)) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:rr-one-in}\textbf{Axiom \thevnbref} (\texttt{rr-one-in}).\; $1 \in \mathbb{R}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:rr-zero-in}\textbf{Axiom \thevnbref} (\texttt{rr-zero-in}).\; $0 \in \mathbb{R}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:rr-lt-irrefl}\textbf{Proposition \thevnbref} (\texttt{rr-lt-irrefl}).\;Suppose $a \in \mathbb{R}$. Then $\neg (a < a)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:nn-recip-succ-small}\textbf{Proposition \thevnbref} (\texttt{nn-recip-succ-small}).\;Suppose $\varepsilon \text{ s.t. } \operatorname{pos\text{-}rr}(\varepsilon)$. There is $n \in \mathbb{N}$ such that  $\operatorname{recip}((n + 1)) < \varepsilon$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:nn-recip-succ-pos}\textbf{Proposition \thevnbref} (\texttt{nn-recip-succ-pos}).\;Suppose $n \in \mathbb{N}$. Then $\operatorname{pos\text{-}rr}(\operatorname{recip}((n + 1)))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:rr-lt-of-pos-rr}\textbf{Proposition \thevnbref} (\texttt{rr-lt-of-pos-rr}).\;Suppose $t \text{ s.t. } \operatorname{pos\text{-}rr}(t)$. Then $0 < t$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:nn-zero-le}\textbf{Proposition \thevnbref} (\texttt{nn-zero-le}).\;Suppose $n \in \mathbb{N}$. Then $0 \leq n$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:nn-recip-succ-antitone}\textbf{Proposition \thevnbref} (\texttt{nn-recip-succ-antitone}).\;Suppose $m \in \mathbb{N}$ and $n \in \mathbb{N}$. If $m \leq n$, then  $\operatorname{recip}((n + 1)) \leq \operatorname{recip}((m + 1))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:rr-magnitude-is-abs}\textbf{Proposition \thevnbref} (\texttt{rr-magnitude-is-abs}).\;Suppose $a \in \mathbb{R}$. Then $\operatorname{magnitude}(a) = \lvert a \rvert$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:rr-abs-of-nonneg}\textbf{Proposition \thevnbref} (\texttt{rr-abs-of-nonneg}).\;Suppose $x \in \mathbb{R}$. If $0 \leq x$, then  $\lvert x \rvert = x$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:disc-automorphism-rotation:rr-leq-antisymmetric}\textbf{Axiom \thevnbref} (\texttt{rr-leq-antisymmetric}).\;Let $a$ be arbitrary. Let $b \text{ be s.t. } ((a \in \mathbb{R}) \wedge (b \in \mathbb{R}))$. If $(a \leq b) \wedge (b \leq a)$, then  $a = b$
+\bigskip
+
+\section*{The main proposition}
+\begin{proposition*}[disc-automorphism-rotation]
+Suppose $\varphi \text{ s.t. } \operatorname{is\text{-}holomorphic\text{-}automorphism}(\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \varphi)$. If $\operatorname{holomorphic\text{-}on}(\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \varphi^{-1})$, then if $\varphi(0) = 0$ then 
+\begin{equation*}
+\begin{array}{@{}l@{}} \exists r \in \mathbb{C}. \\ \quad (\operatorname{magnitude}(r) = 1) \wedge \forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1).\; (\varphi(z) = (r \cdot z)) \end{array}
+\end{equation*}
+
+\end{proposition*}
+
+\begin{proof}
+{\small\emph{The numbers in the margin are step numbers of the full proof (\texttt{proof-tex}); a range such as 13--15 is several steps shown as one row.  A claim is proved by the indented rows under it.}}\par\smallskip
+\ifdefined\vnbstepw\else\newlength{\vnbstepw}\fi\settowidth{\vnbstepw}{\textbf{104--106}}%
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{1--4}] Steps 1--4 take the proposition apart: they introduce the variables and hypotheses of the statement and are not shown one by one.
+  \item[\textbf{5}] Clearly $\operatorname{is\text{-}metric\text{-}space}(\operatorname{cc\text{-}ms})$.
+  \item[\textbf{6}] \textbf{Claim 1} (proved in steps 7--8): $(\operatorname{pts}(\operatorname{cc\text{-}ms}) \simeq \mathbb{C})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{7--8}] Read off the component the definition \emph{pts} of the structure, reduce to $(\mathbb{C} \simeq \mathbb{C})$  The goal $(\mathbb{C} \simeq \mathbb{C})$ is established by reflexivity.  This proves Claim 1.
+  \end{itemize}
+  \item[\textbf{9--10}] Clearly $0 \in \mathbb{C}$ and $1 \in \mathbb{R}$.
+  \item[\textbf{11--12}] \textbf{Claim 2}: $0 < 1$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{13}] Clearly $0 \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$.
+  \item[\textbf{14}] By \hyperref[vnb:disc-automorphism-rotation:is-holomorphic-automorphism]{Definition~\ref*{vnb:disc-automorphism-rotation:is-holomorphic-automorphism}} (\emph{is-holomorphic-automorphism}), instantiating its variables as $u := \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$, $p := \varphi$, we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:1}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}holomorphic\text{-}automorphism}(\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \varphi) \\ \Leftrightarrow\; ((\varphi \in \mathrm{Bij}(\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1))) \wedge \operatorname{holomorphic\text{-}on}(\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \varphi)) \end{array}
+\end{equation}
+
+  \item[\textbf{15}] \textbf{Claim 3} (proved in step 16):
+\begin{equation*}
+((\varphi \in \mathrm{Bij}(\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1))) \wedge \operatorname{holomorphic\text{-}on}(\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \varphi))
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{16}] \emph{Holds by propositional logic} from \eqref{vnbeq:disc-automorphism-rotation:1} and the hypotheses in force.  This proves Claim 3.
+  \end{itemize}
+  \item[\textbf{17--19}] Hence $\operatorname{holomorphic\text{-}on}(\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \varphi)$ and $\varphi \in \mathrm{Bij}(\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1))$. Clearly $\varphi \in (\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1) \to \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1))$ and $\varphi^{-1} \in (\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1) \to \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1))$.
+  \item[\textbf{20}] By \hyperref[vnb:disc-automorphism-rotation:holomorphic-on]{Definition~\ref*{vnb:disc-automorphism-rotation:holomorphic-on}} (\emph{holomorphic-on}), instantiating its variables as $u := \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$, $f := \varphi$, we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:2}
+\begin{array}{@{}l@{}} \operatorname{holomorphic\text{-}on}(\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \varphi) \\ \Leftrightarrow\; \operatorname{is\text{-}open}(\operatorname{nf\text{-}metric\text{-}space}(\operatorname{cc\text{-}normed\text{-}field}), \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)) \wedge \\ \varphi \in (\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1) \to \mathbb{C}) \wedge \\ \forall a \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1). \exists l. \\ \quad \operatorname{is\text{-}diff\text{-}on}(\operatorname{cc\text{-}normed\text{-}field}, \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \varphi, a, l) \end{array}
+\end{equation}
+
+  \item[\textbf{21}] \textbf{Claim 4} (proved in steps 22--23):
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}open}(\operatorname{nf\text{-}metric\text{-}space}(\operatorname{cc\text{-}normed\text{-}field}), \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)) \wedge \\ \varphi \in (\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1) \to \mathbb{C}) \wedge \\ \forall a \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1). \exists l. \\ \quad \operatorname{is\text{-}diff\text{-}on}(\operatorname{cc\text{-}normed\text{-}field}, \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \varphi, a, l) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{22--23}] \emph{Holds by propositional logic} from \eqref{vnbeq:disc-automorphism-rotation:2} and the hypotheses in force.  This proves Claim 4.
+  \end{itemize}
+  \item[\textbf{24--26}] Hence 
+\begin{equation*}
+\begin{array}{@{}l@{}}
+\operatorname{is\text{-}open}(\operatorname{nf\text{-}metric\text{-}space}(\operatorname{cc\text{-}normed\text{-}field}), \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)) \\
+\begin{array}{@{}l@{}} \forall a \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1). \exists l. \\ \quad \operatorname{is\text{-}diff\text{-}on}(\operatorname{cc\text{-}normed\text{-}field}, \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \varphi, a, l) \end{array} \\
+\varphi \in (\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1) \to \mathbb{C})
+\end{array}
+\end{equation*}
+By \hyperref[vnb:disc-automorphism-rotation:cc-open-subset-cc]{Proposition~\ref*{vnb:disc-automorphism-rotation:cc-open-subset-cc}} (\emph{cc-open-subset-cc}), instantiating its variables as $u := \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$, we obtain $\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1) \subseteq \mathbb{C}$
+  \item[\textbf{27}] By \hyperref[vnb:disc-automorphism-rotation:inverse-bij-left]{Proposition~\ref*{vnb:disc-automorphism-rotation:inverse-bij-left}} (\emph{inverse-bij-left}), instantiating its variables as $d := \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$, $c := \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$, $\varphi := \varphi$, $x := 0$ (its hypotheses $0 \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$ and $\varphi \in \mathrm{Bij}(\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1))$ are in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:4}
+\varphi^{-1}(\varphi(0)) = 0
+\end{equation}
+
+  \item[\textbf{28}] \textbf{Claim 5} (proved in steps 29--31):
+\begin{equation*}
+\begin{array}{@{}l@{}} (\varphi^{-1}(\varphi(0)) = 0) \Rightarrow  \\ \quad \varphi^{-1}(0) = 0 \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{29--31}] Substituting $\varphi(0) = 0$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} (\varphi^{-1}(0) = 0) \Rightarrow  \\ \quad \varphi^{-1}(0) = 0 \end{array}
+\end{equation*}
+  The implication is trivial.  This proves Claim 5.
+  \end{itemize}
+  \item[\textbf{32}] Since \eqref{vnbeq:disc-automorphism-rotation:4} holds, the implication gives
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:5}
+\varphi^{-1}(0) = 0
+\end{equation}
+
+  \item[\textbf{33}] \textbf{Claim 6} (proved in steps 34--62):
+\begin{equation*}
+\forall s \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1).\; (\operatorname{magnitude}(\varphi(s)) < 1)
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{34--35}] Suppose $s \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$. Clearly $\varphi(s) \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$.
+  \item[\textbf{36}] By \hyperref[vnb:disc-automorphism-rotation:cc-ms-ball-membership]{Proposition~\ref*{vnb:disc-automorphism-rotation:cc-ms-ball-membership}} (\emph{cc-ms-ball-membership}), instantiating its variables as $c := 0$, $r := 1$, $y := \varphi(s)$ (its hypotheses $1 \in \mathbb{R}$ and $0 \in \mathbb{C}$ are in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:6}
+(\varphi(s) \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)) \Leftrightarrow ((\varphi(s) \in \mathbb{C}) \wedge (\operatorname{magnitude}(\varphi(s)) < 1))
+\end{equation}
+
+  \item[\textbf{37}] \textbf{Claim 7} (proved in step 38): $(\varphi(s) \in \mathbb{C}) \wedge (\operatorname{magnitude}(\varphi(s)) < 1)$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{38}] \emph{Holds by propositional logic} from \eqref{vnbeq:disc-automorphism-rotation:6} and the hypotheses in force.  This proves Claim 7.
+  \end{itemize}
+  \item[\textbf{39--40}] Hence $\operatorname{magnitude}(\varphi(s)) < 1$ and $\varphi(s) \in \mathbb{C}$. Clearly $\operatorname{magnitude}(\varphi(s)) \in \mathbb{R}$.
+  \item[\textbf{41}] By \hyperref[vnb:disc-automorphism-rotation:cc-zero-in]{Axiom~\ref*{vnb:disc-automorphism-rotation:cc-zero-in}} (\emph{cc-zero-in}), reduce to $\operatorname{magnitude}(\varphi(s)) < 1$
+  \item[\textbf{42--43}] \textbf{Claim 8}: $(\varphi(s) - 0) = \varphi(s)$  \emph{(the claim is established by commutative-ring simplification)}
+  \item[\textbf{44--45}] \textbf{Claim 9}: $(0 - \varphi(s)) = -\varphi(s)$  \emph{(the claim is established by commutative-ring simplification)}
+  \item[\textbf{46}] \textbf{Claim 10} (proved in steps 47--48): $\varphi(s) \in \mathbb{C}$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{47--48}] Clearly $\varphi(s) \in \mathbb{C}$.  Its antecedent holds, so this gives Claim 10.
+  \end{itemize}
+  \item[\textbf{49}] By \hyperref[vnb:disc-automorphism-rotation:cc-magnitude-closed]{Proposition~\ref*{vnb:disc-automorphism-rotation:cc-magnitude-closed}} (\emph{cc-magnitude-closed}), instantiating its variables as $z := \varphi(s)$, we obtain $\operatorname{magnitude}(\varphi(s)) \in \mathbb{R}$
+  \item[\textbf{50}] \textbf{Claim 11} (proved in steps 51--52): $\operatorname{magnitude}((\varphi(s) - 0)) = \operatorname{magnitude}(\varphi(s))$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{51--52}] Substituting $\varphi(s) = \varphi(s)$, reduce to $\operatorname{magnitude}(\varphi(s)) = \operatorname{magnitude}(\varphi(s))$  The goal $\operatorname{magnitude}(\varphi(s)) = \operatorname{magnitude}(\varphi(s))$ is established by reflexivity.  This proves Claim 11.
+  \end{itemize}
+  \item[\textbf{53}] By \hyperref[vnb:disc-automorphism-rotation:cc-ms-dist]{Proposition~\ref*{vnb:disc-automorphism-rotation:cc-ms-dist}} (\emph{cc-ms-dist}), instantiating its variables as $u := 0$, $v := \varphi(s)$ (its hypothesis $0 \in \mathbb{C}$ is in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:8}
+(\operatorname{dist}(\operatorname{cc\text{-}ms})(0, \varphi(s)) \simeq \operatorname{magnitude}((0 - \varphi(s))))
+\end{equation}
+
+  \item[\textbf{54}] By \hyperref[vnb:disc-automorphism-rotation:cc-magnitude-neg]{Proposition~\ref*{vnb:disc-automorphism-rotation:cc-magnitude-neg}} (\emph{cc-magnitude-neg}), instantiating its variables as $z := \varphi(s)$ (its hypothesis $\varphi(s) \in \mathbb{C}$ is in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:9}
+\operatorname{magnitude}(-\varphi(s)) = \operatorname{magnitude}(\varphi(s))
+\end{equation}
+
+  \item[\textbf{55}] \textbf{Claim 12} (proved in steps 56--58): $\operatorname{dist}(\operatorname{cc\text{-}ms})(0, \varphi(s)) = \operatorname{magnitude}(\varphi(s))$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{56}] Substituting $\operatorname{dist}(\operatorname{cc\text{-}ms})(0, \varphi(s)) = \operatorname{magnitude}((0 - \varphi(s)))$ from \eqref{vnbeq:disc-automorphism-rotation:8}, reduce to $\operatorname{magnitude}((0 - \varphi(s))) = \operatorname{magnitude}(\varphi(s))$
+  \item[\textbf{57--58}] Substituting $(0 - \varphi(s)) = -\varphi(s)$, reduce to $\operatorname{magnitude}(-\varphi(s)) = \operatorname{magnitude}(\varphi(s))$  The goal $\operatorname{magnitude}(-\varphi(s)) = \operatorname{magnitude}(\varphi(s))$ is \eqref{vnbeq:disc-automorphism-rotation:9}, obtained in step 54.  This proves Claim 12.
+  \end{itemize}
+  \item[\textbf{59}] \textbf{Claim 13} (proved in steps 60--61): $\operatorname{dist}(\operatorname{cc\text{-}ms})(0, \varphi(s)) \in \mathbb{R}$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{60--61}] Substituting $\operatorname{dist}(\operatorname{cc\text{-}ms})(0, \varphi(s)) = \operatorname{magnitude}(\varphi(s))$, reduce to $\operatorname{magnitude}(\varphi(s)) \in \mathbb{R}$  The goal $\operatorname{magnitude}(\varphi(s)) \in \mathbb{R}$ was obtained in step 59.  This proves Claim 13.
+  \end{itemize}
+  \item[\textbf{62}] \emph{Closes by linear arithmetic} (the Farkas certificate is on the full page).  This proves Claim 6.
+  \end{itemize}
+  \item[\textbf{63}] \textbf{Claim 14} (proved in steps 64--92):
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall s \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1). \\ \quad \operatorname{magnitude}(\varphi^{-1}(s)) < 1 \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{64--65}] Suppose $s \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$. Clearly $\varphi^{-1}(s) \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$.
+  \item[\textbf{66}] By \hyperref[vnb:disc-automorphism-rotation:cc-ms-ball-membership]{Proposition~\ref*{vnb:disc-automorphism-rotation:cc-ms-ball-membership}} (\emph{cc-ms-ball-membership}), instantiating its variables as $c := 0$, $r := 1$, $y := \varphi^{-1}(s)$ (its hypotheses $1 \in \mathbb{R}$ and $0 \in \mathbb{C}$ are in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:10}
+\begin{array}{@{}l@{}} \varphi^{-1}(s) \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1) \\ \Leftrightarrow\; \varphi^{-1}(s) \in \mathbb{C} \wedge \\ \operatorname{magnitude}(\varphi^{-1}(s)) < 1 \end{array}
+\end{equation}
+
+  \item[\textbf{67}] \textbf{Claim 15} (proved in step 68):
+\begin{equation*}
+\begin{array}{@{}l@{}} \varphi^{-1}(s) \in \mathbb{C} \wedge \\ \operatorname{magnitude}(\varphi^{-1}(s)) < 1 \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{68}] \emph{Holds by propositional logic} from \eqref{vnbeq:disc-automorphism-rotation:10} and the hypotheses in force.  This proves Claim 15.
+  \end{itemize}
+  \item[\textbf{69--70}] Hence 
+\begin{equation*}
+\begin{array}{@{}l@{}}
+\operatorname{magnitude}(\varphi^{-1}(s)) < 1 \\
+\varphi^{-1}(s) \in \mathbb{C}
+\end{array}
+\end{equation*}
+Clearly $\operatorname{magnitude}(\varphi^{-1}(s)) \in \mathbb{R}$.
+  \item[\textbf{71}] By \hyperref[vnb:disc-automorphism-rotation:cc-zero-in]{Axiom~\ref*{vnb:disc-automorphism-rotation:cc-zero-in}} (\emph{cc-zero-in}), reduce to
+\begin{equation*}
+\operatorname{magnitude}(\varphi^{-1}(s)) < 1
+\end{equation*}
+
+  \item[\textbf{72--73}] \textbf{Claim 16}:
+\begin{equation*}
+\begin{array}{@{}l@{}} (\varphi^{-1}(s) - 0) \\ =\; \varphi^{-1}(s) \end{array}
+\end{equation*}
+  \emph{(the claim is established by commutative-ring simplification)}
+  \item[\textbf{74--75}] \textbf{Claim 17}:
+\begin{equation*}
+\begin{array}{@{}l@{}} (0 - \varphi^{-1}(s)) \\ =\; -\varphi^{-1}(s) \end{array}
+\end{equation*}
+  \emph{(the claim is established by commutative-ring simplification)}
+  \item[\textbf{76}] \textbf{Claim 18} (proved in steps 77--78):
+\begin{equation*}
+\varphi^{-1}(s) \in \mathbb{C}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{77--78}] Clearly $\varphi^{-1}(s) \in \mathbb{C}$.  Its antecedent holds, so this gives Claim 18.
+  \end{itemize}
+  \item[\textbf{79}] By \hyperref[vnb:disc-automorphism-rotation:cc-magnitude-closed]{Proposition~\ref*{vnb:disc-automorphism-rotation:cc-magnitude-closed}} (\emph{cc-magnitude-closed}), instantiating its variables as $z := \varphi^{-1}(s)$, we obtain
+\begin{equation*}
+\operatorname{magnitude}(\varphi^{-1}(s)) \in \mathbb{R}
+\end{equation*}
+
+  \item[\textbf{80}] \textbf{Claim 19} (proved in steps 81--82):
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}((\varphi^{-1}(s) - 0)) \\ =\; \operatorname{magnitude}(\varphi^{-1}(s)) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{81--82}] Substituting $\varphi^{-1}(s) = \varphi^{-1}(s)$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\varphi^{-1}(s)) \\ =\; \operatorname{magnitude}(\varphi^{-1}(s)) \end{array}
+\end{equation*}
+  The goal
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\varphi^{-1}(s)) \\ =\; \operatorname{magnitude}(\varphi^{-1}(s)) \end{array}
+\end{equation*}
+ is established by reflexivity.  This proves Claim 19.
+  \end{itemize}
+  \item[\textbf{83}] By \hyperref[vnb:disc-automorphism-rotation:cc-ms-dist]{Proposition~\ref*{vnb:disc-automorphism-rotation:cc-ms-dist}} (\emph{cc-ms-dist}), instantiating its variables as $u := 0$, $v := \varphi^{-1}(s)$ (its hypothesis $0 \in \mathbb{C}$ is in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:12}
+(\operatorname{dist}(\operatorname{cc\text{-}ms})(0, \varphi^{-1}(s)) \simeq \operatorname{magnitude}((0 - \varphi^{-1}(s))))
+\end{equation}
+
+  \item[\textbf{84}] By \hyperref[vnb:disc-automorphism-rotation:cc-magnitude-neg]{Proposition~\ref*{vnb:disc-automorphism-rotation:cc-magnitude-neg}} (\emph{cc-magnitude-neg}), instantiating its variables as $z := \varphi^{-1}(s)$ (its hypothesis $\varphi^{-1}(s) \in \mathbb{C}$ is in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:13}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(-\varphi^{-1}(s)) \\ =\; \operatorname{magnitude}(\varphi^{-1}(s)) \end{array}
+\end{equation}
+
+  \item[\textbf{85}] \textbf{Claim 20} (proved in steps 86--88):
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{dist}(\operatorname{cc\text{-}ms})(0, \varphi^{-1}(s)) \\ =\; \operatorname{magnitude}(\varphi^{-1}(s)) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{86}] Substituting $\operatorname{dist}(\operatorname{cc\text{-}ms})(0, \varphi^{-1}(s)) = \operatorname{magnitude}((0 - \varphi^{-1}(s)))$ from \eqref{vnbeq:disc-automorphism-rotation:12}, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}((0 - \varphi^{-1}(s))) \\ =\; \operatorname{magnitude}(\varphi^{-1}(s)) \end{array}
+\end{equation*}
+
+  \item[\textbf{87--88}] Substituting $(0 - \varphi^{-1}(s)) = -\varphi^{-1}(s)$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(-\varphi^{-1}(s)) \\ =\; \operatorname{magnitude}(\varphi^{-1}(s)) \end{array}
+\end{equation*}
+  The goal
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(-\varphi^{-1}(s)) \\ =\; \operatorname{magnitude}(\varphi^{-1}(s)) \end{array}
+\end{equation*}
+ is \eqref{vnbeq:disc-automorphism-rotation:13}, obtained in step 84.  This proves Claim 20.
+  \end{itemize}
+  \item[\textbf{89}] \textbf{Claim 21} (proved in steps 90--91):
+\begin{equation*}
+\operatorname{dist}(\operatorname{cc\text{-}ms})(0, \varphi^{-1}(s)) \in \mathbb{R}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{90--91}] Substituting $\operatorname{dist}(\operatorname{cc\text{-}ms})(0, \varphi^{-1}(s)) = \operatorname{magnitude}(\varphi^{-1}(s))$, reduce to
+\begin{equation*}
+\operatorname{magnitude}(\varphi^{-1}(s)) \in \mathbb{R}
+\end{equation*}
+  The goal
+\begin{equation*}
+\operatorname{magnitude}(\varphi^{-1}(s)) \in \mathbb{R}
+\end{equation*}
+ was obtained in step 89.  This proves Claim 21.
+  \end{itemize}
+  \item[\textbf{92}] \emph{Closes by linear arithmetic} (the Farkas certificate is on the full page).  This proves Claim 14.
+  \end{itemize}
+  \item[\textbf{93}] By \hyperref[vnb:disc-automorphism-rotation:schwarz-lemma]{Proposition~\ref*{vnb:disc-automorphism-rotation:schwarz-lemma}} (\emph{schwarz-lemma}), instantiating its variables as $f := \varphi$ (its hypotheses $\varphi(0) = 0$ and $\operatorname{holomorphic\text{-}on}(\operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1), \varphi)$ are in context), we obtain
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1).\; (\operatorname{magnitude}(\varphi(z)) \leq \operatorname{magnitude}(z)) \wedge \\ \exists b_{0} \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1).\; (\neg (b_{0} = 0) \wedge (\operatorname{magnitude}(\varphi(b_{0})) = \operatorname{magnitude}(b_{0}))) \Rightarrow  \\ \quad \exists r \in \mathbb{C}. \\ \quad \quad (\operatorname{magnitude}(r) = 1) \wedge \forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1).\; (\varphi(z) = (r \cdot z)) \end{array}
+\end{equation*}
+
+  \item[\textbf{94}] By \hyperref[vnb:disc-automorphism-rotation:schwarz-lemma]{Proposition~\ref*{vnb:disc-automorphism-rotation:schwarz-lemma}} (\emph{schwarz-lemma}), instantiating its variables as $f := \varphi^{-1}$ (its 2 hypotheses are in context, among them \eqref{vnbeq:disc-automorphism-rotation:5}), we obtain
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1). \\ \quad \operatorname{magnitude}(\varphi^{-1}(z)) \leq \operatorname{magnitude}(z) \wedge \\ \exists b_{0} \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1). \\ \quad \neg (b_{0} = 0) \wedge \\ \quad \operatorname{magnitude}(\varphi^{-1}(b_{0})) = \operatorname{magnitude}(b_{0}) \Rightarrow \\ \quad \exists r \in \mathbb{C}. \\ \quad \quad \operatorname{magnitude}(r) = 1 \wedge \\ \quad \quad \forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1). \\ \quad \quad \quad \varphi^{-1}(z) = (r \cdot z) \end{array}
+\end{equation*}
+
+  \item[\textbf{95--97}] Hence 
+\begin{equation*}
+\begin{array}{@{}l@{}}
+\begin{array}{@{}l@{}} \exists b_{0} \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1).\; (\neg (b_{0} = 0) \wedge (\operatorname{magnitude}(\varphi(b_{0})) = \operatorname{magnitude}(b_{0}))) \Rightarrow  \\ \quad \exists r \in \mathbb{C}. \\ \quad \quad (\operatorname{magnitude}(r) = 1) \wedge \forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1).\; (\varphi(z) = (r \cdot z)) \end{array} \\
+\forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1).\; (\operatorname{magnitude}(\varphi(z)) \leq \operatorname{magnitude}(z)) \\
+\begin{array}{@{}l@{}} \exists b_{0} \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1). \\ \quad \neg (b_{0} = 0) \wedge \\ \quad \operatorname{magnitude}(\varphi^{-1}(b_{0})) = \operatorname{magnitude}(b_{0}) \Rightarrow \\ \quad \exists r \in \mathbb{C}. \\ \quad \quad \operatorname{magnitude}(r) = 1 \wedge \\ \quad \quad \forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1). \\ \quad \quad \quad \varphi^{-1}(z) = (r \cdot z) \end{array} \\
+\begin{array}{@{}l@{}} \forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1). \\ \quad \operatorname{magnitude}(\varphi^{-1}(z)) \leq \operatorname{magnitude}(z) \end{array}
+\end{array}
+\end{equation*}
+By \hyperref[vnb:disc-automorphism-rotation:rr-one-in]{Axiom~\ref*{vnb:disc-automorphism-rotation:rr-one-in}} (\emph{rr-one-in}), we obtain
+\begin{equation*}
+\begin{array}{@{}l@{}} \exists b_{0} \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1). \\ \quad \neg (b_{0} = 0) \wedge \\ \quad \operatorname{magnitude}(\varphi^{-1}(b_{0})) = \operatorname{magnitude}(b_{0}) \Rightarrow \\ \quad \exists r \in \mathbb{C}. \\ \quad \quad \operatorname{magnitude}(r) = 1 \wedge \\ \quad \quad \forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1). \\ \quad \quad \quad \varphi^{-1}(z) = (r \cdot z) \end{array}
+\end{equation*}
+
+  \item[\textbf{98}] By \hyperref[vnb:disc-automorphism-rotation:pos-rr]{Definition~\ref*{vnb:disc-automorphism-rotation:pos-rr}} (\emph{pos-rr}), instantiating its variables as $r := 1$, we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:17}
+\operatorname{pos\text{-}rr}(1) \Leftrightarrow ((1 \in \mathbb{R}) \wedge ((0 \leq 1) \wedge \neg (0 = 1)))
+\end{equation}
+
+  \item[\textbf{99--103}] \textbf{Claim 22} (proved in steps 100--109): $(1 \in \mathbb{R}) \wedge ((0 \leq 1) \wedge \neg (0 = 1))$  Claim 22 was obtained in step 10.
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{104--106}] Suppose $0 = 1$. \textbf{Claim 23}: $0 < 0$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{107}] By \hyperref[vnb:disc-automorphism-rotation:rr-zero-in]{Axiom~\ref*{vnb:disc-automorphism-rotation:rr-zero-in}} (\emph{rr-zero-in}), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:18}
+0 \in \mathbb{R}
+\end{equation}
+
+  \item[\textbf{108}] By \hyperref[vnb:disc-automorphism-rotation:rr-lt-irrefl]{Proposition~\ref*{vnb:disc-automorphism-rotation:rr-lt-irrefl}} (\emph{rr-lt-irrefl}), instantiating its variables as $a := 0$ (its hypothesis $0 \in \mathbb{R}\text{ \eqref{vnbeq:disc-automorphism-rotation:18}}$ is in context), we obtain $\neg (0 < 0)$
+  \item[\textbf{109--110}] Hence $(1 \in \mathbb{R}) \wedge ((0 \leq 1) \wedge \neg (0 = 1))$. \textbf{Claim 24} (proved in step 111): $\operatorname{pos\text{-}rr}(1)$  This proves Claim 22.
+  \end{itemize}
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{111}] \emph{Holds by propositional logic} from \eqref{vnbeq:disc-automorphism-rotation:17} and the hypotheses in force.  This proves Claim 24.
+  \end{itemize}
+  \item[\textbf{112}] By \hyperref[vnb:disc-automorphism-rotation:nn-recip-succ-small]{Proposition~\ref*{vnb:disc-automorphism-rotation:nn-recip-succ-small}} (\emph{nn-recip-succ-small}), instantiating its variables as $\varepsilon := 1$ (its hypothesis $\operatorname{pos\text{-}rr}(1)$ is in context), we obtain $\exists n \in \mathbb{N}.\; (\operatorname{recip}((n + 1)) < 1)$
+  \item[\textbf{113--117}] Hence $\operatorname{recip}((n + 1)) < 1$, $n \in \mathbb{N}$, $\neg (0 = 1)$ and $0 \leq 1$. By \hyperref[vnb:disc-automorphism-rotation:nn-recip-succ-small]{Proposition~\ref*{vnb:disc-automorphism-rotation:nn-recip-succ-small}} (\emph{nn-recip-succ-small}), instantiating its variables as $\varepsilon := 1$, we obtain $\neg (0 = 1)$
+  \item[\textbf{118--123}] Hence $\operatorname{recip}((m + 1)) < 1$ and $m \in \mathbb{N}$. \textbf{Claim 25}: $(n \in \mathbb{N}) \wedge (m \in \mathbb{N})$  Claim 25 was obtained in step 114.
+  \item[\textbf{124}] Clearly $(n + m) \in \mathbb{N}$.
+  \item[\textbf{125}] By \hyperref[vnb:disc-automorphism-rotation:nn-recip-succ-pos]{Proposition~\ref*{vnb:disc-automorphism-rotation:nn-recip-succ-pos}} (\emph{nn-recip-succ-pos}), instantiating its variables as $n := n$ (its hypothesis $n \in \mathbb{N}$ is in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:22}
+\operatorname{pos\text{-}rr}(\operatorname{recip}((n + 1)))
+\end{equation}
+
+  \item[\textbf{126}] Clearly $\operatorname{recip}((n + 1)) \in \mathbb{R}$.
+  \item[\textbf{127}] By \hyperref[vnb:disc-automorphism-rotation:rr-lt-of-pos-rr]{Proposition~\ref*{vnb:disc-automorphism-rotation:rr-lt-of-pos-rr}} (\emph{rr-lt-of-pos-rr}), instantiating its variables as $t := \operatorname{recip}((n + 1))$ (its hypothesis $\operatorname{pos\text{-}rr}(\operatorname{recip}((n + 1)))\text{ \eqref{vnbeq:disc-automorphism-rotation:22}}$ is in context), we obtain $0 < \operatorname{recip}((n + 1))$
+  \item[\textbf{128}] By \hyperref[vnb:disc-automorphism-rotation:nn-recip-succ-pos]{Proposition~\ref*{vnb:disc-automorphism-rotation:nn-recip-succ-pos}} (\emph{nn-recip-succ-pos}), instantiating its variables as $n := m$ (its hypothesis $m \in \mathbb{N}$ is in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:24}
+\operatorname{pos\text{-}rr}(\operatorname{recip}((m + 1)))
+\end{equation}
+
+  \item[\textbf{129}] Clearly $\operatorname{recip}((m + 1)) \in \mathbb{R}$.
+  \item[\textbf{130}] By \hyperref[vnb:disc-automorphism-rotation:rr-lt-of-pos-rr]{Proposition~\ref*{vnb:disc-automorphism-rotation:rr-lt-of-pos-rr}} (\emph{rr-lt-of-pos-rr}), instantiating its variables as $t := \operatorname{recip}((m + 1))$ (its hypothesis $\operatorname{pos\text{-}rr}(\operatorname{recip}((m + 1)))\text{ \eqref{vnbeq:disc-automorphism-rotation:24}}$ is in context), we obtain $0 < \operatorname{recip}((m + 1))$
+  \item[\textbf{131}] By \hyperref[vnb:disc-automorphism-rotation:nn-recip-succ-pos]{Proposition~\ref*{vnb:disc-automorphism-rotation:nn-recip-succ-pos}} (\emph{nn-recip-succ-pos}), instantiating its variables as $n := n + m$ (its hypothesis $(n + m) \in \mathbb{N}$ is in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:26}
+\operatorname{pos\text{-}rr}(\operatorname{recip}(((n + m) + 1)))
+\end{equation}
+
+  \item[\textbf{132}] Clearly $\operatorname{recip}(((n + m) + 1)) \in \mathbb{R}$.
+  \item[\textbf{133}] By \hyperref[vnb:disc-automorphism-rotation:rr-lt-of-pos-rr]{Proposition~\ref*{vnb:disc-automorphism-rotation:rr-lt-of-pos-rr}} (\emph{rr-lt-of-pos-rr}), instantiating its variables as $t := \operatorname{recip}(((n + m) + 1))$ (its hypothesis $\operatorname{pos\text{-}rr}(\operatorname{recip}(((n + m) + 1)))\text{ \eqref{vnbeq:disc-automorphism-rotation:26}}$ is in context), we obtain $0 < \operatorname{recip}(((n + m) + 1))$
+  \item[\textbf{134}] \textbf{Claim 26} (proved in steps 135--139): $n \leq (n + m)$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{135}] Clearly $m \in \mathbb{R}$.
+  \item[\textbf{136}] By \hyperref[vnb:disc-automorphism-rotation:nn-zero-le]{Proposition~\ref*{vnb:disc-automorphism-rotation:nn-zero-le}} (\emph{nn-zero-le}), instantiating its variables as $n := m$ (its hypothesis $m \in \mathbb{N}$ is in context), we obtain $0 \leq m$
+  \item[\textbf{137}] Clearly $n \in \mathbb{R}$.
+  \item[\textbf{138--139}] By \hyperref[vnb:disc-automorphism-rotation:nn-zero-le]{Proposition~\ref*{vnb:disc-automorphism-rotation:nn-zero-le}} (\emph{nn-zero-le}), instantiating its variables as $n := n$ (its hypothesis $n \in \mathbb{N}$ is in context), we obtain $0 \leq n$  Claim 26 is established by linear arithmetic.
+  \end{itemize}
+  \item[\textbf{140}] \textbf{Claim 27} (proved in steps 141--145): $m \leq (n + m)$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{141}] Clearly $n \in \mathbb{R}$.
+  \item[\textbf{142}] By \hyperref[vnb:disc-automorphism-rotation:nn-zero-le]{Proposition~\ref*{vnb:disc-automorphism-rotation:nn-zero-le}} (\emph{nn-zero-le}), instantiating its variables as $n := n$ (its hypothesis $n \in \mathbb{N}$ is in context), we obtain $0 \leq n$
+  \item[\textbf{143}] Clearly $m \in \mathbb{R}$.
+  \item[\textbf{144--145}] By \hyperref[vnb:disc-automorphism-rotation:nn-zero-le]{Proposition~\ref*{vnb:disc-automorphism-rotation:nn-zero-le}} (\emph{nn-zero-le}), instantiating its variables as $n := m$ (its hypothesis $m \in \mathbb{N}$ is in context), we obtain $0 \leq m$  Claim 27 is established by linear arithmetic.
+  \end{itemize}
+  \item[\textbf{146}] By \hyperref[vnb:disc-automorphism-rotation:nn-recip-succ-antitone]{Proposition~\ref*{vnb:disc-automorphism-rotation:nn-recip-succ-antitone}} (\emph{nn-recip-succ-antitone}), instantiating its variables as $m := n$, $n := n + m$ (its hypotheses $n \leq (n + m)$, $(n + m) \in \mathbb{N}$ and $n \in \mathbb{N}$ are in context), we obtain $\operatorname{recip}(((n + m) + 1)) \leq \operatorname{recip}((n + 1))$
+  \item[\textbf{147}] By \hyperref[vnb:disc-automorphism-rotation:nn-recip-succ-antitone]{Proposition~\ref*{vnb:disc-automorphism-rotation:nn-recip-succ-antitone}} (\emph{nn-recip-succ-antitone}), instantiating its variables as $m := m$, $n := n + m$ (its hypotheses $m \leq (n + m)$, $(n + m) \in \mathbb{N}$ and $m \in \mathbb{N}$ are in context), we obtain $\operatorname{recip}(((n + m) + 1)) \leq \operatorname{recip}((m + 1))$
+  \item[\textbf{148--149}] \textbf{Claim 28}: $\operatorname{recip}(((n + m) + 1)) < 1$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{150}] \textbf{Claim 29} (proved in steps 151--152): $\operatorname{recip}(((n + m) + 1)) \in \mathbb{C}$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{151--152}] Clearly $\operatorname{recip}(((n + m) + 1)) \in \mathbb{C}$.  Its antecedent holds, so this gives Claim 29.
+  \end{itemize}
+  \item[\textbf{153--154}] \textbf{Claim 30}: $0 \leq \operatorname{recip}(((n + m) + 1))$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{155}] By \hyperref[vnb:disc-automorphism-rotation:rr-magnitude-is-abs]{Proposition~\ref*{vnb:disc-automorphism-rotation:rr-magnitude-is-abs}} (\emph{rr-magnitude-is-abs}), instantiating its variables as $a := \operatorname{recip}(((n + m) + 1))$ (its hypothesis $\operatorname{recip}(((n + m) + 1)) \in \mathbb{R}$ is in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:34}
+\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) = \lvert \operatorname{recip}(((n + m) + 1)) \rvert
+\end{equation}
+
+  \item[\textbf{156}] By \hyperref[vnb:disc-automorphism-rotation:rr-abs-of-nonneg]{Proposition~\ref*{vnb:disc-automorphism-rotation:rr-abs-of-nonneg}} (\emph{rr-abs-of-nonneg}), instantiating its variables as $x := \operatorname{recip}(((n + m) + 1))$ (its hypotheses $0 \leq \operatorname{recip}(((n + m) + 1))$ and $\operatorname{recip}(((n + m) + 1)) \in \mathbb{R}$ are in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:35}
+\lvert \operatorname{recip}(((n + m) + 1)) \rvert = \operatorname{recip}(((n + m) + 1))
+\end{equation}
+
+  \item[\textbf{157}] \textbf{Claim 31} (proved in steps 158--160): $\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) = \operatorname{recip}(((n + m) + 1))$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{158}] Substituting $\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) = \lvert \operatorname{recip}(((n + m) + 1)) \rvert$ from \eqref{vnbeq:disc-automorphism-rotation:34}, reduce to $\lvert \operatorname{recip}(((n + m) + 1)) \rvert = \operatorname{recip}(((n + m) + 1))$
+  \item[\textbf{159--160}] Substituting $\lvert \operatorname{recip}(((n + m) + 1)) \rvert = \operatorname{recip}(((n + m) + 1))$ from \eqref{vnbeq:disc-automorphism-rotation:35}, reduce to $\operatorname{recip}(((n + m) + 1)) = \operatorname{recip}(((n + m) + 1))$  The goal $\operatorname{recip}(((n + m) + 1)) = \operatorname{recip}(((n + m) + 1))$ is established by reflexivity.  This proves Claim 31.
+  \end{itemize}
+  \item[\textbf{161}] Clearly $\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) \in \mathbb{R}$.
+  \item[\textbf{162--163}] \textbf{Claim 32}: $\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) < 1$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{164}] By \hyperref[vnb:disc-automorphism-rotation:cc-zero-in]{Axiom~\ref*{vnb:disc-automorphism-rotation:cc-zero-in}} (\emph{cc-zero-in}), reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \exists r \in \mathbb{C}. \\ \quad (\operatorname{magnitude}(r) = 1) \wedge \forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1).\; (\varphi(z) = (r \cdot z)) \end{array}
+\end{equation*}
+
+  \item[\textbf{165--166}] \textbf{Claim 33}: $(\operatorname{recip}(((n + m) + 1)) - 0) = \operatorname{recip}(((n + m) + 1))$  \emph{(the claim is established by commutative-ring simplification)}
+  \item[\textbf{167--168}] \textbf{Claim 34}: $(0 - \operatorname{recip}(((n + m) + 1))) = -\operatorname{recip}(((n + m) + 1))$  \emph{(the claim is established by commutative-ring simplification)}
+  \item[\textbf{169}] \textbf{Claim 35} (proved in steps 170--171): $\operatorname{recip}(((n + m) + 1)) \in \mathbb{C}$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{170--171}] Clearly $\operatorname{recip}(((n + m) + 1)) \in \mathbb{C}$.  Its antecedent holds, so this gives Claim 35.
+  \end{itemize}
+  \item[\textbf{172}] Clearly $\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) \in \mathbb{R}$.
+  \item[\textbf{173}] \textbf{Claim 36} (proved in steps 174--175):
+\begin{equation*}
+\operatorname{magnitude}((\operatorname{recip}(((n + m) + 1)) - 0)) = \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1)))
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{174--175}] Substituting $\operatorname{recip}(((n + m) + 1)) = \operatorname{recip}(((n + m) + 1))$, reduce to
+\begin{equation*}
+\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) = \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1)))
+\end{equation*}
+  The goal
+\begin{equation*}
+\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) = \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1)))
+\end{equation*}
+ is established by reflexivity.  This proves Claim 36.
+  \end{itemize}
+  \item[\textbf{176}] By \hyperref[vnb:disc-automorphism-rotation:cc-ms-dist]{Proposition~\ref*{vnb:disc-automorphism-rotation:cc-ms-dist}} (\emph{cc-ms-dist}), instantiating its variables as $u := 0$, $v := \operatorname{recip}(((n + m) + 1))$ (its hypotheses $\operatorname{recip}(((n + m) + 1)) \in \mathbb{C}$ and $0 \in \mathbb{C}$ are in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:36}
+(\operatorname{dist}(\operatorname{cc\text{-}ms})(0, \operatorname{recip}(((n + m) + 1))) \simeq \operatorname{magnitude}((0 - \operatorname{recip}(((n + m) + 1)))))
+\end{equation}
+
+  \item[\textbf{177}] By \hyperref[vnb:disc-automorphism-rotation:cc-magnitude-neg]{Proposition~\ref*{vnb:disc-automorphism-rotation:cc-magnitude-neg}} (\emph{cc-magnitude-neg}), instantiating its variables as $z := \operatorname{recip}(((n + m) + 1))$ (its hypothesis $\operatorname{recip}(((n + m) + 1)) \in \mathbb{C}$ is in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:37}
+\operatorname{magnitude}(-\operatorname{recip}(((n + m) + 1))) = \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1)))
+\end{equation}
+
+  \item[\textbf{178}] \textbf{Claim 37} (proved in steps 179--181):
+\begin{equation*}
+\operatorname{dist}(\operatorname{cc\text{-}ms})(0, \operatorname{recip}(((n + m) + 1))) = \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1)))
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{179}] Substituting $\operatorname{dist}(\operatorname{cc\text{-}ms})(0, \operatorname{recip}(((n + m) + 1))) = \operatorname{magnitude}((0 - \operatorname{recip}(((n + m) + 1))))$ from \eqref{vnbeq:disc-automorphism-rotation:36}, reduce to
+\begin{equation*}
+\operatorname{magnitude}((0 - \operatorname{recip}(((n + m) + 1)))) = \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1)))
+\end{equation*}
+
+  \item[\textbf{180--181}] Substituting $(0 - \operatorname{recip}(((n + m) + 1))) = -\operatorname{recip}(((n + m) + 1))$, reduce to
+\begin{equation*}
+\operatorname{magnitude}(-\operatorname{recip}(((n + m) + 1))) = \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1)))
+\end{equation*}
+  The goal
+\begin{equation*}
+\operatorname{magnitude}(-\operatorname{recip}(((n + m) + 1))) = \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1)))
+\end{equation*}
+ is \eqref{vnbeq:disc-automorphism-rotation:37}, obtained in step 177.  This proves Claim 37.
+  \end{itemize}
+  \item[\textbf{182}] \textbf{Claim 38} (proved in steps 183--184): $\operatorname{dist}(\operatorname{cc\text{-}ms})(0, \operatorname{recip}(((n + m) + 1))) \in \mathbb{R}$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{183--184}] Substituting $\operatorname{dist}(\operatorname{cc\text{-}ms})(0, \operatorname{recip}(((n + m) + 1))) = \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1)))$, reduce to $\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) \in \mathbb{R}$  The goal $\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) \in \mathbb{R}$ was obtained in step 161.  This proves Claim 38.
+  \end{itemize}
+  \item[\textbf{185}] By \hyperref[vnb:disc-automorphism-rotation:cc-ms-ball-membership]{Proposition~\ref*{vnb:disc-automorphism-rotation:cc-ms-ball-membership}} (\emph{cc-ms-ball-membership}), instantiating its variables as $c := 0$, $r := 1$, $y := \operatorname{recip}(((n + m) + 1))$ (its hypotheses $1 \in \mathbb{R}$ and $0 \in \mathbb{C}$ are in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:38}
+\begin{array}{@{}l@{}} \operatorname{recip}(((n + m) + 1)) \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1) \\ \Leftrightarrow\; (\operatorname{recip}(((n + m) + 1)) \in \mathbb{C}) \wedge (\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) < 1) \end{array}
+\end{equation}
+
+  \item[\textbf{186--187}] \textbf{Claim 39}: $\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) < 1$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{188}] \textbf{Claim 40} (proved in steps 189--190): $\operatorname{recip}(((n + m) + 1)) \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{189--190}] \emph{Holds by propositional logic} from \eqref{vnbeq:disc-automorphism-rotation:38} and the hypotheses in force.  This proves Claim 40.
+  \end{itemize}
+  \item[\textbf{191--193}] Clearly $\varphi(\operatorname{recip}(((n + m) + 1))) \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$, $\varphi(\operatorname{recip}(((n + m) + 1))) \in \mathbb{C}$ and $\operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1)))) \in \mathbb{R}$.
+  \item[\textbf{194--195}] Instantiate the hypothesis:
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\varphi^{-1}(\varphi(\operatorname{recip}(((n + m) + 1))))) \\ \leq\; \operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1)))) \end{array}
+\end{equation*}
+
+  \item[\textbf{196}] By \hyperref[vnb:disc-automorphism-rotation:inverse-bij-left]{Proposition~\ref*{vnb:disc-automorphism-rotation:inverse-bij-left}} (\emph{inverse-bij-left}), instantiating its variables as $d := \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$, $c := \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$, $\varphi := \varphi$, $x := \operatorname{recip}(((n + m) + 1))$ (its hypothesis $\operatorname{recip}(((n + m) + 1)) \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1)$ is in context), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:39}
+\begin{array}{@{}l@{}} \varphi^{-1}(\varphi(\operatorname{recip}(((n + m) + 1)))) \\ =\; \operatorname{recip}(((n + m) + 1)) \end{array}
+\end{equation}
+
+  \item[\textbf{197}] \textbf{Claim 41} (proved in steps 198--200):
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\varphi^{-1}(\varphi(\operatorname{recip}(((n + m) + 1))))) \\ \leq\; \operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1)))) \Rightarrow \\ \quad \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) \leq \operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1)))) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{198--200}] Substituting $\varphi^{-1}(\varphi(\operatorname{recip}(((n + m) + 1)))) = \operatorname{recip}(((n + m) + 1))$ from \eqref{vnbeq:disc-automorphism-rotation:39}, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} (\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) \leq \operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1))))) \Rightarrow  \\ \quad \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) \leq \operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1)))) \end{array}
+\end{equation*}
+  The implication is trivial.  This proves Claim 41.
+  \end{itemize}
+  \item[\textbf{201}] Since
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\varphi^{-1}(\varphi(\operatorname{recip}(((n + m) + 1))))) \\ \leq\; \operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1)))) \end{array}
+\end{equation*}
+ holds, the implication gives
+\begin{equation*}
+\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) \leq \operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1))))
+\end{equation*}
+
+  \item[\textbf{202}] \textbf{Claim 42} (proved in steps 203--222):
+\begin{equation*}
+\begin{array}{@{}l@{}} \exists b_{0} \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1). \\ \quad \neg (b_{0} = 0) \wedge (\operatorname{magnitude}(\varphi(b_{0})) = \operatorname{magnitude}(b_{0})) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{203--205}] Take $b_{0} :=$ $\operatorname{recip}(((n + m) + 1))$  Claim 40 holds by assumption.
+  \item[\textbf{206--209}] Suppose $\operatorname{recip}(((n + m) + 1)) = 0$. \textbf{Claim 43}: $0 < 0$  \emph{(the claim is established by linear arithmetic)}
+  \item[\textbf{210}] By \hyperref[vnb:disc-automorphism-rotation:rr-zero-in]{Axiom~\ref*{vnb:disc-automorphism-rotation:rr-zero-in}} (\emph{rr-zero-in}), we obtain
+\begin{equation}\label{vnbeq:disc-automorphism-rotation:41}
+0 \in \mathbb{R}
+\end{equation}
+
+  \item[\textbf{211}] By \hyperref[vnb:disc-automorphism-rotation:rr-lt-irrefl]{Proposition~\ref*{vnb:disc-automorphism-rotation:rr-lt-irrefl}} (\emph{rr-lt-irrefl}), instantiating its variables as $a := 0$ (its hypothesis $0 \in \mathbb{R}\text{ \eqref{vnbeq:disc-automorphism-rotation:41}}$ is in context), we obtain $\neg (0 < 0)$
+  \item[\textbf{212--216}] \textbf{Claim 44}:
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1)))) \leq \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) \wedge \\ \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) \leq \operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1)))) \end{array}
+\end{equation*}
+  The goal
+\begin{equation*}
+\operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1)))) \leq \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1)))
+\end{equation*}
+ was obtained in step 194.
+  \item[\textbf{217--220}] \textbf{Claim 45}:
+\begin{equation*}
+((\operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1)))) \in \mathbb{R}) \wedge (\operatorname{magnitude}(\operatorname{recip}(((n + m) + 1))) \in \mathbb{R}))
+\end{equation*}
+  Both conjuncts are hypotheses.
+  \item[\textbf{221--222}] By \hyperref[vnb:disc-automorphism-rotation:rr-leq-antisymmetric]{Axiom~\ref*{vnb:disc-automorphism-rotation:rr-leq-antisymmetric}} (\emph{rr-leq-antisymmetric}), instantiating its variables as $a := \operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1))))$, $b := \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1)))$, we obtain
+\begin{equation*}
+\operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1)))) = \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1)))
+\end{equation*}
+  Since Claim 44 holds, this gives the goal
+\begin{equation*}
+\operatorname{magnitude}(\varphi(\operatorname{recip}(((n + m) + 1)))) = \operatorname{magnitude}(\operatorname{recip}(((n + m) + 1)))
+\end{equation*}
+.  This proves Claim 42.
+  \end{itemize}
+  \item[\textbf{223--224}] Since
+\begin{equation*}
+\begin{array}{@{}l@{}} \exists b_{0} \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1). \\ \quad \neg (b_{0} = 0) \wedge (\operatorname{magnitude}(\varphi(b_{0})) = \operatorname{magnitude}(b_{0})) \end{array}
+\end{equation*}
+ holds, the implication gives
+\begin{equation*}
+\begin{array}{@{}l@{}} \exists r \in \mathbb{C}. \\ \quad (\operatorname{magnitude}(r) = 1) \wedge \forall z \in \operatorname{ball}(\operatorname{cc\text{-}ms}, 0, 1).\; (\varphi(z) = (r \cdot z)) \end{array}
+\end{equation*}
+  This is the goal.
+\end{itemize}
+\end{proof}
+\end{document}

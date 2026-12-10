@@ -1,0 +1,730 @@
+\documentclass[11pt]{article}
+\usepackage[fleqn]{amsmath}
+\setlength{\mathindent}{1em}
+\usepackage{amssymb, amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem*{proposition*}{Proposition}
+\newcommand{\fit}[1]{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{#1}}
+\setlength{\parindent}{0pt}
+\providecommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\setlistdepth{20}\renewlist{itemize}{itemize}{20}\setlist[itemize]{label=\textbullet}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[colorlinks,linkcolor=blue]{hyperref}
+\newcounter{vnbref}
+\begin{document}
+\begin{center}{\Large\bfseries borel-calculus-exists}\end{center}
+
+\section*{Definitions}
+\noindent\emph{Notation.} These symbols are primitive, fixed by axioms and not by a definition: $\mathrm{Seg}(\alpha)$ is the segment of the ordinal $\alpha$, the set of the ordinals less than $\alpha$; $\operatorname{ord\text{-}lt}(\beta, \alpha)$ says that the ordinal $\beta$ is less than the ordinal $\alpha$; $\mathrm{Bij}(A, B)$ is the set of bijections from $A$ onto $B$; $\operatorname{power}(A)$ is the set of the subsets of $A$.
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:normed-field}\textbf{Structure definition \thevnbref} (\texttt{normed-field}).\;A normed field $s$ is a 7-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{carr}(s) = \operatorname{nth}(1, s)$, a carrier (\texttt{carriers}): $\operatorname{carr}(s) \in \mathbf{Set}$.
+\item $\operatorname{add}(s) = \operatorname{nth}(2, s)$, an operation (\texttt{op}): $\operatorname{add}(s) \in ((\operatorname{carr}(s) \times \operatorname{carr}(s)) \to \operatorname{carr}(s))$.
+\item $\operatorname{mul}(s) = \operatorname{nth}(3, s)$, an operation (\texttt{op}): $\operatorname{mul}(s) \in ((\operatorname{carr}(s) \times \operatorname{carr}(s)) \to \operatorname{carr}(s))$.
+\item $\operatorname{neg}(s) = \operatorname{nth}(4, s)$, an operation (\texttt{op}): $\operatorname{neg}(s) \in (\operatorname{carr}(s) \to \operatorname{carr}(s))$.
+\item $\operatorname{zero}(s) = \operatorname{nth}(5, s)$, a constant (\texttt{constant}): $\operatorname{zero}(s) \in \operatorname{carr}(s)$.
+\item $\operatorname{one}(s) = \operatorname{nth}(6, s)$, a constant (\texttt{constant}): $\operatorname{one}(s) \in \operatorname{carr}(s)$.
+\item $\operatorname{fnrm}(s) = \operatorname{nth}(7, s)$, an operation (\texttt{op}): $\operatorname{fnrm}(s) \in (\operatorname{carr}(s) \to \mathbb{R})$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}associative}(\operatorname{add}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}commutative}(\operatorname{add}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}identity}(\operatorname{add}(s), \operatorname{zero}(s), \operatorname{carr}(s))$
+\item $\operatorname{has\text{-}inverses}(\operatorname{add}(s), \operatorname{zero}(s), \operatorname{neg}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}associative}(\operatorname{mul}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}commutative}(\operatorname{mul}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}identity}(\operatorname{mul}(s), \operatorname{one}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}distributive}(\operatorname{add}(s), \operatorname{mul}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}norm}(\operatorname{fnrm}(s), \operatorname{add}(s), \operatorname{mul}(s), \operatorname{zero}(s), \operatorname{carr}(s))$
+\item $\neg (\operatorname{zero}(s) = \operatorname{one}(s))$
+\item
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall \operatorname{a\_} \in \operatorname{carr}(s). \\ \quad \neg (\operatorname{a\_} = \operatorname{zero}(s)) \Rightarrow \exists \operatorname{b\_} \in \operatorname{carr}(s).\; (\neg (\operatorname{b\_} = \operatorname{zero}(s)) \wedge (\operatorname{mul}(s)(\operatorname{a\_}, \operatorname{b\_}) = \operatorname{one}(s))) \end{array}
+\end{equation*}
+
+\end{itemize}
+The characteristic law (the axiom \texttt{is-normed-field}): $\operatorname{is\text{-}normed\text{-}field}(s)$ holds if and only if $\operatorname{length}(s) = 7$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:cc-normed-field}\label{vnb:borel-calculus-exists:cc-normed-field-def}\textbf{Definition \thevnbref} (\texttt{cc-normed-field}).\;
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{cc\text{-}normed\text{-}field} \\ =\; {[}\mathbb{C}, (\lambda {[}x, y] \in (\mathbb{C} \times \mathbb{C}).\; (x + y)), (\lambda {[}x, y] \in (\mathbb{C} \times \mathbb{C}).\; (x \cdot y)), (\lambda x \in \mathbb{C}.\; -x), 0, 1, (\lambda x \in \mathbb{C}.\; \operatorname{magnitude}(x))] \end{array}
+\end{equation*}
+
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:cc-is-normed-field}\textbf{Remark \thevnbref} (proposition \texttt{cc-is-normed-field}).\; $\operatorname{is\text{-}normed\text{-}field}(\operatorname{cc\text{-}normed\text{-}field})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ring}\textbf{Structure definition \thevnbref} (\texttt{ring}).\;A ring $s$ is a 6-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{carr}(s) = \operatorname{nth}(1, s)$, a carrier (\texttt{carriers}): $\operatorname{carr}(s) \in \mathbf{Set}$.
+\item $\operatorname{add}(s) = \operatorname{nth}(2, s)$, an operation (\texttt{op}): $\operatorname{add}(s) \in ((\operatorname{carr}(s) \times \operatorname{carr}(s)) \to \operatorname{carr}(s))$.
+\item $\operatorname{mul}(s) = \operatorname{nth}(3, s)$, an operation (\texttt{op}): $\operatorname{mul}(s) \in ((\operatorname{carr}(s) \times \operatorname{carr}(s)) \to \operatorname{carr}(s))$.
+\item $\operatorname{neg}(s) = \operatorname{nth}(4, s)$, an operation (\texttt{op}): $\operatorname{neg}(s) \in (\operatorname{carr}(s) \to \operatorname{carr}(s))$.
+\item $\operatorname{zero}(s) = \operatorname{nth}(5, s)$, a constant (\texttt{constant}): $\operatorname{zero}(s) \in \operatorname{carr}(s)$.
+\item $\operatorname{one}(s) = \operatorname{nth}(6, s)$, a constant (\texttt{constant}): $\operatorname{one}(s) \in \operatorname{carr}(s)$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}associative}(\operatorname{add}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}commutative}(\operatorname{add}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}identity}(\operatorname{add}(s), \operatorname{zero}(s), \operatorname{carr}(s))$
+\item $\operatorname{has\text{-}inverses}(\operatorname{add}(s), \operatorname{zero}(s), \operatorname{neg}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}associative}(\operatorname{mul}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}identity}(\operatorname{mul}(s), \operatorname{one}(s), \operatorname{carr}(s))$
+\item $\operatorname{is\text{-}distributive}(\operatorname{add}(s), \operatorname{mul}(s), \operatorname{carr}(s))$
+\end{itemize}
+The characteristic law (the axiom \texttt{is-ring}): $\operatorname{is\text{-}ring}(s)$ holds if and only if $\operatorname{length}(s) = 6$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:complex-inner-product-space}\textbf{Structure definition \thevnbref} (\texttt{complex-inner-product-space}).\;A complex inner product space $s$ is a 7-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{scal}(s) = \operatorname{nth}(1, s)$, a substructure (\texttt{substructure}): $\operatorname{is\text{-}ring}(\operatorname{scal}(s))$.
+\item $\operatorname{vec}(s) = \operatorname{nth}(2, s)$, a carrier (\texttt{carriers}): $\operatorname{vec}(s) \in \mathbf{Set}$.
+\item $\operatorname{vadd}(s) = \operatorname{nth}(3, s)$, an operation (\texttt{op}): $\operatorname{vadd}(s) \in ((\operatorname{vec}(s) \times \operatorname{vec}(s)) \to \operatorname{vec}(s))$.
+\item $\operatorname{vzero}(s) = \operatorname{nth}(4, s)$, a constant (\texttt{constant}): $\operatorname{vzero}(s) \in \operatorname{vec}(s)$.
+\item $\operatorname{vneg}(s) = \operatorname{nth}(5, s)$, an operation (\texttt{op}): $\operatorname{vneg}(s) \in (\operatorname{vec}(s) \to \operatorname{vec}(s))$.
+\item $\operatorname{act}(s) = \operatorname{nth}(6, s)$, an operation (\texttt{op}): $\operatorname{act}(s) \in ((\operatorname{carr}(\operatorname{scal}(s)) \times \operatorname{vec}(s)) \to \operatorname{vec}(s))$.
+\item $\langle\cdot,\cdot\rangle_{s} = \operatorname{nth}(7, s)$, an operation (\texttt{op}): $\langle\cdot,\cdot\rangle_{s} \in ((\operatorname{vec}(s) \times \operatorname{vec}(s)) \to \mathbb{C})$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}associative}(\operatorname{vadd}(s), \operatorname{vec}(s))$
+\item $\operatorname{is\text{-}commutative}(\operatorname{vadd}(s), \operatorname{vec}(s))$
+\item $\operatorname{is\text{-}identity}(\operatorname{vadd}(s), \operatorname{vzero}(s), \operatorname{vec}(s))$
+\item $\operatorname{has\text{-}inverses}(\operatorname{vadd}(s), \operatorname{vzero}(s), \operatorname{vneg}(s), \operatorname{vec}(s))$
+\item $\operatorname{scal}(s) = \operatorname{normed\text{-}field\text{-}as\text{-}commutative\text{-}ring}(\operatorname{cc\text{-}normed\text{-}field})$
+\item $\operatorname{carr}(\operatorname{scal}(s)) = \mathbb{C}$
+\item
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall \operatorname{r\_} \in \operatorname{carr}(\operatorname{scal}(s)), \operatorname{x\_}, \operatorname{y\_} \in \operatorname{vec}(s). \\ \quad \operatorname{act}(s)(\operatorname{r\_}, \operatorname{vadd}(s)(\operatorname{x\_}, \operatorname{y\_})) = \operatorname{vadd}(s)(\operatorname{act}(s)(\operatorname{r\_}, \operatorname{x\_}), \operatorname{act}(s)(\operatorname{r\_}, \operatorname{y\_})) \end{array}
+\end{equation*}
+
+\item
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall \operatorname{r\_}, \operatorname{s\_} \in \operatorname{carr}(\operatorname{scal}(s)), \operatorname{x\_} \in \operatorname{vec}(s). \\ \quad \operatorname{act}(s)(\operatorname{add}(\operatorname{scal}(s))(\operatorname{r\_}, \operatorname{s\_}), \operatorname{x\_}) = \operatorname{vadd}(s)(\operatorname{act}(s)(\operatorname{r\_}, \operatorname{x\_}), \operatorname{act}(s)(\operatorname{s\_}, \operatorname{x\_})) \end{array}
+\end{equation*}
+
+\item
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall \operatorname{r\_}, \operatorname{s\_} \in \operatorname{carr}(\operatorname{scal}(s)), \operatorname{x\_} \in \operatorname{vec}(s). \\ \quad \operatorname{act}(s)(\operatorname{mul}(\operatorname{scal}(s))(\operatorname{r\_}, \operatorname{s\_}), \operatorname{x\_}) = \operatorname{act}(s)(\operatorname{r\_}, \operatorname{act}(s)(\operatorname{s\_}, \operatorname{x\_})) \end{array}
+\end{equation*}
+
+\item $\forall \operatorname{x\_} \in \operatorname{vec}(s).\; (\operatorname{act}(s)(\operatorname{one}(\operatorname{scal}(s)), \operatorname{x\_}) = \operatorname{x\_})$
+\item
+\begin{equation*}
+\begin{array}{@{}l@{}} \forall \operatorname{x\_}, \operatorname{y\_}, \operatorname{z\_} \in \operatorname{vec}(s). \\ \quad \langle\cdot,\cdot\rangle_{s}(\operatorname{vadd}(s)(\operatorname{x\_}, \operatorname{y\_}), \operatorname{z\_}) = (\langle\cdot,\cdot\rangle_{s}(\operatorname{x\_}, \operatorname{z\_}) + \langle\cdot,\cdot\rangle_{s}(\operatorname{y\_}, \operatorname{z\_})) \end{array}
+\end{equation*}
+
+\item $\forall \operatorname{a\_} \in \mathbb{C}, \operatorname{x\_}, \operatorname{y\_} \in \operatorname{vec}(s).\; (\langle\cdot,\cdot\rangle_{s}(\operatorname{act}(s)(\operatorname{a\_}, \operatorname{x\_}), \operatorname{y\_}) = (\operatorname{a\_} \cdot \langle\cdot,\cdot\rangle_{s}(\operatorname{x\_}, \operatorname{y\_})))$
+\item $\forall \operatorname{x\_}, \operatorname{y\_} \in \operatorname{vec}(s).\; (\langle\cdot,\cdot\rangle_{s}(\operatorname{y\_}, \operatorname{x\_}) = \operatorname{conjugate}(\langle\cdot,\cdot\rangle_{s}(\operatorname{x\_}, \operatorname{y\_})))$
+\item $\forall \operatorname{x\_} \in \operatorname{vec}(s).\; (\langle\cdot,\cdot\rangle_{s}(\operatorname{x\_}, \operatorname{x\_}) \in \mathbb{R})$
+\item $\forall \operatorname{x\_} \in \operatorname{vec}(s).\; (0 \leq \langle\cdot,\cdot\rangle_{s}(\operatorname{x\_}, \operatorname{x\_}))$
+\item $\forall \operatorname{x\_} \in \operatorname{vec}(s).\; ((\langle\cdot,\cdot\rangle_{s}(\operatorname{x\_}, \operatorname{x\_}) = 0) \Leftrightarrow (\operatorname{x\_} = \operatorname{vzero}(s)))$
+\end{itemize}
+The characteristic law (the axiom \texttt{is-complex-inner-product-space}): $\operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(s)$ holds if and only if $\operatorname{length}(s) = 7$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:is-metric}\textbf{Definition \thevnbref} (\texttt{is-metric}).\;For all $\mathit{dst}$ and $\mathit{crr}$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}metric}(\mathit{dst}, \mathit{crr}) \\ \Leftrightarrow\; \forall u \in \mathit{crr}. \\ \quad \mathit{dst}(u, u) = 0 \wedge \\ \quad \forall v \in \mathit{crr}. \\ \quad \quad 0 \leq \mathit{dst}(u, v) \wedge \\ \quad \quad (\mathit{dst}(u, v) = 0) \Rightarrow (u = v) \wedge \\ \quad \quad \mathit{dst}(u, v) = \mathit{dst}(v, u) \wedge \\ \quad \quad \forall w \in \mathit{crr}.\; (\mathit{dst}(u, w) \leq (\mathit{dst}(u, v) + \mathit{dst}(v, w))) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:metric-space}\textbf{Structure definition \thevnbref} (\texttt{metric-space}).\;A metric space $s$ is a 2-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{pts}(s) = \operatorname{nth}(1, s)$, a carrier (\texttt{carriers}): $\operatorname{pts}(s) \in \mathbf{Set}$.
+\item $\operatorname{dist}(s) = \operatorname{nth}(2, s)$, an operation (\texttt{op}): $\operatorname{dist}(s) \in ((\operatorname{pts}(s) \times \operatorname{pts}(s)) \to \mathbb{R})$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}metric}(\operatorname{dist}(s), \operatorname{pts}(s))$
+\end{itemize}
+The characteristic law (the axiom \texttt{is-metric-space}): $\operatorname{is\text{-}metric\text{-}space}(s)$ holds if and only if $\operatorname{length}(s) = 2$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:is-complete}\textbf{Definition \thevnbref} (\texttt{is-complete}).\;For every $s$, 
+\begin{equation*}
+\operatorname{is\text{-}complete}(s) \Leftrightarrow (\operatorname{is\text{-}metric\text{-}space}(s) \wedge \forall f.\; (\operatorname{is\text{-}cauchy\text{-}seq}(s, f) \Rightarrow \operatorname{converges}(s, f)))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ip-metric-space}\textbf{Definition \thevnbref} (\texttt{ip-metric-space}).\;$\operatorname{ip\text{-}metric\text{-}space}(v) :=$ $\operatorname{nag\text{-}metric\text{-}space}(\operatorname{ip\text{-}normed\text{-}ag}(v))$
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ip-metric-space-is-metric-space}\textbf{Remark \thevnbref} (proposition \texttt{ip-metric-space-is-metric-space}).\;Suppose $v \text{ s.t. } \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v)$. Then $\operatorname{is\text{-}metric\text{-}space}(\operatorname{ip\text{-}metric\text{-}space}(v))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:is-hilbert-space}\textbf{Definition \thevnbref} (\texttt{is-hilbert-space}).\;For every $v$, 
+\begin{equation*}
+\operatorname{is\text{-}hilbert\text{-}space}(v) \Leftrightarrow (\operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge \operatorname{is\text{-}complete}(\operatorname{ip\text{-}metric\text{-}space}(v)))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:is-normal-el}\textbf{Definition \thevnbref} (\texttt{is-normal-el}).\;For all $a$ and $x$, 
+\begin{equation*}
+\operatorname{is\text{-}normal\text{-}el}(a, x) \Leftrightarrow ((x \in \operatorname{vec}(a)) \wedge (\cdot_{a}({}^{*_{a}}(x), x) = \cdot_{a}(x, {}^{*_{a}}(x))))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:complex-banach-algebra}\textbf{Structure definition \thevnbref} (\texttt{complex-banach-algebra}).\;A complex banach algebra $s$ is a complex normed algebra (a refinement: the same components, see the definition of \texttt{complex-normed-algebra}) that satisfies in addition the laws:
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}complete}(\operatorname{nag\text{-}metric\text{-}space}(\operatorname{cna\text{-}as\text{-}normed\text{-}ag}(s)))$
+\end{itemize}
+The characteristic law: $\operatorname{is\text{-}complex\text{-}banach\text{-}algebra}(s)$ holds if and only if $\operatorname{is\text{-}complex\text{-}normed\text{-}algebra}(s)$ and every law above holds.
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:unital-banach-algebra}\textbf{Structure definition \thevnbref} (\texttt{unital-banach-algebra}).\;An unital banach algebra $s$ is a 9-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{scal}(s) = \operatorname{nth}(1, s)$, a substructure (\texttt{substructure}): $\operatorname{is\text{-}ring}(\operatorname{scal}(s))$.
+\item $\operatorname{vec}(s) = \operatorname{nth}(2, s)$, a carrier (\texttt{carriers}): $\operatorname{vec}(s) \in \mathbf{Set}$.
+\item $\operatorname{vadd}(s) = \operatorname{nth}(3, s)$, an operation (\texttt{op}): $\operatorname{vadd}(s) \in ((\operatorname{vec}(s) \times \operatorname{vec}(s)) \to \operatorname{vec}(s))$.
+\item $\operatorname{vzero}(s) = \operatorname{nth}(4, s)$, a constant (\texttt{constant}): $\operatorname{vzero}(s) \in \operatorname{vec}(s)$.
+\item $\operatorname{vneg}(s) = \operatorname{nth}(5, s)$, an operation (\texttt{op}): $\operatorname{vneg}(s) \in (\operatorname{vec}(s) \to \operatorname{vec}(s))$.
+\item $\operatorname{act}(s) = \operatorname{nth}(6, s)$, an operation (\texttt{op}): $\operatorname{act}(s) \in ((\operatorname{carr}(\operatorname{scal}(s)) \times \operatorname{vec}(s)) \to \operatorname{vec}(s))$.
+\item $\operatorname{vnrm}(s) = \operatorname{nth}(7, s)$, an operation (\texttt{op}): $\operatorname{vnrm}(s) \in (\operatorname{vec}(s) \to \mathbb{R})$.
+\item $\cdot_{s} = \operatorname{nth}(8, s)$, an operation (\texttt{op}): $\cdot_{s} \in ((\operatorname{vec}(s) \times \operatorname{vec}(s)) \to \operatorname{vec}(s))$.
+\item $1_{s} = \operatorname{nth}(9, s)$, a constant (\texttt{constant}): $1_{s} \in \operatorname{vec}(s)$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}complex\text{-}banach\text{-}algebra}({[}\operatorname{scal}(s), \operatorname{vec}(s), \operatorname{vadd}(s), \operatorname{vzero}(s), \operatorname{vneg}(s), \operatorname{act}(s), \operatorname{vnrm}(s), \cdot_{s}])$
+\item $\operatorname{carr}(\operatorname{scal}(s)) = \mathbb{C}$
+\item $\forall \operatorname{x\_} \in \operatorname{vec}(s).\; (\cdot_{s}(1_{s}, \operatorname{x\_}) = \operatorname{x\_})$
+\item $\forall \operatorname{x\_} \in \operatorname{vec}(s).\; (\cdot_{s}(\operatorname{x\_}, 1_{s}) = \operatorname{x\_})$
+\item $\operatorname{vnrm}(s)(1_{s}) = 1$
+\end{itemize}
+The characteristic law (the axiom \texttt{is-unital-banach-algebra}): $\operatorname{is\text{-}unital\text{-}banach\text{-}algebra}(s)$ holds if and only if $\operatorname{length}(s) = 9$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:unital-involutive-banach-algebra}\textbf{Structure definition \thevnbref} (\texttt{unital-involutive-banach-algebra}).\;An unital involutive banach algebra $s$ is a 10-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{scal}(s) = \operatorname{nth}(1, s)$, a substructure (\texttt{substructure}): $\operatorname{is\text{-}ring}(\operatorname{scal}(s))$.
+\item $\operatorname{vec}(s) = \operatorname{nth}(2, s)$, a carrier (\texttt{carriers}): $\operatorname{vec}(s) \in \mathbf{Set}$.
+\item $\operatorname{vadd}(s) = \operatorname{nth}(3, s)$, an operation (\texttt{op}): $\operatorname{vadd}(s) \in ((\operatorname{vec}(s) \times \operatorname{vec}(s)) \to \operatorname{vec}(s))$.
+\item $\operatorname{vzero}(s) = \operatorname{nth}(4, s)$, a constant (\texttt{constant}): $\operatorname{vzero}(s) \in \operatorname{vec}(s)$.
+\item $\operatorname{vneg}(s) = \operatorname{nth}(5, s)$, an operation (\texttt{op}): $\operatorname{vneg}(s) \in (\operatorname{vec}(s) \to \operatorname{vec}(s))$.
+\item $\operatorname{act}(s) = \operatorname{nth}(6, s)$, an operation (\texttt{op}): $\operatorname{act}(s) \in ((\operatorname{carr}(\operatorname{scal}(s)) \times \operatorname{vec}(s)) \to \operatorname{vec}(s))$.
+\item $\operatorname{vnrm}(s) = \operatorname{nth}(7, s)$, an operation (\texttt{op}): $\operatorname{vnrm}(s) \in (\operatorname{vec}(s) \to \mathbb{R})$.
+\item $\cdot_{s} = \operatorname{nth}(8, s)$, an operation (\texttt{op}): $\cdot_{s} \in ((\operatorname{vec}(s) \times \operatorname{vec}(s)) \to \operatorname{vec}(s))$.
+\item $1_{s} = \operatorname{nth}(9, s)$, a constant (\texttt{constant}): $1_{s} \in \operatorname{vec}(s)$.
+\item ${}^{*_{s}} = \operatorname{nth}(10, s)$, an operation (\texttt{op}): ${}^{*_{s}} \in (\operatorname{vec}(s) \to \operatorname{vec}(s))$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}unital\text{-}banach\text{-}algebra}({[}\operatorname{scal}(s), \operatorname{vec}(s), \operatorname{vadd}(s), \operatorname{vzero}(s), \operatorname{vneg}(s), \operatorname{act}(s), \operatorname{vnrm}(s), \cdot_{s}, 1_{s}])$
+\item $\operatorname{carr}(\operatorname{scal}(s)) = \mathbb{C}$
+\item $\forall \operatorname{x\_}, \operatorname{y\_} \in \operatorname{vec}(s).\; ({}^{*_{s}}(\operatorname{vadd}(s)(\operatorname{x\_}, \operatorname{y\_})) = \operatorname{vadd}(s)({}^{*_{s}}(\operatorname{x\_}), {}^{*_{s}}(\operatorname{y\_})))$
+\item $\forall \operatorname{r\_} \in \mathbb{C}, \operatorname{x\_} \in \operatorname{vec}(s).\; ({}^{*_{s}}(\operatorname{act}(s)(\operatorname{r\_}, \operatorname{x\_})) = \operatorname{act}(s)(\operatorname{conjugate}(\operatorname{r\_}), {}^{*_{s}}(\operatorname{x\_})))$
+\item $\forall \operatorname{x\_} \in \operatorname{vec}(s).\; ({}^{*_{s}}({}^{*_{s}}(\operatorname{x\_})) = \operatorname{x\_})$
+\item $\forall \operatorname{x\_}, \operatorname{y\_} \in \operatorname{vec}(s).\; ({}^{*_{s}}(\cdot_{s}(\operatorname{x\_}, \operatorname{y\_})) = \cdot_{s}({}^{*_{s}}(\operatorname{y\_}), {}^{*_{s}}(\operatorname{x\_})))$
+\item $\forall \operatorname{x\_} \in \operatorname{vec}(s).\; (\operatorname{vnrm}(s)({}^{*_{s}}(\operatorname{x\_})) = \operatorname{vnrm}(s)(\operatorname{x\_}))$
+\end{itemize}
+The characteristic law (the axiom \texttt{is-unital-involutive-banach-algebra}): $\operatorname{is\text{-}unital\text{-}involutive\text{-}banach\text{-}algebra}(s)$ holds if and only if $\operatorname{length}(s) = 10$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:unital-c-star-algebra}\textbf{Structure definition \thevnbref} (\texttt{unital-c-star-algebra}).\;An unital c star algebra $s$ is a unital involutive banach algebra (a refinement: the same components, see the definition of \texttt{unital-involutive-banach-algebra}) that satisfies in addition the laws:
+\begin{itemize}[nosep]
+\item $\forall \operatorname{x\_} \in \operatorname{vec}(s).\; (\operatorname{vnrm}(s)(\cdot_{s}({}^{*_{s}}(\operatorname{x\_}), \operatorname{x\_})) = (\operatorname{vnrm}(s)(\operatorname{x\_}) \cdot \operatorname{vnrm}(s)(\operatorname{x\_})))$
+\end{itemize}
+The characteristic law: $\operatorname{is\text{-}unital\text{-}c\text{-}star\text{-}algebra}(s)$ holds if and only if $\operatorname{is\text{-}unital\text{-}involutive\text{-}banach\text{-}algebra}(s)$ and every law above holds.
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:bounded-ops}\textbf{Definition \thevnbref} (\texttt{bounded-ops}).\;$L({v}, {w}) :=$ $\{t \in (\operatorname{vec}(v) \to \operatorname{vec}(w)) : \operatorname{is\text{-}bounded\text{-}op}(v, w, t)\}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:bh-vadd}\textbf{Definition \thevnbref} (\texttt{bh-vadd}).\;$\operatorname{bh\text{-}vadd}(v) :=$ $(\lambda {[}s, t] \in (L({v}, {v}) \times L({v}, {v})).\; {s} + {t})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:bop-zero}\textbf{Definition \thevnbref} (\texttt{bop-zero}).\;$0 :=$ $(\lambda x \in \operatorname{vec}(v).\; \operatorname{vzero}(w))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:bh-vneg}\textbf{Definition \thevnbref} (\texttt{bh-vneg}).\;$\operatorname{bh\text{-}vneg}(v) :=$ $(\lambda t \in L({v}, {v}).\; -{t})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:bh-act}\textbf{Definition \thevnbref} (\texttt{bh-act}).\;$\operatorname{bh\text{-}act}(v) :=$ $(\lambda {[}c, t] \in (\mathbb{C} \times L({v}, {v})).\; {c}\,{t})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:bh-vnrm}\textbf{Definition \thevnbref} (\texttt{bh-vnrm}).\;$\operatorname{bh\text{-}vnrm}(v) :=$ $(\lambda t \in L({v}, {v}).\; \lVert {t} \rVert)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:bh-vmul}\textbf{Definition \thevnbref} (\texttt{bh-vmul}).\;$\operatorname{bh\text{-}vmul}(v) :=$ $(\lambda {[}s, t] \in (L({v}, {v}) \times L({v}, {v})).\; {s}{t})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:bop-id}\textbf{Definition \thevnbref} (\texttt{bop-id}).\;$1 :=$ $(\lambda x \in \operatorname{vec}(v).\; x)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:bh-vstar}\textbf{Definition \thevnbref} (\texttt{bh-vstar}).\;$\operatorname{bh\text{-}vstar}(v) :=$ $(\lambda t \in L({v}, {v}).\; {t}^{*})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:bh-algebra}\textbf{Definition \thevnbref} (\texttt{bh-algebra}).\;$L({v}) :=$
+\begin{equation*}
+{[}\operatorname{normed\text{-}field\text{-}as\text{-}commutative\text{-}ring}(\operatorname{cc\text{-}normed\text{-}field}), L({v}, {v}), \operatorname{bh\text{-}vadd}(v), 0, \operatorname{bh\text{-}vneg}(v), \operatorname{bh\text{-}act}(v), \operatorname{bh\text{-}vnrm}(v), \operatorname{bh\text{-}vmul}(v), 1, \operatorname{bh\text{-}vstar}(v)]
+\end{equation*}
+
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:bh-algebra-unital-c-star}\textbf{Remark \thevnbref} (proposition \texttt{bh-algebra-unital-c-star}).\;Suppose $v \text{ s.t. } \operatorname{is\text{-}hilbert\text{-}space}(v)$. If $\exists x \in \operatorname{vec}(v).\; \neg (x = \operatorname{vzero}(v))$, then  $\operatorname{is\text{-}unital\text{-}c\text{-}star\text{-}algebra}(L({v}))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:is-alg-hom}\textbf{Definition \thevnbref} (\texttt{is-alg-hom}).\;For all $a$, $b$ and $f$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}alg\text{-}hom}(a, b, f) \\ \Leftrightarrow\; f \in (\operatorname{vec}(a) \to \operatorname{vec}(b)) \wedge \\ \forall x, y \in \operatorname{vec}(a).\; (f(\operatorname{vadd}(a)(x, y)) = \operatorname{vadd}(b)(f(x), f(y))) \wedge \\ \forall z \in \mathbb{C}, x \in \operatorname{vec}(a).\; (f(\operatorname{act}(a)(z, x)) = \operatorname{act}(b)(z, f(x))) \wedge \\ \forall x, y \in \operatorname{vec}(a).\; (f(\cdot_{a}(x, y)) = \cdot_{b}(f(x), f(y))) \wedge \\ f(1_{a}) = 1_{b} \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:is-star-hom}\textbf{Definition \thevnbref} (\texttt{is-star-hom}).\;For all $a$, $b$ and $f$, 
+\begin{equation*}
+\operatorname{is\text{-}star\text{-}hom}(a, b, f) \Leftrightarrow (\operatorname{is\text{-}alg\text{-}hom}(a, b, f) \wedge \forall x \in \operatorname{vec}(a).\; (f({}^{*_{a}}(x)) = {}^{*_{b}}(f(x))))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:is-sigma-algebra}\textbf{Definition \thevnbref} (\texttt{is-sigma-algebra}).\;For all $\omega$ and $\mathit{ca}$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}sigma\text{-}algebra}(\omega, \mathit{ca}) \\ \Leftrightarrow\; \omega \in \mathbf{Set} \wedge \\ \mathit{ca} \subseteq \operatorname{power}(\omega) \wedge \\ \omega \in \mathit{ca} \wedge \\ \forall a \in \mathit{ca}.\; (\operatorname{complement\text{-}in}(\omega, a) \in \mathit{ca}) \wedge \\ \forall f \in (\mathbb{N} \to \mathit{ca}).\; (\operatorname{big\text{-}union}(n, \mathbb{N}, f(n)) \in \mathit{ca}) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:bmeas}\textbf{Definition \thevnbref} (\texttt{bmeas}).\;$M({\omega}) :=$
+\begin{equation*}
+\{f \in (\omega \to \mathbb{C}) : (\operatorname{is\text{-}complex\text{-}measurable\text{-}fn}(\omega, \mathit{ca}, f) \wedge \exists c \in \mathbb{R}.\; \forall x \in \omega.\; (\operatorname{magnitude}(f(x)) \leq c))\}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:meas-algebra}\textbf{Definition \thevnbref} (\texttt{meas-algebra}).\;$\operatorname{meas\text{-}algebra}(\omega, \mathit{ca}) :=$
+\begin{equation*}
+{[}\operatorname{normed\text{-}field\text{-}as\text{-}commutative\text{-}ring}(\operatorname{cc\text{-}normed\text{-}field}), M({\omega}), \operatorname{meas\text{-}vadd}(\omega, \mathit{ca}), \operatorname{meas\text{-}vzero}(\omega), \operatorname{meas\text{-}vneg}(\omega, \mathit{ca}), \operatorname{meas\text{-}act}(\omega, \mathit{ca}), \operatorname{meas\text{-}vnrm}(\omega, \mathit{ca}), \operatorname{meas\text{-}vmul}(\omega, \mathit{ca}), \operatorname{meas\text{-}vone}(\omega), \operatorname{meas\text{-}vstar}(\omega, \mathit{ca})]
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:is-complex-measure}\textbf{Definition \thevnbref} (\texttt{is-complex-measure}).\;For all $\omega$, $\mathit{ca}$ and $\nu$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}complex\text{-}measure}(\omega, \mathit{ca}, \nu) \\ \Leftrightarrow\; \operatorname{is\text{-}sigma\text{-}algebra}(\omega, \mathit{ca}) \wedge \\ \nu \in (\mathit{ca} \to \mathbb{C}) \wedge \\ \exists \mathit{cm}_{1}, \mathit{cm}_{2}, \mathit{cm}_{3}, \mathit{cm}_{4}. \\ \quad \operatorname{is\text{-}finite\text{-}measure}(\omega, \mathit{ca}, \mathit{cm}_{1}) \wedge \\ \quad \operatorname{is\text{-}finite\text{-}measure}(\omega, \mathit{ca}, \mathit{cm}_{2}) \wedge \\ \quad \operatorname{is\text{-}finite\text{-}measure}(\omega, \mathit{ca}, \mathit{cm}_{3}) \wedge \\ \quad \operatorname{is\text{-}finite\text{-}measure}(\omega, \mathit{ca}, \mathit{cm}_{4}) \wedge \\ \quad \forall a \in \mathit{ca}.\; (\nu(a) = ((\mathit{cm}_{1}(a) - \mathit{cm}_{2}(a)) + (+i \cdot (\mathit{cm}_{3}(a) - \mathit{cm}_{4}(a))))) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:spectral-measure}\textbf{Definition \thevnbref} (\texttt{spectral-measure}).\;$\operatorname{spectral\text{-}measure}(\omega, \mathit{ca}, v, f, i, a) :=$ $(\lambda \mathit{sma} \in \mathit{ca}.\; \langle\cdot,\cdot\rangle_{v}(f(\operatorname{indicator}(\omega, \mathit{sma}))(i), a))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:is-spectral-homomorphism}\textbf{Definition \thevnbref} (\texttt{is-spectral-homomorphism}).\;For all $\omega$, $\mathit{ca}$, $v$ and $f$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}spectral\text{-}homomorphism}(\omega, \mathit{ca}, v, f) \\ \Leftrightarrow\; \operatorname{is\text{-}sigma\text{-}algebra}(\omega, \mathit{ca}) \wedge \\ \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge \\ \operatorname{is\text{-}star\text{-}hom}(\operatorname{meas\text{-}algebra}(\omega, \mathit{ca}), L({v}), f) \wedge \\ \forall i, a \in \operatorname{vec}(v).\; \operatorname{is\text{-}complex\text{-}measure}(\omega, \mathit{ca}, \operatorname{spectral\text{-}measure}(\omega, \mathit{ca}, v, f, i, a)) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:is-invertible-el}\textbf{Definition \thevnbref} (\texttt{is-invertible-el}).\;For all $a$ and $x$, 
+\begin{equation*}
+\operatorname{is\text{-}invertible\text{-}el}(a, x) \Leftrightarrow ((x \in \operatorname{vec}(a)) \wedge \exists u \in \operatorname{vec}(a).\; ((\cdot_{a}(u, x) = 1_{a}) \wedge (\cdot_{a}(x, u) = 1_{a})))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:shift-el}\textbf{Definition \thevnbref} (\texttt{shift-el}).\;$\operatorname{shift\text{-}el}(a, z, x) :=$ $\operatorname{vadd}(a)(\operatorname{act}(a)(z, 1_{a}), \operatorname{vneg}(a)(x))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:spectrum}\textbf{Definition \thevnbref} (\texttt{spectrum}).\;$\sigma({x}) :=$ $\{z \in \mathbb{C} : \neg \operatorname{is\text{-}invertible\text{-}el}(a, \operatorname{shift\text{-}el}(a, z, x))\}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:cc-ms}\label{vnb:borel-calculus-exists:cc-ms-def}\textbf{Definition \thevnbref} (\texttt{cc-ms}).\; $\operatorname{cc\text{-}ms} = {[}\mathbb{C}, (\lambda {[}x, y] \in (\mathbb{C} \times \mathbb{C}).\; \operatorname{magnitude}(x - y))]$
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:cc-is-metric-space}\textbf{Remark \thevnbref} (proposition \texttt{cc-is-metric-space}).\; $\operatorname{is\text{-}metric\text{-}space}(\operatorname{cc\text{-}ms})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:top-space}\textbf{Structure definition \thevnbref} (\texttt{top-space}).\;A top space $s$ is a 2-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{pts}(s) = \operatorname{nth}(1, s)$, a carrier (\texttt{carriers}): $\operatorname{pts}(s) \in \mathbf{Set}$.
+\item $\operatorname{opens}(s) = \operatorname{nth}(2, s)$, a family of subsets (\texttt{family}): $\operatorname{opens}(s) \in \operatorname{power}(\operatorname{power}(\operatorname{pts}(s)))$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\emptyset \in \operatorname{opens}(s)$
+\item $\operatorname{pts}(s) \in \operatorname{opens}(s)$
+\item $\forall u, v \in \operatorname{opens}(s).\; ((u \cap v) \in \operatorname{opens}(s))$
+\item $\forall \mathit{fam} \in \mathbf{Set}.\; ((\mathit{fam} \subseteq \operatorname{opens}(s)) \Rightarrow (\operatorname{big\text{-}union}(u, \mathit{fam}, u) \in \operatorname{opens}(s)))$
+\end{itemize}
+The characteristic law (the axiom \texttt{is-top-space}): $\operatorname{is\text{-}top\text{-}space}(s)$ holds if and only if $\operatorname{length}(s) = 2$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:subspace-top}\textbf{Definition \thevnbref} (\texttt{subspace-top}).\;$\operatorname{subspace\text{-}top}(t, a) :=$ ${[}a, \{w \in \operatorname{power}(a) : \exists u \in \operatorname{opens}(t).\; (w = (u \cap a))\}]$
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:subspace-top-is-top-space}\textbf{Remark \thevnbref} (proposition \texttt{subspace-top-is-top-space}).\;Suppose $t \text{ s.t. } \operatorname{is\text{-}top\text{-}space}(t)$. Let $a \text{ be s.t. } (a \subseteq \operatorname{pts}(t))$. Then $\operatorname{is\text{-}top\text{-}space}(\operatorname{subspace\text{-}top}(t, a))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:is-open}\textbf{Definition \thevnbref} (\texttt{is-open}).\;For all $s$ and $u$, 
+\begin{equation*}
+\operatorname{is\text{-}open}(s, u) \Leftrightarrow (\operatorname{is\text{-}metric\text{-}space}(s) \wedge ((u \subseteq \operatorname{pts}(s)) \wedge \forall y \in u.\; \exists r.\; (\operatorname{pos\text{-}rr}(r) \wedge (\operatorname{ball}(s, y, r) \subseteq u))))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:metrizable-top-space}\textbf{Structure definition \thevnbref} (\texttt{metrizable-top-space}).\;A metrizable top space $s$ is a top space (a refinement: the same components, see the definition of \texttt{top-space}) that satisfies in addition the laws:
+\begin{itemize}[nosep]
+\item $\exists \mathit{md} \in \mathbf{Set}.\; (\operatorname{is\text{-}metric\text{-}space}(\mathit{md}) \wedge (s \simeq {[}\operatorname{pts}(\mathit{md}), \{u \in \operatorname{power}(\operatorname{pts}(\mathit{md})) : \operatorname{is\text{-}open}(\mathit{md}, u)\}]))$
+\end{itemize}
+The characteristic law: $\operatorname{is\text{-}metrizable\text{-}top\text{-}space}(s)$ holds if and only if $\operatorname{is\text{-}top\text{-}space}(s)$ and every law above holds.
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:metric-top}\textbf{Definition \thevnbref} (\texttt{metric-top}).\;$\operatorname{metric\text{-}top}(\mathit{md}) :=$ ${[}\operatorname{pts}(\mathit{md}), \{u \in \operatorname{power}(\operatorname{pts}(\mathit{md})) : \operatorname{is\text{-}open}(\mathit{md}, u)\}]$
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:metric-top-is-metrizable-top-space}\textbf{Remark \thevnbref} (proposition \texttt{metric-top-is-metrizable-top-space}).\;Suppose $m \text{ s.t. } \operatorname{is\text{-}metric\text{-}space}(m)$. Then $\operatorname{is\text{-}metrizable\text{-}top\text{-}space}(\operatorname{metric\text{-}top}(m))$
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:metric-top-is-top-space}\textbf{Remark \thevnbref} (proposition \texttt{metric-top-is-top-space}).\;Suppose $m \text{ s.t. } \operatorname{is\text{-}metric\text{-}space}(m)$. Then $\operatorname{is\text{-}top\text{-}space}(\operatorname{metric\text{-}top}(m))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:spec-top}\textbf{Definition \thevnbref} (\texttt{spec-top}).\;$\operatorname{spec\text{-}top}(a, x) :=$ $\operatorname{subspace\text{-}top}(\operatorname{metric\text{-}top}(\operatorname{cc\text{-}ms}), \sigma({x}))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:sigma-generated}\textbf{Definition \thevnbref} (\texttt{sigma-generated}).\;$\operatorname{sigma\text{-}generated}(\omega, \mathit{ce}) :=$
+\begin{equation*}
+\{a \in \operatorname{power}(\omega) : \forall b.\; (((b \in \operatorname{power}(\operatorname{power}(\omega))) \wedge (\operatorname{is\text{-}sigma\text{-}algebra}(\omega, b) \wedge (\mathit{ce} \subseteq b))) \Rightarrow (a \in b))\}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:zero-sets}\textbf{Definition \thevnbref} (\texttt{zero-sets}).\;$\mathcal{Z}({t}) :=$
+\begin{equation*}
+\{z \in \operatorname{power}(\operatorname{pts}(t)) : \exists f \in C_{\mathbb{R}}({t}).\; (z = \{x \in \operatorname{pts}(t) : (f(x) = 0)\})\}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:baire-sigma}\textbf{Definition \thevnbref} (\texttt{baire-sigma}).\;$\mathrm{Ba}({t}) :=$ $\operatorname{sigma\text{-}generated}(\operatorname{pts}(t), \mathcal{Z}({t}))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:commutative-c-star-algebra}\textbf{Structure definition \thevnbref} (\texttt{commutative-c-star-algebra}).\;A commutative c star algebra $s$ is a unital c star algebra (a refinement: the same components, see the definition of \texttt{unital-c-star-algebra}) that satisfies in addition the laws:
+\begin{itemize}[nosep]
+\item $\forall \operatorname{x\_}, \operatorname{y\_} \in \operatorname{vec}(s).\; (\cdot_{s}(\operatorname{x\_}, \operatorname{y\_}) = \cdot_{s}(\operatorname{y\_}, \operatorname{x\_}))$
+\end{itemize}
+The characteristic law: $\operatorname{is\text{-}commutative\text{-}c\text{-}star\text{-}algebra}(s)$ holds if and only if $\operatorname{is\text{-}unital\text{-}c\text{-}star\text{-}algebra}(s)$ and every law above holds.
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ccont}\textbf{Definition \thevnbref} (\texttt{ccont}).\;$C({t}) :=$ $\{f \in (\operatorname{pts}(t) \to \mathbb{C}) : \operatorname{is\text{-}hom\text{-}top\text{-}space}(t, \operatorname{metric\text{-}top}(\operatorname{cc\text{-}ms}), f)\}$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:card}\textbf{Definition \thevnbref} (\texttt{card}).\;$|a| :=$
+\begin{equation*}
+(\iota\, \alpha.\;((\alpha \in \mathrm{Ord}) \wedge (\exists \varphi.\; (\varphi \in \mathrm{Bij}(a, \mathrm{Seg}(\alpha))) \wedge \forall \beta.\; (\operatorname{ord\text{-}lt}(\beta, \alpha) \Rightarrow \neg \exists \psi.\; (\psi \in \mathrm{Bij}(a, \mathrm{Seg}(\beta)))))))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:is-compact-t}\textbf{Definition \thevnbref} (\texttt{is-compact-t}).\;For every $s$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}compact\text{-}t}(s) \\ \Leftrightarrow\; \operatorname{is\text{-}top\text{-}space}(s) \wedge \\ \forall c. \\ \quad \forall u \in c.\; (u \in \operatorname{opens}(s)) \Rightarrow  \\ \quad (\operatorname{big\text{-}union}(u, c, u) \simeq \operatorname{pts}(s)) \Rightarrow  \\ \quad \quad \exists f.\; ((f \subseteq c) \wedge ((|f| \in \mathbb{N}) \wedge (\operatorname{big\text{-}union}(u, f, u) \simeq \operatorname{pts}(s)))) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ccont-vadd}\textbf{Definition \thevnbref} (\texttt{ccont-vadd}).\;$\operatorname{ccont\text{-}vadd}(t) :=$ $(\lambda {[}f, g] \in (C({t}) \times C({t})).\; (\lambda p \in \operatorname{pts}(t).\; (f(p) + g(p))))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ccont-vzero}\textbf{Definition \thevnbref} (\texttt{ccont-vzero}).\;$\operatorname{ccont\text{-}vzero}(t) :=$ $(\lambda p \in \operatorname{pts}(t).\; 0)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ccont-vneg}\textbf{Definition \thevnbref} (\texttt{ccont-vneg}).\;$\operatorname{ccont\text{-}vneg}(t) :=$ $(\lambda f \in C({t}).\; (\lambda p \in \operatorname{pts}(t).\; -f(p)))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ccont-act}\textbf{Definition \thevnbref} (\texttt{ccont-act}).\;$\operatorname{ccont\text{-}act}(t) :=$ $(\lambda {[}c, f] \in (\mathbb{C} \times C({t})).\; (\lambda p \in \operatorname{pts}(t).\; (c \cdot f(p))))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ccont-vnrm}\textbf{Definition \thevnbref} (\texttt{ccont-vnrm}).\;$\operatorname{ccont\text{-}vnrm}(t) :=$ $(\lambda f \in C({t}).\; \lVert f \rVert_{\infty})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ccont-vmul}\textbf{Definition \thevnbref} (\texttt{ccont-vmul}).\;$\operatorname{ccont\text{-}vmul}(t) :=$ $(\lambda {[}f, g] \in (C({t}) \times C({t})).\; (\lambda p \in \operatorname{pts}(t).\; (f(p) \cdot g(p))))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ccont-vone}\textbf{Definition \thevnbref} (\texttt{ccont-vone}).\;$\operatorname{ccont\text{-}vone}(t) :=$ $(\lambda p \in \operatorname{pts}(t).\; 1)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ccont-vstar}\textbf{Definition \thevnbref} (\texttt{ccont-vstar}).\;$\operatorname{ccont\text{-}vstar}(t) :=$ $(\lambda f \in C({t}).\; (\lambda p \in \operatorname{pts}(t).\; \operatorname{conjugate}(f(p))))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ccont-algebra}\textbf{Definition \thevnbref} (\texttt{ccont-algebra}).\;$\operatorname{ccont\text{-}algebra}(t) :=$
+\begin{equation*}
+{[}\operatorname{normed\text{-}field\text{-}as\text{-}commutative\text{-}ring}(\operatorname{cc\text{-}normed\text{-}field}), C({t}), \operatorname{ccont\text{-}vadd}(t), \operatorname{ccont\text{-}vzero}(t), \operatorname{ccont\text{-}vneg}(t), \operatorname{ccont\text{-}act}(t), \operatorname{ccont\text{-}vnrm}(t), \operatorname{ccont\text{-}vmul}(t), \operatorname{ccont\text{-}vone}(t), \operatorname{ccont\text{-}vstar}(t)]
+\end{equation*}
+
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ccont-algebra-commutative-c-star}\textbf{Remark \thevnbref} (proposition \texttt{ccont-algebra-commutative-c-star}).\;Suppose $t \text{ s.t. } \operatorname{is\text{-}compact\text{-}t}(t)$. If $\exists p.\; (p \in \operatorname{pts}(t))$, then  $\operatorname{is\text{-}commutative\text{-}c\text{-}star\text{-}algebra}(\operatorname{ccont\text{-}algebra}(t))$
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ccont-algebra-unital-c-star}\textbf{Remark \thevnbref} (proposition \texttt{ccont-algebra-unital-c-star}).\;Suppose $t \text{ s.t. } \operatorname{is\text{-}compact\text{-}t}(t)$. If $\exists p.\; (p \in \operatorname{pts}(t))$, then  $\operatorname{is\text{-}unital\text{-}c\text{-}star\text{-}algebra}(\operatorname{ccont\text{-}algebra}(t))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:cfc}\textbf{Definition \thevnbref} (\texttt{cfc}).\;${f}({x}) :=$
+\begin{equation*}
+\varepsilon(\{y \in \operatorname{vec}(a) : (\operatorname{gelfand\text{-}transform}(a)(y) = \operatorname{compose}(f, \operatorname{gelfand\text{-}transform}(a)(x)))\})
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:sub-ucsa}\textbf{Definition \thevnbref} (\texttt{sub-ucsa}).\;$\operatorname{sub\text{-}ucsa}(b, s) :=$
+\begin{equation*}
+{[}\operatorname{normed\text{-}field\text{-}as\text{-}commutative\text{-}ring}(\operatorname{cc\text{-}normed\text{-}field}), s, (\lambda {[}u, v] \in (s \times s).\; \operatorname{vadd}(b)(u, v)), \operatorname{vzero}(b), (\lambda u \in s.\; \operatorname{vneg}(b)(u)), (\lambda {[}c, u] \in (\mathbb{C} \times s).\; \operatorname{act}(b)(c, u)), (\lambda u \in s.\; \operatorname{vnrm}(b)(u)), (\lambda {[}u, v] \in (s \times s).\; \cdot_{b}(u, v)), 1_{b}, (\lambda u \in s.\; {}^{*_{b}}(u))]
+\end{equation*}
+
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:sub-ucsa-commutative-c-star}\textbf{Remark \thevnbref} (proposition \texttt{sub-ucsa-commutative-c-star}).\;Suppose $b \text{ s.t. } \operatorname{is\text{-}unital\text{-}c\text{-}star\text{-}algebra}(b)$. Let $k \text{ be s.t. } \operatorname{is\text{-}closed\text{-}star\text{-}subalgebra\text{-}set}(b, k)$. If $\forall m, n \in k.\; (\cdot_{b}(m, n) = \cdot_{b}(n, m))$, then  $\operatorname{is\text{-}commutative\text{-}c\text{-}star\text{-}algebra}(\operatorname{sub\text{-}ucsa}(b, k))$
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:sub-ucsa-unital-c-star}\textbf{Remark \thevnbref} (proposition \texttt{sub-ucsa-unital-c-star}).\;Suppose $b \text{ s.t. } \operatorname{is\text{-}unital\text{-}c\text{-}star\text{-}algebra}(b)$. Let $k \text{ be s.t. } \operatorname{is\text{-}closed\text{-}star\text{-}subalgebra\text{-}set}(b, k)$. Then $\operatorname{is\text{-}unital\text{-}c\text{-}star\text{-}algebra}(\operatorname{sub\text{-}ucsa}(b, k))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:cstar-gen}\textbf{Definition \thevnbref} (\texttt{cstar-gen}).\;$\operatorname{cstar\text{-}gen}(a, x) :=$
+\begin{equation*}
+\operatorname{intersection\text{-}of}(\{s \in \operatorname{power}(\operatorname{vec}(a)) : (\operatorname{is\text{-}closed\text{-}star\text{-}subalgebra\text{-}set}(a, s) \wedge (x \in s))\})
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:cfc-n}\textbf{Definition \thevnbref} (\texttt{cfc-n}).\;$\operatorname{cfc\text{-}n}(b, x, f) :=$ ${f}({x})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:subspace-ms}\textbf{Definition \thevnbref} (\texttt{subspace-ms}).\;$\operatorname{subspace\text{-}ms}(s, a) :=$ ${[}a, (\lambda {[}u, v] \in (a \times a).\; \operatorname{dist}(s)(u, v))]$
+\par\smallskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:subspace-is-metric-space}\textbf{Remark \thevnbref} (proposition \texttt{subspace-is-metric-space}).\;Suppose $s \text{ s.t. } \operatorname{is\text{-}metric\text{-}space}(s)$. Let $a \text{ be s.t. } (a \subseteq \operatorname{pts}(s))$. Then $\operatorname{is\text{-}metric\text{-}space}(\operatorname{subspace\text{-}ms}(s, a))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:is-open-cover}\textbf{Definition \thevnbref} (\texttt{is-open-cover}).\;For all $s$ and $c$, 
+\begin{equation*}
+\operatorname{is\text{-}open\text{-}cover}(s, c) \Leftrightarrow (\operatorname{is\text{-}metric\text{-}space}(s) \wedge (\forall u \in c.\; \operatorname{is\text{-}open}(s, u) \wedge (\operatorname{big\text{-}union}(u, c, u) \simeq \operatorname{pts}(s))))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:is-compact}\textbf{Definition \thevnbref} (\texttt{is-compact}).\;For every $s$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}compact}(s) \\ \Leftrightarrow\; \operatorname{is\text{-}metric\text{-}space}(s) \wedge \\ \forall c \in \mathbf{Set}. \\ \quad \operatorname{is\text{-}open\text{-}cover}(s, c) \Rightarrow \exists f \in \mathbf{Set}.\; ((f \subseteq c) \wedge ((|f| \in \mathbb{N}) \wedge \operatorname{is\text{-}open\text{-}cover}(s, f))) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:rep-form}\textbf{Definition \thevnbref} (\texttt{rep-form}).\;$\operatorname{rep\text{-}form}(s, v, \mathit{hpi}, f, \xi, \eta) :=$
+\begin{equation*}
+\varepsilon(\{c \in \mathbb{C} : \operatorname{is\text{-}complex\text{-}measure\text{-}integral}(\operatorname{pts}(\operatorname{metric\text{-}top}(s)), \mathrm{Ba}({\operatorname{metric\text{-}top}(s)}), \operatorname{rep\text{-}measure}(s, v, \mathit{hpi}, \xi, \eta), f, c)\})
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ext-rep}\textbf{Definition \thevnbref} (\texttt{ext-rep}).\;$\operatorname{ext\text{-}rep}(s, v, \mathit{hpi}) :=$
+\begin{equation*}
+\begin{array}{@{}l@{}} (\lambda g \in M({\operatorname{pts}(\operatorname{metric\text{-}top}(s))}).\; \\ \quad \varepsilon(\{t \in L({v}, {v}) : \forall x, y \in \operatorname{vec}(v).\; (\operatorname{rep\text{-}form}(s, v, \mathit{hpi}, g, x, y) = \langle\cdot,\cdot\rangle_{v}(t(x), y))\})) \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:metric-space}\textbf{Structure definition \thevnbref} (\texttt{metric-space}).\;A metric space $s$ is a 2-tuple whose components are listed below.\par
+\begin{enumerate}[nosep]
+\item $\operatorname{pts}(s) = \operatorname{nth}(1, s)$, a carrier (\texttt{carriers}): $\operatorname{pts}(s) \in \mathbf{Set}$.
+\item $\operatorname{dist}(s) = \operatorname{nth}(2, s)$, an operation (\texttt{op}): $\operatorname{dist}(s) \in ((\operatorname{pts}(s) \times \operatorname{pts}(s)) \to \mathbb{R})$.
+\end{enumerate}
+The laws (the \texttt{property} and \texttt{law} clauses):
+\begin{itemize}[nosep]
+\item $\operatorname{is\text{-}metric}(\operatorname{dist}(s), \operatorname{pts}(s))$
+\end{itemize}
+The characteristic law (the axiom \texttt{is-metric-space}): $\operatorname{is\text{-}metric\text{-}space}(s)$ holds if and only if $\operatorname{length}(s) = 2$, every component has the typing listed with it, every law holds, and $s \in \mathbf{Set}$ (the structure is a set).
+
+\section*{Cited propositions and axioms}
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:bcs-ucsa-uiba}\textbf{Proposition \thevnbref} (\texttt{bcs-ucsa-uiba}).\;Suppose $a \text{ s.t. } \operatorname{is\text{-}unital\text{-}c\text{-}star\text{-}algebra}(a)$. Then $\operatorname{is\text{-}unital\text{-}involutive\text{-}banach\text{-}algebra}(a)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:cfc-n-star-hom}\textbf{Proposition \thevnbref} (\texttt{cfc-n-star-hom}).\;Suppose $b \text{ s.t. } \operatorname{is\text{-}unital\text{-}c\text{-}star\text{-}algebra}(b)$. Let $x \text{ be s.t. } \operatorname{is\text{-}normal\text{-}el}(b, x)$. Then
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}commutative\text{-}c\text{-}star\text{-}algebra}(\operatorname{ccont\text{-}algebra}(\operatorname{spec\text{-}top}(b, x))) \wedge \\ \operatorname{is\text{-}star\text{-}hom}(\operatorname{ccont\text{-}algebra}(\operatorname{spec\text{-}top}(b, x)), b, (\lambda f \in C({\operatorname{spec\text{-}top}(b, x)}).\; \operatorname{cfc\text{-}n}(b, x, f))) \wedge \\ (\lambda f \in C({\operatorname{spec\text{-}top}(b, x)}).\; \operatorname{cfc\text{-}n}(b, x, f))((\lambda z \in \sigma({x}).\; z)) = x \end{array}
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:spectrum-unfold}\textbf{Proposition \thevnbref} (\texttt{spectrum-unfold}).\;For all $a$ and $x$,  $(\sigma({x}) \simeq \{z \in \mathbb{C} : \neg \operatorname{is\text{-}invertible\text{-}el}(a, \operatorname{shift\text{-}el}(a, z, x))\})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:subset-def}\textbf{Axiom \thevnbref} (\texttt{subset-def}).\;For all $a$ and $b$,  $(a \subseteq b) \Leftrightarrow \forall x \in a.\; (x \in b)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:cc-msx64pts}\textbf{Definition \thevnbref} (\texttt{cc-ms@pts}).\; $(\operatorname{pts}(\operatorname{cc\text{-}ms}) \simeq \mathbb{C})$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:subspace-top-of-metric-top}\textbf{Proposition \thevnbref} (\texttt{subspace-top-of-metric-top}).\;Suppose $m \text{ s.t. } \operatorname{is\text{-}metric\text{-}space}(m)$. Let $a \text{ be s.t. } (a \subseteq \operatorname{pts}(m))$. Then
+\begin{equation*}
+(\operatorname{subspace\text{-}top}(\operatorname{metric\text{-}top}(m), a) \simeq \operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(m, a)))
+\end{equation*}
+
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:spec-top-unfold}\textbf{Proposition \thevnbref} (\texttt{spec-top-unfold}).\;For all $a$ and $x$,  $(\operatorname{spec\text{-}top}(a, x) \simeq \operatorname{subspace\text{-}top}(\operatorname{metric\text{-}top}(\operatorname{cc\text{-}ms}), \sigma({x})))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:subspace-pts}\textbf{Proposition \thevnbref} (\texttt{subspace-pts}).\;Let $s$ be arbitrary. Let $a \in \mathbf{Set}$. Then $(\operatorname{pts}(\operatorname{subspace\text{-}ms}(s, a)) \simeq a)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:metric-top-pts}\textbf{Proposition \thevnbref} (\texttt{metric-top-pts}).\;Suppose $s \text{ s.t. } \operatorname{is\text{-}metric\text{-}space}(s)$. Then $(\operatorname{pts}(\operatorname{metric\text{-}top}(s)) \simeq \operatorname{pts}(s))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:spec-top-compact}\textbf{Proposition \thevnbref} (\texttt{spec-top-compact}).\;Suppose $a \text{ s.t. } \operatorname{is\text{-}unital\text{-}involutive\text{-}banach\text{-}algebra}(a)$. Let $x \in \operatorname{vec}(a)$. Then $\operatorname{is\text{-}compact\text{-}t}(\operatorname{spec\text{-}top}(a, x))$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:metric-top-compact}\textbf{Proposition \thevnbref} (\texttt{metric-top-compact}).\;Suppose $m \text{ s.t. } \operatorname{is\text{-}metric\text{-}space}(m)$. Then $\operatorname{is\text{-}compact\text{-}t}(\operatorname{metric\text{-}top}(m)) \Leftrightarrow \operatorname{is\text{-}compact}(m)$
+\par\medskip\noindent\refstepcounter{vnbref}\label{vnb:borel-calculus-exists:ext-rep-spectral-homomorphism}\textbf{Proposition \thevnbref} (\texttt{ext-rep-spectral-homomorphism}).\;Suppose $s \text{ s.t. } \operatorname{is\text{-}metric\text{-}space}(s)$. If $\operatorname{is\text{-}compact}(s)$, then if $\exists x.\; (x \in \operatorname{pts}(s))$ then for every $v \text{ s.t. } \operatorname{is\text{-}hilbert\text{-}space}(v)$, for every $h \text{ s.t. } \operatorname{is\text{-}star\text{-}hom}(\operatorname{ccont\text{-}algebra}(\operatorname{metric\text{-}top}(s)), L({v}), h)$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}spectral\text{-}homomorphism}(\operatorname{pts}(\operatorname{metric\text{-}top}(s)), \mathrm{Ba}({\operatorname{metric\text{-}top}(s)}), v, \operatorname{ext\text{-}rep}(s, v, h)) \wedge \\ \forall f \in C({\operatorname{metric\text{-}top}(s)}).\; (\operatorname{ext\text{-}rep}(s, v, h)(f) = h(f)) \end{array}
+\end{equation*}
+
+\bigskip
+
+\section*{The main proposition}
+\begin{proposition*}[borel-calculus-exists]
+Suppose $v \text{ s.t. } \operatorname{is\text{-}hilbert\text{-}space}(v)$. If $\exists y \in \operatorname{vec}(v).\; \neg (y = \operatorname{vzero}(v))$, then for every $x \text{ s.t. } \operatorname{is\text{-}normal\text{-}el}(L({v}), x)$, 
+\begin{equation*}
+\begin{array}{@{}l@{}} \exists t. \\ \quad (\operatorname{is\text{-}spectral\text{-}homomorphism}(\operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x)), \mathrm{Ba}({\operatorname{spec\text{-}top}(L({v}), x)}), v, t) \wedge (t((\lambda z \in \sigma({x}).\; z)) = x)) \end{array}
+\end{equation*}
+
+\end{proposition*}
+
+\paragraph{Outline.} The proof states these claims, in order; 11 routine claims (typings, computations and direct instances of one result) are not listed.  Each is proved where it is stated below.
+\begin{itemize}
+\item \hyperlink{vnbclaim:borel-calculus-exists:2}{Claim 2} (steps 17--25): $\sigma({x}) \subseteq \mathbb{C}$
+\end{itemize}
+\begin{proof}
+{\small\emph{The numbers in the margin are step numbers of the full proof (\texttt{proof-tex}); a range such as 13--15 is several steps shown as one row.  A claim is proved by the indented rows under it.}}\par\smallskip
+\ifdefined\vnbstepw\else\newlength{\vnbstepw}\fi\settowidth{\vnbstepw}{\textbf{12--14}}%
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{1--4}] Steps 1--4 take the proposition apart: they introduce the variables and hypotheses of the statement and are not shown one by one.
+  \item[\textbf{5}] By \hyperref[vnb:borel-calculus-exists:bh-algebra-unital-c-star]{Proposition~\ref*{vnb:borel-calculus-exists:bh-algebra-unital-c-star}} (\emph{bh-algebra-unital-c-star}), instantiating its variables as $v := v$ (its hypotheses $\exists y \in \operatorname{vec}(v).\; \neg (y = \operatorname{vzero}(v))$ and $\operatorname{is\text{-}hilbert\text{-}space}(v)$ are in context), we obtain
+\begin{equation}\label{vnbeq:borel-calculus-exists:1}
+\operatorname{is\text{-}unital\text{-}c\text{-}star\text{-}algebra}(L({v}))
+\end{equation}
+
+  \item[\textbf{6}] By \hyperref[vnb:borel-calculus-exists:bcs-ucsa-uiba]{Proposition~\ref*{vnb:borel-calculus-exists:bcs-ucsa-uiba}} (\emph{bcs-ucsa-uiba}), instantiating its variables as $a := L({v})$ (its hypothesis $\operatorname{is\text{-}unital\text{-}c\text{-}star\text{-}algebra}(L({v}))\text{ \eqref{vnbeq:borel-calculus-exists:1}}$ is in context), we obtain
+\begin{equation}\label{vnbeq:borel-calculus-exists:2}
+\operatorname{is\text{-}unital\text{-}involutive\text{-}banach\text{-}algebra}(L({v}))
+\end{equation}
+
+  \item[\textbf{7}] \hypertarget{vnbclaim:borel-calculus-exists:1}{\textbf{Claim 1}} (proved in steps 8--10): $x \in \operatorname{vec}(L({v}))$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{8--10}] Unfolding \hyperref[vnb:borel-calculus-exists:is-normal-el]{Definition~\ref*{vnb:borel-calculus-exists:is-normal-el}} (\emph{is-normal-el}) in the hypothesis $\operatorname{is\text{-}normal\text{-}el}(L({v}), x)$ of the proposition, we get
+\begin{equation*}
+(x \in \operatorname{vec}(L({v}))) \wedge (\cdot_{L({v})}({}^{*_{L({v})}}(x), x) = \cdot_{L({v})}(x, {}^{*_{L({v})}}(x)))
+\end{equation*}
+  Claim 1 is its first conjunct.
+  \end{itemize}
+  \item[\textbf{11}] By \hyperref[vnb:borel-calculus-exists:cfc-n-star-hom]{Proposition~\ref*{vnb:borel-calculus-exists:cfc-n-star-hom}} (\emph{cfc-n-star-hom}), instantiating its variables as $b := L({v})$, $x := x$ (its hypotheses $\operatorname{is\text{-}normal\text{-}el}(L({v}), x)$ and $\operatorname{is\text{-}unital\text{-}c\text{-}star\text{-}algebra}(L({v}))\text{ \eqref{vnbeq:borel-calculus-exists:1}}$ are in context), we obtain
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}commutative\text{-}c\text{-}star\text{-}algebra}(\operatorname{ccont\text{-}algebra}(\operatorname{spec\text{-}top}(L({v}), x))) \wedge \\ \operatorname{is\text{-}star\text{-}hom}(\operatorname{ccont\text{-}algebra}(\operatorname{spec\text{-}top}(L({v}), x)), L({v}), (\lambda f \in C({\operatorname{spec\text{-}top}(L({v}), x)}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))) \wedge \\ (\lambda f \in C({\operatorname{spec\text{-}top}(L({v}), x)}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))((\lambda z \in \sigma({x}).\; z)) = x \end{array}
+\end{equation*}
+
+  \item[\textbf{12--14}] Hence 
+\begin{equation*}
+\begin{array}{@{}l@{}}
+\operatorname{is\text{-}commutative\text{-}c\text{-}star\text{-}algebra}(\operatorname{ccont\text{-}algebra}(\operatorname{spec\text{-}top}(L({v}), x))) \\
+(\lambda f \in C({\operatorname{spec\text{-}top}(L({v}), x)}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))((\lambda z \in \sigma({x}).\; z)) = x \\
+\operatorname{is\text{-}star\text{-}hom}(\operatorname{ccont\text{-}algebra}(\operatorname{spec\text{-}top}(L({v}), x)), L({v}), (\lambda f \in C({\operatorname{spec\text{-}top}(L({v}), x)}).\; \operatorname{cfc\text{-}n}(L({v}), x, f)))
+\end{array}
+\end{equation*}
+By \hyperref[vnb:borel-calculus-exists:spectrum-unfold]{Proposition~\ref*{vnb:borel-calculus-exists:spectrum-unfold}} (\emph{spectrum-unfold}), instantiating its variables as $a := L({v})$, $x := x$, we obtain
+\begin{equation}\label{vnbeq:borel-calculus-exists:5}
+(\sigma({x}) \simeq \{c \in \mathbb{C} : \neg \operatorname{is\text{-}invertible\text{-}el}(L({v}), \operatorname{shift\text{-}el}(L({v}), c, x))\})
+\end{equation}
+
+  \item[\textbf{15}] Clearly $\mathbb{C} \in \mathbf{Set}$.
+  \item[\textbf{16}] \hypertarget{vnbclaim:borel-calculus-exists:2}{\textbf{Claim 2}} (proved in steps 17--25): $\sigma({x}) \subseteq \mathbb{C}$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{17}] By \hyperref[vnb:borel-calculus-exists:subset-def]{Axiom~\ref*{vnb:borel-calculus-exists:subset-def}} (\emph{subset-def}), reduce to $\forall x \in \sigma({x}).\; (x \in \mathbb{C})$
+  \item[\textbf{18--19}] Suppose $x \in \sigma({x})$. \hypertarget{vnbclaim:borel-calculus-exists:3}{\textbf{Claim 3}} (proved in steps 20--22):
+\begin{equation*}
+(x \in \sigma({x})) \Rightarrow (x \in \{c \in \mathbb{C} : \neg \operatorname{is\text{-}invertible\text{-}el}(L({v}), \operatorname{shift\text{-}el}(L({v}), c, x))\})
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{20--22}] Substituting $\sigma({x}) = \{c \in \mathbb{C} : \neg \operatorname{is\text{-}invertible\text{-}el}(L({v}), \operatorname{shift\text{-}el}(L({v}), c, x))\}$ from \eqref{vnbeq:borel-calculus-exists:5}, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} (x \in \{c \in \mathbb{C} : \neg \operatorname{is\text{-}invertible\text{-}el}(L({v}), \operatorname{shift\text{-}el}(L({v}), c, x))\}) \Rightarrow  \\ \quad x \in \{c \in \mathbb{C} : \neg \operatorname{is\text{-}invertible\text{-}el}(L({v}), \operatorname{shift\text{-}el}(L({v}), c, x))\} \end{array}
+\end{equation*}
+  The implication is trivial.  This proves Claim 3.
+  \end{itemize}
+  \item[\textbf{23}] Since $x \in \sigma({x})$ holds, the implication gives $x \in \{c \in \mathbb{C} : \neg \operatorname{is\text{-}invertible\text{-}el}(L({v}), \operatorname{shift\text{-}el}(L({v}), c, x))\}$
+  \item[\textbf{24--25}] Membership in the separation gives the point in the set separated from, satisfying the condition.  The goal $x \in \mathbb{C}$ is now a hypothesis.  This proves Claim 2.
+  \end{itemize}
+  \item[\textbf{26--27}] Clearly $\sigma({x}) \in \mathbf{Set}$ and $\operatorname{is\text{-}metric\text{-}space}(\operatorname{cc\text{-}ms})$.
+  \item[\textbf{28}] By \hyperref[vnb:borel-calculus-exists:cc-msx64pts]{Definition~\ref*{vnb:borel-calculus-exists:cc-msx64pts}} (\emph{cc-ms@pts}), we obtain
+\begin{equation}\label{vnbeq:borel-calculus-exists:7}
+(\operatorname{pts}(\operatorname{cc\text{-}ms}) \simeq \mathbb{C})
+\end{equation}
+
+  \item[\textbf{29}] \hypertarget{vnbclaim:borel-calculus-exists:4}{\textbf{Claim 4}} (proved in steps 30--31): $\sigma({x}) \subseteq \operatorname{pts}(\operatorname{cc\text{-}ms})$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{30--31}] Substituting $\operatorname{pts}(\operatorname{cc\text{-}ms}) = \mathbb{C}$ from \eqref{vnbeq:borel-calculus-exists:7}, reduce to $\sigma({x}) \subseteq \mathbb{C}$  This is Claim 2.  This proves Claim 4.
+  \end{itemize}
+  \item[\textbf{32}] By \hyperref[vnb:borel-calculus-exists:subspace-top-of-metric-top]{Proposition~\ref*{vnb:borel-calculus-exists:subspace-top-of-metric-top}} (\emph{subspace-top-of-metric-top}), instantiating its variables as $m := \operatorname{cc\text{-}ms}$, $a := \sigma({x})$ (its hypotheses $\sigma({x}) \subseteq \operatorname{pts}(\operatorname{cc\text{-}ms})$ and $\operatorname{is\text{-}metric\text{-}space}(\operatorname{cc\text{-}ms})$ are in context), we obtain
+\begin{equation}\label{vnbeq:borel-calculus-exists:8}
+(\operatorname{subspace\text{-}top}(\operatorname{metric\text{-}top}(\operatorname{cc\text{-}ms}), \sigma({x})) \simeq \operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))))
+\end{equation}
+
+  \item[\textbf{33}] By \hyperref[vnb:borel-calculus-exists:spec-top-unfold]{Proposition~\ref*{vnb:borel-calculus-exists:spec-top-unfold}} (\emph{spec-top-unfold}), instantiating its variables as $a := L({v})$, $x := x$, we obtain
+\begin{equation}\label{vnbeq:borel-calculus-exists:9}
+(\operatorname{spec\text{-}top}(L({v}), x) \simeq \operatorname{subspace\text{-}top}(\operatorname{metric\text{-}top}(\operatorname{cc\text{-}ms}), \sigma({x})))
+\end{equation}
+
+  \item[\textbf{34}] \hypertarget{vnbclaim:borel-calculus-exists:5}{\textbf{Claim 5}} (proved in steps 35--37): $(\operatorname{spec\text{-}top}(L({v}), x) \simeq \operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))))$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{35}] Substituting $\operatorname{spec\text{-}top}(L({v}), x) = \operatorname{subspace\text{-}top}(\operatorname{metric\text{-}top}(\operatorname{cc\text{-}ms}), \sigma({x}))$ from \eqref{vnbeq:borel-calculus-exists:9}, reduce to
+\begin{equation*}
+(\operatorname{subspace\text{-}top}(\operatorname{metric\text{-}top}(\operatorname{cc\text{-}ms}), \sigma({x})) \simeq \operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))))
+\end{equation*}
+
+  \item[\textbf{36--37}] Substituting $\operatorname{subspace\text{-}top}(\operatorname{metric\text{-}top}(\operatorname{cc\text{-}ms}), \sigma({x})) = \operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))$ from \eqref{vnbeq:borel-calculus-exists:8}, reduce to
+\begin{equation*}
+(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))) \simeq \operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))))
+\end{equation*}
+  The goal
+\begin{equation*}
+(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))) \simeq \operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))))
+\end{equation*}
+ is established by reflexivity.  This proves Claim 5.
+  \end{itemize}
+  \item[\textbf{38}] By \hyperref[vnb:borel-calculus-exists:subspace-is-metric-space]{Proposition~\ref*{vnb:borel-calculus-exists:subspace-is-metric-space}} (\emph{subspace-is-metric-space}), instantiating its variables as $s := \operatorname{cc\text{-}ms}$, $a := \sigma({x})$ (its hypotheses $\sigma({x}) \subseteq \operatorname{pts}(\operatorname{cc\text{-}ms})$ and $\operatorname{is\text{-}metric\text{-}space}(\operatorname{cc\text{-}ms})$ are in context), we obtain
+\begin{equation}\label{vnbeq:borel-calculus-exists:10}
+\operatorname{is\text{-}metric\text{-}space}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))
+\end{equation}
+
+  \item[\textbf{39}] By \hyperref[vnb:borel-calculus-exists:subspace-pts]{Proposition~\ref*{vnb:borel-calculus-exists:subspace-pts}} (\emph{subspace-pts}), instantiating its variables as $s := \operatorname{cc\text{-}ms}$, $a := \sigma({x})$ (its hypothesis $\sigma({x}) \in \mathbf{Set}$ is in context), we obtain $(\operatorname{pts}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))) \simeq \sigma({x}))$
+  \item[\textbf{40}] By \hyperref[vnb:borel-calculus-exists:metric-top-pts]{Proposition~\ref*{vnb:borel-calculus-exists:metric-top-pts}} (\emph{metric-top-pts}), instantiating its variables as $s := \operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))$ (its hypothesis $\operatorname{is\text{-}metric\text{-}space}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))\text{ \eqref{vnbeq:borel-calculus-exists:10}}$ is in context), we obtain
+\begin{equation}\label{vnbeq:borel-calculus-exists:12}
+(\operatorname{pts}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))) \simeq \operatorname{pts}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))))
+\end{equation}
+
+  \item[\textbf{41}] By \hyperref[vnb:borel-calculus-exists:spec-top-compact]{Proposition~\ref*{vnb:borel-calculus-exists:spec-top-compact}} (\emph{spec-top-compact}), instantiating its variables as $a := L({v})$, $x := x$ (its hypotheses $x \in \operatorname{vec}(L({v}))$ and $\operatorname{is\text{-}unital\text{-}involutive\text{-}banach\text{-}algebra}(L({v}))\text{ \eqref{vnbeq:borel-calculus-exists:2}}$ are in context), we obtain
+\begin{equation}\label{vnbeq:borel-calculus-exists:13}
+\operatorname{is\text{-}compact\text{-}t}(\operatorname{spec\text{-}top}(L({v}), x))
+\end{equation}
+
+  \item[\textbf{42}] \hypertarget{vnbclaim:borel-calculus-exists:6}{\textbf{Claim 6}} (proved in steps 43--45):
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}compact\text{-}t}(\operatorname{spec\text{-}top}(L({v}), x)) \Rightarrow  \\ \quad \operatorname{is\text{-}compact\text{-}t}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{43--45}] Substituting $\operatorname{spec\text{-}top}(L({v}), x) = \operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}compact\text{-}t}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))) \Rightarrow  \\ \quad \operatorname{is\text{-}compact\text{-}t}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))) \end{array}
+\end{equation*}
+  The implication is trivial.  This proves Claim 6.
+  \end{itemize}
+  \item[\textbf{46}] Since \eqref{vnbeq:borel-calculus-exists:13} holds, the implication gives
+\begin{equation}\label{vnbeq:borel-calculus-exists:14}
+\operatorname{is\text{-}compact\text{-}t}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))))
+\end{equation}
+
+  \item[\textbf{47}] By \hyperref[vnb:borel-calculus-exists:metric-top-compact]{Proposition~\ref*{vnb:borel-calculus-exists:metric-top-compact}} (\emph{metric-top-compact}), instantiating its variables as $m := \operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))$ (its hypothesis $\operatorname{is\text{-}metric\text{-}space}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))\text{ \eqref{vnbeq:borel-calculus-exists:10}}$ is in context), we obtain
+\begin{equation*}
+\operatorname{is\text{-}compact\text{-}t}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))) \Leftrightarrow \operatorname{is\text{-}compact}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))
+\end{equation*}
+
+  \item[\textbf{48--49}] Hence 
+\begin{equation*}
+\begin{array}{@{}l@{}}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}compact}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))) \Rightarrow  \\ \quad \operatorname{is\text{-}compact\text{-}t}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))) \end{array} \\
+\begin{array}{@{}l@{}} \operatorname{is\text{-}compact\text{-}t}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))) \Rightarrow  \\ \quad \operatorname{is\text{-}compact}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))) \end{array}
+\end{array}
+\end{equation*}
+Since \eqref{vnbeq:borel-calculus-exists:14} holds, the implication gives
+\begin{equation}\label{vnbeq:borel-calculus-exists:16}
+\operatorname{is\text{-}compact}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))
+\end{equation}
+
+  \item[\textbf{50}] \hypertarget{vnbclaim:borel-calculus-exists:7}{\textbf{Claim 7}} (proved in steps 51--64): $\exists u.\; (u \in \operatorname{pts}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))))$
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{51}] Clearly $\exists p.\; (p \in \operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x)))$.
+  \item[\textbf{52--53}] Hence $p \in \operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x))$. \hypertarget{vnbclaim:borel-calculus-exists:8}{\textbf{Claim 8}} (proved in steps 54--56):
+\begin{equation*}
+(p \in \operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x))) \Rightarrow (p \in \operatorname{pts}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))))
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{54--56}] Substituting $\operatorname{spec\text{-}top}(L({v}), x) = \operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} (p \in \operatorname{pts}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))))) \Rightarrow  \\ \quad p \in \operatorname{pts}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))) \end{array}
+\end{equation*}
+  The implication is trivial.  This proves Claim 8.
+  \end{itemize}
+  \item[\textbf{57}] Since $p \in \operatorname{pts}(\operatorname{spec\text{-}top}(L({v}), x))$ holds, the implication gives
+\begin{equation}\label{vnbeq:borel-calculus-exists:17}
+p \in \operatorname{pts}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))))
+\end{equation}
+
+  \item[\textbf{58}] \hypertarget{vnbclaim:borel-calculus-exists:9}{\textbf{Claim 9}} (proved in steps 59--61):
+\begin{equation*}
+\begin{array}{@{}l@{}} (p \in \operatorname{pts}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))))) \Rightarrow  \\ \quad p \in \operatorname{pts}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{59--61}] Substituting $\operatorname{pts}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))) = \operatorname{pts}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))$ from \eqref{vnbeq:borel-calculus-exists:12}, reduce to
+\begin{equation*}
+(p \in \operatorname{pts}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))) \Rightarrow (p \in \operatorname{pts}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))))
+\end{equation*}
+  The implication is trivial.  This proves Claim 9.
+  \end{itemize}
+  \item[\textbf{62}] Since \eqref{vnbeq:borel-calculus-exists:17} holds, the implication gives
+\begin{equation}\label{vnbeq:borel-calculus-exists:18}
+p \in \operatorname{pts}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))
+\end{equation}
+
+  \item[\textbf{63--64}] Take $u :=$ $p$.  The goal $p \in \operatorname{pts}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))$ is \eqref{vnbeq:borel-calculus-exists:18}, obtained in step 62.  This proves Claim 7.
+  \end{itemize}
+  \item[\textbf{65}] \hypertarget{vnbclaim:borel-calculus-exists:10}{\textbf{Claim 10}} (proved in steps 66--68):
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}star\text{-}hom}(\operatorname{ccont\text{-}algebra}(\operatorname{spec\text{-}top}(L({v}), x)), L({v}), (\lambda f \in C({\operatorname{spec\text{-}top}(L({v}), x)}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))) \Rightarrow  \\ \quad \operatorname{is\text{-}star\text{-}hom}(\operatorname{ccont\text{-}algebra}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))), L({v}), \\ \quad \quad (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{66--68}] Substituting $\operatorname{spec\text{-}top}(L({v}), x) = \operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}star\text{-}hom}(\operatorname{ccont\text{-}algebra}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))), L({v}), \\ \quad (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))) \Rightarrow \\ \quad \operatorname{is\text{-}star\text{-}hom}(\operatorname{ccont\text{-}algebra}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))), L({v}), \\ \quad \quad (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))) \end{array}
+\end{equation*}
+  The implication is trivial.  This proves Claim 10.
+  \end{itemize}
+  \item[\textbf{69}] Since
+\begin{equation*}
+\operatorname{is\text{-}star\text{-}hom}(\operatorname{ccont\text{-}algebra}(\operatorname{spec\text{-}top}(L({v}), x)), L({v}), (\lambda f \in C({\operatorname{spec\text{-}top}(L({v}), x)}).\; \operatorname{cfc\text{-}n}(L({v}), x, f)))
+\end{equation*}
+ holds, the implication gives
+\begin{equation}\label{vnbeq:borel-calculus-exists:19}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}star\text{-}hom}(\operatorname{ccont\text{-}algebra}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))), L({v}), \\ \quad (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))) \end{array}
+\end{equation}
+
+  \item[\textbf{70}] \hypertarget{vnbclaim:borel-calculus-exists:11}{\textbf{Claim 11}} (proved in steps 71--73):
+\begin{equation*}
+\begin{array}{@{}l@{}} ((\lambda f \in C({\operatorname{spec\text{-}top}(L({v}), x)}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))((\lambda z \in \sigma({x}).\; z)) = x) \Rightarrow  \\ \quad (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))((\lambda z \in \sigma({x}).\; z)) = x \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{71--73}] Substituting $\operatorname{spec\text{-}top}(L({v}), x) = \operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} ((\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))((\lambda z \in \sigma({x}).\; z)) = x) \Rightarrow  \\ \quad (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))((\lambda z \in \sigma({x}).\; z)) = x \end{array}
+\end{equation*}
+  The implication is trivial.  This proves Claim 11.
+  \end{itemize}
+  \item[\textbf{74}] Since
+\begin{equation*}
+(\lambda f \in C({\operatorname{spec\text{-}top}(L({v}), x)}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))((\lambda z \in \sigma({x}).\; z)) = x
+\end{equation*}
+ holds, the implication gives
+\begin{equation}\label{vnbeq:borel-calculus-exists:20}
+(\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))((\lambda z \in \sigma({x}).\; z)) = x
+\end{equation}
+
+  \item[\textbf{75}] Clearly $(\lambda z \in \sigma({x}).\; z) \in C({\operatorname{spec\text{-}top}(L({v}), x)})$.
+  \item[\textbf{76}] \hypertarget{vnbclaim:borel-calculus-exists:12}{\textbf{Claim 12}} (proved in steps 77--79):
+\begin{equation*}
+\begin{array}{@{}l@{}} ((\lambda z \in \sigma({x}).\; z) \in C({\operatorname{spec\text{-}top}(L({v}), x)})) \Rightarrow  \\ \quad (\lambda z \in \sigma({x}).\; z) \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}) \end{array}
+\end{equation*}
+
+  \begin{itemize}[align=left, labelindent=0pt, labelwidth=\vnbstepw, labelsep=0.8em, leftmargin=!, itemsep=4pt, parsep=1pt]
+  \item[\textbf{77--79}] Substituting $\operatorname{spec\text{-}top}(L({v}), x) = \operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} ((\lambda z \in \sigma({x}).\; z) \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))})) \Rightarrow  \\ \quad (\lambda z \in \sigma({x}).\; z) \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}) \end{array}
+\end{equation*}
+  The implication is trivial.  This proves Claim 12.
+  \end{itemize}
+  \item[\textbf{80}] Since $(\lambda z \in \sigma({x}).\; z) \in C({\operatorname{spec\text{-}top}(L({v}), x)})$ holds, the implication gives $(\lambda z \in \sigma({x}).\; z) \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))})$
+  \item[\textbf{81}] By \hyperref[vnb:borel-calculus-exists:ext-rep-spectral-homomorphism]{Proposition~\ref*{vnb:borel-calculus-exists:ext-rep-spectral-homomorphism}} (\emph{ext-rep-spectral-homomorphism}), instantiating its variables as $s := \operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x}))$, $v := v$, $h := (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))$ (its 5 hypotheses are in context, among them \eqref{vnbeq:borel-calculus-exists:19}, \eqref{vnbeq:borel-calculus-exists:16} and \eqref{vnbeq:borel-calculus-exists:10}), we obtain
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}spectral\text{-}homomorphism}(\operatorname{pts}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))), \\ \quad \mathrm{Ba}({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}), v, \\ \quad \operatorname{ext\text{-}rep}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})), v, (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f)))) \wedge \\ \forall w \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}). \\ \quad \operatorname{ext\text{-}rep}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})), v, (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f)))(w) \\ \quad =\; (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))(w) \end{array}
+\end{equation*}
+
+  \item[\textbf{82--83}] Hence 
+\begin{equation*}
+\begin{array}{@{}l@{}}
+\begin{array}{@{}l@{}} \forall w \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}). \\ \quad \operatorname{ext\text{-}rep}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})), v, (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f)))(w) \\ \quad =\; (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))(w) \end{array} \\
+\begin{array}{@{}l@{}} \operatorname{is\text{-}spectral\text{-}homomorphism}(\operatorname{pts}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))), \\ \quad \mathrm{Ba}({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}), v, \\ \quad \operatorname{ext\text{-}rep}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})), v, (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f)))) \end{array}
+\end{array}
+\end{equation*}
+Take $t :=$
+\begin{equation*}
+\operatorname{ext\text{-}rep}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})), v, (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f)))
+\end{equation*}
+
+  \item[\textbf{84--86}] Substituting $\operatorname{spec\text{-}top}(L({v}), x) = \operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))$, reduce to
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}spectral\text{-}homomorphism}(\operatorname{pts}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))), \\ \quad \mathrm{Ba}({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}), v, \\ \quad \operatorname{ext\text{-}rep}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})), v, (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f)))) \wedge \\ \operatorname{ext\text{-}rep}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})), v, (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f)))((\lambda z \in \sigma({x}).\; z)) \\ =\; x \end{array}
+\end{equation*}
+  The goal
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{is\text{-}spectral\text{-}homomorphism}(\operatorname{pts}(\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))), \\ \quad \mathrm{Ba}({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}), v, \\ \quad \operatorname{ext\text{-}rep}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})), v, (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f)))) \end{array}
+\end{equation*}
+ was obtained in step 82.
+  \item[\textbf{87}] Instantiate the hypothesis:
+\begin{equation*}
+\begin{array}{@{}l@{}} \operatorname{ext\text{-}rep}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})), v, (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f)))((\lambda z \in \sigma({x}).\; z)) \\ =\; (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))((\lambda z \in \sigma({x}).\; z)) \end{array}
+\end{equation*}
+
+  \item[\textbf{88--89}] Substituting $\operatorname{ext\text{-}rep}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})), v, (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f)))((\lambda z \in \sigma({x}).\; z)) = (\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))((\lambda z \in \sigma({x}).\; z))$, reduce to
+\begin{equation*}
+(\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))((\lambda z \in \sigma({x}).\; z)) = x
+\end{equation*}
+  The goal
+\begin{equation*}
+(\lambda f \in C({\operatorname{metric\text{-}top}(\operatorname{subspace\text{-}ms}(\operatorname{cc\text{-}ms}, \sigma({x})))}).\; \operatorname{cfc\text{-}n}(L({v}), x, f))((\lambda z \in \sigma({x}).\; z)) = x
+\end{equation*}
+ is \eqref{vnbeq:borel-calculus-exists:20}, obtained in step 74.
+\end{itemize}
+\end{proof}
+\end{document}
