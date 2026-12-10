@@ -85,10 +85,12 @@ for f in order:
         if os.path.exists(dst) and open(src, 'rb').read() == open(dst, 'rb').read():
             same += 1; continue
         copied += 1
+        print('exam-slice-merge: rewritten %s (slice %d)' % (f, owner[f]))   # USER 12-10 "measure it": name every rewrite
         if not a.dry_run:
             os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(src, dst + '.tmp'); os.replace(dst + '.tmp', dst)
     elif os.path.exists(dst):
         deleted += 1
+        print('exam-slice-merge: deleted %s' % f)
         if not a.dry_run: os.remove(dst)
 print('exam-slice-merge: certificates: %d unchanged, %d rewritten, %d deleted (%d theorems)' % (same, copied, deleted, len(thm_owner)))
 
