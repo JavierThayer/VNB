@@ -410,6 +410,31 @@ graph unchanged.  The same operation is recorded, once per term, by the
 procedure behind \texttt{apply-thm}, which cites a theorem and then
 instantiates it at a list of terms (\texttt{pi-spec!}).
 
+\paragraph{The side condition does not depend on the body.}
+\index{forall-elim@\texttt{forall-elim}!definedness hypothesis}
+The operation has one form for every universal formula.  Whether it
+posts $\Gamma \Longrightarrow t = t$ depends only on $\Gamma$ and $t$,
+never on $B$.  Take the theorem $\forall x.\; x == x$, which is true.
+Instantiated at $\mathtt{recip}(0)$, it posts the leaf
+$\mathtt{recip}(0) = \mathtt{recip}(0)$, which no proof closes, because
+$\mathtt{recip}(0)$ does not denote and $=$ is strict.  The instance
+$\mathtt{recip}(0) == \mathtt{recip}(0)$ is nevertheless true: a
+quasi-equation holds between two terms that do not denote.  It is
+proved by \texttt{qrfl}, which closes $t == t$ for every term $t$ with
+no condition, and not by instantiating the universal.
+
+The rule is blind to $B$ by design.  A variable ranges over objects, so
+a universal formula speaks only of terms that denote.  For the theorem
+$\forall x.\; x = x$, an instance at a term that does not denote would
+be false.  Telling the safe bodies from the unsafe ones would require
+reading $B$ semantically, and a kernel operation reads only the shape
+of its hypotheses.
+
+A macete is different.  The rewrite of \texttt{mac} and the unfolding
+of a \texttt{def-functoid} instantiate their schema variables at any
+term and owe nothing (design specification DS-34), because each
+rewrites by a quasi-equation.
+
 \subsubsection*{\texttt{assumption}: the goal is already in the context
   (command \texttt{ass})}
 

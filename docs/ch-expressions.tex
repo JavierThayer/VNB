@@ -374,8 +374,10 @@ Two kernel operations need definedness and consult the certificate:
   $\forall x.\, p$ only for a term $t$ that denotes.  When the
   certificate declines, it leaves $t = t$ as an open goal, to be closed
   by a typing fact.  Without that goal the rule would prove
-  $\mathtt{recip}(0) = \mathtt{recip}(0)$.  The policy is stated in
-  \texttt{docs/definedness-instantiation-2026-09-18.md}.
+  $\mathtt{recip}(0) = \mathtt{recip}(0)$.  The goal is posted
+  whatever the universal says, even for the true
+  $\forall x.\; x == x$ (Section~\ref{kop:forall-elim}).  The policy is
+  stated in \texttt{docs/definedness-instantiation-2026-09-18.md}.
 \end{itemize}
 
 \subsection{How it can fail}
