@@ -75,6 +75,49 @@ def cert(d, f): return os.path.join(d, 'certificates', f + '.cert')
 def names_in(p):
     with open(p, errors='replace') as fh:
         return [l[1:].split(' ', 1)[0] for l in fh if l.startswith('(') and not l.startswith('(vnb-certificate-file')]
+# ---- USER 12-11 "detect now" (CFLAP option c): flag a certificate rewrite that changes ONLY `uses' fields
+def sx_parse(text):
+    """Minimal s-expression reader for certificate records: lists, strings, atoms."""
+    out, stack, i, n = [], [], 0, len(text)
+    cur = out
+    while i < n:
+        c = text[i]
+        if c == ';':
+            while i < n and text[i] != '\n': i += 1
+        elif c == '(':
+            stack.append(cur); new = []; cur.append(new); cur = new; i += 1
+        elif c == ')':
+            cur = stack.pop(); i += 1
+        elif c == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == '\\' else 1
+            cur.append(text[i:j + 1]); i = j + 1
+        elif c.isspace():
+            i += 1
+        else:
+            j = i
+            while j < n and not text[j].isspace() and text[j] not in '()";': j += 1
+            cur.append(text[i:j]); i = j
+    return out
+def strip_uses(rec):
+    return [x for x in rec if not (isinstance(x, list) and x and x[0] == 'uses')]
+def uses_only_change(old_path, new_path):
+    """None if anything besides `uses' differs; else the record names whose `uses' changed."""
+    try:
+        old = sx_parse(open(old_path, errors='replace').read())
+        new = sx_parse(open(new_path, errors='replace').read())
+    except Exception:
+        return None
+    if len(old) != len(new): return None
+    names = []
+    for a, b in zip(old, new):
+        if a == b: continue
+        if strip_uses(a) != strip_uses(b): return None
+        names.append(a[0] if a and isinstance(a[0], str) else '?')
+    return names
+uses_only = 0
+
 copied = deleted = same = 0
 thm_owner = {}
 thm_file = {}           # theorem -> position of its file in the load list
@@ -86,6 +129,10 @@ for f in order:
             same += 1; continue
         copied += 1
         print('exam-slice-merge: rewritten %s (slice %d)' % (f, owner[f]))   # USER 12-10 "measure it": name every rewrite
+        uo = uses_only_change(dst, src) if os.path.exists(dst) else None
+        if uo is not None:
+            uses_only += 1
+            print('exam-slice-merge: uses-only %s: %s' % (f, ' '.join(uo)))
         if not a.dry_run:
             os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(src, dst + '.tmp'); os.replace(dst + '.tmp', dst)
     elif os.path.exists(dst):
@@ -93,6 +140,7 @@ for f in order:
         print('exam-slice-merge: deleted %s' % f)
         if not a.dry_run: os.remove(dst)
 print('exam-slice-merge: certificates: %d unchanged, %d rewritten, %d deleted (%d theorems)' % (same, copied, deleted, len(thm_owner)))
+print('exam-slice-merge: certificates rewritten for uses only: %d (a load-order flap, CFLAP; the record is otherwise unchanged)' % uses_only)
 
 # ---------------------------------------------------------------- 3. core pages
 def page_name(fn): return fn[:-len('.core.gz')].replace('%2F', '/')
