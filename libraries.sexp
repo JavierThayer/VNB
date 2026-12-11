@@ -325,6 +325,8 @@
     "structure-library/group-zpow-vocab"   ; wave 2026-10-26/27
     "theorem-library/group-zpow"   ; wave 2026-10-26/27
     "theorem-library/group-cosets"   ; wave 2026-10-26/27
+    "structure-library/qgrp-vocab"   ; INTEG-1210 QGRP
+    "theorem-library/qgrp-laws"   ; INTEG-1210 QGRP
     "theorem-library/cyclic-product"   ; wave 2026-10-26/27
     "theorem-library/group-family-product"   ; wave 2026-10-26/27
     
@@ -446,6 +448,7 @@
     
     "structure-library/qag-vocab"   ; wave-2 2026-10-30
     "theorem-library/qag-laws"   ; wave-2 2026-10-30
+    "theorem-library/qgrp-bridge"   ; INTEG-1210 QGRP
     
     "theorem-library/ccr-adj-unit"   ; wave 2026-11-09/10
     "structure-library/ring-pow-vocab"   ; wave 2026-11-09/10
@@ -1051,6 +1054,14 @@
     "structure-library/fb4-vocab"   ; FT3 2026-12-07 FT-BUMP4
     "theorem-library/fjm-cont"   ; FT3 2026-12-07 FT-JMEAS
     "structure-library/fx3-vocab"   ; FT3 2026-12-07 FT-EX3
+    "structure-library/mbk-vocab"   ; INTEG-1210 M67
+    "theorem-library/mbk-bridge"   ; INTEG-1210 M67
+    "structure-library/mbo-vocab"   ; INTEG-1210 M67
+    "theorem-library/mbo-proper"   ; INTEG-1210 M67
+    "structure-library/mmj-ultrafilter-vocab"   ; INTEG-1210 M67
+    "theorem-library/mmj-ultrafilter"   ; INTEG-1210 M67
+    "structure-library/mcb-cc-vocab"   ; INTEG-1210 M67
+    "theorem-library/mcb-cc-fns"   ; INTEG-1210 M67
     ))
 
 (library complex-analysis
@@ -1243,6 +1254,61 @@
     "theorem-library/fb2-line"   ; FT3 2026-12-07 FT-BUMP2
     "theorem-library/fb3-line"   ; FT3 2026-12-07 FT-BUMP3
     "theorem-library/fjm-cexp"   ; FT3 2026-12-07 FT-JMEAS
+    "structure-library/ca4-vocab"   ; INTEG-1210 ELLTH-R0b
+    "theorem-library/ca4-poles-countable"   ; INTEG-1210 ELLTH-R0b
+    "theorem-library/ca4-mero-field"   ; INTEG-1210 ELLTH-R0b
+    "theorem-library/ca4-zeros-enclosed"   ; INTEG-1210 ELLTH-R0b
+    "theorem-library/ca6-normal-conv"   ; INTEG-1210 ELLTH-R0b
+    "structure-library/ca57-vocab"   ; INTEG-1210 ELLTH-R0
+    "structure-library/ca57b-vocab"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca57-equicont"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca57-ascoli"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca57-mero"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca57b-taylor"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca57b-mittag"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca57b-zz-walk"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca5-cot-series"   ; INTEG-1210 ELLTH-R0b
+    "theorem-library/ca5-removable"   ; INTEG-1210 ELLTH-R0b
+    "theorem-library/ca5-inverse-square"   ; INTEG-1210 ELLTH-R0b
+    "theorem-library/ca5-sine-product"   ; INTEG-1210 ELLTH-R0b
+    "theorem-library/ca5-sine-identity"   ; INTEG-1210 ELLTH-R0b
+    "theorem-library/ca5-cot"   ; INTEG-1210 ELLTH-R0b
+    "theorem-library/ca5-cot-sum"   ; INTEG-1210 ELLTH-R0b
+    "theorem-library/ca5-basel"   ; INTEG-1210 ELLTH-R0b
+    "theorem-library/ca5-basel-laurent"   ; INTEG-1210 ELLTH-R0b
+    "theorem-library/ca57b-lattice"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca57b-wp"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca7-wp-elliptic"   ; INTEG-1210 ELLTH-R0
+    "structure-library/ca8-theta"   ; INTEG-1210 ELLTH-R0
+    "structure-library/ca8-parallelogram-vocab"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-gauss"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-semiperiodic"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-conv"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-period"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-mtest"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-entire"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-automorphy"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-bar"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-road-series"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-parallelogram"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-zero"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-shift"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-argument"   ; INTEG-1210 ELLTH-R0
+    "structure-library/ca8-elliptic-vocab"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic"   ; INTEG-1210 ELLTH-R0
+    "structure-library/ca8-elliptic-facts-vocab"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-facts"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-sums"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-extend"   ; INTEG-1210 ELLTH-R0
+    "structure-library/ca8-divisor-vocab"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-general"   ; INTEG-1210 ELLTH-R0
+    "structure-library/ca8-degree-vocab"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-degree-sum"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-degree-sum-z"   ; INTEG-1210 ELLTH-R0
+    "structure-library/ca8-fp-rep-vocab"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-degree-sum-any"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/finsum-partial-sum"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-quotient"   ; INTEG-1210 ELLTH-R0
     ))
 
 (library measure
@@ -1396,6 +1462,42 @@
     "theorem-library/fga-aff"   ; FT3 2026-12-07 FT-GAUSS1
     "theorem-library/fjm-meas"   ; FT3 2026-12-07 FT-JMEAS
     "structure-library/flb2-vocab"   ; FT3 2026-12-07 FT-L1B
+    "structure-library/mca-content-vocab"   ; INTEG-1210 M67
+    "theorem-library/mca-content"   ; INTEG-1210 M67
+    "theorem-library/mcb-urysohn"   ; INTEG-1210 M67
+    "theorem-library/mcb-partition"   ; INTEG-1210 M67
+    "structure-library/mcc-radon-vocab"   ; INTEG-1210 M67
+    "theorem-library/mcc-radon"   ; INTEG-1210 M67
+    "structure-library/mcd-rm-vocab"   ; INTEG-1210 M67
+    "structure-library/mma-vocab"   ; INTEG-1210 M67
+    "theorem-library/mma-measure-metric"   ; INTEG-1210 M67
+    "structure-library/compression-profile-vocab"   ; INTEG-1210 M67
+    "theorem-library/compression-profiles"   ; INTEG-1210 M67
+    "theorem-library/compression-equivalence"   ; INTEG-1210 M67
+    "structure-library/ahlfors-vocab"   ; INTEG-1210 M67
+    "theorem-library/ahlfors-regular"   ; INTEG-1210 M67
+    "theorem-library/ahlfors-regular-2"   ; INTEG-1210 M67
+    "structure-library/rn-ems-vocab"   ; INTEG-1210 M67
+    "theorem-library/rn-ahlfors"   ; INTEG-1210 M67
+    "structure-library/cylinder-measure-vocab"   ; INTEG-1210 M67
+    "theorem-library/cylinder-measure"   ; INTEG-1210 M67
+    "structure-library/vitali-covering-vocab"   ; INTEG-1210 M67
+    "theorem-library/vitali-covering"   ; INTEG-1210 M67
+    "structure-library/mmj-covering-vocab"   ; INTEG-1210 M67
+    "theorem-library/mmj-ulim"   ; INTEG-1210 M67
+    "theorem-library/mmj-covering"   ; INTEG-1210 M67
+    "structure-library/mmk-covering-profile-vocab"   ; INTEG-1210 M67
+    "theorem-library/mmk-covering-profile"   ; INTEG-1210 M67
+    "structure-library/mml-covering-measure-vocab"   ; INTEG-1210 M67
+    "theorem-library/mml-covering-measure"   ; INTEG-1210 M67
+    "structure-library/mmm-separation-vocab"   ; INTEG-1210 M67
+    "theorem-library/mmm-converse"   ; INTEG-1210 M67
+    "structure-library/mmp-doubling-vocab"   ; INTEG-1210 M67
+    "theorem-library/mmp-doubling-converse"   ; INTEG-1210 M67
+    "structure-library/mmq-limit-covering-vocab"   ; INTEG-1210 M67
+    "theorem-library/mmq-limit-covering"   ; INTEG-1210 M67
+    "structure-library/mmn-haar-vocab"   ; INTEG-1210 M67
+    "theorem-library/mmn-haar-lc"   ; INTEG-1210 M67
     ))
 
 (library operator-algebras
@@ -1656,6 +1758,9 @@
     "structure-library/fd5-vocab"   ; FT3 2026-12-07 FT-DENSE5
     "structure-library/fga-vocab"   ; FT3 2026-12-07 FT-GAUSS1
     "structure-library/sch-vocab"   ; FT3 2026-12-07 SCH-1
+    "theorem-library/mcd-riesz-markov"   ; INTEG-1210 M67
+    "theorem-library/mce-riesz-markov-unique"   ; INTEG-1210 M67
+    "theorem-library/rn-euclidean"   ; INTEG-1210 M67
     ))
 
 (library compact-groups
@@ -1768,6 +1873,8 @@
     "theorem-library/fx2-a"   ; FT3 2026-12-07 FT-EX2
     "theorem-library/fx2-b"   ; FT3 2026-12-07 FT-EX2
     "theorem-library/fx3-mono"   ; FT3 2026-12-07 FT-EX3
+    "structure-library/mmn-haar-top-vocab"   ; INTEG-1210 M67
+    "theorem-library/mmn-haar-groups"   ; INTEG-1210 M67
     ))
 
 (library strand

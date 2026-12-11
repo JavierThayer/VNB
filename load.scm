@@ -4217,6 +4217,9 @@
     "theorem-library/haar-c2"    ; WAVE 2026-11-09/10: haarc2-1109/haar-c2.scm
     "theorem-library/haar-c3"    ; WAVE 2026-11-09/10: haarc3-1109/haar-c3.scm
     "theorem-library/qag-laws"    ; WAVE-2 2026-10-30: ccrpr/qag-laws.scm
+    "structure-library/qgrp-vocab"    ; INTEG-1210 QGRP: qgrp/qgrp-vocab.scm
+    "theorem-library/qgrp-laws"    ; INTEG-1210 QGRP: qgrp/qgrp-laws.scm
+    "theorem-library/qgrp-bridge"    ; INTEG-1210 QGRP: qgrp/qgrp-bridge.scm
     "theorem-library/cyclic-product"    ; WAVE 2026-10-26/27: algnum/final/cyclic-product.scm
     "theorem-library/group-orders"    ; WAVE 2026-10-26/27: algnum/final/group-orders.scm
     "theorem-library/group-family-product"    ; WAVE 2026-10-26/27: algnum/final/group-family-product.scm
@@ -4370,6 +4373,7 @@
     "theorem-library/compact-margins"    ; WAVE 2026-10-26/27: ch3c/ch3c-gen.scm
     "theorem-library/mvp-holo"    ; WAVE-2 2026-10-30: calint2/mvp-holo.scm
     "structure-library/ca-homotopy-vocab"    ; WAVE 2026-10-26/27: ch3c/ch3c-vocab.scm
+    "structure-library/ca4-vocab"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca4-vocab.scm
     "theorem-library/good-approx"    ; WAVE 2026-10-26/27: ch3c/ch3c-ga.scm
     "theorem-library/poly-road"    ; WAVE 2026-10-26/27: ch3c/ch3c-poly.scm
     "theorem-library/homotopy"    ; WAVE 2026-10-26/27: ch3c/ch3c-hom.scm
@@ -4434,11 +4438,65 @@
     "theorem-library/ch6-pole"    ; WAVE-2 2026-10-30: ch6/ch6-pole.scm
     "theorem-library/ch6-g629"    ; WAVE-2 2026-10-30: ch6/ch6-g629.scm
     "theorem-library/ch6-g361"    ; WAVE-2 2026-10-30: ch6/ch6-g361.scm
+    "theorem-library/ca4-poles-countable"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca4-poles-countable.scm
+    "theorem-library/ca4-mero-field"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca4-mero-field.scm
+    "theorem-library/ca4-zeros-enclosed"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca4-zeros-enclosed.scm
+    "theorem-library/ca6-normal-conv"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca6-normal-conv.scm
     "structure-library/ccr4-vocab"    ; WAVE 2026-10-26/27: ccr4/ccr4-vocab.scm
     "theorem-library/ccr1109a5-finite-field"    ; WAVE 2026-11-09/10: ccr1109a5/ccr1109a5-finite-field.scm
     "structure-library/ccr5-vocab"    ; WAVE 2026-11-09/10: ccr1109d/ccr5-vocab.scm
     "structure-library/ccr6e-vocab"    ; WAVE 2026-11-09/10: ccr1109d3/ccr6e-vocab.scm
     "theorem-library/ccr4-chars"    ; WAVE 2026-10-26/27: ccr4/ccr4-chars.scm
+    "structure-library/ca57-vocab"    ; INTEG-1210 ELLTH-R0 (CA-5-7, 5.10-5.14, 5.27)
+    "structure-library/ca57b-vocab"    ; INTEG-1210 ELLTH-R0 (LATTICE, ZZ-WALK, CANTOR-WALK, LATTICE-ENUM)
+    "theorem-library/ca57-equicont"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca57-ascoli"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca57-mero"    ; INTEG-1210 ELLTH-R0 (R0b's driver patch in cc-partial-sum-holomorphic)
+    "theorem-library/ca57b-taylor"    ; INTEG-1210 ELLTH-R0 (one-line driver repair)
+    "theorem-library/ca57b-mittag"    ; INTEG-1210 ELLTH-R0 (5.33; needs the half-geometric-facts move, see below)
+    "theorem-library/ca57b-zz-walk"    ; INTEG-1210 ELLTH-R0 NEW split of ca57b-lattice's head (R0b's 5.29 cites it)
+    "theorem-library/ca5-cot-series"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca5-cot-series.scm
+    "theorem-library/ca5-removable"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca5-removable.scm
+    "theorem-library/ca5-inverse-square"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca5-inverse-square.scm
+    "theorem-library/ca5-sine-product"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca5-sine-product.scm
+    "theorem-library/ca5-sine-identity"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca5-sine-identity.scm
+    "theorem-library/ca5-cot"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca5-cot.scm
+    "theorem-library/ca5-cot-sum"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca5-cot-sum.scm
+    "theorem-library/ca5-basel"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca5-basel.scm
+    "theorem-library/ca5-basel-laurent"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca5-basel-laurent.scm
+    "theorem-library/ca57b-lattice"    ; INTEG-1210 ELLTH-R0 (6.5, 6.25 at s = 3)
+    "theorem-library/ca57b-wp"    ; INTEG-1210 ELLTH-R0 (7.2)
+    "theorem-library/ca7-wp-elliptic"    ; INTEG-1210 ELLTH-R0 (7.3; (dk-skip-links!) added)
+    "structure-library/ca8-theta"    ; INTEG-1210 ELLTH-R0 (ch. 8 vocabulary)
+    "structure-library/ca8-parallelogram-vocab"    ; INTEG-1210 ELLTH-R0 (QUAD-ROAD, QUAD-INT, THETA-PARALLELOGRAM -- D2)
+    "theorem-library/ca8-gauss"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-semiperiodic"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-conv"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-period"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-mtest"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-entire"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-automorphy"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-bar"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-road-series"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-parallelogram"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-zero"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-shift"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-argument"    ; INTEG-1210 ELLTH-R0
+    "structure-library/ca8-elliptic-vocab"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic"    ; INTEG-1210 ELLTH-R0
+    "structure-library/ca8-elliptic-facts-vocab"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-facts"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-sums"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-extend"    ; INTEG-1210 ELLTH-R0
+    "structure-library/ca8-divisor-vocab"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-general"    ; INTEG-1210 ELLTH-R0 (five inductions repaired: dk-ni-fixed!)
+    "structure-library/ca8-degree-vocab"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-degree-sum"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-degree-sum-z"    ; INTEG-1210 ELLTH-R0
+    "structure-library/ca8-fp-rep-vocab"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-degree-sum-any"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/finsum-partial-sum"    ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-elliptic-quotient"    ; INTEG-1210 ELLTH-R0 (three inductions repaired: dk-ni-fixed!)
     "theorem-library/ccr1109a6-chars"    ; WAVE 2026-11-09/10: ccr1109a6/ccr1109a6-chars.scm
     "structure-library/padic-vocab"    ; WAVE 2026-10-26/27: padic/padic-vocab.scm
     "structure-library/qp-vocab"    ; WAVE-2 2026-10-30: ccrqp/qp-vocab.scm
@@ -4861,6 +4919,59 @@
     "theorem-library/fx2-b"    ; FT3 2026-12-07: FT-EX2, scratchpad/ft/ex2/fx2-kit.scm+fx2-b.scm
     "structure-library/fx3-vocab"    ; FT3 2026-12-07: FT-EX3, scratchpad/ft/ex3/fx3-vocab.scm
     "theorem-library/fx3-mono"    ; FT3 2026-12-07: FT-EX3, scratchpad/ft/ex3/fx3-mono.scm
+    ;; M67 2026-12-09: construction-of-measures ch. 6-7 (22 bundles), scratchpad/m67-wire/stage/
+    ;; -- batch M1: chapter 6 (Riesz-Markov) and the analysis bridges
+    "structure-library/mbk-vocab"                  ; M67 MC7-K
+    "theorem-library/mbk-bridge"                   ; M67 MC7-K
+    "structure-library/mbo-vocab"                  ; M67 MC7-K2
+    "theorem-library/mbo-proper"                   ; M67 MC7-K2 (W1)
+    "structure-library/mmj-ultrafilter-vocab"      ; M67 MC7-G (ahead of its bundle: W3)
+    "theorem-library/mmj-ultrafilter"              ; M67 MC7-G (ahead of its bundle: W3)
+    "structure-library/mcb-cc-vocab"               ; M67 MC6-B
+    "theorem-library/mcb-cc-fns"                   ; M67 MC6-B
+    "structure-library/mca-content-vocab"          ; M67 MC6-A
+    "theorem-library/mca-content"                  ; M67 MC6-A (6.2-6.12)
+    "theorem-library/mcb-urysohn"                  ; M67 MC6-B (6.14)
+    "theorem-library/mcb-partition"                ; M67 MC6-B (6.15)
+    "structure-library/mcc-radon-vocab"            ; M67 MC6-C
+    "theorem-library/mcc-radon"                    ; M67 MC6-C (6.16-6.19)
+    "structure-library/mcd-rm-vocab"               ; M67 MC6-D1
+    "theorem-library/mcd-riesz-markov"             ; M67 MC6-D1 (6.20, 6.21)
+    "theorem-library/mce-riesz-markov-unique"      ; M67 MC6-D2 (6.22)
+    ;; -- batch M2: measures on metric spaces, compression, Ahlfors regularity, examples, Vitali
+    "structure-library/mma-vocab"                  ; M67 MC7-A
+    "theorem-library/mma-measure-metric"           ; M67 MC7-A
+    "structure-library/compression-profile-vocab"  ; M67 MC7-B
+    "theorem-library/compression-profiles"         ; M67 MC7-B (W2: compression + growth + equivalence)
+    "theorem-library/compression-equivalence"      ; M67 MC7-C
+    "structure-library/ahlfors-vocab"              ; M67 MC7-D1
+    "theorem-library/ahlfors-regular"              ; M67 MC7-D1
+    "theorem-library/ahlfors-regular-2"            ; M67 MC7-D2
+    "structure-library/rn-ems-vocab"               ; M67 MC7-E1
+    "theorem-library/rn-ahlfors"                   ; M67 MC7-E1
+    "theorem-library/rn-euclidean"                 ; M67 MC7-E1
+    "structure-library/cylinder-measure-vocab"     ; M67 MC7-E2
+    "theorem-library/cylinder-measure"             ; M67 MC7-E2
+    "structure-library/vitali-covering-vocab"      ; M67 MC7-F
+    "theorem-library/vitali-covering"              ; M67 MC7-F
+    ;; -- batch M3: coverings (ultrafilter limits, covering profiles and measures, the converse), Haar
+    "structure-library/mmj-covering-vocab"         ; M67 MC7-G
+    "theorem-library/mmj-ulim"                     ; M67 MC7-G
+    "theorem-library/mmj-covering"                 ; M67 MC7-G
+    "structure-library/mmk-covering-profile-vocab" ; M67 MC7-H1
+    "theorem-library/mmk-covering-profile"         ; M67 MC7-H1
+    "structure-library/mml-covering-measure-vocab" ; M67 MC7-H2
+    "theorem-library/mml-covering-measure"         ; M67 MC7-H2
+    "structure-library/mmm-separation-vocab"       ; M67 MC7-I
+    "theorem-library/mmm-converse"                 ; M67 MC7-I (W7)
+    "structure-library/mmp-doubling-vocab"         ; M67 MC7-I2
+    "theorem-library/mmp-doubling-converse"        ; M67 MC7-I2
+    "structure-library/mmq-limit-covering-vocab"   ; M67 MC7-I3
+    "theorem-library/mmq-limit-covering"           ; M67 MC7-I3
+    "structure-library/mmn-haar-vocab"             ; M67 MC7-J
+    "theorem-library/mmn-haar-lc"                  ; M67 MC7-J
+    "structure-library/mmn-haar-top-vocab"         ; M67 MC7-J
+    "theorem-library/mmn-haar-groups"              ; M67 MC7-J
     ;; page-audit -- the gate on the PRINTED PAGE.  Reads *proof-script-table*
     ;; and emits each proof through `script--write-block', so it must come after
     ;; every proof file, after `interactive' (the emitter) and after

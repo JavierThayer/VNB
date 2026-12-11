@@ -54,6 +54,7 @@
     \subitem of a linear inequality, \hyperpage{60}
   \item auto-specialization, \hyperpage{104}
   \item axiom, \hyperpage{17}
+  \item axiom schema, \hyperpage{182}
 
   \indexspace
 
@@ -93,7 +94,7 @@
   \indexspace
 
   \item \texttt{calc} (tactic), \hyperpage{230}
-  \item Cantor's theorem, \hyperpage{185}
+  \item Cantor's theorem, \hyperpage{186}
   \item \texttt{card}
     \subitem only on sets, \hyperpage{185}
   \item carrier
@@ -240,7 +241,7 @@
   \item \texttt  {detach} (kernel operation), \hyperpage{44}
   \item \texttt{detach!} (tactic), \hyperpage{219}
   \item determinant
-    \subitem cofactor expansion, \hyperpage{195}
+    \subitem cofactor expansion, \hyperpage{196}
   \item \texttt{dg-apply-rule!}, \hyperpage{68}, \hyperpage{119}
   \item \texttt{di} (tactic), \hyperpage{215}
   \item \texttt{dial} (tactic), \hyperpage{236}
@@ -304,7 +305,7 @@
     \subitem contexts are sets, \hyperpage{47}
     \subitem matching, \hyperpage{47}
     \subitem weakening case, \hyperpage{48}
-  \item finite set, \hyperpage{185}
+  \item finite set, \hyperpage{186}
   \item firing, \hyperpage{17, 18}
   \item flat node, \hyperpage{176}
   \item \texttt{focus} (tactic), \hyperpage{235}
@@ -368,7 +369,7 @@
     \subitem stopping every load, \hyperpage{122}
     \subitem view, \hyperpage{122}
   \item general topology (library area), \hyperpage{171}
-  \item generation axiom, \hyperpage{184}
+  \item generation axiom, \hyperpage{185}
   \item generator, \hyperpage{59}
   \item \texttt{git clone}, \hyperpage{200}
   \item global choice, \hyperpage{110}
@@ -422,7 +423,7 @@
   \item \texttt  {implies-intro} (kernel operation), \hyperpage{44}
   \item indeterminate truth value, \hyperpage{13}
   \item indexing
-    \subitem 1-based, \hyperpage{37}, \hyperpage{193}
+    \subitem 1-based, \hyperpage{37}, \hyperpage{194}
   \item induction rule
     \subitem in K2, \hyperpage{135}
   \item \texttt  {ineq} (kernel operation), \hyperpage{46}
@@ -544,7 +545,7 @@
     \subitem of an accepted tree, \hyperpage{262}
     \subitem release, \hyperpage{77}
   \item matrix
-    \subitem multiplication total, \hyperpage{194}
+    \subitem multiplication total, \hyperpage{195}
   \item measure theory (library area), \hyperpage{172}
   \item membership
     \subitem left argument a set, \hyperpage{30}
@@ -740,7 +741,7 @@
   \item schema, \hyperpage{125}
   \item schema variable
     \subitem undetermined, \hyperpage{214}
-  \item Schr\"oder-Bernstein theorem, \hyperpage{185}
+  \item Schr\"oder-Bernstein theorem, \hyperpage{186}
   \item \texttt{scout} (tactic), \hyperpage{222}
   \item \texttt{scout-run} (tactic), \hyperpage{223}
   \item \texttt{scout-show} (tactic), \hyperpage{223}
