@@ -218,11 +218,19 @@ block.  The kinds are:
   implications, opens one leaf per part.  The text has no heading for
   the parts: their rows follow one another.
 \item[A side condition]  A command may post an auxiliary leaf beside
-  the main one: the typing a citation or a $\beta$-reduction owes, the
-  definedness $t = t$ of a term it instantiates at, the sethood leaf
-  of \texttt{lam-t}, the guard of a guarded rewrite.  The text closes
-  such a leaf in the row of the step that posted it (``the side
-  condition \dots{} is established''), with no block of its own.
+  the main one.  Four kinds occur:
+  \begin{itemize}
+  \item the definedness $t = t$ of a term at which a universal is
+    instantiated (Section~\ref{kop:forall-elim}); a citation by
+    \texttt{fact} or \texttt{apply-thm} instantiates, so it owes these;
+  \item the typing $u \in A$ that a $\beta$-reduction owes when its
+    argument is not typed in the context;
+  \item the sethood of the domain, the second leaf of \texttt{lam-t};
+  \item the guard of a guarded rewrite.
+  \end{itemize}
+  The text closes such a leaf in the row of the step that posted it
+  (``the side condition \dots{} is established''), with no block of
+  its own.
 \end{description}
 
 \noindent
