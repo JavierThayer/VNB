@@ -129,7 +129,8 @@
               RR))))
 (notation! 'LP-FNS 'kind 'functoid 'arity 3
            'english "the complex functions of finite $3-norm on the open set $2 of R^$1"
-           'noun "L^$3($2)")
+           'noun "L^$3($2)"
+           'tex "\\mathcal{L}^{$3}($2)")   ; FNSPACE-2: a set of functions (the a.e.-setoid level)
 
 (def-functoid 'SOBOLEV-W '(n u m p)
   '(SEP dovf_ (LP-FNS n u p)
@@ -137,4 +138,5 @@
        (FORSOME dovg_ (AND (IN dovg_ (LP-FNS n u p)) (IS-WEAK-DERIV n u dova_ dovf_ dovg_)))))))
 (notation! 'SOBOLEV-W 'kind 'functoid 'arity 4
            'english "the Sobolev space of order $3 modelled on L^$4 of the open set $2 of R^$1"
-           'noun "W^{$3,$4}($2)")
+           'noun "W^{$3,$4}($2)"
+           'tex "W^{$3,$4}($2)")   ; FNSPACE-2: a set of functions

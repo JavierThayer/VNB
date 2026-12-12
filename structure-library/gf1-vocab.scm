@@ -52,7 +52,8 @@
                                       (ZERO-EXTEND gfgk_ (FUN (INTERVAL 1 n) RR) gfgf_))))))))
 (notation! 'L1-LOC 'kind 'functoid 'arity 2
            'english "the locally integrable complex functions on the open set $2 of R^$1"
-           'noun "L^1_loc($2)")
+           'noun "L^1_loc($2)"
+           'tex "\\mathcal{L}^{1}_{\\mathrm{loc}}($2)")   ; FNSPACE-2
 
 (def-functoid 'LP-LOC '(n u p)
   '(SEP gfgf_ (FUN u CC)
@@ -66,7 +67,8 @@
                          RR)))))))
 (notation! 'LP-LOC 'kind 'functoid 'arity 3
            'english "the locally $3-integrable complex functions on the open set $2 of R^$1"
-           'noun "L^$3_loc($2)")
+           'noun "L^$3_loc($2)"
+           'tex "\\mathcal{L}^{$3}_{\\mathrm{loc}}($2)")   ; FNSPACE-2
 
 (def-functoid 'GEN-FUNCTIONS '(n u)
   '(SEP gfgw_ (FUN (TEST-FNS n u) CC)
@@ -77,12 +79,14 @@
               (+ (* (conjugate gfga_) (gfgw_ gfgp_)) (gfgw_ gfgq_)))))))))))
 (notation! 'GEN-FUNCTIONS 'kind 'functoid 'arity 2
            'english "the generalized functions on the open set $2 of R^$1"
-           'noun "E($2)")
+           'noun "E($2)"
+           'tex "E($2)")   ; FNSPACE-2: the carrier; GEN-MODULE is \mathbf{E}
 
 (def-functoid 'GEN-MODULE '(n u)
   '(CC-FN-MODULE (TEST-FNS n u) (GEN-FUNCTIONS n u)))
 (notation! 'GEN-MODULE 'kind 'functoid 'arity 2
-           'english "the complex vector space of the generalized functions on the open set $2 of R^$1")
+           'english "the complex vector space of the generalized functions on the open set $2 of R^$1"
+           'tex "\\mathbf{E}($2)")   ; FNSPACE-2: the structure
 
 (def-functoid 'GEN-LAMBDA '(n u f)
   '(VNB-LAMBDA gfgp_ (TEST-FNS n u)

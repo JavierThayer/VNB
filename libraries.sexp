@@ -1309,6 +1309,9 @@
     "theorem-library/ca8-elliptic-degree-sum-any"   ; INTEG-1210 ELLTH-R0
     "theorem-library/finsum-partial-sum"   ; INTEG-1210 ELLTH-R0
     "theorem-library/ca8-elliptic-quotient"   ; INTEG-1210 ELLTH-R0
+    "structure-library/loc1-vocab"   ; INTEG-1211 LOC-1
+    "theorem-library/loc1-frechet"   ; INTEG-1211 LOC-1
+    "theorem-library/loc1-diffop"   ; INTEG-1211 LOC-1
     ))
 
 (library measure
@@ -1665,6 +1668,7 @@
     "theorem-library/hsd-d"   ; wave 2026-11-25 BA-1125-E
     "theorem-library/hsd-e"   ; wave 2026-11-25 BA-1125-E
     "structure-library/ba-spec-vocab"   ; wave 2026-11-25 BA-1125-C
+    "structure-library/bmeas-space-vocab"   ; INTEG-1211 FNSPACE 2026-12-10
     "theorem-library/ba-spec1"   ; wave 2026-11-25 BA-1125-C
     "theorem-library/ba-spec2"   ; wave 2026-11-25 BA-1125-C
     "theorem-library/ba-spec3"   ; wave 2026-11-25 BA-1125-C
@@ -1761,6 +1765,7 @@
     "theorem-library/mcd-riesz-markov"   ; INTEG-1210 M67
     "theorem-library/mce-riesz-markov-unique"   ; INTEG-1210 M67
     "theorem-library/rn-euclidean"   ; INTEG-1210 M67
+    "structure-library/sc-hb-vocab"   ; INTEG-1211 SC-HB
     ))
 
 (library compact-groups
@@ -1870,11 +1875,29 @@
     "theorem-library/c1e-cc"   ; FT3 2026-12-07 CC-1E
     "theorem-library/c1f-cc"   ; FT3 2026-12-07 CC-1F
     "theorem-library/sc5-a"   ; FT3 2026-12-07 SCH-5
+    "theorem-library/bmeas-space"   ; INTEG-1211 FNSPACE 2026-12-10 (cites cl2-direct, sc5-a)
     "theorem-library/fx2-a"   ; FT3 2026-12-07 FT-EX2
     "theorem-library/fx2-b"   ; FT3 2026-12-07 FT-EX2
     "theorem-library/fx3-mono"   ; FT3 2026-12-07 FT-EX3
     "structure-library/mmn-haar-top-vocab"   ; INTEG-1210 M67
     "theorem-library/mmn-haar-groups"   ; INTEG-1210 M67
+    "theorem-library/sch-cont"   ; INTEG-1211 SCH-CONT
+    "theorem-library/th8-ops"   ; INTEG-1211 SC-OPS
+    "theorem-library/sc-hb"   ; INTEG-1211 SC-HB
+    "structure-library/sc2m-vocab"   ; INTEG-1211 SC-2M
+    "theorem-library/sc2m-scales"   ; INTEG-1211 SC-2M
+    "theorem-library/sc2m-midpoint"   ; INTEG-1211 SC-2M
+    "theorem-library/sc2m-interp"   ; INTEG-1211 SC-2M-B + SC-2M-C
+    "structure-library/sob1a-vocab"   ; INTEG-1211 SOB-1A
+    "theorem-library/sob1a-sobolev"   ; INTEG-1211 SOB-1A
+    "theorem-library/sob1b-glue"   ; INTEG-1211 SOB-1B
+    "theorem-library/sob1b-density"   ; INTEG-1211 SOB-1B
+    "structure-library/sob1c-vocab"   ; INTEG-1211 SOB-1C
+    "theorem-library/sob1c-glue"   ; INTEG-1211 SOB-1C
+    "theorem-library/sob1c-sobolev"   ; INTEG-1211 SOB-1C
+    "structure-library/sob1d-vocab"   ; INTEG-1211 SOB-1D
+    "theorem-library/sob1d-glue"   ; INTEG-1211 SOB-1D
+    "theorem-library/sob1d-sobolev"   ; INTEG-1211 SOB-1D
     ))
 
 (library strand

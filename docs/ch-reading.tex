@@ -442,6 +442,45 @@ application: they equal $\mathbb{Q}_{p}$ by a theorem
 The Notation paragraph of a printout lists the tags it uses, each with
 one example, and says what $\mathbb{O}$ is when the ordinals occur.
 
+\paragraph{Function spaces of a measure space.}  A space of functions
+on a measure space $(X, \mathcal{A}, \mu)$ is a term with all three
+arguments: \texttt{CL2D-HILBERT(X, A, mu)} is the Hilbert space of the
+classes of square-integrable complex functions.  The printout writes it
+with the set alone, $\mathbf{L}^{2}(X)$.  The $\sigma$-algebra is never
+printed.
+
+The measure is printed only in a formula where two such spaces have
+the same set and different measures.  Every space of that formula then
+shows its measure, as in $\mathbf{L}^{2}(X, \mu)$.
+
+The omission is a matter of printing only.  In the deduction graph,
+in a statement and in a proof step, every term keeps all its
+arguments.  Two spaces that differ only in the $\sigma$-algebra or the
+measure are different terms, even where they print alike.
+
+Some spaces fix the measure space in their definition.
+\texttt{HAAR-L2D(G)}, printed $\mathbf{L}^{2}(G)$, is $L^2$ of the Haar
+measure of the compact group $G$ on its Borel sets.
+\texttt{LP-FNS(n, U, p)}, printed $\mathcal{L}^{p}(U)$, consists of the
+functions on an open set $U \subseteq \mathbb{R}^{n}$ that are
+measurable for the Borel sets of $\mathbb{R}^{n}$ once extended by~$0$,
+integrated against the Lebesgue measure.  \texttt{L1-LOC},
+\texttt{LP-LOC} and \texttt{SOBOLEV-W} are of the same kind.  The
+bounded measurable functions $M^{b}(X)$ have a measurable space
+$(X, \mathcal{A})$ and no measure.
+
+A printout that shows such a space has a Notation paragraph.  It
+gives, for each distinct measure space, what the printed set stands
+for, in the printout's own variable names: ``In $\mathbf{L}^{2}(X)$
+the letter $X$ stands for the measure space $(X, \mathcal{A}, \mu)$ of
+the statement: the functions are defined on $X$, measurable for the
+$\sigma$-algebra $\mathcal{A}$, and integrated against $\mu$.''  A
+compound argument, such as \texttt{LEB-ON(n, U)}, is printed as a
+term.  Where the measure is printed, the paragraph says that only the
+$\sigma$-algebra is hidden.  The heads concerned, with what each one
+hides, form one table in \texttt{tex-output.scm},
+\texttt{*tex-measure-space-readings*}.
+
 \paragraph{The proof.}  The body follows these conventions.
 \begin{itemize}
 \item A run of steps that only introduce hypotheses or split a

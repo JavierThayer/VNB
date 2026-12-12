@@ -269,6 +269,16 @@
 ;;; symbol in VNB: a set variable can be printed as U only by the printer.
 (define *tex-variable-names* '())
 
+;;; The declared TeX reading of a CONSTANT symbol, when its template has no
+;;; argument hole ($1, $2, ...); else #f.
+(define (tex--atom-template s)
+  (let ((e (operator-ref s)))
+    (and e
+         (let ((t (operator-tex e)))
+           (and (string? t)
+                (not (string-search-forward "$" t 0))
+                t)))))
+
 (define (tex--symbol->string s)
   (let* ((name (symbol->string s))
          (named (assq s *tex-variable-names*))
@@ -276,6 +286,11 @@
          (greek (assq s *tex-greek-table*)))
     (cond
       (named (cdr named))
+      ;; A constant standing alone with a TeX reading declared by `notation!'
+      ;; (a template with no argument holes): that reading.  Until 2026-12-12
+      ;; such templates were read only for APPLIED heads, so THETA-RHO printed
+      ;; as "theta-rho" and RIGHT-HALF-PLANE as "right-half-plane".
+      ((tex--atom-template s) => (lambda (t) t))
       (atom  (cdr atom))
       (greek (cdr greek))
       ;; A structure over a number set: the set's letter with its roman tag.
@@ -480,8 +495,13 @@
        (not (equal? (cadr e) (caddr e)))
        (equal? (tex--fold (cadr e)) (tex--fold (caddr e)))))
 
+;; FNSPACE-2 (2026-12-11): whether the measure of an L^p-type space prints, decided ONCE per
+;; printed term by the outermost call (the measure-space specials are beside the FNSPACE section).
+(define *tex-measure-shown?* 'unset)
 (define (expr->tex e0)
   (cond
+   ((eq? *tex-measure-shown?* 'unset)
+    (fluid-let ((*tex-measure-shown?* (tex--measure-clash? e0))) (expr->tex e0)))
    ;; a matrix position (MATNOT, 2026-12-10; the tables are beside the MAT special): a
    ;; matrix written out prints as a pmatrix, and the position ends here either way
    (*tex-matrix-position?*
@@ -507,12 +527,27 @@
   (if (and *tex-infix?* tex--infix-render)
       (tex--infix-render e0 tex--expr->tex-plain)
       (tex--expr->tex-plain e0)))
+;;; --- R^n AS THE SET OF A FUNCTION SPACE (LP-RN, the user, 2026-12-11) -----------------
+;;; FUN(INTERVAL(1, n), RR) is R^n.  The eight measure heads below print it so; the heads
+;;; here do too, by the same rule (tex--rn-set->tex), so that L^2(U), L^p(U), C_c^\infty(U)
+;;; read R^n where U is the whole space.  Row: (head slot) -- the $k of the template that
+;;; holds the set.  A new function-space head whose set can be R^n is added HERE.
+(define *tex-rn-set-slots*
+  '((l2-omega 2) (lp-fns 2) (l1-loc 2) (lp-loc 2) (sobolev-w 2)
+    (test-fns 2) (test-fns-rn 2) (ck-fns 2)))
+;; X = FUN(INTERVAL(1, n), RR) -> "\\mathbb{R}^{n}", any other X -> #f
+(define (tex--rn-set->tex x)
+  (and (list? x) (= (length x) 3) (eq? (car x) 'fun) (eq? (caddr x) 'rr)
+       (list? (cadr x)) (= (length (cadr x)) 3) (eq? (car (cadr x)) 'interval) (eqv? (cadr (cadr x)) 1)
+       (string-append "\\mathbb{R}^{" (expr->tex (caddr (cadr x))) "}")))
 ;; A notation template ("\\operatorname{magnitude}($1)") filled with the rendered
 ;; arguments.  A slot that the template itself brackets -- "(" or "," before it, ")"
 ;; or "," after -- takes the argument without parentheses of its own, as an
 ;; application's argument does; any other slot ("$1 + $2") keeps them (r81).
-(define (tex--template-fill tmpl args)
-  (let ((n (string-length tmpl)))
+(define (tex--template-fill tmpl args . head)
+  (let ((n (string-length tmpl))
+        ;; the slot ($k) that holds the SET of a function space, 0 for none (LP-RN)
+        (rn-slot (let ((r (and (pair? head) (assq (car head) *tex-rn-set-slots*)))) (if r (cadr r) 0))))
     (let loop ((i 0) (acc '()))
       (cond
        ((>= i n) (apply string-append (reverse acc)))
@@ -522,7 +557,9 @@
                (after (let fwd ((j (+ i 2))) (cond ((>= j n) #f) ((char=? (string-ref tmpl j) #\space) (fwd (+ j 1))) (else (string-ref tmpl j)))))
                (bare? (and (memv before '(#\( #\,)) (memv after '(#\) #\,))))
                (a (and (>= k 0) (< k (length args)) (list-ref args k))))
-          (loop (+ i 2) (cons (cond ((not a) "?") (bare? (tex--app-arg->tex a)) (else (expr->tex a))) acc))))
+          (loop (+ i 2) (cons (cond ((not a) "?")
+                                    ((and (= (+ k 1) rn-slot) (tex--rn-set->tex a)) => (lambda (s) s))
+                                    (bare? (tex--app-arg->tex a)) (else (expr->tex a))) acc))))
        (else (loop (+ i 1) (cons (string (string-ref tmpl i)) acc)))))))
 ;; An argument sits between commas, so a binary operation there needs no parentheses
 ;; of its own: magnitude(z - 0), not magnitude((z - 0)) (2026-12-04, r81).
@@ -590,7 +627,10 @@
          ;; above the binop table it would do so at every level of every formula
          ;; -- rendering each subterm twice per level, i.e. 2^depth.
          ((let ((e (operator-ref op))) (and e (operator-tex e)))
-          => (lambda (tmpl) (tex--template-fill tmpl args)))
+          => (lambda (tmpl)
+               (if (and (eq? op 'l2-omega) (= (length args) 2) (eq? *tex-measure-shown?* #t))
+                   (tex--l2-omega-with-measure args)
+                   (tex--template-fill tmpl args op))))
          ;; binary infix (parenthesised; over-paren is acceptable in MVP)
          ((assq op *tex-binop-table*)
           (let ((sep (cdr (assq op *tex-binop-table*)))
@@ -808,6 +848,187 @@
         (tex--default-app 'mat-ring args)
         (string-append "\\mathbb{M}_{" (tex--app-arg->tex (cadr args)) "}("
                        (tex--app-arg->tex (car args)) ")"))))
+
+;;; --- FUNCTION SPACES (FNSPACE, the user, 2026-12-10) ---------------------------
+;;; A bold letter names the STRUCTURE, a plain letter its CARRIER (the rule of L^p and of
+;;; MATNOT).  The carriers print by their `notation!' templates (C(X), M^b(X), C_c(U),
+;;; C^k(U), H(U), ...) and the named structures by theirs (\mathbf{C}(X), \mathbf{M}^b(X)).
+;;; A structure built ON a carrier given as an argument -- CC-FN-MODULE(u, v), the module of
+;;; the functions v on u with the pointwise operations -- prints as the bold form of that
+;;; carrier when the carrier prints as a plain capital letter followed by ( ^ or _ :
+;;; CC-FN-MODULE(u, C(u)) is \mathbf{C}(u), CC-FN-MODULE(u, H(u)) is \mathbf{H}(u).
+;;; Any other carrier (a variable, a head with no template) prints as an application.
+;;; head -> the argument (1-based) that is the carrier
+;; FNSPACE-2 (2026-12-11): RR-FN-SPACE(v), the real vector space of the functions v, the same way.
+(define *tex-bold-carrier-slots* '((cc-fn-module . 2) (rr-fn-space . 1)))
+
+(define (tex--plain-space-letter? s)
+  (and (>= (string-length s) 2)
+       (char-upper-case? (string-ref s 0))
+       (memv (string-ref s 1) '(#\( #\^ #\_))
+       #t))
+
+(for-each
+  (lambda (e)
+    (let ((head (car e)) (k (cdr e)))
+      (tex--register-special! head
+        (lambda (args)
+          (let ((s (and (>= (length args) k) (expr->tex (list-ref args (- k 1))))))
+            (cond ((and s (tex--plain-space-letter? s))
+                   (string-append "\\mathbf{" (string-head s 1) "}" (string-tail s 1)))
+                  ;; FNSPACE-2: a script letter (\mathcal{L}^2(X)) is bold script
+                  ((and s (tex--script-space-letter? s))
+                   (string-append "\\boldsymbol{" (string-head s 11) "}" (string-tail s 11)))
+                  (else (tex--default-app head args))))))))
+  *tex-bold-carrier-slots*)
+
+;; "\mathcal{X}" followed by ( ^ or _ (11 characters, then the rest)
+(define (tex--script-space-letter? s)
+  (and (>= (string-length s) 12)
+       (string=? (string-head s 9) "\\mathcal{")
+       (char-upper-case? (string-ref s 9))
+       (char=? (string-ref s 10) #\})
+       (memv (string-ref s 11) '(#\( #\^ #\_))
+       #t))
+
+;;; --- L^p-TYPE SPACES OF A MEASURE SPACE (FNSPACE-2, the user, 2026-12-11) -----------
+;;; Each head below takes (X, A, mu, ...).  The rule of BMEAS: the sigma-algebra A never prints;
+;;; X always prints; mu prints only in a statement where two of these terms have the same X
+;;; and different measures (then every one of them in that statement shows its mu), decided
+;;; once per printed term (*tex-measure-shown?*, bound by expr->tex / expr->tex-display).
+;;; Bold names the STRUCTURE, plain its CARRIER; script is the level of functions (equality
+;;; a.e. as a setoid), roman the classes.  Complex is the default; a real space carries
+;;; \mathbb{R} as its last parameter (the user's L^p(X, A, mu, E), 2026-12-09), and a
+;;; complexification of a real one the subscript \mathbb{C}.
+;;;   CL2D-SET      \mathcal{L}^2(X)                        the square-integrable complex functions
+;;;   CL2D-MODULE   \boldsymbol{\mathcal{L}}^2(X)            the same with the pointwise operations
+;;;   CL2D-HILBERT  \mathbf{L}^2(X)                         the classes (FORM-QUOTIENT): L^2
+;;;   L1-SET        \mathcal{L}^1(X, \mathbb{R})             the integrable real functions
+;;;   L2-SET        \mathcal{L}^2(X, \mathbb{R})             the square-integrable real functions
+;;;   L2-SPACE      \boldsymbol{\mathcal{L}}^2(X, \mathbb{R}) the real semi-inner-product space on them
+;;;   CL2-SPACE     \boldsymbol{\mathcal{L}}^2(X, \mathbb{R})_{\mathbb{C}}  COMPLEXIFY(L2-SPACE)
+;;;   CL2-HILBERT   \mathbf{L}^2(X, \mathbb{R})_{\mathbb{C}}  the complexified classes (l2c-vocab)
+;;; X = FUN(INTERVAL(1, n), RR) prints \mathbb{R}^n here.
+;;; head -> (letter exponent real? complexified?)
+(define *tex-measure-spaces*
+  '((cl2d-set     "\\mathcal{L}" "2" #f #f)
+    (cl2d-module  "\\boldsymbol{\\mathcal{L}}" "2" #f #f)
+    (cl2d-hilbert "\\mathbf{L}" "2" #f #f)
+    (l1-set       "\\mathcal{L}" "1" #t #f)
+    (l2-set       "\\mathcal{L}" "2" #t #f)
+    (l2-space     "\\boldsymbol{\\mathcal{L}}" "2" #t #f)
+    (cl2-space    "\\boldsymbol{\\mathcal{L}}" "2" #t #t)
+    (cl2-hilbert  "\\mathbf{L}" "2" #t #t)))
+
+(define (tex--measure-term? e)
+  (and (pair? e) (list? e) (= (length e) 4) (assq (car e) *tex-measure-spaces*)))
+
+;; (X mu) of a function-space term that takes part in the same-X clash, else #f.  The eight measure heads:
+;; their second and fourth arguments.  L2-OMEGA(n, U) (LP-RN): the printed set U with the measure LEB-ON(n, U),
+;; which prints as the third argument of a measure head does.
+(define (tex--measure-occurrence e)
+  (cond ((tex--measure-term? e) (list (cadr e) (cadddr e)))
+        ((and (pair? e) (list? e) (eq? (car e) 'l2-omega) (= (length e) 3))
+         (list (caddr e) (list 'leb-on (cadr e) (caddr e))))
+        (else #f)))
+
+;; #t when two measure-space terms in E have the same X and different measures
+(define (tex--measure-clash? e)
+  (let ((occ (let walk ((e e) (acc '()))
+               (if (and (pair? e) (list? e))
+                   (fold-left (lambda (a x) (walk x a))
+                              (let ((o (tex--measure-occurrence e))) (if o (cons o acc) acc))
+                              (cdr e))
+                   acc))))
+    (let loop ((os occ))
+      (cond ((null? os) #f)
+            ((any (lambda (o) (and (equal? (car o) (car (car os))) (not (equal? (cadr o) (cadr (car os))))))
+                  (cdr os))
+             #t)
+            (else (loop (cdr os)))))))
+
+(define (tex--measure-space-x x)
+  (or (tex--rn-set->tex x) (tex--app-arg->tex x)))
+
+(for-each
+  (lambda (row)
+    (let ((head (car row)) (letter (cadr row)) (ex (caddr row)) (real? (cadddr row)) (cx? (car (cddddr row))))
+      (tex--register-special! head
+        (lambda (args)
+          (if (not (= (length args) 3))
+              (tex--default-app head args)
+              (string-append letter "^{" ex "}("
+                             (tex--measure-space-x (car args))
+                             (if (eq? *tex-measure-shown?* #t)
+                                 (string-append ", " (tex--app-arg->tex (caddr args)))
+                                 "")
+                             (if real? ", \\mathbb{R}" "")
+                             ")"
+                             (if cx? "_{\\mathbb{C}}" "")))))))
+  *tex-measure-spaces*)
+
+;;; LP-RN: LEB-ON(n, U) prints its set by the R^n rule (it has no template in its vocabulary file).
+(tex--register-special! 'leb-on
+  (lambda (args)
+    (if (not (= (length args) 2))
+        (tex--default-app 'leb-on args)
+        (string-append (tex--head->tex 'leb-on) "(" (tex--app-arg->tex (car args)) ", "
+                       (tex--measure-space-x (cadr args)) ")"))))
+
+;;; L2-OMEGA(n, U) in a statement where it meets another measure head on the same X (the clash rule):
+;;; the measure prints, as it does for the eight heads, as LEB-ON(n, U).
+(define (tex--l2-omega-with-measure args)
+  (string-append "\\mathbf{L}^{2}(" (tex--measure-space-x (cadr args)) ", "
+                 (expr->tex (list 'leb-on (car args) (cadr args))) ")"))
+
+;;; --- WHAT THE PRINTED X STANDS FOR (LP-NOTE, the user, 2026-12-11) -------------------
+;;; The user accepted the X-only printing ON ONE CONDITION: the readout says that X stands for
+;;; the measure space (X, A, mu).  The terms keep every argument; only the printer hides some.
+;;; This table lists EVERY function-space head whose TeX hides the sigma-algebra or the
+;;; measure, and what is hidden; the proof reader's measure-space note
+;;; (proof-reader--measure-note) reads it.  A new such head is added HERE, beside its TeX.
+;;; Row: (head arity kind shown set sigma measure); $k is the k-th argument.
+;;;   kind measure     A hidden; mu hidden unless *tex-measure-shown?* (the 8 heads above)
+;;;   kind measurable  a measurable space (X, A): A hidden, no measure (M^b)
+;;;   kind fixed       the measure space is fixed by the definition, not an argument
+;;;   kind extend      as fixed; the functions live on an open U of R^n and are measured
+;;;                    once extended by 0 to R^n (ZERO-EXTEND in the bodies)
+;;; shown = the argument the space prints with; set / sigma / measure = the measure space.
+(define *tex-measure-space-readings*
+  '((cl2d-set     3 measure    $1 $1 $2 $3)
+    (cl2d-module  3 measure    $1 $1 $2 $3)
+    (cl2d-hilbert 3 measure    $1 $1 $2 $3)
+    (l1-set       3 measure    $1 $1 $2 $3)
+    (l2-set       3 measure    $1 $1 $2 $3)
+    (l2-space     3 measure    $1 $1 $2 $3)
+    (cl2-space    3 measure    $1 $1 $2 $3)
+    (cl2-hilbert  3 measure    $1 $1 $2 $3)
+    (bmeas        2 measurable $1 $1 $2 #f)
+    (meas-algebra 2 measurable $1 $1 $2 #f)
+    (bmeas-space  2 measurable $1 $1 $2 #f)
+    (haar-l2d     1 fixed      $1 (pts (metric-group-ms $1)) (borel-sets (metric-group-ms $1)) (haar-measure $1))
+    (haar-l2      1 fixed      $1 (pts (metric-group-ms $1)) (borel-sets (metric-group-ms $1)) (haar-measure $1))
+    (l2-omega     2 fixed      $2 (fun (interval 1 $1) rr) (borel-sets (rn-ms $1)) (leb-on $1 $2))
+    (lp-fns       3 extend     $2 $2 (borel-sets (rn-ms $1)) (leb $1))
+    (l1-loc       2 extend     $2 $2 (borel-sets (rn-ms $1)) (leb $1))
+    (lp-loc       3 extend     $2 $2 (borel-sets (rn-ms $1)) (leb $1))
+    (sobolev-w    4 extend     $2 $2 (borel-sets (rn-ms $1)) (leb $1))))
+
+;; E a term -> its row when E is an application of a listed head at the row's arity, else #f
+(define (tex-measure-space-reading e)
+  (and (pair? e) (list? e) (symbol? (car e))
+       (let ((r (assq (car e) *tex-measure-space-readings*)))
+         (and r (= (length (cdr e)) (cadr r)) r))))
+
+;; a row's template instantiated at the arguments ARGS ($k -> the k-th argument)
+(define (tex-measure-space-instantiate tpl args)
+  (cond ((and (symbol? tpl) (assq tpl '(($1 . 1) ($2 . 2) ($3 . 3) ($4 . 4))))
+         => (lambda (p) (list-ref args (- (cdr p) 1))))
+        ((pair? tpl) (map (lambda (t) (tex-measure-space-instantiate t args)) tpl))
+        (else tpl)))
+
+;; the set of a measure space as the spaces print it (FUN(INTERVAL(1, n), RR) is R^n)
+(define (tex-measure-space-set->tex x) (tex--measure-space-x x))
 
 ;; (A \cup B) only for the binary form; any other arity -- the catalog's variadic
 ;; (UNION (RESTVAR AS)) in union-decompose, which took cadr of () -- prints as an application
@@ -1454,6 +1675,9 @@
     (if (and (pair? e) (assq (car e) *tex-binop-table*)) (tex--strip-outer-parens str) str)))
 
 (define (expr->tex-display e)
+  (fluid-let ((*tex-measure-shown?* (if (eq? *tex-measure-shown?* 'unset) (tex--measure-clash? e) *tex-measure-shown?*)))
+    (expr->tex-display-1 e)))
+(define (expr->tex-display-1 e)
   (let ((lines (tex--lines e 0)))
     (if (null? (cdr lines))
         (car lines)

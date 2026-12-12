@@ -6256,17 +6256,39 @@
 
 ;;; The alias plan: ((name step offset alias) ...) for every minted name the
 ;;; script mentions and whose minting step is known.
-(define (script--witness-plan script mints)
-  (let loop ((ns (reverse (script--minted-names script '()))) (i 1) (acc '()))
-    (if (null? ns)
-        (reverse acc)
-        (let ((site (script--mint-site (car ns) mints)))
-          (if site
-              (loop (cdr ns) (+ i 1)
-                    (cons (list (car ns) (car site) (cdr site)
-                                (string->symbol (string-append "w" (number->string i))))
-                          acc))
-              (loop (cdr ns) i acc))))))
+;;;
+;;; AN ALIAS MUST BE A NAME THE PROOF DOES NOT ALREADY USE (PAGE-REDRIVE, 2026-12-11).
+;;; `name-witness!' binds the alias and `witness-resolve' then replaces EVERY later
+;;; occurrence of it, so an alias spelled like a variable of the statement or of the
+;;; script captures that variable too.  The aliases were `w1', `w2', ... unconditionally,
+;;; and every SC-2M statement has scale weights named `w1' and `w2': after
+;;; (name-witness! 26 'w1) the page's (fact 'scale-restrict-class 'o1 'a1 'm1 'w1 ...)
+;;; cited the WITNESS for the weight, and 15 pages failed the audit (counted as
+;;; "counter-minted").  Now `wK' is skipped when the symbol occurs anywhere in the script
+;;; or in GOAL (optional, the statement the page opens with).  A proof that uses no such
+;;; name gets exactly the aliases it had before, so no other page changes.
+(define (script--symbols f acc)
+  (cond ((pair? f) (script--symbols (car f) (script--symbols (cdr f) acc)))
+        ((and (symbol? f) (not (memq f acc))) (cons f acc))
+        (else acc)))
+
+(define (script--witness-plan script mints #!optional goal)
+  (let ((used (script--symbols script
+                               (if (or (default-object? goal) (not goal))
+                                   '()
+                                   (script--symbols goal '())))))
+    (define (fresh-alias j)                ; the first wK, K >= J, the proof does not use
+      (let ((a (string->symbol (string-append "w" (number->string j)))))
+        (if (memq a used) (fresh-alias (+ j 1)) (cons a j))))
+    (let loop ((ns (reverse (script--minted-names script '()))) (i 1) (acc '()))
+      (if (null? ns)
+          (reverse acc)
+          (let ((site (script--mint-site (car ns) mints)))
+            (if site
+                (let ((aj (fresh-alias i)))
+                  (loop (cdr ns) (+ (cdr aj) 1)
+                        (cons (list (car ns) (car site) (cdr site) (car aj)) acc)))
+                (loop (cdr ns) i acc)))))))
 
 (define (script--apply-aliases e plan)
   (let walk ((x e))
@@ -6281,7 +6303,7 @@
   ;; that already pass it do not have to be edited back and forth if the page's
   ;; own run is ever made to supply the indices.
   (let* ((ms   (if (default-object? mints) '() (or mints '())))
-         (plan (if (null? ms) '() (script--witness-plan script ms))))
+         (plan (if (null? ms) '() (script--witness-plan script ms goal))))
     (when goal
       (write `(sp (make-wff (quote ,goal))) port) (newline port))
     (if (null? plan)

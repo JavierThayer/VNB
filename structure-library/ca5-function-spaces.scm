@@ -53,12 +53,12 @@
        (IS-CONTINUOUS-AT (SUBSPACE-MS (NF-METRIC-SPACE CC-NORMED-FIELD) u)
                          (NF-METRIC-SPACE CC-NORMED-FIELD) ccf_ ccy_)))))
 (notation! 'CC-CONT-FNS 'kind 'functoid 'arity 1
-           'english "the continuous complex functions on $1")
+           'english "the continuous complex functions on $1" 'tex "C($1)")
 
 (def-functoid 'CC-HOL-FNS '(u)
   '(SEP ccf_ (FUN u CC) (HOLOMORPHIC-ON u ccf_)))
 (notation! 'CC-HOL-FNS 'kind 'functoid 'arity 1
-           'english "the holomorphic functions on $1")
+           'english "the holomorphic functions on $1" 'tex "H($1)")
 
 (def-functoid 'CC-FN-MODULE '(u v)
   '(LIST (NORMED-FIELD-AS-COMMUTATIVE-RING CC-NORMED-FIELD)

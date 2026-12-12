@@ -159,7 +159,7 @@
                    (FORSOME fpkl_ (HAS-PARTIAL fpkn_ fpku_ fpki_ fpkf_ fpkx_ fpkl_))))
                  (IN (PARTIAL-D fpkn_ fpku_ fpki_ fpkf_) fpkv_)))))))
 (notation! 'CK-FNS 'kind 'functoid 'arity 3
-           'english "the complex functions of class C^$3 on the subset $2 of R^$1")
+           'english "the complex functions of class C^$3 on the subset $2 of R^$1" 'tex "C^{$3}($2)")
 
 (def-predicate 'IS-CK-ON '(n k u f)
   '(AND (IS-OPEN (NVS-METRIC-SPACE (RN n)) u) (IN f (CK-FNS n u k))))
@@ -186,4 +186,5 @@
           (AND (SUBSET (FN-SUPPORT n u fptf_) u)
                (IS-COMPACT (SUBSPACE-MS (NVS-METRIC-SPACE (RN n)) (FN-SUPPORT n u fptf_)))))))
 (notation! 'TEST-FNS 'kind 'functoid 'arity 2
-           'english "the test functions (smooth with compact support) on the open set $2 of R^$1")
+           'english "the test functions (smooth with compact support) on the open set $2 of R^$1"
+           'tex "C_{c}^{\\infty}($2)")

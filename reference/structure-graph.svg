@@ -166,9 +166,9 @@
 </g>
 </g>
 <!-- cc&#45;nag&#45;&gt;normed&#45;ag -->
-<g id="edge15" class="edge">
+<g id="edge17" class="edge">
 <title>cc&#45;nag&#45;&gt;normed&#45;ag</title>
-<g id="a_edge15"><a xlink:title="cc&#45;nag refines normed&#45;ag">
+<g id="a_edge17"><a xlink:title="cc&#45;nag refines normed&#45;ag">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M1362.28,-454.73C1343.36,-464.21 1318.48,-476.29 1295.98,-486 1283.85,-491.23 1270.66,-496.5 1258.15,-501.3"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="1256.85,-498.04 1248.75,-504.87 1259.34,-504.59 1256.85,-498.04"/>
 </a>
@@ -229,9 +229,9 @@
 </g>
 </g>
 <!-- commutative&#45;banach&#45;algebra&#45;&gt;unital&#45;banach&#45;algebra -->
-<g id="edge24" class="edge">
+<g id="edge21" class="edge">
 <title>commutative&#45;banach&#45;algebra&#45;&gt;unital&#45;banach&#45;algebra</title>
-<g id="a_edge24"><a xlink:title="commutative&#45;banach&#45;algebra refines unital&#45;banach&#45;algebra">
+<g id="a_edge21"><a xlink:title="commutative&#45;banach&#45;algebra refines unital&#45;banach&#45;algebra">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M1769.36,-372.19C1794.48,-384.75 1828.72,-401.87 1855.71,-415.37"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="1854.41,-418.63 1864.92,-419.97 1857.54,-412.37 1854.41,-418.63"/>
 </a>
@@ -428,9 +428,9 @@
 </g>
 </g>
 <!-- complex&#45;banach&#45;space&#45;&gt;complex&#45;normed&#45;vector&#45;space -->
-<g id="edge31" class="edge">
+<g id="edge32" class="edge">
 <title>complex&#45;banach&#45;space&#45;&gt;complex&#45;normed&#45;vector&#45;space</title>
-<g id="a_edge31"><a xlink:title="complex&#45;banach&#45;space refines complex&#45;normed&#45;vector&#45;space">
+<g id="a_edge32"><a xlink:title="complex&#45;banach&#45;space refines complex&#45;normed&#45;vector&#45;space">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M1203.83,-288.09C1167.38,-301.03 1117.18,-318.85 1078.6,-332.54"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="1077.31,-329.29 1069.06,-335.93 1079.65,-335.88 1077.31,-329.29"/>
 </a>
@@ -768,9 +768,9 @@
 </g>
 </g>
 <!-- complex&#45;pre&#45;hilbert&#45;space&#45;&gt;complex&#45;semi&#45;inner&#45;product&#45;space -->
-<g id="edge5" class="edge">
+<g id="edge6" class="edge">
 <title>complex&#45;pre&#45;hilbert&#45;space&#45;&gt;complex&#45;semi&#45;inner&#45;product&#45;space</title>
-<g id="a_edge5"><a xlink:title="complex&#45;pre&#45;hilbert&#45;space refines complex&#45;semi&#45;inner&#45;product&#45;space">
+<g id="a_edge6"><a xlink:title="complex&#45;pre&#45;hilbert&#45;space refines complex&#45;semi&#45;inner&#45;product&#45;space">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M393.34,-288.41C390.54,-298.14 385.79,-309.89 377.98,-318 373.27,-322.88 367.76,-327.14 361.88,-330.84"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="360.02,-327.87 353.06,-335.86 363.48,-333.95 360.02,-327.87"/>
 </a>
@@ -883,9 +883,9 @@
 </g>
 </g>
 <!-- cx&#45;isp&#45;&gt;infiltrated&#45;space -->
-<g id="edge35" class="edge">
+<g id="edge34" class="edge">
 <title>cx&#45;isp&#45;&gt;infiltrated&#45;space</title>
-<g id="a_edge35"><a xlink:title="cx&#45;isp refines infiltrated&#45;space">
+<g id="a_edge34"><a xlink:title="cx&#45;isp refines infiltrated&#45;space">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M3102.98,-36.39C3102.98,-47.23 3102.98,-61.4 3102.98,-73.71"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="3099.48,-73.92 3102.98,-83.92 3106.48,-73.92 3099.48,-73.92"/>
 </a>
@@ -910,9 +910,9 @@
 </g>
 </g>
 <!-- cx&#45;orp&#45;&gt;sk&#45;space -->
-<g id="edge2" class="edge">
+<g id="edge3" class="edge">
 <title>cx&#45;orp&#45;&gt;sk&#45;space</title>
-<g id="a_edge2"><a xlink:title="cx&#45;orp refines sk&#45;space">
+<g id="a_edge3"><a xlink:title="cx&#45;orp refines sk&#45;space">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M3220.98,-36.39C3220.98,-47.23 3220.98,-61.4 3220.98,-73.71"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="3217.48,-73.92 3220.98,-83.92 3224.48,-73.92 3217.48,-73.92"/>
 </a>
@@ -973,9 +973,9 @@
 </g>
 </g>
 <!-- euclidean&#45;ring&#45;&gt;integral&#45;domain -->
-<g id="edge32" class="edge">
+<g id="edge31" class="edge">
 <title>euclidean&#45;ring&#45;&gt;integral&#45;domain</title>
-<g id="a_edge32"><a xlink:title="euclidean&#45;ring refines integral&#45;domain">
+<g id="a_edge31"><a xlink:title="euclidean&#45;ring refines integral&#45;domain">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M2648.3,-288.09C2657.45,-293.48 2667.32,-299.68 2675.98,-306 2685.41,-312.88 2695.13,-321.12 2703.64,-328.77"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="2701.32,-331.4 2711.06,-335.57 2706.05,-326.23 2701.32,-331.4"/>
 </a>
@@ -1394,9 +1394,9 @@
 </g>
 </g>
 <!-- nn&#45;add&#45;monoid&#45;&gt;comm&#45;monoid -->
-<g id="edge6" class="edge">
+<g id="edge5" class="edge">
 <title>nn&#45;add&#45;monoid&#45;&gt;comm&#45;monoid</title>
-<g id="a_edge6"><a xlink:title="nn&#45;add&#45;monoid refines comm&#45;monoid">
+<g id="a_edge5"><a xlink:title="nn&#45;add&#45;monoid refines comm&#45;monoid">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M3277.94,-456.39C3289.37,-468.1 3304.6,-483.71 3317.22,-496.65"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="3314.82,-499.2 3324.31,-503.92 3319.83,-494.31 3314.82,-499.2"/>
 </a>
@@ -1750,9 +1750,9 @@
 </g>
 </g>
 <!-- qq&#45;line&#45;&gt;vector&#45;space -->
-<g id="edge3" class="edge">
+<g id="edge2" class="edge">
 <title>qq&#45;line&#45;&gt;vector&#45;space</title>
-<g id="a_edge3"><a xlink:title="qq&#45;line refines vector&#45;space">
+<g id="a_edge2"><a xlink:title="qq&#45;line refines vector&#45;space">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M1970.78,-535.76C1966.2,-537.35 1961.5,-538.83 1956.98,-540 1903.92,-553.76 1876.4,-522.11 1834.98,-558 1829.14,-563.06 1825.68,-570.44 1823.64,-577.86"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="1820.19,-577.29 1821.67,-587.78 1827.05,-578.66 1820.19,-577.29"/>
 </a>
@@ -1886,9 +1886,9 @@
 </g>
 </g>
 <!-- rr&#45;field&#45;&gt;field -->
-<g id="edge9" class="edge">
+<g id="edge10" class="edge">
 <title>rr&#45;field&#45;&gt;field</title>
-<g id="a_edge9"><a xlink:title="rr&#45;field refines field">
+<g id="a_edge10"><a xlink:title="rr&#45;field refines field">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M2903.49,-120.39C2898.05,-131.55 2890.87,-146.26 2884.74,-158.82"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="2881.55,-157.39 2880.31,-167.92 2887.84,-160.46 2881.55,-157.39"/>
 </a>
@@ -1904,9 +1904,9 @@
 </g>
 </g>
 <!-- rr&#45;ms&#45;&gt;metric&#45;space -->
-<g id="edge10" class="edge">
+<g id="edge9" class="edge">
 <title>rr&#45;ms&#45;&gt;metric&#45;space</title>
-<g id="a_edge10"><a xlink:title="rr&#45;ms refines metric&#45;space">
+<g id="a_edge9"><a xlink:title="rr&#45;ms refines metric&#45;space">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M1125,-540.39C1132.15,-551.66 1141.59,-566.55 1149.61,-579.19"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="1146.83,-581.35 1155.14,-587.92 1152.74,-577.6 1146.83,-581.35"/>
 </a>
@@ -1922,9 +1922,9 @@
 </g>
 </g>
 <!-- rr&#45;normed&#45;field&#45;&gt;normed&#45;field -->
-<g id="edge17" class="edge">
+<g id="edge15" class="edge">
 <title>rr&#45;normed&#45;field&#45;&gt;normed&#45;field</title>
-<g id="a_edge17"><a xlink:title="rr&#45;normed&#45;field refines normed&#45;field">
+<g id="a_edge15"><a xlink:title="rr&#45;normed&#45;field refines normed&#45;field">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M2536.31,-204.39C2528.68,-215.77 2518.57,-230.84 2510.04,-243.56"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="2507.1,-241.66 2504.43,-251.92 2512.91,-245.56 2507.1,-241.66"/>
 </a>
@@ -1940,9 +1940,9 @@
 </g>
 </g>
 <!-- rr&#45;nvs&#45;&gt;normed&#45;vector&#45;space -->
-<g id="edge23" class="edge">
+<g id="edge22" class="edge">
 <title>rr&#45;nvs&#45;&gt;normed&#45;vector&#45;space</title>
-<g id="a_edge23"><a xlink:title="rr&#45;nvs refines normed&#45;vector&#45;space">
+<g id="a_edge22"><a xlink:title="rr&#45;nvs refines normed&#45;vector&#45;space">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M1391.86,-366.4C1361.38,-379.22 1311.23,-400.31 1273.67,-416.1"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="1272.27,-412.89 1264.41,-420 1274.98,-419.35 1272.27,-412.89"/>
 </a>
@@ -1958,9 +1958,9 @@
 </g>
 </g>
 <!-- rr&#45;pos&#45;star&#45;add&#45;monoid&#45;&gt;comm&#45;monoid -->
-<g id="edge34" class="edge">
+<g id="edge35" class="edge">
 <title>rr&#45;pos&#45;star&#45;add&#45;monoid&#45;&gt;comm&#45;monoid</title>
-<g id="a_edge34"><a xlink:title="rr&#45;pos&#45;star&#45;add&#45;monoid refines comm&#45;monoid">
+<g id="a_edge35"><a xlink:title="rr&#45;pos&#45;star&#45;add&#45;monoid refines comm&#45;monoid">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M3404.01,-456.39C3392.58,-468.1 3377.35,-483.71 3364.73,-496.65"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="3362.12,-494.31 3357.64,-503.92 3367.13,-499.2 3362.12,-494.31"/>
 </a>
@@ -2197,9 +2197,9 @@
 </g>
 </g>
 <!-- unital&#45;c&#45;star&#45;algebra&#45;&gt;unital&#45;involutive&#45;banach&#45;algebra -->
-<g id="edge21" class="edge">
+<g id="edge23" class="edge">
 <title>unital&#45;c&#45;star&#45;algebra&#45;&gt;unital&#45;involutive&#45;banach&#45;algebra</title>
-<g id="a_edge21"><a xlink:title="unital&#45;c&#45;star&#45;algebra refines unital&#45;involutive&#45;banach&#45;algebra">
+<g id="a_edge23"><a xlink:title="unital&#45;c&#45;star&#45;algebra refines unital&#45;involutive&#45;banach&#45;algebra">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M2175.98,-288.39C2166.73,-299.88 2154.46,-315.13 2144.16,-327.93"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="2141.27,-325.93 2137.73,-335.92 2146.72,-330.32 2141.27,-325.93"/>
 </a>
@@ -2320,9 +2320,9 @@
 </g>
 </g>
 <!-- zz&#45;ring&#45;&gt;euclidean&#45;ring -->
-<g id="edge22" class="edge">
+<g id="edge24" class="edge">
 <title>zz&#45;ring&#45;&gt;euclidean&#45;ring</title>
-<g id="a_edge22"><a xlink:title="zz&#45;ring refines euclidean&#45;ring">
+<g id="a_edge24"><a xlink:title="zz&#45;ring refines euclidean&#45;ring">
 <path fill="none" stroke="#2a4a6a" stroke-width="1.4" d="M2761.7,-202.67C2743.38,-212.02 2719.48,-223.99 2697.98,-234 2687.98,-238.65 2677.2,-243.46 2666.87,-247.96"/>
 <polygon fill="#2a4a6a" stroke="#2a4a6a" stroke-width="1.4" points="2665.34,-244.81 2657.55,-251.99 2668.12,-251.23 2665.34,-244.81"/>
 </a>

@@ -57,8 +57,10 @@
 (def-functoid 'CL2D-HILBERT '(omega cA mu)
   '(FORM-QUOTIENT (CL2D-MODULE omega cA mu) (CL2D-FORM omega cA mu)))
 (notation! 'CL2D-HILBERT 'kind 'functoid 'arity 3
-           'english "the complex Hilbert space L^2 of $3 on $1, as classes of complex functions"
-           'tex "L^2({$1}, {$3}; \\mathbb{C})")
+           'english "the complex Hilbert space L^2 of $3 on $1, as classes of complex functions")
+;;; FNSPACE-2 (2026-12-11): CL2D-SET, CL2D-MODULE and CL2D-HILBERT print by tex-output.scm's measure-space
+;;; specials (\mathcal{L}^2(X), \boldsymbol{\mathcal{L}}^2(X), \mathbf{L}^2(X); the measure shown only
+;;; where two measures on one X meet in a statement), so they carry no 'tex template here.
 
 (def-functoid 'CL2D-CLASS '(omega cA mu c2df_)
   '(CLASS (QMOD-SETOID (CL2D-MODULE omega cA mu) (FORM-NULL (CL2D-MODULE omega cA mu) (CL2D-FORM omega cA mu)))
@@ -86,4 +88,4 @@
   '(CL2D-HILBERT (PTS (METRIC-GROUP-MS c2dh_)) (BOREL-SETS (METRIC-GROUP-MS c2dh_)) (HAAR-MEASURE c2dh_)))
 (notation! 'HAAR-L2D 'kind 'functoid 'arity 1
            'english "the complex Hilbert space L^2 of the Haar measure of $1, as classes of complex functions"
-           'tex "L^2({$1}; \\mathbb{C})")
+           'tex "\\mathbf{L}^{2}($1)")

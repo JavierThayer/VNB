@@ -9623,6 +9623,25 @@
       (page--type-in (page-of 'ts-page-ok))
       (eq? before (proof-state-focus *ps*)))))
 
+;;; A WITNESS ALIAS NEVER CAPTURES A NAME THE PROOF ALREADY USES (PAGE-REDRIVE, 2026-12-11).
+;;; The emitter used to alias the minted witnesses w1, w2, ... unconditionally; with a
+;;; statement variable named w1 the page's (name-witness! 3 'w1) made witness-resolve
+;;; rewrite the statement's w1 too, and the page stopped reproducing the proof (15 SC-2M
+;;; pages).  CONTROL: on the old emitter this page reads (ai (quote (and (in w1 nn) (= w1 w1))))
+;;; and is not grounded.
+(check-true "page gate: a witness alias never captures a variable the proof already uses (w1)"
+  (lambda ()
+    (quietly (lambda ()
+      (sp (make-wff '(FORALL w1 (IMPLIES (FORSOME y (AND (IN y nn) (= y w1))) (IN w1 nn)))))
+      (di) (di)
+      (let* ((conj (car (dk-landed (lambda () (ai '(FORSOME y (AND (IN y nn) (= y w1))))))))
+             (v    (cadr (cadr conj))))
+        (ai conj)
+        (subst (list '= 'w1 v))
+        (ass))
+      (qed 'ts-page-alias-capture)))
+    (eq? 'grounded (page--type-in (page-of 'ts-page-alias-capture)))))
+
 (load "test-suite-negative.scm")
 
 ;;; -----------------------------------------------------------------------
@@ -20488,6 +20507,209 @@
            (string=? (expr->tex '(UNION a b)) "(a \\cup b)")
            (string=? (expr->tex '(INTERSECTION a b)) "(a \\cap b)")
            (null? failed)))))
+
+;;; FNSPACE / FNSPACE-2 (the user, 2026-12-10/11): FUNCTION SPACES.  A bold letter names the STRUCTURE,
+;;; a plain letter its CARRIER; script is the level of functions (equality a.e. as a setoid), roman
+;;; the classes; complex is the default, a real space carries \mathbb{R}, a complexification the
+;;; subscript \mathbb{C}.  The sigma-algebra never prints; the measure prints only where two of the
+;;; L^p-type terms in one statement share X and differ in the measure.  The expected TeX of every
+;;; function-space head.
+(check-true "function spaces: bold structure, plain carrier (M^b, C, C_c, C^k, H, L^2, script L^2, S, E, ...)"
+  (lambda ()
+    (let* ((shown '())
+           (t (lambda (e want)
+                (let ((got (expr->tex-top e)))
+                  (set! shown (cons got shown))
+                  (or (string=? got want)
+                      (begin (display ";; function spaces: ") (write e) (display " gave ") (write got)
+                             (display ", wanted ") (write want) (newline) #f))))))
+      (let ((ok (and
+                 ;; FNSPACE
+                 (t '(bmeas omega ca) "M^{b}(\\omega)")
+                 (t '(meas-algebra omega ca) "\\mathbf{M}^{b}(\\omega)")
+                 (t '(bmeas-space omega ca) "\\mathbf{M}^{b}(\\omega)")
+                 (t '(ccont t) "C(t)")
+                 (t '(ccont-algebra t) "\\mathbf{C}(t)")
+                 (t '(cont-fns s) "C(s)")
+                 (t '(cont-cpt-fns n u) "C_{c}(u)")
+                 (t '(ck-fns n u k) "C^{k}(u)")
+                 (t '(test-fns n u) "C_{c}^{\\infty}(u)")
+                 (t '(cc-cont-fns u) "C(u)")
+                 (t '(cc-hol-fns u) "H(u)")
+                 (t '(cc-fn-module u (cc-cont-fns u)) "\\mathbf{C}(u)")
+                 (t '(cc-fn-module u (cc-hol-fns u)) "\\mathbf{H}(u)")
+                 (t '(cc-fn-module u (test-fns n u)) "\\mathbf{C}_{c}^{\\infty}(u)")
+                 (t '(cc-fn-module u v) "\\operatorname{cc\\text{-}fn\\text{-}module}(u, v)")
+                 ;; FNSPACE-2: the L^p-type spaces of a measure space
+                 (t '(cl2d-set omega ca mu) "\\mathcal{L}^{2}(\\omega)")
+                 (t '(cl2d-module omega ca mu) "\\boldsymbol{\\mathcal{L}}^{2}(\\omega)")
+                 (t '(cl2d-hilbert omega ca mu) "\\mathbf{L}^{2}(\\omega)")
+                 (t '(l1-set omega ca mu) "\\mathcal{L}^{1}(\\omega, \\mathbb{R})")
+                 (t '(l2-set omega ca mu) "\\mathcal{L}^{2}(\\omega, \\mathbb{R})")
+                 (t '(l2-space omega ca mu) "\\boldsymbol{\\mathcal{L}}^{2}(\\omega, \\mathbb{R})")
+                 (t '(cl2-space omega ca mu) "\\boldsymbol{\\mathcal{L}}^{2}(\\omega, \\mathbb{R})_{\\mathbb{C}}")
+                 (t '(cl2-hilbert omega ca mu) "\\mathbf{L}^{2}(\\omega, \\mathbb{R})_{\\mathbb{C}}")
+                 (t '(cc-fn-module omega (cl2d-set omega ca mu)) "\\boldsymbol{\\mathcal{L}}^{2}(\\omega)")
+                 (t '(in f (cl2d-hilbert (fun (interval 1 n) rr) (borel-sets (rn-ms n)) (leb n)))
+                    "f \\in \\mathbf{L}^{2}(\\mathbb{R}^{n})")
+                 ;; the measure shows only where two measures on one X meet
+                 (t '(= (cl2d-set x ca mu) (cl2d-set y cb nu)) "\\mathcal{L}^{2}(x) = \\mathcal{L}^{2}(y)")
+                 (t '(= (cl2d-set x ca mu) (cl2d-set x ca nu)) "\\mathcal{L}^{2}(x, \\mu) = \\mathcal{L}^{2}(x, \\nu)")
+                 (t '(haar-l2 g) "\\mathbf{L}^{2}(g, \\mathbb{R})_{\\mathbb{C}}")
+                 (t '(haar-l2d g) "\\mathbf{L}^{2}(g)")
+                 (t '(l2-omega n u) "\\mathbf{L}^{2}(u)")
+                 (t '(lp-fns n u p) "\\mathcal{L}^{p}(u)")
+                 (t '(l1-loc n u) "\\mathcal{L}^{1}_{\\mathrm{loc}}(u)")
+                 (t '(lp-loc n u p) "\\mathcal{L}^{p}_{\\mathrm{loc}}(u)")
+                 (t '(sobolev-w n u m p) "W^{m,p}(u)")
+                 ;; continuous, test, Schwartz, generalized
+                 (t '(rcont-closure t aa) "\\overline{{\\mathit{aa}}}^{C_{\\mathbb{R}}(t)}")
+                 (t '(ck-nvs s) "\\mathbf{C}(s)")
+                 (t '(rr-fn-space (cont-fns s)) "\\mathbf{C}(s)")
+                 (t '(rr-fn-space v) "\\operatorname{rr\\text{-}fn\\text{-}space}(v)")
+                 (t '(test-fns-rn n om) "\\widetilde{C}_{c}^{\\infty}(\\mathit{om})")
+                 (t '(= (test-fns n om) (test-fns-rn n om))
+                    "C_{c}^{\\infty}(\\mathit{om}) = \\widetilde{C}_{c}^{\\infty}(\\mathit{om})")
+                 (t '(schwartz n) "S(\\mathbb{R}^{n})")
+                 (t '(schwartz-space n) "\\mathbf{S}(\\mathbb{R}^{n})")
+                 (t '(cc-fn-module (fun (interval 1 n) rr) (schwartz n)) "\\mathbf{S}(\\mathbb{R}^{n})")
+                 (t '(gen-functions n u) "E(u)")
+                 (t '(gen-module n u) "\\mathbf{E}(u)")
+                 (t '(cc-fn-module (test-fns n u) (gen-functions n u)) "\\mathbf{E}(u)")
+                 ;; the display printer decides the measure for the whole statement
+                 (string=? (expr->tex-display '(= (cl2d-set x ca mu) (cl2d-set x ca nu)))
+                           "\\mathcal{L}^{2}(x, \\mu) = \\mathcal{L}^{2}(x, \\nu)")
+                 #t)))
+        (for-each (lambda (s) (display ";; function spaces: ") (display s) (newline)) (reverse shown))
+        ok))))
+
+;;; LP-NOTE (the user, 2026-12-11): the X-only printing of the measure-space function spaces is
+;;; acceptable ON THE CONDITION that the readout says X stands for (X, A, mu).  The reader's
+;;; measure-space Notation note: the expected text for one fixed statement (under a fixed renaming),
+;;; the clash form (mu printed, only A hidden), a fixed-by-definition space with compound terms,
+;;; SILENCE for a statement with no such head, and the table covering every head of the measure rule.
+(check-true "measure-space note: In L^2(X) the letter X stands for (X, A, mu); silent without such a head"
+  (lambda ()
+    (let* ((names '((x . "X") (ca . "\\mathcal{A}") (mu . "\\mu") (nu . "\\nu") (u . "U")))
+           (note (lambda (f) (proof-reader--measure-note (list (cons f names)))))
+           (head "\\noindent\\emph{Notation.} A space of functions on a measure space is written with its set alone. ")
+           (want (lambda (label got w)
+                   (or (string=? got w)
+                       (begin (display ";; measure-space note (") (display label) (display ") gave ")
+                              (write got) (display ", wanted ") (write w) (newline) #f)))))
+      (and
+       (want "fixed statement" (note '(in f (cl2d-hilbert x ca mu)))
+             (string-append head "In $\\mathbf{L}^{2}(X)$ the letter $X$ stands for the measure space "
+                            "$(X, \\mathcal{A}, \\mu)$ of the statement: the functions are defined on $X$, "
+                            "measurable for the $\\sigma$-algebra $\\mathcal{A}$, and integrated against $\\mu$.\n\n"))
+       ;; two spaces on one triple: one sentence
+       (want "one triple" (note '(and (in f (cl2d-set x ca mu)) (in g (cl2d-hilbert x ca mu))))
+             (string-append head "In $\\mathcal{L}^{2}(X)$ and $\\mathbf{L}^{2}(X)$ the letter $X$ stands for the measure space "
+                            "$(X, \\mathcal{A}, \\mu)$ of the statement: the functions are defined on $X$, "
+                            "measurable for the $\\sigma$-algebra $\\mathcal{A}$, and integrated against $\\mu$.\n\n"))
+       ;; two measures on one X: the measure prints, only A is hidden
+       (want "clash" (note '(= (cl2d-set x ca mu) (cl2d-set x ca nu)))
+             (string-append head
+                            "In $\\mathcal{L}^{2}(X, \\mu)$ only the $\\sigma$-algebra is hidden, and the letter $X$ with the measure $\\mu$ "
+                            "stands for the measure space $(X, \\mathcal{A}, \\mu)$ of the statement: the functions are defined on $X$, "
+                            "measurable for the $\\sigma$-algebra $\\mathcal{A}$, and integrated against $\\mu$. "
+                            "In $\\mathcal{L}^{2}(X, \\nu)$ only the $\\sigma$-algebra is hidden, and the letter $X$ with the measure $\\nu$ "
+                            "stands for the measure space $(X, \\mathcal{A}, \\nu)$ of the statement: the functions are defined on $X$, "
+                            "measurable for the $\\sigma$-algebra $\\mathcal{A}$, and integrated against $\\nu$.\n\n"))
+       ;; fixed by the definition, compound terms printed as terms
+       (want "lp-fns" (note '(in f (lp-fns n u p)))
+             (string-append head "In $\\mathcal{L}^{p}(U)$ the letter $U$ stands for the measure space "
+                            "$(U, \\operatorname{borel\\text{-}sets}(\\operatorname{rn\\text{-}ms}(n)), \\operatorname{leb}(n))$ "
+                            "fixed by the definition: the functions are defined on $U$, measurable for the $\\sigma$-algebra "
+                            "$\\operatorname{borel\\text{-}sets}(\\operatorname{rn\\text{-}ms}(n))$ once extended by $0$ to "
+                            "$\\mathbb{R}^{n}$, and integrated against $\\operatorname{leb}(n)$.\n\n"))
+       ;; silence
+       (want "silent" (note '(forall x (implies (in x rr) (rr-leq x x)))) "")
+       (want "silent, stored" (let ((s (lookup-theorem 'rr-leq-transitive)))
+                                (proof-reader--measure-note (list (cons s (proof-reader--variable-names s '())))))
+             "")
+       ;; a stored statement on a generic measure space speaks
+       (let ((s (lookup-theorem 'cl2d-hilbert-is-hilbert-space)))
+         (string-search-forward "stands for the measure space"
+                                (proof-reader--measure-note (list (cons s (proof-reader--variable-names s '()))))
+                                0))
+       ;; ONE table: every head of the measure rule is in it
+       (every (lambda (r) (tex-measure-space-reading (cons (car r) '(a b c)))) *tex-measure-spaces*)))))
+
+;;; LP-RN (the user, 2026-12-11): the set of a function space prints R^n where it is
+;;; FUN(INTERVAL(1, n), RR), for every head of *tex-rn-set-slots* (the eight measure heads
+;;; already did).  Exact TeX before/after, a set that is not R^n unchanged, the note, and the
+;;; table covering every fixed / extend row of the measure-space readings.
+(check-true "function-space sets: FUN(INTERVAL(1,n),RR) prints R^n in L2-OMEGA, LP-FNS, L1-LOC, LP-LOC, SOBOLEV-W, TEST-FNS, TEST-FNS-RN, CK-FNS"
+  (lambda ()
+    (let* ((rn '(fun (interval 1 n) rr))
+           (t (lambda (e want)
+                (let ((got (expr->tex e)))
+                  (or (string=? got want)
+                      (begin (display ";; rn print gave ") (write got) (display ", wanted ") (write want) (newline) #f))))))
+      (and
+       (t `(l2-omega n ,rn)      "\\mathbf{L}^{2}(\\mathbb{R}^{n})")
+       (t `(lp-fns n ,rn p)      "\\mathcal{L}^{p}(\\mathbb{R}^{n})")
+       (t `(l1-loc n ,rn)        "\\mathcal{L}^{1}_{\\mathrm{loc}}(\\mathbb{R}^{n})")
+       (t `(lp-loc n ,rn p)      "\\mathcal{L}^{p}_{\\mathrm{loc}}(\\mathbb{R}^{n})")
+       (t `(sobolev-w n ,rn m p) "W^{m,p}(\\mathbb{R}^{n})")
+       (t `(test-fns n ,rn)      "C_{c}^{\\infty}(\\mathbb{R}^{n})")
+       (t `(test-fns-rn n ,rn)   "\\widetilde{C}_{c}^{\\infty}(\\mathbb{R}^{n})")
+       (t `(ck-fns n ,rn k)      "C^{k}(\\mathbb{R}^{n})")
+       ;; the exponent is the term's own: interval(1, 1) -> R is R^1, interval(1, k) -> R is R^k
+       (t '(l2-omega n (fun (interval 1 k) rr)) "\\mathbf{L}^{2}(\\mathbb{R}^{k})")
+       ;; not R^n: a letter, another codomain, another start
+       (t '(lp-fns n u p) "\\mathcal{L}^{p}(u)")
+       (t '(l2-omega n (fun (interval 1 n) qq)) "\\mathbf{L}^{2}(\\operatorname{interval}(1, n) \\to \\mathbb{Q})")
+       (t '(l2-omega n (fun (interval 2 n) rr)) "\\mathbf{L}^{2}(\\operatorname{interval}(2, n) \\to \\mathbb{R})")
+       ;; the measure heads are as before
+       (t `(cl2d-hilbert ,rn a m) "\\mathbf{L}^{2}(\\mathbb{R}^{n})")
+       ;; the note reads the printed set: R^n, and the letter case unchanged
+       (let ((note (lambda (f) (proof-reader--measure-note (list (cons f '((u . "U"))))))))
+         (and (string-search-forward "In $\\mathcal{L}^{p}(\\mathbb{R}^{n})$ the set $\\mathbb{R}^{n}$ stands for the measure space $(\\mathbb{R}^{n}, "
+                                     (note `(in f (lp-fns n ,rn p))) 0)
+              (string-search-forward "In $\\mathcal{L}^{p}(U)$ the letter $U$ stands for the measure space $(U, "
+                                     (note '(in f (lp-fns n u p))) 0)))
+       ;; the stored statement l2-omega-full: no printed L^2(interval(1,n) -> R) is left
+       (not (string-search-forward "interval"
+                                   (expr->tex (lookup-theorem 'l2-omega-full)) 0))
+       ;; ONE table: every extend row, and every fixed row of arity > 1 (a set argument), of the readings has its slot
+       (every (lambda (r) (or (not (or (eq? (caddr r) 'extend) (and (eq? (caddr r) 'fixed) (> (cadr r) 1))))
+                              (assq (car r) *tex-rn-set-slots*)))
+              *tex-measure-space-readings*)))))
+
+;;; LP-RN part 2 (the user, 2026-12-11: "mu only on a same-X clash"): L2-OMEGA(n, U) counts as having the
+;;; measure LEB-ON(n, U); beside another measure head on the same X its measure prints.  LEB-ON(n, U) prints
+;;; its set by the R^n rule.
+(check-true "L2-OMEGA beside a measure head on the same X prints its measure; LEB-ON prints R^n"
+  (lambda ()
+    (let* ((rn '(fun (interval 1 n) rr))
+           (t (lambda (e want)
+                (let ((got (expr->tex e)))
+                  (or (string=? got want)
+                      (begin (display ";; rn2 print gave ") (write got) (display ", wanted ") (write want) (newline) #f))))))
+      (and
+       (t `(= (l2-omega n ,rn) (cl2d-hilbert ,rn (borel-sets (rn-ms n)) (leb n)))
+          "(\\mathbf{L}^{2}(\\mathbb{R}^{n}, \\operatorname{leb\\text{-}on}(n, \\mathbb{R}^{n})) = \\mathbf{L}^{2}(\\mathbb{R}^{n}, \\operatorname{leb}(n)))")
+       ;; the same measure on both sides (L2-OMEGA unfolds to this): no clash, the set alone
+       (t `(= (l2-omega n ,rn) (cl2d-hilbert ,rn (borel-sets (rn-ms n)) (leb-on n ,rn)))
+          "(\\mathbf{L}^{2}(\\mathbb{R}^{n}) = \\mathbf{L}^{2}(\\mathbb{R}^{n}))")
+       ;; two L2-OMEGA of different sets are told apart by the set: no clash
+       (t '(= (l2-omega n u) (l2-omega n v)) "(\\mathbf{L}^{2}(u) = \\mathbf{L}^{2}(v))")
+       (t `(leb-on n ,rn) "\\operatorname{leb\\text{-}on}(n, \\mathbb{R}^{n})")
+       (t '(leb-on n u) "\\operatorname{leb\\text{-}on}(n, u)")
+       (t '(leb-on n (fun (interval 2 n) rr)) "\\operatorname{leb\\text{-}on}(n, \\operatorname{interval}(2, n) \\to \\mathbb{R})")
+       ;; the note: the L2-OMEGA sentence takes the "only the sigma-algebra is hidden" form with its measure
+       (string-search-forward
+        "In $\\mathbf{L}^{2}(\\mathbb{R}^{n}, \\operatorname{leb\\text{-}on}(n, \\mathbb{R}^{n}))$ only the $\\sigma$-algebra is hidden, and the set $\\mathbb{R}^{n}$ with the measure $\\operatorname{leb\\text{-}on}(n, \\mathbb{R}^{n})$ stands for the measure space"
+        (proof-reader--measure-note
+         (list (cons `(= (l2-omega n ,rn) (cl2d-hilbert ,rn (borel-sets (rn-ms n)) (leb n))) '())))
+        0)
+       ;; the stored statement: its two spaces now print differently, and no "interval" is left
+       (let ((s (expr->tex (lookup-theorem 'l2-omega-full))))
+         (and (not (string-search-forward "interval" s 0))
+              (string-search-forward "\\operatorname{leb\\text{-}on}(n, \\mathbb{R}^{n})) \\simeq \\mathbf{L}^{2}(\\mathbb{R}^{n}, \\operatorname{leb}(n))" s 0)))
+       #t))))
 
 (display "=== SUMMARY: ")
 (display *pass-count*) (display " passed, ")

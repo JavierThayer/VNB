@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2439 operators: 3 functions, 11 syntax, 1451 functoids, 970 predicates, 4 undeclared.
+2602 operators: 3 functions, 11 syntax, 1568 functoids, 1016 predicates, 4 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -50,13 +50,13 @@ Heads that form terms and denote nothing themselves.  There is no `+ in SET` to 
 
 ### `succ`  — syntax: the head denotes nothing
 
-## Functoids  (1451)
+## Functoids  (1568)
 
 Term-valued operators that do NOT denote an element of `SET` — the big amorphous category.  Sub-labelled by how each is declared (`kernel term-former`; `def-functoid` body; `def-by-nn-recursion`; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  `def-functor` bridges live in `STRUCTURE-INDEX.md`; `lambdoid` (the functoid binder) is a parser-level form, not a registered head.
 
 ### `/`  — characterized by axiom(s)
 
-Declared by: `amgm-2-sqrt` `bdd-fn-le-arg` `bdd-fn-lt-one` `bdd-fn-mono` `bdd-fn-nonneg` `bdd-fn-subadd` `bdd-fn-zero` `bdd-metric-distance` 
+Declared by: `amgm-2-sqrt` `basel-sum` `basel-sum-laurent` `bdd-fn-le-arg` `bdd-fn-lt-one` `bdd-fn-mono` `bdd-fn-nonneg` `bdd-fn-subadd` 
 
 ### `>`  — kernel primitive (notation-declared, no def-*)
 
@@ -85,6 +85,28 @@ Declared by: `amgm-2-sqrt` `bdd-fn-le-arg` `bdd-fn-lt-one` `bdd-fn-mono` `bdd-fn
 ### `add`  — structure accessor · element (slot value)
 
 > _Reads as:_  the addition of s
+
+### `addr-digit`  — def-functoid · element/number-valued
+
+> _Reads as:_  the digit of adt_ for the weights adb_ along ade_
+
+    addr-digit(adb_, ade_, adq_, adt_) := iota(adk_, adk_ in nn and adk_ < adq_ and cum-weight(adb_, ade_, adk_) <= adt_ and adt_ < cum-weight(adb_, ade_, succ(adk_)))
+
+### `addr-map`  — def-functoid · function-valued
+
+> _Reads as:_  the address map of the weights amb_ along ame_
+
+    addr-map(amb_, ame_, amq_) := vnb-lambda(amt_, rr, if(amt_ in coint(0, 1), digit-address(amb_, ame_, amq_, amt_), digit-address(amb_, ame_, amq_, 0)))
+
+### `addr-shift`  — def-functoid · element/number-valued
+
+> _Reads as:_  the position of ast_ inside its digit interval
+
+    addr-shift(asb_, ase_, asq_, ast_) := (ast_ - cum-weight(asb_, ase_, addr-digit(asb_, ase_, asq_, ast_))) * recip(asb_(ase_(addr-digit(asb_, ase_, asq_, ast_))))
+
+### `addr-state`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  addr-state()
 
 ### `adj`  — def-functoid · element/number-valued
 
@@ -154,6 +176,12 @@ Declared by: `amgm-2-sqrt` `bdd-fn-le-arg` `bdd-fn-lt-one` `bdd-fn-mono` `bdd-fn
 
     all-spine(mnbb_) := {mnbz_ in cartesian(expr-set, nn): forall([mnbv_ in power(cartesian(expr-set, nn))], [mnbb_, 0] in mnbv_ implies all-spine-closed(mnbv_) implies mnbz_ in mnbv_)}
 
+### `alpha-theta`  — def-functoid · element/number-valued
+
+> _Reads as:_  the zero of the theta function with parameter atht_ in its fundamental parallelogram
+
+    alpha-theta(atht_) := iota(atha_, atha_ in theta-parallelogram(atht_, 0) and basic-theta(atha_, atht_) = 0)
+
 ### `amp-step`  — def-functoid · function-valued
 
 > _Reads as:_  the representation T |-> amf_(T) (+) T
@@ -177,6 +205,36 @@ Declared by: `amgm-2-sqrt` `bdd-fn-le-arg` `bdd-fn-lt-one` `bdd-fn-mono` `bdd-fn
 > _Reads as:_  the set of functions antiderivable on [ada_, adb_]
 
     antiderivable-fns(ada_, adb_) := {adp_ in fun(rr, rr): is-antiderivable(adp_, ada_, adb_)}
+
+### `antidual`  — def-functoid · element/number-valued
+
+> _Reads as:_  the antidual Hilbert space of v
+
+    antidual(v) := module-with-form(antidual-module(v), antidual-ip(v))
+
+### `antidual-ip`  — def-functoid · function-valued
+
+> _Reads as:_  the inner product of the antidual of v
+
+    antidual-ip(v) := vnb-lambda([adf_, adg_], cartesian(antidual-vec(v), antidual-vec(v)), (ip(v))((riesz-anti-inv(v))(adf_), (riesz-anti-inv(v))(adg_)))
+
+### `antidual-module`  — def-functoid · element/number-valued
+
+> _Reads as:_  the module of continuous conjugate-linear functionals on v
+
+    antidual-module(v) := cc-fn-module(vec(v), antidual-vec(v))
+
+### `antidual-vec`  — def-functoid · set-valued
+
+> _Reads as:_  the continuous conjugate-linear functionals on v
+
+    antidual-vec(v) := {adf_ in fun(vec(v), cc): forall([adx_ in vec(v), ady_ in vec(v)], adf_((vadd(v))(adx_, ady_)) = adf_(adx_) + adf_(ady_)) and forall([adc_ in cc, adx_ in vec(v)], adf_((act(v))(adc_, adx_)) = conjugate(adc_) * adf_(adx_)) and is-continuous(ip-metric-space(v), cc-ms, adf_)}
+
+### `append-const`  — def-functoid · function-valued
+
+> _Reads as:_  the sequence acx_(0), ..., acx_(acr_ - 1) followed by copies of acc_
+
+    append-const(acx_, acr_, acc_) := vnb-lambda(acj_, nn, if(acj_ < acr_, acx_(acj_), acc_))
 
 ### `apply-functoid`  — implicit application operator (the invisible head of `f(args)`)
 
@@ -259,6 +317,18 @@ Declared by: `amgm-2-sqrt` `bdd-fn-le-arg` `bdd-fn-lt-one` `bdd-fn-mono` `bdd-fn
 ### `ball-cover`  — def-functoid · set-valued
 
     ball-cover(s, r) := image(vnb-lambda(c, pts(s), ball(s, c, r)), pts(s))
+
+### `basic-theta`  — def-functoid · element/number-valued
+
+> _Reads as:_  theta(thz_, tht_)
+
+    basic-theta(thz_, tht_) := zz-sum(vnb-lambda(thk_, zz, theta-term(tht_, thz_, thk_)))
+
+### `basic-theta-fn`  — def-functoid · function-valued
+
+> _Reads as:_  the basic theta function with parameter tht_
+
+    basic-theta-fn(tht_) := vnb-lambda(thz_, cc, basic-theta(thz_, tht_))
 
 ### `bdd-metric`  — def-functoid · tuple/structure-valued
 
@@ -383,6 +453,12 @@ Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` 
 > _Reads as:_  the bounded measurable complex functions on omega with ca
 
     bmeas(omega, ca) := {smf_ in fun(omega, cc): is-complex-measurable-fn(omega, ca, smf_) and forsome([smc_ in rr], forall([smx_ in omega], magnitude(smf_(smx_)) <= smc_))}
+
+### `bmeas-space`  — def-functoid · element/number-valued
+
+> _Reads as:_  the Banach space of the bounded measurable complex functions on omega with ca, with the supremum norm
+
+    bmeas-space(omega, ca) := cmod-cnvs(cc-fn-module(omega, bmeas(omega, ca)), meas-vnrm(omega, ca))
 
 ### `bnodes`  — structure accessor · element (slot value)
 
@@ -519,6 +595,10 @@ Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` 
 ### `cantor-ms`  — kernel primitive (notation-declared, no def-*)
 
 > _Reads as:_  the Cantor space {0, 1}^NN
+
+### `cantor-walk`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  cantor-walk()
 
 ### `caratheodory-sets`  — def-functoid · set-valued
 
@@ -660,6 +740,12 @@ Declared by: `cc-coords-def`
 
     cc-fn-module(u, v) := [normed-field-as-commutative-ring(cc-normed-field), v, vnb-lambda([cfa_, cfb_], cartesian(v, v), vnb-lambda(cfz_, u, cfa_(cfz_) + cfb_(cfz_))), vnb-lambda(cfz_, u, 0), vnb-lambda(cfa_, v, vnb-lambda(cfz_, u, -cfa_(cfz_))), vnb-lambda([cfc_, cfa_], cartesian(cc, v), vnb-lambda(cfz_, u, cfc_ * cfa_(cfz_)))]
 
+### `cc-fns`  — def-functoid · set-valued
+
+> _Reads as:_  the continuous real functions of compact support on s
+
+    cc-fns(s) := {cczf_ in cont-fns(s): forsome([cczk_ in power(pts(s))], is-compact(subspace-ms(s, cczk_)) and forall([cczy_ in pts(s)], not(cczy_ in cczk_) implies cczf_(cczy_) = 0))}
+
 ### `cc-fraction-field`  — def-functoid · set-valued
 
 > _Reads as:_  the field of fractions of aa inside the complex numbers
@@ -693,6 +779,12 @@ Declared by: `cc-coords-def`
 > _Reads as:_  the complex integral of pphi_ from a to b
 
     cc-int(pphi_, a, b) := pw-int(vnb-lambda(pat_, ccint(a, b), real-part(pphi_(pat_))), a, b) + pw-int(vnb-lambda(pat_, ccint(a, b), imag-part(pphi_(pat_))), a, b) * 1i
+
+### `cc-limit-at`  — def-functoid · element/number-valued
+
+> _Reads as:_  the limit of lmzf_ at lmza_ through lmzu_
+
+    cc-limit-at(lmzu_, lmzf_, lmza_) := iota(lmzw_, is-cc-limit-at(lmzu_, lmzf_, lmza_, lmzw_))
 
 ### `cc-lincomb`  — def-functoid · element/number-valued
 
@@ -1098,6 +1190,12 @@ Declared by: `cc-of-pair-def`
 
     cl2d-module(omega, ca, mu) := cc-fn-module(omega, cl2d-set(omega, ca, mu))
 
+### `cl2d-mult-op`  — def-functoid · function-valued
+
+> _Reads as:_  the multiplication operator by s2h_ on the direct complex L^2 of s2r_
+
+    cl2d-mult-op(s2o_, s2a_, s2r_, s2h_) := vnb-lambda(s2z_, vec(cl2d-hilbert(s2o_, s2a_, s2r_)), cl2d-class(s2o_, s2a_, s2r_, vnb-lambda(s2x_, s2o_, s2h_(s2x_) * (choice(s2z_))(s2x_))))
+
 ### `cl2d-set`  — def-functoid · set-valued
 
 > _Reads as:_  the square-integrable complex functions on omega with respect to mu
@@ -1284,11 +1382,23 @@ Declared by: `comb-kk-zero` `comb-kk-succ`
 
 ### `comp`  — kernel term-former
 
+### `comp-profile`  — def-functoid · element/number-valued
+
+> _Reads as:_  the compression profile of nu on s at sv
+
+    comp-profile(s, nu, sv) := esup({cpq_ in rr-pos-star: cpq_ = pos-inf and forsome([cpx_ in pts(s), cpr_], pos-rr(cpr_) and cpr_ <= sv and not(0 < nu(ball(s, cpx_, cpr_)) and nu(ball(s, cpx_, cpr_)) in rr)) or forsome([cpx_ in pts(s), cpy_ in pts(s), cpr_], pos-rr(cpr_) and cpr_ <= sv and nu(ball(s, cpx_, cpr_)) in rr and 0 < nu(ball(s, cpy_, cpr_)) and nu(ball(s, cpy_, cpr_)) in rr and cpq_ = recip(nu(ball(s, cpy_, cpr_))) * nu(ball(s, cpx_, cpr_)))})
+
 ### `compact-ops`  — def-functoid · set-valued
 
 > _Reads as:_  the compact operators from kqv_ to kqw_
 
     compact-ops(kqv_, kqw_) := {kqt_ in bounded-ops(kqv_, kqw_): is-compact-op(kqv_, kqw_, kqt_)}
+
+### `compact-subsets`  — def-functoid · set-valued
+
+> _Reads as:_  the set of compact subsets of s
+
+    compact-subsets(s) := {mcak_ in power(pts(s)): is-compact(subspace-ms(s, mcak_))}
 
 ### `companion`  — def-functoid · element/number-valued
 
@@ -1404,11 +1514,23 @@ Declared by: `cons-in-tuples` `length-cons` `makeset-cons` `nth-cons-1` `nth-con
 
     cont-fns(s) := {cfh_ in fun(pts(s), rr): is-continuous(s, rr-ms, cfh_)}
 
+### `content-inner`  — def-functoid · element/number-valued
+
+> _Reads as:_  the inner content rho-circle(u) on s
+
+    content-inner(s, rho, u) := esup({mcav_ in rr-pos-star: forsome([mcak_ in compact-subsets(s)], mcak_ subset u and mcav_ = rho(mcak_))})
+
 ### `content-of`  — def-functoid · element/number-valued
 
 > _Reads as:_  the content of the directed message ssd_
 
     content-of(ssd_) := nth(2, ssd_)
+
+### `content-outer`  — def-functoid · function-valued
+
+> _Reads as:_  the outer measure rho* of the content rho on s
+
+    content-outer(s, rho) := vnb-lambda(mcae_, power(pts(s)), einf({mcaw_ in rr-pos-star: forsome([mcau_ in power(pts(s))], is-open(s, mcau_) and mcae_ subset mcau_ and mcaw_ = content-inner(s, rho, mcau_))}))
 
 ### `conv-hull`  — def-functoid · set-valued
 
@@ -1468,9 +1590,37 @@ Declared by: `cons-in-tuples` `length-cons` `makeset-cons` `nth-cons-1` `nth-con
 
     coset-norm(bqna_, bqni_, bqnc_) := einf({bqnw_ in rr: forsome([bqnu_ in bqnc_], bqnw_ = (vnrm(bqna_))(bqnu_))})
 
+### `count-cong`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  count-cong()
+
 ### `count-hits`  — kernel primitive (notation-declared, no def-*)
 
 > _Reads as:_  count-hits()
+
+### `cov-content`  — def-functoid · element/number-valued
+
+> _Reads as:_  the covering content of es in s, relative to the closed ball of centre a and radius rs, along the ultrafilter uf
+
+    cov-content(s, a, rs, uf, es) := ulim(uf, cov-seq(s, a, rs, es))
+
+### `cov-content-k`  — def-functoid · function-valued
+
+> _Reads as:_  the covering content on s (reference ball of centre a and radius rs, ultrafilter uf) restricted to the compact sets
+
+    cov-content-k(s, a, rs, uf) := vnb-lambda(mlk_, compact-subsets(s), cov-content(s, a, rs, uf, mlk_))
+
+### `cov-profile`  — def-functoid · element/number-valued
+
+> _Reads as:_  the covering profile of s at sv
+
+    cov-profile(s, sv) := esup({mkq_ in rr-pos-star: mkq_ = pos-inf and forsome([mkx_ in pts(s), mkr_], pos-rr(mkr_) and mkr_ <= sv and forsome([mkg_], pos-rr(mkg_) and mkg_ <= sv and not(covn(s, mkg_, closed-ball(s, mkx_, mkr_)) in rr))) or forsome([mkx_ in pts(s), mky_ in pts(s), mkr_], pos-rr(mkr_) and mkr_ <= sv and forsome([mkg_], pos-rr(mkg_) and mkg_ <= sv and covn(s, mkg_, closed-ball(s, mkx_, mkr_)) in rr and covn(s, mkg_, closed-ball(s, mky_, mkr_)) in rr and mkq_ = covn(s, mkg_, closed-ball(s, mkx_, mkr_)) * recip(covn(s, mkg_, closed-ball(s, mky_, mkr_)))))})
+
+### `cov-seq`  — def-functoid · function-valued
+
+> _Reads as:_  the sequence of quotients N_(1/(n+1))(es) / N_(1/(n+1))(closed ball of centre a and radius rs) in s
+
+    cov-seq(s, a, rs, es) := vnb-lambda(mjn_, nn, equot(covn(s, recip(mjn_ + 1), es), covn(s, recip(mjn_ + 1), closed-ball(s, a, rs))))
 
 ### `cover-sums`  — def-functoid · set-valued
 
@@ -1478,11 +1628,29 @@ Declared by: `cons-in-tuples` `length-cons` `makeset-cons` `nth-cons-1` `nth-con
 
     cover-sums(omega, cls, pm, es) := {cvv_ in rr-pos-star: forsome([cvs_ in fun(nn, cls)], es subset big-union(cvn_, nn, cvs_(cvn_)) and cvv_ = esum(vnb-lambda(cvk_, nn, pm(cvs_(cvk_)))))}
 
+### `covering-measure`  — def-functoid · element/number-valued
+
+> _Reads as:_  the covering measure on s (reference ball of centre a and radius rs, ultrafilter uf)
+
+    covering-measure(s, a, rs, uf) := res(res(content-outer(s, cov-content-k(s, a, rs, uf)), caratheodory-sets(pts(s), content-outer(s, cov-content-k(s, a, rs, uf)))), borel-sets(s))
+
+### `covn`  — def-functoid · element/number-valued
+
+> _Reads as:_  the covering number N_sig(es): the least number of open balls of radius sig in s covering es
+
+    covn(s, sig, es) := einf({mjv_ in rr-pos-star: forsome([mjf_ in set], is-finite-ball-cover(s, sig, es, mjf_) and mjv_ = card(mjf_))})
+
 ### `cps-radius`  — def-functoid · element/number-valued
 
 > _Reads as:_  the radius of convergence of the power series with coefficients cf
 
     cps-radius(cf) := esup({cpsr_ in rr: 0 <= cpsr_ and series-converges(vnb-lambda(cpsk_, nn, magnitude(cf(cpsk_)) * cpsr_ ^ cpsk_))})
+
+### `cpt-sup-seminorms`  — def-functoid · function-valued
+
+> _Reads as:_  the sup seminorms on the compact sets csnk_ of csnx_, on C(csnx_)
+
+    cpt-sup-seminorms(csnx_, csnk_) := vnb-lambda(cfk_, nn, vnb-lambda(cfa_, ms-cc-cont-fns(csnx_), cc-sup-norm(cfa_, csnk_(cfk_))))
 
 ### `crel`  — def-functoid · set-valued
 
@@ -1532,6 +1700,12 @@ Declared by: `cons-in-tuples` `length-cons` `makeset-cons` `nth-cons-1` `nth-con
 
     cstar-gen(b2va_, b2vx_) := intersection-of({b2vs_ in power(vec(b2va_)): is-closed-star-subalgebra-set(b2va_, b2vs_) and b2vx_ in b2vs_})
 
+### `csupp`  — def-functoid · element/number-valued
+
+> _Reads as:_  the support of f in s
+
+    csupp(s, f) := closure(s, {cczx_ in pts(s): not(f(cczx_) = 0)})
+
 ### `ctx-add`  — def-functoid · set-valued
 
 > _Reads as:_  the context mcg_ extended by mca_
@@ -1553,6 +1727,20 @@ Declared by: `cons-in-tuples` `length-cons` `makeset-cons` `nth-cons-1` `nth-con
 > _Reads as:_  the pairs [C, U] of a closed set inside an open set of uat_
 
     cu-pairs(uat_) := {ucw_ in cartesian(power(pts(uat_)), opens(uat_)): is-top-closed(uat_, nth(1, ucw_)) and nth(1, ucw_) subset nth(2, ucw_)}
+
+### `cube-exhaustion`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  cube-exhaustion()
+
+### `cube-seq`  — def-functoid · function-valued
+
+> _Reads as:_  the cube exhaustion sequence of ozq_ from ozc_ in ozg_
+
+    cube-seq(ozg_, ozc_, ozq_) := vnb-lambda(ozn_, nn, cube-exhaustion(ozg_, ozc_, ozq_, ozn_))
+
+### `cum-weight`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  cum-weight()
 
 ### `cx-act`  — def-functoid · function-valued
 
@@ -1626,6 +1814,16 @@ Declared by: `cx-sp-def`
 
     cyl(cyw_, cyn_) := {cyz_ in fun(nn, nn): forall([cyj_ in nn], cyj_ < cyn_ implies cyz_(cyj_) = cyw_(cyj_))}
 
+### `cyl-left`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  cyl-left()
+
+### `cyl-measure`  — def-functoid · element/number-valued
+
+> _Reads as:_  the cylinder measure of the weights cmb_ on cmc_
+
+    cyl-measure(cmb_, cme_, cmq_, cmc_) := push-forward(rr, cmc_, vnb-lambda(cmr_, borel-sets(rr-ms), leb-line(intersection(cmr_, coint(0, 1)))), addr-map(cmb_, cme_, cmq_))
+
 ### `dbi`  — def-functoid · function-valued
 
 > _Reads as:_  the intervals [-||x_n||, ||x_n||] of the sequence xs in m
@@ -1665,6 +1863,12 @@ Declared by: `dc-iter-zero` `dc-iter-succ`
 > _Reads as:_  the degree of p
 
     deg(a, p) := iota(n_, n_ in nn and deg-bound(a, p, n_) and forall([j_ in nn], deg-bound(a, p, j_) implies n_ <= j_))
+
+### `degree`  — def-functoid · element/number-valued
+
+> _Reads as:_  the degree of e8df_ at e8da_
+
+    degree(e8df_, e8da_) := iota(e8dd_, e8dd_ in zz and has-degree(e8df_, e8da_, e8dd_))
 
 ### `deriv`  — def-functoid · element/number-valued
 
@@ -1730,6 +1934,12 @@ Declared by: `det-zero` `det-cofactor`
 
     difference(u_, b_) := complement-in(u_, b_)
 
+### `digit-address`  — def-functoid · function-valued
+
+> _Reads as:_  the digit address of dat_
+
+    digit-address(dab_, dae_, daq_, dat_) := vnb-lambda(dak_, nn, dae_(addr-digit(dab_, dae_, daq_, addr-state(dab_, dae_, daq_, dat_, dak_))))
+
 ### `dilate-fn`  — def-functoid · function-valued
 
 > _Reads as:_  the dilate x |-> f(s x) on R^n
@@ -1787,6 +1997,10 @@ Declared by: `det-zero` `det-cofactor`
 ### `dists`  — structure accessor · element (slot value)
 
 > _Reads as:_  the pseudometric family of s
+
+### `div-deg`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  div-deg()
 
 ### `dleq`  — structure accessor · element (slot value)
 
@@ -2234,6 +2448,12 @@ Declared by: `det-zero` `det-cofactor`
 
     enc-union(mcl_) := eapp(11, mcl_)
 
+### `enclosed-by`  — def-functoid · set-valued
+
+> _Reads as:_  the set of points enclosed by sppg_ (with derivative sppd_ on [sppa_, sppb_])
+
+    enclosed-by(sppg_, sppd_, sppa_, sppb_) := {sppz_ in cc: not(sppz_ in trace(sppg_, sppa_, sppb_)) and winding(sppg_, sppd_, sppa_, sppb_, sppz_) = 1}
+
 ### `encr`  — def-functoid · tuple/structure-valued
 
 > _Reads as:_  the encryption of smg_ under the key smk_
@@ -2285,6 +2505,12 @@ Declared by: `det-zero` `det-cofactor`
 > _Reads as:_  the points of cuvs_ under the relation d(x, y) < cuve_
 
     eps-setoid(cuvs_, cuve_) := [pts(cuvs_), eps-rel(cuvs_, cuve_)]
+
+### `equot`  — def-functoid · element/number-valued
+
+> _Reads as:_  the quotient ey / ex in [0, +inf]
+
+    equot(ey, ex) := if(ex = pos-inf, 0, etimes(ey, recip(ex)))
 
 ### `eqv`  — def-functoid · set-valued
 
@@ -2347,6 +2573,12 @@ Declared by: `det-zero` `det-cofactor`
 > _Reads as:_  the conjunctive spine of the body mnbb_, with depths
 
     ex-spine(mnbb_) := {mnbz_ in cartesian(expr-set, nn): forall([mnbv_ in power(cartesian(expr-set, nn))], [mnbb_, 0] in mnbv_ implies ex-spine-closed(mnbv_) implies mnbz_ in mnbv_)}
+
+### `exhaustion-gauge`  — def-functoid · element/number-valued
+
+> _Reads as:_  the exhaustion gauge of oex_ relative to oea_
+
+    exhaustion-gauge(oea_, oex_) := einf({oer_ in rr: forsome([oen_ in nn], oex_ in oea_(oen_) and oer_ = oen_ + 1)})
 
 ### `exp-term`  — def-functoid · function-valued
 
@@ -2668,11 +2900,29 @@ Declared by: `fam-of-list-apply`
 
     fourier-inv(n, f) := vnb-lambda(ftth_, fun(interval(1, n), rr), fourier-const(n) * complex-integral(fun(interval(1, n), rr), borel-sets(rn-ms(n)), leb(n), fourier-integrand(n, 1, f, ftth_)))
 
+### `fourier-l2`  — def-functoid · element/number-valued
+
+> _Reads as:_  the Fourier-Plancherel transform of L^2(R^sbvn_)
+
+    fourier-l2(sbvn_) := iota(sbvu_, is-unitary-op(cl2d-hilbert(fun(interval(1, sbvn_), rr), borel-sets(rn-ms(sbvn_)), leb(sbvn_)), cl2d-hilbert(fun(interval(1, sbvn_), rr), borel-sets(rn-ms(sbvn_)), leb(sbvn_)), sbvu_) and forall([sbvf_ in schwartz(sbvn_)], sbvu_(cl2d-class(fun(interval(1, sbvn_), rr), borel-sets(rn-ms(sbvn_)), leb(sbvn_), sbvf_)) = cl2d-class(fun(interval(1, sbvn_), rr), borel-sets(rn-ms(sbvn_)), leb(sbvn_), fourier(sbvn_, sbvf_))))
+
+### `fourier-l2-inv`  — def-functoid · element/number-valued
+
+> _Reads as:_  the inverse Fourier-Plancherel transform of L^2(R^sbvn_)
+
+    fourier-l2-inv(sbvn_) := op-adjoint(cl2d-hilbert(fun(interval(1, sbvn_), rr), borel-sets(rn-ms(sbvn_)), leb(sbvn_)), cl2d-hilbert(fun(interval(1, sbvn_), rr), borel-sets(rn-ms(sbvn_)), leb(sbvn_)), fourier-l2(sbvn_))
+
 ### `fp`  — def-functoid · element/number-valued
 
 > _Reads as:_  the field F_qsp_ = Z / qsp_ Z
 
     fp(qsp_) := ringoid-quotient-ring(fp-ringoid(qsp_))
+
+### `fp-rep`  — def-functoid · element/number-valued
+
+> _Reads as:_  the representative of fprz_ modulo the theta lattice of fprt_ in the fundamental parallelogram based at fprb_
+
+    fp-rep(fprt_, fprb_, fprz_) := iota(fpry_, fpry_ in theta-parallelogram(fprt_, fprb_) and fpry_ - fprz_ in theta-lattice(fprt_))
 
 ### `fp-ringoid`  — def-functoid · tuple/structure-valued
 
@@ -2809,6 +3059,18 @@ Declared by: `fam-of-list-apply`
 > _Reads as:_  the generalized functions on the open set u of R^n
 
     gen-functions(n, u) := {gfgw_ in fun(test-fns(n, u), cc): forall([gfga_ in cc, gfgp_ in test-fns(n, u), gfgq_ in test-fns(n, u)], gfgw_(vnb-lambda(gfgy_, u, gfga_ * gfgp_(gfgy_) + gfgq_(gfgy_))) = conjugate(gfga_) * gfgw_(gfgp_) + gfgw_(gfgq_))}
+
+### `gen-id-lap`  — def-functoid · function-valued
+
+> _Reads as:_  the operator I - Delta on the generalized functions of R^sbln_
+
+    gen-id-lap(sbln_) := vnb-lambda(sblu_, gen-functions(sbln_, fun(interval(1, sbln_), rr)), vnb-lambda(sblr_, test-fns(sbln_, fun(interval(1, sbln_), rr)), sblu_((id-lap-test(sbln_))(sblr_))))
+
+### `gen-id-lap-pow`  — def-functoid · function-valued
+
+> _Reads as:_  the operator (I - Delta)^sblm_ on the generalized functions of R^sbln_
+
+    gen-id-lap-pow(sbln_, sblm_) := vnb-lambda(sblv_, gen-functions(sbln_, fun(interval(1, sbln_), rr)), vnb-lambda(sblw_, test-fns(sbln_, fun(interval(1, sbln_), rr)), sblv_((id-lap-pow-test(sbln_, sblm_))(sblw_))))
 
 ### `gen-lambda`  — def-functoid · function-valued
 
@@ -3030,6 +3292,12 @@ Declared by: `fam-of-list-apply`
 
 > _Reads as:_  group-famtuple()
 
+### `group-left-translate`  — def-functoid · set-valued
+
+> _Reads as:_  the left translate by hlga_ of the set hlge_ in the group hlgg_
+
+    group-left-translate(hlgg_, hlga_, hlge_) := {hlgy_ in carr(hlgg_): forsome([hlgx_ in hlge_], hlgy_ = (opr(hlgg_))(hlga_, hlgx_))}
+
 ### `group-prod`  — def-functoid · tuple/structure-valued
 
 > _Reads as:_  the direct product of the groups x and y
@@ -3163,6 +3431,24 @@ Declared by: `fam-of-list-apply`
 > _Reads as:_  the Hilbert direct sum of the family hh over ix
 
     hilbert-dsum(ix, hh) := [normed-field-as-commutative-ring(cc-normed-field), hsd-vecs(ix, hh), hsd-vadd(ix, hh), hsd-vzero(ix, hh), hsd-vneg(ix, hh), hsd-act(ix, hh), hsd-ip(ix, hh)]
+
+### `hilbert-seminorms`  — def-functoid · function-valued
+
+> _Reads as:_  the one-seminorm family of v
+
+    hilbert-seminorms(v) := vnb-lambda(shbk_, nn, cips-vnrm(v))
+
+### `hilbert-weak-seminorms`  — def-functoid · function-valued
+
+> _Reads as:_  the weak seminorms of v
+
+    hilbert-weak-seminorms(v) := vnb-lambda(hwe_, vec(v), vnb-lambda(hwx_, vec(v), magnitude((ip(v))(hwx_, hwe_))))
+
+### `hilbert-weak-top`  — def-functoid · element/number-valued
+
+> _Reads as:_  the weak topology of v
+
+    hilbert-weak-top(v) := seminorm-top(complex-inner-product-space-as-module(v), vec(v), hilbert-weak-seminorms(v))
 
 ### `hom-abelian-group`  — def-functoid · set-valued
 
@@ -3708,6 +3994,18 @@ Declared by: `fam-of-list-apply`
 
     id-fun(a_) := vnb-lambda(idfx_, a_, idfx_)
 
+### `id-lap-pow-test`  — def-functoid · function-valued
+
+> _Reads as:_  the operator (I - Delta)^sblm_ on the test functions of R^sbln_
+
+    id-lap-pow-test(sbln_, sblm_) := vnb-lambda(sblq_, test-fns(sbln_, fun(interval(1, sbln_), rr)), op-iter(test-fns(sbln_, fun(interval(1, sbln_), rr)), id-lap-test(sbln_), sblq_, sblm_))
+
+### `id-lap-test`  — def-functoid · function-valued
+
+> _Reads as:_  the operator I - Delta on the test functions of R^sbln_
+
+    id-lap-test(sbln_) := vnb-lambda(sblp_, test-fns(sbln_, fun(interval(1, sbln_), rr)), vnb-lambda(sbly_, fun(interval(1, sbln_), rr), sblp_(sbly_) + (neg-lap-test(sbln_, sblp_))(sbly_)))
+
 ### `id-of`  — def-functoid · element/number-valued
 
 > _Reads as:_  the strand identifier of the node ssn_
@@ -4098,6 +4396,30 @@ Declared by: `fam-of-list-apply`
 
     lastcoeff-set(md, p, u, sm) := {r_ in carr(scal(md)): forsome([c_ in mat(1, succ(p), carr(scal(md)))], entry(c_, 1, succ(p)) = r_ and lincomb(md, succ(p), c_, u) in sm)}
 
+### `lattice`  — def-functoid · set-valued
+
+> _Reads as:_  the lattice [lte1_, lte2_]
+
+    lattice(lte1_, lte2_) := {ltw_ in cc: forsome([ltm_ in zz, ltn_ in zz], ltw_ = ltm_ * lte1_ + ltn_ * lte2_)}
+
+### `lattice-enum`  — def-functoid · function-valued
+
+> _Reads as:_  the enumeration of the lattice [lne1_, lne2_], 0 first
+
+    lattice-enum(lne1_, lne2_) := vnb-lambda(lnk_, nn, zz-walk(real-part(cantor-walk(lnk_))) * lne1_ + zz-walk(imag-part(cantor-walk(lnk_))) * lne2_)
+
+### `lattice-i`  — def-functoid · element/number-valued
+
+> _Reads as:_  the coordinate of lrz_ along i lrt_
+
+    lattice-i(lrt_, lrz_) := imag-part(lrz_) * recip(real-part(lrt_))
+
+### `lattice-r`  — def-functoid · element/number-valued
+
+> _Reads as:_  the coordinate of lrz_ along 1 (in the basis 1, i lrt_)
+
+    lattice-r(lrt_, lrz_) := real-part(lrz_) + imag-part(lrt_) * (imag-part(lrz_) * recip(real-part(lrt_)))
+
 ### `laurent-abs`  — def-functoid · element/number-valued
 
 > _Reads as:_  the absolute value lrr_^ord(lrf_) of the Laurent series lrf_
@@ -4266,6 +4588,12 @@ Declared by: `fam-of-list-apply`
 
     left-coset(gcg_, gca_, gch_) := {gcx_ in carr(gcg_): forsome([gcy_ in gch_], gcx_ = (opr(gcg_))(gca_, gcy_))}
 
+### `left-coset-setoid`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  qcg_ under the left coset relation of qch_
+
+    left-coset-setoid(qcg_, qch_) := [carr(qcg_), {qcp_ in cartesian(carr(qcg_), carr(qcg_)): (opr(qcg_))((inv(qcg_))(nth(1, qcp_)), nth(2, qcp_)) in qch_}]
+
 ### `left-cosets`  — def-functoid · set-valued
 
 > _Reads as:_  the set of left cosets of gch_ in gcg_
@@ -4317,6 +4645,12 @@ Declared by: `fam-of-list-apply`
 ### `lfts`  — kernel primitive (notation-declared, no def-*)
 
 > _Reads as:_  the set of linear fractional transformations of the extended plane
+
+### `li-ball-nbhds`  — def-functoid · function-valued
+
+> _Reads as:_  the balls about the identity of obg_ of radius obr_ (1/3)^k in obm_
+
+    li-ball-nbhds(obm_, obg_, obr_) := vnb-lambda(obk_, nn, if(obk_ = 0, pts(obm_), ball(obm_, iden(obg_), obr_ * num(1/3) ^ obk_)))
 
 ### `limit-form`  — def-functoid · function-valued
 
@@ -4728,7 +5062,7 @@ Declared by: `nn-max-closed` `rn-maxabs-succ` `rr-le-max-left` `rr-le-max-right`
 
 ### `min`  — characterized by axiom(s)
 
-Declared by: `nn-min-closed` `rr-le-min` `rr-lt-min` `rr-min-cases` `rr-min-closed` `rr-min-def` `rr-min-le-left` `rr-min-le-right` 
+Declared by: `cc-fns-min-const` `nn-min-closed` `rr-le-min` `rr-lt-min` `rr-min-cases` `rr-min-closed` `rr-min-const-continuous` `rr-min-def` 
 
 ### `mink-set`  — def-functoid · set-valued
 
@@ -4822,6 +5156,12 @@ Declared by: `mpow-zero` `mpow-succ`
 
 > _Reads as:_  mprod()
 
+### `ms-cc-cont-fns`  — def-functoid · set-valued
+
+> _Reads as:_  C(mcs_), the continuous complex functions on mcs_
+
+    ms-cc-cont-fns(mcs_) := {mcf_ in fun(pts(mcs_), cc): is-continuous(mcs_, cc-ms, mcf_)}
+
 ### `msg-rank`  — def-functoid · element/number-valued
 
 > _Reads as:_  the rank of the message smm_ over the tokens smt_ and the keys smk_
@@ -4893,6 +5233,12 @@ Declared by: `mpow-zero` `mpow-succ`
 ### `neg`  — structure accessor · element (slot value)
 
 > _Reads as:_  the negation of s
+
+### `neg-lap-test`  — def-functoid · function-valued
+
+> _Reads as:_  minus the Laplacian of the test function sbla_ on R^sbln_
+
+    neg-lap-test(sbln_, sbla_) := vnb-lambda(sblb_, fun(interval(1, sbln_), rr), finsum(normed-ag-as-abelian-group(cc-nag), vnb-lambda(sblj_, interval(1, sbln_), -1 * (partial-d(sbln_, fun(interval(1, sbln_), rr), sblj_, partial-d(sbln_, fun(interval(1, sbln_), rr), sblj_, sbla_)))(sblb_)), interval(1, sbln_)))
 
 ### `neg-part`  — def-functoid · function-valued
 
@@ -5614,6 +5960,18 @@ Declared by: `prod-ord-zero` `prod-ord-succ`
 
     proj-op(bov_, bok_) := iota(bop_, is-orthogonal-projection(bov_, bok_, bop_))
 
+### `proper-bk-metric`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the proper left-invariant metric of opg_ built from opm_, opq_ and opa_
+
+    proper-bk-metric(opm_, opg_, opq_, opa_) := [pts(opm_), vnb-lambda([opx_, opy_], cartesian(pts(opm_), pts(opm_)), (dist(opm_))(opx_, opy_) + (subadd-reg(grp-monoid(opg_), proper-gauge(opm_, opg_, opq_, opa_), (opr(opg_))((inv(opg_))(opy_), opx_)) + subadd-reg(grp-monoid(opg_), proper-gauge(opm_, opg_, opq_, opa_), (opr(opg_))((inv(opg_))(opx_), opy_))))]
+
+### `proper-gauge`  — def-functoid · function-valued
+
+> _Reads as:_  the two-sided gauge of oqg_ for oqm_, obr_ and oqa_
+
+    proper-gauge(oqm_, oqg_, obr_, oqa_) := vnb-lambda(oqz_, carr(oqg_), bk-gauge(li-ball-nbhds(oqm_, oqg_, obr_), oqz_) * exhaustion-gauge(oqa_, oqz_))
+
 ### `pruefer`  — def-functoid · element/number-valued
 
 > _Reads as:_  the Pruefer prp_-group Q_prp_/Z_prp_
@@ -5910,6 +6268,24 @@ Declared by: `qq-line-def`
 
 Declared by: `qq-ring-def` 
 
+### `quad-int`  — def-functoid · element/number-valued
+
+> _Reads as:_  the integral of qif_ around the quadrilateral qra_ qrb_ qrc_ qrd_
+
+    quad-int(qif_, qra_, qrb_, qrc_, qrd_) := ((seg-int(qif_, qra_, qrb_) + seg-int(qif_, qrb_, qrc_)) + seg-int(qif_, qrc_, qrd_)) + seg-int(qif_, qrd_, qra_)
+
+### `quad-road`  — def-functoid · element/number-valued
+
+> _Reads as:_  the quadrilateral road through qra_, qrb_, qrc_, qrd_
+
+    quad-road(qra_, qrb_, qrc_, qrd_) := juxta(juxta(juxta(seg-path(qra_, qrb_), vnb-lambda(trs_, ccint(1, 2), (seg-path(qrb_, qrc_))(trs_ - 1)), 0, 1, 2), vnb-lambda(trs_, ccint(2, 3), (seg-path(qrc_, qrd_))(trs_ - 2)), 0, 2, 3), vnb-lambda(trs_, ccint(3, 4), (seg-path(qrd_, qra_))(trs_ - 3)), 0, 3, 4)
+
+### `quad-road-deriv`  — def-functoid · element/number-valued
+
+> _Reads as:_  the derivative of the quadrilateral road through qra_, qrb_, qrc_, qrd_
+
+    quad-road-deriv(qra_, qrb_, qrc_, qrd_) := juxta(juxta(juxta(seg-deriv(qra_, qrb_), vnb-lambda(trs_, ccint(1, 2), (seg-deriv(qrb_, qrc_))(trs_ - 1)), 0, 1, 2), vnb-lambda(trs_, ccint(2, 3), (seg-deriv(qrc_, qrd_))(trs_ - 2)), 0, 2, 3), vnb-lambda(trs_, ccint(3, 4), (seg-deriv(qrd_, qra_))(trs_ - 3)), 0, 3, 4)
+
 ### `quot-norm`  — def-functoid · element/number-valued
 
 > _Reads as:_  the norm of the coset of bqqx_ modulo bqqi_ in bqqa_
@@ -5931,6 +6307,12 @@ Declared by: `qq-ring-def`
 > _Reads as:_  the quotient Banach algebra bqna_/bqni_
 
     quotient-ba(bqna_, bqni_) := [scal(quotient-module(uba-as-module(bqna_), bqni_)), vec(quotient-module(uba-as-module(bqna_), bqni_)), vadd(quotient-module(uba-as-module(bqna_), bqni_)), vzero(quotient-module(uba-as-module(bqna_), bqni_)), vneg(quotient-module(uba-as-module(bqna_), bqni_)), act(quotient-module(uba-as-module(bqna_), bqni_)), qna-vnrm(bqna_, bqni_), qna-vmul(bqna_, bqni_), class(qmod-setoid(uba-as-module(bqna_), bqni_), vone(bqna_))]
+
+### `quotient-group`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the quotient group qcg_/qch_
+
+    quotient-group(qcg_, qch_) := [quotient(left-coset-setoid(qcg_, qch_)), descend2(left-coset-setoid(qcg_, qch_), vnb-lambda([qcm_, qcq_], cartesian(carr(qcg_), carr(qcg_)), class(left-coset-setoid(qcg_, qch_), (opr(qcg_))(qcm_, qcq_)))), class(left-coset-setoid(qcg_, qch_), iden(qcg_)), descend(left-coset-setoid(qcg_, qch_), vnb-lambda(qcm_, carr(qcg_), class(left-coset-setoid(qcg_, qch_), (inv(qcg_))(qcm_))))]
 
 ### `quotient-module`  — def-functoid · tuple/structure-valued
 
@@ -5955,6 +6337,18 @@ Declared by: `qq-ring-def`
 > _Reads as:_  the radical of g4ha_
 
     radical(g4ha_) := {g4hx_ in vec(g4ha_): forall([g4hv_, g4hq_], is-representation(g4ha_, g4hv_, g4hq_) implies g4hq_(g4hx_) = bop-zero(g4hv_, g4hv_))}
+
+### `radon-content`  — def-functoid · function-valued
+
+> _Reads as:_  the content rho_lam of the Radon functional lam on s
+
+    radon-content(s, lam) := vnb-lambda(rck_, compact-subsets(s), einf({rcv_ in rr-pos-star: forsome([rcf_ in cc-fns(s)], forall([rcx_ in pts(s)], 0 <= rcf_(rcx_) and rcf_(rcx_) <= 1) and forall([rcx_ in rck_], rcf_(rcx_) = 1) and rcv_ = lam(rcf_))}))
+
+### `radon-measure-of`  — def-functoid · element/number-valued
+
+> _Reads as:_  the Borel measure mu_lam of the Radon functional lam on s
+
+    radon-measure-of(s, lam) := res(res(content-outer(s, radon-content(s, lam)), caratheodory-sets(pts(s), content-outer(s, radon-content(s, lam)))), borel-sets(s))
 
 ### `ran`  — def-functoid · set-valued
 
@@ -6119,6 +6513,46 @@ Declared by: `intersection-decompose` `union-decompose`
 > _Reads as:_  the topology of pointwise convergence on the complex functions on g4hu_
 
     rfn-top(g4hu_) := seminorm-top(rfn-module(g4hu_), g4hu_, eval-seminorms(g4hu_))
+
+### `riesz-anti`  — def-functoid · function-valued
+
+> _Reads as:_  the Riesz map of v onto its antidual
+
+    riesz-anti(v) := vnb-lambda(rza_, vec(v), vnb-lambda(rzx_, vec(v), (ip(v))(rza_, rzx_)))
+
+### `riesz-anti-inv`  — def-functoid · function-valued
+
+> _Reads as:_  the inverse Riesz map of v
+
+    riesz-anti-inv(v) := vnb-lambda(rzf_, antidual-vec(v), choice({rzb_ in vec(v): forall([rzx_ in vec(v)], rzf_(rzx_) = (ip(v))(rzb_, rzx_))}))
+
+### `right-coset`  — def-functoid · set-valued
+
+> _Reads as:_  the right coset of qch_ by qca_ in qcg_
+
+    right-coset(qcg_, qca_, qch_) := {qcx_ in carr(qcg_): forsome([qcy_ in qch_], qcx_ = (opr(qcg_))(qcy_, qca_))}
+
+### `right-coset-setoid`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  qcg_ under the right coset relation of qch_
+
+    right-coset-setoid(qcg_, qch_) := [carr(qcg_), {qcp_ in cartesian(carr(qcg_), carr(qcg_)): (opr(qcg_))(nth(1, qcp_), (inv(qcg_))(nth(2, qcp_))) in qch_}]
+
+### `right-cosets`  — def-functoid · set-valued
+
+> _Reads as:_  the set of right cosets of qch_ in qcg_
+
+    right-cosets(qcg_, qch_) := {qcc_ in power(carr(qcg_)): forsome([qca_ in carr(qcg_)], qcc_ = right-coset(qcg_, qca_, qch_))}
+
+### `right-half-plane`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  the open right half-plane
+
+### `right-limit-at`  — def-functoid · element/number-valued
+
+> _Reads as:_  the right limit f(r+)
+
+    right-limit-at(f, r) := einf({rlv_ in rr-pos-star: forsome([rlt_ in nnreal], r < rlt_ and rlv_ = f(rlt_))})
 
 ### `right-translate`  — def-functoid · set-valued
 
@@ -6302,6 +6736,12 @@ Declared by: `ring-prod-n-zero` `ring-prod-n-succ`
 
     rn-dot(n, x, y) := finsum(commutative-ring-additive-ag(rr-normed-field), vnb-lambda(frdi_, interval(1, n), x(frdi_) * y(frdi_)), interval(1, n))
 
+### `rn-ems`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  remn_-dimensional Euclidean space R^remn_ with the Euclidean metric
+
+    rn-ems(remn_) := [fun(interval(1, remn_), rr), vnb-lambda([remu_, remv_], cartesian(fun(interval(1, remn_), rr), fun(interval(1, remn_), rr)), rn-enorm(remn_, vnb-lambda(remi_, interval(1, remn_), remu_(remi_) - remv_(remi_))))]
+
 ### `rn-enorm`  — def-functoid · element/number-valued
 
 > _Reads as:_  the Euclidean norm of x in R^n
@@ -6466,6 +6906,54 @@ Declared by: `rr-pos-star-add-monoid-def`
 
     scalar-graph(zdv_, zds_, zdl_) := {zdp_ in cartesian(vec(zdv_), vec(zdv_)): nth(1, zdp_) in zds_ and nth(2, zdp_) = (act(zdv_))(zdl_, nth(1, zdp_))}
 
+### `scale-class`  — def-functoid · element/number-valued
+
+> _Reads as:_  the class of s2f_ in H^s2s_
+
+    scale-class(s2o_, s2a_, s2m_, s2w_, s2s_, s2f_) := cl2d-class(s2o_, s2a_, scale-measure(s2o_, s2a_, s2m_, s2w_, s2s_), s2f_)
+
+### `scale-density`  — def-functoid · function-valued
+
+> _Reads as:_  the function s2w_^s2s_ on s2o_
+
+    scale-density(s2o_, s2w_, s2s_) := vnb-lambda(s2x_, s2o_, rpow-star(s2w_(s2x_), s2s_))
+
+### `scale-hs`  — def-functoid · element/number-valued
+
+> _Reads as:_  the Hilbert space H^s2s_ = L^2 of s2w_^s2s_ s2m_ on s2o_
+
+    scale-hs(s2o_, s2a_, s2m_, s2w_, s2s_) := cl2d-hilbert(s2o_, s2a_, scale-measure(s2o_, s2a_, s2m_, s2w_, s2s_))
+
+### `scale-inc`  — def-functoid · function-valued
+
+> _Reads as:_  the inclusion H^s2s_ -> H^s2r_
+
+    scale-inc(s2o_, s2a_, s2m_, s2w_, s2s_, s2r_) := vnb-lambda(s2z_, vec(scale-hs(s2o_, s2a_, s2m_, s2w_, s2s_)), scale-class(s2o_, s2a_, s2m_, s2w_, s2r_, choice(s2z_)))
+
+### `scale-measure`  — def-functoid · function-valued
+
+> _Reads as:_  the measure s2w_^s2s_ s2m_ on s2o_
+
+    scale-measure(s2o_, s2a_, s2m_, s2w_, s2s_) := vnb-lambda(s2e_, s2a_, integral(s2o_, s2a_, s2m_, ptwise-etimes(s2o_, scale-density(s2o_, s2w_, s2s_), indicator(s2o_, s2e_))))
+
+### `scale-norm`  — def-functoid · element/number-valued
+
+> _Reads as:_  the H^s2s_ norm of s2f_
+
+    scale-norm(s2o_, s2a_, s2m_, s2w_, s2s_, s2f_) := ip-norm(cl2d-hilbert(s2o_, s2a_, scale-measure(s2o_, s2a_, s2m_, s2w_, s2s_)), cl2d-class(s2o_, s2a_, scale-measure(s2o_, s2a_, s2m_, s2w_, s2s_), s2f_))
+
+### `scale-restrict`  — def-functoid · function-valued
+
+> _Reads as:_  the operator H^s2s_ -> H^s2o1_2 induced by s2o1_3
+
+    scale-restrict(s2o1_, s2a1_, s2m1_, s2w1_, s2s0_, s2s_, s2o2_, s2a2_, s2m2_, s2w2_, s2t0_, s2t_, s2tt_) := vnb-lambda(s2z_, vec(scale-hs(s2o1_, s2a1_, s2m1_, s2w1_, s2s_)), scale-class(s2o2_, s2a2_, s2m2_, s2w2_, s2t_, choice({s2g_ in scale-set(s2o2_, s2a2_, s2m2_, s2w2_, s2t_): s2tt_(scale-class(s2o1_, s2a1_, s2m1_, s2w1_, s2s0_, choice(s2z_))) = scale-class(s2o2_, s2a2_, s2m2_, s2w2_, s2t0_, s2g_)})))
+
+### `scale-set`  — def-functoid · element/number-valued
+
+> _Reads as:_  the functions square-integrable for s2w_^s2s_ s2m_ on s2o_
+
+    scale-set(s2o_, s2a_, s2m_, s2w_, s2s_) := cl2d-set(s2o_, s2a_, scale-measure(s2o_, s2a_, s2m_, s2w_, s2s_))
+
 ### `schanuel-map`  — def-functoid · function-valued
 
 > _Reads as:_  the map (t, b) |-> (b - lb(t), t + la(b - lb(t))) on Z^m
@@ -6548,6 +7036,12 @@ Declared by: `sent-def`
 
 ### `sep`  — kernel term-former
 
+### `sepn`  — def-functoid · element/number-valued
+
+> _Reads as:_  the separation number S_sig(es): the largest number of points of es pairwise at distance at least sig in s
+
+    sepn(s, sig, es) := esup({mmv_ in rr-pos-star: forsome([mmf_ in set], is-finite-separated-set(s, sig, es, mmf_) and mmv_ = card(mmf_))})
+
 ### `seq-act`  — def-functoid · function-valued
 
 > _Reads as:_  the pointwise multiple of the sequence f by a in md
@@ -6559,6 +7053,24 @@ Declared by: `sent-def`
 > _Reads as:_  the sequence sck_ followed by scv_
 
     seq-cons(sck_, scv_) := vnb-lambda(scj_, nn, if(scj_ = 0, sck_, scv_(nn-minus(scj_, 1))))
+
+### `seq-cyl`  — def-functoid · set-valued
+
+> _Reads as:_  the cylinder of length cyn_ about cyz_ in the sequences of cyx_
+
+    seq-cyl(cyx_, cyz_, cyn_) := {cyy_ in fun(nn, cyx_): forall([cyj_ in nn], cyj_ < cyn_ implies cyy_(cyj_) = cyz_(cyj_))}
+
+### `seq-eplus`  — def-functoid · function-valued
+
+> _Reads as:_  the termwise sum of the sequences xq and yq
+
+    seq-eplus(xq, yq) := vnb-lambda(mjn_, nn, eplus(xq(mjn_), yq(mjn_)))
+
+### `seq-equot`  — def-functoid · function-valued
+
+> _Reads as:_  the termwise quotient of the sequence yq by the sequence xq
+
+    seq-equot(yq, xq) := vnb-lambda(mjn_, nn, equot(yq(mjn_), xq(mjn_)))
 
 ### `seq-form`  — def-functoid · function-valued
 
@@ -6595,6 +7107,12 @@ Declared by: `sent-def`
 > _Reads as:_  the spk_-th section of the sequence spz_
 
     seq-proj(spk_, spz_) := vnb-lambda(spj_, nn, spz_(nnpair(spk_, spj_)))
+
+### `seq-scale`  — def-functoid · function-valued
+
+> _Reads as:_  the termwise product of the sequence xq by c
+
+    seq-scale(c, xq) := vnb-lambda(mkn_, nn, etimes(c, xq(mkn_)))
 
 ### `seq-set`  — kernel primitive (notation-declared, no def-*)
 
@@ -6659,6 +7177,12 @@ Declared by: `sent-def`
 > _Reads as:_  the distance in m between the sets aa and bb
 
     set-dist(m, aa, bb) := einf({mow_ in rr-pos-star: forsome([mox_ in aa, moy_ in bb], mow_ = (dist(m))(mox_, moy_))})
+
+### `set-inverse`  — def-functoid · set-valued
+
+> _Reads as:_  the set of inverses of the elements of qcw_ in qcg_
+
+    set-inverse(qcg_, qcw_) := {qcz_ in carr(qcg_): (inv(qcg_))(qcz_) in qcw_}
 
 ### `set-power`  — kernel primitive (notation-declared, no def-*)
 
@@ -6811,6 +7335,78 @@ Declared by: `sent-def`
 > _Reads as:_  the metric space snfs_ with its distance raised to the power snfe_
 
     snowflake(snfs_, snfe_) := [pts(snfs_), vnb-lambda([snfu_, snfv_], cartesian(pts(snfs_), pts(snfs_)), rpow-star((dist(snfs_))(snfu_, snfv_), snfe_))]
+
+### `sob-gen`  — def-functoid · function-valued
+
+> _Reads as:_  the generalized function on R^sbvn_ with Fourier transform sbvg_
+
+    sob-gen(sbvn_, sbvg_) := vnb-lambda(sbvp_, test-fns(sbvn_, fun(interval(1, sbvn_), rr)), sob-pair(sbvn_, sbvg_, sbvp_))
+
+### `sob-l2`  — def-functoid · element/number-valued
+
+> _Reads as:_  the Hilbert space L^2 of (1 + |x|^2)^sbvs_ dx on R^sbvn_
+
+    sob-l2(sbvn_, sbvs_) := cl2d-hilbert(fun(interval(1, sbvn_), rr), borel-sets(rn-ms(sbvn_)), sob-measure(sbvn_, sbvs_))
+
+### `sob-measure`  — def-functoid · function-valued
+
+> _Reads as:_  the measure (1 + |x|^2)^sbvs_ dx on R^sbvn_
+
+    sob-measure(sbvn_, sbvs_) := vnb-lambda(sbve_, borel-sets(rn-ms(sbvn_)), integral(fun(interval(1, sbvn_), rr), borel-sets(rn-ms(sbvn_)), leb(sbvn_), ptwise-etimes(fun(interval(1, sbvn_), rr), vnb-lambda(sbvx_, fun(interval(1, sbvn_), rr), rpow-star((sob-weight(sbvn_))(sbvx_), sbvs_)), indicator(fun(interval(1, sbvn_), rr), sbve_))))
+
+### `sob-pair`  — def-functoid · element/number-valued
+
+> _Reads as:_  the pairing int sbvg_ conj(F sbvp_) dx on R^sbvn_
+
+    sob-pair(sbvn_, sbvg_, sbvp_) := complex-integral(fun(interval(1, sbvn_), rr), borel-sets(rn-ms(sbvn_)), leb(sbvn_), vnb-lambda(sbvx_, fun(interval(1, sbvn_), rr), sbvg_(sbvx_) * conjugate((fourier(sbvn_, sbvp_))(sbvx_))))
+
+### `sob-weight`  — def-functoid · function-valued
+
+> _Reads as:_  the weight 1 + |x|^2 on R^sbvn_
+
+    sob-weight(sbvn_) := vnb-lambda(sbvx_, fun(interval(1, sbvn_), rr), 1 + rn-dot(sbvn_, sbvx_, sbvx_))
+
+### `sobolev-fourier`  — def-functoid · function-valued
+
+> _Reads as:_  the Fourier transform from H^sbws_(R^sbwn_) onto L^2 of (1 + |x|^2)^sbws_ dx
+
+    sobolev-fourier(sbwn_, sbws_) := vnb-lambda(sbwu_, sobolev-h(sbwn_, sbws_), cl2d-class(fun(interval(1, sbwn_), rr), borel-sets(rn-ms(sbwn_)), sob-measure(sbwn_, sbws_), choice({sbwg_ in cl2d-set(fun(interval(1, sbwn_), rr), borel-sets(rn-ms(sbwn_)), sob-measure(sbwn_, sbws_)): forall([sbwp_ in test-fns(sbwn_, fun(interval(1, sbwn_), rr))], sbwu_(sbwp_) = sob-pair(sbwn_, sbwg_, sbwp_))})))
+
+### `sobolev-fourier-inv`  — def-functoid · function-valued
+
+> _Reads as:_  the inverse Fourier transform from L^2 of (1 + |x|^2)^sbws_ dx onto H^sbws_(R^sbwn_)
+
+    sobolev-fourier-inv(sbwn_, sbws_) := vnb-lambda(sbwz_, vec(sob-l2(sbwn_, sbws_)), sob-gen(sbwn_, choice(sbwz_)))
+
+### `sobolev-h`  — def-functoid · set-valued
+
+> _Reads as:_  the Sobolev space of order sbvs_ on R^sbvn_
+
+    sobolev-h(sbvn_, sbvs_) := {sbvu_ in gen-functions(sbvn_, fun(interval(1, sbvn_), rr)): forsome([sbvg_ in cl2d-set(fun(interval(1, sbvn_), rr), borel-sets(rn-ms(sbvn_)), sob-measure(sbvn_, sbvs_))], forall([sbvp_ in test-fns(sbvn_, fun(interval(1, sbvn_), rr))], sbvu_(sbvp_) = sob-pair(sbvn_, sbvg_, sbvp_)))}
+
+### `sobolev-h-inf`  — def-functoid · set-valued
+
+> _Reads as:_  the union of the Sobolev spaces on R^sbvn_
+
+    sobolev-h-inf(sbvn_) := {sbvu_ in gen-functions(sbvn_, fun(interval(1, sbvn_), rr)): forsome([sbvs_ in rr], sbvu_ in sobolev-h(sbvn_, sbvs_))}
+
+### `sobolev-h-space`  — def-functoid · element/number-valued
+
+> _Reads as:_  the Sobolev Hilbert space of order sbws_ on R^sbwn_
+
+    sobolev-h-space(sbwn_, sbws_) := module-with-form(cc-fn-module(test-fns(sbwn_, fun(interval(1, sbwn_), rr)), sobolev-h(sbwn_, sbws_)), sobolev-ip(sbwn_, sbws_))
+
+### `sobolev-ip`  — def-functoid · function-valued
+
+> _Reads as:_  the inner product of H^sbws_(R^sbwn_)
+
+    sobolev-ip(sbwn_, sbws_) := vnb-lambda([sbwu_, sbwv_], cartesian(sobolev-h(sbwn_, sbws_), sobolev-h(sbwn_, sbws_)), (ip(sob-l2(sbwn_, sbws_)))((sobolev-fourier(sbwn_, sbws_))(sbwu_), (sobolev-fourier(sbwn_, sbws_))(sbwv_)))
+
+### `sobolev-norm`  — def-functoid · element/number-valued
+
+> _Reads as:_  the H^sbws_ norm of sbwu_ on R^sbwn_
+
+    sobolev-norm(sbwn_, sbws_, sbwu_) := ip-norm(sobolev-h-space(sbwn_, sbws_), sbwu_)
 
 ### `sobolev-w`  — def-functoid · set-valued
 
@@ -7158,9 +7754,67 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     tf-set(mitfa_, mitfb_) := {mitfp_ in cartesian(nn, expr-set): forall([mitfw_ in power(cartesian(nn, expr-set))], tf-closed(mitfa_, mitfb_, mitfw_) implies mitfp_ in mitfw_)}
 
+### `theta-alpha`  — def-functoid · function-valued
+
+> _Reads as:_  the automorphy factor (239) of the theta function with parameter tat_
+
+    theta-alpha(tat_) := vnb-lambda(taw_, theta-lattice(tat_), vnb-lambda(taz_, cc, cc-exp(num(1/2) * (tat_ * (lattice-i(tat_, taw_) * lattice-i(tat_, taw_))) - 1i * (lattice-i(tat_, taw_) * taz_))))
+
+### `theta-bar`  — def-functoid · function-valued
+
+> _Reads as:_  the modified translated theta function of tbu_ with parameter tbt_
+
+    theta-bar(tbt_, tbu_) := vnb-lambda(tbz_, cc, cc-exp(1i * (lattice-i(tbt_, tbu_) * tbz_)) * basic-theta(tbz_ + tbu_, tbt_))
+
+### `theta-bar-alpha`  — def-functoid · function-valued
+
+> _Reads as:_  the automorphy factor (244) of the modified theta function of tbu_ with parameter tbt_
+
+    theta-bar-alpha(tbt_, tbu_) := vnb-lambda(tbw_, theta-lattice(tbt_), vnb-lambda(tbz_, cc, cc-exp(1i * (lattice-i(tbt_, tbu_) * lattice-r(tbt_, tbw_) - lattice-r(tbt_, tbu_) * lattice-i(tbt_, tbw_)) + num(1/2) * (tbt_ * (lattice-i(tbt_, tbw_) * lattice-i(tbt_, tbw_))) - 1i * (lattice-i(tbt_, tbw_) * tbz_))))
+
+### `theta-bar-vec`  — def-functoid · function-valued
+
+> _Reads as:_  the generalized theta function of the first tvr_ entries of tvu_ with parameter tvt_
+
+    theta-bar-vec(tvt_, tvu_, tvr_) := vnb-lambda(tvz_, cc, pprod(vnb-lambda(tvj_, nn, (theta-bar(tvt_, tvu_(tvj_)))(tvz_)), tvr_))
+
+### `theta-bar-vec-alpha`  — def-functoid · function-valued
+
+> _Reads as:_  the automorphy factor (246) of the generalized theta function of the first tvr_ entries of tvu_ with parameter tvt_
+
+    theta-bar-vec-alpha(tvt_, tvu_, tvr_) := vnb-lambda(tvw_, theta-lattice(tvt_), vnb-lambda(tvz_, cc, cc-exp(1i * (lattice-i(tvt_, cc-series-partial-sum(tvu_, tvr_)) * lattice-r(tvt_, tvw_) - lattice-r(tvt_, cc-series-partial-sum(tvu_, tvr_)) * lattice-i(tvt_, tvw_)) + tvr_ * (num(1/2) * (tvt_ * (lattice-i(tvt_, tvw_) * lattice-i(tvt_, tvw_))) - 1i * (lattice-i(tvt_, tvw_) * tvz_)))))
+
+### `theta-lattice`  — def-functoid · element/number-valued
+
+> _Reads as:_  the lattice of the theta function with parameter tht_
+
+    theta-lattice(tht_) := lattice(theta-rho, 1i * (theta-rho * tht_))
+
+### `theta-parallelogram`  — def-functoid · set-valued
+
+> _Reads as:_  the fundamental parallelogram of the theta lattice of fpt_ based at fpa_
+
+    theta-parallelogram(fpt_, fpa_) := {fpz_ in cc: 0 <= lattice-r(fpt_, fpz_ - fpa_) and lattice-r(fpt_, fpz_ - fpa_) < theta-rho and 0 <= lattice-i(fpt_, fpz_ - fpa_) and lattice-i(fpt_, fpz_ - fpa_) < theta-rho}
+
+### `theta-rho`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  the number sqrt(2 pi)
+
+### `theta-term`  — def-functoid · element/number-valued
+
+> _Reads as:_  the term of index thk_ of the theta series at thz_ with parameter tht_
+
+    theta-term(tht_, thz_, thk_) := cc-exp(-(pi * (tht_ * (thk_ * thk_))) - 1i * (theta-rho * (thk_ * thz_)))
+
 ### `tokens`  — structure accessor · element (slot value)
 
 > _Reads as:_  the tokens slot of s
+
+### `top-borel-sets`  — def-functoid · element/number-valued
+
+> _Reads as:_  the Borel subsets of the topological space htbt_
+
+    top-borel-sets(htbt_) := sigma-generated(pts(htbt_), opens(htbt_))
 
 ### `top-closure`  — def-functoid · set-valued
 
@@ -7331,6 +7985,12 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 > _Reads as:_  composition on the unitary operators of cgrv_
 
     ug-opr(cgrv_) := vnb-lambda([cgrs_, cgrt_], cartesian(unitary-ops(cgrv_), unitary-ops(cgrv_)), bop-comp(cgrv_, cgrs_, cgrt_))
+
+### `ulim`  — def-functoid · element/number-valued
+
+> _Reads as:_  the limit lim* of the sequence xq along the ultrafilter uf
+
+    ulim(uf, xq) := einf({mjv_ in rr-pos-star: forsome([mja_ in uf], mjv_ = esup(image(xq, mja_)))})
 
 ### `ultra-dual`  — def-functoid · element/number-valued
 
@@ -7612,6 +8272,18 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     vec-functional(otv_, otx_, oty_) := vnb-lambda(ott_, bounded-ops(otv_, otv_), (ip(otv_))(ott_(otx_), oty_))
 
+### `vitali-radii`  — def-functoid · set-valued
+
+> _Reads as:_  the radii at most rho of the closed balls of s inside w
+
+    vitali-radii(s, w, rho) := {vrt_ in rr-pos-star: pos-rr(vrt_) and vrt_ <= rho and forsome([vry_ in pts(s)], closed-ball(s, vry_, vrt_) subset w)}
+
+### `vitali-rest`  — def-functoid · set-valued
+
+> _Reads as:_  u minus the first k closed balls with centres x and radii r in s
+
+    vitali-rest(s, u, x, r, k) := complement-in(u, big-union(vri_, ord-segment(k), closed-ball(s, x(vri_), r(vri_))))
+
 ### `vmul`  — structure accessor · element (slot value)
 
 > _Reads as:_  the product of s
@@ -7836,13 +8508,23 @@ Declared by: `zz-ring-def`
 
     zz-row(n, x) := matof(1, n, vnb-lambda([zra_, zrb_], cartesian(interval(1, 1), interval(1, n)), x(zrb_)))
 
+### `zz-sum`  — def-functoid · element/number-valued
+
+> _Reads as:_  the sum over ZZ of zsa_
+
+    zz-sum(zsa_) := cc-series-limit(vnb-lambda(zsk_, nn, zsa_(zsk_))) + cc-series-limit(vnb-lambda(zsk_, nn, zsa_(-(zsk_ + 1))))
+
 ### `zz-units`  — def-functoid · element/number-valued
 
 > _Reads as:_  the unit vectors of Z^n
 
     zz-units(n) := matof(n, 1, vnb-lambda([zua_, zub_], cartesian(interval(1, n), interval(1, 1)), vnb-lambda(zut_, interval(1, n), entry(unitrow(zz-ring, n, zua_), 1, zut_))))
 
-## Predicates  (970)
+### `zz-walk`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  zz-walk()
+
+## Predicates  (1016)
 
 Proposition-valued operators.  Their defining axiom is an `iff` on the applied head.  Full definitions in `DEFINITIONS.md`.
 
@@ -8494,6 +9176,18 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  f has a norm-preserving extension from s to t, in m
 
+### `has-bounded-compression`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  nu has bounded compression profile on (0, r0) in s
+
+### `has-bounded-covering`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  s has a bounded covering profile on (0, r0)
+
+### `has-bounded-limit-covering`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  s has a bounded limit covering profile on (0, r0)
+
 ### `has-characteristic`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  ghc_ has characteristic gcp_
@@ -8505,6 +9199,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `has-countable-nbhd-base`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  cbx_ has a countable fundamental system of neighbourhoods in cbs_
+
+### `has-degree`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  dgf_ has degree dgd_ at dga_
 
 ### `has-deriv-at`  — def-predicate · proposition (arity 3)
 
@@ -8554,9 +9252,29 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  f has right derivative l at x
 
+### `has-small-scale-covering-bound`  — def-predicate · proposition (arity 5)
+
+> _Reads as:_  at every small enough scale the closed ball of radius r about x is covered by at most k times as many balls as the one about y in s
+
+### `has-totally-bounded-balls`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  every closed ball of radius less than r0 is totally bounded in s
+
 ### `has-unique-sa-extension`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  g has exactly one self-adjoint extension
+
+### `has-unit-compression`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  nu has unit compression profile on (0, r0) in s
+
+### `has-unit-covering`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  s has a unit covering profile on (0, r0)
+
+### `has-unit-limit-covering`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  s has a unit limit covering profile on (0, r0)
 
 ### `has-zero-of-order`  — def-predicate · proposition (arity 4)
 
@@ -8646,6 +9364,14 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  aig_ is a group of affine isometries of aia_ in the normed space aim_
 
+### `is-ahlfors-regular`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  s is Ahlfors regular on (0, r0) with respect to phi
+
+### `is-ahlfors-regular-dim`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  s is Ahlfors regular of dimension lam on (0, r0)
+
 ### `is-alg-hom`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  baf_ is a unital algebra homomorphism from baa_ to bab_
@@ -8702,6 +9428,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  a is an atom (a minimal non-empty element) of ca
 
+### `is-automorphy-factor`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  afa_ is an automorphy factor of aff_ with respect to afw_
+
 ### `is-baire-continuous`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  f is a continuous map from N^N to s
@@ -8750,6 +9480,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  phi and psi are boundedly equivalent on [0, +oo)
 
+### `is-boundedly-equivalent-measures`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  mu and nu are boundedly equivalent measures on ca
+
 ### `is-bundle`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  s is a bundle
@@ -8785,6 +9519,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-cc-diff-at`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  g is differentiable at a as a complex-valued function of a real variable, with derivative l
+
+### `is-cc-limit-at`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  lmzf_ tends to lmzv_ at lmza_ through lmzu_
 
 ### `is-cc-linear-functional`  — def-predicate · proposition (arity 2)
 
@@ -8825,6 +9563,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-closed`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  a is closed in s
+
+### `is-closed-ball-compact`  — def-predicate · proposition (arity 1)
+
+> _Reads as:_  cbcs_ is closed-ball compact
 
 ### `is-closed-form`  — def-predicate · proposition (arity 3)
 
@@ -8982,9 +9724,17 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  cta_ is a connected subset of cts_
 
+### `is-cont-embed`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  j embeds v1 continuously in v
+
 ### `is-cont-lin`  — def-predicate · proposition (arity 5)
 
 > _Reads as:_  tt is a continuous linear map from (m1, fam1) to (m2, fam2)
+
+### `is-content`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  rho is a content on s
 
 ### `is-continuous`  — def-predicate · proposition (arity 3)
 
@@ -9102,6 +9852,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  p is a differential operator with minimal domain on the open set u of R^n
 
+### `is-digit-data`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  ddb_ is a probability weight on ddx_ and dde_ enumerates ddx_ in ddq_ steps
+
 ### `is-dir-diff-at`  — def-predicate · proposition (arity 5)
 
 > _Reads as:_  f has directional derivative dl at a in the direction eta, in m
@@ -9125,6 +9879,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-doubling`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  mhf_ is a doubling function
+
+### `is-doubling-below`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  f is doubling below r0 with constant dd: f(2t) <= dd f(t) for 0 < 2t < r0
 
 ### `is-dualizing-character`  — def-predicate · proposition (arity 2)
 
@@ -9161,6 +9919,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-elementary`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  e is an elementary column n-by-n matrix over r
+
+### `is-elliptic`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  elf_ is an elliptic function on elu_ with respect to elw_
 
 ### `is-encrypt-trace`  — def-predicate · proposition (arity 2)
 
@@ -9210,6 +9972,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  the net x on d is eventually in u
 
+### `is-ext-content`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  rho is an extended content on s
+
 ### `is-extremal-subset`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  b is an extremal subset of a in the real vector space v
@@ -9238,9 +10004,17 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  s is a field
 
+### `is-filter`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  uf is a proper filter on the set xs
+
 ### `is-fin-ext`  — def-predicate · proposition (arity 5)
 
 > _Reads as:_  x4f_ is an extension of x4k_ of degree x4n_ with basis x4u_ (the scalar action x4md_)
+
+### `is-finite-ball-cover`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  cf is a finite set of points of s whose open balls of radius sig cover es
 
 ### `is-finite-cover`  — def-predicate · proposition (arity 2)
 
@@ -9261,6 +10035,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-finite-rank-op`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  kqt_ is a finite-rank operator from kqv_ to kqw_
+
+### `is-finite-separated-set`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  f is a finite subset of es whose distinct points are at distance at least sig in s
 
 ### `is-flat-regular`  — def-predicate · proposition (arity 1)
 
@@ -9718,6 +10496,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  f is approximable in L^1 and in L^2 of mu, simultaneously, by members of gg
 
+### `is-lattice-basis`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  lbe1_, lbe2_ is a lattice basis (lbe2_/lbe1_ is not real)
+
 ### `is-laurent`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  lrf_ is a Laurent series over lrk_
@@ -9809,6 +10591,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-locally-compact`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  lcs_ is locally compact
+
+### `is-locally-compact-t`  — def-predicate · proposition (arity 1)
+
+> _Reads as:_  the topological space kzt_ is locally compact
 
 ### `is-locally-constant-fn`  — def-predicate · proposition (arity 2)
 
@@ -9966,9 +10752,17 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  a is nonmeager in s
 
+### `is-nonprincipal-ultrafilter`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  uf is an ultrafilter on the set xs containing every cofinite subset of xs
+
 ### `is-nontrivial-character`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  chc_ is a non-trivial character of the additive group of chk_
+
+### `is-nontrivial-doubling`  — def-predicate · proposition (arity 1)
+
+> _Reads as:_  phi is a nontrivial doubling function
 
 ### `is-nontrivial-nv`  — def-predicate · proposition (arity 1)
 
@@ -10266,6 +11060,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  tdf_ is a positive functional on the bounded operators on tdv_
 
+### `is-positive-simple-closed-road`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  sppg_ (with derivative sppd_ on [sppa_, sppb_]) is a closed positively oriented simple path
+
 ### `is-power-bounded`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the n-by-n matrix tm over k is power bounded
@@ -10362,6 +11160,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  f is an r-net for a in s
 
+### `is-radon-functional`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  lam is a Radon functional (Radon measure, Def 6.13) on s
+
 ### `is-rcont-subalgebra`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  rsa_ is a unital subalgebra of the continuous real functions on rst_
@@ -10386,6 +11188,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  the node ssn_ of ssp_ is received
 
+### `is-regular-content`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  rho is a regular content on s
+
 ### `is-regular-measure`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  mu is a regular measure on s
@@ -10402,9 +11208,17 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  rpf_ is regulated on the interval [rpa_, rpb_]
 
+### `is-rel-compact-cx`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  mre_ is relatively compact in C(mrs_) (uniform convergence on compact sets)
+
 ### `is-relatively-compact`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  rlca_ is relatively compact in rlcm_
+
+### `is-relatively-compact-t`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  hrca_ is relatively compact in the topological space hrct_
 
 ### `is-removable-singularity`  — def-predicate · proposition (arity 2)
 
@@ -10446,6 +11260,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  s is a ringoid
 
+### `is-rn-derivative`  — def-predicate · proposition (arity 5)
+
+> _Reads as:_  h is a Radon-Nikodym derivative of mu with respect to nu on ca
+
 ### `is-road`  — def-predicate · proposition (arity 4)
 
 > _Reads as:_  pgam is a road with derivative dgam on the interval [a, b]
@@ -10453,6 +11271,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-rr-smooth`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  f is of class C^infinity on the line
+
+### `is-scale-weight`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  s2w_ is a measurable weight >= 1 on s2o_
 
 ### `is-self-adjoint-el`  — def-predicate · proposition (arity 2)
 
@@ -10494,6 +11316,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  p is a seminorm on the subspace s of m
 
+### `is-semiperiodic`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  spf_ is semiperiodic with respect to spw_
+
 ### `is-sent`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  the node ssn_ of ssp_ is sent
@@ -10534,9 +11360,21 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  ca is a sigma-algebra of subsets of omega
 
+### `is-sigma-compact`  — def-predicate · proposition (arity 1)
+
+> _Reads as:_  the metric space kzm_ is sigma-compact
+
+### `is-sigma-compact-t`  — def-predicate · proposition (arity 1)
+
+> _Reads as:_  the topological space kzs_ is sigma-compact
+
 ### `is-sigma-finite`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  mu is sigma-finite on the sigma-algebra ca of subsets of omega
+
+### `is-sigma-separated`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  a is sig-separated in s
 
 ### `is-sigma-union-of`  — def-predicate · proposition (arity 2)
 
@@ -10730,6 +11568,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  gus_ is a unique factorization domain
 
+### `is-ultrafilter`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  uf is an ultrafilter on the set xs
+
 ### `is-ultrametric`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  ums_ is an ultrametric space
@@ -10814,6 +11656,14 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  s is a vector space
 
+### `is-vitali-sequence`  — def-predicate · proposition (arity 7)
+
+> _Reads as:_  x, rbig, r are a Vitali greedy sequence of closed balls in u below radius rho indexed by ix in s
+
+### `is-volume-growth`  — def-predicate · proposition (arity 6)
+
+> _Reads as:_  f is a volume growth function for nu on (0, r0) in s with compression bounds cl, cu
+
 ### `is-von-neumann-algebra`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  vns_ is a von Neumann algebra on vnv_
@@ -10825,6 +11675,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-weak-integral`  — def-predicate · proposition (arity 6)
 
 > _Reads as:_  klky_ is the weak integral over klks_ of klkph_(t) klkxp_(t) dklkmu_(t) in klkv_
+
+### `is-zz-abs-summable`  — def-predicate · proposition (arity 1)
+
+> _Reads as:_  the family zsa_ on ZZ is absolutely summable
 
 ### `little-o-at`  — def-predicate · proposition (arity 2)
 
@@ -10841,6 +11695,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `mi-le`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the multi-index be is at most al in every coordinate of [1, n]
+
+### `ms-unif-on-compacta`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  muf_ converges to mug_ uniformly on the compact subsets of mus_ (values in mut_)
 
 ### `nbg-closed`  — def-predicate · proposition (arity 1)
 
@@ -11578,6 +12436,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  ssn_ comes at or before ssm_ on one strand of ssp_
 
+### `scale-op-bound`  — def-predicate · proposition (arity 14)
+
+> _Reads as:_  s2o1_3 maps H^s2s_ into H^s2o1_2 with bound s2o1_4
+
 ### `sends-to`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  the node ssn_ of ssp_ sends to the node ssm_
@@ -11601,6 +12463,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `smith-staircase`  — def-predicate · proposition (arity 5)
 
 > _Reads as:_  d is in Smith staircase form of rank k, as an m-by-n matrix over a
+
+### `sn-conv`  — def-predicate · proposition (arity 5)
+
+> _Reads as:_  seq converges to lim for the seminorms pf over ix on m
 
 ### `spans`  — def-predicate · proposition (arity 4)
 

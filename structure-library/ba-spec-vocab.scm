@@ -77,7 +77,7 @@
                (= smc_ (+ (- (COMPLEX-INTEGRAL omega ca smm1_ smf_) (COMPLEX-INTEGRAL omega ca smm2_ smf_))
                           (* +i (- (COMPLEX-INTEGRAL omega ca smm3_ smf_) (COMPLEX-INTEGRAL omega ca smm4_ smf_)))))))))))))))
 
-(notation! 'BMEAS 'kind 'functoid 'arity 2 'english "the bounded measurable complex functions on $1 with $2" 'tex "M({$1})")
+(notation! 'BMEAS 'kind 'functoid 'arity 2 'english "the bounded measurable complex functions on $1 with $2" 'tex "M^{b}($1)")
 (notation! 'MEAS-SUP-NORM 'kind 'functoid 'arity 2 'english "the supremum norm of $2 on $1")
 (notation! 'MEAS-VADD 'kind 'functoid 'arity 2 'english "pointwise addition on M($1)")
 (notation! 'MEAS-VZERO 'kind 'functoid 'arity 1 'english "the zero function on $1")
@@ -87,7 +87,8 @@
 (notation! 'MEAS-VMUL 'kind 'functoid 'arity 2 'english "pointwise multiplication on M($1)")
 (notation! 'MEAS-VONE 'kind 'functoid 'arity 1 'english "the constant function 1 on $1")
 (notation! 'MEAS-VSTAR 'kind 'functoid 'arity 2 'english "pointwise conjugation on M($1)")
-(notation! 'MEAS-ALGEBRA 'kind 'functoid 'arity 2 'english "the C*-algebra of bounded measurable complex functions on $1 with $2")
+(notation! 'MEAS-ALGEBRA 'kind 'functoid 'arity 2 'english "the C*-algebra of bounded measurable complex functions on $1 with $2"
+           'tex "\\mathbf{M}^{b}($1)")
 (notation! 'SPECTRAL-MEASURE 'kind 'functoid 'arity 6 'english "the spectral measure of $4 at $5 and $6")
 (notation! 'IS-SPECTRAL-HOMOMORPHISM 'kind 'predicate 'arity 4
            'english "$4 is a spectral homomorphism of the measurable space $1 with $2 on the Hilbert space $3")

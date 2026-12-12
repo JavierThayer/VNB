@@ -4691,6 +4691,7 @@
     "theorem-library/cg-rep"    ; WIRE-1129B 2026-11-29: CG-REP, scratchpad/cgrep/cg-rep.scm
     "theorem-library/ba-spec-measure"    ; WAVE 2026-11-25: ba1125c/ba-spec-measure.scm
     "structure-library/ba-spec-vocab"    ; WAVE 2026-11-25: ba1125c/ba-spec-vocab.scm
+    "structure-library/bmeas-space-vocab"    ; INTEG-1211 FNSPACE 2026-12-10: BMEAS-SPACE, bold M^b(X)
     "theorem-library/ba-spec1"    ; WAVE 2026-11-25: ba1125c/ba-spec1.scm
     "theorem-library/ba-spec2"    ; WAVE 2026-11-25: ba1125c/ba-spec2.scm
     "theorem-library/ba-spec3"    ; WAVE 2026-11-25: ba1125c/ba-spec3.scm
@@ -4915,6 +4916,7 @@
     "theorem-library/c1e-cc"    ; FT3 2026-12-07: CC-1E, scratchpad/ft/cc1e/c1e-cc.scm
     "theorem-library/c1f-cc"    ; FT3 2026-12-07: CC-1F, scratchpad/ft/cc1f/c1f-cc.scm
     "theorem-library/sc5-a"    ; FT3 2026-12-07: SCH-5, scratchpad/ft/sch5/sc5-all.scm
+    "theorem-library/bmeas-space"    ; INTEG-1211 FNSPACE 2026-12-10: M^b(X) is a complex Banach space
     "theorem-library/fx2-a"    ; FT3 2026-12-07: FT-EX2, scratchpad/ft/ex2/fx2-kit.scm+fx2-a.scm+fx2-c.scm
     "theorem-library/fx2-b"    ; FT3 2026-12-07: FT-EX2, scratchpad/ft/ex2/fx2-kit.scm+fx2-b.scm
     "structure-library/fx3-vocab"    ; FT3 2026-12-07: FT-EX3, scratchpad/ft/ex3/fx3-vocab.scm
@@ -4972,6 +4974,28 @@
     "theorem-library/mmn-haar-lc"                  ; M67 MC7-J
     "structure-library/mmn-haar-top-vocab"         ; M67 MC7-J
     "theorem-library/mmn-haar-groups"              ; M67 MC7-J
+    ;; INTEG-1211 2026-12-11: th-main ("Operadores") chapter 8 -- LOC-1, SCH-CONT, SC-OPS, SC-HB, SC-2M(-B,-C), SOB-1A..1D
+    "structure-library/loc1-vocab"    ; INTEG-1211 LOC-1
+    "theorem-library/loc1-frechet"    ; INTEG-1211 LOC-1
+    "theorem-library/loc1-diffop"    ; INTEG-1211 LOC-1
+    "theorem-library/sch-cont"    ; INTEG-1211 SCH-CONT
+    "theorem-library/th8-ops"    ; INTEG-1211 SC-OPS
+    "structure-library/sc-hb-vocab"    ; INTEG-1211 SC-HB
+    "theorem-library/sc-hb"    ; INTEG-1211 SC-HB (twin cc-normed-field-nontrivially-valued retired -> cc-nontrivially-valued)
+    "structure-library/sc2m-vocab"    ; INTEG-1211 SC-2M
+    "theorem-library/sc2m-scales"    ; INTEG-1211 SC-2M
+    "theorem-library/sc2m-midpoint"    ; INTEG-1211 SC-2M
+    "theorem-library/sc2m-interp"    ; INTEG-1211 SC-2M-B + SC-2M-C (sc-2m-c/assembled)
+    "structure-library/sob1a-vocab"    ; INTEG-1211 SOB-1A
+    "theorem-library/sob1a-sobolev"    ; INTEG-1211 SOB-1A
+    "theorem-library/sob1b-glue"    ; INTEG-1211 SOB-1B (SOB-1D converted copy)
+    "theorem-library/sob1b-density"    ; INTEG-1211 SOB-1B (SOB-1D converted copy)
+    "structure-library/sob1c-vocab"    ; INTEG-1211 SOB-1C
+    "theorem-library/sob1c-glue"    ; INTEG-1211 SOB-1C (SOB-1D converted copy)
+    "theorem-library/sob1c-sobolev"    ; INTEG-1211 SOB-1C (SOB-1D converted copy)
+    "structure-library/sob1d-vocab"    ; INTEG-1211 SOB-1D
+    "theorem-library/sob1d-glue"    ; INTEG-1211 SOB-1D
+    "theorem-library/sob1d-sobolev"    ; INTEG-1211 SOB-1D
     ;; page-audit -- the gate on the PRINTED PAGE.  Reads *proof-script-table*
     ;; and emits each proof through `script--write-block', so it must come after
     ;; every proof file, after `interactive' (the emitter) and after

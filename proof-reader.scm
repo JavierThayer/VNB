@@ -2537,7 +2537,13 @@
          (parts (proof-reader--block-parts source cited)))
     (let ((defs (car parts)) (props (cadr parts)))
           (let ((pnote (string-append (proof-reader--primitive-note (list source defs))
-                              (proof-reader--types-note (list source defs)))))
+                              (proof-reader--types-note (list source defs))
+                              (proof-reader--measure-note
+                               (proof-reader--note-items (lookup-theorem name)
+                                                         (if (pair? *proof-reader-note-forms*)
+                                                             (reverse *proof-reader-note-forms*)
+                                                             '())
+                                                         props defs)))))
             (if (and (null? defs) (null? props) (string=? pnote ""))
                 ""
                 (fluid-let ((*proof-reader-numbered* (and *proof-reader-cited* #t)))
@@ -2823,6 +2829,137 @@
               "."))
          "\n\n"))))
 
+;; MEASURE SPACES (LP-NOTE, the user, 2026-12-11: "if in the readout it is made clear that X
+;; is implicitly referring to (X, A, mu) then that is acceptable").  The function spaces of a
+;; measure space print with the set alone (tex-output.scm, *tex-measure-space-readings*: the
+;; ONE table of the heads that hide the sigma-algebra or the measure); the terms keep every
+;; argument.  A printout that shows such a space says, once per distinct (X, A, mu) and with
+;; the printout's own variable names, what the printed set stands for.  ITEMS: a list of
+;; (FORM . NAMES), each formula with the *tex-variable-names* renaming it printed under.
+;; In the collect pass every TOP-LEVEL formula handed to the printer is recorded with its
+;; renaming (*proof-reader-note-forms*); a call nested inside another (a row of a broken
+;; display, an argument printed by a special) is not, so the measure rule's decision -- made
+;; once per top-level term -- is read off the same term here.
+(define *proof-reader-note-forms* #f)        ; list of (form . names) while collecting, else #f
+(define *proof-reader-note-depth* 0)
+(define (proof-reader--note-recording f)
+  (lambda (e)
+    (if (and *proof-reader-note-forms* (= *proof-reader-note-depth* 0) (pair? e))
+        (set! *proof-reader-note-forms* (cons (cons e *tex-variable-names*) *proof-reader-note-forms*)))
+    (fluid-let ((*proof-reader-note-depth* (+ *proof-reader-note-depth* 1)))
+      (f e))))
+;; the items of one printout: the recorded statement and proof (or, when nothing was
+;; recorded, the statement under its renaming), the cited statements (as cited-tex prints
+;; them) and the definitions of the block (as definition-tex prints them)
+(define (proof-reader--note-items stmt recorded props defs)
+  (append
+   (cond ((pair? recorded) recorded)
+         (stmt (list (cons stmt (proof-reader--variable-names stmt '()))))
+         (else '()))
+   (apply append
+          (map (lambda (c)
+                 (let ((s (and (symbol? c) (hash-table-ref/default *theorem-table* c #f))))
+                   (if s (list (cons s (proof-reader--variable-names s '()))) '())))
+               props))
+   (apply append
+          (map (lambda (d)
+                 (let ((h (car d)) (def (cdr d)))
+                   (cond ((not (pair? def)) '())
+                         ((eq? (car def) 'functoid)
+                          (let ((f (list (cons h (cadr def)) (caddr def))))
+                            (list (cons (cons 'LIST f) (proof-reader--own-variable-names f)))))
+                         ((eq? (car def) 'axioms)
+                          (map (lambda (ax) (cons (cdr ax) (proof-reader--own-variable-names (cdr ax))))
+                               (cdr def)))
+                         (else '()))))
+               defs))))
+;; "$a$", "$a$ and $b$", "$a$, $b$ and $c$"
+(define (proof-reader--and-list strs)
+  (let ((ms (map (lambda (s) (string-append "$" s "$")) strs)))
+    (cond ((null? ms) "")
+          ((null? (cdr ms)) (car ms))
+          (else (string-append (proof-tex--join (except-last-pair! (list-copy ms)) ", ")
+                               " and " (car (last-pair ms)))))))
+(define (proof-reader--measure-note items)
+  (let ((groups '()))                     ; (key . spaces), reversed; spaces reversed
+    (define (add! key space)
+      (let ((g (assoc key groups)))
+        (if g
+            (if (not (member space (cdr g))) (set-cdr! g (cons space (cdr g))))
+            (set! groups (cons (list key space) groups)))))
+    (define (visit! term names clash?)
+      (let* ((row (tex-measure-space-reading term))
+             (args (cdr term))
+             (kind (caddr row))
+             (inst (lambda (tpl) (tex-measure-space-instantiate tpl args)))
+             (mu-shown? (and (or (eq? kind 'measure) (eq? (car term) 'l2-omega)) clash?)))
+        (fluid-let ((*tex-variable-names* names)
+                    (*tex-measure-shown?* mu-shown?))
+          ;; one string at a time (let*): the printer's calls in a fixed order
+          (let* ((shown (inst (list-ref row 3)))
+                 ;; as the space prints it: the eight measure heads print X as R^n
+                 ;; where they can (tex--measure-space-x), the templates by expr->tex
+                 (x (if (or (eq? kind 'measure) (assq (car term) *tex-rn-set-slots*))
+                        (tex-measure-space-set->tex shown) (expr->tex shown)))
+                 (set (tex-measure-space-set->tex (inst (list-ref row 4))))
+                 (sigma (expr->tex (inst (list-ref row 5))))
+                 (mu (and (list-ref row 6) (expr->tex (inst (list-ref row 6)))))
+                 (rn (if (eq? kind 'extend)
+                         (tex-measure-space-set->tex (inst '(fun (interval 1 $1) rr)))
+                         ""))
+                 (space (expr->tex term)))
+            (add! (list kind x (symbol? shown) set sigma mu mu-shown? rn) space)))))
+    (for-each
+     (lambda (it)
+       (let ((form (car it)) (names (cdr it)))
+         (let ((clash? (tex--measure-clash? form)))
+           (let walk ((e form))
+             (if (and (pair? e) (list? e))
+                 (begin
+                   (if (tex-measure-space-reading e) (visit! e names clash?))
+                   (for-each walk (cdr e))))))))
+     items)
+    (if (null? groups)
+        ""
+        (string-append
+         "\\noindent\\emph{Notation.} A space of functions on a measure space is written with its set alone. "
+         (proof-tex--join
+          (map (lambda (g)
+                 (let* ((k (car g)) (kind (list-ref k 0)) (x (list-ref k 1)) (letter? (list-ref k 2))
+                        (set (list-ref k 3)) (sigma (list-ref k 4)) (mu (list-ref k 5))
+                        (mu-shown? (list-ref k 6)) (rn (list-ref k 7))
+                        (in (string-append "In " (proof-reader--and-list (reverse (cdr g))) " "))
+                        (who (string-append (if letter? "the letter $" "the set $") x "$"))
+                        (meas (string-append "the functions are defined on $" set
+                                             "$, measurable for the $\\sigma$-algebra $" sigma "$"
+                                             (if (eq? kind 'extend)
+                                                 (string-append " once extended by $0$ to $" rn "$")
+                                                 "")
+                                             (if mu (string-append ", and integrated against $" mu "$") "")
+                                             ".")))
+                   (case kind
+                     ((measure)
+                      (if mu-shown?
+                          (string-append in "only the $\\sigma$-algebra is hidden, and " who " with the measure $" mu
+                                         "$ stands for the measure space $(" set ", " sigma ", " mu
+                                         ")$ of the statement: " meas)
+                          (string-append in who " stands for the measure space $(" set ", " sigma ", " mu
+                                         ")$ of the statement: " meas)))
+                     ((measurable)
+                      (string-append in who " stands for the measurable space $(" set ", " sigma
+                                     ")$ of the statement: the functions are defined on $" set
+                                     "$ and measurable for the $\\sigma$-algebra $" sigma "$."))
+                     (else
+                      (if mu-shown?
+                          (string-append in "only the $\\sigma$-algebra is hidden, and " who " with the measure $" mu
+                                         "$ stands for the measure space $(" set ", " sigma ", " mu
+                                         ")$ fixed by the definition: " meas)
+                          (string-append in who " stands for the measure space $(" set ", " sigma ", " mu
+                                         ")$ fixed by the definition: " meas))))))
+               (reverse groups))
+          " ")
+         "\n\n"))))
+
 (define (proof-reader--any-axiom? props)
   (proof-reader--any (lambda (c) (string=? (proof-reader--cite-noun c) "axiom")) props))
 (define (proof-reader--any-prop? props)
@@ -2977,7 +3114,8 @@
   (fluid-let ((*proof-reader-cited* (and *proof-reader-with-defs* '()))
               (*proof-reader-label-prefix* (proof-reader--key-part (symbol->string name)))
               (*proof-reader-eq-wanted* '())
-              (*proof-reader-shown-forms* (and *proof-reader-with-defs* '())))
+              (*proof-reader-shown-forms* (and *proof-reader-with-defs* '()))
+              (*proof-reader-note-forms* '()))
     (let* ((pass (lambda (mode)
                    (fluid-let ((*proof-reader-eq-pass* mode)
                                (*proof-reader-eq-step* '())
@@ -2986,12 +3124,13 @@
                                (*proof-reader-eq-refs* '()))
                      (let ((b (proof-reader--body** name)))
                        (cons b *proof-reader-eq-refs*)))))
-           (first (if *proof-reader-shown-forms*
-                      ;; record what the printer is handed (the Definitions block's heads)
-                      (fluid-let ((expr->tex (proof-reader--recording expr->tex))
-                                  (expr->tex-display (proof-reader--recording expr->tex-display)))
-                        (pass 'collect))
-                      (pass 'collect)))
+           ;; record what the printer is handed (the Definitions block's heads), and
+           ;; every top-level formula with its renaming (the measure-space note, LP-NOTE)
+           (first (let ((rec (lambda (f) (proof-reader--note-recording
+                                          (if *proof-reader-shown-forms* (proof-reader--recording f) f)))))
+                    (fluid-let ((expr->tex (rec expr->tex))
+                                (expr->tex-display (rec expr->tex-display)))
+                      (pass 'collect))))
            (body (if (null? (cdr first))
                      (car first)            ; nothing referenced: the first pass is final
                      (begin (set! *proof-reader-eq-wanted* (cdr first))
@@ -3503,7 +3642,20 @@
                     (lambda (a b) (< (hash-table-ref/default idx a 1000000000)
                                      (hash-table-ref/default idx b 1000000000)))))
          (pnote (string-append (proof-reader--primitive-note (list source defs))
-                              (proof-reader--types-note (list source defs)))))
+                              (proof-reader--types-note (list source defs))
+                              ;; LP-NOTE: each item's recorded formulas (its statement when none)
+                              (proof-reader--measure-note
+                               (append
+                                (apply append
+                                       (map (lambda (it)
+                                              (proof-reader--note-items
+                                               (lookup-theorem (car it))
+                                               (if (and (pair? (cddddr it)) (pair? (car (cddddr it))))
+                                                   (car (cddddr it))
+                                                   '())
+                                               '() '()))
+                                            items))
+                                (proof-reader--note-items #f '() props defs))))))
     (fluid-let ((*proof-reader-numbered* #t))
       (cons
        (string-append
@@ -3575,7 +3727,9 @@
                             (proof-reader--body+
                              n (lambda (body)
                                  (list n body (reverse *proof-reader-cited*)
-                                       (if (pair? *proof-reader-shown-forms*) (reverse *proof-reader-shown-forms*) '())))))
+                                       (if (pair? *proof-reader-shown-forms*) (reverse *proof-reader-shown-forms*) '())
+                                       ;; LP-NOTE: the top-level formulas with their renamings
+                                       (if (pair? *proof-reader-note-forms*) (reverse *proof-reader-note-forms*) '())))))
                           names))
            (order (display-proofs--order names (map (lambda (r) (cons (car r) (caddr r))) rendered)))
            (items (map (lambda (n) (assq n rendered)) order))

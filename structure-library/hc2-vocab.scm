@@ -35,4 +35,4 @@
          (VNB-LAMBDA ckvf_ (CONT-FNS cks_) (CK-NORM cks_ ckvf_))))
 (notation! 'CK-NVS 'kind 'functoid 'arity 1
            'english "the normed space of the continuous real functions on $1 with the supremum norm"
-           'tex "C({$1})")
+           'tex "\\mathbf{C}($1)")   ; FNSPACE-2: the structure on CONT-FNS, C(S)

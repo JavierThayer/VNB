@@ -26,4 +26,6 @@
   '(CSIP-CIPS (COMPLEXIFY (SIP-QUOTIENT (L2-SPACE omega cA mu)))))
 
 (notation! 'CL2-HILBERT 'kind 'functoid 'arity 3
-           'english "the complex Hilbert space L^2 of $3 on $1" 'tex "L^2_{\\mathbb{C}}({$1}, {$3})")
+           'english "the complex Hilbert space L^2 of $3 on $1")
+;;; FNSPACE-2 (2026-12-11): printed by tex-output.scm's measure-space special as the complexification of real
+;;; L^2, \mathbf{L}^2(X, \mathbb{R})_{\mathbb{C}} (CL2D-HILBERT, the direct object, is \mathbf{L}^2(X)).

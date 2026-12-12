@@ -42,7 +42,8 @@
   '(SEP rsh_ (RCONT rst_)
      (FORALL rse_ (IMPLIES (POS-RR rse_) (FORSOME rsg_ (AND (IN rsg_ rsa_)
        (FORALL rsy_ (IMPLIES (IN rsy_ (PTS rst_)) (< (abs (- (rsh_ rsy_) (rsg_ rsy_))) rse_)))))))))
-(notation! 'RCONT-CLOSURE 'kind 'functoid 'arity 2 'english "the uniform closure of $2 in the continuous real functions on $1")
+(notation! 'RCONT-CLOSURE 'kind 'functoid 'arity 2 'english "the uniform closure of $2 in the continuous real functions on $1"
+           'tex "\\overline{{$2}}^{C_{\\mathbb{R}}($1)}")   ; FNSPACE-2: a set (carrier), the closure in C_R(t)
 
 ;;; IS-CCONT-STAR-SUBALGEBRA(t, aa): aa is a set of continuous complex functions on t (functions
 ;;; from PTS t into CC continuous into METRIC-TOP(CC-MS), written out so that the statement needs

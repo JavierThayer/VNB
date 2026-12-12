@@ -33,7 +33,8 @@
   '(CL2D-HILBERT (FUN (INTERVAL 1 n) RR) (BOREL-SETS (RN-MS n)) (LEB-ON n u)))
 (notation! 'L2-OMEGA 'kind 'functoid 'arity 2
            'english "the complex Hilbert space L^2 of the open set $2 of R^$1"
-           'noun "L^2($2)")
+           'noun "L^2($2)"
+           'tex "\\mathbf{L}^{2}($2)")   ; FNSPACE-2
 
 (def-functoid 'TEST-GRAPH '(n u q)
   '(SEP dclp_ (CARTESIAN (VEC (L2-OMEGA n u)) (VEC (L2-OMEGA n u)))

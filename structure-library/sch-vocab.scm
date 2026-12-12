@@ -47,12 +47,13 @@
               (IN (SCHWARTZ-SEMINORM n scha_ schb_ schf_) RR))))))))
 (notation! 'SCHWARTZ 'kind 'functoid 'arity 1
            'english "the Schwartz space of R^$1"
-           'tex "\\mathcal{S}(\\mathbb{R}^{$1})")
+           'tex "S(\\mathbb{R}^{$1})")   ; FNSPACE-2 (the user, 12-10 "bold S"): the carrier, plain
 
 (def-functoid 'SCHWARTZ-SPACE '(n)
   '(CC-FN-MODULE (FUN (INTERVAL 1 n) RR) (SCHWARTZ n)))
 (notation! 'SCHWARTZ-SPACE 'kind 'functoid 'arity 1
-           'english "the Schwartz space of R^$1 as a complex vector space")
+           'english "the Schwartz space of R^$1 as a complex vector space"
+           'tex "\\mathbf{S}(\\mathbb{R}^{$1})")   ; FNSPACE-2: the structure, bold
 
 ;;; RN-WEIGHT-UPTO(x, k) = (1 + x(1)^2) ... (1 + x(k)^2), the product weight; 1 / RN-WEIGHT-UPTO(x, n) is integrable
 ;;; on R^n (a product of 1-d Cauchy densities) and bounds every Schwartz function up to a constant.

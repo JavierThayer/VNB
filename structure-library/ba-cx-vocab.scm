@@ -53,10 +53,11 @@
          (CCONT-VZERO kxt_) (CCONT-VNEG kxt_) (CCONT-ACT kxt_) (CCONT-VNRM kxt_) (CCONT-VMUL kxt_)
          (CCONT-VONE kxt_) (CCONT-VSTAR kxt_)))
 
-(notation! 'CCONT 'kind 'functoid 'arity 1 'english "the continuous complex functions on $1" 'tex "C({$1})")
+(notation! 'CCONT 'kind 'functoid 'arity 1 'english "the continuous complex functions on $1" 'tex "C($1)")
 (notation! 'SUP-NORM-T 'kind 'functoid 'arity 2 'english "the supremum norm of $2 on $1"
            'tex "\\lVert $2 \\rVert_{\\infty}")
-(notation! 'CCONT-ALGEBRA 'kind 'functoid 'arity 1 'english "the C*-algebra of continuous complex functions on $1")
+(notation! 'CCONT-ALGEBRA 'kind 'functoid 'arity 1 'english "the C*-algebra of continuous complex functions on $1"
+           'tex "\\mathbf{C}($1)")
 (notation! 'CCONT-VADD 'kind 'functoid 'arity 1 'english "pointwise addition on C($1)")
 (notation! 'CCONT-VZERO 'kind 'functoid 'arity 1 'english "the zero function on $1")
 (notation! 'CCONT-VNEG 'kind 'functoid 'arity 1 'english "pointwise negation on C($1)")

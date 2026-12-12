@@ -56,7 +56,7 @@
   '(SEP cou_ (POWER (PTS s)) (AND (IS-OPEN s cou_) (IS-CLOSED s cou_))))
 
 (notation! 'CONT-FNS 'kind 'functoid 'arity 1
-           'english "the set of continuous real functions on $1")
+           'english "the set of continuous real functions on $1" 'tex "C($1)")
 (notation! 'IS-POSITIVE-FUNCTIONAL 'kind 'predicate 'arity 2
            'english "$2 is a positive linear functional on the continuous real functions on $1")
 (notation! 'CLOPEN-SETS 'kind 'functoid 'arity 1

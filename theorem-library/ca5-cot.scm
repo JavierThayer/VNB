@@ -340,7 +340,8 @@
         (c5k-unpow! pv) (c5k-unpow! qv)
         (let ((pq (list '* pv qv)) (S (list '+ (list '* pv pv) (list '* qv qv))))
           (c5k-rr! pq) (c5k-rr! S) (c5k-rr! '(* 0 0))
-          (dk-have! (list '<= pq S) (lambda () (let ((ps (symbol->string pv)) (qs (symbol->string qv))) (sos (string-append ps " - " qs) ps qs))))
+          ;; the certificates as TERMS, not strings: a page aliases the minted pv, qv in a term, never inside a string
+          (dk-have! (list '<= pq S) (lambda () (sos (list '- pv qv) pv qv)))
           (c5k-and! (list '<= 0 pv) (list '<= pv pv))
           (dk-have! (list '<= pv pv) (lambda () (dk-ineq! (list 'IN pv 'RR))))
           (dk-have! '(<= 0 0) (lambda () (dk-ineq!)))

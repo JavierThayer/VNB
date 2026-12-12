@@ -55,4 +55,4 @@
 (def-functoid 'HAAR-L2 '(hlg_)
   '(CL2-HILBERT (PTS (METRIC-GROUP-MS hlg_)) (BOREL-SETS (METRIC-GROUP-MS hlg_)) (HAAR-MEASURE hlg_)))
 (notation! 'HAAR-L2 'kind 'functoid 'arity 1 'english "the space L^2 of the Haar measure of $1"
-           'tex "L^2({$1})")
+           'tex "\\mathbf{L}^{2}($1, \\mathbb{R})_{\\mathbb{C}}")   ; FNSPACE-2: CL2-HILBERT, the complexified model
