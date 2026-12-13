@@ -641,8 +641,34 @@
 (define *proof-reader-inline-width* 60)
 (define (proof-reader--display e)
   (if (<= (tex--width e) *proof-reader-inline-width*)
-      (string-append " $" (expr->tex-top e) "$")
-      (string-append "\n\\begin{equation*}\n" (expr->tex-display e) "\n\\end{equation*}\n")))
+      (proof-reader--inline (expr->tex-top e) e)
+      (string-append "\n\\begin{equation*}\n" (expr->tex-display-fit e) "\n\\end{equation*}\n")))
+;; TEX-WIDTH (2026-12-12): a formula in the running text, " $TEX$".  In the reader's
+;; printouts (`*tex-display-fit?*') it is written \vnbinl{TEX}{DISPLAY}: TeX sets it inline
+;; when it is at most 0.9 of the line wide, else as a display of its own (DISPLAY, the
+;; formula E broken to fit, LEAD before it), so a long formula in a sentence ("Substituting
+;; ...", "instantiating its variables as ...", a statement) no longer runs off the line.
+;; Without E the display is TEX itself, scaled down if it is wider than the line.
+(define (proof-reader--inline tex #!optional e lead)
+  (cond
+   ((not *tex-display-fit?*) (string-append " $" tex "$"))
+   ;; short: inline, "$TEX$" as before, after \vnbbrk (a permitted ragged line break)
+   ((<= (tex--visible-width tex) tex--fit-min) (string-append " \\vnbbrk$" tex "$"))
+   (else
+      (string-append " \\vnbinl{" tex "}{"
+                     (cond ((default-object? e) (string-append "\\vnbshrink{" tex "}"))
+                           ((or (default-object? lead) (not lead)) (expr->tex-display-fit e))
+                           (else (string-append "\\def\\vnbreserve{3.5em}" lead
+                                                (proof-reader--top-align (expr->tex-display-fit e)))))
+                     "}"))))
+;; the rows of a display that follows a lead ("z :=") hang from the lead's row
+;; the same for an itemize entry, which has the line to itself: no break before a short one
+(define (proof-reader--inline-item tex e)
+  (if (and *tex-display-fit?* (<= (tex--visible-width tex) tex--fit-min))
+      (string-append " $" tex "$")
+      (proof-reader--inline tex e)))
+(define (proof-reader--top-align s)
+  (display-proofs--replace-all s "\\begin{array}{@{}l@{}}" "\\begin{array}[t]{@{}l@{}}"))
 ;;; --- numbered equations (notes-73) -------------------------------------
 ;;; A citation's conclusion is a NUMBERED equation when a later propositional step
 ;;; rests on it, and that step names it: "Holds by propositional logic from (1)".
@@ -668,7 +694,9 @@
         (set! *proof-reader-eq-shown* (cons (cons e key) *proof-reader-eq-shown*))
         (set! *proof-reader-eq-step* (cons (cons key *proof-reader-cur*) *proof-reader-eq-step*))
         (if (and (eq? *proof-reader-eq-pass* 'final) (member key *proof-reader-eq-wanted*))
-            (string-append "\n\\begin{equation}\\label{" key "}\n" (expr->tex-display e) "\n\\end{equation}\n")
+            (string-append "\n\\begin{equation}\\label{" key "}\n"
+                           (if *tex-display-fit?* "\\def\\vnbreserve{3em}" "")
+                           (expr->tex-display-fit e) "\n\\end{equation}\n")
             (proof-reader--display e)))))
 ;; a back-reference to an earlier shown conclusion: "\eqref{key}" when F was shown
 ;; (and, in the final pass, numbered), else #f.  Every reference marks the key wanted,
@@ -793,7 +821,7 @@
     (if (and (<= width 150) (not (find-first (lambda (a) (> (string-length (expression->string a)) 90)) items)))
         (string-append (proof-reader--join-and (map proof-reader--atom-tex items)) ". ")
         (string-append "\n\\begin{equation*}\n\\begin{array}{@{}l@{}}\n"
-                       (proof-tex--join (map expr->tex-display items) " \\\\\n")
+                       (proof-tex--join (map expr->tex-display-fit items) " \\\\\n")
                        "\n\\end{array}\n\\end{equation*}\n"))))
 ;; "Suppose ..." for what the group's `di' steps introduced (eigenvariables, hypotheses),
 ;; "Hence ..." for what its `ai' steps unpacked -- a consequence, not a supposition
@@ -1070,12 +1098,14 @@
            (string-append ", instantiating its variables as "
              (proof-tex--join
               (map (lambda (v t)
-                     (string-append "$" (fluid-let ((*tex-variable-names* own-names)) (expr->tex v))
-                                    " := " (expr->tex-top t) "$"))
+                     (let ((vt (fluid-let ((*tex-variable-names* own-names)) (expr->tex v))))
+                       (string-trim-left
+                        (proof-reader--inline (string-append vt " := " (expr->tex-top t))
+                                              t (string-append vt " :=\\; ")))))
                    vars terms)
               ", ")))
           (else (string-append ", instantiated at "
-                  (proof-tex--join (map (lambda (t) (string-append "$" (expr->tex-top t) "$")) terms) ", "))))))
+                  (proof-tex--join (map (lambda (t) (string-trim-left (proof-reader--inline (expr->tex-top t) t))) terms) ", "))))))
 ;; the antecedents of the landed instantiation chain that were already in context:
 ;; the hypotheses of the cited theorem the citation discharged silently
 ;; the antecedents of THM instantiated at TERMS (flat, in order), split at AND: the
@@ -1192,7 +1222,7 @@
        (let* ((h (and (pair? args) (pair? (cdr args)) (cadr args)))
               (h (if (and (integer? h) (exact? h) (>= h 1) (<= h (length pre-asms))) (list-ref pre-asms (- h 1)) h)))
          (string-append "Unfolding " (proof-reader--cite (and (pair? args) (car args))) " in the hypothesis"
-                        (if (pair? h) (string-append " $" (proof-reader--atom-tex h) "$" (proof-reader--hyp-origin h)) "")
+                        (if (pair? h) (string-append (proof-reader--inline (proof-reader--atom-tex h) h) (proof-reader--hyp-origin h)) "")
                         (if (pair? news) (string-append ", we get" (proof-reader--eq-display (car news))) "."))))
       ((lam-b-h)
        (string-append "$\\beta$-reducing the hypothesis"
@@ -1203,7 +1233,11 @@
        (let ((eqn (and (pair? args) (car args))))
          (string-append
           (if (and (pair? eqn) (= (length eqn) 3))
-              (string-append "Substituting $" (expr->tex (cadr eqn)) " = " (expr->tex (caddr eqn)) "$"
+              (string-append "Substituting"
+                             (proof-reader--inline (if *tex-arith-flat?*
+                                                       (expr->tex-top (list '= (cadr eqn) (caddr eqn)))
+                                                       (string-append (expr->tex (cadr eqn)) " = " (expr->tex (caddr eqn))))
+                                                   (list '= (cadr eqn) (caddr eqn)))
                              ;; notes-73: the equation's number when it was shown earlier
                              ;; (the context may hold it either way round, under = or ==)
                              (let ((r (let try ((fs (list (list '= (cadr eqn) (caddr eqn)) (list '= (caddr eqn) (cadr eqn))
@@ -1284,7 +1318,7 @@
          (string-append
           "Clearly"
           "\n\\begin{equation*}\n\\begin{array}{@{}l@{}}\n"
-          (proof-tex--join (map expr->tex-display atoms) " \\\\\n")
+          (proof-tex--join (map expr->tex-display-fit atoms) " \\\\\n")
           "\n\\end{array}\n\\end{equation*}\n"))))))
 
 ;; a collapsed line for a RUN of inst/inst+ steps that peel nested quantifiers off
@@ -1443,14 +1477,15 @@
                      items0))
          (n (length items)))
     (cond ((= n 0) "")
-          ((= n 1) (string-append "$" (car items) "$"))
-          ((= n 2) (string-append "$" (car items) "$ and $" (cadr items) "$"))
+          ((= n 1) (proof-reader--$ (car items)))
+          ((= n 2) (string-append (proof-reader--$ (car items)) " and " (proof-reader--$ (cadr items))))
           (else
            (string-append
-            (proof-tex--join (map (lambda (i) (string-append "$" i "$"))
-                                  (except-last-pair items))
+            (proof-tex--join (map proof-reader--$ (except-last-pair items))
                              ", ")
-            " and $" (car (last-pair items)) "$")))))
+            " and " (proof-reader--$ (car (last-pair items))))))))
+;; "$TEX$", or in the reader's printouts the TEX-WIDTH \vnbinl (proof-reader--inline)
+(define (proof-reader--$ tex) (string-trim-left (proof-reader--inline tex)))
 
 ;; render clauses, alternating Suppose/Let starting at index `depth'.
 ;;
@@ -1487,13 +1522,13 @@
 (define (proof-reader--render-clauses-nested clauses)
   (proof-tex--join
    (map (lambda (c)
-          (string-append (if (= (length (cdr c)) 1) "for every $" "for all $")
-                         (proof-tex--join
-                          (map (lambda (i)
-                                 (proof-reader--item->string i " \\text{ s.t. } "))
-                               (cdr c))
-                          ", ")
-                         "$"))
+          (string-append (if (= (length (cdr c)) 1) "for every " "for all ")
+                         (proof-reader--$
+                          (proof-tex--join
+                           (map (lambda (i)
+                                  (proof-reader--item->string i " \\text{ s.t. } "))
+                                (cdr c))
+                           ", "))))
         clauses)
    ", "))
 
@@ -1505,7 +1540,7 @@
     (string-append head
       (cond
         ((and (pair? body) (eq? (car body) 'implies) (= (length body) 3))
-         (string-append "if $" (expr->tex-top (cadr body)) "$ then "
+         (string-append "if" (proof-reader--inline (expr->tex-top (cadr body)) (cadr body)) " then "
                         (proof-reader--stmt-tail (caddr body))))
         (else (proof-reader--display body))))))
 
@@ -1522,7 +1557,7 @@
           (string-append "There is $" (car step) "$ such that "
                          (proof-reader--stmt-tail (cadr step)))))
     ((and (pair? body) (eq? (car body) 'implies) (= (length body) 3))
-     (string-append "If $" (expr->tex-top (cadr body)) "$, then "
+     (string-append "If" (proof-reader--inline (expr->tex-top (cadr body)) (cadr body)) ", then "
                     (proof-reader--stmt-tail (caddr body))))
     (else (string-append (if preceded? "Then" "")
                          (proof-reader--display body)))))
@@ -2288,7 +2323,7 @@
                                                (not (eq? c set-c))
                                                (not (proof-reader--any (lambda (l) (memq c l)) owned))))
                               conjs))
-                (tm (lambda (e) (string-append "$" (expr->tex-top e) "$")))
+                (tm (lambda (e) (string-trim-left (proof-reader--inline-item (expr->tex-top e) e))))
                 (is-x (list (symbol-append 'is- (structure-def-name sd)) v)))
            (string-append
             ;; the LEAD (notes-64, 2026-10-12): "A metric space $s$ is a 2-tuple whose
@@ -2361,7 +2396,7 @@
 (define *proof-reader-item-width* 90)
 (define (proof-reader--law-item c)
   (if (<= (tex--width c) *proof-reader-item-width*)
-      (string-append " $" (expr->tex-top c) "$")
+      (proof-reader--inline-item (expr->tex-top c) c)
       (proof-reader--display c)))
 
 ;; A REFINEMENT (`same-shape-as'): its law is (FORALL s (IFF (IS-X s) (AND (IS-PARENT s)
@@ -2380,7 +2415,7 @@
          (pc (list (symbol-append 'is- parent) v)))
     (and conjs (member pc conjs)
          (let ((extra (filter (lambda (c) (not (equal? c pc))) conjs))
-               (tm (lambda (e) (string-append "$" (expr->tex-top e) "$")))
+               (tm (lambda (e) (string-trim-left (proof-reader--inline-item (expr->tex-top e) e))))
                (pnoun (noun-of parent)))
            (string-append
             article noun " " (tm v) " is a " pnoun " (a refinement: the same components, see the "
@@ -3067,6 +3102,23 @@
        (proof-reader--body* name-or-names))
    "\\end{document}\n"))
 ;; the document preamble through \begin{document} (display-proofs writes it too)
+;; TEX-WIDTH (2026-12-12): the macros the fitted displays and inline formulas are written
+;; with (`expr->tex-display-fit', tex-output.scm; `proof-reader--inline').  \vnbtry{A}{B}
+;; sets A when A fits the display's width (less \vnbreserve, a numbered equation's tag),
+;; else B; \vnbshrink{A} sets A, scaled down to the width only when wider; \vnbinl{T}{D}
+;; sets T inline when at most 0.9 of the line wide, else D as a display.  An
+;; \emergencystretch lets a paragraph with an unbreakable formula or a \texttt name take
+;; a looser line instead of running into the margin.
+(define *proof-reader-fit?* #t)
+(define proof-reader--fit-preamble
+  (string-append
+   "\\newsavebox{\\vnbbox}\\providecommand{\\vnbreserve}{0pt}\n"
+   "\\newcommand{\\vnbavail}{\\dimexpr\\displaywidth-\\mathindent-\\vnbreserve\\relax}\n"
+   "\\newcommand{\\vnbtry}[2]{\\sbox{\\vnbbox}{$\\displaystyle #1$}\\ifdim\\wd\\vnbbox>\\vnbavail #2\\else\\usebox{\\vnbbox}\\fi}\n"
+   "\\newcommand{\\vnbshrink}[1]{\\sbox{\\vnbbox}{$\\displaystyle #1$}\\ifdim\\wd\\vnbbox>\\vnbavail \\typeout{vnb-shrink: \\the\\wd\\vnbbox\\space to \\the\\dimexpr\\vnbavail\\relax}\\resizebox{\\vnbavail}{!}{\\usebox{\\vnbbox}}\\else\\usebox{\\vnbbox}\\fi}\n"
+   "\\newcommand{\\vnbbrk}{\\hfil\\penalty500\\hfilneg}\n"
+   "\\newcommand{\\vnbinl}[2]{\\sbox{\\vnbbox}{$#1$}\\ifdim\\wd\\vnbbox>0.9\\linewidth\\begin{equation*}#2\\end{equation*}\\else\\hfil\\penalty500\\hfilneg$#1$\\fi}\n"
+   "\\setlength{\\emergencystretch}{3em}\n"))
 (define (proof-reader--preamble)
    (let ((pre (let ((p0 (proof-tex--preamble-text)))
                 ;; READER-SURVEY: claims nest past LaTeX's default list depth ("Too deeply
@@ -3077,6 +3129,7 @@
                                  ;; READER-SURVEY class 8: under OT1 a text-mode "<" in a name prints as an
                                  ;; inverted "!" ("Definition 8 (<)" read "(!)"); T1 prints it
                                  "\\usepackage[T1]{fontenc}\\usepackage{lmodern}\n"
+                                 proof-reader--fit-preamble
                                  (substring p0 k (string-length p0)))))))
      (if *proof-reader-with-defs*
          (let ((k (string-search-forward "\\begin{document}" pre 0)))
@@ -3111,7 +3164,9 @@
 ;; (*proof-reader-shown-forms*): display-proof's block and display-proofs' paper
 ;; both read them there
 (define (proof-reader--body+ name k)
-  (fluid-let ((*proof-reader-cited* (and *proof-reader-with-defs* '()))
+  (fluid-let ((*tex-display-fit?* *proof-reader-fit?*)
+              (*tex-arith-flat?* *proof-reader-fit?*)
+              (*proof-reader-cited* (and *proof-reader-with-defs* '()))
               (*proof-reader-label-prefix* (proof-reader--key-part (symbol->string name)))
               (*proof-reader-eq-wanted* '())
               (*proof-reader-shown-forms* (and *proof-reader-with-defs* '()))
@@ -3721,7 +3776,9 @@
 ;; the paper's TeX: every proof run and every body rendered first (nothing is
 ;; written until the whole text exists).  -> the TeX string
 (define (display-proofs--tex names)
-  (fluid-let ((*proof-reader-paper-prefix* (proof-reader--key-part (symbol->string (car names))))
+  (fluid-let ((*tex-display-fit?* *proof-reader-fit?*)
+              (*tex-arith-flat?* *proof-reader-fit?*)
+              (*proof-reader-paper-prefix* (proof-reader--key-part (symbol->string (car names))))
               (*proof-reader-paper-set* names))
     (let* ((rendered (map (lambda (n)
                             (proof-reader--body+

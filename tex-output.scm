@@ -465,7 +465,8 @@
 (define (tex--fold e)
   (if (not (pair? e)) e
       (let ((f (map tex--fold e)))
-        (define (num? x) (and (number? x) (exact? x)))
+        ;; TEX-I (2026-12-12): REAL exact numerals only; +i is exact but not real, and i.i must not print -1
+        (define (num? x) (and (number? x) (real? x) (exact? x)))
         (cond
           ((and (eq? (car f) '+) (= (length f) 3))
            (let ((a (cadr f)) (b (caddr f)))
@@ -509,7 +510,141 @@
       (if (tex--matrix-literal? e0) (tex--pmatrix e0) (expr->tex e0))))
    ((and *tex-fold?* (tex--fold-collapses? e0))
     (fluid-let ((*tex-fold?* #f)) (tex--expr->tex-1 e0)))
+   ((tex--flat-collapses? e0)
+    (fluid-let ((*tex-arith-flat?* #f)) (tex--expr->tex-1 e0)))
    (else (tex--expr->tex-1 e0))))
+
+;;; --- TEX-WIDTH (2026-12-12; the user: "yes to the printer fix of long displayed lines") ---
+;;; FLAT ARITHMETIC.  While `*tex-arith-flat?*' is true (bound by the proof reader's
+;;; printouts only: display-proof, display-proofs, proof-reader; the library book, the
+;;; Focus panel and proof-tex print as before) the arithmetic heads + . - print with the
+;;; parentheses precedence needs and no others:
+;;;   a.(b.c) and (a.b).c read a.b.c;  a+(b+c) and (a+b)+c read a+b+c;  a+(b-c) reads a+b-c;
+;;;   a run of k equal factors x.x reads x^k ((-m).(-m) reads (-m)^2, (a+b).(a+b) (a+b)^2);
+;;;   a negated factor after the first is parenthesised: a.(-m), never a.-m.
+;;; No term is rewritten: every operand the plain printer shows is still there, in order.
+;;; The TeX printout is not read back (the re-parse promise of CLAUDE.md is the ASCII
+;;; printer's).  An equation whose two sides would then print ALIKE (an associativity law,
+;;; x.x = x^2) prints with the flattening OFF, as the numeral fold does (`tex--fold-collapses?').
+(define *tex-arith-flat?* #f)
+;; a side of a relation: arithmetic binds tighter, so a flat sum or product needs no parentheses
+(define (tex--side->tex a)
+  (let ((str (expr->tex a)))
+    (if (or (tex--sumlike? a) (tex--prodlike? a)) (tex--strip-outer-parens str) str)))
+(define (tex--sum-head? h) (memq h '(+ binplus)))
+(define (tex--prod-head? h) (memq h '(* bintimes)))
+(define (tex--unary-minus? e) (and (pair? e) (eq? (car e) '-) (= (length e) 2)))
+(define (tex--sumlike? e)
+  (and (pair? e) (or (and (tex--sum-head? (car e)) (>= (length e) 3))
+                     (and (eq? (car e) '-) (= (length e) 3)))))
+(define (tex--prodlike? e) (and (pair? e) (tex--prod-head? (car e)) (>= (length e) 3)))
+(define (tex--arith-node? e) (or (tex--sumlike? e) (tex--prodlike? e) (tex--unary-minus? e)))
+(define (tex--flat-fold e) (if *tex-fold?* (tex--fold e) e))
+;; the signed terms of a sum: ((+ . t1) (- . t2) ...), t a non-sum
+(define (tex--sum-terms e)
+  (cond ((and (pair? e) (tex--sum-head? (car e)) (>= (length e) 3))
+         (apply append (map tex--sum-terms (cdr e))))
+        ((and (pair? e) (eq? (car e) '-) (= (length e) 3))
+         (append (tex--sum-terms (cadr e)) (list (cons '- (caddr e)))))
+        (else (list (cons '+ e)))))
+;; the factors of a product, runs of equal factors counted: ((f1 . k1) (f2 . k2) ...)
+(define (tex--prod-factors e)
+  (let ((fs (let walk ((x e))
+              (if (tex--prodlike? x) (apply append (map walk (cdr x))) (list x)))))
+    (let loop ((fs fs) (acc '()))
+      (cond ((null? fs) (reverse acc))
+            ((and (pair? acc) (equal? (caar acc) (car fs)) (tex--powerable? (car fs)))
+             (set-cdr! (car acc) (+ 1 (cdar acc))) (loop (cdr fs) acc))
+            (else (loop (cdr fs) (cons (cons (car fs) 1) acc)))))))
+;; a factor a power may stand on: a letter or numeral, a negated one, a sum
+(define (tex--powerable? f)
+  (or (symbol? f) (number? f)
+      (and (tex--unary-minus? f) (or (symbol? (cadr f)) (number? (cadr f))))
+      (tex--sumlike? f)))
+;; NORMAL FORM for the collapse test: sums and products flattened, runs counted
+(define (tex--arith-norm e)
+  (cond ((tex--sumlike? e)
+         (cons 'sum (map (lambda (t) (cons (car t) (tex--arith-norm (cdr t)))) (tex--sum-terms e))))
+        ((tex--prodlike? e)
+         (cons 'prod (map (lambda (f) (cons (tex--arith-norm (car f)) (cdr f))) (tex--prod-factors e))))
+        ((pair? e) (map tex--arith-norm e))
+        (else e)))
+(define tex--flat-collapse-cache (make-key-weak-eqv-hash-table))   ; formula -> (fold? . answer)
+(define (tex--flat-collapses? e)
+  (and *tex-arith-flat?* (pair? e) (memq (car e) '(= == iff)) (= (length e) 3)
+       ;; asked at every expr->tex of the formula: answered once per formula and fold mode
+       (let ((hit (hash-table-ref/default tex--flat-collapse-cache e #f)))
+         (if (and hit (eq? (car hit) *tex-fold?*))
+             (cdr hit)
+             (let ((ans (tex--flat-collapses-1? e)))
+               (hash-table-set! tex--flat-collapse-cache e (cons *tex-fold?* ans))
+               ans)))))
+(define (tex--flat-collapses-1? e)
+  (and #t
+       (let ((a (tex--flat-fold (cadr e))) (b (tex--flat-fold (caddr e))))
+         (and (not (equal? a b))
+              (or (equal? (tex--arith-norm a) (tex--arith-norm b))
+                  ;; x.x = x^2 with a power HEAD: the sides compared as printed (only when a
+                  ;; run of equal factors was folded, the one way two different terms can)
+                  (and (or (tex--has-run? a) (tex--has-run? b))
+                       (string=? (expr->tex a) (expr->tex b))))))))
+;; does E hold a product with two equal adjacent factors (printed as a power)?
+(define (tex--has-run? e)
+  (and (pair? e)
+       (or (and (tex--prodlike? e)
+                (let loop ((fs (tex--prod-factors e)))
+                  (and (pair? fs) (or (> (cdar fs) 1) (loop (cdr fs))))))
+           (let loop ((xs (cdr e)))
+             (and (pair? xs) (or (tex--has-run? (car xs)) (loop (cdr xs))))))))
+;; a sum or product without its outer parentheses (E already folded)
+(define (tex--arith-bare e)
+  (cond ((tex--sumlike? e) (tex--sum-bare e))
+        ((tex--prodlike? e) (tex--prod-bare e))
+        ((tex--unary-minus? e) (tex--neg-bare e))
+        (else (expr->tex e))))
+(define (tex--sum-bare e)
+  (let loop ((ts (tex--sum-terms e)) (first? #t) (acc '()))
+    (if (null? ts)
+        (apply string-append (reverse acc))
+        (loop (cdr ts) #f (cons (tex--signed-term-tex (car ts) first?) acc)))))
+;; one signed term of a sum, with its sign (none for a leading +)
+(define (tex--signed-term-tex st first?)
+  (let* ((sign (car st)) (t (cdr st))
+         (body (cond ((tex--sumlike? t) (string-append "(" (tex--sum-bare t) ")"))
+                     ((and (tex--unary-minus? t) (not (and first? (eq? sign '+))))
+                      (string-append "(" (tex--neg-bare t) ")"))
+                     (else (tex--term-tex t)))))
+    (cond ((and first? (eq? sign '+)) body)
+          ((eq? sign '+) (string-append " + " body))
+          (first? (string-append "-" body))
+          (else (string-append " - " body)))))
+;; a term at product level: a product bare, anything else as expr->tex prints it
+(define (tex--term-tex t)
+  (cond ((tex--prodlike? t) (tex--prod-bare t))
+        ((tex--unary-minus? t) (tex--neg-bare t))
+        (else (expr->tex t))))
+(define (tex--neg-bare e)
+  (let ((x (cadr e)))
+    (string-append "-" (cond ((tex--sumlike? x) (string-append "(" (tex--sum-bare x) ")"))
+                             ((tex--unary-minus? x) (string-append "(" (tex--neg-bare x) ")"))
+                             (else (tex--term-tex x))))))
+(define (tex--factor-tex f first?)
+  (cond ((tex--sumlike? f) (string-append "(" (tex--sum-bare f) ")"))
+        ((tex--unary-minus? f)
+         (if first? (tex--neg-bare f) (string-append "(" (tex--neg-bare f) ")")))
+        (else (expr->tex f))))
+(define (tex--power-tex f k first?)
+  (if (= k 1)
+      (tex--factor-tex f first?)
+      (string-append (if (or (symbol? f) (number? f))
+                         (tex--factor-tex f first?)
+                         (string-append "(" (tex--arith-bare f) ")"))
+                     "^{" (number->string k) "}")))
+(define (tex--prod-bare e)
+  (let loop ((fs (tex--prod-factors e)) (first? #t) (acc '()))
+    (if (null? fs)
+        (tex--string-join (reverse acc) " \\cdot ")
+        (loop (cdr fs) #f (cons (tex--power-tex (caar fs) (cdar fs) first?) acc)))))
 ;;; THE OPTIONAL INFIX LAYER (tex-infix.scm; the user, 2026-11-12/14).  OFF by default, and
 ;;; while it is off nothing below changes: `tex--expr->tex-1' is the plain printer and an
 ;;; application's arguments are rendered by `expr->tex' as before.  When it is ON,
@@ -553,8 +688,13 @@
        ((>= i n) (apply string-append (reverse acc)))
        ((and (char=? (string-ref tmpl i) #\$) (< (+ i 1) n) (char-numeric? (string-ref tmpl (+ i 1))))
         (let* ((k (- (char->digit (string-ref tmpl (+ i 1)) 10) 1))
-               (before (let back ((j (- i 1))) (cond ((< j 0) #f) ((char=? (string-ref tmpl j) #\space) (back (- j 1))) (else (string-ref tmpl j)))))
-               (after (let fwd ((j (+ i 2))) (cond ((>= j n) #f) ((char=? (string-ref tmpl j) #\space) (fwd (+ j 1))) (else (string-ref tmpl j)))))
+               (before (let back ((j (- i 1))) (cond ((< j 0) #f) ((char=? (string-ref tmpl j) #\space) (back (- j 1)))
+                                                     ;; TEX-WIDTH: ({$1}, ...) is an argument slot too
+                                                     ((and *tex-arith-flat?* (char=? (string-ref tmpl j) #\{)) (back (- j 1)))
+                                                     (else (string-ref tmpl j)))))
+               (after (let fwd ((j (+ i 2))) (cond ((>= j n) #f) ((char=? (string-ref tmpl j) #\space) (fwd (+ j 1)))
+                                                  ((and *tex-arith-flat?* (char=? (string-ref tmpl j) #\})) (fwd (+ j 1)))
+                                                  (else (string-ref tmpl j)))))
                (bare? (and (memv before '(#\( #\,)) (memv after '(#\) #\,))))
                (a (and (>= k 0) (< k (length args)) (list-ref args k))))
           (loop (+ i 2) (cons (cond ((not a) "?")
@@ -567,7 +707,13 @@
 ;; own level (a pair or an interval written "(a, b)" keeps it).
 (define (tex--app-arg->tex a)
   (if *tex-infix?*
-      (fluid-let ((*tex-infix-bare?* #t)) (expr->tex a))
+      (let ((str (fluid-let ((*tex-infix-bare?* #t)) (expr->tex a))))
+        ;; TEX-WIDTH: a flat sum or product between commas needs no parentheses of its
+        ;; own under the infix layer either (theta(z + i rho t, t), not theta((z + ...), t))
+        (if (and *tex-arith-flat?* (or (tex--sumlike? a) (tex--prodlike? a)))
+            (let ((in (tex--strip-outer-parens str)))
+              (if (tex--top-comma? in) str in))
+            str))
       (let* ((str (expr->tex a)) (in (tex--strip-outer-parens str)))
         (if (and (pair? a) (not (eq? in str)) (not (tex--top-comma? in))
                  ;; a binder's body would seem to run on past the comma
@@ -584,6 +730,9 @@
 (define (tex--expr->tex-plain e0)
   (define e (if *tex-fold?* (tex--fold e0) e0))
   (cond
+    ;; TEX-I: the imaginary unit (the Scheme number +i) reads as an upright i everywhere
+    ;; the TeX printer prints it, not "+i"
+    ((and (number? e) (eqv? e +i)) "\\mathrm{i}")
     ((number? e) (number->string e))
     ((symbol? e) (tex--symbol->string e))
     ((string? e)
@@ -631,6 +780,11 @@
                (if (and (eq? op 'l2-omega) (= (length args) 2) (eq? *tex-measure-shown?* #t))
                    (tex--l2-omega-with-measure args)
                    (tex--template-fill tmpl args op))))
+         ;; TEX-WIDTH (2026-12-12): + and . flattened, x.x as x^2, in the reader's printouts
+         ((and *tex-arith-flat?* (tex--arith-node? e))
+          (if (tex--unary-minus? e)
+              (tex--neg-bare e)
+              (string-append "(" (tex--arith-bare e) ")")))
          ;; binary infix (parenthesised; over-paren is acceptable in MVP)
          ((assq op *tex-binop-table*)
           (let ((sep (cdr (assq op *tex-binop-table*)))
@@ -641,7 +795,9 @@
                             (if (or (car pos) (cadr pos))
                                 (list (tex--in-matrix-position (car pos) (lambda () (expr->tex (car args))))
                                       (tex--in-matrix-position (cadr pos) (lambda () (expr->tex (cadr args)))))
-                                (map expr->tex args))
+                                (if (and *tex-arith-flat?* (memq op *tex-relation-ops*))
+                                    (map tex--side->tex args)
+                                    (map expr->tex args)))
                             sep)
                            ")")))
          ;; specially-rendered operators (NOT, CARD, PAIR, FUN, ...)
@@ -1436,7 +1592,8 @@
       ;; relation symbol.  Short ones stay inline.
       ((and (pair? e) (memq (car e) *tex-relation-ops*) (= (length e) 3)
             (tex--over? e ind))
-       (fluid-let ((*tex-fold?* (and *tex-fold?* (not (tex--fold-collapses? e)))))
+       (fluid-let ((*tex-fold?* (and *tex-fold?* (not (tex--fold-collapses? e))))
+                   (*tex-arith-flat?* (and *tex-arith-flat?* (not (tex--flat-collapses? e)))))
          ;; IN / = with a side in a matrix position (MATNOT)
          (let ((pos (tex--relation-matrix-sides (car e) (cdr e))))
            (append (tex--in-matrix-position (car pos) (lambda () (tex--lines (cadr e) ind)))
@@ -1583,7 +1740,8 @@
          (cond
           ;; a == b: LHS rows, then a row beginning with \simeq, as a relation
           ((and (eq? op '==) (= (length args) 2))
-           (fluid-let ((*tex-fold?* (and *tex-fold?* (not (tex--fold-collapses? e)))))
+           (fluid-let ((*tex-fold?* (and *tex-fold?* (not (tex--fold-collapses? e))))
+                   (*tex-arith-flat?* (and *tex-arith-flat?* (not (tex--flat-collapses? e)))))
              (append (tex--lines (car args) ind)
                      (tex--rel-rows "\\simeq" (cadr args) ind))))
           ;; a template that is an application in all but name, HEAD($1, ..., $n)
@@ -1598,10 +1756,28 @@
           ;; (\lVert $1 \rVert, \lvert $1 \rvert): the argument's rows between them
           ((and templated? (= (length args) 1) (tex--template-wrap templated?))
            => (lambda (ps)
-                (tex--suffix-last (tex--lead-rows (car ps) (tex--lines (car args) ind) ind)
-                                  (cdr ps))))
+                ;; TEX-WIDTH: a prefix that ends in a WORD (\exp $1) printed its argument's own
+                ;; parentheses; the rows of a binary operation drop them, so they are put back
+                ;; (\exp \pi t - z read as (\exp \pi t) - z)
+                (let* ((a (car args))
+                       (pre (string-trim-right (car ps)))
+                       (word? (and (> (string-length pre) 0)
+                                   (char-alphabetic? (string-ref pre (- (string-length pre) 1)))))
+                       (op? (and (pair? a) (or (assq (car a) *tex-binop-table*)
+                                               (and (eq? (car a) '-) (= (length a) 3))
+                                               (tex--sumlike? a) (tex--prodlike? a))))
+                       (rows (tex--lines a ind)))
+                  (tex--suffix-last
+                   (tex--lead-rows (car ps) (if (and word? op?)
+                                                (tex--suffix-last (tex--lead-rows "(" rows ind) ")")
+                                                rows)
+                                   ind)
+                   (cdr ps)))))
           (templated? #f)
           ((and *tex-arith-prefix?* (assq op *tex-arith-prefix-head*)) #f)
+          ;; TEX-WIDTH: a flat sum or product (the reader's printouts), packed
+          ((and *tex-arith-flat?* (tex--arith-node? (tex--flat-fold e)))
+           (tex--flat-rows (tex--flat-fold e) ind))
           ;; an arithmetic chain (a + b + c), one operand block per row, the
           ;; operator trailing all but the last; only where the numeral fold
           ;; leaves the term as it is
@@ -1654,6 +1830,75 @@
                  (tex--suffix-last (tex--lines (cadr args) (+ ind 1)) ")")))
           (else #f)))))
 
+;;; TEX-WIDTH (2026-12-12): THE ROWS OF A FLAT SUM OR PRODUCT (book mode, while
+;;; `*tex-arith-flat?*').  The operands are PACKED onto rows of the row budget, the
+;;; operator LEADING each continuation row (+, -, \cdot), continuation rows one \quad in;
+;;; an operand wider than its row is broken in turn (a parenthesised sum inside, an
+;;; application's arguments, a template's argument).  F is already folded.
+(define (tex--flat-pieces f)
+  ;; ((LEAD . (KIND . TERM)) ...): KIND plain | paren (parenthesised) | neg (a leading -x)
+  ;; | (pow . K)
+  (cond ((tex--sumlike? f)
+         (let loop ((ts (tex--sum-terms f)) (first? #t) (acc '()))
+           (if (null? ts) (reverse acc)
+               (let* ((sign (caar ts)) (t (cdar ts))
+                      (lead (cond ((and first? (eq? sign '+)) "") ((eq? sign '+) "+ ")
+                                  (first? "-") (else "- ")))
+                      (kind (cond ((tex--sumlike? t) 'paren)
+                                  ((tex--unary-minus? t) (if (and first? (eq? sign '+)) 'plain 'paren))
+                                  (else 'plain))))
+                 (loop (cdr ts) #f (cons (cons lead (cons kind t)) acc))))))
+        ((tex--prodlike? f)
+         (let loop ((fs (tex--prod-factors f)) (first? #t) (acc '()))
+           (if (null? fs) (reverse acc)
+               (let* ((x (caar fs)) (k (cdar fs))
+                      (kind (cond ((> k 1) (cons 'pow k))
+                                  ((tex--sumlike? x) 'paren)
+                                  ((tex--unary-minus? x) (if first? 'plain 'paren))
+                                  (else 'plain))))
+                 (loop (cdr fs) #f (cons (cons (if first? "" "\\cdot ") (cons kind x)) acc))))))
+        (else (list (cons "" (cons 'plain f))))))
+(define (tex--flat-piece-tex p)
+  (let ((lead (car p)) (kind (cadr p)) (t (cddr p)))
+    (string-append lead
+                   (cond ((pair? kind) (tex--power-tex t (cdr kind) (string-null? lead)))
+                         ((eq? kind 'paren) (string-append "(" (tex--arith-bare t) ")"))
+                         (else (tex--arith-bare t))))))
+;; the rows of one piece at IND
+(define (tex--flat-piece-rows p ind)
+  (let* ((lead (car p)) (kind (cadr p)) (t (cddr p))
+         (inner (lambda (x) (if (tex--arith-node? x) (tex--flat-rows x ind) (tex--lines x ind))))
+         (rows (cond ((pair? kind)
+                      (tex--suffix-last (tex--lead-rows "(" (inner t) ind) (string-append ")^{" (number->string (cdr kind)) "}")))
+                     ((eq? kind 'paren) (tex--suffix-last (tex--lead-rows "(" (inner t) ind) ")"))
+                     (else (inner t)))))
+    (if (string-null? lead) rows (tex--lead-rows lead rows ind))))
+(define (tex--flat-rows f ind)
+  (if (tex--unary-minus? f)
+      (tex--lead-rows "-" (let ((x (cadr f)))
+                            (if (tex--sumlike? x)
+                                (tex--suffix-last (tex--lead-rows "(" (tex--flat-rows x ind) ind) ")")
+                                (if (tex--arith-node? x) (tex--flat-rows x ind) (tex--lines x ind))))
+                      ind)
+      (let loop ((ps (tex--flat-pieces f)) (cur #f) (curw 0) (out '()))
+        ;; CUR is the open row's text (no indent); it is the first row when OUT is empty
+        (let* ((cind (if (null? out) ind (+ ind 1)))
+               (out1 (if cur (cons (string-append (tex--ind cind) cur) out) out)))
+          (if (null? ps)
+              (reverse out1)
+              (let* ((s (tex--flat-piece-tex (car ps))) (w (tex--visible-width s))
+                     (nind (if (null? out1) ind (+ ind 1))))
+                (cond
+                 ;; fits on the open row
+                 ((and cur (<= (+ curw 1 w) (tex--row-avail cind)))
+                  (loop (cdr ps) (string-append cur " " s) (+ curw 1 w) out))
+                 ;; opens a row of its own
+                 ((<= w (tex--row-avail nind))
+                  (loop (cdr ps) s w out1))
+                 ;; wider than a row: its own rows
+                 (else
+                  (loop (cdr ps) #f 0 (append (reverse (tex--flat-piece-rows (car ps) nind)) out1))))))))))
+
 ;;; Public: render E, breaking long formulas across rows.  A single-row
 ;;; result is returned bare (no array) so short formulas are unaffected.
 ;;; A formula standing on its own (a whole display, or one row of it) does not
@@ -1672,7 +1917,11 @@
         str)))
 (define (expr->tex-top e)
   (let ((str (expr->tex e)))
-    (if (and (pair? e) (assq (car e) *tex-binop-table*)) (tex--strip-outer-parens str) str)))
+    (if (or (and (pair? e) (assq (car e) *tex-binop-table*))
+            ;; TEX-WIDTH: a flat a - b standing alone sheds them too
+            (and *tex-arith-flat?* (tex--sumlike? e)))
+        (tex--strip-outer-parens str)
+        str)))
 
 (define (expr->tex-display e)
   (fluid-let ((*tex-measure-shown?* (if (eq? *tex-measure-shown?* 'unset) (tex--measure-clash? e) *tex-measure-shown?*)))
@@ -1684,6 +1933,38 @@
         (string-append "\\begin{array}{@{}l@{}} "
                        (tex--string-join lines " \\\\ ")
                        " \\end{array}"))))
+
+;;; TEX-WIDTH (2026-12-12): A DISPLAY THAT FITS THE LINE IT LANDS ON.  The printer cannot
+;;; know how wide that line is (a step list nests one label column per claim), so while
+;;; `*tex-display-fit?*' is true (the reader's printouts) a display is written as the
+;;; display it always was, followed by the book-mode breakings at row budgets of
+;;; `tex--fit-budgets' glyphs, and TeX keeps the FIRST that fits the display's width
+;;; (\vnbtry, in the reader's preamble: proof-reader.scm).  A formula that fits prints exactly
+;;; as before.  When even the narrowest breaking is too wide (one unbreakable piece), it is
+;;; scaled down to the width (\vnbshrink) rather than run into the margin.
+(define *tex-display-fit?* #f)
+(define tex--fit-budgets '(84 66 50 38 28))
+;; a formula at most this many glyphs wide fits any line the reader prints on: no alternatives
+(define tex--fit-min 32)
+(define (expr->tex-display-fit e)
+  (let ((first (expr->tex-display e)))
+    (if (or (not *tex-display-fit?*) (<= (tex--width e) tex--fit-min))
+        first
+        (let* ((alts (fluid-let ((*tex-measure-shown?* (if (eq? *tex-measure-shown?* 'unset)
+                                                           (tex--measure-clash? e)
+                                                           *tex-measure-shown?*)))
+                       (map (lambda (cols)
+                              (fluid-let ((*tex-break-wide?* #t) (tex--wide-cols cols))
+                                (expr->tex-display-1 e)))
+                            tex--fit-budgets)))
+               (chain (let loop ((as alts) (acc (list first)))
+                        (cond ((null? as) (reverse acc))
+                              ((string=? (car as) (car acc)) (loop (cdr as) acc))
+                              (else (loop (cdr as) (cons (car as) acc))))))
+               (rchain (reverse chain)))
+          (fold-left (lambda (inner alt) (string-append "\\vnbtry{" alt "}{" inner "}"))
+                     (string-append "\\vnbshrink{" (car rchain) "}")
+                     (cdr rchain))))))
 
 ;;; --- document wrapper -----------------------------------------------
 

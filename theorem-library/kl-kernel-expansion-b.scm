@@ -133,6 +133,9 @@
         (fact 'sigma-algebra-ambient-set 'kh3om_ 'kh3ca_)
         (dk-cite! 'cl2-hilbert-is-cips 'kh3om_ 'kh3ca_ 'kh3mu_)
         (dk-cite! 'product-measure-is-measure 'kh3om_ 'kh3ca_ 'kh3mu_ 'kh3om_ 'kh3ca_ 'kh3mu_)
+        (apply kh3b-parts! (cons 'is-measure kh3b-P3))
+        (fact 'sigma-algebra-ambient-set (car kh3b-P3) (cadr kh3b-P3))
+        (fact 'fun-domain-in-set (cadr kh3b-P3) 'RR-POS-STAR (caddr kh3b-P3))
         (apply dk-cite! (cons 'l2-space-is-sip kh3b-P3))
         (apply dk-cite! (cons 'l2-space-vec kh3b-P3))
         (dk-cite! 'l2-space-is-sip 'kh3om_ 'kh3ca_ 'kh3mu_)
@@ -587,6 +590,11 @@
     ;; [k1, k2] = [j1, j2] + [d1, d2] in HP
     (dk-have! (list '= kh3b-KV (list (list 'VADD kh3b-HP) sv dv))
       (lambda ()
+        (apply keep (filter dk-asm?
+          (append (map (lambda (f) (list 'IN f kh3b-LP)) (list j1 j2 d1 d2 'kh3k1_ 'kh3k2_))
+                  (list (cons 'IS-MEASURE kh3b-P3) (list 'IN (car kh3b-P3) 'SET) (list 'IN (cadr kh3b-P3) 'SET)
+                        (list 'IN (caddr kh3b-P3) (list 'FUN (cadr kh3b-P3) 'RR-POS-STAR))
+                        (list '= (list (kh3b-Lop 'VADD) j1 d1) 'kh3k1_) (list '= (list (kh3b-Lop 'VADD) j2 d2) 'kh3k2_)))))
         (subst (apply dk-cite! (append (list 'cl2-hilbert-vadd-classes) kh3b-P3 (list j1 j2 d1 d2))))
         (subst (list '= (list (kh3b-Lop 'VADD) j1 d1) 'kh3k1_))
         (subst (list '= (list (kh3b-Lop 'VADD) j2 d2) 'kh3k2_))

@@ -39,14 +39,30 @@
 (define kcd-M (list 'SQRT kcd-M2))
 (define kcd-args '(xs cA mu ys cB nu k1 k2))
 
+;;; X x Y, its sigma-algebra and its measure are TYPED once, up front: a citation certifies the terms it is
+;;; instantiated at, and an untyped term is searched for through every strict hypothesis, definitions unfolded.
+(define (kcd-typ!)
+  (dk-split-all! (list (dk-meta-iff-r! (dk-cite! 'is-measure kcd-xy kcd-ps kcd-rho))))
+  (fact 'sigma-algebra-ambient-set kcd-xy kcd-ps)
+  (fact 'fun-domain-in-set kcd-ps 'RR-POS-STAR kcd-rho))
+
+;;; CL2-HILBERT(x, c, m) is an inner product space, proved from the measure hypothesis alone (same reason)
+(define (kcd-cips! x c m)
+  (let ((h (list 'CL2-HILBERT x c m)))
+    (dk-cite! 'cl2-hilbert-is-hilbert-space x c m)
+    (dk-have! (list 'IS-COMPLEX-INNER-PRODUCT-SPACE h)
+      (lambda ()
+        (keep (list 'IS-HILBERT-SPACE h))
+        (dk-cite! 'hilbert-space-is-cips h)
+        (if (kcd-open?) (ass))))))
+
 ;;; the Hilbert spaces, and ||K||^2 a nonnegative real
 (define (kcd-base!)
-  (dk-cite! 'cl2-hilbert-is-hilbert-space 'xs 'cA 'mu)
-  (dk-cite! 'cl2-hilbert-is-hilbert-space 'ys 'cB 'nu)
-  (dk-cite! 'hilbert-space-is-cips kcd-HX)
-  (dk-cite! 'hilbert-space-is-cips kcd-HY)
+  (kcd-cips! 'xs 'cA 'mu)
+  (kcd-cips! 'ys 'cB 'nu)
   (fact 'product-sigma-is-sigma-algebra 'xs 'cA 'ys 'cB)
   (fact 'product-measure-is-measure 'xs 'cA 'mu 'ys 'cB 'nu)
+  (kcd-typ!)
   (for-each (lambda (k)
               (dk-split! (dk-cite! 'l2-square-integral kcd-xy kcd-ps kcd-rho k))
               (fact 'integral-in kcd-xy kcd-ps kcd-rho (kcd-ksq k))

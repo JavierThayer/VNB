@@ -110,6 +110,19 @@
 (dk-cite! 'finite-measure-sigma-finite klbb-P klbb-B 'klbmu_)
 (dk-cite! 'product2-is-metric-space 'klbs_ 'klbs_)
 (dk-cite! 'product2-pts 'klbs_ 'klbs_)
+;;; The measure space and its square are TYPED once, before the L^2 hypotheses come in (P, B, mu and P x P, its
+;;; sigma-algebra, its measure):
+;;; a citation certifies the terms it is instantiated at, and an untyped compound term is searched for through every
+;;; strict hypothesis, definitions unfolded.
+(dk-cite! 'product-measure-is-measure klbb-P klbb-B 'klbmu_ klbb-P klbb-B 'klbmu_)
+(for-each
+  (lambda (t)
+    (klbb-parts! 'is-measure (car t) (cadr t) (caddr t))
+    (fact 'sigma-algebra-ambient-set (car t) (cadr t))
+    (fact 'fun-domain-in-set (cadr t) 'RR-POS-STAR (caddr t)))
+  (list (list klbb-P klbb-B 'klbmu_)
+        (list klbb-C (list 'PRODUCT-SIGMA klbb-P klbb-B klbb-P klbb-B)
+              (list 'PRODUCT-MEASURE klbb-P klbb-B 'klbmu_ klbb-P klbb-B 'klbmu_))))
 (dk-cite! 'cc-i-in)
 (dk-cite! 'compact-cont-kernel-l2 'klbs_ 'klbmu_ 'klbk1_)
 (dk-cite! 'compact-cont-kernel-l2 'klbs_ 'klbmu_ 'klbk2_)

@@ -77,7 +77,7 @@
 <p>The VNB universe has SETS (the elements of <code>SET</code>), CLASSES, and further entities about which VNB makes no commitment.  A term-forming operator is classified by WHAT IT DENOTES:</p>
 <ul><li>A <strong>function</strong> denotes an element of a set: specifically a set-function, an element of some <code>FUN(A, B)</code> with <code>A</code>,<code>B</code> sets.  This class is DERIVED, not listed: a head appears here exactly when some installed formula states <code>head in FUN(...)</code>, and the entry names that statement.  Being <em>applicable</em> is not the criterion and never was — <a class="x" href="THEOREMS.html#t-app-graph"><code>app-graph</code></a> makes <code>f(x)</code> a well-formed term for any <code>f</code> at all, defined or not.  <code>vnb-lambda</code> is the binder that constructs a set-function.</li><li>A <strong>syntax</strong> head forms terms and denotes NOTHING itself.  <code>+</code> is not an object of the theory: there is no <code>+ in SET</code> to be had, and <code>x + y + z</code> is the flat node <code>(+ x y z)</code>, so the head is not even of fixed arity (<code>nary-plus-3/4/5</code> interpret the 3-, 4- and 5-ary forms).  When a binary addition must be NAMED as an object, that object is <code>binplus</code>, tied to the syntax by <code>x + y == binplus(x, y)</code>.  The theory characterizes the APPLICATIONS of these heads by axiom and says nothing about the heads.</li><li>A <strong>functoid</strong> denotes something that is not required to be an element of <code>SET</code>.  This is a large, somewhat amorphous category: the kernel set- and tuple-builders (<code>union</code>, <code>sep</code>, <code>power</code>, <code>fun</code>, <code>image</code>, …) whose arguments range over a proper class; every library constructor (<a class="x" href="DEFINITIONS.html#d-matmul"><code>matmul</code></a>, <a class="x" href="DEFINITIONS.html#d-mat-ring"><code>mat-ring</code></a>, the structure accessors, …); and the recursively-defined ones.  Some functoids can be regarded as functions, but a functoid is not required to be one.  <code>lambdoid</code> is the binder that constructs a functoid — the class-domain sibling of <code>vnb-lambda</code>.  Application is implicit: writing <code>f(args)</code> denotes <code>apply-functoid(f, args)</code> when <code>f</code> is a functoid and <code>apply-function(f, args)</code> when <code>f</code> is a function — these two application operators are never written by hand.  Whether an operator is a kernel primitive or a library definition is a matter of ORIGIN, recorded as metadata; it is not a VNB distinction and carries no semantic weight.  A kernel set-former is a functoid exactly as a library constructor is.</li><li>A <strong>predicate</strong> is an operator whose application to argument terms is a proposition — an entity whose value is either true or false.  The proposition and its truth value are two separate things in the mathematical universe: a predicate applied to terms always denotes a proposition, but the truth value of that proposition may not be known.</li></ul>
 <p>Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An <strong>undeclared</strong> head is a defect.</p>
-<p>2602 operators: 3 functions, 11 syntax, 1568 functoids, 1016 predicates, 4 undeclared.</p>
+<p>2616 operators: 3 functions, 11 syntax, 1582 functoids, 1016 predicates, 4 undeclared.</p>
 <p>&gt; <strong>⚠ Undeclared heads (mushrooms):</strong> <code>cos</code> <code>delete-at</code> <code>exp</code> <code>sin</code> — registered and usable but backed by no def or axiom.</p>
 <h3 id="OPERATORS__functions-3">Functions  (3)</h3>
 <p>A head is listed here exactly when the theory STATES that it is an element of a <code>FUN</code> set; the statement is named.  Nothing is claimed on a head&#x27;s behalf: this section was a hand-typed list until 2026-08-31, and every one of the fifteen heads on it (<code>+ - * recip abs exp sin cos sqrt</code> …) turned out to have no such statement anywhere in the theory.</p>
@@ -95,7 +95,7 @@
 <h4 id="OPERATORS__recip-syntax-the-head-denotes-nothing"><code>recip</code>  — syntax: the head denotes nothing</h4>
 <h4 id="OPERATORS__rpow-syntax-the-head-denotes-nothing"><code>rpow</code>  — syntax: the head denotes nothing</h4>
 <h4 id="OPERATORS__succ-syntax-the-head-denotes-nothing"><code>succ</code>  — syntax: the head denotes nothing</h4>
-<h3 id="OPERATORS__functoids-1568">Functoids  (1568)</h3>
+<h3 id="OPERATORS__functoids-1582">Functoids  (1582)</h3>
 <p>Term-valued operators that do NOT denote an element of <code>SET</code> — the big amorphous category.  Sub-labelled by how each is declared (<code>kernel term-former</code>; <code>def-functoid</code> body; <code>def-by-nn-recursion</code>; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  <code>def-functor</code> bridges live in <code>STRUCTURE-INDEX.md</code>; <code>lambdoid</code> (the functoid binder) is a parser-level form, not a registered head.</p>
 <h4 id="OPERATORS__/-characterized-by-axiom-s"><code>/</code>  — characterized by axiom(s)</h4>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-amgm-2-sqrt"><code>amgm-2-sqrt</code></a> <a class="x" href="THEOREMS.html#t-basel-sum"><code>basel-sum</code></a> <a class="x" href="THEOREMS.html#t-basel-sum-laurent"><code>basel-sum-laurent</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-le-arg"><code>bdd-fn-le-arg</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-lt-one"><code>bdd-fn-lt-one</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-mono"><code>bdd-fn-mono</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-nonneg"><code>bdd-fn-nonneg</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-subadd"><code>bdd-fn-subadd</code></a></p>
@@ -280,7 +280,7 @@
 <h4 id="OPERATORS__binom-rr-kernel-primitive-notation-declared-no-def-*"><a class="x" href="DEFINITIONS.html#d-binom-rr"><code>binom-rr</code></a>  — kernel primitive (notation-declared, no def-*)</h4>
 <p>&gt; _Reads as:_  binom-rr()</p>
 <h4 id="OPERATORS__binplus-characterized-by-axiom-s"><code>binplus</code>  — characterized by axiom(s)</h4>
-<p>Declared by: <a class="x" href="THEOREMS.html#t-binplus-apply"><code>binplus-apply</code></a> <a class="x" href="THEOREMS.html#t-eplus-def"><code>eplus-def</code></a> <a class="x" href="THEOREMS.html#t-eplus-real-defined"><code>eplus-real-defined</code></a> <a class="x" href="THEOREMS.html#t-nary-minus-2"><code>nary-minus-2</code></a> <a class="x" href="THEOREMS.html#t-nary-plus-2"><code>nary-plus-2</code></a> <a class="x" href="THEOREMS.html#t-nary-plus-3"><code>nary-plus-3</code></a> <a class="x" href="THEOREMS.html#t-nary-plus-4"><code>nary-plus-4</code></a> <a class="x" href="THEOREMS.html#t-nary-plus-5"><code>nary-plus-5</code></a></p>
+<p>Declared by: <a class="x" href="THEOREMS.html#t-binplus-apply"><code>binplus-apply</code></a> <a class="x" href="THEOREMS.html#t-eplus-def"><code>eplus-def</code></a> <a class="x" href="THEOREMS.html#t-eplus-real-defined"><code>eplus-real-defined</code></a> <a class="x" href="THEOREMS.html#t-esum-geometric-ring"><code>esum-geometric-ring</code></a> <a class="x" href="THEOREMS.html#t-nary-minus-2"><code>nary-minus-2</code></a> <a class="x" href="THEOREMS.html#t-nary-plus-2"><code>nary-plus-2</code></a> <a class="x" href="THEOREMS.html#t-nary-plus-3"><code>nary-plus-3</code></a> <a class="x" href="THEOREMS.html#t-nary-plus-4"><code>nary-plus-4</code></a></p>
 <h4 id="OPERATORS__bintimes-characterized-by-axiom-s"><code>bintimes</code>  — characterized by axiom(s)</h4>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-bintimes-apply"><code>bintimes-apply</code></a> <a class="x" href="THEOREMS.html#t-etimes-def"><code>etimes-def</code></a> <a class="x" href="THEOREMS.html#t-etimes-real-defined"><code>etimes-real-defined</code></a> <a class="x" href="THEOREMS.html#t-nary-times-2"><code>nary-times-2</code></a> <a class="x" href="THEOREMS.html#t-nary-times-3"><code>nary-times-3</code></a> <a class="x" href="THEOREMS.html#t-nary-times-4"><code>nary-times-4</code></a> <a class="x" href="THEOREMS.html#t-nary-times-5"><code>nary-times-5</code></a> <a class="x" href="THEOREMS.html#t-rb5-nary-times-3-cc"><code>rb5-nary-times-3-cc</code></a></p>
 <h4 id="OPERATORS__bk-f-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-bk-f"><code>bk-f</code></a>  — def-functoid · element/number-valued</h4>
@@ -357,6 +357,9 @@
 <h4 id="OPERATORS__c-metric-w-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-c-metric-w"><code>c-metric-w</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  the canonical metric of s with weights w</p>
 <pre>c-metric-w(s, w) := [pts(s), vnb-lambda([u, v], cartesian(pts(s), pts(s)), iota(l, l in rr and series-converges-to(vnb-lambda(k, nn, w(k) * min(1, ((dists(s))(k))(u, v))), l)))]</pre>
+<h4 id="OPERATORS__c-omega-fns-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-c-omega-fns"><code>c-omega-fns</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the continuous functions on s4ws_ that vanish at infinity</p>
+<pre>c-omega-fns(s4ws_) := {s4wf_ in fun(pts(s4ws_), cc): is-continuous(s4ws_, cc-ms, s4wf_) and forall([s4we_], pos-rr(s4we_) implies forsome([s4wq_ in power(pts(s4ws_))], is-compact(subspace-ms(s4ws_, s4wq_)) and forall([s4wx_ in pts(s4ws_)], not(s4wx_ in s4wq_) implies magnitude(s4wf_(s4wx_)) &lt;= s4we_)))}</pre>
 <h4 id="OPERATORS__c-pseudo-family-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-c-pseudo-family"><code>c-pseudo-family</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the family of pseudometric spaces of s</p>
 <pre>c-pseudo-family(s) := vnb-lambda(k, nn, [pts(s), (dists(s))(k)])</pre>
@@ -392,6 +395,18 @@
 <h4 id="OPERATORS__cayley-inv-graph-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-cayley-inv-graph"><code>cayley-inv-graph</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the inverse Cayley transform of cig_</p>
 <pre>cayley-inv-graph(civ_, cig_) := {cip_ in cartesian(vec(civ_), vec(civ_)): forsome([ciq_ in cig_], cip_ = [(act(civ_))(-1i, (vadd(civ_))(nth(1, ciq_), (vneg(civ_))(nth(2, ciq_)))), (vadd(civ_))(nth(1, ciq_), nth(2, ciq_))])}</pre>
+<h4 id="OPERATORS__cb-smooth-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-cb-smooth"><code>cb-smooth</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the smooth complex functions on R^smvn_ with all derivatives bounded</p>
+<pre>cb-smooth(smvn_) := {smvf_ in fun(fun(interval(1, smvn_), rr), cc): is-smooth-on(smvn_, fun(interval(1, smvn_), rr), smvf_) and forall([smva_ in fun(interval(1, smvn_), nn)], forsome([smvm_ in rr], forall([smvx_ in fun(interval(1, smvn_), rr)], magnitude((mi-deriv(smvn_, fun(interval(1, smvn_), rr), smva_, smvf_))(smvx_)) &lt;= smvm_)))}</pre>
+<h4 id="OPERATORS__cbk-fns-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-cbk-fns"><code>cbk-fns</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the functions of class C^cbkp_ on R^cbkn_ with bounded partial derivatives up to order cbkp_</p>
+<pre>cbk-fns(cbkn_, cbkp_) := {cbkf_ in ck-fns(cbkn_, fun(interval(1, cbkn_), rr), cbkp_): forsome([cbkm_ in rr], forall([cbkw_ in fun(nn, interval(1, cbkn_)), cbkk_ in nn], cbkk_ &lt;= cbkp_ implies forall([cbkx_ in fun(interval(1, cbkn_), rr)], magnitude((iter-partial(cbkn_, fun(interval(1, cbkn_), rr), cbkw_, cbkf_, cbkk_))(cbkx_)) &lt;= cbkm_)))}</pre>
+<h4 id="OPERATORS__cbk-norm-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-cbk-norm"><code>cbk-norm</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the C^cbkp_ norm of cbkf_ on R^cbkn_</p>
+<pre>cbk-norm(cbkn_, cbkp_, cbkf_) := esup({cbkr_ in rr: forsome([cbkw_ in fun(nn, interval(1, cbkn_)), cbkk_ in nn], cbkk_ &lt;= cbkp_ and forsome([cbkx_ in fun(interval(1, cbkn_), rr)], cbkr_ = magnitude((iter-partial(cbkn_, fun(interval(1, cbkn_), rr), cbkw_, cbkf_, cbkk_))(cbkx_))))})</pre>
+<h4 id="OPERATORS__cbk-space-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-cbk-space"><code>cbk-space</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the normed space of functions of class C^cbkp_ on R^cbkn_ with bounded partial derivatives up to order cbkp_</p>
+<pre>cbk-space(cbkn_, cbkp_) := cmod-cnvs(cc-fn-module(fun(interval(1, cbkn_), rr), cbk-fns(cbkn_, cbkp_)), vnb-lambda(cbkf_, cbk-fns(cbkn_, cbkp_), cbk-norm(cbkn_, cbkp_, cbkf_)))</pre>
 <h4 id="OPERATORS__cbop-comp-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-cbop-comp"><code>cbop-comp</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  cqs_ cqt_</p>
 <pre>cbop-comp(cqu_, cqs_, cqt_) := vnb-lambda(cqx_, vec(cqu_), cqs_(cqt_(cqx_)))</pre>
@@ -1612,6 +1627,9 @@
 <h4 id="OPERATORS__gen-module-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-gen-module"><code>gen-module</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the complex vector space of the generalized functions on the open set u of R^n</p>
 <pre>gen-module(n, u) := cc-fn-module(test-fns(n, u), gen-functions(n, u))</pre>
+<h4 id="OPERATORS__gen-mul-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-gen-mul"><code>gen-mul</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the product of the smooth function smva_ and the generalized function smvw_ on smvu_ in R^smvn_</p>
+<pre>gen-mul(smvn_, smvu_, smva_, smvw_) := vnb-lambda(smvp_, test-fns(smvn_, smvu_), smvw_(vnb-lambda(smvy_, smvu_, conjugate(smva_(smvy_)) * smvp_(smvy_))))</pre>
 <h4 id="OPERATORS__gen-restrict-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-gen-restrict"><code>gen-restrict</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the restriction of the generalized function w on u to the open set u1</p>
 <pre>gen-restrict(n, u, u1, w) := vnb-lambda(gfgp_, test-fns(n, u1), w(zero-extend(u1, u, gfgp_)))</pre>
@@ -2168,6 +2186,8 @@
 <p>&gt; _Reads as:_  the ispace slot of s</p>
 <h4 id="OPERATORS__istar-structure-accessor-element-slot-value"><code>istar</code>  — structure accessor · element (slot value)</h4>
 <p>&gt; _Reads as:_  the involution of s</p>
+<h4 id="OPERATORS__iter-partial-kernel-primitive-notation-declared-no-def-*"><a class="x" href="DEFINITIONS.html#d-iter-partial"><code>iter-partial</code></a>  — kernel primitive (notation-declared, no def-*)</h4>
+<p>&gt; _Reads as:_  iter-partial()</p>
 <h4 id="OPERATORS__j-cart-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-j-cart"><code>j-cart</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the local instances of cartesian-decompose</p>
 <pre>j-cart(mit_) := {mix_ in rw-univ: forsome([mig_, miz_, mia_], miz_ in set and mia_ in set and mix_ = [2, mig_, enc-in(miz_, enc-cart(mia_)), enc-cch(miz_, mia_, length(mia_), length(mia_))] and mig_ in ctx-set and 1 &lt;= length(mia_) and enc-in(miz_, enc-cart(mia_)) in clf and enc-cch(miz_, mia_, length(mia_), length(mia_)) in clf)}</pre>
@@ -2818,6 +2838,12 @@
 <pre>nv-zpow(zpk_, zpw_, zpn_) := iota(zpy_, zpy_ in carr(zpk_) and (mul(zpk_))(zpy_, ring-power(normed-field-as-commutative-ring(zpk_), zpw_, max(-zpn_, 0))) = ring-power(normed-field-as-commutative-ring(zpk_), zpw_, max(zpn_, 0)))</pre>
 <h4 id="OPERATORS__nvs-metric-space-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-nvs-metric-space"><code>nvs-metric-space</code></a>  — def-functoid · tuple/structure-valued</h4>
 <pre>nvs-metric-space(m) := [vec(m), vnb-lambda([x, y], cartesian(vec(m), vec(m)), (vnrm(m))((vadd(m))(x, (vneg(m))(y))))]</pre>
+<h4 id="OPERATORS__nvs-opnorm-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-nvs-opnorm"><code>nvs-opnorm</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the operator norm of not_</p>
+<pre>nvs-opnorm(nov_, now_, not_) := sup({noa_ in rr: noa_ = 0 or forsome([nox_ in vec(nov_)], not((vnrm(nov_))(nox_) = 0) and noa_ = (vnrm(now_))(not_(nox_)) * recip((vnrm(nov_))(nox_)))})</pre>
+<h4 id="OPERATORS__nvs-ops-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-nvs-ops"><code>nvs-ops</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the normed space of bounded linear maps from nov_ to now_</p>
+<pre>nvs-ops(nov_, now_) := [normed-field-as-commutative-ring(rr-normed-field), hom-bounded-linear(nov_, now_), vnb-lambda([nos_, not_], cartesian(hom-bounded-linear(nov_, now_), hom-bounded-linear(nov_, now_)), vnb-lambda(nox_, vec(nov_), (vadd(now_))(nos_(nox_), not_(nox_)))), vnb-lambda(nox_, vec(nov_), vzero(now_)), vnb-lambda(not_, hom-bounded-linear(nov_, now_), vnb-lambda(nox_, vec(nov_), (vneg(now_))(not_(nox_)))), vnb-lambda([noc_, not_], cartesian(rr, hom-bounded-linear(nov_, now_)), vnb-lambda(nox_, vec(nov_), (act(now_))(noc_, not_(nox_)))), vnb-lambda(not_, hom-bounded-linear(nov_, now_), nvs-opnorm(nov_, now_, not_))]</pre>
 <h4 id="OPERATORS__ocint-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-ocint"><code>ocint</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the interval from a excluded to b included</p>
 <pre>ocint(a, b) := {osq_ in rr: a &lt; osq_ and osq_ &lt;= b}</pre>
@@ -3750,6 +3776,15 @@
 <h4 id="OPERATORS__sob-pair-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-sob-pair"><code>sob-pair</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the pairing int sbvg_ conj(F sbvp_) dx on R^sbvn_</p>
 <pre>sob-pair(sbvn_, sbvg_, sbvp_) := complex-integral(fun(interval(1, sbvn_), rr), borel-sets(rn-ms(sbvn_)), leb(sbvn_), vnb-lambda(sbvx_, fun(interval(1, sbvn_), rr), sbvg_(sbvx_) * conjugate((fourier(sbvn_, sbvp_))(sbvx_))))</pre>
+<h4 id="OPERATORS__sob-supp-density-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-sob-supp-density"><code>sob-supp-density</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the density of s4xv_, an L^2 function vanishing off s4xk_</p>
+<pre>sob-supp-density(s4xn_, s4xs_, s4xk_, s4xv_) := choice({s4xh_ in cl2d-set(fun(interval(1, s4xn_), rr), borel-sets(rn-ms(s4xn_)), leb(s4xn_)): is-c-integrable(fun(interval(1, s4xn_), rr), borel-sets(rn-ms(s4xn_)), leb(s4xn_), s4xh_) and forall([s4xx_ in fun(interval(1, s4xn_), rr)], not(s4xx_ in s4xk_) implies s4xh_(s4xx_) = 0) and forall([s4xp_ in test-fns(s4xn_, fun(interval(1, s4xn_), rr))], s4xv_(s4xp_) = complex-integral(fun(interval(1, s4xn_), rr), borel-sets(rn-ms(s4xn_)), leb(s4xn_), vnb-lambda(s4xy_, fun(interval(1, s4xn_), rr), s4xh_(s4xy_) * conjugate(s4xp_(s4xy_))))) and fourier(s4xn_, s4xh_) in cl2d-set(fun(interval(1, s4xn_), rr), borel-sets(rn-ms(s4xn_)), sob-measure(s4xn_, s4xs_)) and forall([s4xq_ in test-fns(s4xn_, fun(interval(1, s4xn_), rr))], s4xv_(s4xq_) = sob-pair(s4xn_, fourier(s4xn_, s4xh_), s4xq_))})</pre>
+<h4 id="OPERATORS__sob-supp-fourier-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-sob-supp-fourier"><code>sob-supp-fourier</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the Fourier transform of s4xv_</p>
+<pre>sob-supp-fourier(s4xn_, s4xs_, s4xk_, s4xv_) := fourier(s4xn_, sob-supp-density(s4xn_, s4xs_, s4xk_, s4xv_))</pre>
+<h4 id="OPERATORS__sob-supp-inc-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-sob-supp-inc"><code>sob-supp-inc</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the inclusion of K_s4vs_(s4vk_) in H^0(R^s4vn_)</p>
+<pre>sob-supp-inc(s4vn_, s4vs_, s4vk_) := vnb-lambda(s4vz_, sobolev-h-supp(s4vn_, s4vs_, s4vk_), s4vz_)</pre>
 <h4 id="OPERATORS__sob-weight-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-sob-weight"><code>sob-weight</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the weight 1 + |x|^2 on R^sbvn_</p>
 <pre>sob-weight(sbvn_) := vnb-lambda(sbvx_, fun(interval(1, sbvn_), rr), 1 + rn-dot(sbvn_, sbvx_, sbvx_))</pre>
@@ -3768,6 +3803,12 @@
 <h4 id="OPERATORS__sobolev-h-space-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-sobolev-h-space"><code>sobolev-h-space</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the Sobolev Hilbert space of order sbws_ on R^sbwn_</p>
 <pre>sobolev-h-space(sbwn_, sbws_) := module-with-form(cc-fn-module(test-fns(sbwn_, fun(interval(1, sbwn_), rr)), sobolev-h(sbwn_, sbws_)), sobolev-ip(sbwn_, sbws_))</pre>
+<h4 id="OPERATORS__sobolev-h-supp-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-sobolev-h-supp"><code>sobolev-h-supp</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the elements of H^s4vs_(R^s4vn_) vanishing off s4vk_</p>
+<pre>sobolev-h-supp(s4vn_, s4vs_, s4vk_) := {s4vu_ in sobolev-h(s4vn_, s4vs_): gen-vanishes-on(s4vn_, fun(interval(1, s4vn_), rr), complement-in(fun(interval(1, s4vn_), rr), s4vk_), s4vu_)}</pre>
+<h4 id="OPERATORS__sobolev-h-supp-space-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-sobolev-h-supp-space"><code>sobolev-h-supp-space</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the space of elements of H^s4vs_(R^s4vn_) vanishing off s4vk_, with the H^s4vs_ norm</p>
+<pre>sobolev-h-supp-space(s4vn_, s4vs_, s4vk_) := module-with-form(cc-fn-module(test-fns(s4vn_, fun(interval(1, s4vn_), rr)), sobolev-h-supp(s4vn_, s4vs_, s4vk_)), vnb-lambda([s4va_, s4vb_], cartesian(sobolev-h-supp(s4vn_, s4vs_, s4vk_), sobolev-h-supp(s4vn_, s4vs_, s4vk_)), (sobolev-ip(s4vn_, s4vs_))(s4va_, s4vb_)))</pre>
 <h4 id="OPERATORS__sobolev-ip-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-sobolev-ip"><code>sobolev-ip</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the inner product of H^sbws_(R^sbwn_)</p>
 <pre>sobolev-ip(sbwn_, sbws_) := vnb-lambda([sbwu_, sbwv_], cartesian(sobolev-h(sbwn_, sbws_), sobolev-h(sbwn_, sbws_)), (ip(sob-l2(sbwn_, sbws_)))((sobolev-fourier(sbwn_, sbws_))(sbwu_), (sobolev-fourier(sbwn_, sbws_))(sbwv_)))</pre>

@@ -4520,6 +4520,108 @@
   (lambda ()
     (sx-infix-with-user-table "apply card-like 100 - # #1\n"
       (lambda () (not (tex-infix-reload!))))))
+;;; TEX-WIDTH (2026-12-12; the user: "yes to the printer fix of long displayed lines").
+;;; The reader's printouts (display-proof, display-proofs, proof-reader) bind
+;;; *tex-arith-flat?* and *tex-display-fit?* (proof-reader--body+, display-proofs--tex);
+;;; everywhere else both are #f and the printer prints what it printed before.
+;;; (1) FLAT ARITHMETIC: a.(b.c) reads a.b.c, a+(b-c) a+b-c, x.x x^2, a negated factor
+;;;     after the first is parenthesised; an associativity law keeps its parentheses.
+;;; (2) A LONG SIDE BREAKS: a sum wider than the row budget is packed onto rows, the
+;;;     operator leading each continuation row.
+;;; (3) FIT: a display is the old display, then breakings at narrower budgets, then a
+;;;     scaled one, chosen by TeX (\vnbtry / \vnbshrink in the reader's preamble).
+;;; (4) A LONG INLINE FORMULA GOES TO A DISPLAY: \vnbinl{inline}{display}.
+(define tw-long-sum
+  '(= w (+ (* PI (* t (* m m))) (+ (* +i (* THETA-RHO (* m z))) (+ (* PI (* t (* n n)))
+         (+ (* +i (* THETA-RHO (* n z))) (+ (* PI (* t (* k k))) (* +i (* THETA-RHO (* k z))))))))))
+(check-true "tex-width: OFF, the plain printer brackets as before"
+  (lambda ()
+    (and (not *tex-arith-flat?*) (not *tex-display-fit?*)
+         (string=? (expr->tex-top '(* a (* b c))) "a \\cdot (b \\cdot c)")
+         (string=? (expr->tex-display-fit '(= x (+ a b))) (expr->tex-display '(= x (+ a b))))
+         (string=? (proof-reader--display '(subset u cc)) " $u \\subseteq \\mathbb{C}$")
+         #t)))
+(check-true "tex-width: flat arithmetic (a.(b.c), a+(b-c), x.x, a.(-m), the imaginary unit)"
+  (lambda ()
+    (fluid-let ((*tex-arith-flat?* #t))
+      (and (string=? (expr->tex-top '(* a (* b c))) "a \\cdot b \\cdot c")
+           (string=? (expr->tex-top '(* (* a b) c)) "a \\cdot b \\cdot c")
+           (string=? (expr->tex-top '(+ a (- b c))) "a + b - c")
+           (string=? (expr->tex-top '(- a (+ b c))) "a - (b + c)")
+           (string=? (expr->tex-top '(* PI (* t (* m m)))) "\\pi \\cdot t \\cdot m^{2}")
+           (string=? (expr->tex-top '(* a (- m))) "a \\cdot (-m)")
+           (string=? (expr->tex-top '(* (- m) (- m))) "(-m)^{2}")
+           (string=? (expr->tex-top '(* +i t)) "\\mathrm{i} \\cdot t")
+           (string=? (expr->tex-top '(= (+ a b) (* c d))) "a + b = c \\cdot d")
+           #t))))
+(check-true "tex-width: an associativity law keeps its parentheses (the sides would print alike)"
+  (lambda ()
+    (fluid-let ((*tex-arith-flat?* #t))
+      (let ((s (expr->tex-top '(= (* a (* b c)) (* (* a b) c)))))
+        (and (string-search-forward "(b \\cdot c)" s 0)
+             (string-search-forward "(a \\cdot b)" s 0)
+             ;; and an equation whose sides differ flattens
+             (string=? (expr->tex-top '(= (* a (* b c)) (* c (* b a)))) "a \\cdot b \\cdot c = c \\cdot b \\cdot a")
+             #t)))))
+(check-true "tex-width: a long side breaks at its top-level + (operator leading), rows within budget"
+  (lambda ()
+    (fluid-let ((*tex-arith-flat?* #t) (*tex-break-wide?* #t) (tex--wide-cols 40))
+      (let ((rows (tex--lines tw-long-sum 0)))
+        (and (> (length rows) 2)
+             (every (lambda (r) (<= (tex--visible-width r) 46)) rows)
+             (find (lambda (r) (string-search-forward "\\quad + " r 0)) rows)
+             #t)))))
+(check-true "tex-width: a fitted display tries the old display first, then breakings, then a scaled one"
+  (lambda ()
+    (fluid-let ((*tex-arith-flat?* #t) (*tex-display-fit?* #t))
+      (let ((s (expr->tex-display-fit tw-long-sum)))
+        (and (string-prefix? "\\vnbtry{" s)
+             (string-search-forward "\\vnbshrink{" s 0)
+             (string-search-forward "\\begin{array}" s 0)
+             (string-search-forward "\\newcommand{\\vnbtry}" (proof-reader--preamble) 0)
+             (string-search-forward "\\newcommand{\\vnbinl}" (proof-reader--preamble) 0)
+             (string-search-forward "\\newcommand{\\vnbbrk}" (proof-reader--preamble) 0)
+             #t)))))
+(check-true "tex-width: a formula in the running text goes to a display of its own when too wide"
+  (lambda ()
+    (fluid-let ((*tex-arith-flat?* #t) (*tex-display-fit?* #t))
+      (let ((short (proof-reader--display '(subset u cc)))
+            (long (proof-reader--display (caddr tw-long-sum)))
+            (ls "a_1 + a_2 + a_3 + a_4 + a_5 + a_6 + a_7 + a_8 + a_9"))
+        (and (string=? short " \\vnbbrk$u \\subseteq \\mathbb{C}$") ; short: inline, a break allowed before it
+             (string-prefix? "\n\\begin{equation*}\n\\vnbtry{" long)    ; wide: a fitted display
+             (string=? (proof-reader--$ ls) (string-append "\\vnbinl{" ls "}{\\vnbshrink{" ls "}}"))
+             (string=? (proof-reader--$ "a = b") "\\vnbbrk$a = b$")
+             #t)))))
+;;; TEX-I (2026-12-12; the user: "1. Yes 2. Yes 3. No"): the imaginary unit prints as an upright i
+;;; EVERYWHERE the TeX printer prints it; the numeral fold combines REAL exact numerals only;
+;;; products keep the \cdot.
+(check-true "tex-i: +i prints as an upright i with every printer switch OFF; products keep the cdot"
+  (lambda ()
+    (and (not *tex-arith-flat?*) (not *tex-display-fit?*)
+         (string=? (expr->tex-top '+i) "\\mathrm{i}")
+         (string=? (expr->tex-top '(* +i t)) "\\mathrm{i} \\cdot t")
+         (string=? (expr->tex-top '(* +i +i)) "\\mathrm{i} \\cdot \\mathrm{i}")
+         #t)))
+(check-true "tex-i: the numeral fold never folds the imaginary unit (i.i is not -1; 1 + i is not 1+i)"
+  (lambda ()
+    (and (equal? (tex--fold '(* +i +i)) '(* +i +i))
+         (equal? (tex--fold '(+ +i 1)) '(+ +i 1))
+         (equal? (tex--fold '(- 2 +i)) '(- 2 +i))
+         (string=? (expr->tex-top '(+ (* +i +i) 1)) "(\\mathrm{i} \\cdot \\mathrm{i}) + 1")
+         (fluid-let ((*tex-arith-flat?* #t))
+           (string=? (expr->tex-top '(+ (* +i +i) 1)) "\\mathrm{i}^{2} + 1"))
+         ;; real exact numerals still fold, and the identities 0 + x, 1 * x still drop
+         (equal? (tex--fold '(+ (* 2 3) x)) '(+ 6 x))
+         (equal? (tex--fold '(* 1 +i)) +i)
+         #t)))
+(check-true "tex-i: the ASCII printer never folds a numeral and its output re-parses to the same term"
+  (lambda ()
+    (let ((e '(= (+ (* +i +i) 1) 0)))
+      (and (string=? (expression->string e) "1i * 1i + 1 = 0")
+           (equal? (wff-formula (make-wff-from-string "1i * 1i + 1 = 0")) e)
+           (string=? (roundtrip "1i * 1i + 1 = 0") "1i * 1i + 1 = 0")
+           #t))))
 ;; SEVERAL PRINTER TABLES (2026-11-15, the user): notation/base.tbl, then the tables named in
 ;; ~/vnb-notation/active in order (a local NAME.tbl shadows the tree's), then the personal table.
 ;; Each check binds the user directory to a scratch one and reloads the real configuration after.
@@ -20710,6 +20812,158 @@
          (and (not (string-search-forward "interval" s 0))
               (string-search-forward "\\operatorname{leb\\text{-}on}(n, \\mathbb{R}^{n})) \\simeq \\mathbf{L}^{2}(\\mathbb{R}^{n}, \\operatorname{leb}(n))" s 0)))
        #t))))
+
+;;; THM-PROPS suite block (2026-12-11): theorem-properties.scm.  GOES: in test-suite.scm just
+;;; BEFORE the final (display "=== SUMMARY: ") form, after INTEG-1211's blocks.  Pure ASCII.
+;;; Every file is a temp file; nothing here touches the tree's theorem-properties.sexp.
+
+(define (tp-test--s . parts)             ; a string from strings and character codes
+  (apply string-append
+         (map (lambda (p) (if (string? p) p (string (integer->char p)))) parts)))
+
+(define (tp-test--with-file text proc)
+  (let ((path (temporary-file-pathname)))
+    (call-with-output-file path (lambda (port) (write-string text port)))
+    (let ((r (proc path)))
+      (delete-file path)
+      r)))
+
+(define (tp-test--raises? thunk)
+  (call-with-current-continuation
+   (lambda (k) (with-exception-handler (lambda (e) (k #t)) (lambda () (thunk) #f)))))
+
+(define tp-test--two-entries
+  (tp-test--s "(theorem alpha-thm (type \"theorem\") (alternate-names \"Cauchy Integral\" \"Stra" #xdf
+              "e Theorem\") (lookup-keys \"Caf" #xe9 " loop\" \"zeros\") (by claude))\n"
+              ";; a comment\n"
+              "(theorem cauchy-lem (type \"lemma\") (alternate-names \"Beta Lemma\") (lookup-keys \"entire function\"))\n"))
+
+(define (tp-test--check path installed?)       ; non-fatal check on a temp file
+  (theorem-properties-check! path installed? #f))
+
+(tp-test--with-file tp-test--two-entries
+  (lambda (path)
+    (check "theorem-properties: the reader reads a file of 2 entries"
+      (lambda () (theorem-properties-reload! path)) 2)
+    (check "theorem-properties: theorem-type"
+      (lambda () (list (theorem-type 'alpha-thm) (theorem-type 'cauchy-lem) (theorem-type 'nosuch)))
+      '("theorem" "lemma" #f))
+    (check "theorem-properties: theorem-alternate-names (and empty for a missing name)"
+      (lambda () (list (theorem-alternate-names 'cauchy-lem) (theorem-alternate-names 'nosuch)))
+      '(("Beta Lemma") ()))
+    (check "theorem-properties: theorem-lookup-keys"
+      (lambda () (list (theorem-lookup-keys 'cauchy-lem) (length (theorem-lookup-keys 'alpha-thm))))
+      '(("entire function") 2))
+    (check-true "theorem-properties: theorem-properties returns the field alist, (by claude) included"
+      (lambda () (and (equal? (assq 'by (theorem-properties 'alpha-thm)) '(by claude))
+                      (not (theorem-properties 'nosuch)))))
+    (check "theorem-properties: search by alternate name, case-folded"
+      (lambda () (theorem-lookup "BETA lemma")) '(cauchy-lem))
+    (check "theorem-properties: search by lookup key"
+      (lambda () (theorem-lookup "entire")) '(cauchy-lem))
+    (check "theorem-properties: search accent-folded (e-acute in the data, e in the pattern)"
+      (lambda () (theorem-lookup "cafe loop")) '(alpha-thm))
+    (check "theorem-properties: search accent-folded the other way (E-acute capital in the pattern)"
+      (lambda () (theorem-lookup (tp-test--s "CAF" #xc9))) '(alpha-thm))
+    (check "theorem-properties: German sharp s folds to ss, both ways"
+      (lambda () (list (theorem-lookup "strasse") (theorem-lookup (tp-test--s "Stra" #xdf "e"))))
+      '((alpha-thm) (alpha-thm)))
+    (check "theorem-properties: ranking -- name before alternate name, exact alternate name first"
+      (lambda () (list (theorem-lookup "cauchy") (theorem-lookup "cauchy integral")))
+      '((cauchy-lem alpha-thm) (alpha-thm)))
+    (check "theorem-properties: no match and the empty pattern give ()"
+      (lambda () (list (theorem-lookup "zzz-nothing") (theorem-lookup ""))) '(() ()))
+    (check "theorem-properties: the clean file checks clean (0 stale, 0 unknown, 0 problems)"
+      (lambda () (let ((r (tp-test--check path (lambda (n) #t))))
+                   (list (car r) (length (cadr r)) (length (caddr r)) (length (cadddr r)))))
+      '(2 0 0 0))))
+
+(check "theorem-properties: a missing file is zero entries, and checks clean"
+  (lambda () (let ((r (theorem-properties-check! "/nonexistent/tp-none.sexp" (lambda (n) #t) #t)))
+               (list (car r) (null? (cadddr r)))))
+  '(0 #t))
+
+;; CONTROLS: each of these must be caught.
+(check "theorem-properties CONTROL: a stale name warns (listed as stale, not fatal)"
+  (lambda ()
+    (tp-test--with-file "(theorem ghost-thm (type \"lemma\"))\n"
+      (lambda (path)
+        (let ((r (theorem-properties-check! path (lambda (n) #f) #t)))
+          (list (cadr r) (null? (cadddr r)))))))
+  '((ghost-thm) #t))
+(check-true "theorem-properties CONTROL: a type outside the list is an error (fatal)"
+  (lambda ()
+    (tp-test--with-file "(theorem a-thm (type \"conjecture\"))\n"
+      (lambda (path) (tp-test--raises? (lambda () (theorem-properties-check! path (lambda (n) #t) #t)))))))
+(check-true "theorem-properties CONTROL: a duplicate entry is an error (fatal)"
+  (lambda ()
+    (tp-test--with-file "(theorem a-thm (type \"lemma\"))\n(theorem a-thm (type \"theorem\"))\n"
+      (lambda (path) (tp-test--raises? (lambda () (theorem-properties-check! path (lambda (n) #t) #t)))))))
+(check-true "theorem-properties CONTROL: a malformed entry is an error (fatal)"
+  (lambda ()
+    (tp-test--with-file "(lemma a-thm)\n"
+      (lambda (path) (tp-test--raises? (lambda () (theorem-properties-check! path (lambda (n) #t) #t)))))))
+(check "theorem-properties CONTROL: an unknown field warns (counted, not fatal)"
+  (lambda ()
+    (tp-test--with-file "(theorem a-thm (type \"lemma\") (colour \"red\"))\n"
+      (lambda (path)
+        (let ((r (theorem-properties-check! path (lambda (n) #t) #t)))
+          (list (caddr r) (null? (cadddr r)))))))
+  '(((a-thm colour)) #t))
+(theorem-properties-reload!)               ; leave the tree's own table loaded
+
+;;; STATUS `corrected' (2026-12-12): the notes' statement is false as written and a corrected
+;;; form is proven.  Printed like a proven entry, listed with the deviations, counted apart.
+(define mt-test-entries
+  '((entry (doc "fuba") (ref "1") (names ascoli-arzela-cx) (status proven) (deviation ""))
+    (entry (doc "fuba") (ref "2") (names ascoli-arzela-cx) (status corrected) (deviation "False: x = 1."))
+    (entry (doc "fuba") (ref "3") (names ascoli-arzela-cx) (status partial) (deviation "half"))
+    (entry (doc "fuba") (ref "4") (names) (status absent))))
+(check "major-theorems corrected: counted in its own column, not as proven or partial"
+  (lambda () (map (lambda (s) (mt--count mt-test-entries "fuba" s)) *mt-statuses*))
+  '(1 1 0 1 1))
+(check-true "major-theorems corrected: the totals table has its column and reports no stray status"
+  (lambda ()
+    (let ((s (with-output-to-string (lambda () (mt--write-totals mt-test-entries '("fuba"))))))
+      (and (string-search-forward "proven & corrected & asserted" s 0)
+           (string-search-forward " & 4 & 1 & 1 & 0 & 1 & 1 \\\\" s 0)
+           (not (string-search-forward "outside the columns" s 0))))))
+(check-true "major-theorems corrected CONTROL: a status outside the list is reported"
+  (lambda ()
+    (let ((s (with-output-to-string
+               (lambda () (mt--write-totals '((entry (doc "fuba") (ref "1") (names) (status fixed))) '("fuba"))))))
+      (and (string-search-forward "1 entry/entries carry a status outside the columns" s 0) #t))))
+(check-true "major-theorems corrected: the entry is a row of the deviations section"
+  (lambda ()
+    (and (mt--deviation-row? (cadr mt-test-entries)) (not (mt--deviation-row? (car mt-test-entries))))))
+(check "major-theorems corrected: never inferred from installed names"
+  (lambda () (list (mt--status-of-names '(ascoli-arzela-cx)) (mt--status-of-names '())))
+  '(proven absent))
+;; The table itself: every `corrected' entry names installed theorems and says why.
+(define (mt-test-corrected-faults entries)
+  (filter (lambda (e)
+            (and (eq? (mt--one e 'status #f) 'corrected)
+                 (or (null? (mt--list e 'names))
+                     (not (mt--every? mt--formula (mt--list e 'names)))
+                     (string=? (mt--string e 'deviation "") ""))))
+          entries))
+(check "major-theorems corrected: each such entry of the table has installed names and a deviation"
+  (lambda ()
+    (let ((es (mt--read-table "docs/major-theorems-table.sexp")))
+      (list (pair? (filter (lambda (e) (eq? (mt--one e 'status #f) 'corrected)) es))
+            (map (lambda (e) (mt--string e 'ref "")) (mt-test-corrected-faults es)))))
+  '(#t ()))
+(check "major-theorems corrected CONTROL: an entry with no names or no deviation is caught"
+  (lambda ()
+    (length (mt-test-corrected-faults
+             '((entry (doc "fuba") (ref "1") (names) (status corrected) (deviation "x"))
+               (entry (doc "fuba") (ref "2") (names ascoli-arzela-cx) (status corrected))
+               (entry (doc "fuba") (ref "3") (names zz-no-such-theorem) (status corrected) (deviation "x"))))))
+  3)
+(check-true "major-theorems: every status of the table is in *mt-statuses*"
+  (lambda ()
+    (mt--every? (lambda (e) (memq (mt--one e 'status (mt--status-of-names (mt--list e 'names))) *mt-statuses*))
+                (mt--read-table "docs/major-theorems-table.sexp"))))
 
 (display "=== SUMMARY: ")
 (display *pass-count*) (display " passed, ")

@@ -411,12 +411,15 @@
     "theorem-library/inverse-invertible-proof"
     "theorem-library/la-det-adjoint"
     "theorem-library/la-elem-gen"
+    "theorem-library/partial-b3-elem"   ; PARTIAL-B3 2026-12-12
+    "theorem-library/partial-b3-diag"   ; PARTIAL-B3
     "theorem-library/la-z6-col"
     "theorem-library/module-laws"
     "theorem-library/la-z-sdet"
     "theorem-library/la-z-gcd"
     "theorem-library/la-z-elem"
     "theorem-library/la-z2-action"
+    "theorem-library/partial-b3-free"   ; PARTIAL-B3
     "theorem-library/la-z2-norm"
     "theorem-library/la-z2-diag"
     "theorem-library/la-z2-principal"
@@ -818,7 +821,9 @@
     "theorem-library/sip-a"
     "structure-library/sip-complex-vocab"
     "theorem-library/sip-b"
+    "theorem-library/partial-b2a-fa112"   ; PARTIAL-B2a
     "structure-library/sip-hilbert-vocab"
+    "theorem-library/partial-b2a-fi111"   ; PARTIAL-B2a
     "theorem-library/sip-d1"
     "theorem-library/rake-asm-b3"
     "theorem-library/series-domination"
@@ -927,6 +932,7 @@
     "theorem-library/cg4-rep"   ; wave 2026-10-26/27
     "theorem-library/cg4-hom"   ; wave 2026-10-26/27
     "theorem-library/cg4-ext"   ; wave 2026-10-26/27
+    "theorem-library/integ-1213-segment"   ; INTEG-1213
     "theorem-library/cg4-local"   ; wave 2026-10-26/27
     "theorem-library/catools-evt"   ; wave 2026-10-26/27
     "theorem-library/product2-compact"   ; wave 2026-10-26/27
@@ -934,6 +940,7 @@
     "theorem-library/euler-phi-product"   ; wave 2026-10-26/27
     "theorem-library/phi-growth"   ; wave 2026-10-26/27
     "theorem-library/group-orders"   ; wave 2026-10-26/27
+    "theorem-library/partial-b3-galois"   ; PARTIAL-B3
     "structure-library/ccr1-vocab"   ; wave 2026-10-26/27
     "theorem-library/ccr1-ultrametric"   ; wave 2026-10-26/27
     "structure-library/ccr2-vocab"   ; wave 2026-10-26/27
@@ -991,6 +998,13 @@
     "theorem-library/cnvs-c"   ; wave 2026-11-09/10
     "structure-library/cnvs-comp-vocab"   ; wave 2026-11-09/10
     "theorem-library/cnvs-d"   ; wave 2026-11-09/10
+    "structure-library/nvs-ops-vocab"   ; PARTIAL-B5 2026-12-13
+    "theorem-library/partial-b5a-continuity"   ; PARTIAL-B5
+    "theorem-library/partial-b5b-opnorm"   ; PARTIAL-B5
+    "theorem-library/partial-b5c-bounded-maps"   ; PARTIAL-B5
+    "theorem-library/partial-b5d-banach-theorems"   ; PARTIAL-B5
+    "theorem-library/partial-b5e-dense-extension"   ; PARTIAL-B5
+    "theorem-library/partial-b2a-fa154"   ; PARTIAL-B2a
     "theorem-library/cnvs-comp"   ; wave 2026-11-09/10
     "theorem-library/ccr1109a2-metric"   ; wave 2026-11-09/10
     "structure-library/ccr1109a2-vocab"   ; wave 2026-11-09/10
@@ -1087,6 +1101,7 @@
     "theorem-library/road-juxtaposition-laws"
     "structure-library/cc-elementary"
     "theorem-library/cc-exp"
+    "theorem-library/partial-b2a-ca112"   ; PARTIAL-B2a
     "structure-library/cc-pi"
     "structure-library/analytic-log"
     "theorem-library/cc-exp-kernel"
@@ -1242,7 +1257,9 @@
     "theorem-library/ccr-adj-integral"   ; wave 2026-11-09/10
     "theorem-library/ccr6-g"   ; wave 2026-11-09/10
     "theorem-library/ccr6-h"   ; wave 2026-11-09/10
+    "theorem-library/partial-b3-bichar"   ; PARTIAL-B3
     "theorem-library/ccr4e-unif0"   ; wave 2026-11-11
+    "theorem-library/partial-b3-zk"   ; PARTIAL-B3
     "structure-library/ccr4f-vocab"   ; wave 2026-11-11
     "theorem-library/ccr4f-digits"   ; wave 2026-11-11
     "theorem-library/ccr4f-poly"   ; wave 2026-11-11
@@ -1277,7 +1294,9 @@
     "theorem-library/ca5-basel"   ; INTEG-1210 ELLTH-R0b
     "theorem-library/ca5-basel-laurent"   ; INTEG-1210 ELLTH-R0b
     "theorem-library/ca57b-lattice"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/partial-b8-latsum"   ; PARTIAL-B8 2026-12-13 (6.25 as a series)
     "theorem-library/ca57b-wp"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/partial-b8-wp"   ; PARTIAL-B8 2026-12-13 (7.2)
     "theorem-library/ca7-wp-elliptic"   ; INTEG-1210 ELLTH-R0
     "structure-library/ca8-theta"   ; INTEG-1210 ELLTH-R0
     "structure-library/ca8-parallelogram-vocab"   ; INTEG-1210 ELLTH-R0
@@ -1309,8 +1328,10 @@
     "theorem-library/ca8-elliptic-degree-sum-any"   ; INTEG-1210 ELLTH-R0
     "theorem-library/finsum-partial-sum"   ; INTEG-1210 ELLTH-R0
     "theorem-library/ca8-elliptic-quotient"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/partial-b8-lattice"   ; PARTIAL-B8 2026-12-13 (7.5, 7.7, 7.15, 7.16)
     "structure-library/loc1-vocab"   ; INTEG-1211 LOC-1
     "theorem-library/loc1-frechet"   ; INTEG-1211 LOC-1
+    "theorem-library/partial-b2a-tvsa16"   ; PARTIAL-B2a
     "theorem-library/loc1-diffop"   ; INTEG-1211 LOC-1
     ))
 
@@ -1329,6 +1350,7 @@
     "theorem-library/rake-measure2"
     "theorem-library/measure-laws"
     "theorem-library/integral-laws"
+    "theorem-library/partial-b8-esum"   ; PARTIAL-B8 2026-12-13 (unordered sum over an enumerated set)
     "theorem-library/esum-scale"
     "theorem-library/integral-convergence"
     "theorem-library/caratheodory"
@@ -1477,6 +1499,7 @@
     "structure-library/compression-profile-vocab"   ; INTEG-1210 M67
     "theorem-library/compression-profiles"   ; INTEG-1210 M67
     "theorem-library/compression-equivalence"   ; INTEG-1210 M67
+    "theorem-library/partial-b2a-fi18"   ; PARTIAL-B2a
     "structure-library/ahlfors-vocab"   ; INTEG-1210 M67
     "theorem-library/ahlfors-regular"   ; INTEG-1210 M67
     "theorem-library/ahlfors-regular-2"   ; INTEG-1210 M67
@@ -1535,6 +1558,7 @@
     "theorem-library/ba-spectral-radius"   ; wave 2026-11-09/10
     "theorem-library/ba-gelfand-compact"   ; wave 2026-11-09/10
     "theorem-library/ba-characters"   ; wave 2026-11-09/10
+    "theorem-library/integ-1213-norming"   ; INTEG-1213
     "theorem-library/ba-gelfand-formula"   ; wave 2026-11-09/10
     "theorem-library/ba-cstar-laws"   ; wave 2026-11-09/10
     "theorem-library/kal-laws"   ; wave 2026-11-09/10
@@ -1573,6 +1597,7 @@
     "theorem-library/hilbert-separable-l2"   ; wave 2026-11-09/10
     "structure-library/ba-optop-vocab"   ; wave 2026-11-09/10
     "theorem-library/ba-optop"   ; wave 2026-11-09/10
+    "theorem-library/partial-b2a-fi54"   ; PARTIAL-B2a
     "structure-library/basw3-vocab"   ; wave 2026-11-09/10
     "theorem-library/basw3-urysohn"   ; wave 2026-11-09/10
     "theorem-library/basw4-cx"   ; wave 2026-11-09/10
@@ -1634,6 +1659,7 @@
     "structure-library/ba-trace-dual-vocab"   ; wave 2026-11-17
     "theorem-library/ba-trace-dual"   ; wave 2026-11-17
     "theorem-library/family-nn-enum"   ; wave 2026-11-17
+    "theorem-library/partial-b8-coset-sum"   ; PARTIAL-B8 2026-12-13 (6.25)
     "structure-library/wot-compact-vocab"   ; wave 2026-11-17
     "theorem-library/wot-compact"   ; wave 2026-11-17
     "theorem-library/sub-riesz"   ; wave 2026-11-17
@@ -1726,6 +1752,7 @@
     "theorem-library/kl-kl-bessel"   ; KL wave 2026-12-02 KL-KL
     "theorem-library/kl-kl-expansion"   ; KL wave 2026-12-02 KL-KL
     "theorem-library/kl-kl-covariance"   ; KL wave 2026-12-02 KL-KL
+    "theorem-library/partial-b2a-fa126"   ; PARTIAL-B2a
     "theorem-library/kl-kl-pd"   ; KL wave 2026-12-02 KL-KL
     "theorem-library/kl-kl-iterated"   ; KL wave 2026-12-02 KL-KL
     "theorem-library/kl-pd-limit"   ; KL wave 2026-12-02 KL-CELL
@@ -1799,6 +1826,9 @@
     "theorem-library/kl-kernel-hs"   ; KL wave 2026-12-02 KL-HS2
     "theorem-library/kl-kernel-expansion"   ; KL wave 2026-12-02 KL-341
     "theorem-library/kl-kernel-expansion-b"   ; KL wave 2026-12-02 KL-341
+    "theorem-library/kl-hs-surjective"   ; KL-HS4F 2026-12-12
+    "theorem-library/kl-hs-surjective-b"   ; KL-HS4F
+    "theorem-library/kl-hs-surjective-c"   ; KL-HS4F
     "theorem-library/kl-mercer-tools"   ; KL wave 2026-12-02 KL-DIAG
     "theorem-library/kl-cell2"   ; KL wave 2026-12-02 KL-DIAG
     "theorem-library/kl-mercer-form"   ; KL wave 2026-12-02 KL-DIAG
@@ -1827,14 +1857,17 @@
     "theorem-library/do1-diffop"   ; FT3 2026-12-07 DO-1
     "theorem-library/d1b-diffop"   ; FT3 2026-12-07 DO-1B
     "theorem-library/fp2-mipow"   ; FT3 2026-12-07 FT-PART2
+    "theorem-library/partial-b2b-mipow"   ; PARTIAL-B2b 2026-12-12
     "theorem-library/fp3-part3"   ; FT3 2026-12-07 FT-PART3
     "theorem-library/fp4-part4"   ; FT3 2026-12-07 FT-PART4
     "theorem-library/fp5-part5"   ; FT3 2026-12-07 FT-PART5
     "structure-library/d1c-vocab"   ; FT3 2026-12-07 DO-1C
     "theorem-library/d1c-l2"   ; FT3 2026-12-07 DO-1C
+    "theorem-library/partial-b2b-diffop"   ; PARTIAL-B2b 2026-12-12
     "theorem-library/ccm-uspec"   ; FT3 2026-12-07 CC-MULT
     "structure-library/ccm-mult-vocab"   ; FT3 2026-12-07 CC-MULT
     "theorem-library/ccm-mult"   ; FT3 2026-12-07 CC-MULT
+    "theorem-library/partial-b2b-tgraph"   ; PARTIAL-B2b 2026-12-12
     "structure-library/cc1-vocab"   ; FT3 2026-12-07 CC-1
     "theorem-library/cc1-ess"   ; FT3 2026-12-07 CC-1
     "theorem-library/fd3-conv"   ; FT3 2026-12-07 FT-DENSE3
@@ -1852,12 +1885,16 @@
     "theorem-library/cmg-diag"   ; FT3 2026-12-07 CC-MAT
     "theorem-library/csq-fi45"   ; FT3 2026-12-07 CC-SQRT
     "theorem-library/flb2-l1b"   ; FT3 2026-12-07 FT-L1B
+    "theorem-library/partial-b2b-gauss"   ; PARTIAL-B2b 2026-12-12
     "theorem-library/fmg-gauss"   ; FT3 2026-12-07 FT-MGAUSS
     "theorem-library/cmg-hplus"   ; FT3 2026-12-07 CC-MAT
     "theorem-library/sch-basic"   ; FT3 2026-12-07 SCH-1
     "theorem-library/sch-l1"   ; FT3 2026-12-07 SCH-1
     "theorem-library/sch-l2"   ; FT3 2026-12-07 SCH-1
     "theorem-library/sc2-deriv"   ; FT3 2026-12-07 SCH-2
+    "theorem-library/partial-b2b2-diffalg"   ; PARTIAL-B2b2 2026-12-13
+    "theorem-library/partial-b2b2-cm"   ; PARTIAL-B2b2
+    "theorem-library/partial-b2b2-cmop"   ; PARTIAL-B2b2
     "theorem-library/sc2-gclass"   ; FT3 2026-12-07 SCH-2
     "theorem-library/sc2-gauss"   ; FT3 2026-12-07 SCH-2
     "theorem-library/sc2-frechet"   ; FT3 2026-12-07 SCH-2
@@ -1892,12 +1929,35 @@
     "theorem-library/sob1a-sobolev"   ; INTEG-1211 SOB-1A
     "theorem-library/sob1b-glue"   ; INTEG-1211 SOB-1B
     "theorem-library/sob1b-density"   ; INTEG-1211 SOB-1B
+    "theorem-library/partial-b2b-fderiv"   ; PARTIAL-B2b 2026-12-12
+    "theorem-library/partial-b2b-mercer"   ; PARTIAL-B2b 2026-12-12
+    "theorem-library/partial-b2b2-mercer"   ; PARTIAL-B2b2: th-main 3.23 (b), (e), any rank
     "structure-library/sob1c-vocab"   ; INTEG-1211 SOB-1C
     "theorem-library/sob1c-glue"   ; INTEG-1211 SOB-1C
     "theorem-library/sob1c-sobolev"   ; INTEG-1211 SOB-1C
     "structure-library/sob1d-vocab"   ; INTEG-1211 SOB-1D
     "theorem-library/sob1d-glue"   ; INTEG-1211 SOB-1D
     "theorem-library/sob1d-sobolev"   ; INTEG-1211 SOB-1D
+    "theorem-library/kl-hs-surjective-d"   ; KL-HS4F: th-main 3.40 (iv)
+    "theorem-library/kl-hs-sigma-finite"   ; KL-HS4F 2026-12-13: th-main 3.40, 3.41 without separability
+    "theorem-library/kl-hs-sigma-finite-b"   ; KL-HS4F 2026-12-13: th-main 3.40, 3.41 without separability
+    "theorem-library/kl-hs-sigma-finite-c"   ; KL-HS4F 2026-12-13: th-main 3.40, 3.41 without separability
+    "theorem-library/kl-hs-sigma-finite-d"   ; KL-HS4F 2026-12-13: th-main 3.40, 3.41 without separability
+    "theorem-library/kl-kernel-expansion-sigma-finite"   ; KL-HS4F 2026-12-13: th-main 3.40, 3.41 without separability
+    "structure-library/sob2-vocab"   ; SOB-2
+    "theorem-library/sob2-sobolev"   ; SOB-2
+    "theorem-library/sob2b-sobolev"   ; SOB-2B 2026-12-13: th-main 8.15, 8.16
+    "structure-library/sob-4a-vocab"   ; SOB-4A
+    "theorem-library/sob-4a-sobolev"   ; SOB-4A
+    "structure-library/sob3-vocab"   ; SOB-3: ITER-PARTIAL, CBK-FNS, CBK-NORM, CBK-SPACE
+    "theorem-library/sob3-sobolev"   ; SOB-3: th-main 8.17, 8.18, 8.19, Ex 8.3, Ex 8.5; C^p_b(R^n) is a Banach space
+    "structure-library/sob-4b-vocab"   ; SOB-4B
+    "theorem-library/sob-4b-sobolev"   ; SOB-4B: th-main Ex 8.6 (a)-(g)
+    "theorem-library/cg-pw3"   ; 2026-12-12 CG-PW3
+    "theorem-library/cg-pw4"   ; 2026-12-12 CG-PW4
+    "theorem-library/cg-pw5"   ; 2026-12-12 CG-PW5
+    "theorem-library/cg-char"   ; 2026-12-12 CG-CHAR
+    "theorem-library/cg-partial"   ; 2026-12-12 CG-PARTIAL
     ))
 
 (library strand

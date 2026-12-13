@@ -1388,25 +1388,38 @@ at the prompt rather than by the prover."
   (concat
    "(let ((recs #f))"
    " (with-output-to-string (lambda () (set! recs (find-theorem %S))))"
+   ;; THM-PROPS (2026-12-11): names whose alternate names or lookup keys match come too.
+   " (let* ((have (map (lambda (r) (cdr (assq 'name r))) recs))"
+   "        (extra (filter (lambda (n) (and (not (memq n have))"
+   "                                        (hash-table-ref/default *theorem-table* n #f)))"
+   "                       (theorem-lookup %S))))"
+   "   (set! recs (append recs (map (lambda (n) (list (cons 'name n)"
+   "                                                  (cons 'warrant (warrant-of n))"
+   "                                                  (cons 'statement (lookup-theorem n))))"
+   "                                extra))))"
    " (map (lambda (r)"
    "        (let ((n (cdr (assq 'name r))))"
    "          (list (symbol->string n)"
    "                (ft--status-tag n (cdr (assq 'warrant r)))"
    "                (expression->string (cdr (assq 'statement r)))"
-   "                (if (hash-table-ref/default *proof-live-trace* n #f) 1 0))))"
+   "                (if (hash-table-ref/default *proof-live-trace* n #f) 1 0)"
+   "                (or (theorem-type n) \"\")"
+   "                (theorem-alternate-names n))))"
    "      recs))")
-  "Prover query behind `vnb-find-theorem'; %S is the search pattern.
+  "Prover query behind `vnb-find-theorem'; both %S are the search pattern.
 
-Returns DATA -- one (NAME STATUS STATEMENT PROVED) per hit -- rather than
-find-theorem's printed lines, which is why find-theorem's own output is run
+Returns DATA -- one (NAME STATUS STATEMENT PROVED TYPE ALTERNATE-NAMES) per hit -- rather
+than find-theorem's printed lines, which is why find-theorem's own output is run
 into a string and dropped.  PROVED is 1 or 0 and NOT #t/#f: Emacs Lisp has no
 reader syntax for a Scheme boolean, and a `#f' in the answer would abort the
-read of the whole result.")
+read of the whole result.  TYPE is \"\" and ALTERNATE-NAMES () for a name with no entry in
+theorem-properties.sexp; the hits that only that file's alternate names or lookup keys
+found follow find-theorem's own.")
 
 (defun vnb-thm--search (pattern)
-  "Matches for PATTERN: a list of (NAME STATUS STATEMENT PROVED)."
+  "Matches for PATTERN: a list of (NAME STATUS STATEMENT PROVED TYPE ALTERNATE-NAMES)."
   (vnb-launch--ensure-prover)
-  (let ((raw (vnb-eval-string (format vnb-thm--search-query pattern) 60)))
+  (let ((raw (vnb-eval-string (format vnb-thm--search-query pattern pattern) 60)))
     (cond
      ((null raw) nil)
      ((string-prefix-p ";; error" (string-trim raw))
@@ -1513,8 +1526,8 @@ mouse-3 anywhere in a block opens the same actions as a menu."
         (insert "\n\n")
         (if (null hits)
             (insert (propertize
-                     (concat "  Nothing matches.  The pattern is a lowercase SUBSTRING,\n"
-                             "  matched against the name, its aliases and its warrant text.\n")
+                     (concat "  Nothing matches.  The pattern is a SUBSTRING (case and accents ignored),\n"
+                             "  matched against the name, its aliases, its warrant text,\n  its alternate names and its lookup keys.\n")
                      'face 'vnb-body))
           (dolist (hit (seq-take hits shown))
             (let* ((name (nth 0 hit))
@@ -1526,7 +1539,14 @@ mouse-3 anywhere in a block opens the same actions as a menu."
               (insert (propertize name 'face 'vnb-goal))
               (insert "  ")
               (insert (propertize status 'face 'vnb-dim))
+              (when (and (stringp (nth 4 hit)) (not (string-empty-p (nth 4 hit))))
+                (insert "  ")
+                (insert (propertize (nth 4 hit) 'face 'vnb-heading)))
               (insert "\n")
+              (when (consp (nth 5 hit))
+                (insert (propertize (format "  also called: %s\n"
+                                            (mapconcat #'identity (nth 5 hit) "; "))
+                                    'face 'vnb-dim)))
               (insert (propertize (vnb-thm--fill statement 74) 'face 'vnb-body))
               (insert "\n  ")
               (vnb-thm--insert-action "Statement PDF" #'vnb-view-as-pdf name

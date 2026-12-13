@@ -117,3 +117,35 @@ context holds X" finds the owed leaf first.
    condition.
 
 The audit hook stays in the kernel file, off by default, as the instrument for re-measuring.
+
+## 7. Slow citations: type the compound terms first
+
+**Symptom.** One citation (`dk-cite!`, `fact`, `subst` with a citation inside) takes from several seconds to many
+minutes, although the theorem is simple and the context is short. The same citation is immediate when its arguments
+are variables.
+
+**Cause.** `pi--defined?` looks for a reason why each term of the instantiation denotes. A term that is the left side
+of a hypothesis `t in A` is settled at once; so is an accessor of a structure hypothesis. A compound term with no such
+hypothesis is looked for inside every strict hypothesis, definitions unfolded on the way. One hypothesis about a large
+defined set (`k in L2-SET` of a product space) makes that search very long, and it is repeated at each citation. Terms
+often left untyped: `X x Y`, `PRODUCT-SIGMA`, `PRODUCT-MEASURE`, `CL2-HILBERT(om, ca, mu)`.
+
+**Cure 1.** Type the constituents once, at the start of the proof, before the large hypotheses come in.
+
+    (define (my-typ!)          ; XY, PS, PM = the product space, its sigma-algebra, its measure
+      (dk-cite! 'product-measure-is-measure 'xs 'ca 'mu 'ys 'cb 'nu)
+      (dk-split-all! (list (dk-meta-iff-r! (dk-cite! 'is-measure XY PS PM))))   ; PM in FUN(PS, RR-POS-STAR)
+      (fact 'sigma-algebra-ambient-set XY PS)                                 ; XY in SET
+      (fact 'fun-domain-in-set PS 'RR-POS-STAR PM))                            ; PS in SET
+
+**Cure 2.** When the typing itself needs a slow citation, prove it in a lane that keeps only what it uses.
+
+    (dk-cite! 'cl2-hilbert-is-hilbert-space x c m)                           ; arguments are variables: immediate
+    (dk-have! (list 'IS-COMPLEX-INNER-PRODUCT-SPACE H)                        ; H = (CL2-HILBERT x c m)
+      (lambda () (keep (list 'IS-HILBERT-SPACE H)) (dk-cite! 'hilbert-space-is-cips H) (if (my-open?) (ass))))
+
+**Cure 3.** Prove a pointwise identity or a typing in a lane that starts with `(keep ...)` of its few premises.
+
+Check with `dk-asm?` that the typings landed: `IS-MEASURE` is an IFF, and splitting it without `dk-meta-iff-r!`
+silently does nothing. To find the slow step, wrap `dk-cite!`, `fact`, `subst` and `dk-have!` in the file's own
+environment with procedures that print the `(runtime)` difference of each call.

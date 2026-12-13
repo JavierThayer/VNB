@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2602 operators: 3 functions, 11 syntax, 1568 functoids, 1016 predicates, 4 undeclared.
+2616 operators: 3 functions, 11 syntax, 1582 functoids, 1016 predicates, 4 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -50,7 +50,7 @@ Heads that form terms and denote nothing themselves.  There is no `+ in SET` to 
 
 ### `succ`  — syntax: the head denotes nothing
 
-## Functoids  (1568)
+## Functoids  (1582)
 
 Term-valued operators that do NOT denote an element of `SET` — the big amorphous category.  Sub-labelled by how each is declared (`kernel term-former`; `def-functoid` body; `def-by-nn-recursion`; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  `def-functor` bridges live in `STRUCTURE-INDEX.md`; `lambdoid` (the functoid binder) is a parser-level form, not a registered head.
 
@@ -420,7 +420,7 @@ Declared by: `binneg-apply` `nary-minus-2` `nary-neg-1`
 
 ### `binplus`  — characterized by axiom(s)
 
-Declared by: `binplus-apply` `eplus-def` `eplus-real-defined` `nary-minus-2` `nary-plus-2` `nary-plus-3` `nary-plus-4` `nary-plus-5` 
+Declared by: `binplus-apply` `eplus-def` `eplus-real-defined` `esum-geometric-ring` `nary-minus-2` `nary-plus-2` `nary-plus-3` `nary-plus-4` 
 
 ### `bintimes`  — characterized by axiom(s)
 
@@ -574,6 +574,12 @@ Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` 
 
     c-metric-w(s, w) := [pts(s), vnb-lambda([u, v], cartesian(pts(s), pts(s)), iota(l, l in rr and series-converges-to(vnb-lambda(k, nn, w(k) * min(1, ((dists(s))(k))(u, v))), l)))]
 
+### `c-omega-fns`  — def-functoid · set-valued
+
+> _Reads as:_  the continuous functions on s4ws_ that vanish at infinity
+
+    c-omega-fns(s4ws_) := {s4wf_ in fun(pts(s4ws_), cc): is-continuous(s4ws_, cc-ms, s4wf_) and forall([s4we_], pos-rr(s4we_) implies forsome([s4wq_ in power(pts(s4ws_))], is-compact(subspace-ms(s4ws_, s4wq_)) and forall([s4wx_ in pts(s4ws_)], not(s4wx_ in s4wq_) implies magnitude(s4wf_(s4wx_)) <= s4we_)))}
+
 ### `c-pseudo-family`  — def-functoid · function-valued
 
 > _Reads as:_  the family of pseudometric spaces of s
@@ -643,6 +649,30 @@ Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` 
 > _Reads as:_  the inverse Cayley transform of cig_
 
     cayley-inv-graph(civ_, cig_) := {cip_ in cartesian(vec(civ_), vec(civ_)): forsome([ciq_ in cig_], cip_ = [(act(civ_))(-1i, (vadd(civ_))(nth(1, ciq_), (vneg(civ_))(nth(2, ciq_)))), (vadd(civ_))(nth(1, ciq_), nth(2, ciq_))])}
+
+### `cb-smooth`  — def-functoid · set-valued
+
+> _Reads as:_  the smooth complex functions on R^smvn_ with all derivatives bounded
+
+    cb-smooth(smvn_) := {smvf_ in fun(fun(interval(1, smvn_), rr), cc): is-smooth-on(smvn_, fun(interval(1, smvn_), rr), smvf_) and forall([smva_ in fun(interval(1, smvn_), nn)], forsome([smvm_ in rr], forall([smvx_ in fun(interval(1, smvn_), rr)], magnitude((mi-deriv(smvn_, fun(interval(1, smvn_), rr), smva_, smvf_))(smvx_)) <= smvm_)))}
+
+### `cbk-fns`  — def-functoid · set-valued
+
+> _Reads as:_  the functions of class C^cbkp_ on R^cbkn_ with bounded partial derivatives up to order cbkp_
+
+    cbk-fns(cbkn_, cbkp_) := {cbkf_ in ck-fns(cbkn_, fun(interval(1, cbkn_), rr), cbkp_): forsome([cbkm_ in rr], forall([cbkw_ in fun(nn, interval(1, cbkn_)), cbkk_ in nn], cbkk_ <= cbkp_ implies forall([cbkx_ in fun(interval(1, cbkn_), rr)], magnitude((iter-partial(cbkn_, fun(interval(1, cbkn_), rr), cbkw_, cbkf_, cbkk_))(cbkx_)) <= cbkm_)))}
+
+### `cbk-norm`  — def-functoid · element/number-valued
+
+> _Reads as:_  the C^cbkp_ norm of cbkf_ on R^cbkn_
+
+    cbk-norm(cbkn_, cbkp_, cbkf_) := esup({cbkr_ in rr: forsome([cbkw_ in fun(nn, interval(1, cbkn_)), cbkk_ in nn], cbkk_ <= cbkp_ and forsome([cbkx_ in fun(interval(1, cbkn_), rr)], cbkr_ = magnitude((iter-partial(cbkn_, fun(interval(1, cbkn_), rr), cbkw_, cbkf_, cbkk_))(cbkx_))))})
+
+### `cbk-space`  — def-functoid · element/number-valued
+
+> _Reads as:_  the normed space of functions of class C^cbkp_ on R^cbkn_ with bounded partial derivatives up to order cbkp_
+
+    cbk-space(cbkn_, cbkp_) := cmod-cnvs(cc-fn-module(fun(interval(1, cbkn_), rr), cbk-fns(cbkn_, cbkp_)), vnb-lambda(cbkf_, cbk-fns(cbkn_, cbkp_), cbk-norm(cbkn_, cbkp_, cbkf_)))
 
 ### `cbop-comp`  — def-functoid · function-valued
 
@@ -3084,6 +3114,12 @@ Declared by: `fam-of-list-apply`
 
     gen-module(n, u) := cc-fn-module(test-fns(n, u), gen-functions(n, u))
 
+### `gen-mul`  — def-functoid · function-valued
+
+> _Reads as:_  the product of the smooth function smva_ and the generalized function smvw_ on smvu_ in R^smvn_
+
+    gen-mul(smvn_, smvu_, smva_, smvw_) := vnb-lambda(smvp_, test-fns(smvn_, smvu_), smvw_(vnb-lambda(smvy_, smvu_, conjugate(smva_(smvy_)) * smvp_(smvy_))))
+
 ### `gen-restrict`  — def-functoid · function-valued
 
 > _Reads as:_  the restriction of the generalized function w on u to the open set u1
@@ -4195,6 +4231,10 @@ Declared by: `fam-of-list-apply`
 ### `istar`  — structure accessor · element (slot value)
 
 > _Reads as:_  the involution of s
+
+### `iter-partial`  — kernel primitive (notation-declared, no def-*)
+
+> _Reads as:_  iter-partial()
 
 ### `j-cart`  — def-functoid · set-valued
 
@@ -5495,6 +5535,18 @@ Declared by: `nth-deriv-v-zero` `nth-deriv-v-succ`
 ### `nvs-metric-space`  — def-functoid · tuple/structure-valued
 
     nvs-metric-space(m) := [vec(m), vnb-lambda([x, y], cartesian(vec(m), vec(m)), (vnrm(m))((vadd(m))(x, (vneg(m))(y))))]
+
+### `nvs-opnorm`  — def-functoid · element/number-valued
+
+> _Reads as:_  the operator norm of not_
+
+    nvs-opnorm(nov_, now_, not_) := sup({noa_ in rr: noa_ = 0 or forsome([nox_ in vec(nov_)], not((vnrm(nov_))(nox_) = 0) and noa_ = (vnrm(now_))(not_(nox_)) * recip((vnrm(nov_))(nox_)))})
+
+### `nvs-ops`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the normed space of bounded linear maps from nov_ to now_
+
+    nvs-ops(nov_, now_) := [normed-field-as-commutative-ring(rr-normed-field), hom-bounded-linear(nov_, now_), vnb-lambda([nos_, not_], cartesian(hom-bounded-linear(nov_, now_), hom-bounded-linear(nov_, now_)), vnb-lambda(nox_, vec(nov_), (vadd(now_))(nos_(nox_), not_(nox_)))), vnb-lambda(nox_, vec(nov_), vzero(now_)), vnb-lambda(not_, hom-bounded-linear(nov_, now_), vnb-lambda(nox_, vec(nov_), (vneg(now_))(not_(nox_)))), vnb-lambda([noc_, not_], cartesian(rr, hom-bounded-linear(nov_, now_)), vnb-lambda(nox_, vec(nov_), (act(now_))(noc_, not_(nox_)))), vnb-lambda(not_, hom-bounded-linear(nov_, now_), nvs-opnorm(nov_, now_, not_))]
 
 ### `ocint`  — def-functoid · set-valued
 
@@ -7360,6 +7412,24 @@ Declared by: `sent-def`
 
     sob-pair(sbvn_, sbvg_, sbvp_) := complex-integral(fun(interval(1, sbvn_), rr), borel-sets(rn-ms(sbvn_)), leb(sbvn_), vnb-lambda(sbvx_, fun(interval(1, sbvn_), rr), sbvg_(sbvx_) * conjugate((fourier(sbvn_, sbvp_))(sbvx_))))
 
+### `sob-supp-density`  — def-functoid · element/number-valued
+
+> _Reads as:_  the density of s4xv_, an L^2 function vanishing off s4xk_
+
+    sob-supp-density(s4xn_, s4xs_, s4xk_, s4xv_) := choice({s4xh_ in cl2d-set(fun(interval(1, s4xn_), rr), borel-sets(rn-ms(s4xn_)), leb(s4xn_)): is-c-integrable(fun(interval(1, s4xn_), rr), borel-sets(rn-ms(s4xn_)), leb(s4xn_), s4xh_) and forall([s4xx_ in fun(interval(1, s4xn_), rr)], not(s4xx_ in s4xk_) implies s4xh_(s4xx_) = 0) and forall([s4xp_ in test-fns(s4xn_, fun(interval(1, s4xn_), rr))], s4xv_(s4xp_) = complex-integral(fun(interval(1, s4xn_), rr), borel-sets(rn-ms(s4xn_)), leb(s4xn_), vnb-lambda(s4xy_, fun(interval(1, s4xn_), rr), s4xh_(s4xy_) * conjugate(s4xp_(s4xy_))))) and fourier(s4xn_, s4xh_) in cl2d-set(fun(interval(1, s4xn_), rr), borel-sets(rn-ms(s4xn_)), sob-measure(s4xn_, s4xs_)) and forall([s4xq_ in test-fns(s4xn_, fun(interval(1, s4xn_), rr))], s4xv_(s4xq_) = sob-pair(s4xn_, fourier(s4xn_, s4xh_), s4xq_))})
+
+### `sob-supp-fourier`  — def-functoid · element/number-valued
+
+> _Reads as:_  the Fourier transform of s4xv_
+
+    sob-supp-fourier(s4xn_, s4xs_, s4xk_, s4xv_) := fourier(s4xn_, sob-supp-density(s4xn_, s4xs_, s4xk_, s4xv_))
+
+### `sob-supp-inc`  — def-functoid · function-valued
+
+> _Reads as:_  the inclusion of K_s4vs_(s4vk_) in H^0(R^s4vn_)
+
+    sob-supp-inc(s4vn_, s4vs_, s4vk_) := vnb-lambda(s4vz_, sobolev-h-supp(s4vn_, s4vs_, s4vk_), s4vz_)
+
 ### `sob-weight`  — def-functoid · function-valued
 
 > _Reads as:_  the weight 1 + |x|^2 on R^sbvn_
@@ -7395,6 +7465,18 @@ Declared by: `sent-def`
 > _Reads as:_  the Sobolev Hilbert space of order sbws_ on R^sbwn_
 
     sobolev-h-space(sbwn_, sbws_) := module-with-form(cc-fn-module(test-fns(sbwn_, fun(interval(1, sbwn_), rr)), sobolev-h(sbwn_, sbws_)), sobolev-ip(sbwn_, sbws_))
+
+### `sobolev-h-supp`  — def-functoid · set-valued
+
+> _Reads as:_  the elements of H^s4vs_(R^s4vn_) vanishing off s4vk_
+
+    sobolev-h-supp(s4vn_, s4vs_, s4vk_) := {s4vu_ in sobolev-h(s4vn_, s4vs_): gen-vanishes-on(s4vn_, fun(interval(1, s4vn_), rr), complement-in(fun(interval(1, s4vn_), rr), s4vk_), s4vu_)}
+
+### `sobolev-h-supp-space`  — def-functoid · element/number-valued
+
+> _Reads as:_  the space of elements of H^s4vs_(R^s4vn_) vanishing off s4vk_, with the H^s4vs_ norm
+
+    sobolev-h-supp-space(s4vn_, s4vs_, s4vk_) := module-with-form(cc-fn-module(test-fns(s4vn_, fun(interval(1, s4vn_), rr)), sobolev-h-supp(s4vn_, s4vs_, s4vk_)), vnb-lambda([s4va_, s4vb_], cartesian(sobolev-h-supp(s4vn_, s4vs_, s4vk_), sobolev-h-supp(s4vn_, s4vs_, s4vk_)), (sobolev-ip(s4vn_, s4vs_))(s4va_, s4vb_)))
 
 ### `sobolev-ip`  — def-functoid · function-valued
 

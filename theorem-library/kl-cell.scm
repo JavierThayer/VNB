@@ -75,6 +75,17 @@
 (define (klcc-pairing k f g)
   (list 'RINTEGRAL klcc-P klcc-B klcc-MU (list 'VNB-LAMBDA 'lx_ klcc-P (list '* (list (klcc-ka k f) 'lx_) (list g 'lx_)))))
 
+;;; The measure space and its square are TYPED once, up front (P, B, MU and P x P, its sigma-algebra, its measure):
+;;; a citation certifies the terms it is instantiated at, and an untyped compound term is searched for through every
+;;; strict hypothesis, definitions unfolded.
+(define (klcc-typ!)
+  (for-each
+    (lambda (t)
+      (let ((om (car t)) (ca (cadr t)) (m (caddr t)))
+        (if (not (dk-asm? (list 'IN m (list 'FUN ca 'RR-POS-STAR)))) (klcc-parts! 'is-measure om ca m))
+        (if (not (dk-asm? (list 'IN om 'SET))) (fact 'sigma-algebra-ambient-set om ca))
+        (if (not (dk-asm? (list 'IN ca 'SET))) (fact 'fun-domain-in-set ca 'RR-POS-STAR m))))
+    (list (list klcc-P klcc-B klcc-MU) (list klcc-Cart klcc-PSIG klcc-PM))))
 (define (klcc-base!)
   (if (not (dk-asm? (list 'IS-METRIC-SPACE klcc-S))) (dk-cite! 'ck-compact-is-ms klcc-S))
   (if (not (dk-asm? (list 'IN klcc-P 'SET))) (dk-cite! 'ms-pts-is-set klcc-S))
@@ -86,6 +97,7 @@
       (dk-cite! 'product-measure-is-measure klcc-P klcc-B klcc-MU klcc-P klcc-B klcc-MU))
   (if (not (dk-asm? (list 'IS-SIGMA-ALGEBRA klcc-Cart klcc-PSIG)))
       (dk-cite! 'product-sigma-is-sigma-algebra klcc-P klcc-B klcc-P klcc-B))
+  (klcc-typ!)
   (if (not (dk-asm? (list 'IS-METRIC-SPACE klcc-PR))) (dk-cite! 'product2-is-metric-space klcc-S klcc-S))
   (if (not (dk-asm? (list '== klcc-PPR klcc-Cart))) (dk-cite! 'product2-pts klcc-S klcc-S))
   (if (not (dk-asm? (list 'IS-COMPACT klcc-PR))) (dk-cite! 'product2-compact klcc-S klcc-S))
@@ -473,6 +485,7 @@
       (dk-cite! 'product-measure-is-measure klcc-P klcc-B klcc-MU klcc-P klcc-B klcc-MU))
   (if (not (dk-asm? (list 'IS-SIGMA-ALGEBRA klcc-Cart klcc-PSIG)))
       (dk-cite! 'product-sigma-is-sigma-algebra klcc-P klcc-B klcc-P klcc-B))
+  (klcc-typ!)
   (if (not (dk-asm? '(IN 0 RR))) (dk-cite! 'rr-zero-in)))
 ;;; rintegral(om, ca, m, fz) = 0 for fz = (VNB-LAMBDA v om body) integrable with body = 0 at each point;
 ;;; TYPER x lands what crs needs to see body(x) = 0

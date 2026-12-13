@@ -31,7 +31,7 @@
 ;;;          (title "Generalized Mean Value Theorem")
 ;;;          (names generalized-mvt)            ; the library theorem(s); () when absent
 ;;;          (section "11.2" prefilled)         ; the notes' section; `prefilled' = read off the PDF
-;;;          (status proven)                    ; proven | asserted | partial | absent
+;;;          (status proven)                    ; proven | corrected | asserted | partial | absent
 ;;;          (home-elsewhere NAME ...)          ; names whose home is an EARLIER entry (library-book)
 ;;;          (definitions NAME ...)             ; defining axioms the entry quotes (not theorems)
 ;;;          (companions NAME ...)              ; view companions the entry quotes (not in the book)
@@ -46,6 +46,12 @@
 ;;; top-level form whose head is not `entry' is reported and skipped, so the
 ;;; concatenation of the mapping agents' files may carry comments in
 ;;; s-expression form without breaking the run.
+;;;
+;;; `corrected' (2026-12-12) says: the notes' statement is FALSE as written, and a
+;;; corrected form of it is proven.  It is never inferred, only written by hand.  The
+;;; entry prints as a proven one does, its deviation text states the counterexample and
+;;; names the corrected theorem, and it has its own column in the totals.  The test suite
+;;; checks that each such entry has installed names and a nonempty deviation.
 ;;;
 ;;; What the generated proof block says comes from the LIVE system, never from
 ;;; the table: the stored script (*proof-script-table*, filled by `save-proof'
@@ -287,6 +293,9 @@
   (cond ((null? lst) #t)
         ((p (car lst)) (mt--every? p (cdr lst)))
         (#t #f)))
+
+;;; The statuses an entry may carry, one column each in the totals.
+(define *mt-statuses* '(proven corrected asserted partial absent))
 
 (define (mt--status-of-names names)
   (cond ((null? names) 'absent)
@@ -778,9 +787,9 @@
 (define (mt--write-totals entries docs)
   (display "\\subsection*{Totals}\n")
   (display "%\n")
-  (display "\\begin{tabular}{@{}lrrrrr@{}}\n")
+  (display "\\begin{tabular}{@{}lrrrrrr@{}}\n")
   (display "\\hline\n")
-  (display "document & entries & proven & asserted & partial & absent \\\\\n")
+  (display "document & entries & proven & corrected & asserted & partial & absent \\\\\n")
   (display "\\hline\n")
   (for-each
    (lambda (doc)
@@ -790,6 +799,7 @@
        (display (mt--escape-tex (mt--doc-title doc)))
        (display " & ") (display n)
        (display " & ") (display (mt--count entries doc 'proven))
+       (display " & ") (display (mt--count entries doc 'corrected))
        (display " & ") (display (mt--count entries doc 'asserted))
        (display " & ") (display (mt--count entries doc 'partial))
        (display " & ") (display (mt--count entries doc 'absent))
@@ -798,17 +808,17 @@
   (display "\\hline\n")
   (display "\\end{tabular}\n")
   (display "%\n")
-  ;; A status outside the four is not silently folded into one of them.
+  ;; A status outside `*mt-statuses*' is not silently folded into one of them.
   (let ((other (filter (lambda (e)
                          (not (memq (mt--one e 'status
                                              (mt--status-of-names (mt--list e 'names)))
-                                    '(proven asserted partial absent))))
+                                    *mt-statuses*)))
                        entries)))
     (if (not (null? other))
         (begin
           (display "\\smallskip\\noindent ")
           (display (length other))
-          (display " entry/entries carry a status outside the four columns above.\n")
+          (display " entry/entries carry a status outside the columns above.\n")
           (display "%\n")))))
 
 ;;; --- the generated file's own macros ----------------------------------

@@ -499,6 +499,17 @@
   (list '(IS-COMPACT kr2s_) (list 'IN 'kr2z_ kr2-P) (list 'IS-FINITE-MEASURE kr2-P kr2-B 'kr2mu_)
         (list 'IN 'kr2g_ (list 'CONT-FNS kr2-PR)) (list 'IS-INTEGRABLE kr2-Cart kr2-PSIG kr2-PM 'kr2g_)
         '(POS-RR kr2eps_)))
+;;; The measure space and its square are TYPED once, up front (P, B, mu and P x P, its sigma-algebra, its measure):
+;;; a citation certifies the terms it is instantiated at, and an untyped compound term is searched for through every
+;;; strict hypothesis, definitions unfolded.
+(define (kr2-typ!)
+  (for-each
+    (lambda (t)
+      (let ((om (car t)) (ca (cadr t)) (m (caddr t)))
+        (if (not (dk-asm? (list 'IN m (list 'FUN ca 'RR-POS-STAR)))) (kr2-parts! 'is-measure om ca m))
+        (if (not (dk-asm? (list 'IN om 'SET))) (fact 'sigma-algebra-ambient-set om ca))
+        (if (not (dk-asm? (list 'IN ca 'SET))) (fact 'fun-domain-in-set ca 'RR-POS-STAR m))))
+    (list (list kr2-P kr2-B 'kr2mu_) (list kr2-Cart kr2-PSIG kr2-PM))))
 ;;; measure facts of the setting (after peel)
 (define (kr2-mbase!)
   (if (not (dk-asm? '(IS-METRIC-SPACE kr2s_))) (dk-cite! 'ck-compact-is-ms 'kr2s_))
@@ -509,6 +520,7 @@
       (dk-cite! 'product-measure-is-measure kr2-P kr2-B 'kr2mu_ kr2-P kr2-B 'kr2mu_))
   (if (not (dk-asm? (list 'IS-SIGMA-ALGEBRA kr2-Cart kr2-PSIG)))
       (dk-cite! 'product-sigma-is-sigma-algebra kr2-P kr2-B kr2-P kr2-B))
+  (kr2-typ!)
   (if (not (dk-asm? (list 'IN kr2-P kr2-B))) (dk-cite! 'sigma-algebra-whole-in kr2-P kr2-B))
   (if (not (dk-asm? (list 'IN kr2-Cart kr2-PSIG))) (dk-cite! 'sigma-algebra-whole-in kr2-Cart kr2-PSIG))
   (if (not (dk-asm? '(IN 0 RR))) (dk-cite! 'rr-zero-in))
@@ -936,6 +948,7 @@
   (if (not (dk-asm? (list 'IS-MEASURE kr2-Cart kr2-PSIG kr2-PM)))
       (dk-cite! 'product-measure-is-measure kr2-P kr2-B 'kr2mu_ kr2-P kr2-B 'kr2mu_))
   (if (not (dk-asm? (list 'IS-SIGMA-ALGEBRA kr2-Cart kr2-PSIG))) (kr2-parts! 'is-measure kr2-Cart kr2-PSIG kr2-PM))
+  (kr2-typ!)
   (if (not (dk-asm? (list 'IN kr2-Cart 'SET))) (dk-cite! 'sigma-algebra-ambient-set kr2-Cart kr2-PSIG))
   (if (not (dk-asm? (list 'IN kr2-P 'SET))) (dk-cite! 'sigma-algebra-ambient-set kr2-P kr2-B))
   (if (not (dk-asm? '(IN 1 RR))) (kr2-have! '(IN 1 RR) (lambda () (arith))))

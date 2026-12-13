@@ -2315,6 +2315,8 @@
     "theorem-library/la-det-adjoint"
     "theorem-library/ccr-adj-unit"    ; WAVE 2026-11-09/10: ccr1109b4/ccr-adj-unit.scm
     "theorem-library/la-elem-gen"
+    "theorem-library/partial-b3-elem"    ; PARTIAL-B3 2026-12-12
+    "theorem-library/partial-b3-diag"    ; PARTIAL-B3
     "theorem-library/la-z6-col"
     "theorem-library/la-z-sdet"
     "theorem-library/zz-divides-basics"    ; WAVE 2026-10-26/27: lemmas moved out of la-z-gcd (library gate)
@@ -2333,6 +2335,7 @@
     ;; submodule is independent of the bases (3.45), uniqueness of the diagonal normal form (3.36) and of the
     ;; principal sequence (3.48).
     "theorem-library/la-z2-action"
+    "theorem-library/partial-b3-free"    ; PARTIAL-B3
     "theorem-library/la-z2-norm"
     "theorem-library/prod-ring-succ"    ; WAVE 2026-10-26/27: lemmas moved out of la-z2-diag (library gate)
     "theorem-library/la-z2-diag"
@@ -3693,6 +3696,7 @@
     "theorem-library/finsum-cm-ptwise-laws"    ; WAVE 2026-11-09/10: 
     "theorem-library/rps-finsum-le-ptwise"    ; WAVE 2026-11-09/10: 
     "theorem-library/integral-laws"      ; etimes algebra, finite sums in a commutative monoid, the simple integral and its laws, the six integral laws proven (M-2, 2026-10-04)
+    "theorem-library/partial-b8-esum"    ; PARTIAL-B8 2026-12-13 (unordered sum over an enumerated set)
     ;; MEASURE-5-A (2026-10-10): ESUM homogeneity, ESUM(c f) = c ESUM(f); a scaled measure is a measure.
     "theorem-library/esum-scale"
     "structure-library/strand-messages"   ; the messages of strand spaces ON THE USER'S MODEL (notes-60 + encryption, 2026-10-06): a token set T (IS-TOKEN-SET: no token is a list), keys K a subset of T, messages = tokens, LST lists and ENCR encryptions under a key, the two tagged; the stages, MSG-SET(T, K), MSG-RANK, the subterm relation as an intersection closure (THE KEY IS NOT A SUBTERM) (S-1 2026-10-04; S-2 / S-2b 2026-10-06)
@@ -3976,6 +3980,7 @@
     "theorem-library/sip-a"
     "structure-library/sip-complex-vocab"
     "theorem-library/sip-b"
+    "theorem-library/partial-b2a-fa112"    ; PARTIAL-B2a 2026-12-12
     "theorem-library/hilbert-onb"    ; WAVE 2026-11-09/10: baonb-1109/hilbert-onb.scm
     "theorem-library/abs-summable-cn"    ; WAVE 2026-11-09/10: baonb2-1109/bo2-abs.scm
     "structure-library/sip-l2-vocab"
@@ -3986,6 +3991,7 @@
     "theorem-library/mb-completion"    ; WAVE 2026-10-26/27: mb/mb-completion.scm
     "theorem-library/mb-restrict"    ; WAVE 2026-10-26/27: mb/mb-restrict.scm
     "structure-library/sip-hilbert-vocab"
+    "theorem-library/partial-b2a-fi111"    ; PARTIAL-B2a 2026-12-12
     "structure-library/minkowski-functional"    ; WAVE 2026-10-26/27: dualfix/mink-vocab.scm
     "theorem-library/tvs-minkowski"    ; WAVE 2026-10-26/27: tb2a/minkowski.scm
     "structure-library/seminorm-extension"    ; WAVE 2026-10-26/27: dualfix/sxt-vocab.scm
@@ -4222,6 +4228,7 @@
     "theorem-library/qgrp-bridge"    ; INTEG-1210 QGRP: qgrp/qgrp-bridge.scm
     "theorem-library/cyclic-product"    ; WAVE 2026-10-26/27: algnum/final/cyclic-product.scm
     "theorem-library/group-orders"    ; WAVE 2026-10-26/27: algnum/final/group-orders.scm
+    "theorem-library/partial-b3-galois"    ; PARTIAL-B3
     "theorem-library/group-family-product"    ; WAVE 2026-10-26/27: algnum/final/group-family-product.scm
     "theorem-library/calc3-extension"
     "theorem-library/fb-calc-product"    ; FB wave 2026-12-01
@@ -4256,6 +4263,7 @@
     "structure-library/ccr1109a6-vocab"    ; WAVE 2026-11-09/10: ccr1109a6/ccr1109a6-vocab.scm
     "structure-library/ca-line-vocab"    ; WAVE-2 2026-10-30: ch3e/ch3f-line.scm + ch3e/ch3f-refl.scm
     "theorem-library/cc-exp"
+    "theorem-library/partial-b2a-ca112"    ; PARTIAL-B2a 2026-12-12
     ;; 2026-09-25 (batch 31-B, the user's decision): PI is the positive real p with {z : exp z = 1} = ZZ (2 p i), i.e.
     ;; the upper-half-plane generator of the kernel divided by 2i (IOTA-bodied def-constant; existence and uniqueness
     ;; proven first); Lemma 2.18 (cc-exp-one-iff), the injectivity half of Prop 2.19 (cc-exp-injective-strip),
@@ -4286,6 +4294,13 @@
     "theorem-library/cnvs-c"    ; WAVE 2026-11-09/10: cnvs-1109/cnvs-c.scm
     "theorem-library/sub-riesz"    ; WAVE 2026-11-17: ba1117trace/sub-riesz.scm
     "theorem-library/cnvs-d"    ; WAVE 2026-11-09/10: cnvs-1109/cnvs-d.scm
+    "structure-library/nvs-ops-vocab"    ; PARTIAL-B5 2026-12-13
+    "theorem-library/partial-b5a-continuity"    ; PARTIAL-B5
+    "theorem-library/partial-b5b-opnorm"    ; PARTIAL-B5
+    "theorem-library/partial-b5c-bounded-maps"    ; PARTIAL-B5
+    "theorem-library/partial-b5d-banach-theorems"    ; PARTIAL-B5
+    "theorem-library/partial-b5e-dense-extension"    ; PARTIAL-B5
+    "theorem-library/partial-b2a-fa154"    ; PARTIAL-B2a 2026-12-12
     "theorem-library/cnvs-ba"    ; WAVE 2026-11-09/10: cnvs-1109/cnvs-ba.scm
     "theorem-library/cnvs-bop-bridge"    ; WAVE 2026-11-09/10: cnvs2-1109/cnvs2-bop.scm
     "theorem-library/cnvs-comp"    ; WAVE 2026-11-09/10: cnvs2-1109/cnvs2-comp.scm
@@ -4465,7 +4480,10 @@
     "theorem-library/ca5-basel"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca5-basel.scm
     "theorem-library/ca5-basel-laurent"    ; INTEG-1210 ELLTH-R0b: ellth/r0b/ca5-basel-laurent.scm
     "theorem-library/ca57b-lattice"    ; INTEG-1210 ELLTH-R0 (6.5, 6.25 at s = 3)
+    "theorem-library/partial-b8-latsum"    ; PARTIAL-B8 2026-12-13 (6.25 as a series)
+    "theorem-library/partial-b8-coset-sum"    ; PARTIAL-B8 2026-12-13 (6.25)
     "theorem-library/ca57b-wp"    ; INTEG-1210 ELLTH-R0 (7.2)
+    "theorem-library/partial-b8-wp"    ; PARTIAL-B8 2026-12-13 (7.2)
     "theorem-library/ca7-wp-elliptic"    ; INTEG-1210 ELLTH-R0 (7.3; (dk-skip-links!) added)
     "structure-library/ca8-theta"    ; INTEG-1210 ELLTH-R0 (ch. 8 vocabulary)
     "structure-library/ca8-parallelogram-vocab"    ; INTEG-1210 ELLTH-R0 (QUAD-ROAD, QUAD-INT, THETA-PARALLELOGRAM -- D2)
@@ -4497,6 +4515,7 @@
     "theorem-library/ca8-elliptic-degree-sum-any"    ; INTEG-1210 ELLTH-R0
     "theorem-library/finsum-partial-sum"    ; INTEG-1210 ELLTH-R0
     "theorem-library/ca8-elliptic-quotient"    ; INTEG-1210 ELLTH-R0 (three inductions repaired: dk-ni-fixed!)
+    "theorem-library/partial-b8-lattice"    ; PARTIAL-B8 2026-12-13 (7.5, 7.7, 7.15, 7.16)
     "theorem-library/ccr1109a6-chars"    ; WAVE 2026-11-09/10: ccr1109a6/ccr1109a6-chars.scm
     "structure-library/padic-vocab"    ; WAVE 2026-10-26/27: padic/padic-vocab.scm
     "structure-library/qp-vocab"    ; WAVE-2 2026-10-30: ccrqp/qp-vocab.scm
@@ -4522,6 +4541,7 @@
     "theorem-library/ccr-adj-integral"    ; WAVE 2026-11-09/10: ccr1109e/ccr-adj-integral.scm
     "theorem-library/ccr6-g"    ; WAVE 2026-11-09/10: ccr1109e/ccr6-g.scm
     "theorem-library/ccr6-h"    ; WAVE 2026-11-09/10: ccr1109e2/ccr6-h.scm
+    "theorem-library/partial-b3-bichar"    ; PARTIAL-B3
     "theorem-library/pruefer-laws"    ; WAVE-2 2026-10-30: ccrpr/pruefer-laws.scm
     "theorem-library/ca-lft-group"
     "theorem-library/ca-lft-matrix"
@@ -4585,6 +4605,8 @@
     ;; (the head walker and the definition renderers) and all-theorems (the abstracts).
     "libraries"
     "library-book"
+    ;; THE THEOREM PROPERTY LIST (USER 12-11): theorem-properties.sexp read, searched, checked at load end.
+    "theorem-properties"
     ;; LAST: every view is a functor, and this proves it.  It needs every view
     ;; declared (views.scm, normed-vector-space.scm) and the tactic layer, so it
     ;; goes at the end.  It asserts nothing -- each functoriality theorem is
@@ -4640,6 +4662,7 @@
     "theorem-library/states-compact"    ; WAVE 2026-11-17: ba1117gns2/states-compact.scm
     "theorem-library/pure-states"    ; WAVE 2026-11-17: ba1117gns2/pure-states.scm
     "theorem-library/tvs-sub-bound"    ; WAVE 2026-11-11: ba1111c/tvs-sub-bound.scm
+    "theorem-library/partial-b2a-fi54"    ; PARTIAL-B2a 2026-12-12
     "theorem-library/ba-optop-adjoint"    ; WAVE 2026-11-11: ba1111c/ba-optop-adjoint.scm
     "structure-library/ba-vn-vocab"    ; WAVE 2026-11-11: ba1111c/ba-vn-vocab.scm
     "theorem-library/ba-vn"    ; WAVE 2026-11-11: ba1111c/ba-vn.scm
@@ -4653,6 +4676,7 @@
     "structure-library/wot-compact-vocab"    ; WAVE 2026-11-17: ba1117trace/wot-compact-vocab.scm
     "theorem-library/wot-compact"    ; WAVE 2026-11-17: ba1117trace/wot-compact.scm
     "theorem-library/ccr4e-unif0"    ; WAVE 2026-11-11: ccr1111/ccr4e-unif0.scm
+    "theorem-library/partial-b3-zk"    ; PARTIAL-B3
     "theorem-library/poly-eval-mul"    ; WAVE 2026-11-11: ccr1111b/poly-eval-mul.scm
     "structure-library/ccr4f-vocab"    ; WAVE 2026-11-11: ccr1111b/ccr4f-vocab.scm
     "theorem-library/ccr4f-digits"    ; WAVE 2026-11-11: ccr1111b/ccr4f-digits.scm
@@ -4765,6 +4789,7 @@
     "theorem-library/kl-kl-bessel"    ; KL wave 2026-12-02: KL-KL, scratchpad/kl/kl/klk-d.scm
     "theorem-library/kl-kl-expansion"    ; KL wave 2026-12-02: KL-KL, scratchpad/kl/kl/klk-e.scm + klkc- helpers copied from klk-c
     "theorem-library/kl-kl-covariance"    ; KL wave 2026-12-02: KL-KL, scratchpad/kl/kl/klk-f.scm + klka-/klkb- helpers copied from klk-a, klk-b
+    "theorem-library/partial-b2a-fa126"    ; PARTIAL-B2a 2026-12-12
     "theorem-library/kl-kl-pd"    ; KL wave 2026-12-02: KL-KL, scratchpad/kl/kl/klk-g.scm
     "theorem-library/kl-kl-iterated"    ; KL wave 2026-12-02: KL-KL, scratchpad/kl/kl/klk-h.scm + klkc-/klke- helpers copied from klk-c, klk-e
     "theorem-library/kl-pd-limit"    ; KL wave 2026-12-02: KL-CELL, scratchpad/kl/cell/klc-pd.scm
@@ -4780,6 +4805,9 @@
     "theorem-library/kl-kernel-hs"    ; KL wave 2026-12-02: KL-HS2, scratchpad/kl/hs2/kh2-b.scm
     "theorem-library/kl-kernel-expansion"    ; KL wave 2026-12-02: KL-341, scratchpad/kl/hs3/kh3-a.scm
     "theorem-library/kl-kernel-expansion-b"    ; KL wave 2026-12-02: KL-341, scratchpad/kl/hs3/kh3-b.scm
+    "theorem-library/kl-hs-surjective"    ; KL-HS4F 2026-12-12
+    "theorem-library/kl-hs-surjective-b"    ; KL-HS4F
+    "theorem-library/kl-hs-surjective-c"    ; KL-HS4F
     "theorem-library/kl-mercer-gap"    ; KL wave 2026-12-02: KL-DIAG, scratchpad/kl/diag/kl3-c.scm
     "theorem-library/kl-mercer-tools"    ; KL wave 2026-12-02: KL-DIAG, scratchpad/kl/diag/kl3-a.scm
     "theorem-library/kl-cell2"    ; KL wave 2026-12-02: KL-DIAG, scratchpad/kl/diag/kl3-e.scm
@@ -4852,11 +4880,13 @@
     "theorem-library/fsd-spec"    ; FT3 2026-12-07: SYM-DIAG, scratchpad/ft/symdiag/fsd-spec.scm
     "theorem-library/fmg-mat"    ; FT3 2026-12-07: FT-MGAUSS, scratchpad/ft/mgauss/final/fmg-mat.scm
     "theorem-library/fp2-mipow"    ; FT3 2026-12-07: FT-PART2, scratchpad/ft/part2/fp2-mipow.scm
+    "theorem-library/partial-b2b-mipow"    ; PARTIAL-B2b 2026-12-12
     "theorem-library/fp3-part3"    ; FT3 2026-12-07: FT-PART3, scratchpad/ft/part3/fp3-part3.scm
     "theorem-library/fp4-part4"    ; FT3 2026-12-07: FT-PART4, scratchpad/ft/part4/fp4-part4.scm
     "theorem-library/fp5-part5"    ; FT3 2026-12-07: FT-PART5, scratchpad/ft/part5/fp5-part5.scm
     "structure-library/d1c-vocab"    ; FT3 2026-12-07: DO-1C, scratchpad/ft/do1c/d1c-vocab.scm
     "theorem-library/d1c-l2"    ; FT3 2026-12-07: DO-1C, scratchpad/ft/do1c/d1c-l2.scm
+    "theorem-library/partial-b2b-diffop"    ; PARTIAL-B2b 2026-12-12
     "structure-library/ccm-vocab"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-vocab.scm
     "theorem-library/ccm-graph"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-graph.scm
     "theorem-library/ccm-spec"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-spec.scm
@@ -4864,6 +4894,7 @@
     "theorem-library/ccm-meas"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-meas.scm
     "structure-library/ccm-mult-vocab"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-mult-vocab.scm
     "theorem-library/ccm-mult"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-mult.scm
+    "theorem-library/partial-b2b-tgraph"    ; PARTIAL-B2b 2026-12-12
     "structure-library/cc1-vocab"    ; FT3 2026-12-07: CC-1, scratchpad/ft/cc1/cc1-vocab.scm
     "theorem-library/cc1-ess"    ; FT3 2026-12-07: CC-1, scratchpad/ft/cc1/cc1-ess.scm
     "theorem-library/fd3-conv"    ; FT3 2026-12-07: FT-DENSE3, scratchpad/ft/dense3/fd3-conv.scm
@@ -4892,6 +4923,7 @@
     "theorem-library/csq-fi45"    ; FT3 2026-12-07: CC-SQRT, scratchpad/ft/ccsqrt/csq-fi45.scm
     "structure-library/flb2-vocab"    ; FT3 2026-12-07: FT-L1B, scratchpad/ft/l1b/flb2-vocab.scm
     "theorem-library/flb2-l1b"    ; FT3 2026-12-07: FT-L1B, scratchpad/ft/l1b/flb2-l1b.scm
+    "theorem-library/partial-b2b-gauss"    ; PARTIAL-B2b 2026-12-12
     "theorem-library/fmg-gauss"    ; FT3 2026-12-07: FT-MGAUSS, scratchpad/ft/mgauss/final/fmg-gauss.scm
     "theorem-library/cmg-hplus"    ; FT3 2026-12-07: CC-MAT, scratchpad/ft/ccmat/final/cmg-hplus.scm
     "structure-library/sch-vocab"    ; FT3 2026-12-07: SCH-1, scratchpad/ft/sch/sch-vocab.scm
@@ -4899,6 +4931,9 @@
     "theorem-library/sch-l1"    ; FT3 2026-12-07: SCH-1, scratchpad/ft/sch/sch-l1.scm
     "theorem-library/sch-l2"    ; FT3 2026-12-07: SCH-1, scratchpad/ft/sch/sch-l2.scm
     "theorem-library/sc2-deriv"    ; FT3 2026-12-07: SCH-2, scratchpad/ft/sch2/sc2-deriv.scm
+    "theorem-library/partial-b2b2-diffalg"    ; PARTIAL-B2b2 2026-12-13
+    "theorem-library/partial-b2b2-cm"    ; PARTIAL-B2b2
+    "theorem-library/partial-b2b2-cmop"    ; PARTIAL-B2b2
     "theorem-library/sc2-gclass"    ; FT3 2026-12-07: SCH-2, scratchpad/ft/sch2/sc2-gclass.scm
     "theorem-library/sc2-gauss"    ; FT3 2026-12-07: SCH-2, scratchpad/ft/sch2/sc2-gauss.scm
     "theorem-library/sc2-frechet"    ; FT3 2026-12-07: SCH-2, scratchpad/ft/sch2/sc2-frechet.scm
@@ -4946,6 +4981,7 @@
     "structure-library/compression-profile-vocab"  ; M67 MC7-B
     "theorem-library/compression-profiles"         ; M67 MC7-B (W2: compression + growth + equivalence)
     "theorem-library/compression-equivalence"      ; M67 MC7-C
+    "theorem-library/partial-b2a-fi18"    ; PARTIAL-B2a 2026-12-12
     "structure-library/ahlfors-vocab"              ; M67 MC7-D1
     "theorem-library/ahlfors-regular"              ; M67 MC7-D1
     "theorem-library/ahlfors-regular-2"            ; M67 MC7-D2
@@ -4977,6 +5013,7 @@
     ;; INTEG-1211 2026-12-11: th-main ("Operadores") chapter 8 -- LOC-1, SCH-CONT, SC-OPS, SC-HB, SC-2M(-B,-C), SOB-1A..1D
     "structure-library/loc1-vocab"    ; INTEG-1211 LOC-1
     "theorem-library/loc1-frechet"    ; INTEG-1211 LOC-1
+    "theorem-library/partial-b2a-tvsa16"    ; PARTIAL-B2a 2026-12-12
     "theorem-library/loc1-diffop"    ; INTEG-1211 LOC-1
     "theorem-library/sch-cont"    ; INTEG-1211 SCH-CONT
     "theorem-library/th8-ops"    ; INTEG-1211 SC-OPS
@@ -4990,12 +5027,37 @@
     "theorem-library/sob1a-sobolev"    ; INTEG-1211 SOB-1A
     "theorem-library/sob1b-glue"    ; INTEG-1211 SOB-1B (SOB-1D converted copy)
     "theorem-library/sob1b-density"    ; INTEG-1211 SOB-1B (SOB-1D converted copy)
+    "theorem-library/partial-b2b-fderiv"    ; PARTIAL-B2b 2026-12-12
+    "theorem-library/partial-b2b-mercer"    ; PARTIAL-B2b 2026-12-12
+    "theorem-library/partial-b2b2-mercer"    ; PARTIAL-B2b2: th-main 3.23 (b), (e), any rank
     "structure-library/sob1c-vocab"    ; INTEG-1211 SOB-1C
     "theorem-library/sob1c-glue"    ; INTEG-1211 SOB-1C (SOB-1D converted copy)
     "theorem-library/sob1c-sobolev"    ; INTEG-1211 SOB-1C (SOB-1D converted copy)
     "structure-library/sob1d-vocab"    ; INTEG-1211 SOB-1D
     "theorem-library/sob1d-glue"    ; INTEG-1211 SOB-1D
     "theorem-library/sob1d-sobolev"    ; INTEG-1211 SOB-1D
+    "theorem-library/kl-hs-surjective-d"    ; KL-HS4F: th-main 3.40 (iv)
+    "theorem-library/kl-hs-sigma-finite"    ; KL-HS4F 2026-12-13: th-main 3.40, 3.41 without separability
+    "theorem-library/kl-hs-sigma-finite-b"    ; KL-HS4F 2026-12-13: th-main 3.40, 3.41 without separability
+    "theorem-library/kl-hs-sigma-finite-c"    ; KL-HS4F 2026-12-13: th-main 3.40, 3.41 without separability
+    "theorem-library/kl-hs-sigma-finite-d"    ; KL-HS4F 2026-12-13: th-main 3.40, 3.41 without separability
+    "theorem-library/kl-kernel-expansion-sigma-finite"    ; KL-HS4F 2026-12-13: th-main 3.40, 3.41 without separability
+    "structure-library/sob2-vocab"    ; SOB-2 2026-12-12
+    "theorem-library/sob2-sobolev"    ; SOB-2 2026-12-12
+    "theorem-library/sob2b-sobolev"    ; SOB-2B 2026-12-13: th-main 8.15, 8.16
+    "structure-library/sob-4a-vocab"    ; SOB-4A
+    "theorem-library/sob-4a-sobolev"    ; SOB-4A: Rellich, th-main Thm 8.20
+    "structure-library/sob3-vocab"    ; SOB-3: ITER-PARTIAL, CBK-FNS, CBK-NORM, CBK-SPACE
+    "theorem-library/sob3-sobolev"    ; SOB-3: th-main 8.17, 8.18, 8.19, Ex 8.3, Ex 8.5; C^p_b(R^n) is a Banach space
+    "structure-library/sob-4b-vocab"    ; SOB-4B
+    "theorem-library/sob-4b-sobolev"    ; SOB-4B: th-main Ex 8.6 (a)-(g)
+    "theorem-library/cg-pw3"    ; 2026-12-12 CG-PW3: Peter-Weyl density (2.7, perp form) + Cor 2.8; scratchpad/cg-pw3/tree/theorem-library/cg-pw3.scm
+    "theorem-library/cg-pw4"    ; 2026-12-12 CG-PW4: Peter-Weyl 2.7 in full
+    "theorem-library/cg-pw5"    ; 2026-12-12 CG-PW5: 2.7 as a Hilbert sum family, 3.1, 3.4
+    "theorem-library/cg-char"    ; 2026-12-12 CG-CHAR: Schur 3.15, 3.17, orthogonality, characters 3.14, 3.16
+    "theorem-library/cg-partial"    ; 2026-12-12 CG-PARTIAL: TOP-CLOSURE laws, CG 1.13, CG 5.7, FA 8.36
+    "theorem-library/integ-1213-segment"    ; INTEG-1213: CG 5.36 in the notes' form
+    "theorem-library/integ-1213-norming"    ; INTEG-1213: FA 1.76, real and complex
     ;; page-audit -- the gate on the PRINTED PAGE.  Reads *proof-script-table*
     ;; and emits each proof through `script--write-block', so it must come after
     ;; every proof file, after `interactive' (the emitter) and after
@@ -5993,6 +6055,10 @@
     ;; stops a strict load.  Under VNB_KEEP_GOING it is reported only.
     (if (and (> (+ (car counts) (cdr counts)) 0) (not *vnb-keep-going?*))
         (error "library-gate: a theorem cites or states outside its library's imports; see the report above")))
+
+  ;; THE THEOREM PROPERTY LIST (theorem-properties.scm): a stale name warns; a type outside the closed
+  ;; list, a malformed entry or a duplicate is FATAL in a strict load (reported only under VNB_KEEP_GOING).
+  (theorem-properties-check!)
 
   ;; Soundness gate: a proven theorem must not depend -- transitively, through the
   ;; proof citation graph -- on ITSELF.  That is a circular proof with no real
