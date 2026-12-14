@@ -25,9 +25,11 @@ statements, definitions and the behaviour of the prover all came from
 him.
 
 The library holds 16{,}437 proven theorems, resting on 199 axioms
-and 3{,}667 definitions.  Every night an exam re-proves every theorem from
-scratch on separate machines, with every inference checked, and a
-change to the kernel enters the source tree only after such an exam
+and 3{,}667 definitions.  Every week an exam re-proves every theorem from
+scratch on separate machines, with every inference checked.  On the other
+nights the exam re-proves every theorem except those of a few files whose
+proofs take longest (Section~\ref{sec:vnb-test}).  A change to the kernel
+enters the source tree only after an exam that re-proves every theorem
 passes.  By day the prover installs theorems from the certificates the
 exam wrote (Chapter~\ref{ch:provenance}).
 

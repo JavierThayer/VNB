@@ -15304,6 +15304,31 @@
   (lambda () (list (car cfx-r-l2) (cadr cfx-r-l2) (- (length *cert-fallbacks*) cfx-fb0)))
   '(0 2 1))
 
+;; ---- the fallback of a file that proves from the view-typing queue: the first pass empties
+;; the queue, so the reload must find it as it was.  The prover is a stub that logs the view.
+(cfx-retract-all!)
+(cfx-write! "fx/queue" (string-append cfx-loop-text "\n(view-typing-flush!)\n"))
+(define cfx-q-log '())
+(define (cfx-q-load! mode)
+  (set! cfx-q-log '())
+  (fluid-let ((*view-typing-pending* '(cfx-view))
+              (*view-typing-prover* (lambda (v) (set! cfx-q-log (cons v cfx-q-log)))))
+    (let ((r (cfx-load! "fx/queue" mode)))
+      (list (car r) cfx-q-log *view-typing-pending*))))
+(define cfx-q-off (cfx-q-load! 'off))
+(cfx-retract-all!)
+(define cfx-q-fb (length *cert-fallbacks*))
+(define cfx-q-on (cfx-q-load! 'on))
+(check "certificates (accepted): the fallback puts the view-typing queue back, so the reload flushes the same views"
+  (lambda () (cadr cfx-q-on))
+  '(cfx-view cfx-view))
+(check "certificates: that load did fall back, and the queue is empty after it"
+  (lambda () (list (- (length *cert-fallbacks*) cfx-q-fb) (caddr cfx-q-on)))
+  '(1 ()))
+(check "certificates (control): a load that does not fall back flushes the queue once"
+  (lambda () (cdr cfx-q-off))
+  '((cfx-view) ()))
+
 ;; ---- a helper's metadata survives the skip
 (cfx-retract-all!)
 (cfx-write! "fx/meta" cfx-meta-text)

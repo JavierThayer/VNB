@@ -129,6 +129,15 @@ exercise until the night: a driver-kit or tactic change under proofs whose state
 move (the certificate skips the driver's steps). Read the morning's `last-exam.json` before
 integrating on top of a failed night.
 
+**The nightly exam is SLICED, and long proofs run WEEKLY (the user, 2026-12-12).** The cron line is
+`vnb-nightly-exam-sliced` (4 slices). A SLOW file (over 300 s in its last exam run) is CARRIED on a weeknight:
+installed from its certificates, its proofs not run, if its text, certificates and kernel are those of its last run,
+every certificate is valid, that run is at most 8 days old and the file holds proofs alone; otherwise it runs. Everything runs on SUNDAY (UTC),
+after a kernel change and under `--full`. `last-exam.json` (`night`, `carried_files`, `carried`) and the report say
+what was carried and when it last ran; a carried theorem was NOT proved that night. After a tactic or kit change that
+could touch a slow file, run `--full`: the certificate does not see tactics. Rule and store: `exam_carry.py`,
+`~/mailbox/metrics/exam-slice/carry/`.
+
 **The integration runs ONE load, not two (the user's decision, 2026-09-23).** The build on
 the worker saves the band (`prover --build-band`); `vnb-band WORKER --build`
 (2026-09-24) runs it as a detached `capataz run` job through `vnb-metrics-run` (job

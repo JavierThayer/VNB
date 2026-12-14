@@ -97,6 +97,7 @@
   \item Cantor's theorem, \hyperpage{186}
   \item \texttt{card}
     \subitem only on sets, \hyperpage{185}
+  \item carried file, \hyperpage{261}
   \item carrier
     \subitem derived, \hyperpage{84}, \hyperpage{95}
   \item \texttt  {cartesian-decompose} (kernel operation), 
@@ -287,7 +288,7 @@
   \item \texttt{ew} (tactic), \hyperpage{216}
   \item \texttt{ew-poly} (tactic), \hyperpage{227}
   \item exam, \hyperpage{73}, \hyperpage{76}, \hyperpage{261}
-    \subitem not the regression suite, \hyperpage{261}
+    \subitem not the regression suite, \hyperpage{262}
   \item existence theorem, \hyperpage{13}
   \item \texttt{expand} (tactic), \hyperpage{228}
   \item $\mathrm{EXPR}$, \hyperpage{126}
@@ -782,6 +783,7 @@
     \subitem relation, \hyperpage{14}
   \item \texttt{slot} (tactic), \hyperpage{221}
   \item \texttt{slot-h} (tactic), \hyperpage{221}
+  \item slow file, \hyperpage{261}
   \item \texttt  {sos} (kernel operation), \hyperpage{46}
   \item \texttt{sos}
     \subitem certificate, \hyperpage{70}

@@ -1100,6 +1100,7 @@
   (let* ((scm (cert-source-path f))
          (before (hash-table-copy *theorem-table*))
          (snap (cert--snapshot))
+         (views *view-typing-pending*)      ; a (view-typing-flush!) of the file empties the queue
          (env (make-env))
          (console (current-output-port))
          (result
@@ -1189,6 +1190,7 @@
                         " -- retracting its theorems and reloading it in off mode")
              (cert--retract-new! before)
              (cert--restore! snap)
+             (set! *view-typing-pending* views)
              (cert--load-off! f path make-env))))))
 
 ;;; Retract every name the failed pass added to the theorem table.

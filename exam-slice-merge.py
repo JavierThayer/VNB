@@ -2,6 +2,7 @@
 """exam-slice-merge.py -- merge the N slices of a sliced exam into one tree.
 
     exam-slice-merge.py --dest TREE SLICE_DIR_1 ... SLICE_DIR_N [--reference-from K] [--dry-run]
+                        [--carry CARRY.json --carry-store DIR [--carry-result OUT.json]]
 
 Each SLICE_DIR holds what one slice's load wrote, pulled back from its worker:
     exam-slice/manifest.tsv        (load.scm, exam-slice-load-end!)
@@ -14,7 +15,11 @@ SLICE_DIR_k is slice k (the order of the arguments is the slice number).
 What it does, refusing (exit 1, nothing written) on any inconsistency:
  1. CHECK the manifests: every slice loaded the SAME contained proof files in the SAME
     order (one load list), each file is `off' in exactly one slice and that slice is the
-    one its row names, and every manifest names N slices' worth of files.
+    one its row names, and every manifest names N slices' worth of files.  A CARRIED file
+    (exam_carry.py) is the exception: `carried' in every slice, no proof run; it must be one
+    CARRY.json names, its certificate must be the stored one and the store must still hold its
+    core pages, scripts and replay verdicts, which are merged in place of an owner's.  Its
+    theorems are counted apart everywhere: never among the examined or the core-replayed.
  2. CERTIFICATES: for every file, TREE/certificates/<file>.cert := the OWNING slice's
     copy (the slice that loaded it in off mode); when the owner has none (a file whose
     every qed went away), TREE's is deleted.  Records written by a NON-owning slice
@@ -30,13 +35,18 @@ What it does, refusing (exit 1, nothing written) on any inconsistency:
  5. REFERENCE (optional, --reference-from K): TREE/reference/ := SLICE_DIR_K/reference/.
 Prints one line per step; `--dry-run' checks and counts without writing.
 """
-import argparse, glob, os, shutil, sys
+import argparse, glob, json, os, shutil, sys
+sys.dont_write_bytecode = True       # no __pycache__ in the tree
+import exam_carry as ec
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--dest', required=True)
 ap.add_argument('--reference-from', type=int, default=0)
 ap.add_argument('--dry-run', action='store_true')
 ap.add_argument('--scripts-out', help='write the owners\' scripts of the major theorems (exam-slice/scripts.sexp of each slice) to this file')
+ap.add_argument('--carry', help='the decisions exam-slice-plan.py wrote (--carry-out)')
+ap.add_argument('--carry-store')
+ap.add_argument('--carry-result', help='write what was carried, as merged, to this file (json)')
 ap.add_argument('slices', nargs='+')
 a = ap.parse_args()
 N = len(a.slices)
@@ -52,23 +62,56 @@ for k, d in enumerate(a.slices, 1):
     man.append(rows)
 order = [r[0] for r in man[0]]
 owner = {}
+carried_in = {}         # file -> the slices that carried it
+source_md5 = {}
 for k, rows in enumerate(man, 1):
     if [r[0] for r in rows] != order:
         die('slice %d loaded a different list of proof files than slice 1 (load lists differ)' % k)
     for r in rows:
         if int(r[1]) < 1 or int(r[1]) > N: die('slice %d: %s placed in slice %s of %d' % (k, r[0], r[1], N))
+        if len(r) > 6 and source_md5.setdefault(r[0], r[6]) != r[6]:
+            die('slice %d loaded another text of %s than an earlier slice' % (k, r[0]))
+        if r[2] == 'carried':
+            if int(r[4]): die('slice %d: %s is carried but %s of its proofs ran' % (k, r[0], r[4]))
+            carried_in.setdefault(r[0], []).append(k); continue
         if (r[2] == 'off') != (int(r[1]) == k):
             die('slice %d: %s is %s but placed in slice %s' % (k, r[0], r[2], r[1]))
         if r[2] == 'off': owner[r[0]] = k
+# ---- the carried files: every slice carried it, the plan named it, the store still holds it
+plan_carry = {}
+if a.carry:
+    with open(a.carry) as fh: plan_carry = {c['file']: c for c in json.load(fh)['carried']}
+carried = {}            # file -> its stored meta
+for f, ks in carried_in.items():
+    if f in owner: continue                              # its owner ran it: an examined file
+    if len(ks) != N: die('%s was carried in %d of %d slices and examined by none' % (f, len(ks), N))
+    if f not in plan_carry or not a.carry_store: die('%s was carried, but the plan does not say so' % f)
+    m = ec.load_meta(a.carry_store, f)
+    if not m or any(m[x] != plan_carry[f][x] for x in ('run', 'source_md5', 'cert_md5')): die('%s was carried, but the store holds another run of it' % f)
+    if source_md5.get(f) != m['source_md5']: die('%s was carried, but the text the slices loaded is not the stored one' % f)
+    why = ec.check_items(a.carry_store, m)
+    if why: die('%s was carried, but %s' % (f, why))
+    for k, d in enumerate(a.slices, 1):
+        p = ec.cert_path(d, f)
+        if not os.path.exists(p) or ec.md5_file(p) != m['cert_md5']: die('%s was carried, but slice %d holds other certificates of it' % (f, k))
+    carried[f] = m
 for f in order:
-    if f not in owner: die('%s was examined by no slice' % f)
+    if f not in owner and f not in carried: die('%s was examined by no slice' % f)
+for f in plan_carry:
+    if f in owner:
+        note = [r[7] for r in man[owner[f] - 1] if r[0] == f and len(r) > 7]
+        print('exam-slice-merge: planned as carried, RUN by slice %d: %s%s' % (owner[f], f, ' -- ' + note[0] if note and note[0] else ''))
 place = [int(r[1]) for r in man[0]]
 for k, rows in enumerate(man[1:], 2):
     if [int(r[1]) for r in rows] != place: die('slice %d placed the files differently from slice 1 (plans differ)' % k)
 proven = sum(int(r[4]) for rows in man for r in rows if r[2] == 'off')
 reproven = sum(int(r[4]) for rows in man for r in rows if r[2] == 'on')
-print('exam-slice-merge: %d slices, %d proof files, each examined once; %d proofs run off-mode, %d re-run outside their slice'
-      % (N, len(order), proven, reproven))
+ncarried = sum(len(m['theorems']) for m in carried.values())
+print('exam-slice-merge: %d slices, %d proof files, %s; %d proofs run off-mode, %d re-run outside their slice'
+      % (N, len(order), '%d examined once, %d CARRIED (%d theorems not proved tonight)' % (len(owner), len(carried), ncarried) if carried else 'each examined once',
+         proven, reproven))
+for f, m in sorted(carried.items()):
+    print('exam-slice-merge: carried %s: %d theorems, last run %s' % (f, len(m['theorems']), ec.stamp_date(m['run'])))
 
 # ---------------------------------------------------------------- 2. certificates
 def cert(d, f): return os.path.join(d, 'certificates', f + '.cert')
@@ -122,13 +165,13 @@ copied = deleted = same = 0
 thm_owner = {}
 thm_file = {}           # theorem -> position of its file in the load list
 for f in order:
-    src = cert(a.slices[owner[f] - 1], f); dst = cert(a.dest, f)
+    src = cert(a.slices[owner.get(f, 1) - 1], f); dst = cert(a.dest, f)     # a carried file's is the same in every slice
     if os.path.exists(src):
-        for n in names_in(src): thm_owner[n] = owner[f]; thm_file[n] = order.index(f)
+        for n in names_in(src): thm_owner[n] = owner.get(f, 0); thm_file[n] = order.index(f)
         if os.path.exists(dst) and open(src, 'rb').read() == open(dst, 'rb').read():
             same += 1; continue
         copied += 1
-        print('exam-slice-merge: rewritten %s (slice %d)' % (f, owner[f]))   # USER 12-10 "measure it": name every rewrite
+        print('exam-slice-merge: rewritten %s (slice %d)' % (f, owner.get(f, 0)))   # USER 12-10 "measure it": name every rewrite
         uo = uses_only_change(dst, src) if os.path.exists(dst) else None
         if uo is not None:
             uses_only += 1
@@ -152,9 +195,11 @@ for k, d in enumerate(a.slices, 1):
         o = thm_owner.get(n, 1)
         if o == k: pages[fn] = p
         else: extra += 1
+for f, m in carried.items():
+    for n in m['theorems']: pages[ec.page_file(n)] = os.path.join(a.carry_store, ec.key(f), 'pages', ec.page_file(n))
 lost = [n for n in thm_owner if (n.replace('/', '%2F') + '.core.gz') not in pages]
-print('exam-slice-merge: core pages: %d kept from their owners, %d duplicates from non-owners ignored, %d theorems of the certificates without a page'
-      % (len(pages), extra, len(lost)))
+print('exam-slice-merge: core pages: %d kept from their owners%s, %d duplicates from non-owners ignored, %d theorems of the certificates without a page'
+      % (len(pages) - ncarried, ', %d from the store of the carried files' % ncarried if carried else '', extra, len(lost)))
 if not a.dry_run:
     cp = os.path.join(a.dest, 'core-pages')
     new = cp + '.merge-new'
@@ -196,6 +241,12 @@ if replay_on:
     out.append(';; core-replay: core-replayed %d of %d (%d refused, %d raised; replay %d s wall, summed over %d slices)'
                % (len(lowered) - nref - nrai, len(lowered), nref, nrai, replay_s, N))
     out += lines.get('core-replay-refused', []) + lines.get('core-replay-raised', [])
+if carried:
+    out.append(';; carried: %d file(s), %d theorem(s) NOT examined in this exam: installed from the certificates of their last run, counted in no line above'
+               % (len(carried), ncarried))
+    for f, m in sorted(carried.items()):
+        out.append(';;   carried: %s (%d theorems, last run %s)' % (f, len(m['theorems']), ec.stamp_date(m['run'])))
+        out += ['%s [in the run of %s]' % (r[3], ec.stamp_date(m['run'])) for r in m['results'] if r[0] == 'line']
 text = '\n'.join(out) + '\n'
 print('exam-slice-merge: SUMMARY: ' + out[0][3:] + ('; ' + [l for l in out if l.startswith(';; core-replay:')][0][3:] if replay_on else ''))
 if not a.dry_run:
@@ -211,15 +262,16 @@ if a.scripts_out:
     for k, d in enumerate(a.slices, 1):
         p = os.path.join(d, 'exam-slice', 'scripts.sexp')
         if not os.path.exists(p): die('slice %d has no %s' % (k, p))
-        for l in open(p, errors='replace'):
+        for l in open(p, errors='surrogateescape'):
             if not l.startswith('('): continue
             n = l[1:].split(' ', 1)[0].rstrip(')')
             if thm_owner.get(n, 1) == k: kept[n] = l
+    for f in carried: kept.update(ec.stored_scripts(a.carry_store, f))
     if not a.dry_run:
-        with open(a.scripts_out + '.tmp', 'w') as fh:
+        with open(a.scripts_out + '.tmp', 'w', errors='surrogateescape') as fh:
             for n in sorted(kept): fh.write(kept[n] if kept[n].endswith('\n') else kept[n] + '\n')
         os.replace(a.scripts_out + '.tmp', a.scripts_out)
-    print('exam-slice-merge: scripts of the major theorems: %d, from their owners' % len(kept))
+    print('exam-slice-merge: scripts of the major theorems: %d, from their owners%s' % (len(kept), ' and the store of the carried files' if carried else ''))
 
 # ---------------------------------------------------------------- 5. reference
 if a.reference_from:
@@ -230,4 +282,8 @@ if a.reference_from:
         subprocess_ok = os.system("rsync -a --delete '%s/' '%s/'" % (src, dst)) == 0
         if not subprocess_ok: die('rsync of reference/ failed')
     print('exam-slice-merge: reference/ from slice %d' % a.reference_from)
+if a.carry_result and not a.dry_run:
+    with open(a.carry_result, 'w') as fh:
+        json.dump({'carried_files': len(carried), 'carried_theorems': ncarried, 'examined_files': len(owner),
+                   'carried': [{'file': f, 'theorems': len(m['theorems']), 'last_run': ec.stamp_date(m['run'])} for f, m in sorted(carried.items())]}, fh)
 print('exam-slice-merge: done' + (' (dry run: nothing written)' if a.dry_run else ''))

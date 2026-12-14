@@ -329,6 +329,20 @@
   (by claude))
 
 ;; (by claude)
+(theorem projection-op-iff-proj-op-of-closed-subspace
+  (type "proposition")
+  (alternate-names "Fourier integrals 1.21")
+  (lookup-keys "orthogonal projection" "self-adjoint idempotent" "closed subspace")
+  (by claude))
+
+;; (by claude)
+(theorem real-symmetric-idempotent-is-projection
+  (type "proposition")
+  (alternate-names "Fourier integrals 1.21")
+  (lookup-keys "orthogonal projection" "symmetric idempotent" "real inner product space")
+  (by claude))
+
+;; (by claude)
 (theorem orthogonal-projection-exists
   (type "theorem")
   (alternate-names "Orthogonal projection theorem" "Fourier integrals 1.12")
@@ -349,7 +363,6 @@
   (lookup-keys "hilbert space" "conjugate linear functional" "representing vector")
   (by claude))
 
-;; CHECK: status partial in the table
 ;; (by claude)
 (theorem orthogonal-projection-idempotent
   (type "proposition")
@@ -635,13 +648,96 @@
   (by claude))
 
 ;; (by claude)
+(theorem pb11-fi-4-18-152
+  (type "proposition")
+  (alternate-names "Fourier integrals 4.18")
+  (lookup-keys "fourier transform" "translated gaussian" "complex symmetric matrix")
+  (by claude))
+
+;; (by claude)
+(theorem pb11-fi-prop-4-21-a
+  (type "proposition")
+  (alternate-names "Fourier integrals 4.21")
+  (lookup-keys "fourier transform" "modulation" "translation" "gaussian kernel")
+  (by claude))
+
+;; (by claude)
+(theorem pb11-fi-prop-4-21-b
+  (type "proposition")
+  (alternate-names "Fourier integrals 4.21")
+  (lookup-keys "fourier transform" "modulation" "translation" "gaussian kernel")
+  (by claude))
+
+;; (by claude)
+(theorem pb11-mgauss-lp-norm-real-eta
+  (type "proposition")
+  (alternate-names "Fourier integrals 4.15")
+  (lookup-keys "l^p norm" "gaussian kernel" "modulation" "translation")
+  (by claude))
+
+;; (by claude)
+(theorem pb11-mgauss-lp-norm
+  (type "corollary")
+  (alternate-names "Fourier integrals 4.20")
+  (lookup-keys "l^p norm" "gaussian kernel" "complex translation")
+  (by claude))
+
+;; (by claude)
+(theorem pb11-fi-cor-4-19
+  (type "corollary")
+  (alternate-names "Fourier integrals 4.19")
+  (lookup-keys "fourier transform" "gaussian kernel" "complex symmetric matrix")
+  (by claude))
+
+;; (by claude)
+(theorem pb11-fi-4-12-inverse
+  (type "proposition")
+  (alternate-names "Gaussian integral" "Fourier integrals 4.12" "Operadores Exercise 7.4")
+  (lookup-keys "gaussian integral" "complex symmetric matrix" "determinant")
+  (by claude))
+
+;; (by claude)
+(theorem pb11-sqrt-det-h-square
+  (type "observation")
+  (alternate-names "Operadores Exercise 7.4")
+  (lookup-keys "square root of the determinant" "complex symmetric matrix" "branch")
+  (by claude))
+
+;; (by claude)
+(theorem pb11-hplus-inverse
+  (type "lemma")
+  (alternate-names )
+  (lookup-keys "inverse matrix" "complex symmetric matrix" "positive definite real part")
+  (by claude))
+
+;; (by claude)
+(theorem pb11-fourier-symmetric-dilation
+  (type "proposition")
+  (alternate-names "Operadores 7.12")
+  (lookup-keys "fourier transform" "dilation" "symmetric matrix")
+  (by claude))
+
+;; (by claude)
+(theorem pb11-fourier-gl-dilation
+  (type "proposition")
+  (alternate-names "Operadores 7.12")
+  (lookup-keys "fourier transform" "linear change of variable" "invertible matrix")
+  (by claude))
+
+;; (by claude)
+(theorem pb11-weighted-plancherel
+  (type "lemma")
+  (alternate-names "Operadores 7.19")
+  (lookup-keys "plancherel" "weighted l^2 norm" "derivatives" "schwartz space")
+  (by claude))
+
+;; (by claude)
 (theorem fourier-gaussian-kernel
   (type "corollary")
   (alternate-names "Fourier integrals 4.19")
   (lookup-keys "fourier transform" "gaussian kernel" "matrix gaussian")
   (by claude))
 
-;; CHECK: status partial in the table
 ;; (by claude)
 (theorem cmg-fi-prop-4-21-a
   (type "proposition")
@@ -828,7 +924,7 @@
   (lookup-keys "positive definite kernel" "integral operator" "positive operator" "eigenvalue")
   (by claude))
 
-;; CHECK: exercise row (Mercer by steps); mercer itself labelled under 3.52; status partial in the table
+;; CHECK: exercise row (Mercer by steps); mercer itself labelled under 3.52
 ;; (by claude)
 (theorem cont-kernel-eigenvector-continuous
   (type "proposition")
@@ -871,6 +967,13 @@
   (lookup-keys "hilbert-schmidt operator" "integral operator" "l2 kernel" "representation by a kernel")
   (by claude))
 
+;; (by claude)
+(theorem l2-kernel-hilbert-schmidt
+  (type "proposition")
+  (alternate-names "Functional analysis 3.40")
+  (lookup-keys "integral operator" "l2 kernel" "hilbert-schmidt operator" "sigma-finite")
+  (by claude))
+
 ;; CHECK: the case of separable L^2(Y), proven by sections; the general statement is cl2-int-op-hilbert-schmidt
 ;; (by claude)
 (theorem cl2-int-op-hilbert-schmidt-separable
@@ -891,6 +994,13 @@
   (type "corollary")
   (alternate-names "Operadores 3.41")
   (lookup-keys "self-adjoint kernel" "spectral expansion" "eigenfunction" "l2")
+  (by claude))
+
+;; (by claude)
+(theorem karhunen-loeve-arbitrary-finite-measure
+  (type "theorem")
+  (alternate-names "Karhunen-Loeve theorem" "Karhunen-Loeve expansion" "Operadores 3.49")
+  (lookup-keys "stochastic process" "covariance" "eigenfunction expansion" "support of a measure")
   (by claude))
 
 ;; (by claude)
@@ -923,6 +1033,13 @@
   (by claude))
 
 ;; (by claude)
+(theorem mercer-l2-convergence-any-measure
+  (type "proposition")
+  (alternate-names "Mercer's theorem" "Operadores 3.23")
+  (lookup-keys "positive definite kernel" "eigenfunction expansion" "l2 convergence")
+  (by claude))
+
+;; (by claude)
 (theorem mercer-l2-convergence-any-rank
   (type "proposition")
   (alternate-names "Mercer's theorem" "Operadores 3.23")
@@ -934,6 +1051,27 @@
   (type "proposition")
   (alternate-names "Mercer's theorem" "Operadores 3.23")
   (lookup-keys "positive definite kernel" "eigenfunction expansion" "l2 convergence" "integral operator")
+  (by claude))
+
+;; (by claude)
+(theorem mercer-arbitrary-finite-measure
+  (type "theorem")
+  (alternate-names "Mercer's theorem" "Operadores 3.52")
+  (lookup-keys "positive definite kernel" "eigenfunction expansion" "uniform convergence" "support of a measure")
+  (by claude))
+
+;; (by claude)
+(theorem mercer-full-support
+  (type "corollary")
+  (alternate-names "Mercer's theorem" "Operadores 3.52")
+  (lookup-keys "positive definite kernel" "eigenfunction expansion" "uniform convergence")
+  (by claude))
+
+;; (by claude)
+(theorem mercer-fails-off-support-unit-interval
+  (type "observation")
+  (alternate-names "Operadores 3.52")
+  (lookup-keys "counterexample" "support of a measure" "eigenfunction expansion")
   (by claude))
 
 ;; CHECK: alternate version of mercer-pd-any-rank; both kept
@@ -1107,6 +1245,13 @@
   (lookup-keys "cutoff function" "compact set" "open set" "smooth")
   (by claude))
 
+;; (by claude)
+(theorem locally-finite-partition-of-unity
+  (type "lemma")
+  (alternate-names "partition of unity" "Operadores 6.4")
+  (lookup-keys "smooth partition of unity" "locally finite" "open cover")
+  (by claude))
+
 ;; CHECK: unnumbered row in the table: no notes number, so no citation name
 ;; (by claude)
 (theorem rn-partition-of-unity
@@ -1131,7 +1276,7 @@
   (lookup-keys "exhaustion by compacts" "open set" "r^n")
   (by claude))
 
-;; CHECK: unnumbered row in the table: no notes number, so no citation name; status partial in the table
+;; CHECK: unnumbered row in the table: no notes number, so no citation name
 ;; (by claude)
 (theorem rn-shell-partition
   (type "lemma")
@@ -1255,7 +1400,13 @@
   (lookup-keys "dirac delta" "support")
   (by claude))
 
-;; CHECK: status partial in the table
+;; (by claude)
+(theorem gen-dirac-sing-support-eq
+  (type "observation")
+  (alternate-names "Operadores Exercise 6.3")
+  (lookup-keys "dirac delta" "singular support" "generalized function")
+  (by claude))
+
 ;; (by claude)
 (theorem gen-dirac-sing-support-sub
   (type "observation")
@@ -1499,7 +1650,13 @@
   (lookup-keys "lebesgue measure" "linear map" "determinant" "change of variables")
   (by claude))
 
-;; CHECK: status partial in the table
+;; (by claude)
+(theorem linear-change-action
+  (type "observation")
+  (alternate-names "Operadores 7.11")
+  (lookup-keys "unitary representation" "general linear group" "change of variable" "l2")
+  (by claude))
+
 ;; (by claude)
 (theorem leb-linear-integral-scaled
   (type "observation")
@@ -1515,7 +1672,7 @@
   (lookup-keys "symmetric matrix" "orthogonal matrix" "diagonalisation")
   (by claude))
 
-;; CHECK: unnumbered row in the table: no notes number, so no citation name; status partial in the table
+;; CHECK: unnumbered row in the table: no notes number, so no citation name
 ;; (by claude)
 (theorem pos-def-eigenvalue-pos
   (type "lemma")
@@ -1618,7 +1775,28 @@
   (lookup-keys "test function" "dense" "l1" "l2")
   (by claude))
 
-;; CHECK: unnumbered row in the table: no notes number, so no citation name; status partial in the table
+;; (by claude)
+(theorem mollifier-l1-family-convergence
+  (type "proposition")
+  (alternate-names "mollifier" "approximate identity")
+  (lookup-keys "convolution" "test function" "l1 convergence")
+  (by claude))
+
+;; (by claude)
+(theorem mollifier-l2-family-convergence
+  (type "proposition")
+  (alternate-names "mollifier" "approximate identity")
+  (lookup-keys "convolution" "test function" "l2 convergence")
+  (by claude))
+
+;; (by claude)
+(theorem convolve-test-fn-loc-smooth
+  (type "proposition")
+  (alternate-names "mollifier" "regularization")
+  (lookup-keys "convolution" "test function" "smooth function" "locally integrable")
+  (by claude))
+
+;; CHECK: unnumbered row in the table: no notes number, so no citation name
 ;; (by claude)
 (theorem convolve-approx-identity-l1
   (type "proposition")
@@ -1663,7 +1841,6 @@
   (lookup-keys "gaussian" "lp" "bounded")
   (by claude))
 
-;; CHECK: status partial in the table
 ;; (by claude)
 (theorem fourier-matrix-gaussian
   (type "observation")
@@ -1671,7 +1848,7 @@
   (lookup-keys "fourier transform" "matrix gaussian")
   (by claude))
 
-;; CHECK: row 7.12(dilations); status partial in the table
+;; CHECK: row 7.12(dilations)
 ;; (by claude)
 (theorem fourier-dilation
   (type "proposition")
@@ -1788,7 +1965,6 @@
   (lookup-keys "positive operator" "self-adjoint operator" "spectrum" "nonnegative")
   (by claude))
 
-;; CHECK: status partial in the table
 ;; (by claude)
 (theorem sb2-weight-power-poly
   (type "lemma")
@@ -1861,7 +2037,14 @@
   (lookup-keys "sobolev space" "test function" "dense")
   (by claude))
 
-;; CHECK: unnumbered row in the table: no notes number, so no citation name; status partial in the table
+;; (by claude)
+(theorem sobolev-h-dual-iff
+  (type "observation")
+  (alternate-names "duality of sobolev spaces" "Operadores 8.14")
+  (lookup-keys "sobolev space" "duality" "pairing")
+  (by claude))
+
+;; CHECK: unnumbered row in the table: no notes number, so no citation name
 ;; (by claude)
 (theorem sobolev-h-pairing-bound
   (type "observation")
@@ -2119,6 +2302,13 @@
   (by claude))
 
 ;; (by claude)
+(theorem fspace-closed-graph
+  (type "theorem")
+  (alternate-names "closed graph theorem" "Topological vector spaces 4.9")
+  (lookup-keys "f-space" "complete metrizable" "closed graph" "continuous linear map")
+  (by claude))
+
+;; (by claude)
 (theorem nvs-closed-graph-theorem
   (type "theorem")
   (alternate-names "closed graph theorem" "Functional analysis 1.69")
@@ -2138,6 +2328,20 @@
   (type "theorem")
   (alternate-names "closed graph theorem" "Functional analysis 1.69")
   (lookup-keys "banach space" "closed graph" "continuous linear map")
+  (by claude))
+
+;; (by claude)
+(theorem fspace-open-mapping
+  (type "theorem")
+  (alternate-names "open mapping theorem" "Banach-Schauder theorem" "Topological vector spaces 4.7")
+  (lookup-keys "f-space" "complete metrizable" "open map" "non-meager range")
+  (by claude))
+
+;; (by claude)
+(theorem fspace-nonmeager
+  (type "observation")
+  (alternate-names "Baire category theorem" "Topological vector spaces 4.8")
+  (lookup-keys "f-space" "complete metrizable" "meager")
   (by claude))
 
 ;; (by claude)
@@ -2185,6 +2389,13 @@
   (by claude))
 
 ;; (by claude)
+(theorem tvs-uniform-boundedness
+  (type "theorem")
+  (alternate-names "Banach-Steinhaus theorem" "uniform boundedness principle" "Topological vector spaces 4.15")
+  (lookup-keys "topological vector space" "equicontinuous" "pointwise bounded" "non-meager")
+  (by claude))
+
+;; (by claude)
 (theorem nvs-banach-steinhaus
   (type "theorem")
   (alternate-names "Banach-Steinhaus theorem" "uniform boundedness principle" "Functional analysis 1.72")
@@ -2228,7 +2439,14 @@
   (lookup-keys "norming functional" "complex normed space" "norm one" "dual norm")
   (by claude))
 
-;; CHECK: status partial in the table
+;; (by claude)
+(theorem separable-pre-hilbert-countable-basis
+  (type "proposition")
+  (alternate-names "Functional analysis 2.1")
+  (lookup-keys "separable" "orthonormal basis" "countable" "pre-hilbert space" "gram-schmidt")
+  (by claude))
+
+;; CHECK: the form for Hilbert spaces; the notes' statement is separable-pre-hilbert-countable-basis
 ;; (by claude)
 (theorem hilbert-separable-iff-countable-basis
   (type "proposition")
@@ -2285,7 +2503,6 @@
   (lookup-keys "hilbert-schmidt operator" "compact operator")
   (by claude))
 
-;; CHECK: status partial in the table
 ;; (by claude)
 (theorem cl2-int-op-norm-bound
   (type "proposition")
@@ -2324,7 +2541,7 @@
   (lookup-keys "seminorm family" "subfamily" "same topology")
   (by claude))
 
-;; CHECK: status partial in the table; notes Example 8.12
+;; CHECK: notes Example 8.12
 ;; (by claude)
 (theorem diff-operator-unif-on-compacta
   (type "theorem")
@@ -2332,7 +2549,6 @@
   (lookup-keys "differential operator" "holomorphic functions" "compact convergence" "continuous")
   (by claude))
 
-;; CHECK: status partial in the table
 ;; (by claude)
 (theorem hilbert-weak-top-tvs
   (type "observation")
@@ -2368,6 +2584,34 @@
   (type "proposition")
   (alternate-names "Functional analysis 8.34")
   (lookup-keys "continuous functions" "frechet space" "locally compact" "compact exhaustion")
+  (by claude))
+
+;; (by claude)
+(theorem weak-star-top-is-seminorm-top
+  (type "observation")
+  (alternate-names "Functional analysis 8.27")
+  (lookup-keys "weak-* topology" "seminorm topology" "dual space")
+  (by claude))
+
+;; (by claude)
+(theorem weak-top-is-bidual-weak-star-trace
+  (type "observation")
+  (alternate-names "Functional analysis 8.27")
+  (lookup-keys "weak topology" "weak-* topology" "bidual" "seminorm topology")
+  (by claude))
+
+;; (by claude)
+(theorem cc-weak-star-top-is-seminorm-top
+  (type "observation")
+  (alternate-names "Functional analysis 8.27")
+  (lookup-keys "weak-* topology" "seminorm topology" "dual space" "complex scalars")
+  (by claude))
+
+;; (by claude)
+(theorem cc-weak-top-is-bidual-weak-star-trace
+  (type "observation")
+  (alternate-names "Functional analysis 8.27")
+  (lookup-keys "weak topology" "weak-* topology" "bidual" "complex scalars")
   (by claude))
 
 ;; CHECK: row 8.34 remark
@@ -4691,6 +4935,34 @@
   (by claude))
 
 ;; (by claude)
+(theorem diff-operator-cont-lin
+  (type "observation")
+  (alternate-names "Functional analysis Exercise 8.12")
+  (lookup-keys "differential operator" "holomorphic coefficients" "uniform convergence on compacta" "continuous linear map")
+  (by claude))
+
+;; (by claude)
+(theorem ck-net-converges-iff
+  (type "proposition")
+  (alternate-names "Topological vector spaces 1.8")
+  (lookup-keys "c^k functions" "seminorms" "uniform convergence on compacta" "derivatives")
+  (by claude))
+
+;; (by claude)
+(theorem ck-complete
+  (type "proposition")
+  (alternate-names "Topological vector spaces 5.2")
+  (lookup-keys "c^k functions" "complete" "seminorms" "cauchy net")
+  (by claude))
+
+;; (by claude)
+(theorem smooth-complete
+  (type "proposition")
+  (alternate-names "Topological vector spaces 5.2")
+  (lookup-keys "smooth functions" "complete" "seminorms" "cauchy net")
+  (by claude))
+
+;; (by claude)
 (theorem cc-hol-fns-closed
   (type "proposition")
   (alternate-names "Complex analysis 5.3")
@@ -6798,6 +7070,13 @@
   (by claude))
 
 ;; (by claude)
+(theorem continuous-extension-iff-cauchy-nets
+  (type "lemma")
+  (alternate-names "Construction of measures 10.14")
+  (lookup-keys "continuous extension" "dense subset" "cauchy net" "pseudometric space")
+  (by claude))
+
+;; (by claude)
 (theorem uniformly-continuous-extension-from-dense
   (type "proposition")
   (alternate-names "Calculus 3.26")
@@ -6830,6 +7109,27 @@
   (type "proposition")
   (alternate-names "Calculus 3.33")
   (lookup-keys "equicontinuous" "pointwise convergence" "uniform convergence" "compact")
+  (by claude))
+
+;; (by claude)
+(theorem ascoli-arzela-compactly-generated
+  (type "theorem")
+  (alternate-names "Arzela-Ascoli theorem" "Ascoli theorem" "Topological vector spaces A.13")
+  (lookup-keys "equicontinuous" "pointwise bounded" "relatively compact" "compactly generated space")
+  (by claude))
+
+;; (by claude)
+(theorem ascoli-arzela-locally-compact
+  (type "theorem")
+  (alternate-names "Arzela-Ascoli theorem" "Ascoli theorem" "Topological vector spaces A.13")
+  (lookup-keys "equicontinuous" "pointwise bounded" "relatively compact" "locally compact space")
+  (by claude))
+
+;; (by claude)
+(theorem ascoli-arzela-metric
+  (type "theorem")
+  (alternate-names "Arzela-Ascoli theorem" "Ascoli theorem" "Topological vector spaces A.13")
+  (lookup-keys "equicontinuous" "pointwise bounded" "relatively compact" "metric space")
   (by claude))
 
 ;; (by claude)
@@ -7262,6 +7562,34 @@
   (by claude))
 
 ;; (by claude)
+(theorem free-submodule-adapted-basis
+  (type "proposition")
+  (alternate-names "Stacked bases theorem" "Galois theory 1.31")
+  (lookup-keys "free module" "submodule" "euclidean domain" "adapted basis")
+  (by claude))
+
+;; (by claude)
+(theorem ccr-8-23
+  (type "proposition")
+  (alternate-names "Stacked bases theorem" "CCR 8.23")
+  (lookup-keys "free module" "submodule" "integers of a valued field" "adapted basis")
+  (by claude))
+
+;; (by claude)
+(theorem ccr-8-25
+  (type "corollary")
+  (alternate-names "CCR 8.25")
+  (lookup-keys "free module" "submodule" "integers of a valued field")
+  (by claude))
+
+;; (by claude)
+(theorem ccr-8-27
+  (type "proposition")
+  (alternate-names "CCR 8.27")
+  (lookup-keys "principal sequence" "uniqueness up to units" "integers of a valued field")
+  (by claude))
+
+;; (by claude)
 (theorem principal-sequence-exists
   (type "proposition")
   (alternate-names "Stacked bases theorem" "Linear algebra 3.44")
@@ -7301,6 +7629,27 @@
   (type "lemma")
   (alternate-names "Linear algebra 3.49")
   (lookup-keys "quotient group" "free abelian group" "cyclic groups")
+  (by claude))
+
+;; (by claude)
+(theorem free-quotient-is-sum-of-cyclic-modules
+  (type "lemma")
+  (alternate-names "Galois theory 1.32")
+  (lookup-keys "free module" "quotient" "cyclic module" "direct sum")
+  (by claude))
+
+;; (by claude)
+(theorem fg-module-is-sum-of-cyclic-modules
+  (type "proposition")
+  (alternate-names "Structure theorem for finitely generated modules" "Galois theory 1.33")
+  (lookup-keys "finitely generated module" "euclidean domain" "cyclic module" "invariant factors" "existence")
+  (by claude))
+
+;; (by claude)
+(theorem fg-module-cyclic-factors-unique
+  (type "proposition")
+  (alternate-names "Structure theorem for finitely generated modules" "Galois theory 1.33")
+  (lookup-keys "finitely generated module" "euclidean domain" "invariant factors" "uniqueness")
   (by claude))
 
 ;; (by claude)
@@ -7887,6 +8236,41 @@
   (by claude))
 
 ;; (by claude)
+(theorem ccr-8-15-printed-order
+  (type "proposition")
+  (alternate-names "Smith normal form" "CCR 8.15")
+  (lookup-keys "integers of a valued field" "matrix" "diagonal form" "elementary operations")
+  (by claude))
+
+;; (by claude)
+(theorem ccr-8-15
+  (type "proposition")
+  (alternate-names "Smith normal form" "CCR 8.15")
+  (lookup-keys "integers of a valued field" "matrix" "diagonal form" "divisibility chain" "elementary operations")
+  (by claude))
+
+;; (by claude)
+(theorem ccr-8-16-printed-order
+  (type "corollary")
+  (alternate-names "Smith normal form" "CCR 8.16")
+  (lookup-keys "integers of a valued field" "matrix" "elementary matrices")
+  (by claude))
+
+;; (by claude)
+(theorem ccr-8-16
+  (type "corollary")
+  (alternate-names "Smith normal form" "CCR 8.16")
+  (lookup-keys "integers of a valued field" "matrix" "divisibility chain" "elementary matrices")
+  (by claude))
+
+;; (by claude)
+(theorem ccr-8-17
+  (type "corollary")
+  (alternate-names "CCR 8.17")
+  (lookup-keys "integers of a valued field" "invertible matrix" "elementary matrices")
+  (by claude))
+
+;; (by claude)
 (theorem smith-normal-form
   (type "proposition")
   (alternate-names "Smith normal form" "Galois theory 1.27")
@@ -7919,6 +8303,41 @@
   (type "observation")
   (alternate-names "Galois theory 1.39")
   (lookup-keys "nilpotent operator" "cyclic vector")
+  (by claude))
+
+;; (by claude)
+(theorem cyclic-decomposition-exists
+  (type "proposition")
+  (alternate-names "cyclic decomposition theorem" "rational canonical form" "Galois theory 1.40")
+  (lookup-keys "linear operator" "cyclic subspace" "annihilating polynomial" "existence")
+  (by claude))
+
+;; (by claude)
+(theorem cyclic-decomposition-unique
+  (type "proposition")
+  (alternate-names "cyclic decomposition theorem" "rational canonical form" "Galois theory 1.40")
+  (lookup-keys "linear operator" "cyclic subspace" "invariant factors" "uniqueness")
+  (by claude))
+
+;; (by claude)
+(theorem minimal-poly-is-last-cyclic-factor
+  (type "corollary")
+  (alternate-names "Galois theory 1.41")
+  (lookup-keys "minimum polynomial" "cyclic decomposition")
+  (by claude))
+
+;; (by claude)
+(theorem char-poly-is-product-of-cyclic-factors
+  (type "corollary")
+  (alternate-names "Galois theory 1.41")
+  (lookup-keys "characteristic polynomial" "cyclic decomposition")
+  (by claude))
+
+;; (by claude)
+(theorem minimal-poly-divides-char-poly
+  (type "corollary")
+  (alternate-names "Galois theory 1.41")
+  (lookup-keys "minimum polynomial" "characteristic polynomial")
   (by claude))
 
 ;; (by claude)

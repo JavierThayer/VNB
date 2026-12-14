@@ -88,8 +88,9 @@ The checks are those that apply to every proof, whoever wrote it.
 \item \texttt{qed} writes a proof certificate
   (Section~\ref{sec:proof-certificate}); a later load installs the
   theorem from it while nothing the certificate depends on has changed.
-\item The nightly exam reruns every proof script, types each recorded
-  proof back in, and rewrites every certificate
+\item The exam reruns the proof scripts, types each recorded proof back
+  in, and rewrites the certificates.  It covers every proof once a week,
+  and every proof outside the slow files each night
   (Section~\ref{sec:vnb-test}).
 \end{itemize}
 These checks all run the model's scripts and helpers.  The next section

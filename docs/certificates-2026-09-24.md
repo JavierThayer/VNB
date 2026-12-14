@@ -244,3 +244,15 @@ way a named unfold does today."
 
 deduction-graphs.scm, primitive-inferences.scm and two rule-checker files are kernel files, so this change
 invalidates every record once. It rides the same exam night as CERT-KEY.
+
+## 2026-12-12: files carried by the weeknight exam
+
+The user's decision: proof files that take over 5 minutes run weekly, everything else nightly. On a weeknight the
+sliced exam installs such a file from its certificates on every slice, if its text, its certificates and the kernel
+hash are those of its last exam run, that run is at most 8 days old, and every record is valid in the tree examined.
+A file that defines, declares, sets a global or proves from a queue is never carried (`second_load_hazard`), since
+a slice may have to load a carried file a second time. The rule and the store are in `exam_carry.py`; load.scm (`exam-slice-carry!`) repeats the test in the image.
+
+- The validity test is the one above, unchanged. Nothing is added to the key.
+- ACCEPTED RISK: the key does not cover the tactics and the kit. A tactic change that breaks a slow file's script is
+  found on the next full night (Sunday UTC, a kernel change, or `--full`), not the next night.

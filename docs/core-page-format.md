@@ -227,6 +227,13 @@ At load end the pages are gzipped (one `gzip` process) and the summary is printe
     ;;   core-replay raised: NAME -- MESSAGE
     ;;   core-replay slowest: NAME SECONDS ...
 
+After a sliced exam that carried slow files (`exam_carry.py`) the merged file ends with
+
+    ;; carried: F file(s), T theorem(s) NOT examined in this exam: ...
+    ;;   carried: FILE (T theorems, last run DATE)
+
+and no line above counts those T theorems; their pages in `core-pages/` are those of their last run.
+
 M counts the pages lowered (proofs that ran through `sp` / `qed` in this load); proofs outside
 `sp` / `qed` (companions, the specializer) are not in M. `vnb-nightly-exam` copies the head lines
 and the refusals into `last-exam.json` (`core_replay`, `kernel_bill`, `kernel_oracles`,

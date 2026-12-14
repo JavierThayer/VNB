@@ -1010,9 +1010,10 @@ accepts records of the prior kernel, whose proofs another slice re-runs.
 The build with \texttt{VNB\_CERTIFIED=strict} that follows re-proves
 nothing and accepts only records that carry the new kernel hash.
 
-The runs that re-execute every proof are the nightly exam
-(Chapter~\ref{ch:checking}), in one load, and the sliced exam, across
-its slices.  A kernel change enters
+The runs that re-execute every proof are the exam in one load and the
+sliced exam of a night that carries no file
+(Section~\ref{sec:vnb-test}).  A sliced exam after a kernel change
+carries no file.  A kernel change enters
 the tree only after such an exam of a tree that contains it has passed
 (\DS{16}).
 

@@ -4,7 +4,20 @@
 #   vnb-nightly-exam-sliced --workers W1,W2,...,WN [--type m7i.large] [--heap 500000]
 #                           [--compare] [--force] [--dry-run] [--no-core-replay] [--reference-from K]
 #                           [--single-worker worker-05] [--single-heap 1200000]
-#                           [--resume RUN-DIR]
+#                           [--resume RUN-DIR] [--full] [--slow SECONDS]
+#
+# WEEKNIGHTS AND FULL NIGHTS (the user, 2026-12-12: long proofs weekly, everything else
+# nightly).  A SLOW file (more than --slow seconds, default 300, of proof time in its last
+# exam run) is CARRIED on a weeknight: every slice installs it from its certificates and no
+# slice runs its proofs, provided its text, its certificates and the kernel are those of its
+# last run, its certificates are valid in tonight's tree and that run is at most 8 days old;
+# otherwise it runs.  Everything runs on a FULL night: an exam that starts on a Sunday (UTC),
+# an exam after a kernel change, --full, and --compare.  A carried file's core pages, scripts
+# and replay verdicts come from ~/mailbox/metrics/exam-slice/carry/, kept from its last run;
+# it is counted apart in the log, last-exam.json (`carried_files', `carried') and the report,
+# never as examined.  ACCEPTED RISK: a certificate does not depend on the tactics, so a tactic
+# change that breaks a slow file's script is seen on the next full night.  The rule and the
+# store: exam_carry.py; the test in the image: load.scm, exam-slice-carry!.
 #
 # The single exam (vnb-nightly-exam) runs every proof of the tree in ONE load: 25229 s on
 # 2026-11-12 (m7i.xlarge, heap 1200000, core replay on) against a 10 h cap, growing with the
@@ -49,13 +62,15 @@ PROVER=/home/ubuntu/prover
 METRICS=/home/ubuntu/mailbox/metrics
 ES=$METRICS/exam-slice
 LOG=$METRICS/nightly-exam.log
-RESUME=""; SINGLE_ON_KC=0; PRIOR_ENV=""; SINGLE_W=worker-05; SINGLE_HEAP=1200000; WORKERS=""; TYPE=m7i.large; HEAP=500000; FORCE=0; DRY=0; COMPARE=0; NOCORE=0; REFK=0
+RESUME=""; SINGLE_ON_KC=0; PRIOR_ENV=""; SINGLE_W=worker-05; SINGLE_HEAP=1200000; WORKERS=""; TYPE=m7i.large; HEAP=500000; FORCE=0; DRY=0; COMPARE=0; NOCORE=0; REFK=0; FULL=0; SLOW=300
 while [ $# -gt 0 ]; do
   case "$1" in
     --workers) WORKERS=$2; shift 2 ;;
     --type) TYPE=$2; shift 2 ;;
     --heap) HEAP=$2; shift 2 ;;
     --force) FORCE=1; shift ;;
+    --full) FULL=1; FORCE=1; shift ;;           # every file runs, the slow ones too
+    --slow) SLOW=$2; shift 2 ;;
     --dry-run) DRY=1; shift ;;
     --compare) COMPARE=1; shift ;;
     --no-core-replay) NOCORE=1; shift ;;
@@ -78,6 +93,7 @@ if [ -n "$RESUME" ]; then
   [ -d "$RESUME" ] || { echo "vnb-nightly-exam-sliced: --resume: no directory $RESUME" >&2; exit 2; }
   RUN=$RESUME; STAMP=${RUN##*/run-}
 fi
+STORE=$ES/carry; CARRIED=$RUN/carried.json
 TAG="sliced"; [ "$COMPARE" = 1 ] && TAG="sliced-compare"
 say() { echo "$(date -u +%FT%TZ) nightly-exam[$TAG]: $*" | tee -a "$LOG"; }
 # ONE EXAM AT A TIME (the user, 2026-11-19): an exam started by hand (a kernel change is
@@ -93,11 +109,14 @@ REPORT=/home/ubuntu/notes/exam-report.txt; [ "$COMPARE" = 1 ] && REPORT=$ES/repo
 LOG0=$( [ -f "$LOG" ] && wc -l < "$LOG" || echo 0 )
 CORE=""
 record() { # record OUTCOME DETAIL -- the same json fields as vnb-nightly-exam, plus sliced:N
-  python3 - "$LAST" "$1" "$2" "$TREE" "$WORKERS" "$CORE" "$N" <<'PY'
-import json, sys, datetime
-p, outcome, detail, tree, worker, core, n = sys.argv[1:8]
+  python3 - "$LAST" "$1" "$2" "$TREE" "$WORKERS" "$CORE" "$N" "$CARRIED" "${NIGHT:-}" <<'PY'
+import json, os, sys, datetime
+p, outcome, detail, tree, worker, core, n, carried, night = sys.argv[1:10]
 d = {"ts": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "outcome": outcome,
-     "detail": detail, "tree": tree, "worker": worker, "sliced": int(n)}
+     "detail": detail, "tree": tree, "worker": worker, "sliced": int(n), "night": night}
+# the files this exam did not run (exam-slice-merge.py --carry-result): how many, which, and
+# the date of the last run of each
+if os.path.exists(carried): d.update(json.load(open(carried)))
 for line in core.splitlines():
     for key, field in ((";; core-replay:", "core_replay"), (";; kernel-bill:", "kernel_bill"),
                        (";; kernel-oracles:", "kernel_oracles"), (";; core-lowering:", "core_lowering")):
@@ -108,7 +127,17 @@ json.dump(d, open(p, "w"))
 PY
   { echo "Nightly exam report ($N slices$([ "$COMPARE" = 1 ] && echo ', COMPARE run')) -- $(date -u '+%F %H:%M') UTC"
     echo; echo "OUTCOME: $1"; echo "DETAIL:  $2"
-    echo "TREE:    ${TREE:-?}    WORKERS: $WORKERS ($TYPE, heap $HEAP)"; echo
+    echo "TREE:    ${TREE:-?}    WORKERS: $WORKERS ($TYPE, heap $HEAP)"
+    echo "NIGHT:   ${NIGHT:-?}"; echo
+    [ -f "$CARRIED" ] && python3 - "$CARRIED" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+if d['carried_files']:
+    print('NOT RUN IN THIS EXAM: %d slow file(s), %d theorems, installed from the certificates of their last run:' % (d['carried_files'], d['carried_theorems']))
+    for c in d['carried']: print('  %s  %s  (%d theorems)' % (c['last_run'], c['file'], c['theorems']))
+else: print('Every proof file ran in this exam.')
+print()
+PY
     if [ -n "$CORE" ]; then
       echo "Core replay (warn-only; merged core-pages/SUMMARY.txt):"
       echo "$CORE" | grep -E '^;; (core-replay|kernel-bill|kernel-oracles):|^;;   (core-replay refused|core-replay raised|kernel-bill differs|kernel-oracles differ):' | head -60 | sed 's/^/  /'; echo
@@ -127,9 +156,12 @@ stop_workers() {
 trap stop_workers EXIT
 cd "$PROVER" || exit 2
 TREE="$(git rev-parse --short HEAD 2>/dev/null)+$(git diff HEAD 2>/dev/null | md5sum | cut -c1-8)"
+NIGHTARGS=(--now "$STAMP"); [ "$FULL" = 1 ] && NIGHTARGS+=(--full); [ "$COMPARE" = 1 ] && NIGHTARGS+=(--compare)
+NIGHT=$(python3 "$PROVER/exam_carry.py" night "${NIGHTARGS[@]}") || { say "FAIL: exam_carry.py night"; exit 2; }
 if [ "$FORCE" = 0 ] && [ "$COMPARE" = 0 ] && [ -f "$LAST" ]; then
   prev=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("tree",""), d.get("outcome",""))' "$LAST")
-  if [ "$prev" = "$TREE passed" ]; then say "skip: tree $TREE already passed"; record skipped "tree unchanged since the last passed exam"; exit 0; fi
+  # a full night skips only a tree whose last exam ran every file
+  if [ "$prev" = "$TREE passed" ] && python3 "$PROVER/exam_carry.py" skip-ok --last "$LAST" --night "$NIGHT"; then say "skip: tree $TREE already passed"; record skipped "tree unchanged since the last passed exam"; exit 0; fi
 fi
 # ---- 0. the kernel hash (certificates.scm, cert-kernel-hash): md5 of "f:md5;" over the key files
 KH=$(python3 - "$PROVER" <<'PY'
@@ -163,6 +195,7 @@ if [ -z "$KH" ] || [ "$KH" != "$STORE_KH" ]; then
   # night, and the strict build passes only if every merged record carries the new hash.
   say "kernel change: tree $KH, certificate store $STORE_KH -- each slice installs the files outside it from the prior kernel's certificates"
   PRIOR_ENV="VNB_CERT_PRIOR_KERNEL=$STORE_KH"
+  NIGHT=$(python3 "$PROVER/exam_carry.py" night "${NIGHTARGS[@]}" --kernel-change)
 fi
 pull_slice() { # pull_slice K WORKER PORT [SUBDIR ...]  (default: certificates core-pages exam-slice reference)
   local k=$1 w=$2 port=$3 d=$RUN/slice-$1 KEY=~/.ssh/vnb-secondary
@@ -207,6 +240,7 @@ space_check() { # space_check NEED_GB WHERE
 
 if [ -n "$RESUME" ]; then
 # ---- resume: wake the workers, read the slices' rows back, go to step 4
+  [ -f "$RUN/carry.json" ] && NIGHT=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["night"])' "$RUN/carry.json")
   say "resume $RUN from step 4 on $WORKERS"
   for k in $(seq 1 $N); do
     [ -f "$RUN/slice-$k.out" ] && grep -q '"band_replaced":true' "$RUN/slice-$k.out" \
@@ -234,7 +268,8 @@ else
 mkdir -p "$RUN"
 PLAN=$RUN/plan.tsv
 TIMES=$(ls -t "$ES"/times/*.tsv 2>/dev/null | head -$((4*N)) | tac | sed 's/^/--times /' | tr '\n' ' ')
-python3 "$PROVER/exam-slice-plan.py" --tree "$PROVER" --n "$N" --out "$PLAN" $TIMES --report > "$RUN/plan.report" 2>&1 \
+python3 "$PROVER/exam-slice-plan.py" --tree "$PROVER" --n "$N" --out "$PLAN" $TIMES --report \
+    --carry-store "$STORE" --kernel "$KH" --now "$STAMP" --night "$NIGHT" --threshold "$SLOW" --carry-out "$RUN/carry.json" > "$RUN/plan.report" 2>&1 \
   || { say "FAIL: exam-slice-plan.py"; cat "$RUN/plan.report" >> "$LOG"; record failed "plan"; exit 2; }
 say "start: tree $TREE, $N slices on $WORKERS ($TYPE if absent, heap $HEAP); $(head -1 "$PLAN" | sed 's/^# //')"
 sed 's/^/    /' "$RUN/plan.report" | tee -a "$LOG"
@@ -276,7 +311,7 @@ slice_up() { # slice_up K WORKER -> prints "JOB <id>" or "FAIL <why>"
   local freek; freek=$(capataz run "$w" --json --user ubuntu "df -Pk / | awk 'NR==2{print \$4}'" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("stdout","").strip())' 2>/dev/null)
   [ -n "$freek" ] && [ "$freek" -ge 3145728 ] || { echo "FAIL disk: ${freek:-?} KB free on $w (need 3 GB)"; return; }
   local book=""; [ "$REFK" != 0 ] && [ "$k" = "$REFK" ] && book="VNB_WRITE_BOOK=1"
-  local script="cd $PROVER && VNB_TIME_LOAD=1 VNB_HOST=$w VNB_CERTIFIED=on VNB_EXAM_SLICE=$k/$N VNB_EXAM_SLICE_PLAN=/home/ubuntu/exam-slice-plan/plan.tsv $CORE_ENV $PRIOR_ENV $book VNB_BUILD_HEAP=$HEAP ./prover --build-band"
+  local script="cd $PROVER && VNB_TIME_LOAD=1 VNB_HOST=$w VNB_CERTIFIED=on VNB_EXAM_SLICE=$k/$N VNB_EXAM_SLICE_PLAN=/home/ubuntu/exam-slice-plan/plan.tsv VNB_EXAM_SLOW_MS=$((SLOW * 1000)) $CORE_ENV $PRIOR_ENV $book VNB_BUILD_HEAP=$HEAP ./prover --build-band"
   local job
   job=$(capataz run "$w" --detach --json --user ubuntu --job-name band "$script" | python3 -c 'import json,sys; print(json.load(sys.stdin)["job"])' 2>/dev/null)
   [ -n "$job" ] && echo "JOB $job" || echo "FAIL detach"
@@ -385,7 +420,8 @@ else
   DEST=$PROVER
 fi
 SL=""; for k in $(seq 1 $N); do SL="$SL $RUN/slice-$k"; done
-if ! python3 "$PROVER/exam-slice-merge.py" --dest "$DEST" --reference-from "$REFK" --scripts-out "$RUN/scripts.sexp" $SL > "$RUN/merge.out" 2>&1; then
+CARRYARGS=(); [ -f "$RUN/carry.json" ] && CARRYARGS=(--carry "$RUN/carry.json" --carry-store "$STORE" --carry-result "$CARRIED")
+if ! python3 "$PROVER/exam-slice-merge.py" "${CARRYARGS[@]}" --dest "$DEST" --reference-from "$REFK" --scripts-out "$RUN/scripts.sexp" $SL > "$RUN/merge.out" 2>&1; then
   say "FAIL: merge: $(tail -1 "$RUN/merge.out")"; record failed "merge"; exit 1
 fi
 sed 's/^/    /' "$RUN/merge.out" | tee -a "$LOG"
@@ -446,6 +482,12 @@ if [ "$COMPARE" = 0 ]; then
   else say "FAIL: vnb-band-pull (rerun: vnb-band-pull $W1 --band-only)"; record failed "pull"; exit 2; fi
   (cd "$PROVER/docs" && timeout 1800 nice make library-book > /dev/null 2>&1) && say "typeset docs/library-book.pdf" || say "WARN: make library-book failed"
   (cd "$PROVER/docs" && timeout 1800 nice make major-theorems > /dev/null 2>&1) && say "typeset docs/major-theorems.pdf" || say "WARN: make major-theorems failed"
+fi
+# the products of tonight's slow files, for the nights that carry them
+if [ "$COMPARE" = 0 ]; then
+  if python3 "$PROVER/exam_carry.py" update --run "$RUN" --store "$STORE" --threshold "$SLOW" $SL > "$RUN/carry-update.out" 2>&1; then
+    sed 's/^/    /' "$RUN/carry-update.out" | tee -a "$LOG"
+  else say "WARN: exam_carry.py update: $(tail -1 "$RUN/carry-update.out"); the slow files run again next time"; fi
 fi
 stop_workers
 record passed "$summary; $sline"

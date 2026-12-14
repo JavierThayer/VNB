@@ -137,7 +137,8 @@ cd "$PROVER" || exit 2
 TREE="$(git rev-parse --short HEAD 2>/dev/null)+$(git diff HEAD 2>/dev/null | md5sum | cut -c1-8)"
 if [ "$FORCE" = 0 ] && [ -f "$LAST" ]; then
   prev=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("tree",""), d.get("outcome",""))' "$LAST")
-  if [ "$prev" = "$TREE passed" ]; then
+  # a sliced weeknight that carried slow files (exam_carry.py) did not run every proof: no skip
+  if [ "$prev" = "$TREE passed" ] && python3 "$PROVER/exam_carry.py" skip-ok --last "$LAST" --night full; then
     say "skip: tree $TREE already passed the exam of $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["ts"])' "$LAST")"
     report skipped "tree unchanged since the last passed exam"
     exit 0

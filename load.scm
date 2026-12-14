@@ -2331,6 +2331,7 @@
     "theorem-library/spans-transport-proof"
     ;; RAKE-ASM-B4 (2026-10-12): submodule-of-free-is-free proven (Smith normal form route).
     "theorem-library/rake-asm-b4"
+    "theorem-library/partial-b7-chain"    ; PARTIAL-B7 2026-12-13
     ;; LA-Z2 (2026-10-23): GL_n acts freely and transitively on free generating sequences (3.43), the norm of a
     ;; submodule is independent of the bases (3.45), uniqueness of the diagonal normal form (3.36) and of the
     ;; principal sequence (3.48).
@@ -2369,6 +2370,7 @@
     "structure-library/gal-op-vocab"    ; WAVE 2026-10-26/27: galois/gal-op-vocab.scm
     "theorem-library/gal-op"    ; WAVE 2026-10-26/27: galois/gal-op.scm
     "structure-library/gal-ch-vocab"    ; WAVE 2026-10-26/27: galois/gal-ch-vocab.scm
+    "structure-library/partial-b7-vocab"    ; PARTIAL-B7 2026-12-13
     "theorem-library/gal-op2"    ; WAVE 2026-10-26/27: galois/gal-op2.scm
     "theorem-library/rr-mul-le-cancel"    ; WAVE 2026-10-26/27: lemmas moved out of primitive-uniform-limit (library gate)
     ;; (structure-library/extreme-value -- the CCINT def-functoid -- MOVED UP 2026-09-20,
@@ -2870,6 +2872,7 @@
     "theorem-library/la-z4-unique"
     "theorem-library/la-z5-norm"
     "theorem-library/la-z5-zzmod"
+    "theorem-library/partial-b7-module"    ; PARTIAL-B7 2026-12-13
     "theorem-library/la-z5-dsumcard"
     "theorem-library/la-z5-card52"
     ;; rake batch 5c (2026-09-18): completion-is-metric-space
@@ -4119,6 +4122,7 @@
     "theorem-library/jordan-decomposition"    ; WAVE-2 2026-10-30: mf/mf-jordan.scm + mf/mf-tv.scm
     "theorem-library/rr-square-facts"    ; WAVE 2026-11-09/10: 
     "theorem-library/ba-bh"    ; WAVE 2026-11-09/10: babh-1109/ba-bh.scm
+    "theorem-library/partial-b9b-projection"    ; PARTIAL-B9b 2026-12-13
     "theorem-library/ba-bh2"    ; WAVE 2026-11-09/10: babh2-1109/ba-bh2.scm
     "theorem-library/hilbert-separable"    ; WAVE 2026-11-09/10: baonb2-1109/bo2-sep.scm
     "theorem-library/complex-measure-laws"    ; WAVE-2 2026-10-30: mf/mf-c1.scm + mf/mf-c2.scm + mf/mf-c3.scm + mf/mf-c4.scm
@@ -4613,6 +4617,7 @@
     ;; proved, modulo 0.
     "structure-library/functoriality"
     "theorem-library/gal-ch"    ; WAVE 2026-10-26/27: galois/gal-ch.scm
+    "theorem-library/partial-b7-op"    ; PARTIAL-B7 2026-12-13
     "theorem-library/l2-families"    ; WAVE 2026-11-09/10: baonb2-1109/bo2-l2a.scm
     "theorem-library/family-nn-enum"    ; WAVE 2026-11-17: ba1117trace/family-nn-enum.scm
     "theorem-library/sums-to-algebra"    ; WAVE 2026-11-09/10: baonb3-1109/b3-sums.scm
@@ -4677,6 +4682,8 @@
     "theorem-library/wot-compact"    ; WAVE 2026-11-17: ba1117trace/wot-compact.scm
     "theorem-library/ccr4e-unif0"    ; WAVE 2026-11-11: ccr1111/ccr4e-unif0.scm
     "theorem-library/partial-b3-zk"    ; PARTIAL-B3
+    "theorem-library/partial-b7-zk"    ; PARTIAL-B7 2026-12-13
+    "theorem-library/partial-b7-sorted"    ; PARTIAL-B7 2026-12-13
     "theorem-library/poly-eval-mul"    ; WAVE 2026-11-11: ccr1111b/poly-eval-mul.scm
     "structure-library/ccr4f-vocab"    ; WAVE 2026-11-11: ccr1111b/ccr4f-vocab.scm
     "theorem-library/ccr4f-digits"    ; WAVE 2026-11-11: ccr1111b/ccr4f-digits.scm
@@ -4742,6 +4749,7 @@
     "theorem-library/cg-orth2"    ; WIRE-1130 2026-11-30: CG-ORTH, scratchpad/cgorth/cg-orth2.scm
     "structure-library/padded-onb-vocab"    ; WIRE-1130 2026-11-30: CHART, scratchpad/chart/final/padded-onb-vocab.scm
     "theorem-library/padded-onb"    ; WIRE-1130 2026-11-30: CHART, scratchpad/chart/final/padded-onb.scm
+    "theorem-library/partial-b9b-separable"    ; PARTIAL-B9b 2026-12-13
     "theorem-library/padded-onb2"    ; WIRE-1130 2026-11-30: CHART, scratchpad/chart/final/padded-onb2.scm
     "theorem-library/cg-char-dim"    ; WIRE-1130 2026-11-30: CHART, scratchpad/chart/final/cg-char-dim.scm
     "structure-library/cg-pw-vocab"    ; WIRE-1130 2026-11-30: CG-PW, scratchpad/cgpw/final/cg-pw-vocab.scm
@@ -4871,6 +4879,7 @@
     "theorem-library/fp2-part2"    ; FT3 2026-12-07: FT-PART2, scratchpad/ft/part2/fp2-part2.scm
     "structure-library/do1-vocab"    ; FT3 2026-12-07: DO-1, scratchpad/ft/do1/do1-vocab.scm
     "theorem-library/do1-diffop"    ; FT3 2026-12-07: DO-1, scratchpad/ft/do1/do1-diffop.scm
+    "theorem-library/partial-b12-lfpu"    ; PARTIAL-B12 2026-12-13
     "theorem-library/d1b-diffop"    ; FT3 2026-12-07: DO-1B, scratchpad/ft/do1b/d1b-diffop.scm
     "structure-library/fli-vocab"    ; FT3 2026-12-07: FT-LIN, scratchpad/ft/lin/fli-vocab.scm
     "structure-library/fmg-gvocab"    ; FT3 2026-12-07: FT-MGAUSS, scratchpad/ft/mgauss/final/fmg-gvocab.scm
@@ -4901,6 +4910,7 @@
     "theorem-library/fd4-test"    ; FT3 2026-12-07: FT-DENSE4, scratchpad/ft/dense4/fd4-test.scm
     "theorem-library/fd4-fl"    ; FT3 2026-12-07: FT-DENSE4, scratchpad/ft/dense4/fd4-fl.scm
     "theorem-library/fd4-gfl"    ; FT3 2026-12-07: FT-DENSE4, scratchpad/ft/dense4/fd4-gfl.scm
+    "theorem-library/partial-b12-dirac"    ; PARTIAL-B12 2026-12-13
     "structure-library/fd5-vocab"    ; FT3 2026-12-07: FT-DENSE5, scratchpad/ft/dense5/fd5-vocab.scm
     "theorem-library/fd5-dense"    ; FT3 2026-12-07: FT-DENSE5, scratchpad/ft/dense5/fd5-dense.scm
     "structure-library/fdi-vocab"    ; FT3 2026-12-07: FT-DIFFINT, scratchpad/ft/diffint/fdi-vocab.scm
@@ -5015,7 +5025,10 @@
     "theorem-library/loc1-frechet"    ; INTEG-1211 LOC-1
     "theorem-library/partial-b2a-tvsa16"    ; PARTIAL-B2a 2026-12-12
     "theorem-library/loc1-diffop"    ; INTEG-1211 LOC-1
+    "theorem-library/partial-b12-diffop"    ; PARTIAL-B12 2026-12-13
     "theorem-library/sch-cont"    ; INTEG-1211 SCH-CONT
+    "structure-library/pb15-vocab"    ; PARTIAL-B15 2026-12-13
+    "theorem-library/partial-b15-ckspaces"    ; PARTIAL-B15 2026-12-13
     "theorem-library/th8-ops"    ; INTEG-1211 SC-OPS
     "structure-library/sc-hb-vocab"    ; INTEG-1211 SC-HB
     "theorem-library/sc-hb"    ; INTEG-1211 SC-HB (twin cc-normed-field-nontrivially-valued retired -> cc-nontrivially-valued)
@@ -5026,10 +5039,13 @@
     "structure-library/sob1a-vocab"    ; INTEG-1211 SOB-1A
     "theorem-library/sob1a-sobolev"    ; INTEG-1211 SOB-1A
     "theorem-library/sob1b-glue"    ; INTEG-1211 SOB-1B (SOB-1D converted copy)
+    "theorem-library/partial-b12-mollify"    ; PARTIAL-B12 2026-12-13
     "theorem-library/sob1b-density"    ; INTEG-1211 SOB-1B (SOB-1D converted copy)
     "theorem-library/partial-b2b-fderiv"    ; PARTIAL-B2b 2026-12-12
     "theorem-library/partial-b2b-mercer"    ; PARTIAL-B2b 2026-12-12
     "theorem-library/partial-b2b2-mercer"    ; PARTIAL-B2b2: th-main 3.23 (b), (e), any rank
+    "theorem-library/partial-b2b2-mercer-pd"    ; PARTIAL-B2b2 2026-12-13
+    "theorem-library/partial-b2b2-mercer-supp"    ; PARTIAL-B2b2 2026-12-13
     "structure-library/sob1c-vocab"    ; INTEG-1211 SOB-1C
     "theorem-library/sob1c-glue"    ; INTEG-1211 SOB-1C (SOB-1D converted copy)
     "theorem-library/sob1c-sobolev"    ; INTEG-1211 SOB-1C (SOB-1D converted copy)
@@ -5038,6 +5054,7 @@
     "theorem-library/sob1d-sobolev"    ; INTEG-1211 SOB-1D
     "theorem-library/kl-hs-surjective-d"    ; KL-HS4F: th-main 3.40 (iv)
     "theorem-library/kl-hs-sigma-finite"    ; KL-HS4F 2026-12-13: th-main 3.40, 3.41 without separability
+    "theorem-library/partial-b9b-kernel-op"    ; PARTIAL-B9b 2026-12-13
     "theorem-library/kl-hs-sigma-finite-b"    ; KL-HS4F 2026-12-13: th-main 3.40, 3.41 without separability
     "theorem-library/kl-hs-sigma-finite-c"    ; KL-HS4F 2026-12-13: th-main 3.40, 3.41 without separability
     "theorem-library/kl-hs-sigma-finite-d"    ; KL-HS4F 2026-12-13: th-main 3.40, 3.41 without separability
@@ -5045,6 +5062,8 @@
     "structure-library/sob2-vocab"    ; SOB-2 2026-12-12
     "theorem-library/sob2-sobolev"    ; SOB-2 2026-12-12
     "theorem-library/sob2b-sobolev"    ; SOB-2B 2026-12-13: th-main 8.15, 8.16
+    "theorem-library/partial-b9b-linear-change"    ; PARTIAL-B9b 2026-12-13
+    "theorem-library/partial-b9b-sobolev"    ; PARTIAL-B9b 2026-12-13
     "structure-library/sob-4a-vocab"    ; SOB-4A
     "theorem-library/sob-4a-sobolev"    ; SOB-4A: Rellich, th-main Thm 8.20
     "structure-library/sob3-vocab"    ; SOB-3: ITER-PARTIAL, CBK-FNS, CBK-NORM, CBK-SPACE
@@ -5055,7 +5074,15 @@
     "theorem-library/cg-pw4"    ; 2026-12-12 CG-PW4: Peter-Weyl 2.7 in full
     "theorem-library/cg-pw5"    ; 2026-12-12 CG-PW5: 2.7 as a Hilbert sum family, 3.1, 3.4
     "theorem-library/cg-char"    ; 2026-12-12 CG-CHAR: Schur 3.15, 3.17, orthogonality, characters 3.14, 3.16
+    "theorem-library/partial-b11-hplus"    ; PARTIAL-B11 2026-12-13
+    "theorem-library/partial-b11-weighted"    ; PARTIAL-B11 2026-12-13
     "theorem-library/cg-partial"    ; 2026-12-12 CG-PARTIAL: TOP-CLOSURE laws, CG 1.13, CG 5.7, FA 8.36
+    "theorem-library/partial-b13-weak"    ; PARTIAL-B13 2026-12-13
+    "structure-library/partial-b13-vocab"    ; PARTIAL-B13 2026-12-13
+    "theorem-library/partial-b13-nets"    ; PARTIAL-B13 2026-12-13
+    "theorem-library/partial-b13-ascoli"    ; PARTIAL-B13 2026-12-13
+    "structure-library/pb14-vocab"    ; PARTIAL-B14 2026-12-13
+    "theorem-library/partial-b14-fspaces"    ; PARTIAL-B14 2026-12-13
     "theorem-library/integ-1213-segment"    ; INTEG-1213: CG 5.36 in the notes' form
     "theorem-library/integ-1213-norming"    ; INTEG-1213: FA 1.76, real and complex
     ;; page-audit -- the gate on the PRINTED PAGE.  Reads *proof-script-table*
@@ -5562,7 +5589,19 @@
 ;;;
 ;;; At load end (exam-slice-load-end!) the slice writes VNB_EXAM_SLICE_OUT (default
 ;;; <tree>/exam-slice/): manifest.tsv, one row per contained proof file loaded:
-;;; FILE, slice, mode (off|on), CPU ms, proofs run, theorems certified.
+;;; FILE, slice, mode (off|on|carried), CPU ms, proofs run, theorems certified, the
+;;; MD5 of the source text, a note.
+;;;
+;;; THE CARRIED FILES (2026-12-12, the user: long proofs weekly, everything else
+;;; nightly; exam_carry.py has the rule).  A plan line
+;;; `K<TAB>FILE<TAB>carry<TAB>SOURCE-MD5<TAB>CERTIFICATE-MD5' says that FILE, whose
+;;; proofs are long, may be installed from its certificates on EVERY slice, its
+;;; proofs not run.  Each slice decides again in its own image (exam-slice-carry!):
+;;; the two MD5s must be these, every record must carry this tree's kernel hash and
+;;; every hash it records must be the one this image has; then the file is loaded in
+;;; ON mode, where certificates.scm applies its own validity test to each record.
+;;; If a test fails, or a proof of the file had to run, the file is examined (off)
+;;; by slice K as on any night.  Never reported as examined: the row says `carried'.
 (define *exam-slice*
   (let ((v (get-environment-variable "VNB_EXAM_SLICE")))
     (and v (not (string-null? v))
@@ -5579,6 +5618,7 @@
     (error "VNB_EXAM_SLICE wants VNB_CERTIFIED=on (the files outside the slice are certified), not"
            (get-environment-variable "VNB_CERTIFIED")))
 
+(define *exam-slice-carry* (make-equal-hash-table))   ; file -> (source-md5 certificate-md5)
 (define *exam-slice-plan*                    ; file -> slice
   (let ((t (make-equal-hash-table))
         (p (get-environment-variable "VNB_EXAM_SLICE_PLAN")))
@@ -5590,10 +5630,16 @@
                 (if (not (eof-object? line))
                     (let ((tab (string-search-forward "\t" line 0)))
                       (if (and tab (> (string-length line) 0) (not (char=? (string-ref line 0) #\#)))
-                          (let ((k (string->number (substring line 0 tab)))
-                                (f (substring line (+ tab 1) (string-length line))))
+                          (let* ((k (string->number (substring line 0 tab)))
+                                 (fields (burst-string (substring line (+ tab 1) (string-length line))
+                                                       #\tab #f))
+                                 (f (car fields)))
                             (if (not (and k (exact-nonnegative-integer? k) (<= 1 k (cdr *exam-slice*))))
                                 (error "VNB_EXAM_SLICE_PLAN: bad slice number on line" line))
+                            (if (pair? (cdr fields))
+                                (if (and (= (length fields) 4) (string=? (cadr fields) "carry"))
+                                    (hash-table-set! *exam-slice-carry* f (cddr fields))
+                                    (error "VNB_EXAM_SLICE_PLAN: bad line" line)))
                             (hash-table-set! t f k)))
                       (loop))))))))
     (if (and *exam-slice* (null? (hash-table-keys t)))
@@ -5609,13 +5655,75 @@
         (loop (+ i 1) (modulo (+ (* h 31) (char->integer (string-ref f i))) 1000003)))))
 
 (define *exam-slice-unplanned* '())          ; files placed by hash, newest first
-(define *exam-slice-rows* '())               ; (file slice mode ms proven certified), newest first
+(define *exam-slice-rows* '())               ; (file slice mode ms proven certified md5 note), newest first
 
 (define (exam-slice-of f)
   (or (hash-table-ref/default *exam-slice-plan* f #f)
       (begin (if (not (member f *exam-slice-unplanned*))
                  (set! *exam-slice-unplanned* (cons f *exam-slice-unplanned*)))
              (+ 1 (modulo (exam-slice--hash f) (cdr *exam-slice*))))))
+
+(define (exam-slice--md5 path)
+  (if (file-exists? path) (cert--hex (md5-file path)) "absent"))
+
+;;; Why the file F, planned as carried, must run after all, or #f.  A recorded name
+;;; that does not exist yet ("-": a definition or a theorem of F itself) is left to
+;;; certificates.scm, which tests every record when its `sp' is reached.
+(define (exam-slice--carry-refusal f)
+  (let ((want (hash-table-ref/default *exam-slice-carry* f #f))
+        (stale (lambda (rec key hash-of)
+                 (find-first (lambda (p) (let ((h (hash-of (car p))))
+                                           (not (or (equal? h (cdr p)) (equal? h "-")))))
+                             (cert-rec-field rec key)))))
+    (cond ((not (string=? (exam-slice--md5 (string-append *prover-dir* f ".scm")) (car want)))
+           "the source is not the planned one")
+          ((not (string=? (exam-slice--md5 (cert-path f)) (cadr want)))
+           "the certificates are not the planned ones")
+          (else
+           (let ((store (cert-read-file f)))
+             (if (or (not store) (null? (cdr store)))
+                 "its certificates cannot be read"
+                 (let loop ((rs (cdr store)))
+                   (if (null? rs)
+                       #f
+                       (let ((r (car rs)))
+                         (cond ((not (equal? (cert-rec-field1 r 'kernel) (cert-kernel-hash)))
+                                "kernel changed")
+                               ((or (stale r 'cites cert-name-hash)
+                                    (stale r 'defs cert-def-hash)
+                                    (stale r 'uses cert-use-hash))
+                                => (lambda (p)
+                                     (string-append "certificate of " (symbol->string (cert-rec-name r))
+                                                    " not valid: " (symbol->string (car p)) " changed")))
+                               (else (loop (cdr rs)))))))))))))
+
+;;; Load the planned-as-carried F.  -> (MODE . NOTE): (carried . ""), or the mode the
+;;; file was loaded in and why it was not carried.  RUN loads F in a given mode.
+(define (exam-slice-carry! f mine? run)
+  (let ((why (exam-slice--carry-refusal f)))
+    (if why
+        (begin (run (if mine? 'off #f)) (cons (if mine? 'off 'on) why))
+        (let ((before (hash-table-copy *theorem-table*))
+              (snap (cert--snapshot))
+              (p0 *cert-session-proven*)
+              (b0 *cert-fallbacks*)
+              (v0 *view-typing-pending*)                ; a (view-typing-flush!) of the file empties it
+              (l0 *k9-skip-links*))                     ; (dk-skip-links!) at the top of the file sets it
+          (run #f)
+          (cond ((not (eq? b0 *cert-fallbacks*))        ; certificates.scm has already reloaded it in off mode
+                 (cons (if mine? 'off 'on) "its certificates could not be loaded"))
+                ((= p0 *cert-session-proven*) (cons 'carried ""))
+                (mine?
+                 (let ((gone (cert--retract-new! before)))
+                   (cert--restore! snap)
+                   (set! *view-typing-pending* v0)
+                   (set! *k9-skip-links* l0)
+                   (run 'off)
+                   (let ((lost (filter (lambda (n) (not (hash-table-ref/default *theorem-table* n #f))) gone)))
+                     (if (pair? lost)
+                         (error "exam-slice: the second load of this file did not install what the first did:" f lost))))
+                 (cons 'off "a proof of it had to run"))
+                (else (cons 'on "a proof of it had to run")))))))
 
 ;;; Called by prover-load--file for a contained proof file.  THUNK loads it.
 (define (exam-slice-load f thunk)
@@ -5625,15 +5733,43 @@
              (mine? (= k (car *exam-slice*)))
              (p0 *cert-session-proven*)
              (c0 *cert-session-certified*)
-             (t0 (runtime)))
-        (fluid-let ((*cert-mode-override* (if mine? 'off #f)))
-          (thunk))
+             (t0 (runtime))
+             (run (lambda (mode) (fluid-let ((*cert-mode-override* mode)) (thunk))))
+             (how (if (hash-table-ref/default *exam-slice-carry* f #f)
+                      (exam-slice-carry! f mine? run)
+                      (begin (run (if mine? 'off #f)) (cons (if mine? 'off 'on) ""))))
+             (ms (round->exact (* 1000 (- (runtime) t0)))))
+        (if (not (string-null? (cdr how)))
+            (begin (display ";; exam-slice: ") (display f)
+                   (display " was planned as carried and is not -- ") (display (cdr how)) (newline)))
+        (if (and (eq? (car how) 'off) *exam-slice-slow-ms* (> ms *exam-slice-slow-ms*))
+            (set! *exam-slice-slow* (cons f *exam-slice-slow*)))
         (set! *exam-slice-rows*
-              (cons (list f k (if mine? 'off 'on)
-                          (round->exact (* 1000 (- (runtime) t0)))
+              (cons (list f k (car how) ms
                           (- *cert-session-proven* p0)
-                          (- *cert-session-certified* c0))
+                          (- *cert-session-certified* c0)
+                          (exam-slice--md5 (string-append *prover-dir* f ".scm"))
+                          (cdr how))
                     *exam-slice-rows*)))))
+
+;;; VNB_EXAM_SLOW_MS=N: the files of this slice that ran longer than N ms.  Their scripts,
+;;; of every theorem, go to slow-scripts.sexp: what the next exams need of a carried file
+;;; beside its core pages (exam_carry.py keeps them).
+(define *exam-slice-slow-ms*
+  (let ((v (get-environment-variable "VNB_EXAM_SLOW_MS")))
+    (and v (string->number v))))
+(define *exam-slice-slow* '())
+(define (exam-slice--write-slow-scripts! path)
+  (call-with-output-file path
+    (lambda (port)
+      (for-each
+       (lambda (f)
+         (for-each (lambda (r)
+                     (let* ((n (cert-rec-name r))
+                            (sc (hash-table-ref/default *proof-script-table* n #f)))
+                       (if sc (begin (write (cons n sc) port) (newline port)))))
+                   (let ((store (cert-read-file f))) (if store (cdr store) '()))))
+       (reverse *exam-slice-slow*)))))
 
 (define (exam-slice-out-dir)
   (let ((v (get-environment-variable "VNB_EXAM_SLICE_OUT")))
@@ -5646,6 +5782,7 @@
       (let* ((rows (reverse *exam-slice-rows*))
              (mine (filter (lambda (r) (eq? (caddr r) 'off)) rows))
              (others (filter (lambda (r) (eq? (caddr r) 'on)) rows))
+             (carried (filter (lambda (r) (eq? (caddr r) 'carried)) rows))
              (sum (lambda (rs i) (fold-left + 0 (map (lambda (r) (list-ref r i)) rs))))
              (stale (filter (lambda (f) (and (= (hash-table-ref/default *exam-slice-plan* f 0) (car *exam-slice*))
                                              (not (assoc f rows))))
@@ -5658,6 +5795,12 @@
         (display (sum others 4)) (display " proofs re-run there, ")
         (display (sum others 5)) (display " theorems installed from certificates, ")
         (display (quotient (sum others 3) 1000)) (display " s") (newline)
+        (if (pair? carried)
+            (begin (display ";; exam-slice: ") (display (length carried))
+                   (display " file(s) CARRIED, examined by no slice tonight: ")
+                   (display (sum carried 5)) (display " theorems installed from the certificates of their last exam:")
+                   (for-each (lambda (r) (display " ") (display (car r))) carried)
+                   (newline)))
         (if (pair? *exam-slice-unplanned*)
             (begin (display ";; exam-slice: ") (display (length *exam-slice-unplanned*))
                    (display " file(s) not in the plan, placed by hash:")
@@ -5671,17 +5814,21 @@
         (if (not (file-directory? dir)) (make-directory dir))
         (call-with-output-file (string-append dir "manifest.tsv")
           (lambda (port)
-            (write-string "# file\tslice\tmode\tcpu_ms\tproven\tcertified\n" port)
+            (write-string "# file\tslice\tmode\tcpu_ms\tproven\tcertified\tsource_md5\tnote\n" port)
             (for-each (lambda (r)
                         (write-string (car r) port)
                         (for-each (lambda (x)
                                     (write-string "\t" port)
-                                    (write-string (if (symbol? x) (symbol->string x) (number->string x)) port))
+                                    (write-string (cond ((symbol? x) (symbol->string x))
+                                                        ((number? x) (number->string x))
+                                                        (else x))
+                                                  port))
                                   (cdr r))
                         (newline port))
                       rows)))
         (exam-slice--write-core-results! (string-append dir "core-results.tsv"))
         (exam-slice--write-scripts! (string-append dir "scripts.sexp"))
+        (exam-slice--write-slow-scripts! (string-append dir "slow-scripts.sexp"))
         (display ";; exam-slice: manifest written to ") (display dir) (display "manifest.tsv") (newline))))
 
 ;;; THE SCRIPTS OF THE MAJOR THEOREMS.  reference/major-theorems.tex renders the stored
