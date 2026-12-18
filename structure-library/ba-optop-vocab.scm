@@ -52,12 +52,35 @@
 
 ;;; --------------------------------------------------------------------------------------------
 ;;; THE SCALAR FIELD AS A SEMINORMED SPACE
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(RING-AS-MODULE (NORMED-FIELD-AS-COMMUTATIVE-RING CC-NORMED-FIELD)))) (list '= t t))))
+(fact 'cc-is-set)
+(fact 'cc-is-normed-field)
+(dk-cite! 'normed-field-as-commutative-ring-is-commutative-ring 'CC-NORMED-FIELD)
+(rfl)
+(qed 'cc-sn-module-denotes)
+(definition-witness! 'CC-SN-MODULE 'cc-sn-module-denotes)
 (def-constant 'CC-SN-MODULE
   (list 'cc-sn-module-def
         '(== CC-SN-MODULE (RING-AS-MODULE (NORMED-FIELD-AS-COMMUTATIVE-RING CC-NORMED-FIELD)))))
 (def-constant 'CC-SN-PF
   (list 'cc-sn-pf-def
         '(== CC-SN-PF (VNB-LAMBDA otk_ (PAIR 0 0) (VNB-LAMBDA otz_ CC (magnitude otz_))))))
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(SEMINORM-TOP CC-SN-MODULE (PAIR 0 0) CC-SN-PF))) (list '= t t))))
+(fact 'cc-is-set)
+(fact 'cc-is-normed-field)
+(dk-cite! 'normed-field-as-commutative-ring-is-commutative-ring 'CC-NORMED-FIELD)
+(let* ((ring '(NORMED-FIELD-AS-COMMUTATIVE-RING CC-NORMED-FIELD)) (carrier (list 'CARR ring)))
+  (dk-cite! 'commutative-ring-is-ring ring)
+  (dk-have! (list '= '(VEC CC-SN-MODULE) carrier)
+    (dk-lane (lambda () (subst (dk-cite! 'cc-sn-module-def)) (subst (dk-cite! 'ram-ro-vec ring)) (dk-lane-if! (lambda () (rfl))))))
+  (dk-have! (list 'IN carrier 'SET) (lambda () (dk-sethood! carrier)))
+  (dk-have! '(IN (VEC CC-SN-MODULE) SET) (lambda () (subst (list '= '(VEC CC-SN-MODULE) carrier)) (dk-ass!)))
+  (dk-cite! 'power-set '(VEC CC-SN-MODULE)))
+(rfl)
+(qed 'cc-sn-top-denotes)
+(definition-witness! 'CC-SN-TOP 'cc-sn-top-denotes)
 (def-constant 'CC-SN-TOP
   (list 'cc-sn-top-def
         '(== CC-SN-TOP (SEMINORM-TOP CC-SN-MODULE (PAIR 0 0) CC-SN-PF))))

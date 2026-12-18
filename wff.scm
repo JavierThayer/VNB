@@ -389,6 +389,7 @@
                (pair? (cadr (cadr mapped)))
                (eq? (car (cadr (cadr mapped))) 'LIST)
                (all-symbols? (cdr (cadr (cadr mapped)))))
+          (refuse-repeated-name! (cdr (cadr (cadr mapped))))
           (let* ((q     (car mapped))
                  (vars  (cdr (cadr (cadr mapped))))
                  (class (caddr (cadr mapped)))
@@ -446,6 +447,7 @@
                             ;; (IN (LIST sym...) A) — tuple destructuring
                             ((and (= (length b) 3) (eq? (car b) 'IN)
                                   (pair? (cadr b)) (eq? (car (cadr b)) 'LIST))
+                             (refuse-repeated-name! (cdr (cadr b)))
                              (let* ((vars  (cdr (cadr b)))
                                     (class (caddr b))
                                     (t     (fresh-var/bare (destructuring--hint class)
@@ -590,6 +592,10 @@
 (for-each (lambda (h) (register-constant! h 'operator))
           *wff-term-form-heads*)
 
+;;; The kernel and a checker read (^ x n) as a number (pi--defined?, chk-number-class), so the name
+;;; is a constant: it can be bound by nothing and defined by nothing (2026-12-16).
+(register-constant! '^ 'operator)
+
 ;;; LIMIT-ORD is a PREDICATE constant, not a term-forming one: `limit-ord-iff'
 ;;; (structure-library/ordinals.scm) states (IFF (LIMIT-ORD lambda) ...), the
 ;;; tfi3 rule builds (AND (LIMIT-ORD var) ...) as a wff, and def-by-ord-recursion
@@ -631,8 +637,8 @@
 ;;; ID -> IDEN): nothing routine binds `carr` or `mul` now, and a wff that does
 ;;; -- e.g. quantifying a ring open as (FORALL carr (FORALL add ... )) and then
 ;;; writing add(mul(q,b),r) -- is exactly the scope-blind hazard.  The live gate
-;;; is warn-constant-binders! (macetes.scm), fired from make-wff via
-;;; contexts.scm, which warns on EVERY registered-constant kind including
+;;; is wff-constant-binders (macetes.scm), fired from make-wff in
+;;; contexts.scm, which refuses EVERY registered-constant kind including
 ;;; accessors, and constant-binder-audit re-checks the whole theorem table at
 ;;; load.  Keep this one aligned with them rather than exempting anything.
 (define (warn-binder-shadowing v)
@@ -675,6 +681,7 @@
 (declare-binder-walker! 'validate-wff!
   '(FORALL FORSOME IOTA COMP SEP BIG-UNION VNB-LAMBDA))
 
+(define *wff-warn?* #t)                   ; #f when the kernel asks about a sequent: no warnings
 (define (validate-wff! expr)
   ;; term-syms: FREE symbols seen in term position.
   ;; bound-syms: every symbol that appears in any binder anywhere (for warning).
@@ -760,6 +767,8 @@
            (for-each (lambda (b) (walk-term (cdr b) bound-env)) bindings)
            (walk-term (functoid-body e) env*)))
         ((pair? e)
+         (or (arith-shape-ok? e)
+             (error "make-wff: an arithmetic operator with a number of arguments that nothing defines" e))
          (case (car e)
            ((UNION INTERSECTION)
             ;; n-ary (>= 2 args) per manual ch-expressions: union/intersection
@@ -887,6 +896,8 @@
             ;; walked, so any free symbol in head position is detected.
             (or (>= (length e) 2)
                 (error "make-wff: application with no arguments" e))
+            (or (<= (length e) 6) (and (symbol? (car e)) (or (constant-symbol? (car e)) (memq (car e) *wff-head-only-exempt*)))     ; apply-tupling-2 .. -5
+                (error "make-wff: a variable or a compound term applied to more than five arguments" e))
             (let ((h (car e)))
               (when (pair? h) (walk-term h bound-env)))
             (for-each (lambda (a) (walk-term a bound-env)) (cdr e)))))
@@ -899,7 +910,7 @@
     ;; Warning: any name that is both bound somewhere and free elsewhere.
     (let ((warned '()))
       (for-each (lambda (s)
-                  (when (and (memq s term-syms) (not (memq s warned)))
+                  (when (and *wff-warn?* (memq s term-syms) (not (memq s warned)))
                     (display ";; warning: symbol ")
                     (write s)
                     (display " is both bound (in some binder) and free in this formula\n")

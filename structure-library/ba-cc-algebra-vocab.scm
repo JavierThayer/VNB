@@ -8,6 +8,22 @@
 ;;;
 ;;; Binders bzau_ bzav_, used by no other file.
 
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(LIST (NORMED-FIELD-AS-COMMUTATIVE-RING CC-NORMED-FIELD) CC
+                   (VNB-LAMBDA (LIST bzau_ bzav_) (CARTESIAN CC CC) (+ bzau_ bzav_))
+                   0
+                   (VNB-LAMBDA bzau_ CC (- bzau_))
+                   (VNB-LAMBDA (LIST bzau_ bzav_) (CARTESIAN CC CC) (* bzau_ bzav_))
+                   (VNB-LAMBDA bzau_ CC (magnitude bzau_))
+                   (VNB-LAMBDA (LIST bzau_ bzav_) (CARTESIAN CC CC) (* bzau_ bzav_))
+                   1
+                   (VNB-LAMBDA bzau_ CC (conjugate bzau_))))) (list '= t t))))
+(fact 'cc-is-set)
+(fact 'cc-is-normed-field)
+(dk-cite! 'normed-field-as-commutative-ring-is-commutative-ring 'CC-NORMED-FIELD)
+(rfl)
+(qed 'cc-algebra-denotes)
+(definition-witness! 'CC-ALGEBRA 'cc-algebra-denotes)
 (def-constant 'CC-ALGEBRA
   (list 'cc-algebra-def
         '(== CC-ALGEBRA

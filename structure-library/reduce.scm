@@ -4,7 +4,7 @@
 ;;;
 ;;;   (REDUCE op f n)  =  op( op( ... op(f(0), f(1)) ..., f(n-2) ), f(n-1) )
 ;;;
-;;; for n >= 1; undefined for n = 0 (no identity argument).  The left-fold
+;;; for n >= 1; n = 0 is not meant (no identity argument).  The left-fold
 ;;; matches the bracketing the parser uses for chained n-ary infix:
 ;;;   x + y + z   ==   (binplus (binplus x y) z)
 ;;; with f(0)=x, f(1)=y, f(2)=z this is exactly (REDUCE OP f 3) for OP the binary addition.
@@ -35,38 +35,34 @@
 ;;;
 ;;;   (FAM-OF-LIST L) i  =  NTH(succ i, L)   for 0 <= i < LENGTH L
 ;;;
-;;; The codomain typing (FUN (ORD-SEGMENT (LENGTH L)) A) is left for a
-;;; later axiom when a caller needs the FUN membership; the apply axiom
-;;; alone covers the kiddie/REDUCE bridges.
+;;; It is defined as a function on NN, undefined at i when NTH(succ i, L) is.  The equation above
+;;; is the theorem fam-of-list-apply (theorem-library/reduce-equations.scm), with `==': for a
+;;; class L that is no list nothing says that NTH(succ i, L) denotes.
 
 (def-constant 'FAM-OF-LIST
-  '(fam-of-list-apply
+  '(fam-of-list-def
     (FORALL L
-      (FORALL i
-        (IMPLIES (AND (IN i NN) (<= (succ i) (LENGTH L)))
-                 (= ((FAM-OF-LIST L) i) (NTH (succ i) L)))))))
+      (== (FAM-OF-LIST L) (VNB-LAMBDA i_ NN (NTH (succ i_) L))))))
 
 ;;; -----------------------------------------------------------------------
-;;; REDUCE: characterizing axioms.
+;;; RED-SEQ(op, f, m), m in NN: the partial results, counted from 0:
+;;;   RED-SEQ(op, f, 0) == f(0),  RED-SEQ(op, f, succ m) == op(RED-SEQ(op, f, m), f(succ m)).
+
+(def-by-nn-recursion 'RED-SEQ '(op f) '(f 0) '(m val) '(op val (f (succ m))))
+
+;;; -----------------------------------------------------------------------
+;;; REDUCE(op, f, n) == RED-SEQ(op, f, NN-MINUS(n, 1)).
 ;;;
-;;;   reduce-one:   (REDUCE op f 1) = (f 0)
-;;;   reduce-succ:  (REDUCE op f (succ n)) = (op (REDUCE op f n) (f n))     for n >= 1
+;;; Its two equations are theorems (theorem-library/reduce-equations.scm):
 ;;;
-;;; The step guard (<= 1 n) keeps it from firing at n = 0, so VNB's
-;;; partial-equality semantics never have to reconcile the base reduce-one
-;;; with a putative right-hand side (op (REDUCE op f 0) (f 0)) whose left
-;;; operand is undefined.  REDUCE is genuinely partial at n = 0; that's the
-;;; whole point -- the caller chooses an identity by lifting to SUM-AG.
+;;;   reduce-one:   (REDUCE op f 1) == (f 0)
+;;;   reduce-succ:  (REDUCE op f (succ n)) == (op (REDUCE op f n) (f n))     for n >= 1
+;;;
+;;; Nothing is meant at n = 0: the truncated subtraction makes (REDUCE op f 0) the same as
+;;; (REDUCE op f 1), and no theorem should use it.  The caller chooses an identity by lifting
+;;; to SUM-AG.
 
 (def-constant 'REDUCE
-  '(reduce-one
-    (FORALL op
-      (FORALL f
-        (== (REDUCE op f 1) (f 0)))))
-  '(reduce-succ
-    (FORALL op
-      (FORALL f
-        (FORALL n
-          (IMPLIES (AND (IN n NN) (<= 1 n))
-                   (== (REDUCE op f (succ n))
-                      (op (REDUCE op f n) (f n)))))))))
+  '(reduce-def
+    (FORALL op (FORALL f (FORALL n
+      (== (REDUCE op f n) (RED-SEQ op f (NN-MINUS n 1))))))))

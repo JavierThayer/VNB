@@ -79,7 +79,7 @@
 ;;; the SKIP STATE and escapes the current top-level form.  A top-level form that
 ;;; starts while the skip state is set runs with its output GATED (dropped while a
 ;;; skipped proof is in progress, shown after its qed) and its errors swallowed for
-;;; as long as the state holds; once a proof of its own clears it (a new sp), its
+;;; as long as the state holds (except a refused definition's); once a proof of its own clears it (a new sp), its
 ;;; output and its errors count as in any other form (2026-10-17; before, the
 ;;; whole form was captured and every error swallowed); `qed'
 ;;; checks its name against the record and clears the state.  A body (lambda,
@@ -166,6 +166,13 @@
                  (cond ((uninterned-symbol? s)
                         (set! n (+ n 1))
                         (string->symbol (string-append "%g" (number->string n))))
+                       ;; INJECTIVE (2026-12-15): a name spelled like a canonical one is
+                       ;; escaped, and a constant is never renamed.
+                       ((let ((str (symbol->string s)))
+                          (or (string-search-forward "#" str 0)
+                              (and (> (string-length str) 0) (char=? (string-ref str 0) #\%))))
+                        (string->symbol (string-append "%!" (symbol->string s))))
+                       ((constant-symbol? s) s)
                        ((cert--minted-base (symbol->string s))
                         => (lambda (base)
                              (set! n (+ n 1))
@@ -189,8 +196,16 @@
 
 ;;; The hash a CITED name has in this image.  Memoised per name on the
 ;;; statement object (a reinstall replaces the object, so the memo cannot go stale).
+;;; A name that is a theorem AND a functoid has both in its hash, `B' (2026-12-17).  The theorem's alone
+;;; hid the functoid's body from every record (agent X).  Such a pair is refused at the installation
+;;; (expressions.scm, theorem-name-fault); the hash does not rely on that.
 (define *cert-hash-memo* (make-strong-eqv-hash-table))   ; name -> (formula . hash)
 (define (cert-name-hash name)
+  (let ((h (cert--name-hash-1 name)) (e (hash-table-ref/default *functoid-registry* name #f)))
+    (if (and e (hash-table-ref/default *theorem-table* name #f) (not *cert-read-as-prior?*))
+        (string-append "B" (cert-md5 (string-append h (cert-canon (list (car e) (cadr e))))))
+        h)))
+(define (cert--name-hash-1 name)
   (let ((thm (hash-table-ref/default *theorem-table* name #f)))
     (cond (thm (let ((m (hash-table-ref/default *cert-hash-memo* name #f)))
                  (if (and m (eq? (car m) thm))
@@ -208,7 +223,16 @@
                       (let ((h (string-append "F" (cert-md5 (cert-canon (list (car e) (cadr e)))))))
                         (hash-table-set! *cert-fhash-memo* name (cons e h))
                         h)))))
+          ;; a macete that is a procedure of library.scm, a kernel-key file: its name says it all
+          ((and (hash-table-ref/default *macete-table* name #f)
+                (not (hash-table-ref/default *accessor-index* name #f))
+                (not (hash-table-ref/default *projection-names* name #f)))
+           (string-append "P" (cert-md5 (symbol->string name))))
           (#t "-"))))
+
+;;; Two hashes of a name agree.  "-", nothing known of the name, agrees with nothing (2026-12-17): 140
+;;; defined names had no hash, and a record could not see that one of them had changed.
+(define (cert-hash=? a b) (and (equal? a b) (not (equal? a "-"))))
 (define *cert-fhash-memo* (make-strong-eqv-hash-table))   ; name -> (entry . hash)
 
 ;;; ---------------------------------------------------------------- the kernel hash
@@ -234,6 +258,7 @@
             ;; sequents through these two; a change there changes what a checker
             ;; accepts, so they are in the key.
             "expressions" "sequents"
+            "wff"                                  ; every checker reads its formulas through it (2026-12-17)
             "rule-checkers-logic" "rule-checkers-schema" "rule-checkers-rewrite"
             "rule-checkers-oracle")))
 
@@ -256,15 +281,31 @@
     (cond ((or (not v) (string-null? v)) #f)
           ((or (not s) (string-null? s))
            (error "VNB_CERT_PRIOR_KERNEL is for a slice of the sliced exam only; VNB_EXAM_SLICE is unset"))
+          ((not (and (= (string-length v) 32) (not (string-search-forward "," v 0))))
+           (error "VNB_CERT_PRIOR_KERNEL names one kernel hash of 32 digits, not" v))
           (else
            (display (string-append ";VNB certificates: kernel change -- files outside this slice accept records of the prior kernel " v))
            (newline)
            v))))
 
-;;; Is a record's kernel hash H acceptable in this load?
+;;; Is a record's kernel hash H acceptable in this load?  The prior kernel's: only while load.scm loads its
+;;; list (not in a session on the band that the slice saved), and only in mode `on'.
+(define (cert-prior-kernel? h)
+  (and *cert-prior-kernel* (eq? (cert-mode) 'on) *cert-in-load-list* (equal? h *cert-prior-kernel*)
+       (not (equal? h (cert-kernel-hash)))))
 (define (cert-kernel-acceptable? h)
-  (or (equal? h (cert-kernel-hash))
-      (and *cert-prior-kernel* (eq? (cert-mode) 'on) (equal? h *cert-prior-kernel*))))
+  (or (equal? h (cert-kernel-hash)) (cert-prior-kernel? h)))
+
+;;; READING A RECORD OF THE PRIOR KERNEL (the user's decision, 2026-12-17: a slice may use the records of the
+;;; renewal build for the files before its own).  Every hash in it is compared, as in any record; but it was
+;;; written before two hashes got another form (a theorem and a functoid of one name, `B'; a definition that
+;;; a theorem's or a functoid's name hid), and without the entry for its own name, `N'.  So both hashes are
+;;; computed here in the form it was written in, and the missing entry is accepted only when the name means
+;;; nothing here besides the theorem.
+(define *cert-read-as-prior?* #f)
+(define (cert--prior-record? rec) (and (cert-prior-kernel? (cert-rec-field1 rec 'kernel)) #t))
+(define (cert--read-as-written rec thunk)
+  (with-mode (lambda () *cert-read-as-prior?*) (lambda (v) (set! *cert-read-as-prior?* v)) (cert--prior-record? rec) thunk))
 
 (define (cert-kernel-hash)
   (or *cert-kernel-hash*
@@ -380,8 +421,45 @@
   (and (symbol? x)
        (or (hash-table-ref/default *theorem-table* x #f)
            (hash-table-ref/default *functoid-registry* x #f)
-           (cert--libdef-entry x))
+           (cert--libdef-entry x)
+           (pair? (cert--declaration-parts x)))
        #t))
+
+;;; WHAT ELSE IS DECLARED OF A NAME (KREPAIR, 2026-12-17).  Until this date a record knew nothing of the
+;;; structures: with (op uqf RR NN) changed to (op uqf NN NN) a theorem proved by the typing of the slot
+;;; was installed from its old record, and FALSITY followed (agent U).  A checker looks a name up in the
+;;; tables below, besides the theorems, the functoids and the definitions; each entry found is one part
+;;; of what the name means.
+;;;   *declared-structures*   the predicate IS-X or the class X: slots, domains, parent.  (The laws are in
+;;;                           the definition of IS-X, a statement, and IS-X is followed from here.)
+;;;   *accessor-index*        a slot: its number
+;;;   *projection-names*      a projection of a functor: the functor and the slot
+;;;   *defined-operators*     the axiom of def-operator, when no definition of the library holds it
+;;;   *checked-definitions*   the axioms of its definition, when the library's definitions do not give them
+;;;                           (the class X of a structure, IS-HOM-X, MAGNITUDE, ..); also when a theorem or a
+;;;                           functoid has the name, which hid them until 2026-12-17 (agent X)
+;;;   -1                      the definition is lost: a statement of it was retracted or overwritten
+;;;   -2                      the statement of that name is asserted only (a predicate is then not read)
+;;; `cert-kernel-tables-audit' below finds a table that a kernel file reads and that nobody placed.
+(define (cert--declaration-parts h)
+  (append
+   (let ((e (hash-table-ref/default *declared-structures* h #f))) (if e (list e) '()))
+   (let ((e (hash-table-ref/default *accessor-index* h #f))) (if e (list (car e)) '()))
+   (let ((e (hash-table-ref/default *projection-names* h #f))) (if e (list e) '()))
+   (let* ((e (and (constant-head? h) (assq h *defined-operators*))) (l (and e (cert--libdef-entry h))))
+     (if (and e (not (and l (assq (cdr e) (filter pair? (cdr l))))))
+         (list e (hash-table-ref/default *theorem-table* (cdr e) #f)) '()))
+   (let ((e (hash-table-ref/default *checked-definitions* h #f)))
+     (if (and e (not (cert--libdef-entry h))
+              (not (and *cert-read-as-prior?* (or (hash-table-ref/default *theorem-table* h #f) (hash-table-ref/default *functoid-registry* h #f)))))
+         (list e) '()))
+   (if (lost-definition? h) (list -1) '())
+   (if (and (hash-table-ref/default *theorem-table* h #f) (eq? (provenance-of h) 'asserted)) (list -2) '())))
+
+(define (cert--part->datum p)
+  (if (and (vector? p) (= (vector-length p) 4) (structure-def? (vector-ref p 2)))
+      (list 'structure (vector-ref p 0) (vector-ref p 1) (structure-def-slots (vector-ref p 2)) (vector-ref p 3))
+      p))
 
 ;;; The defined heads a formula (or a functoid body) mentions, in no order.  A
 ;;; functoid RECORD (a lambdoid) is walked through its bindings and body.
@@ -392,6 +470,10 @@
              (if (and (not (hash-table-ref/default seen y #f)) (cert--defined-head? y))
                  (begin (hash-table-set! seen y #t) (set! acc (cons y acc)))))
             ((functoid? y) (walk (functoid-bindings y)) (walk (functoid-body y)))
+            ((and (vector? y) (= (vector-length y) 4) (structure-def? (vector-ref y 2)))   ; a declared structure:
+             (walk (vector-ref y 1)) (walk (vector-ref y 3))            ; its other name, its parent, and of each
+             (for-each (lambda (s) (walk (car s)) (walk (cddr s)))      ; slot the name and the classes, not the kind
+                       (structure-def-slots (vector-ref y 2))))
             ((pair? y) (walk (car y)) (walk (cdr y)))
             ((vector? y) (for-each walk (vector->list y)))))
     acc))
@@ -409,9 +491,10 @@
             (let ((thm (hash-table-ref/default *theorem-table* h #f)))
               (if (and thm (not e) (eq? (provenance-of h) 'definitional))
                   (list thm)
-                  '())))))
+                  '()))
+            (cert--declaration-parts h))))
 
-;;; name -> #(parts children D-hash), valid while the parts are the same objects.
+;;; name -> #(parts children D-hash S-hash), valid while the parts are the same objects.
 (define *cert-def-memo* (make-strong-eqv-hash-table))
 (define (cert--def-entry h)
   (let* ((parts (cert--definition-parts h))
@@ -430,7 +513,7 @@
                                                  (cert--heads-in p)))
                                      parts)
                            acc)
-                         #f)))
+                         #f #f)))
           (hash-table-set! *cert-def-memo* h v)
           v))))
 
@@ -465,8 +548,18 @@
 ;;; `D'+ the hash of its defining axioms, names and installed statements (all of
 ;;; them: a def-constant may have several, and at most one carries the head's
 ;;; name).  Otherwise what `cert-name-hash' says: T for a theorem named like the
-;;; head, F for a functoid.
+;;; head, F for a functoid.  When the name has declarations (`cert--declaration-parts'), `S'+ the hash of
+;;; that and of them.
 (define (cert-def-hash h)
+  (let ((base (cert--def-hash-plain h)) (d (cert--declaration-parts h)))
+    (if (null? d)
+        base
+        (let ((m (cert--def-entry h)))
+          (if (not (vector-ref m 3))
+              (vector-set! m 3 (cert-md5 (cert-canon (cons h (map cert--part->datum d))))))
+          (string-append "S" (cert-md5 (string-append base (vector-ref m 3))))))))
+
+(define (cert--def-hash-plain h)
   (let ((e (cert--libdef-entry h)))
     (if e
         (let ((m (cert--def-entry h)))
@@ -482,8 +575,190 @@
                 hsh)))
         (cert-name-hash h))))
 
-(define (cert--self? c name)
-  (or (eq? c name) (eq? (rev-companion-source c) name)))
+;;; WHAT THE THEOREM'S OWN NAME MEANS BESIDES THE THEOREM (2026-12-17), `N': its functoid, its definition, its
+;;; declarations and its kind as a constant; the statement itself is the record's.  A record left its
+;;; own name out, and a proof could rest on a functoid or a structure of that name unseen (agent X).  It
+;;; is computed before the theorem is installed, and after: nothing in it depends on that.
+(define (cert--own-parts name)
+  (let ((f (hash-table-ref/default *functoid-registry* name #f)) (e (cert--libdef-entry name))
+        (c (hash-table-ref/default *checked-definitions* name #f)))
+    (append (if f (list (list 'functoid (car f) (cadr f))) '())
+            (if e (list (cons 'definition (filter pair? (cdr e)))) '())
+            (if c (list (cons 'checked c)) '())
+            (let ((s (hash-table-ref/default *declared-structures* name #f))) (if s (list s) '()))
+            (let ((s (hash-table-ref/default *accessor-index* name #f))) (if s (list (list 'slot (car s))) '()))
+            (let ((s (hash-table-ref/default *projection-names* name #f))) (if s (list (list 'projection s)) '()))
+            (let ((s (and (constant-head? name) (assq name *defined-operators*)))) (if s (list (list 'operator s)) '()))
+            (if (constant-symbol? name) (list (list 'constant (constant-head? name))) '()))))
+(define (cert-own-hash name)
+  (string-append "N" (cert-md5 (cert-canon (cons name (map cert--part->datum (cert--own-parts name)))))))
+
+;;; Only the name itself (2026-12-16).  An asserted X-rev that the proof of X cited used to count as
+;;; X's own companion, for it had become that by the time the record was written, and left the bill.
+(define (cert--self? c name) (eq? c name))
+
+;;; THE CITATIONS OF A RECORD: (NAME . HASH), the hash of the statement as it was CITED, which is not
+;;; always the one the name has at the end of the proof.  A name cited with two statements gives two
+;;; entries, and the record is then valid nowhere.  A name known from the typed commands alone has the
+;;; hash it has now.
+(define (cert--cites name)
+  (append-map
+   (lambda (c)
+     (let ((hs (filter-map (lambda (e) (and (eq? (vector-ref e 0) c) (vector-ref e 4)
+                                            (if (eq? (vector-ref e 4) (hash-table-ref/default *theorem-table* c #f))
+                                                (cert-name-hash c)
+                                                (string-append "T" (cert-statement-hash (vector-ref e 4))))))
+                           *pd-last-entries*)))
+       (map (lambda (h) (cons c h)) (if (pair? hs) (delete-duplicates hs equal?) (list (cert-name-hash c))))))
+   *pd-last-citations*))          ; its own name too: such a record is good nowhere (2026-12-17)
+
+;;; WHAT THE CITATIONS OWED.  `owed' lists (NAME . BILL) for the cited names that had a bill when they
+;;; were cited, `billed' (NAME . HASH) for the names on the record's bill.  A name in neither owed
+;;; nothing.  A record written before 2026-12-16 has no such fields, and is good only if its bill is empty.
+;;; The answer is why the record does not fit what is installed here, or #f.
+(define (cert--standing-fault rec)
+  (define (syms l) (sort (map symbol->string l) string<?))
+  (let ((bill (cert-rec-field rec 'bill)) (owed (cert-rec-field rec 'owed)) (billed (cert-rec-field rec 'billed)))
+    (cond ((find-first (lambda (b) (let ((h (assq b billed))) (not (and h (cert-hash=? (cdr h) (cert-name-hash b)))))) bill)
+           => (lambda (b) (string-append "the recorded bill names " (symbol->string b) ", which is another statement here")))
+          ((find-first (lambda (p) (let ((o (assq (car p) owed)))
+                                     (not (equal? (syms (debt-of (car p))) (if o (syms (cdr o)) '())))))
+                       (cert-rec-field rec 'cites))
+           => (lambda (p) (string-append "what " (symbol->string (car p)) " owes has changed")))
+          (#t #f))))
+
+;;; THE DECLARATIONS A PROOF RESTS ON (KREPAIR, 2026-12-17).  A checker looks a name up because it stands
+;;; in a sequent of the proof or in the rule, or in the definition of such a name; so the record names
+;;; every declared name of every sequent and rule of the proof, with the closure of their definitions and
+;;; with the names the checkers noted (a declared structure is not noted: some readers go through all of them).  This does not ask the checkers to note what they read: a new
+;;; reader, or one that answers from a memo, cannot leave a name out.  A registered constant without a
+;;; definition is entered with its kind, the one thing the prover knows of it.  The names already in
+;;; `defs' are not repeated.
+(define (cert--vocabulary ps)
+  (let ((syms (make-strong-eqv-hash-table)) (wffs (make-strong-eqv-hash-table)))
+    (define (walk y)
+      (cond ((symbol? y) (hash-table-set! syms y #t))
+            ((pair? y) (walk (car y)) (walk (cdr y)))
+            ((wff? y)
+             (if (not (hash-table-ref/default wffs y #f))
+                 (begin (hash-table-set! wffs y #t) (walk (wff-formula y)))))
+            ((functoid? y) (walk (functoid-bindings y)) (walk (functoid-body y)))
+            ((vector? y) (for-each walk (vector->list y)))))
+    (define (walk-node n)
+      (if (not (hash-table-ref/default wffs n #f))
+          (begin (hash-table-set! wffs n #t)
+                 (walk (sequent-node-assumptions n)) (walk (sequent-node-assertion n)))))
+    (if ps
+        (begin
+          (walk-node (proof-state-root ps))
+          (for-each (lambda (infn)
+                      (walk (inference-node-rule infn))
+                      (walk-node (inference-node-conclusion infn))
+                      (for-each walk-node (inference-node-hypotheses infn)))
+                    (dg-inference-nodes (proof-state-dg ps)))))
+    (hash-table-keys syms)))
+
+(define (cert-decl-hash h)
+  (let ((x (cert-def-hash h)) (k (constant-head? h)))
+    (cond ((not (equal? x "-")) x)
+          (k (string-append "K" (cert-md5 (if (memq k '(functoid accessor)) (symbol->string k) "constant"))))
+          (#t "-"))))
+
+(define (cert--decls ps name uses defs)          ; -> ((NAME . HASH) ..), sorted
+  (let* ((vs (pd-union (append-map cert--heads-in (cert--own-parts name))        ; what its own name means
+                       (pd-union (map car uses) (cert--vocabulary ps))))
+         (have (make-strong-eqv-hash-table)) (acc '()))
+    (for-each (lambda (p) (hash-table-set! have (car p) #t)) defs)
+    (hash-table-set! have name #t)                        ; its own entry is written apart: cert-own-hash
+    (set! acc (list (cons name (cert-own-hash name))))
+    (for-each (lambda (n)
+                (if (not (hash-table-ref/default have n #f))
+                    (let ((h (cert-decl-hash n)))
+                      (hash-table-set! have n #t)
+                      (if (not (equal? h "-")) (set! acc (cons (cons n h) acc))))))
+              (append vs (cert--defs-closure vs name)))
+    (sort acc (lambda (a b) (string<? (symbol->string (car a)) (symbol->string (car b)))))))
+
+;;; Why the declarations of a record do not fit what is declared here, or #f.  A record without the list is
+;;; refused, from whatever kernel it is.
+(define (cert--declaration-fault rec) (cert--read-as-written rec (lambda () (cert--declaration-fault-1 rec))))
+(define (cert--declaration-fault-1 rec)
+  (let ((e (assq 'decls (cdddr rec))))
+    (cond ((and e (not (assq (cert-rec-name rec) (cdr e)))
+                (not (and (cert--prior-record? rec) (null? (cert--own-parts (cert-rec-name rec))))))
+           "the record does not say what its own name means")
+          (e (let ((p (find-first (lambda (p) (not (cert-hash=? (if (eq? (car p) (cert-rec-name rec)) (cert-own-hash (car p)) (cert-decl-hash (car p)))
+                                                                (cdr p)))) (cdr e))))
+               (and p (string-append "declaration of " (symbol->string (car p)) " changed"))))
+          (#t "no list of the declarations the proof rests on"))))
+
+;;; EVERY TABLE THAT A KERNEL FILE READS is in one of these two lists; the suite compares them with the
+;;; sources, so a new one is placed or the suite fails.  First those whose entry for a name is part of
+;;; its hash (theorems, provenance and constants included: cert-name-hash, `cites', `owed', cert-decl-hash).
+(define *cert-recorded-tables*
+  '(*theorem-table* *functoid-registry* *checked-definitions* *accessor-index* *projection-names*
+    *declared-structures* *constant-registry* *provenance* *macete-table*))
+;;; Then those that say nothing of what a name means: what an answer was once computed from a table above;
+;;; what stops a command before it installs; what the reader is shown; counts.
+(define *cert-unrecorded-tables*
+  '(*pi--object-def-memo* *chk-theorem-index* *chk-objdef-index* *rkw--def-memo* *rkw--fv-memo* *lemma-fingerprint-memo* *dg-good-binders* *rule-checkers*
+    *asserted-statements* *mark-licences* *definition-witnesses* *mentioned-symbols* *installed-binder-names*
+    *installed-free-symbols* *rev-companion-source* *view-specialized-source* *theorem-source*
+    *accessor-display* *books* *glosses* *pss-topics* *reference-anchors* *rests-on-graph* *theorem-aliases* *warrants*
+    *rules-applied* *def-audit-hits*))
+;;; The tables that the kernel files reach through procedures of OTHER files, and why no record names them.
+(define *cert-reached-tables*
+  '(;; they choose which theorem or rewrite rule a command applies; the proof then uses it by name, and that name is
+    ;; recorded (`uses': the statement of a slot equation, the component of a projection)
+    *structure-instances* *functor-projections* *ambiguous-accessors* *operators*
+    ;; the bill of a cited name: a record holds the bill itself (`owed'), and it is compared when it is read.
+    ;; *view-obligations*: a companion whose view is not proved owes the typing
+    *view-obligations* *view-as-table* *view-companion-view* *proof-debt* *proof-debt-statement* *proof-oracles*
+    *proof-all-citations* *proof-citation-graph*
+    ;; the declared structures by name, read for the names of their slots; the command that writes an entry writes
+    ;; the same declaration into *declared-structures*, which is recorded
+    *structure-table*
+    ;; reached through sp and qed, which vnb-create-num-theorem of arith-eval runs: what a finished proof leaves
+    ;; behind, and values computed from recorded tables; no rule reads them
+    *cc-graph-mints* *cc-graph-records* *cc-kernel-bill* *cc-kernel-citations* *cc-kernel-oracles* *cert-def-memo*
+    *cert-fhash-memo* *cert-hash-memo* *certified-theorems* *dk-owed-typing-cache* *inference-citations* *ps-closed-names* *started-proofs*
+    *statement-names* *proof-mints-table* *proof-script-table* *proof-start-counter* *proof-live-trace* *certifications*
+    ;; display
+    *notation-profiles*))
+;;; Every table a kernel file names, or reaches through the procedures it calls, the procedures those call, and so on
+;;; (2026-12-17: until then only the tables it names).  By the program's text: a name stands for every top-level
+;;; definition of it outside the proof files, and *HOOK* for every assignment; a quoted name is not followed.
+;;; Lists held in a variable are not looked for.
+(define (cert-kernel-tables-audit)                ; -> the tables read and not placed, '() when all are
+  (define texts (make-strong-eqv-hash-table))     ; name -> the top-level forms that define or assign it
+  (define (read-forms f use)
+    (call-with-input-file (string-append *prover-dir* f ".scm")
+      (lambda (p) (let loop () (let ((x (read p))) (if (not (eof-object? x)) (begin (use x) (loop))))))))
+  (for-each (lambda (f)
+              (if (and (string? f) (not (string-prefix? "theorem-library/" f)) (not (member f *cert-kernel-files*))
+                       (file-exists? (string-append *prover-dir* f ".scm")))
+                  (read-forms f (lambda (x)
+                    (if (and (pair? x) (memq (car x) '(define set! define-integrable)) (pair? (cdr x)))
+                        (let ((n (if (pair? (cadr x)) (caadr x) (cadr x))))
+                          (if (and (symbol? n) (or (not (eq? (car x) 'set!)) (char=? (string-ref (symbol->string n) 0) #\*)))
+                              (hash-table-set! texts n (cons (cdr x) (hash-table-ref/default texts n '()))))))))))
+            (environment-lookup *driver-kit-env* '*vnb-files*))
+  (let ((seen (make-strong-eqv-hash-table)))
+    (define (table? s)
+      (let ((n (symbol->string s)))
+        (and (> (string-length n) 2) (char=? (string-ref n 0) #\*) (environment-bound? *driver-kit-env* s)
+             (environment-assigned? *driver-kit-env* s)
+             (hash-table? (environment-lookup *driver-kit-env* s)))))
+    (define (walk x)
+      (cond ((and (pair? x) (eq? (car x) 'quote)) 'data)
+            ((pair? x) (walk (car x)) (walk (cdr x)))
+            ((and (symbol? x) (not (hash-table-ref/default seen x #f)))
+             (hash-table-set! seen x (if (table? x) 'table 'name))
+             (for-each walk (hash-table-ref/default texts x '())))))
+    (for-each (lambda (f) (read-forms f walk)) *cert-kernel-files*)
+    (filter (lambda (s) (and (eq? (hash-table-ref seen s) 'table)
+                             (not (or (memq s *cert-recorded-tables*) (memq s *cert-unrecorded-tables*) (memq s *cert-reached-tables*)))))
+            (hash-table-keys seen))))
 
 ;;; The hash of a USED macete name: cert-name-hash (T / F) when it is a theorem
 ;;; or a functoid; else `M'+ the hash of the rule the macete checker reads for it
@@ -491,7 +766,7 @@
 ;;; projection's component), computed WITHOUT the checker's memo, which keys a
 ;;; non-theorem on #f and would answer a redefinition from the old reading.
 (define (cert-use-hash name)
-  (let ((h (cert-name-hash name)))
+  (let ((h (if (hash-table-ref/default *declared-structures* name #f) (cert-def-hash name) (cert-name-hash name))))
     (if (not (equal? h "-"))
         h
         (let ((d (rkw--macete-definition/compute name #f)))
@@ -517,13 +792,24 @@
 ;;; The record for NAME, just proven (called by qed--guarded after the ledger).
 (define (cert-make-record name bill)
   (let* ((stmt (hash-table-ref/default *theorem-table* name #f))
-         (cites (filter (lambda (c) (not (cert--self? c name))) *pd-last-citations*)))
+         (cites (cert--cites name))
+         (defs (map (lambda (c) (cons c (cert-def-hash c))) (cert--defs-closure stmt name)))
+         (uses (map (lambda (c) (cons c (cert-use-hash c))) (cert--uses-of name))))
     (list name (cert-statement-hash stmt) stmt
-          (cons 'cites (map (lambda (c) (cons c (cert-name-hash c))) cites))
-          (cons 'defs (map (lambda (c) (cons c (cert-def-hash c))) (cert--defs-closure stmt name)))
-          (cons 'uses (map (lambda (c) (cons c (cert-use-hash c))) (cert--uses-of name)))
-          (cons 'own-oracles (script-oracles (append *proof-script* (reverse *proof-hidden-citations*))))
+          (cons 'cites cites)
+          (cons 'defs defs)
+          (cons 'uses uses)
+          (cons 'decls (cert--decls *ps* name uses defs))
+          (cons 'own-oracles (graph-oracles *ps*))
           (cons 'bill bill)
+          (cons 'owed (let loop ((es *pd-last-entries*) (acc '()))
+                        (cond ((null? es) (reverse acc))
+                              ((null? (vector-ref (car es) 3)) (loop (cdr es) acc))
+                              (else (let* ((n (vector-ref (car es) 0)) (o (assq n acc)))
+                                      (loop (cdr es)
+                                            (cons (cons n (pd-union (if o (cdr o) '()) (vector-ref (car es) 3)))
+                                                  (if o (delete o acc) acc))))))))
+          (cons 'billed (map (lambda (c) (cons c (cert-name-hash c))) bill))
           (cons 'oracles (hash-table-ref/default *proof-oracles* name '()))
           (list 'kernel (cert-kernel-hash)))))
 ;;; No date and no host in a record or a file header (the user's decision, 2026-09-30):
@@ -538,23 +824,27 @@
 ;;; of the statement computed HERE must be recorded (a record written before
 ;;; 2026-10-17 has only the heads the statement mentions).
 (define (cert-record-invalid-reason rec #!optional stmt)
+  (cert--read-as-written rec
+    (lambda () (cert--record-invalid-reason-1 rec (if (default-object? stmt) (cert-rec-statement rec) stmt)))))
+(define (cert--record-invalid-reason-1 rec stmt)
   (cond ((not (cert-kernel-acceptable? (cert-rec-field1 rec 'kernel))) "kernel changed")
         ((not (assq 'uses (cdddr rec))) "no uses list")
-        ((find-first (lambda (p) (not (equal? (cert-name-hash (car p)) (cdr p))))
+        ((find-first (lambda (p) (not (cert-hash=? (cert-name-hash (car p)) (cdr p))))
                      (cert-rec-field rec 'cites))
          => (lambda (p) (string-append "statement of " (symbol->string (car p)) " changed")))
-        ((find-first (lambda (p) (not (equal? (cert-def-hash (car p)) (cdr p))))
+        ((cert--standing-fault rec))
+        ((find-first (lambda (p) (not (cert-hash=? (cert-def-hash (car p)) (cdr p))))
                      (cert-rec-field rec 'defs))
          => (lambda (p) (string-append "definition of " (symbol->string (car p)) " changed")))
         ((let ((recorded (cert-rec-field rec 'defs)))
            (find-first (lambda (n) (not (assq n recorded)))
-                       (cert--defs-closure (if (default-object? stmt) (cert-rec-statement rec) stmt)
+                       (cert--defs-closure stmt
                                            (cert-rec-name rec))))
          => (lambda (n) (string-append "definition closure: " (symbol->string n) " not in the record")))
         (#t
          (let uloop ((us (cert-rec-field rec 'uses)))
-           (cond ((null? us) #f)
-                 ((not (equal? (cert-use-hash (caar us)) (cdar us)))
+           (cond ((null? us) (cert--declaration-fault rec))
+                 ((not (cert-hash=? (cert-use-hash (caar us)) (cdar us)))
                   (string-append "uses changed: " (symbol->string (caar us))))
                  (#t (uloop (cdr us))))))))
 
@@ -647,23 +937,35 @@
 ;;; compared and a difference is printed.  No script, no mint record, no live
 ;;; trace: the entry in *certified-theorems* is the mark that the proof is absent.
 (define (install-from-certificate! rec stmt)
+  (if (not (equal? (cert-rec-hash rec) (cert-statement-hash stmt)))      ; whoever calls (2026-12-15)
+      (error "install-from-certificate!: the record is of another statement:" (cert-rec-name rec)))
+  (let ((why (or (cert--standing-fault rec) (cert--declaration-fault rec))))
+    (if why (error (string-append "install-from-certificate!: " why ":") (cert-rec-name rec))))
   (let* ((name  (cert-rec-name rec))
          (cites (map car (cert-rec-field rec 'cites))))
+    (license-mark! name 'certified stmt)
     (fluid-let ((*current-provenance* 'certified))
       (add-theorem! *library* name stmt))
     (register-proven-theorem! name)
-    (hash-table-set! *proof-all-citations* name (filter (lambda (c) (not (eq? c name))) cites))
-    (hash-table-set! *proof-citation-graph* name
+    (table-set! *proof-all-citations* name (filter (lambda (c) (not (eq? c name))) cites))
+    (table-set! *proof-citation-graph* name
       (filter (lambda (c) (and (not (eq? c name))
                                (not (eq? (provenance-of c) 'definitional))))
               cites))
-    (hash-table-set! *proof-oracles* name
+    (table-set! *proof-oracles* name
       (let loop ((cs cites) (ors (cert-rec-field rec 'own-oracles)))
         (if (null? cs) ors (loop (cdr cs) (pd-union ors (oracles-of (car cs)))))))
-    (let ((bill (let loop ((cs cites) (bill '()))
-                  (if (null? cs) bill (loop (cdr cs) (pd-union bill (debt-of (car cs))))))))
-      (hash-table-set! *proof-debt* name bill)
-      (hash-table-set! *certified-theorems* name (list (or (cert-rec-field1 rec 'date) "the store")))
+    ;; the cited names, and the installed statements among the names the kernel saw used (2026-12-16)
+    (let ((bill (let loop ((cs (append cites
+                                       (filter (lambda (c) (hash-table-ref/default *theorem-table* c #f))
+                                               (map car (cert-rec-field rec 'uses)))
+                                       ))
+                           (bill (cert-rec-field rec 'bill)))         ; as it is: no name leaves it
+                  (cond ((null? cs) bill)
+                        ((eq? (pd-root-of (car cs)) name) (loop (cdr cs) bill))      ; no bill of its own yet
+                        (else (loop (cdr cs) (pd-union bill (debt-of (car cs)))))))))
+      (pd-store-bill! name bill)
+      (table-set! *certified-theorems* name (list (or (cert-rec-field1 rec 'date) "the store")))
       (set! *cert-session-certified* (+ *cert-session-certified* 1))
       (let ((port (or *cert-console* (current-output-port))))
         (cert--with-output-to-port port
@@ -784,6 +1086,9 @@
     (if (not (proof-done? ps))
         (error "certificates: the finished placeholder proof did not close"))
     (make-proof-state (proof-state-dg ps) (proof-state-root ps) #f)))
+;;; The placeholder is not a trial: the files that are loaded while it stands in *ps* start proofs and install their
+;;; theorems as ever.  `qed' still refuses the placeholder itself (trial-proof?, proof-commands.scm) (2026-12-17).
+(set! *in-trial?* (lambda () (and (not (eq? *ps* *cert-finished-ps*)) (trial-proof? *ps*))))
 
 ;;; End a skip state whose qed was never evaluated.  An UNCOVERED proof (strict)
 ;;; is listed by its recorded name, else by its statement hash.
@@ -853,6 +1158,51 @@
           (if (eq? p 'certified) 'proven p))))
 (if (not (memq 'certified *provenance-kinds*))
     (set! *provenance-kinds* (append *provenance-kinds* '(certified))))
+
+;;; ---------------------------------------------------------------- defining commands
+;;; An error raised while a defining command runs is never swallowed (2026-12-15): it fails
+;;; the pass.  In `on' mode the FALLBACK line names the definition and the file is reloaded
+;;; with every proof run; in strict mode the load stops at once.  Before, a refused
+;;; definition after a skipped proof left no trace but the failure of some later step.
+(define *cert-defining* #f)              ; (COMMAND NAME) while a defining command runs
+(define *cert-refused-definitions* '())  ; messages, newest first
+(define (cert--defining who proc)
+  (lambda args
+    (fluid-let ((*cert-defining* (or *cert-defining* (list who (if (pair? args) (car args) '())))))
+      (apply proc args))))
+(define cert--defining-commands
+  '(def-constant def-operator def-notation def-predicate def-functoid def-functor def-constructed-functor
+    def-by-ord-recursion def-by-nn-recursion def-structure def-substructure
+    def-structure-from-clauses def-structure-from-shape-clauses declare-structure
+    declare-instance! declare-hom! declare-category! specialize-structure definition-witness!))
+(set! def-constant (cert--defining 'def-constant def-constant))
+(set! def-operator (cert--defining 'def-operator def-operator))
+(set! def-notation (cert--defining 'def-notation def-notation))
+(set! def-predicate (cert--defining 'def-predicate def-predicate))
+(set! def-functoid (cert--defining 'def-functoid def-functoid))
+(set! def-functor (cert--defining 'def-functor def-functor))
+(set! def-constructed-functor (cert--defining 'def-constructed-functor def-constructed-functor))
+(set! def-by-ord-recursion (cert--defining 'def-by-ord-recursion def-by-ord-recursion))
+(set! def-by-nn-recursion (cert--defining 'def-by-nn-recursion def-by-nn-recursion))
+(set! def-structure (cert--defining 'def-structure def-structure))
+(set! def-substructure (cert--defining 'def-substructure def-substructure))
+(set! def-structure-from-clauses (cert--defining 'declare-structure def-structure-from-clauses))
+(set! def-structure-from-shape-clauses
+      (cert--defining 'declare-structure def-structure-from-shape-clauses))
+(set! declare-instance! (cert--defining 'declare-instance! declare-instance!))
+(set! declare-hom! (cert--defining 'declare-hom! declare-hom!))
+(set! declare-category! (cert--defining 'declare-category! declare-category!))
+(set! specialize-structure (cert--defining 'specialize-structure specialize-structure))
+(set! definition-witness! (cert--defining 'definition-witness! definition-witness!))
+
+;;; What FORM, whose evaluation raised E, was defining: (COMMAND NAME), or #f.  The second
+;;; case is an error in an argument, before the command itself runs.
+(define (cert--refused-definition form)
+  (or *cert-defining*
+      (and (pair? form) (memq (car form) cert--defining-commands)
+           (list (car form)
+                 (let ((a (if (pair? (cdr form)) (cadr form) '())))
+                   (if (and (pair? a) (eq? (car a) 'quote)) (cadr a) a))))))
 
 ;;; ---------------------------------------------------------------- the body rewrite
 ;;; In every BODY (the forms of a lambda, define, let-family, begin, when,
@@ -1102,6 +1452,7 @@
          (snap (cert--snapshot))
          (views *view-typing-pending*)      ; a (view-typing-flush!) of the file empties the queue
          (env (make-env))
+         (refused *cert-refused-definitions*)
          (console (current-output-port))
          (result
           (fluid-let ((*cert-file* f)
@@ -1145,7 +1496,13 @@
                                            (lambda (esc)
                                              (fluid-let ((*cert-escape* esc))
                                                (with-exception-handler
-                                                (lambda (e) (esc (list 'cert-error e (and *cert-skip* #t))))
+                                                (lambda (e)
+                                                  (let ((d (cert--refused-definition form)))
+                                                    (if d
+                                                        (set! *cert-refused-definitions*
+                                                              (cons (string-append (write-to-string d) " in " f ": " (cert--msg e))
+                                                                    *cert-refused-definitions*)))
+                                                    (esc (list 'cert-error e (and *cert-skip* (not d))))))
                                                 (lambda () (eval (cert-rewrite form) env) 'ok)))))))
                                    (r (if skipping
                                           (cert--with-gated-output console run)
@@ -1153,7 +1510,9 @@
                               (if (and (pair? r) (eq? (car r) 'cert-error)
                                        (not (and skipping (caddr r))))
                                   (set! *cert-loader-error*
-                                        (string-append "form " (number->string k) " failed: "
+                                        (string-append "form " (number->string k) " failed"
+                                                       (if (eq? refused *cert-refused-definitions*) ": "
+                                                           ", a definition is REFUSED: ")
                                                        (cert--msg (cadr r)))))
                               (loop (+ k 1) (cdr forms)))))))))
               (cert--close-skip!)
@@ -1175,6 +1534,14 @@
              (if (and *vnb-write-certs* changed?)
                  (begin (cert-write-file! f recs)
                         (set! *cert-files-written* (+ *cert-files-written* 1)))))
+            ((and (eq? mode 'strict) (not (eq? refused *cert-refused-definitions*)))
+             (error (string-append "certificates (strict): a definition is refused: "
+                                   (car *cert-refused-definitions*)
+                                   (if (pair? *cert-uncovered*)
+                                       (string-append "  (" (number->string (length *cert-uncovered*))
+                                                      " theorem(s) had no valid certificate so far, the last "
+                                                      (write-to-string (car *cert-uncovered*)) ")")
+                                       ""))))
             ((eq? mode 'strict)
              (set! *cert-fallbacks* (cons (cons f err) *cert-fallbacks*))
              (cert--say ";VNB certificates: " f " is NOT covered in strict mode -- " err)
@@ -1258,3 +1625,5 @@
                               (display (cdr e)) (newline))
                       (reverse *cert-uncovered*))
             (exit 4)))))
+
+(set! install-from-certificate! (atomic install-from-certificate!))

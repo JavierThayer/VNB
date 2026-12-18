@@ -56,7 +56,12 @@ def cert_records(p):
             names[n] = rest[1:rest.index('"', 1)] if rest.startswith('"') else None
     return names, kernels
 
-HASH_PAIR = re.compile(r'\(([^\s()"]+) \. "([TFDM])([0-9a-f]{32})"\)')
+def all_have_decls(p):
+    """Every record names the declarations its proof rests on (certificates.scm, 2026-12-17)."""
+    with open(p, errors='replace') as fh:
+        return all(' (decls' in l for l in fh if l.startswith('(') and not l.startswith('(vnb-certificate-file'))
+
+HASH_PAIR = re.compile(r'\(([^\s()"]+) \. "([TFDMSKPBN])([0-9a-f]{32})"\)')
 def recorded_pairs(p):
     """Every (NAME, KIND, HASH) the records of a certificate file depend on."""
     with open(p, errors='replace') as fh:
@@ -146,6 +151,7 @@ def refusal(store, meta, tree, kernel, now, last_stamp, hashes):
     if meta['kernel'] != kernel: return 'the kernel changed since its last run'
     names, kernels = cert_records(cert)
     if kernels != {kernel}: return 'a certificate of another kernel'
+    if not all_have_decls(cert): return 'a certificate without the list of declarations'
     if names != {n: t['stmt'] for n, t in meta['theorems'].items()}: return 'its stored items are of other statements'
     age = stamp_time(now) - stamp_time(meta['run'])
     if age > datetime.timedelta(days=MAX_AGE_DAYS) or age < datetime.timedelta(0):

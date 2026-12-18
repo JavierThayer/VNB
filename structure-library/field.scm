@@ -74,10 +74,8 @@
 ;;; a CONJUNCT of IS-FIELD (the `derived' slot above), so it is a projection of the
 ;;; definition -- definitional, not asserted debt.  It was asserted until
 ;;; 2026-07-12, which is how a definition came to depend on a support.
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'field-non-zero-carrier
-    '(FORALL s (IMPLIES (IS-FIELD s)
-       (= (NON-ZERO s) (DIFFERENCE (CARR s) (SINGLETON (ZERO s))))))))
+;;; field-non-zero-carrier RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+
 
 ;;; field-mul-inverse is now a (law ...) clause of the FIELD declaration,
 ;;; 2026-09-15 -- it was an axiom with no warrant, i.e. a support finishing a

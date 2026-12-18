@@ -77,10 +77,10 @@
 ;;; -----------------------------------------------------------------------
 ;;; Strict ordering: ORD-LT
 
-(add-axiom! *library* 'ord-lt-iff
-  '(FORALL alpha (FORALL beta
-      (IFF (ORD-LT alpha beta)
-           (AND (ORD-LE alpha beta) (NOT (= alpha beta)))))))
+;;; ORD-LT(alpha, beta) iff ORD-LE(alpha, beta) and alpha /= beta.  DEFINED in cardinality.scm since
+;;; 2026-12-16 (FACTS-107), in front of CARD, which mentions it; `ord-lt-iff', the statement that
+;;; stood here, is proven from the definition in theorem-library/set-class-laws.scm.
+
 
 ;;; -----------------------------------------------------------------------
 ;;; Successor: succ_ORD
@@ -121,14 +121,15 @@
 ;;; Limit ordinals
 
 ;;; LIMIT-ORD(lambda): lambda is an ordinal that is neither 0 nor a successor
-(add-axiom! *library* 'limit-ord-iff
-  '(FORALL lambda
-      (IFF (LIMIT-ORD lambda)
-           (AND (IN lambda ORD)
-                (AND (NOT (= lambda 0))
-                     (NOT (FORSOME alpha
-                             (AND (IN alpha ORD)
-                                  (= lambda (succ_ORD alpha))))))))))
+;;; The defining command since 2026-12-16 (FACTS-107); `limit-ord-iff', the same statement, is
+;;; proven from it in theorem-library/set-class-laws.scm.
+(def-predicate 'LIMIT-ORD '(lambda)
+  '(AND (IN lambda ORD)
+        (AND (NOT (= lambda 0))
+             (NOT (FORSOME alpha
+                    (AND (IN alpha ORD)
+                         (= lambda (succ_ORD alpha))))))))
+(notation! 'LIMIT-ORD 'kind 'predicate 'arity 1 'english "$1 is a limit ordinal")
 
 ;;; -----------------------------------------------------------------------
 ;;; Initial segments: ORD-SEGMENT
@@ -300,7 +301,56 @@
 ;;; exactly that.  A proof that used a landed equation to certify a term DEFINED now
 ;;; types the term first.
 
+;;; Only a recursive value may speak of the constant (2026-12-15): never the base; the step and
+;;; the limit only through the value variable or as (F p1 .. pn c) for a c that is bounded
+;;; below the new argument, in one of the two forms
+;;;     forall c. c in ORD => ORD-LE(c, a) => ...     ORD-LE only in the step, ORD-LT in both
+;;;     BIG-UNION c in ORD-SEGMENT(a) ...
+(define (recursion--below? f-name params bound step? expr)
+  (define names (map car (formula-binder-names expr)))
+  (define (guarded-var e)                  ; the c of the first form, or #f
+    (and (eq? (car e) 'FORALL) (= (length e) 3)
+         (let ((c (cadr e)) (b (caddr e)))
+           (and (pair? b) (eq? (car b) 'IMPLIES) (equal? (cadr b) (list 'IN c 'ORD))
+                (let ((b2 (caddr b)))
+                  (and (pair? b2) (eq? (car b2) 'IMPLIES)
+                       (or (equal? (cadr b2) (list 'ORD-LT c bound))
+                           (and step? (equal? (cadr b2) (list 'ORD-LE c bound))))
+                       c))))))
+  (or (not (formula-mentions? f-name expr))
+      (and (= (length names) (length (delete-duplicates names eq?)))
+           (not (any (lambda (v) (or (eq? v bound) (memq v params))) names))
+           (let walk ((e expr) (good '()))
+             (cond ((symbol? e) (not (eq? e f-name)))
+                   ((functoid? e) (not (formula-mentions? f-name e)))
+                   ((not (pair? e)) #t)
+                   ((not (list? e)) (not (formula-mentions? f-name e)))
+                   ((eq? (car e) f-name)
+                    (and (= (length e) (+ (length params) 2))
+                         (equal? (list-head (cdr e) (length params)) params)
+                         (memq (car (last-pair e)) good) #t))
+                   ((guarded-var e) => (lambda (c) (walk (caddr (caddr (caddr e))) (cons c good))))
+                   ((and (eq? (car e) 'BIG-UNION) (= (length e) 4)
+                         (equal? (caddr e) (list 'ORD-SEGMENT bound)))
+                    (walk (cadddr e) (cons (cadr e) good)))
+                   (else (every (lambda (x) (walk x good)) e)))))))
+
+(define (recursion--check! f-name params base-val succ-spec succ-expr #!optional lim-spec lim-expr)
+  (if (or (formula-mentions? f-name base-val)
+          (not (recursion--below? f-name params (car succ-spec) (not (default-object? lim-spec)) succ-expr))
+          (and (not (default-object? lim-spec))
+               (not (recursion--below? f-name params (car lim-spec) #f lim-expr))))
+      (definition-fault! "recursion" f-name "occurs in its own base, or at an argument not known to be smaller"))
+  (if (or (memq (cadr succ-spec) (cons (car succ-spec) params)) (memq f-name params)
+          (memq (car succ-spec) params)
+          (and (not (default-object? lim-spec)) (memq (car lim-spec) params)))
+      (definition-fault! "recursion" f-name "has two of its variables named alike")))
+
 (define (def-by-ord-recursion f-name params base-val succ-spec succ-expr lim-spec lim-expr)
+  (set! base-val (surface->expression "recursion" f-name base-val))
+  (set! succ-expr (surface->expression "recursion" f-name succ-expr))
+  (set! lim-expr (surface->expression "recursion" f-name lim-expr))
+  (recursion--check! f-name params base-val succ-spec succ-expr lim-spec lim-expr)
   (let* ((alpha     (car  succ-spec))
          (val       (cadr succ-spec))
          (lam       (car  lim-spec))
@@ -321,11 +371,14 @@
     ;; fluid-let they inherited the ambient 'asserted provenance and every qed
     ;; that unfolded a transfinitely-defined constant paid debt for its own
     ;; defining equations (e.g. zkept-succ / zkept-limit).
-    (fluid-let ((*current-provenance* 'definitional))
-      (add-definition! *library* f-name
-        (list (cons zero-name (wrap zero-core))
-              (cons succ-name (wrap succ-core))
-              (cons lim-name  (wrap lim-core)))))))
+    (let ((axioms (list (cons zero-name (wrap zero-core))
+                        (cons succ-name (wrap succ-core))
+                        (cons lim-name  (wrap lim-core)))))
+      (check-recursion-gives-sets! f-name axioms params base-val alpha val succ-expr 'ORD
+                                   (list lam lim-expr))
+      (fluid-let ((*current-provenance* 'definitional))
+        (library--add-definition! *library* f-name axioms 'recursion)))))
+(set! def-by-ord-recursion (atomic def-by-ord-recursion))      ; expressions.scm: all or nothing
 
 ;;; -----------------------------------------------------------------------
 ;;; Primitive recursion on NN  (NN = {0, 1, 2, ...})
@@ -345,6 +398,9 @@
 ;;;                                          succ-expr[val := (f-name p1... n)])
 
 (define (def-by-nn-recursion f-name params base-val succ-spec succ-expr)
+  (set! base-val (surface->expression "recursion" f-name base-val))
+  (set! succ-expr (surface->expression "recursion" f-name succ-expr))
+  (recursion--check! f-name params base-val succ-spec succ-expr)
   (let* ((n         (car  succ-spec))
          (val       (cadr succ-spec))
          (succ-body (subst-free val `(,f-name ,@params ,n) succ-expr))
@@ -359,7 +415,9 @@
                        (IMPLIES (IN ,n NN)
                                 (== (,f-name ,@params (succ ,n)) ,succ-body))))
          (wrap      (lambda (f) (fold-right (lambda (p g) `(FORALL ,p ,g)) f params))))
-    (fluid-let ((*current-provenance* 'definitional))   ; as in def-by-ord-recursion
-      (add-definition! *library* f-name
-        (list (cons zero-name (wrap zero-core))
-              (cons succ-name (wrap succ-core)))))))
+    (let ((axioms (list (cons zero-name (wrap zero-core))
+                        (cons succ-name (wrap succ-core)))))
+      (check-recursion-gives-sets! f-name axioms params base-val n val succ-expr 'NN #f)
+      (fluid-let ((*current-provenance* 'definitional))    ; as in def-by-ord-recursion
+        (library--add-definition! *library* f-name axioms 'recursion)))))
+(set! def-by-nn-recursion (atomic def-by-nn-recursion))

@@ -1,4 +1,4 @@
-;;; rake-mat-typing.scm -- the ELEVEN matrix typing / sethood supports, PROVEN.
+;;; rake-mat-typing.scm -- the TEN matrix typing / sethood supports, PROVEN.
 ;;;
 ;;; Every constructor here is a MATOF, so every typing is `matof-in-mat'
 ;;; (PROVEN, theorem-library/matof-in-mat.scm) applied to its tabulator:
@@ -23,9 +23,11 @@
 ;;;   submat-type     structure-library/mat-equiv.scm:48
 ;;;   border-type     structure-library/mat-equiv.scm:94
 ;;;   minor-type      structure-library/determinant.scm:40
-;;;   det-in-carrier  structure-library/determinant.scm:88
 ;;;
-;;; plus TWO auxiliary theorems of its own.  The first is `rmm-carr', the
+;;; det-in-carrier and det-in-carrier-ind are in theorem-library/det-equations.scm, after
+;;; det-cofactor, which they cite and which needs the theorems of this file.
+;;;
+;;; plus the auxiliary theorem `rmm-carr', the
 ;;; missing member of the ag-view-read-offs.scm family (ras-carr / mvag-carr):
 ;;;
 ;;;   forall R. IS-RING(R) => CARR(RING-MULTIPLICATIVE-MONOID R) = CARR(R)
@@ -35,13 +37,6 @@
 ;;; the same-symbol-both-sides repair (the opening `slot CARR' rewrites the
 ;;; goal's right-hand side too, so `nth(1,R) == carr(R)' is put back by a
 ;;; `have!' and one `subst').  Its natural home is that file.
-;;;
-;;; The second is `det-in-carrier-ind', det-in-carrier with the induction
-;;; variable OUTERMOST -- `ni' tests the goal's SHAPE, literally
-;;; (FORALL n (IMPLIES (IN n NN) body)), and the support's binder order is
-;;; (R n A) with all three guards after, so the induction cannot be run on the
-;;; statement as written.  The support's own statement is one `fact' off the
-;;; companion.
 ;;;
 ;;; THREE THINGS THE PROOFS TURN ON, none of them obvious:
 ;;;
@@ -592,110 +587,3 @@
 (rfl)
 (rkm-done! 'rmm-carr)
 (topic! 'rmm-carr 'plumbing)
-
-;;; =====================================================================
-;;; (12) det-in-carrier -- NN induction on the SIZE, with the matrix
-;;; universally quantified INSIDE the induction (the minor of A is a different
-;;; matrix, so the IH has to be available at every n-by-n matrix).  The
-;;; support's own binder order (R n A, guards after) does not have the NN
-;;; variable outermost, so `ni' cannot see it: the induction is run on a
-;;; COMPANION statement and the support's statement is `fact'ed off it.
-;;;
-;;; Base: DET(R,0,A) == ONE(R) (det-zero, definitional).
-;;; Step: det-cofactor turns DET(R,succ n,A) into a FINSUM over [1,succ n] in
-;;; RING-ADDITIVE-AG(R); finsum-type-ring-additive-ag types it once the summand
-;;; is a function into CARR(R), which `lam-t' reduces to typing
-;;;    (-1)^(1+j) * (A_{1j} * det(minor)),
-;;; i.e. mpow-type (through rmm-carr), entry-in-carrier, minor-type and the IH.
-;;;
-;;; BILL: `mpow-type' (structure-library/monoid-power.scm:43, ASSERTED,
-;;; `informal') -- the monoid power stays in the carrier, an NN induction
-;;; nobody has run.  It is the whole bill; batch G's ring-power-type is the
-;;; same fact one view up.
-;;; =====================================================================
-(define rkm-rmm  '(RING-MULTIPLICATIVE-MONOID R))
-(define rkm-sign '((NEG R) (ONE R)))
-
-(sp (make-wff
-  '(FORALL R (IMPLIES (IS-RING R)
-     (FORALL n (IMPLIES (IN n NN)
-       (FORALL A (IMPLIES (IN A (MAT n n (CARR R)))
-         (IN (DET R n A) (CARR R))))))))))
-(di) (di)
-(define rkm-ind (use-induction))
-
-;; ---- base ----
-(dk-focus! (cdr (assq 'base rkm-ind)))
-(let ((a0 (dk-di-var!)))
-  (fact 'det-zero 'R a0)
-  (fact 'ring-one-in 'R)
-  (subst (list '== (list 'DET 'R 0 a0) '(ONE R)))
-  (ass))
-
-;; ---- step ----
-(dk-focus! (cdr (assq 'step rkm-ind)))
-(let ((a0 (dk-di-var!))
-      (ih (cdr (assq 'ih rkm-ind))))
-  (mac 'det-cofactor)
-  (fact 'nn-succ-closed 'n)
-  (fact 'interval-in-set 1 '(succ n))
-  (fact 'interval-card-in-nn 1 '(succ n))
-  (fact 'ring-one-in 'R)
-  (fact 'ring-neg-in-carr 'R '(ONE R))
-  (fact 'ring-multiplicative-monoid-is-monoid 'R)
-  (fact 'rmm-carr 'R)
-  (fact 'eq-sym (list 'CARR rkm-rmm) '(CARR R))
-  (fact 'nn-one-in)
-  (fact 'nn-le-refl 1)
-  (fact 'nn-one-le-succ 'n)
-  (fact 'interval-mem-intro 1 '(succ n) 1)      ; row 1 is a legal row index
-  (have! (list 'IN rkm-sign (list 'CARR rkm-rmm))
-    (lambda () (subst (list '= (list 'CARR rkm-rmm) '(CARR R))) (ass)))
-  (dk-focus-having! (list 'IN rkm-sign (list 'CARR rkm-rmm)))
-  (let ((lam (caddr (cadr (dk-goal)))))         ; the FINSUM's summand
-    (have! (list 'IN lam (list 'FUN '(INTERVAL 1 (succ n)) '(CARR R)))
-      (lambda ()
-        (let* ((opened (dk-opened (lambda () (lam-t))))   ; TWO leaves: SET, pointwise
-               (sets (filter (lambda (l) (let ((g (dk-goal-of l)))
-                                           (and (pair? g) (eq? (car g) 'IN) (eq? (caddr g) 'SET))))
-                             opened))
-               (typs (filter (lambda (l) (not (memq l sets))) opened)))
-          (if (not (and (= 1 (length sets)) (= 1 (length typs))))
-              (error "det-in-carrier: lam-t opened"
-                     (map (lambda (l) (expression->string (dk-goal-of l))) opened)))
-          (dk-focus! (car sets)) (ass)
-          (dk-focus! (car typs))
-          (let ((j (dk-di-var!)))
-            (fact 'interval-elt-in-nn 1 '(succ n) j)
-            (fact 'nn-succ-closed j)
-            (fact 'mpow-type rkm-rmm rkm-sign (list 'succ j))
-            (have! (list 'IN (list 'MPOW rkm-rmm rkm-sign (list 'succ j)) '(CARR R))
-              (lambda () (subst (list '= '(CARR R) (list 'CARR rkm-rmm))) (ass)))
-            (dk-focus-having! (list 'IN (list 'MPOW rkm-rmm rkm-sign (list 'succ j)) '(CARR R)))
-            (fact 'entry-in-carrier '(succ n) '(succ n) '(CARR R) a0 1 j)
-            (fact 'minor-type 'R a0 1 j 'n)
-            (dk-apply! ih (list 'MINOR a0 1 j 'n))       ; the IH at the minor
-            (fact 'ring-carrier-closed-mul 'R (list 'ENTRY a0 1 j)
-                  (list 'DET 'R 'n (list 'MINOR a0 1 j 'n)))
-            (fact 'ring-carrier-closed-mul 'R (list 'MPOW rkm-rmm rkm-sign (list 'succ j))
-                  (list '(MUL R) (list 'ENTRY a0 1 j)
-                        (list 'DET 'R 'n (list 'MINOR a0 1 j 'n))))
-            (ass)))))
-    (dk-focus-having! (list 'IN lam (list 'FUN '(INTERVAL 1 (succ n)) '(CARR R))))
-    (fact 'finsum-type-ring-additive-ag 'R '(INTERVAL 1 (succ n)) lam)
-    (ass)))
-(rkm-done! 'det-in-carrier-ind)
-(topic! 'det-in-carrier-ind 'algebra)
-
-;;; the support's own statement, binders and guards in ITS order
-(sp (make-wff
-  '(FORALL R (FORALL n (FORALL A
-     (IMPLIES (IS-RING R)
-     (IMPLIES (IN n NN)
-     (IMPLIES (IN A (MAT n n (CARR R)))
-       (IN (DET R n A) (CARR R))))))))))
-(dk-peel!)
-(fact 'det-in-carrier-ind 'R 'n 'A)
-(ass)
-(rkm-done! 'det-in-carrier)
-(topic! 'det-in-carrier 'algebra)

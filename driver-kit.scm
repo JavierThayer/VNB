@@ -2449,10 +2449,10 @@
                          (set! found name))
                         ;; a structure witness ON the term itself: IS-X(c) certifies c
                         ((and (pair? c) (= (length stmt) 2) (equal? (cadr stmt) c)
-                              (pi--structure-def-for (car stmt)))
+                              (pi--structure-pred-for (car stmt)))
                          (set! found name))
                         ((and subj (= (length stmt) 2) (eq? (cadr stmt) subj)
-                              (let ((sd (pi--structure-def-for (car stmt))))
+                              (let ((sd (pi--structure-pred-for (car stmt))))
                                 (and sd (memq (car c) (structure-slot-names sd)))))
                          (set! found name))))))
           ;; a MISS is cached with the size of the theorem table and holds only while the
@@ -3166,9 +3166,10 @@
 ;;; lookup of the rebuilt term then misses, silently -- CLAUDE.md 2026-09-19).
 ;;; =======================================================================
 
-;;; The first name of CANDIDATES occurring in none of TERMS; errors when all do.
+;;; The first name of CANDIDATES that is no constant (a constant is free in every sequent) and
+;;; occurs in none of TERMS; errors when there is none.
 (define (dk--fresh-binder candidates terms who)
-  (or (find-first (lambda (v) (not (any (lambda (t) (dk-contains? t v)) terms)))
+  (or (find-first (lambda (v) (not (or (constant-symbol? v) (any (lambda (t) (dk-contains? t v)) terms))))
                   candidates)
       (error (string-append who ": every candidate binder occurs in the terms") candidates)))
 
@@ -4494,8 +4495,8 @@
     (if (null? gs)
         (let ((fs (reverse fs)))
           (cond ((null? fs) c)
-                ((= c 1) (if (null? (cdr fs)) (car fs) (cons '* fs)))
-                (#t (cons '* (cons c fs)))))
+                ((= c 1) (if (null? (cdr fs)) (car fs) (arith-nary '* fs)))
+                (#t (arith-nary '* (cons c fs)))))
         (let count ((rest (cdr gs)) (n 1))
           (if (and (pair? rest) (equal? (car rest) (car gs)))
               (count (cdr rest) (+ n 1))
@@ -4510,10 +4511,10 @@
              (pos (filter (lambda (tm) (> (cdr tm) 0)) ts))
              (neg (filter (lambda (tm) (< (cdr tm) 0)) ts))
              (->t (lambda (tm) (expand--flat-mono (abs (cdr tm)) (car tm))))
-             (sum (lambda (xs) (if (null? (cdr xs)) (->t (car xs)) (cons '+ (map ->t xs))))))
+             (sum (lambda (xs) (if (null? (cdr xs)) (->t (car xs)) (arith-nary '+ (map ->t xs))))))
         (cond ((null? neg) (sum pos))
               ((null? pos) (list '- (sum neg)))
-              (#t (cons '- (cons (sum pos) (map ->t neg))))))))
+              (#t (arith-nary '- (cons (sum pos) (map ->t neg))))))))
 
 (define (expand--poly-head? t)
   (and (pair? t) (memq (car t) '(+ - * power binplus bintimes binneg)) #t))
@@ -6037,7 +6038,8 @@
   (let nest ((i 1) (cs classes) (vars '()))
     (if (null? cs)
         `(= ,x (LIST ,@(reverse vars)))
-        (let ((v (string->symbol (string-append "cdv" (number->string i) "_"))))
+        (let ((v (let skip ((v (string->symbol (string-append "cdv" (number->string i) "_"))))
+                   (if (constant-symbol? v) (skip (symbol-append v '_)) v))))
           `(FORSOME ,v (AND (IN ,v ,(car cs)) ,(nest (+ i 1) (cdr cs) (cons v vars))))))))
 
 (define (dk-meta-cart-open! mem)

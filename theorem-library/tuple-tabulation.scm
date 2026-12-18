@@ -1,14 +1,13 @@
-;;; tuple-tabulation.scm -- TABULATION: the missing generation principle for
-;;; tuples and matrices, and the honest replacement for `matof-exists'.
+;;; tuple-tabulation.scm -- TABULATION with an offset, for rows and for matrices, and the replacement for
+;;; `matof-exists'.  The list form, tuple-tabulation, is an axiom (structure-library/list-recursion).
 ;;;
-;;; WHAT IS PROVED HERE (eleven theorems, every one `modulo 0'):
+;;; WHAT IS PROVED HERE (ten theorems, every one `modulo 0'):
 ;;;
 ;;;   tab-succ-add             succ(a) + b = succ(a + b)          [local copy]
 ;;;   tuple-tabulation-offset  forall n in NN, A, f, k in NN.
 ;;;                              (forall i in [1,n]. f(k+i) in A)
 ;;;                              => forsome L in TUPLES(A). LENGTH(L) = n
 ;;;                                 and forall i in [1,n]. NTH(i,L) = f(k+i)
-;;;   tuple-tabulation         the same at k = 0 -- THE LIST TABULATION LEMMA
 ;;;   row-tabulation-offset    the same with a two-argument entry map g(c,k+j)
 ;;;   row-tabulation           the same at k = 0
 ;;;   matrix-tabulation        forall m in NN, A, g, n in NN, k in NN.
@@ -261,6 +260,7 @@
           (have! (list '<= q0 (list 'LENGTH m0))
                  (lambda () (subst (list '= (list 'LENGTH m0) nv)) (ass)))
           (tb-and! (tb-guard q0 (list 'LENGTH m0)))
+          (dk-list-guard! m0)   ; the tail guard (2026-12-16)
           (fact 'nth-cons-succ q0 h m0)
           (tb-and! (tb-guard q0 nv))
           (dk-apply! entu q0)
@@ -453,17 +453,8 @@
     (lambda () (subst (list '= (list '+ 0 j) (list '+ j 0))) (ass)))
   (fact 'eq-sym (list '+ 0 j) j))
 
-(sp (make-wff
- '(FORALL n (IMPLIES (IN n NN)
-    (FORALL A (FORALL f
-      (IMPLIES (FORALL i_ (IMPLIES (AND (IN i_ NN) (AND (<= 1 i_) (<= i_ n)))
-                                   (IN (f i_) A)))
-        (FORSOME L (AND (IN L (TUPLES A))
-                   (AND (= (LENGTH L) n)
-                        (FORALL i_ (IMPLIES (AND (IN i_ NN) (AND (<= 1 i_) (<= i_ n)))
-                                            (= (NTH i_ L) (f i_))))))))))))))
-(tb-drop-offset! 'tuple-tabulation-offset)
-(qed 'tuple-tabulation)
+;; tuple-tabulation itself, the case k = 0, is an AXIOM since 2026-12-16 (structure-library/list-recursion).
+;; Its proof from the offset form is kept in scratchpad/triage/FACTS-107-old-proofs/tuple-tabulation.txt.
 
 (sp (make-wff
  '(FORALL n (IMPLIES (IN n NN)
@@ -545,6 +536,7 @@
   (have! (list '<= q0 (list 'LENGTH m0))
          (lambda () (subst (list '= (list 'LENGTH m0) mv)) (ass)))
   (mtb-and! (mtb-guard q0 (list 'LENGTH m0)))
+  (dk-list-guard! m0)   ; the tail guard (2026-12-16)
   (fact 'nth-cons-succ q0 r0 m0)
   (subst (list '= (list 'NTH (list 'succ q0) (list 'CONS r0 m0)) (list 'NTH q0 m0))))
 

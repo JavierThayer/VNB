@@ -6,15 +6,15 @@ An **operator** is a head symbol: a registered name that, applied to argument te
 
 The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities about which VNB makes no commitment.  A term-forming operator is classified by WHAT IT DENOTES:
 - A **function** denotes an element of a set: specifically a set-function, an element of some `FUN(A, B)` with `A`,`B` sets.  This class is DERIVED, not listed: a head appears here exactly when some installed formula states `head in FUN(...)`, and the entry names that statement.  Being *applicable* is not the criterion and never was — `app-graph` makes `f(x)` a well-formed term for any `f` at all, defined or not.  `vnb-lambda` is the binder that constructs a set-function.
-- A **syntax** head forms terms and denotes NOTHING itself.  `+` is not an object of the theory: there is no `+ in SET` to be had, and `x + y + z` is the flat node `(+ x y z)`, so the head is not even of fixed arity (`nary-plus-3/4/5` interpret the 3-, 4- and 5-ary forms).  When a binary addition must be NAMED as an object, that object is `binplus`, tied to the syntax by `x + y == binplus(x, y)`.  The theory characterizes the APPLICATIONS of these heads by axiom and says nothing about the heads.
+- A **syntax** head forms terms and denotes NOTHING itself.  `+` is not an object of the theory: there is no `+ in SET` to be had, and `x + y + z` is the flat node `(+ x y z)`, so the head is not even of fixed arity (`plus-3-notation` to `plus-5-notation` group the 3-, 4- and 5-ary forms).  When a binary addition must be NAMED as an object, that object is `binplus`, tied to the syntax by `x + y == binplus(x, y)`.  The theory characterizes the APPLICATIONS of these heads by axiom and says nothing about the heads.
 - A **functoid** denotes something that is not required to be an element of `SET`.  This is a large, somewhat amorphous category: the kernel set- and tuple-builders (`union`, `sep`, `power`, `fun`, `image`, …) whose arguments range over a proper class; every library constructor (`matmul`, `mat-ring`, the structure accessors, …); and the recursively-defined ones.  Some functoids can be regarded as functions, but a functoid is not required to be one.  `lambdoid` is the binder that constructs a functoid — the class-domain sibling of `vnb-lambda`.  Application is implicit: writing `f(args)` denotes `apply-functoid(f, args)` when `f` is a functoid and `apply-function(f, args)` when `f` is a function — these two application operators are never written by hand.  Whether an operator is a kernel primitive or a library definition is a matter of ORIGIN, recorded as metadata; it is not a VNB distinction and carries no semantic weight.  A kernel set-former is a functoid exactly as a library constructor is.
 - A **predicate** is an operator whose application to argument terms is a proposition — an entity whose value is either true or false.  The proposition and its truth value are two separate things in the mathematical universe: a predicate applied to terms always denotes a proposition, but the truth value of that proposition may not be known.
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2633 operators: 3 functions, 11 syntax, 1589 functoids, 1026 predicates, 4 undeclared.
+2713 operators: 3 functions, 11 syntax, 1650 functoids, 1044 predicates, 5 undeclared.
 
-> **⚠ Undeclared heads (mushrooms):** `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
+> **⚠ Undeclared heads (mushrooms):** `^` `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
 ## Functions  (3)
 
@@ -50,7 +50,7 @@ Heads that form terms and denote nothing themselves.  There is no `+ in SET` to 
 
 ### `succ`  — syntax: the head denotes nothing
 
-## Functoids  (1589)
+## Functoids  (1650)
 
 Term-valued operators that do NOT denote an element of `SET` — the big amorphous category.  Sub-labelled by how each is declared (`kernel term-former`; `def-functoid` body; `def-by-nn-recursion`; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  `def-functor` bridges live in `STRUCTURE-INDEX.md`; `lambdoid` (the functoid binder) is a parser-level form, not a registered head.
 
@@ -71,6 +71,12 @@ Declared by: `amgm-2-sqrt` `basel-sum` `basel-sum-laurent` `bdd-fn-le-arg` `bdd-
 > _Reads as:_  the absolute value of f on omega
 
     abs-fn(omega, f) := vnb-lambda(afx_, omega, abs(f(afx_)))
+
+### `abs-graph`  — def-functoid · element/number-valued
+
+> _Reads as:_  the absolute value of the closed operator abgg_
+
+    abs-graph(abgv_, abgg_) := iota(abgs_, is-self-adjoint-graph(abgv_, abgs_) and is-positive-graph(abgv_, abgs_) and graph-compose(abgv_, abgs_, abgs_) = graph-compose(abgv_, graph-adjoint(abgv_, abgg_), abgg_))
 
 ### `abs-op`  — def-functoid · element/number-valued
 
@@ -104,9 +110,11 @@ Declared by: `amgm-2-sqrt` `basel-sum` `basel-sum-laurent` `bdd-fn-le-arg` `bdd-
 
     addr-shift(asb_, ase_, asq_, ast_) := (ast_ - cum-weight(asb_, ase_, addr-digit(asb_, ase_, asq_, ast_))) * recip(asb_(ase_(addr-digit(asb_, ase_, asq_, ast_))))
 
-### `addr-state`  — kernel primitive (notation-declared, no def-*)
+### `addr-state`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  addr-state()
+
+Declared by: `addr-state-zero` `addr-state-succ` 
 
 ### `adj`  — def-functoid · element/number-valued
 
@@ -238,51 +246,75 @@ Declared by: `amgm-2-sqrt` `basel-sum` `basel-sum-laurent` `bdd-fn-le-arg` `bdd-
 
 ### `apply-functoid`  — implicit application operator (the invisible head of `f(args)`)
 
+### `atlas`  — structure accessor · element (slot value)
+
+> _Reads as:_  the atlas of s
+
 ### `atoms`  — def-functoid · set-valued
 
 > _Reads as:_  the atoms of ca
 
     atoms(ca) := {mat_ in ca: is-atom(ca, mat_)}
 
-### `ax-class-ext`  — kernel primitive (notation-declared, no def-*)
+### `ax-class-ext`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded axiom class-extensionality
 
-### `ax-fun-app`  — kernel primitive (notation-declared, no def-*)
+Declared by: `ax-class-ext-def` 
+
+### `ax-fun-app`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded axiom fun-domain-apply-def
 
-### `ax-len-nn`  — kernel primitive (notation-declared, no def-*)
+Declared by: `ax-fun-app-def` 
+
+### `ax-len-nn`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded axiom length-in-nn
 
-### `ax-limit-iff`  — kernel primitive (notation-declared, no def-*)
+Declared by: `ax-len-nn-def` 
+
+### `ax-limit-iff`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded axiom limit-ord-iff
 
-### `ax-mem-set`  — kernel primitive (notation-declared, no def-*)
+Declared by: `ax-limit-iff-def` 
+
+### `ax-mem-set`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded axiom membership-implies-sethood
 
-### `ax-nn-ind`  — kernel primitive (notation-declared, no def-*)
+Declared by: `ax-mem-set-def` 
+
+### `ax-nn-ind`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded axiom nn-induction
 
-### `ax-ord-succ-above`  — kernel primitive (notation-declared, no def-*)
+Declared by: `ax-nn-ind-def` 
+
+### `ax-ord-succ-above`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded axiom ord-succ-above
 
-### `ax-succ-nn`  — kernel primitive (notation-declared, no def-*)
+Declared by: `ax-ord-succ-above-def` 
+
+### `ax-succ-nn`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded axiom nn-succ-closed
 
-### `ax-tfi`  — kernel primitive (notation-declared, no def-*)
+Declared by: `ax-succ-nn-def` 
+
+### `ax-tfi`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded axiom transfinite-induction
 
-### `ax-zero-nn`  — kernel primitive (notation-declared, no def-*)
+Declared by: `ax-tfi-def` 
+
+### `ax-zero-nn`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded axiom nn-zero-in
+
+Declared by: `ax-zero-nn-def` 
 
 ### `ba-metric-space`  — def-functoid · element/number-valued
 
@@ -290,9 +322,11 @@ Declared by: `amgm-2-sqrt` `basel-sum` `basel-sum-laurent` `bdd-fn-le-arg` `bdd-
 
     ba-metric-space(baa_) := nag-metric-space(uba-as-normed-ag(baa_))
 
-### `ba-psum`  — kernel primitive (notation-declared, no def-*)
+### `ba-psum`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  ba-psum()
+
+Declared by: `ba-psum-zero` `ba-psum-succ` 
 
 ### `baire-code`  — def-functoid · function-valued
 
@@ -300,9 +334,11 @@ Declared by: `amgm-2-sqrt` `basel-sum` `basel-sum-laurent` `bdd-fn-le-arg` `bdd-
 
     baire-code(bcm_) := vnb-lambda(bck_, nn, nnfst(snd-iter(bcm_, bck_)))
 
-### `baire-ms`  — kernel primitive (notation-declared, no def-*)
+### `baire-ms`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the Baire space of sequences of naturals
+
+Declared by: `baire-ms-def` 
 
 ### `baire-sigma`  — def-functoid · element/number-valued
 
@@ -356,6 +392,12 @@ Declared by: `amgm-2-sqrt` `basel-sum` `basel-sum-laurent` `bdd-fn-le-arg` `bdd-
 
     bh-algebra(bov_) := [normed-field-as-commutative-ring(cc-normed-field), bounded-ops(bov_, bov_), bh-vadd(bov_), bop-zero(bov_, bov_), bh-vneg(bov_), bh-act(bov_), bh-vnrm(bov_), bh-vmul(bov_), bop-id(bov_), bh-vstar(bov_)]
 
+### `bh-cnvs`  — def-functoid · element/number-valued
+
+> _Reads as:_  the normed space of bounded operators on trnv_
+
+    bh-cnvs(trnv_) := cmod-cnvs(bh-module(trnv_), vnb-lambda(trnt_, bounded-ops(trnv_, trnv_), opnorm(trnv_, trnv_, trnt_)))
+
 ### `bh-module`  — def-functoid · tuple/structure-valued
 
 > _Reads as:_  the vector space of bounded operators on otv_
@@ -408,23 +450,27 @@ Declared by: `amgm-2-sqrt` `basel-sum` `basel-sum-laurent` `bdd-fn-le-arg` `bdd-
 
 ### `big-union`  — kernel term-former
 
-### `bijection`  — kernel term-former
+### `bijection`  — def-functoid · set-valued
+
+    bijection(x, y) := {phi in fun(x, y): forall([a in x, b in x], phi(a) = phi(b) implies a = b) and forall([w in y], forsome([z in x], phi(z) = w))}
 
 ### `binneg`  — characterized by axiom(s)
 
-Declared by: `binneg-apply` `nary-minus-2` `nary-neg-1` 
+Declared by: `binneg-apply` `nary-neg-1` 
 
-### `binom-rr`  — kernel primitive (notation-declared, no def-*)
+### `binom-rr`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  binom-rr()
 
+Declared by: `binom-rr-zero` `binom-rr-succ` 
+
 ### `binplus`  — characterized by axiom(s)
 
-Declared by: `binplus-apply` `eplus-def` `eplus-real-defined` `esum-geometric-ring` `nary-minus-2` `nary-plus-2` `nary-plus-3` `nary-plus-4` 
+Declared by: `binplus-apply` `eplus-def` `eplus-real-defined` `esum-geometric-ring` `nary-plus-2` `rb5-nary-plus-3-cc` `rb5-nary-plus-4-cc` `rb5-nary-plus-5-cc` 
 
 ### `bintimes`  — characterized by axiom(s)
 
-Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` `nary-times-3` `nary-times-4` `nary-times-5` `rb5-nary-times-3-cc` 
+Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` `rb5-nary-times-3-cc` `rb5-nary-times-4-cc` `rb5-nary-times-5-cc` 
 
 ### `bk-f`  — def-functoid · element/number-valued
 
@@ -534,9 +580,11 @@ Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` 
 
     bounded-ops(bov_, bow_) := {bot_ in fun(vec(bov_), vec(bow_)): is-bounded-op(bov_, bow_, bot_)}
 
-### `box-volume`  — kernel primitive (notation-declared, no def-*)
+### `box-volume`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  box-volume()
+
+Declared by: `box-volume-zero` `box-volume-succ` 
 
 ### `bsend`  — structure accessor · element (slot value)
 
@@ -598,13 +646,17 @@ Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` 
 
     canon-onb(kqv_) := choice(onb-sets(kqv_))
 
-### `cantor-ms`  — kernel primitive (notation-declared, no def-*)
+### `cantor-ms`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the Cantor space {0, 1}^NN
 
-### `cantor-walk`  — kernel primitive (notation-declared, no def-*)
+Declared by: `cantor-ms-def` 
+
+### `cantor-walk`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  cantor-walk()
+
+Declared by: `cantor-walk-zero` `cantor-walk-succ` 
 
 ### `caratheodory-sets`  — def-functoid · set-valued
 
@@ -617,6 +669,18 @@ Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` 
 > _Reads as:_  the cardinal of a_
 
     card(a_) := iota(alpha, alpha in ord and forsome([phi], phi in bijection(a_, ord-segment(alpha))) and forall([beta], ord-lt(beta, alpha) implies not(forsome([psi], psi in bijection(a_, ord-segment(beta))))))
+
+### `carleman-dom`  — def-functoid · set-valued
+
+> _Reads as:_  the domain of the Carleman operator of w
+
+    carleman-dom(h, omega, ca, mu, w) := {pbf_ in vec(h): vnb-lambda(pbx_, omega, (ip(h))(pbf_, w(pbx_))) in cl2d-set(omega, ca, mu)}
+
+### `carleman-op`  — def-functoid · function-valued
+
+> _Reads as:_  the Carleman operator of w
+
+    carleman-op(h, omega, ca, mu, w) := vnb-lambda(pbf_, carleman-dom(h, omega, ca, mu, w), cl2d-class(omega, ca, mu, vnb-lambda(pbx_, omega, (ip(h))(pbf_, w(pbx_)))))
 
 ### `carr`  — structure accessor · element (slot value)
 
@@ -634,9 +698,11 @@ Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` 
 
     cauchy-term(bxa_, bxf_, bxg_, bxn_) := ba-psum(bxa_, vnb-lambda(bxi_, nn, (vmul(bxa_))(bxf_(bxi_), bxg_(nn-minus(bxn_, bxi_)))), succ(bxn_))
 
-### `cayley`  — kernel primitive (notation-declared, no def-*)
+### `cayley`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the Cayley transform z |-> (z - i)/(z + i)
+
+Declared by: `cayley-def` 
 
 ### `cayley-graph`  — def-functoid · set-valued
 
@@ -720,9 +786,17 @@ Declared by: `bintimes-apply` `etimes-def` `etimes-real-defined` `nary-times-2` 
 
     cbop-zero(cbv_, cbw_) := vnb-lambda(cbx_, vec(cbv_), vzero(cbw_))
 
-### `cc-algebra`  — kernel primitive (notation-declared, no def-*)
+### `cc-algebra`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the complex numbers as a C*-algebra
+
+Declared by: `cc-algebra-def` 
+
+### `cc-cnvs`  — characterized by axioms (def-constant)
+
+> _Reads as:_  the complex numbers as a complex normed vector space
+
+Declared by: `cc-cnvs-def` 
 
 ### `cc-cont-fns`  — def-functoid · set-valued
 
@@ -782,17 +856,23 @@ Declared by: `cc-coords-def`
 
     cc-fraction-field(aa) := {anfq_ in cc: forsome([anfa_ in aa, anfb_ in aa], not(anfb_ = 0) and anfq_ * anfb_ = anfa_)}
 
-### `cc-hat`  — kernel primitive (notation-declared, no def-*)
+### `cc-hat`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the extended complex plane C u {oo}
 
-### `cc-hat-opens`  — kernel primitive (notation-declared, no def-*)
+Declared by: `cc-hat-def` 
+
+### `cc-hat-opens`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the open sets of the extended complex plane
 
-### `cc-hat-top`  — kernel primitive (notation-declared, no def-*)
+Declared by: `cc-hat-opens-def` 
+
+### `cc-hat-top`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the extended complex plane with its topology
+
+Declared by: `cc-hat-top-def` 
 
 ### `cc-hol-fns`  — def-functoid · set-valued
 
@@ -800,7 +880,7 @@ Declared by: `cc-coords-def`
 
     cc-hol-fns(u) := {ccf_ in fun(u, cc): holomorphic-on(u, ccf_)}
 
-### `cc-inf`  — kernel primitive (notation-declared, no def-*)
+### `cc-inf`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the point at infinity of the extended complex plane
 
@@ -834,9 +914,11 @@ Declared by: `cc-coords-def`
 
     cc-log(clgw_) := iota(clgz_, clgz_ in cc and -pi < imag-part(clgz_) and imag-part(clgz_) < pi and cc-exp(clgz_) = clgw_)
 
-### `cc-matrices`  — kernel primitive (notation-declared, no def-*)
+### `cc-matrices`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the set of 2-by-2 real matrices of the form [[a, b], [-b, a]]
+
+Declared by: `cc-matrices-def` 
 
 ### `cc-matrix-of`  — def-functoid · tuple/structure-valued
 
@@ -844,9 +926,11 @@ Declared by: `cc-coords-def`
 
     cc-matrix-of(a, b) := [[a, b], [-b, a]]
 
-### `cc-matrix-rep`  — kernel primitive (notation-declared, no def-*)
+### `cc-matrix-rep`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the representation of a complex number a + b i as the matrix [[a, b], [-b, a]]
+
+Declared by: `cc-matrix-rep-def` 
 
 ### `cc-mid`  — def-functoid · element/number-valued
 
@@ -870,9 +954,11 @@ Declared by: `cc-normed-field-def`
 
 Declared by: `cc-of-pair-def` 
 
-### `cc-partial-prod`  — kernel primitive (notation-declared, no def-*)
+### `cc-partial-prod`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  cc-partial-prod()
+
+Declared by: `cc-partial-prod-zero` `cc-partial-prod-succ` 
 
 ### `cc-series-limit`  — def-functoid · element/number-valued
 
@@ -892,17 +978,23 @@ Declared by: `cc-of-pair-def`
 
     cc-sin(z) := cc-series-limit(vnb-lambda(cek_, nn, (num(-1) ^ cek_ * recip(factorial(succ(2 * cek_)))) * z ^ succ(2 * cek_)))
 
-### `cc-sn-module`  — kernel primitive (notation-declared, no def-*)
+### `cc-sn-module`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the complex numbers as a vector space over themselves
 
-### `cc-sn-pf`  — kernel primitive (notation-declared, no def-*)
+Declared by: `cc-sn-module-def` 
+
+### `cc-sn-pf`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the absolute value as a family of seminorms on the complex numbers
 
-### `cc-sn-top`  — kernel primitive (notation-declared, no def-*)
+Declared by: `cc-sn-pf-def` 
+
+### `cc-sn-top`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the complex numbers with the topology of the absolute value
+
+Declared by: `cc-sn-top-def` 
 
 ### `cc-sqrt`  — def-functoid · element/number-valued
 
@@ -916,13 +1008,23 @@ Declared by: `cc-of-pair-def`
 
     cc-sup-norm(u, cpsxs_) := esup(image(vnb-lambda(cpsx_, cpsxs_, magnitude(u(cpsx_))), cpsxs_))
 
-### `cc2-sphere`  — kernel primitive (notation-declared, no def-*)
+### `cc-surface`  — characterized by axioms (def-constant)
+
+> _Reads as:_  the Riemann surface CC
+
+Declared by: `cc-surface-def` 
+
+### `cc2-sphere`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the unit sphere S^3 of C^2
 
-### `cchs`  — kernel primitive (notation-declared, no def-*)
+Declared by: `cc2-sphere-def` 
+
+### `cchs`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  cchs()
+
+Declared by: `cchs-zero` `cchs-succ` 
 
 ### `ccint`  — def-functoid · set-valued
 
@@ -1052,11 +1154,65 @@ Declared by: `cc-of-pair-def`
 
     char-poly(f, a, n) := det(poly(f), n, char-mat(f, a, n))
 
+### `character-functions`  — def-functoid · set-valued
+
+> _Reads as:_  the character functions of cgrg_
+
+    character-functions(cgrg_) := {cgrf_ in fun(pts(metric-group-ms(cgrg_)), cc): forsome([cgrv_, cgrp_], is-urep(cgrg_, cgrv_, cgrp_) and is-finite-dim-cips(cgrv_) and cgrf_ = urep-char(cgrg_, cgrv_, cgrp_))}
+
+### `character-group`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the group of the continuous characters of cgdg_
+
+    character-group(cgdg_) := [continuous-characters(cgdg_), vnb-lambda([cgdc_, cgdd_], cartesian(continuous-characters(cgdg_), continuous-characters(cgdg_)), vnb-lambda(cgoy_, pts(metric-group-ms(cgdg_)), cgdc_(cgoy_) * cgdd_(cgoy_))), vnb-lambda(cgoy_, pts(metric-group-ms(cgdg_)), 1), vnb-lambda(cgdc_, continuous-characters(cgdg_), vnb-lambda(cgoy_, pts(metric-group-ms(cgdg_)), conjugate(cgdc_(cgoy_))))]
+
 ### `characters`  — def-functoid · set-valued
 
 > _Reads as:_  the characters of baa_
 
     characters(baa_) := {bac_ in fun(vec(baa_), cc): is-cc-linear-on(baa_, bac_) and forall([bax_ in vec(baa_), bay_ in vec(baa_)], bac_((vmul(baa_))(bax_, bay_)) = bac_(bax_) * bac_(bay_)) and bac_(vone(baa_)) = 1}
+
+### `chart-dom`  — def-functoid · element/number-valued
+
+> _Reads as:_  the domain of the chart rsc_
+
+    chart-dom(rsc_) := nth(1, rsc_)
+
+### `chart-expr`  — def-functoid · function-valued
+
+> _Reads as:_  the expression of rsf_, on rsu_, in the charts rsc_ and rsd_
+
+    chart-expr(rsc_, rsd_, rsu_, rsf_) := vnb-lambda(rsw_, chart-expr-dom(rsc_, rsd_, rsu_, rsf_), (chart-map(rsd_))(rsf_((chart-inv(rsc_))(rsw_))))
+
+### `chart-expr-dom`  — def-functoid · set-valued
+
+> _Reads as:_  the domain of rsf_, on rsu_, in the charts rsc_ and rsd_
+
+    chart-expr-dom(rsc_, rsd_, rsu_, rsf_) := image(chart-map(rsc_), chart-expr-set(rsc_, rsd_, rsu_, rsf_))
+
+### `chart-expr-set`  — def-functoid · set-valued
+
+> _Reads as:_  the points of rsu_ in the domain of the chart rsc_ that rsf_ maps into the domain of the chart rsd_
+
+    chart-expr-set(rsc_, rsd_, rsu_, rsf_) := {rsp_ in intersection(chart-dom(rsc_), rsu_): rsf_(rsp_) in chart-dom(rsd_)}
+
+### `chart-image`  — def-functoid · set-valued
+
+> _Reads as:_  the image of the chart rsc_
+
+    chart-image(rsc_) := image(chart-map(rsc_), chart-dom(rsc_))
+
+### `chart-inv`  — def-functoid · element/number-valued
+
+> _Reads as:_  the inverse of the chart rsc_
+
+    chart-inv(rsc_) := inverse-bij(chart-map(rsc_), chart-dom(rsc_), chart-image(rsc_))
+
+### `chart-map`  — def-functoid · element/number-valued
+
+> _Reads as:_  the map of the chart rsc_
+
+    chart-map(rsc_) := nth(2, rsc_)
 
 ### `choice`  — kernel term-former
 
@@ -1126,9 +1282,11 @@ Declared by: `cc-of-pair-def`
 
     circle-path(wnc_, wnr_) := vnb-lambda(wnt_, ccint(0, 2 * pi), wnc_ + wnr_ * cc-exp(1i * wnt_))
 
-### `ck-fns`  — kernel primitive (notation-declared, no def-*)
+### `ck-fns`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  ck-fns()
+
+Declared by: `ck-fns-zero` `ck-fns-succ` 
 
 ### `ck-norm`  — def-functoid · element/number-valued
 
@@ -1254,9 +1412,11 @@ Declared by: `cc-of-pair-def`
 
     class(s, a) := {b in pts(s): related(s, a, b)}
 
-### `clf`  — kernel primitive (notation-declared, no def-*)
+### `clf`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the sentences (locally closed well-formed formulas)
+
+Declared by: `clf-def` 
 
 ### `clopen-sets`  — def-functoid · set-valued
 
@@ -1280,17 +1440,21 @@ Declared by: `cc-of-pair-def`
 
     closed-conv-hull(m, t, e) := {khx_ in vec(m): forall([khc_ in set], is-convex-subset(m, khc_) implies is-top-closed(t, khc_) implies e subset khc_ implies khx_ in khc_)}
 
-### `closed-intervals`  — kernel primitive (notation-declared, no def-*)
+### `closed-intervals`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the family of the empty set and the closed intervals of the real line
+
+Declared by: `closed-intervals-def` 
 
 ### `closure`  — def-functoid · set-valued
 
     closure(s, a) := {x in pts(s): forall([u], u in power(pts(s)) and is-open(s, u) and x in u implies forsome([y in u], y in a))}
 
-### `clt`  — kernel primitive (notation-declared, no def-*)
+### `clt`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the locally closed well-formed terms
+
+Declared by: `clt-def` 
 
 ### `cmat-im`  — def-functoid · element/number-valued
 
@@ -1334,6 +1498,18 @@ Declared by: `cc-of-pair-def`
 
     cn-bil(n, u, v) := finsum(normed-ag-as-abelian-group(cc-nag), vnb-lambda(fmgk_, interval(1, n), u(fmgk_) * v(fmgk_)), interval(1, n))
 
+### `cn-entire-fns`  — def-functoid · set-valued
+
+> _Reads as:_  the entire functions on C^n (continuous, holomorphic in each variable)
+
+    cn-entire-fns(n) := {e8f_ in ms-cc-cont-fns(cn-ms(n)): forall([e8z_ in fun(interval(1, n), cc), e8k_ in interval(1, n)], holomorphic-on(cc, cn-slice(n, e8f_, e8z_, e8k_)))}
+
+### `cn-entire-module`  — def-functoid · element/number-valued
+
+> _Reads as:_  the complex vector space of the entire functions on C^n
+
+    cn-entire-module(n) := cc-fn-module(fun(interval(1, n), cc), cn-entire-fns(n))
+
 ### `cn-gauss-k`  — def-functoid · element/number-valued
 
 > _Reads as:_  K_m(z) = exp(-1/2 <m z, z>) on C^n
@@ -1345,6 +1521,30 @@ Declared by: `cc-of-pair-def`
 > _Reads as:_  the real matrix m acting on the point u of C^n
 
     cn-matact(n, m, u) := vnb-lambda(fmgk_, interval(1, n), finsum(normed-ag-as-abelian-group(cc-nag), vnb-lambda(fmgj_, interval(1, n), entry(m, fmgk_, fmgj_) * u(fmgj_)), interval(1, n)))
+
+### `cn-ms`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the metric space of the complex n-tuples with the sup metric
+
+    cn-ms(n) := [fun(interval(1, n), cc), vnb-lambda([e8p_, e8q_], cartesian(fun(interval(1, n), cc), fun(interval(1, n), cc)), rn-maxabs(vnb-lambda(e8i_, interval(1, n), magnitude(e8p_(e8i_) - e8q_(e8i_))), n))]
+
+### `cn-of-rn`  — def-functoid · function-valued
+
+> _Reads as:_  the map from R^(n + n) to C^n sending (x, y) to x + iy
+
+    cn-of-rn(n) := vnb-lambda(e8x_, fun(interval(1, n + n), rr), vnb-lambda(e8i_, interval(1, n), e8x_(e8i_) + 1i * e8x_(n + e8i_)))
+
+### `cn-polydisk`  — def-functoid · set-valued
+
+> _Reads as:_  the closed polydisk of radius r in C^n
+
+    cn-polydisk(n, r) := {e8z_ in fun(interval(1, n), cc): forall([e8i_ in interval(1, n)], magnitude(e8z_(e8i_)) <= r)}
+
+### `cn-slice`  — def-functoid · function-valued
+
+> _Reads as:_  f as a function of the coordinate k alone, the other coordinates being those of z
+
+    cn-slice(n, f, z, k) := vnb-lambda(e8t_, cc, f(vnb-lambda(e8i_, interval(1, n), if(e8i_ = k, e8t_, z(e8i_)))))
 
 ### `cna-cnvs`  — def-functoid · element/number-valued
 
@@ -1363,6 +1563,12 @@ Declared by: `cc-of-pair-def`
 > _Reads as:_  the bounded operators from cbv_ to cbw_
 
     cnvs-bounded-ops(cbv_, cbw_) := {cbt_ in fun(vec(cbv_), vec(cbw_)): is-cnvs-bounded-op(cbv_, cbw_, cbt_)}
+
+### `cnvs-dual`  — def-functoid · element/number-valued
+
+> _Reads as:_  the dual space of trnx_
+
+    cnvs-dual(trnx_) := cmod-cnvs(cc-fn-module(vec(trnx_), cnvs-bounded-ops(trnx_, cc-cnvs)), vnb-lambda(trnf_, cnvs-bounded-ops(trnx_, cc-cnvs), cnvs-opnorm(trnx_, cc-cnvs, trnf_)))
 
 ### `cnvs-metric-space`  — def-functoid · element/number-valued
 
@@ -1429,6 +1635,12 @@ Declared by: `comb-kk-zero` `comb-kk-succ`
 > _Reads as:_  the compact operators from kqv_ to kqw_
 
     compact-ops(kqv_, kqw_) := {kqt_ in bounded-ops(kqv_, kqw_): is-compact-op(kqv_, kqw_, kqt_)}
+
+### `compact-ops-cnvs`  — def-functoid · element/number-valued
+
+> _Reads as:_  the normed space of compact operators on trnv_
+
+    compact-ops-cnvs(trnv_) := cmod-cnvs(sub-module(bh-module(trnv_), compact-ops(trnv_, trnv_)), vnb-lambda(trnt_, compact-ops(trnv_, trnv_), opnorm(trnv_, trnv_, trnt_)))
 
 ### `compact-subsets`  — def-functoid · set-valued
 
@@ -1534,9 +1746,9 @@ Declared by: `comb-kk-zero` `comb-kk-succ`
 
     connecting-lines-through(g, s, p) := {cltm_ in connecting-lines(g, s): p in cltm_}
 
-### `cons`  — characterized by axiom(s)
+### `cons`  — def-functoid · element/number-valued
 
-Declared by: `cons-in-tuples` `length-cons` `makeset-cons` `nth-cons-1` `nth-cons-succ` `tuple-cons-decompose` 
+    cons(x, l) := iota(t_, t_ in tuples(set) and length(t_) = succ(length(l)) and nth(1, t_) = x and forall([i_], i_ in nn and 1 <= i_ and i_ <= length(l) implies nth(succ(i_), t_) = nth(i_, l)))
 
 ### `cont-cpt-fns`  — def-functoid · set-valued
 
@@ -1568,6 +1780,12 @@ Declared by: `cons-in-tuples` `length-cons` `makeset-cons` `nth-cons-1` `nth-con
 
     content-outer(s, rho) := vnb-lambda(mcae_, power(pts(s)), einf({mcaw_ in rr-pos-star: forsome([mcau_ in power(pts(s))], is-open(s, mcau_) and mcae_ subset mcau_ and mcaw_ = content-inner(s, rho, mcau_))}))
 
+### `continuous-characters`  — def-functoid · set-valued
+
+> _Reads as:_  the continuous characters of cgrg_
+
+    continuous-characters(cgrg_) := {cgrc_ in fun(pts(metric-group-ms(cgrg_)), unit-circle): is-continuous-character(cgrg_, cgrc_)}
+
 ### `conv-hull`  — def-functoid · set-valued
 
 > _Reads as:_  the convex hull of cve_ in cvm_
@@ -1586,9 +1804,11 @@ Declared by: `cons-in-tuples` `length-cons` `makeset-cons` `nth-cons-1` `nth-con
 
     conv-kernel(cvkg_, cvkf_) := vnb-lambda(cvkw_, cartesian(pts(metric-group-ms(cvkg_)), pts(metric-group-ms(cvkg_))), cvkf_((opr(cvkg_))((inv(cvkg_))(nth(2, cvkw_)), nth(1, cvkw_))))
 
-### `conv-level`  — kernel primitive (notation-declared, no def-*)
+### `conv-level`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  conv-level()
+
+Declared by: `conv-level-zero` `conv-level-succ` 
 
 ### `conv-op`  — def-functoid · element/number-valued
 
@@ -1626,13 +1846,17 @@ Declared by: `cons-in-tuples` `length-cons` `makeset-cons` `nth-cons-1` `nth-con
 
     coset-norm(bqna_, bqni_, bqnc_) := einf({bqnw_ in rr: forsome([bqnu_ in bqnc_], bqnw_ = (vnrm(bqna_))(bqnu_))})
 
-### `count-cong`  — kernel primitive (notation-declared, no def-*)
+### `count-cong`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  count-cong()
 
-### `count-hits`  — kernel primitive (notation-declared, no def-*)
+Declared by: `count-cong-zero` `count-cong-succ` 
+
+### `count-hits`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  count-hits()
+
+Declared by: `count-hits-zero` `count-hits-succ` 
 
 ### `cov-content`  — def-functoid · element/number-valued
 
@@ -1760,9 +1984,11 @@ Declared by: `cons-in-tuples` `length-cons` `makeset-cons` `nth-cons-1` `nth-con
 
     ctx-fv(mcg_) := big-union(mcw_, mcg_, expr-fv(mcw_))
 
-### `ctx-set`  — kernel primitive (notation-declared, no def-*)
+### `ctx-set`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the contexts (finite sets of sentences)
+
+Declared by: `ctx-def` 
 
 ### `cu-pairs`  — def-functoid · set-valued
 
@@ -1770,9 +1996,11 @@ Declared by: `cons-in-tuples` `length-cons` `makeset-cons` `nth-cons-1` `nth-con
 
     cu-pairs(uat_) := {ucw_ in cartesian(power(pts(uat_)), opens(uat_)): is-top-closed(uat_, nth(1, ucw_)) and nth(1, ucw_) subset nth(2, ucw_)}
 
-### `cube-exhaustion`  — kernel primitive (notation-declared, no def-*)
+### `cube-exhaustion`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  cube-exhaustion()
+
+Declared by: `cube-exhaustion-zero` `cube-exhaustion-succ` 
 
 ### `cube-seq`  — def-functoid · function-valued
 
@@ -1780,9 +2008,11 @@ Declared by: `cons-in-tuples` `length-cons` `makeset-cons` `nth-cons-1` `nth-con
 
     cube-seq(ozg_, ozc_, ozq_) := vnb-lambda(ozn_, nn, cube-exhaustion(ozg_, ozc_, ozq_, ozn_))
 
-### `cum-weight`  — kernel primitive (notation-declared, no def-*)
+### `cum-weight`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  cum-weight()
+
+Declared by: `cum-weight-zero` `cum-weight-succ` 
 
 ### `cx-act`  — def-functoid · function-valued
 
@@ -1856,9 +2086,11 @@ Declared by: `cx-sp-def`
 
     cyl(cyw_, cyn_) := {cyz_ in fun(nn, nn): forall([cyj_ in nn], cyj_ < cyn_ implies cyz_(cyj_) = cyw_(cyj_))}
 
-### `cyl-left`  — kernel primitive (notation-declared, no def-*)
+### `cyl-left`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  cyl-left()
+
+Declared by: `cyl-left-zero` `cyl-left-succ` 
 
 ### `cyl-measure`  — def-functoid · element/number-valued
 
@@ -1946,11 +2178,13 @@ Declared by: `dc-iter-zero` `dc-iter-succ`
 
     descend2(s, f) := vnb-lambda([c, d], cartesian(quotient(s), quotient(s)), iota(z, z in set and forsome([a in c, b in d], z = f(a, b))))
 
-### `det`  — recursively defined (def-by-nn-recursion)
+### `det`  — kernel primitive (notation-declared, no def-*)
 
 > _Reads as:_  det()
 
-Declared by: `det-zero` `det-cofactor` 
+### `det-fn`  — recursively defined (def-by-nn-recursion)
+
+Declared by: `det-fn-zero` `det-fn-succ` 
 
 ### `diag-mat`  — def-functoid · element/number-valued
 
@@ -1975,6 +2209,12 @@ Declared by: `det-zero` `det-cofactor`
 > _Reads as:_  the differential operator with coefficients a of order at most m applied to f on u in R^n
 
     diff-op-apply(n, u, m, a, f) := vnb-lambda(dovx_, u, finsum(normed-ag-as-abelian-group(cc-nag), vnb-lambda(dova_, mi-ball(n, m), (a(dova_))(dovx_) * (mi-deriv(n, u, dova_, f))(dovx_)), mi-ball(n, m)))
+
+### `diff-ops`  — def-functoid · set-valued
+
+> _Reads as:_  the differential operators of order at most k on the test functions on the open set u of R^n
+
+    diff-ops(n, u, k) := {dopp_ in fun(test-fns(n, u), test-fns(n, u)): forsome([dopc_], is-diff-coeffs(n, u, k, dopc_) and forall([dopf_ in test-fns(n, u), dopy_ in u], (dopp_(dopf_))(dopy_) = (diff-op-apply(n, u, k, dopc_, dopf_))(dopy_)))}
 
 ### `difference`  — def-functoid · set-valued
 
@@ -2046,9 +2286,11 @@ Declared by: `det-zero` `det-cofactor`
 
 > _Reads as:_  the pseudometric family of s
 
-### `div-deg`  — kernel primitive (notation-declared, no def-*)
+### `div-deg`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  div-deg()
+
+Declared by: `div-deg-zero` `div-deg-succ` 
 
 ### `dleq`  — structure accessor · element (slot value)
 
@@ -2088,6 +2330,18 @@ Declared by: `det-zero` `det-cofactor`
 
     dual-ball-ms(m, xs) := pullback-ms(product-metric(dbi(m, xs)), dual-unit-ball(m), dbj(m, xs))
 
+### `dual-group`  — def-functoid · element/number-valued
+
+> _Reads as:_  the dual group of cgdg_
+
+    dual-group(cgdg_) := make-metric-group(weighted-character-ms(cgdg_, dual-weight(metric-group-ms(cgdg_))), character-group(cgdg_))
+
+### `dual-hom`  — def-functoid · function-valued
+
+> _Reads as:_  the dual of the homomorphism cgdh_ from cgde_ to cgdf_
+
+    dual-hom(cgde_, cgdf_, cgdh_) := vnb-lambda(cgdc_, continuous-characters(cgdf_), vnb-lambda(cgdx_, pts(metric-group-ms(cgde_)), cgdc_(cgdh_(cgdx_))))
+
 ### `dual-map`  — def-functoid · function-valued
 
 > _Reads as:_  the dual map of gnvf_ on the characters of gnvb_
@@ -2101,6 +2355,12 @@ Declared by: `det-zero` `det-cofactor`
 ### `dual-norm-on`  — def-functoid · element/number-valued
 
     dual-norm-on(m, s, f) := iota(c_, c_ in rr and 0 <= c_ and forall([x_ in s], abs(f(x_)) <= c_ * (vnrm(m))(x_)) and forall([d_], d_ in rr and 0 <= d_ and forall([x_ in s], abs(f(x_)) <= d_ * (vnrm(m))(x_)) implies c_ <= d_))
+
+### `dual-object`  — def-functoid · set-valued
+
+> _Reads as:_  the dual object of cgrg_
+
+    dual-object(cgrg_) := {cgrf_ in fun(pts(metric-group-ms(cgrg_)), cc): forsome([cgrv_, cgrp_], is-urep(cgrg_, cgrv_, cgrp_) and not(vec(cgrv_) = {vzero(cgrv_)}) and forall([cgrk_ in power(vec(cgrv_))], urep-invariant(cgrg_, cgrv_, cgrp_, cgrk_) implies cgrk_ = {vzero(cgrv_)} or cgrk_ = vec(cgrv_)) and cgrf_ = urep-char(cgrg_, cgrv_, cgrp_))}
 
 ### `dual-pull`  — def-functoid · function-valued
 
@@ -2125,6 +2385,12 @@ Declared by: `det-zero` `det-cofactor`
 > _Reads as:_  the weak* topology on the dual of the normed space m
 
     dual-weak-star-top(m) := subspace-top(tproduct-top(vec(m), vnb-lambda(b6n_, vec(m), metric-top(rr-ms))), dual-vec(m))
+
+### `dual-weight`  — def-functoid · element/number-valued
+
+> _Reads as:_  the chosen dual weight of cgds_
+
+    dual-weight(cgds_) := choice({cgdw_ in fun(pts(cgds_), rr): is-dual-weight(cgds_, cgdw_)})
 
 ### `duality-map`  — def-functoid · function-valued
 
@@ -2192,9 +2458,11 @@ Declared by: `det-zero` `det-cofactor`
 
     el-exp(bxa_, bxx_) := iota(bxl_, converges-to(ba-metric-space(bxa_), vnb-lambda(bxn_, nn, ba-psum(bxa_, exp-term(bxa_, bxx_), bxn_)), bxl_))
 
-### `el-pow`  — kernel primitive (notation-declared, no def-*)
+### `el-pow`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  el-pow()
+
+Declared by: `el-pow-zero` `el-pow-succ` 
 
 ### `elem-f`  — def-functoid · element/number-valued
 
@@ -2226,13 +2494,17 @@ Declared by: `det-zero` `det-cofactor`
 
     elimsup(f) := einf(image(vnb-lambda(n_, nn, esup(etail(f, n_))), nn))
 
-### `ell-one`  — kernel primitive (notation-declared, no def-*)
+### `ell-one`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the absolutely summable complex sequences
 
-### `ell-two`  — kernel primitive (notation-declared, no def-*)
+Declared by: `ell-one-def` 
+
+### `ell-two`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the square-summable complex sequences
+
+Declared by: `ell-two-def` 
 
 ### `elower-bounds`  — def-functoid · set-valued
 
@@ -2260,13 +2532,17 @@ Declared by: `det-zero` `det-cofactor`
 
     enc-and(mcp_, mcq_) := eapp(3, [mcp_, mcq_])
 
-### `enc-ande`  — kernel primitive (notation-declared, no def-*)
+### `enc-ande`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  enc-ande()
 
-### `enc-andl`  — kernel primitive (notation-declared, no def-*)
+Declared by: `enc-ande-zero` `enc-ande-succ` 
+
+### `enc-andl`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  enc-andl()
+
+Declared by: `enc-andl-zero` `enc-andl-succ` 
 
 ### `enc-apply`  — def-functoid · element/number-valued
 
@@ -2286,13 +2562,17 @@ Declared by: `det-zero` `det-cofactor`
 
     enc-cart(mcl_) := eapp(13, mcl_)
 
-### `enc-cartl`  — kernel primitive (notation-declared, no def-*)
+### `enc-cartl`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  enc-cartl()
 
-### `enc-cch`  — kernel primitive (notation-declared, no def-*)
+Declared by: `enc-cartl-zero` `enc-cartl-succ` 
+
+### `enc-cch`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  enc-cch()
+
+Declared by: `enc-cch-zero` `enc-cch-succ` 
 
 ### `enc-comp`  — def-functoid · element/number-valued
 
@@ -2306,9 +2586,11 @@ Declared by: `det-zero` `det-cofactor`
 
     enc-eq(mcp_, mcq_) := eapp(8, [mcp_, mcq_])
 
-### `enc-eql`  — kernel primitive (notation-declared, no def-*)
+### `enc-eql`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  enc-eql()
+
+Declared by: `enc-eql-zero` `enc-eql-succ` 
 
 ### `enc-ex`  — def-functoid · element/number-valued
 
@@ -2316,9 +2598,11 @@ Declared by: `det-zero` `det-cofactor`
 
     enc-ex(mcb_) := ebind(21, 1, [], mcb_)
 
-### `enc-falsity`  — kernel primitive (notation-declared, no def-*)
+### `enc-falsity`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded FALSITY
+
+Declared by: `enc-falsity-def` 
 
 ### `enc-fun`  — def-functoid · element/number-valued
 
@@ -2404,9 +2688,11 @@ Declared by: `det-zero` `det-cofactor`
 
     enc-lt(md10x_, md10y_) := eapp(10, [econst(13), md10x_, md10y_])
 
-### `enc-nnc`  — kernel primitive (notation-declared, no def-*)
+### `enc-nnc`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded class NN
+
+Declared by: `enc-nnc-def` 
 
 ### `enc-not`  — def-functoid · element/number-valued
 
@@ -2432,9 +2718,11 @@ Declared by: `det-zero` `det-cofactor`
 
     enc-or(mcp_, mcq_) := eapp(4, [mcp_, mcq_])
 
-### `enc-ordc`  — kernel primitive (notation-declared, no def-*)
+### `enc-ordc`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded class ORD
+
+Declared by: `enc-ordc-def` 
 
 ### `enc-ordlt`  — def-functoid · element/number-valued
 
@@ -2442,9 +2730,11 @@ Declared by: `det-zero` `det-cofactor`
 
     enc-ordlt(mip_, miq_) := eapp(10, [econst(7), mip_, miq_])
 
-### `enc-orl`  — kernel primitive (notation-declared, no def-*)
+### `enc-orl`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  enc-orl()
+
+Declared by: `enc-orl-zero` `enc-orl-succ` 
 
 ### `enc-pred1`  — def-functoid · element/number-valued
 
@@ -2464,9 +2754,11 @@ Declared by: `det-zero` `det-cofactor`
 
     enc-sep(mca_, mcb_) := ebind(22, 1, [mca_], mcb_)
 
-### `enc-setc`  — kernel primitive (notation-declared, no def-*)
+### `enc-setc`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded class SET
+
+Declared by: `enc-setc-def` 
 
 ### `enc-succ`  — def-functoid · element/number-valued
 
@@ -2480,9 +2772,11 @@ Declared by: `det-zero` `det-cofactor`
 
     enc-succo(mip_) := eapp(31, [mip_])
 
-### `enc-truth`  — kernel primitive (notation-declared, no def-*)
+### `enc-truth`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the encoded TRUTH
+
+Declared by: `enc-truth-def` 
 
 ### `enc-tuples`  — def-functoid · element/number-valued
 
@@ -2588,9 +2882,11 @@ Declared by: `det-zero` `det-cofactor`
 
     euclidean-gauges(s) := {dg in fun(carr(s), nn): has-div-remainder(s, dg)}
 
-### `euler-gamma`  — kernel primitive (notation-declared, no def-*)
+### `euler-gamma`  — characterized by axioms (def-constant)
 
 > _Reads as:_  Euler's constant
+
+Declared by: `euler-gamma-def` 
 
 ### `euler-phi`  — def-functoid · element/number-valued
 
@@ -2615,6 +2911,12 @@ Declared by: `det-zero` `det-cofactor`
 > _Reads as:_  the evaluation seminorms on the complex functions on g4hu_
 
     eval-seminorms(g4hu_) := vnb-lambda(g4hy_, g4hu_, vnb-lambda(g4hf_, fun(g4hu_, cc), magnitude(g4hf_(g4hy_))))
+
+### `evaluation-map`  — def-functoid · function-valued
+
+> _Reads as:_  the evaluation map of cgdg_ into its bidual
+
+    evaluation-map(cgdg_) := vnb-lambda(cgdx_, pts(metric-group-ms(cgdg_)), vnb-lambda(cgdc_, continuous-characters(cgdg_), cgdc_(cgdx_)))
 
 ### `ex-spine`  — def-functoid · set-valued
 
@@ -2658,13 +2960,17 @@ Declared by: `det-zero` `det-cofactor`
 
     expr-rank(mxe_) := iota(mxr_, mxr_ in nn and mxe_ in expr-stage(mxr_) and forall([mxj_ in nn], mxe_ in expr-stage(mxj_) implies mxr_ <= mxj_))
 
-### `expr-set`  — kernel primitive (notation-declared, no def-*)
+### `expr-set`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the expressions
 
-### `expr-stage`  — kernel primitive (notation-declared, no def-*)
+Declared by: `expr-set-def` 
+
+### `expr-stage`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  expr-stage()
+
+Declared by: `expr-stage-zero` `expr-stage-succ` 
 
 ### `expr-subst`  — def-functoid · element/number-valued
 
@@ -2760,7 +3066,7 @@ Declared by: `falling-zero` `falling-succ`
 
 ### `fam-of-list`  — characterized by axioms (def-constant)
 
-Declared by: `fam-of-list-apply` 
+Declared by: `fam-of-list-def` 
 
 ### `family-combinations`  — def-functoid · set-valued
 
@@ -3008,9 +3314,11 @@ Declared by: `fam-of-list-apply`
 
     functional-star(tdv_, tdf_) := vnb-lambda(tda_, bounded-ops(tdv_, tdv_), conjugate(tdf_(op-adjoint(tdv_, tdv_, tda_))))
 
-### `fv-stage`  — kernel primitive (notation-declared, no def-*)
+### `fv-stage`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  fv-stage()
+
+Declared by: `fv-stage-zero` `fv-stage-succ` 
 
 ### `gamma-ext`  — def-functoid · element/number-valued
 
@@ -3030,9 +3338,11 @@ Declared by: `fam-of-list-apply`
 
     gamma-integrand(gmz_) := vnb-lambda(gmw_, {gmu_ in cc: 0 < real-part(gmu_)}, cc-exp((gmz_ - 1) * cc-log(gmw_)) * cc-exp(-gmw_))
 
-### `gamma-product`  — kernel primitive (notation-declared, no def-*)
+### `gamma-product`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the Gamma function of Definition 6.27 (the reciprocal of the canonical product)
+
+Declared by: `gamma-product-def` 
 
 ### `gauge`  — def-functoid · element/number-valued
 
@@ -3246,9 +3556,11 @@ Declared by: `fam-of-list-apply`
 
     gns-xi(g4ha_, g4hp_) := (hc-embed(gns-hmod(g4ha_, g4hp_), gns-hform(g4ha_, g4hp_)))(gns-vector(g4ha_, g4hp_))
 
-### `gpow`  — kernel primitive (notation-declared, no def-*)
+### `gpow`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  gpow()
+
+Declared by: `gpow-zero` `gpow-succ` 
 
 ### `graph-adjoint`  — def-functoid · set-valued
 
@@ -3338,13 +3650,17 @@ Declared by: `fam-of-list-apply`
 
     greedy-chain(phi, grd, porel) := zkept(phi, grd, porel, card(grd))
 
-### `group-famprod`  — kernel primitive (notation-declared, no def-*)
+### `group-famprod`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  group-famprod()
 
-### `group-famtuple`  — kernel primitive (notation-declared, no def-*)
+Declared by: `group-famprod-zero` `group-famprod-succ` 
+
+### `group-famtuple`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  group-famtuple()
+
+Declared by: `group-famtuple-zero` `group-famtuple-succ` 
 
 ### `group-left-translate`  — def-functoid · set-valued
 
@@ -3358,6 +3674,12 @@ Declared by: `fam-of-list-apply`
 
     group-prod(x, y) := [cartesian(carr(x), carr(y)), vnb-lambda([gpp_, gpq_], cartesian(cartesian(carr(x), carr(y)), cartesian(carr(x), carr(y))), [(opr(x))(nth(1, gpp_), nth(1, gpq_)), (opr(y))(nth(2, gpp_), nth(2, gpq_))]), [iden(x), iden(y)], vnb-lambda(gpp_, cartesian(carr(x), carr(y)), [(inv(x))(nth(1, gpp_)), (inv(y))(nth(2, gpp_))])]
 
+### `group-seq-prod`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the product of the groups of the sequence cgms_, with the coordinatewise operations
+
+    group-seq-prod(cgms_) := [product-carrier(metric-group-ms-seq(cgms_)), vnb-lambda([cgmx_, cgmy_], cartesian(product-carrier(metric-group-ms-seq(cgms_)), product-carrier(metric-group-ms-seq(cgms_))), vnb-lambda(cgmn_, nn, (opr(cgms_(cgmn_)))(cgmx_(cgmn_), cgmy_(cgmn_)))), vnb-lambda(cgmn_, nn, iden(cgms_(cgmn_))), vnb-lambda(cgmx_, product-carrier(metric-group-ms-seq(cgms_)), vnb-lambda(cgmn_, nn, (inv(cgms_(cgmn_)))(cgmx_(cgmn_))))]
+
 ### `group-zpow`  — def-functoid · element/number-valued
 
 > _Reads as:_  the k-th power of x in g (an integer exponent)
@@ -3369,6 +3691,30 @@ Declared by: `fam-of-list-apply`
 > _Reads as:_  the monoid underlying the group gmg_
 
     grp-monoid(gmg_) := [carr(gmg_), opr(gmg_), iden(gmg_)]
+
+### `h2-loc`  — def-functoid · element/number-valued
+
+> _Reads as:_  the entire functions on C^n with the topology of the L^2 norms over polydisks
+
+    h2-loc(n) := seminorm-top(cn-entire-module(n), {e8s_ in rr: 0 < e8s_}, h2-norms(n))
+
+### `h2-norm`  — def-functoid · element/number-valued
+
+> _Reads as:_  the L^2 norm of f over the closed polydisk of radius r in C^n
+
+    h2-norm(n, r, f) := sqrt(cl2-sqnorm(fun(interval(1, n + n), rr), borel-sets(rn-ms(n + n)), leb(n + n), vnb-lambda(e8x_, fun(interval(1, n + n), rr), if((cn-of-rn(n))(e8x_) in cn-polydisk(n, r), f((cn-of-rn(n))(e8x_)), 0))))
+
+### `h2-norms`  — def-functoid · function-valued
+
+> _Reads as:_  the L^2 norms over the closed polydisks of radius r > 0 on the entire functions on C^n
+
+    h2-norms(n) := vnb-lambda(e8r_, {e8s_ in rr: 0 < e8s_}, vnb-lambda(e8f_, cn-entire-fns(n), h2-norm(n, e8r_, e8f_)))
+
+### `h2-norms-nn`  — def-functoid · function-valued
+
+> _Reads as:_  the L^2 norms over the closed polydisks of radius 1, 2, 3, ... on the entire functions on C^n
+
+    h2-norms-nn(n) := vnb-lambda(e8j_, nn, vnb-lambda(e8f_, cn-entire-fns(n), h2-norm(n, e8j_ + 1, e8f_)))
 
 ### `haar-averages`  — def-functoid · set-valued
 
@@ -3418,13 +3764,17 @@ Declared by: `fam-of-list-apply`
 
     haar-measure(hlg_) := iota(hmsm_, is-haar-measure(hlg_, hmsm_))
 
-### `half-sq-iter`  — kernel primitive (notation-declared, no def-*)
+### `half-sq-iter`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  half-sq-iter()
 
-### `half-sq-maj`  — kernel primitive (notation-declared, no def-*)
+Declared by: `half-sq-iter-zero` `half-sq-iter-succ` 
+
+### `half-sq-maj`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  half-sq-maj()
+
+Declared by: `half-sq-maj-zero` `half-sq-maj-succ` 
 
 ### `hausdorff`  — def-functoid · element/number-valued
 
@@ -3636,6 +3986,12 @@ Declared by: `fam-of-list-apply`
 
     hom-group(a, b) := {homf_ in fun(carr(a), carr(b)): is-hom-group(a, b, homf_)}
 
+### `hom-holomorphic-space`  — def-functoid · set-valued
+
+> _Reads as:_  the holomorphic space morphisms from a to b
+
+    hom-holomorphic-space(a, b) := {homf_ in fun(pts(a), pts(b)): is-hom-holomorphic-space(a, b, homf_)}
+
 ### `hom-infiltrated-space`  — def-functoid · set-valued
 
 > _Reads as:_  the infiltrated space morphisms from a to b
@@ -3756,6 +4112,12 @@ Declared by: `fam-of-list-apply`
 
     hom-pseudometric-space(a, b) := {homf_ in fun(pts(a), pts(b)): is-hom-pseudometric-space(a, b, homf_)}
 
+### `hom-riemann-surface`  — def-functoid · set-valued
+
+> _Reads as:_  the riemann surface morphisms from a to b
+
+    hom-riemann-surface(a, b) := {homf_ in fun(pts(a), pts(b)): is-hom-riemann-surface(a, b, homf_)}
+
 ### `hom-ring`  — def-functoid · set-valued
 
 > _Reads as:_  the ring morphisms from a to b
@@ -3858,9 +4220,11 @@ Declared by: `fam-of-list-apply`
 
     hopf-map(w) := [2 * (nth(1, w) * conjugate(nth(2, w))), magnitude(nth(1, w)) * magnitude(nth(1, w)) - magnitude(nth(2, w)) * magnitude(nth(2, w))]
 
-### `hopf-quotient-map`  — kernel primitive (notation-declared, no def-*)
+### `hopf-quotient-map`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the bijection S^2 -> C u {oo} through which the Hopf map factors
+
+Declared by: `hopf-quotient-map-def` 
 
 ### `householder`  — def-functoid · element/number-valued
 
@@ -3886,17 +4250,35 @@ Declared by: `fam-of-list-apply`
 
     hs-norm(kqv_, kqw_, kqt_) := sqrt(hs-sum(kqv_, kqw_, canon-onb(kqv_), vnb-lambda(kqe_, canon-onb(kqv_), kqe_), kqt_))
 
+### `hs-norm-pf`  — def-functoid · function-valued
+
+> _Reads as:_  the seminorms A |-> ||A T|| of the Hilbert-Schmidt norm, T in hsqd_
+
+    hs-norm-pf(hsqv_, hsqd_) := vnb-lambda(hsqt_, hsqd_, vnb-lambda(hsqa_, bounded-ops(hsqv_, hsqv_), hs-norm(hsqv_, hsqv_, bop-comp(hsqv_, hsqa_, hsqt_))))
+
 ### `hs-ops`  — def-functoid · set-valued
 
 > _Reads as:_  the Hilbert-Schmidt operators from kqv_ to kqw_
 
     hs-ops(kqv_, kqw_) := {kqt_ in bounded-ops(kqv_, kqw_): is-hilbert-schmidt(kqv_, kqw_, kqt_)}
 
+### `hs-pairing-pf`  — def-functoid · function-valued
+
+> _Reads as:_  the seminorms A |-> |<A T | S>| of the Hilbert-Schmidt inner product, T and S in hsqd_
+
+    hs-pairing-pf(hsqv_, hsqd_) := vnb-lambda(hsqp_, cartesian(hsqd_, hsqd_), vnb-lambda(hsqa_, bounded-ops(hsqv_, hsqv_), magnitude(hs-ip(hsqv_, hsqv_, bop-comp(hsqv_, hsqa_, nth(1, hsqp_)), nth(2, hsqp_)))))
+
 ### `hs-sum`  — def-functoid · element/number-valued
 
 > _Reads as:_  the sum of ||kqt_ kqe__i||^2 over kqi_
 
     hs-sum(kqv_, kqw_, kqi_, kqe_, kqt_) := esum(vnb-lambda(kqk_, kqi_, ip-norm(kqw_, kqt_(kqe_(kqk_))) * ip-norm(kqw_, kqt_(kqe_(kqk_)))))
+
+### `hs-top`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the topological space of rsm_
+
+    hs-top(rsm_) := [pts(rsm_), opens(rsm_)]
 
 ### `hsd-act`  — def-functoid · function-valued
 
@@ -4072,9 +4454,11 @@ Declared by: `fam-of-list-apply`
 
     id-rep(amv_) := vnb-lambda(amt_, bounded-ops(amv_, amv_), amt_)
 
-### `ideal-stage`  — kernel primitive (notation-declared, no def-*)
+### `ideal-stage`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  ideal-stage()
+
+Declared by: `ideal-stage-zero` `ideal-stage-succ` 
 
 ### `iden`  — structure accessor · element (slot value)
 
@@ -4130,7 +4514,9 @@ Declared by: `fam-of-list-apply`
 
     inf-subsets(a) := {s in power(a): not(card(s) in nn)}
 
-### `injection`  — kernel term-former
+### `injection`  — def-functoid · set-valued
+
+    injection(x, y) := {phi in fun(x, y): forall([a in x, b in x], phi(a) = phi(b) implies a = b)}
 
 ### `insert-last`  — def-functoid · function-valued
 
@@ -4222,6 +4608,12 @@ Declared by: `fam-of-list-apply`
 
     ip-normed-ag(v) := [vec(v), vadd(v), vzero(v), vneg(v), vnb-lambda(x_, vec(v), ip-norm(v, x_))]
 
+### `irreducible-subspaces`  — def-functoid · set-valued
+
+> _Reads as:_  the irreducible invariant subspaces for cgrp_ with character cgrf_
+
+    irreducible-subspaces(cgrg_, cgrv_, cgrp_, cgrf_) := {cgrk_ in power(vec(cgrv_)): urep-invariant(cgrg_, cgrv_, cgrp_, cgrk_) and not(vec(sub-cips(cgrv_, cgrk_)) = {vzero(sub-cips(cgrv_, cgrk_))}) and forall([cgrj_ in power(vec(sub-cips(cgrv_, cgrk_)))], urep-invariant(cgrg_, sub-cips(cgrv_, cgrk_), urep-restrict(cgrg_, cgrv_, cgrp_, cgrk_), cgrj_) implies cgrj_ = {vzero(sub-cips(cgrv_, cgrk_))} or cgrj_ = vec(sub-cips(cgrv_, cgrk_))) and urep-char(cgrg_, sub-cips(cgrv_, cgrk_), urep-restrict(cgrg_, cgrv_, cgrp_, cgrk_)) = cgrf_}
+
 ### `is-fun`  — unknown registry kind
 
 ### `isometry-group`  — def-functoid · set-valued
@@ -4250,9 +4642,11 @@ Declared by: `fam-of-list-apply`
 
 > _Reads as:_  the involution of s
 
-### `iter-partial`  — kernel primitive (notation-declared, no def-*)
+### `iter-partial`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  iter-partial()
+
+Declared by: `iter-partial-zero` `iter-partial-succ` 
 
 ### `j-cart`  — def-functoid · set-valued
 
@@ -4388,6 +4782,12 @@ Declared by: `fam-of-list-apply`
 
     l2-cips(ix) := [normed-field-as-commutative-ring(cc-normed-field), l2-families(ix), l2f-vadd(ix), l2f-vzero(ix), l2f-vneg(ix), l2f-act(ix), l2-ip(ix)]
 
+### `l2-class-functions`  — def-functoid · set-valued
+
+> _Reads as:_  the class functions in L^2(cgkg_)
+
+    l2-class-functions(cgkg_) := {cgku_ in vec(haar-l2d(cgkg_)): forall([cgka_ in pts(metric-group-ms(cgkg_))], (cl2d-comp-op(pts(metric-group-ms(cgkg_)), borel-sets(metric-group-ms(cgkg_)), haar-measure(cgkg_), vnb-lambda(cgkx_, pts(metric-group-ms(cgkg_)), (opr(cgkg_))((opr(cgkg_))((inv(cgkg_))(cgka_), cgkx_), cgka_))))(cgku_) = cgku_)}
+
 ### `l2-families`  — def-functoid · set-valued
 
 > _Reads as:_  the square-summable complex families on ix
@@ -4472,11 +4872,23 @@ Declared by: `fam-of-list-apply`
 
     lattice-i(lrt_, lrz_) := imag-part(lrz_) * recip(real-part(lrt_))
 
+### `lattice-parallelogram`  — def-functoid · set-valued
+
+> _Reads as:_  the fundamental parallelogram of the lattice [wpe1_, wpe2_] based at lpa_
+
+    lattice-parallelogram(wpe1_, wpe2_, lpa_) := {lpz_ in cc: forsome([lps_ in rr], 0 <= lps_ and lps_ < 1 and forsome([lpt_ in rr], 0 <= lpt_ and lpt_ < 1 and lpz_ = lpa_ + (lps_ * wpe1_ + lpt_ * wpe2_)))}
+
 ### `lattice-r`  — def-functoid · element/number-valued
 
 > _Reads as:_  the coordinate of lrz_ along 1 (in the basis 1, i lrt_)
 
     lattice-r(lrt_, lrz_) := real-part(lrz_) + imag-part(lrt_) * (imag-part(lrz_) * recip(real-part(lrt_)))
+
+### `lattice-sum`  — def-functoid · element/number-valued
+
+> _Reads as:_  the sum of w^-lsl_ over the points w /= 0 of the lattice [lse1_, lse2_]
+
+    lattice-sum(lse1_, lse2_, lsl_) := cc-series-limit(vnb-lambda(lske_, nn, if(lske_ = 0, 0, recip((lattice-enum(lse1_, lse2_))(lske_)) ^ lsl_)))
 
 ### `laurent-abs`  — def-functoid · element/number-valued
 
@@ -4502,9 +4914,11 @@ Declared by: `fam-of-list-apply`
 
     laurent-ext(llk_, llm_) := vnb-lambda(llw_, cartesian(laurent-polys(llk_, llm_), carr(llk_)), laurent-add(llk_, nth(1, llw_), laurent-mono(llk_, nth(2, llw_), llm_)))
 
-### `laurent-inv-pre`  — kernel primitive (notation-declared, no def-*)
+### `laurent-inv-pre`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  laurent-inv-pre()
+
+Declared by: `laurent-inv-pre-zero` `laurent-inv-pre-succ` 
 
 ### `laurent-inv-ser`  — def-functoid · function-valued
 
@@ -4608,9 +5022,11 @@ Declared by: `fam-of-list-apply`
 
     laurent-zero(lrk_) := vnb-lambda(lrj_, zz, zero(lrk_))
 
-### `lcd-stage`  — kernel primitive (notation-declared, no def-*)
+### `lcd-stage`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  lcd-stage()
+
+Declared by: `lcd-stage-zero` `lcd-stage-succ` 
 
 ### `ldir-deriv`  — def-functoid · element/number-valued
 
@@ -4630,9 +5046,11 @@ Declared by: `fam-of-list-apply`
 
     leb(n) := iota(flmu_, is-lebesgue-rn(n, flmu_))
 
-### `leb-line`  — kernel primitive (notation-declared, no def-*)
+### `leb-line`  — characterized by axioms (def-constant)
 
 > _Reads as:_  Lebesgue measure on the Borel sets of the line
+
+Declared by: `leb-line-def` 
 
 ### `leb-on`  — def-functoid · function-valued
 
@@ -4696,13 +5114,17 @@ Declared by: `fam-of-list-apply`
 
     lft(a, b, c, d) := vnb-lambda(lfz_, cc-hat, if(lfz_ = cc-inf, if(c = 0, cc-inf, a * recip(c)), if(c * lfz_ + d = 0, cc-inf, (a * lfz_ + b) * recip(c * lfz_ + d))))
 
-### `lft-group`  — kernel primitive (notation-declared, no def-*)
+### `lft-group`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the group of linear fractional transformations under composition
 
-### `lfts`  — kernel primitive (notation-declared, no def-*)
+Declared by: `lft-group-def` 
+
+### `lfts`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the set of linear fractional transformations of the extended plane
+
+Declared by: `lfts-def` 
 
 ### `li-ball-nbhds`  — def-functoid · function-valued
 
@@ -4715,10 +5137,6 @@ Declared by: `fam-of-list-apply`
 > _Reads as:_  the limit of the inner products of two Cauchy sequences of (md, fq)
 
     limit-form(md, fq) := vnb-lambda([hcf_, hcg_], cartesian(form-cseq(md, fq), form-cseq(md, fq)), iota(hcc_, hcc_ in cc and converges-to(cc-ms, seq-form(fq, hcf_, hcg_), hcc_)))
-
-### `limit-ord`  — characterized by axiom(s)
-
-Declared by: `limit-ord-iff` 
 
 ### `lin-coords`  — def-functoid · element/number-valued
 
@@ -4802,17 +5220,21 @@ Declared by: `limit-ord-iff`
 
     lst(sml_) := [1, sml_]
 
-### `ltch`  — kernel primitive (notation-declared, no def-*)
+### `ltch`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  ltch()
+
+Declared by: `ltch-zero` `ltch-succ` 
 
 ### `ltkey`  — structure accessor · element (slot value)
 
 > _Reads as:_  the ltkey slot of s
 
-### `ltop`  — kernel primitive (notation-declared, no def-*)
+### `ltop`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  ltop()
+
+Declared by: `ltop-zero` `ltop-succ` 
 
 ### `make-metric-group`  — def-functoid · tuple/structure-valued
 
@@ -4906,9 +5328,9 @@ Declared by: `limit-ord-iff`
 
     matof(m, n, g) := iota(p, p in mat(m, n, image(g, cartesian(interval(1, m), interval(1, n)))) and forall([i in interval(1, m), j in interval(1, n)], entry(p, i, j) = g(i, j)))
 
-### `matrix`  — characterized by axiom(s)
+### `matrix`  — def-functoid · set-valued
 
-Declared by: `mat-in-matrix` `matrix-membership` `matrix-mono` `matrix-sethood` `mat-unfold` 
+    matrix(s) := {m in tuples(tuples(s)): forall([i], i in nn and 1 <= i and i <= length(m) implies forall([j], j in nn and 1 <= j and j <= length(m) implies length(nth(i, m)) = length(nth(j, m))))}
 
 ### `matscale`  — def-functoid · element/number-valued
 
@@ -5016,6 +5438,24 @@ Declared by: `nn-max-closed` `rn-maxabs-succ` `rr-le-max-left` `rr-le-max-right`
 
     metric-group-ms(mgr_) := [carr(mgr_), gdist(mgr_)]
 
+### `metric-group-ms-seq`  — def-functoid · function-valued
+
+> _Reads as:_  the sequence of the metric spaces of the metric groups cgms_
+
+    metric-group-ms-seq(cgms_) := vnb-lambda(cgmn_, nn, metric-group-ms(cgms_(cgmn_)))
+
+### `metric-group-prod`  — def-functoid · element/number-valued
+
+> _Reads as:_  the product metric group of cgkg_ and cgkh_
+
+    metric-group-prod(cgkg_, cgkh_) := make-metric-group(product2-ms(metric-group-ms(cgkg_), metric-group-ms(cgkh_)), group-prod(metric-group-group(cgkg_), metric-group-group(cgkh_)))
+
+### `metric-group-seq-prod`  — def-functoid · element/number-valued
+
+> _Reads as:_  the product of the sequence cgms_ of metric groups
+
+    metric-group-seq-prod(cgms_) := make-metric-group(product-metric(metric-group-ms-seq(cgms_)), group-seq-prod(cgms_))
+
 ### `metric-top`  — def-functoid · tuple/structure-valued
 
 > _Reads as:_  the metric topology of md
@@ -5028,9 +5468,11 @@ Declared by: `nn-max-closed` `rn-maxabs-succ` `rr-le-max-left` `rr-le-max-right`
 
     mi-abs(n, al) := mi-abs-upto(al, n)
 
-### `mi-abs-upto`  — kernel primitive (notation-declared, no def-*)
+### `mi-abs-upto`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  mi-abs-upto()
+
+Declared by: `mi-abs-upto-zero` `mi-abs-upto-succ` 
 
 ### `mi-add`  — def-functoid · function-valued
 
@@ -5056,9 +5498,11 @@ Declared by: `nn-max-closed` `rn-maxabs-succ` `rr-le-max-left` `rr-le-max-right`
 
     mi-choose(n, al, be) := mi-choose-upto(al, be, n)
 
-### `mi-choose-upto`  — kernel primitive (notation-declared, no def-*)
+### `mi-choose-upto`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  mi-choose-upto()
+
+Declared by: `mi-choose-upto-zero` `mi-choose-upto-succ` 
 
 ### `mi-deriv`  — def-functoid · element/number-valued
 
@@ -5066,9 +5510,11 @@ Declared by: `nn-max-closed` `rn-maxabs-succ` `rr-le-max-left` `rr-le-max-right`
 
     mi-deriv(n, u, al, f) := mi-deriv-upto(n, u, al, f, n)
 
-### `mi-deriv-upto`  — kernel primitive (notation-declared, no def-*)
+### `mi-deriv-upto`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  mi-deriv-upto()
+
+Declared by: `mi-deriv-upto-zero` `mi-deriv-upto-succ` 
 
 ### `mi-fact`  — def-functoid · element/number-valued
 
@@ -5076,9 +5522,11 @@ Declared by: `nn-max-closed` `rn-maxabs-succ` `rr-le-max-left` `rr-le-max-right`
 
     mi-fact(n, al) := mi-fact-upto(al, n)
 
-### `mi-fact-upto`  — kernel primitive (notation-declared, no def-*)
+### `mi-fact-upto`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  mi-fact-upto()
+
+Declared by: `mi-fact-upto-zero` `mi-fact-upto-succ` 
 
 ### `mi-fall`  — def-functoid · element/number-valued
 
@@ -5086,9 +5534,11 @@ Declared by: `nn-max-closed` `rn-maxabs-succ` `rr-le-max-left` `rr-le-max-right`
 
     mi-fall(n, be, al) := mi-fall-upto(be, al, n)
 
-### `mi-fall-upto`  — kernel primitive (notation-declared, no def-*)
+### `mi-fall-upto`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  mi-fall-upto()
+
+Declared by: `mi-fall-upto-zero` `mi-fall-upto-succ` 
 
 ### `mi-pow`  — def-functoid · element/number-valued
 
@@ -5096,9 +5546,11 @@ Declared by: `nn-max-closed` `rn-maxabs-succ` `rr-le-max-left` `rr-le-max-right`
 
     mi-pow(n, x, al) := mi-pow-upto(x, al, n)
 
-### `mi-pow-upto`  — kernel primitive (notation-declared, no def-*)
+### `mi-pow-upto`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  mi-pow-upto()
+
+Declared by: `mi-pow-upto-zero` `mi-pow-upto-succ` 
 
 ### `mi-reindex`  — def-functoid · function-valued
 
@@ -5210,9 +5662,11 @@ Declared by: `cc-fns-min-const` `nn-min-closed` `rr-le-min` `rr-lt-min` `rr-min-
 
 Declared by: `mpow-zero` `mpow-succ` 
 
-### `mprod`  — kernel primitive (notation-declared, no def-*)
+### `mprod`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  mprod()
+
+Declared by: `mprod-zero` `mprod-succ` 
 
 ### `ms-cc-cont-fns`  — def-functoid · set-valued
 
@@ -5232,9 +5686,11 @@ Declared by: `mpow-zero` `mpow-succ`
 
     msg-set(smt_, smk_) := big-union(smn_, nn, msg-stage(smt_, smk_, smn_))
 
-### `msg-stage`  — kernel primitive (notation-declared, no def-*)
+### `msg-stage`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  msg-stage()
+
+Declared by: `msg-stage-zero` `msg-stage-succ` 
 
 ### `mu-pinf`  — def-functoid · set-valued
 
@@ -5310,9 +5766,11 @@ Declared by: `mpow-zero` `mpow-succ`
 
     neg-variation(ca, nu) := pos-variation(ca, signed-neg(ca, nu))
 
-### `neumann-sum`  — kernel primitive (notation-declared, no def-*)
+### `neumann-sum`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  neumann-sum()
+
+Declared by: `neumann-sum-zero` `neumann-sum-succ` 
 
 ### `nf-metric-space`  — def-functoid · tuple/structure-valued
 
@@ -5346,9 +5804,11 @@ Declared by: `mpow-zero` `mpow-succ`
 
 Declared by: `nn-add-monoid-def` 
 
-### `nn-directed`  — kernel primitive (notation-declared, no def-*)
+### `nn-directed`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the natural numbers as a directed set
+
+Declared by: `nn-directed-def` 
 
 ### `nn-enum`  — def-functoid · element/number-valued
 
@@ -5370,9 +5830,11 @@ Declared by: `nn-minus-def`
 
     nnpair(i_, j_) := trinum(i_ + j_) + j_
 
-### `nnreal`  — kernel primitive (notation-declared, no def-*)
+### `nnreal`  — characterized by axioms (def-constant)
 
 > _Reads as:_  [0, +oo)
+
+Declared by: `nnreal-def` 
 
 ### `nnsnd`  — def-functoid · element/number-valued
 
@@ -5424,9 +5886,11 @@ Declared by: `nn-minus-def`
 
 > _Reads as:_  the norm of s
 
-### `nstar`  — kernel primitive (notation-declared, no def-*)
+### `nstar`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the finite sequences of naturals
+
+Declared by: `nstar-def` 
 
 ### `nth`  — kernel term-former
 
@@ -5434,9 +5898,11 @@ Declared by: `nn-minus-def`
 
 Declared by: `nth-deriv-zero` `nth-deriv-succ` 
 
-### `nth-deriv-on`  — kernel primitive (notation-declared, no def-*)
+### `nth-deriv-on`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  nth-deriv-on()
+
+Declared by: `nth-deriv-on-zero` `nth-deriv-on-succ` 
 
 ### `nth-deriv-v`  — recursively defined (def-by-nn-recursion)
 
@@ -5622,9 +6088,11 @@ Declared by: `nth-deriv-v-zero` `nth-deriv-v-succ`
 
     op-dual(otv_, otu_) := {otf_ in fun(bounded-ops(otv_, otv_), cc): is-linear-map(bh-module(otv_), cc-sn-module, otf_) and is-hom-top-space(otu_, cc-sn-top, otf_)}
 
-### `op-iter`  — kernel primitive (notation-declared, no def-*)
+### `op-iter`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  op-iter()
+
+Declared by: `op-iter-zero` `op-iter-succ` 
 
 ### `op-kernel`  — def-functoid · set-valued
 
@@ -5702,13 +6170,17 @@ Declared by: `nth-deriv-v-zero` `nth-deriv-v-succ`
 
     open-fun(mxu_) := vnb-lambda([mxw_, mxj_], cartesian(expr-set, nn), expr-open(mxw_, mxj_, mxu_))
 
-### `open-stage`  — kernel primitive (notation-declared, no def-*)
+### `open-stage`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  open-stage()
 
-### `openl`  — kernel primitive (notation-declared, no def-*)
+Declared by: `open-stage-zero` `open-stage-succ` 
+
+### `openl`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  openl()
+
+Declared by: `openl-zero` `openl-succ` 
 
 ### `opens`  — structure accessor · element (slot value)
 
@@ -5756,8 +6228,6 @@ Declared by: `nth-deriv-v-zero` `nth-deriv-v-succ`
 
 ### `ord-le`  — unknown registry kind
 
-### `ord-lt`  — unknown registry kind
-
 ### `ord-segment`  — characterized by axiom(s)
 
 Declared by: `finsum-ord-segment-partial-sum` `ord-segment-insert` `ord-segment-is-set` `ord-segment-membership` `ord-segment-nn-succ` `ord-segment-pigeonhole-guarded` `ord-segment-self` `ord-segment-succ` 
@@ -5790,9 +6260,11 @@ Declared by: `finsum-ord-segment-partial-sum` `ord-segment-insert` `ord-segment-
 
 ### `partial-fun`  — kernel term-former
 
-### `partial-iter`  — kernel primitive (notation-declared, no def-*)
+### `partial-iter`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  partial-iter()
+
+Declared by: `partial-iter-zero` `partial-iter-succ` 
 
 ### `permutations`  — def-functoid · set-valued
 
@@ -5818,9 +6290,11 @@ Declared by: `pi-def`
 
 > _Reads as:_  the pk-inf slot of s
 
-### `poch`  — kernel primitive (notation-declared, no def-*)
+### `poch`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  poch()
+
+Declared by: `poch-zero` `poch-succ` 
 
 ### `point-eval`  — def-functoid · function-valued
 
@@ -5846,9 +6320,11 @@ Declared by: `pi-def`
 
     poly(a) := monalg(a, nn-add-monoid)
 
-### `poly-der`  — kernel primitive (notation-declared, no def-*)
+### `poly-der`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  poly-der()
+
+Declared by: `poly-der-zero` `poly-der-succ` 
 
 ### `poly-eval`  — def-functoid · element/number-valued
 
@@ -5874,9 +6350,11 @@ Declared by: `pi-def`
 
     poly-op(gpo-md_, gpo-t_, gpo-p_, gpo-w_) := sum-ag(module-vector-ag(gpo-md_), vnb-lambda(gpok_, nn, (act(gpo-md_))(gpo-p_(gpok_), op-iter(gpo-md_, gpo-t_, gpo-w_, gpok_))), succ(deg(scal(gpo-md_), gpo-p_)))
 
-### `poly-road`  — kernel primitive (notation-declared, no def-*)
+### `poly-road`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  poly-road()
+
+Declared by: `poly-road-zero` `poly-road-succ` 
 
 ### `pos-cone`  — def-functoid · set-valued
 
@@ -5904,9 +6382,11 @@ Declared by: `pi-def`
 
     powers-union(pug_, puv_) := big-union(puk_, nn, set-power(pug_, puv_, puk_))
 
-### `pprod`  — kernel primitive (notation-declared, no def-*)
+### `pprod`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  pprod()
+
+Declared by: `pprod-zero` `pprod-succ` 
 
 ### `prec-strict`  — def-functoid · set-valued
 
@@ -5932,19 +6412,39 @@ Declared by: `pi-def`
 
     pred(n_) := iota(m_, m_ in nn and succ(m_) = n_)
 
+### `predual-cnvs`  — def-functoid · element/number-valued
+
+> _Reads as:_  the normed space of ultraweakly continuous functionals on the bounded operators on trnv_
+
+    predual-cnvs(trnv_) := cmod-cnvs(cc-fn-module(bounded-ops(trnv_, trnv_), ultraweak-dual(trnv_)), vnb-lambda(trnf_, ultraweak-dual(trnv_), cnvs-opnorm(bh-cnvs(trnv_), cc-cnvs, trnf_)))
+
+### `predual-eval`  — def-functoid · function-valued
+
+> _Reads as:_  the map taking an operator on trnv_ to evaluation at it
+
+    predual-eval(trnv_) := vnb-lambda(trnt_, bounded-ops(trnv_, trnv_), vnb-lambda(trnf_, ultraweak-dual(trnv_), trnf_(trnt_)))
+
 ### `prefix-dist`  — def-functoid · element/number-valued
 
 > _Reads as:_  the ppa_-weighted prefix distance of pdx_ and pdy_
 
     prefix-dist(ppa_, pdx_, pdy_) := if(pdx_ = pdy_, 0, recip(prefix-prod(ppa_, pdx_, agree-length(pdx_, pdy_))))
 
-### `prefix-prod`  — kernel primitive (notation-declared, no def-*)
+### `prefix-prod`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  prefix-prod()
+
+Declared by: `prefix-prod-zero` `prefix-prod-succ` 
 
 ### `preimage`  — def-functoid · set-valued
 
     preimage(s, f, v) := {a in pts(s): f(a) in v}
+
+### `primary-component`  — def-functoid · element/number-valued
+
+> _Reads as:_  the primary component of cgrp_ of character cgrf_
+
+    primary-component(cgrg_, cgrv_, cgrp_, cgrf_) := closure(ip-metric-space(cgrv_), family-span(cgrv_, irreducible-subspaces(cgrg_, cgrv_, cgrp_, cgrf_), vnb-lambda(cgrk_, irreducible-subspaces(cgrg_, cgrv_, cgrp_, cgrf_), cgrk_)))
 
 ### `primitive-roots`  — def-functoid · set-valued
 
@@ -5962,9 +6462,9 @@ Declared by: `pi-def`
 
     prod-fun(pfu_, pff_) := vnb-lambda(pfx_, pfu_, prod-value(vnb-lambda(pfk_, nn, 1 + (pff_(pfk_))(pfx_))))
 
-### `prod-ord`  — recursively defined (def-by-nn-recursion)
+### `prod-ord`  — characterized by axiom(s)
 
-Declared by: `prod-ord-zero` `prod-ord-succ` 
+Declared by: `prod-ord-singleton` `prod-ord-succ` `prod-ord-type` `prod-ord-type-ind` `prod-ord-zero` 
 
 ### `prod-ring`  — def-functoid · element/number-valued
 
@@ -6470,9 +6970,11 @@ Declared by: `qq-ring-def`
 
 Declared by: `received-def` 
 
-### `recip-gamma`  — kernel primitive (notation-declared, no def-*)
+### `recip-gamma`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the reciprocal of the Gamma function
+
+Declared by: `recip-gamma-def` 
 
 ### `recip-star`  — def-functoid · element/number-valued
 
@@ -6486,9 +6988,13 @@ Declared by: `received-def`
 
     rectangles(xs, ca, ys, cb) := {rcr_ in power(cartesian(xs, ys)): forsome([rca_ in ca, rcb_ in cb], rcr_ = cartesian(rca_, rcb_))}
 
-### `reduce`  — recursively defined (def-by-nn-recursion)
+### `red-seq`  — recursively defined (def-by-nn-recursion)
 
-Declared by: `reduce-one` `reduce-succ` 
+Declared by: `red-seq-zero` `red-seq-succ` 
+
+### `reduce`  — characterized by axioms (def-constant)
+
+Declared by: `reduce-def` 
 
 ### `reflect-j`  — def-functoid · function-valued
 
@@ -6632,9 +7138,11 @@ Declared by: `intersection-decompose` `union-decompose`
 
     right-cosets(qcg_, qch_) := {qcc_ in power(carr(qcg_)): forsome([qca_ in carr(qcg_)], qcc_ = right-coset(qcg_, qca_, qch_))}
 
-### `right-half-plane`  — kernel primitive (notation-declared, no def-*)
+### `right-half-plane`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the open right half-plane
+
+Declared by: `right-half-plane-def` 
 
 ### `right-limit-at`  — def-functoid · element/number-valued
 
@@ -6668,9 +7176,9 @@ Declared by: `intersection-decompose` `union-decompose`
 
     ring-prod(x, y) := [cartesian(carr(x), carr(y)), vnb-lambda([p, q], cartesian(cartesian(carr(x), carr(y)), cartesian(carr(x), carr(y))), [(add(x))(nth(1, p), nth(1, q)), (add(y))(nth(2, p), nth(2, q))]), vnb-lambda([p, q], cartesian(cartesian(carr(x), carr(y)), cartesian(carr(x), carr(y))), [(mul(x))(nth(1, p), nth(1, q)), (mul(y))(nth(2, p), nth(2, q))]), vnb-lambda(p, cartesian(carr(x), carr(y)), [(neg(x))(nth(1, p)), (neg(y))(nth(2, p))]), [zero(x), zero(y)], [one(x), one(y)]]
 
-### `ring-prod-n`  — recursively defined (def-by-nn-recursion)
+### `ring-prod-n`  — characterized by axiom(s)
 
-Declared by: `ring-prod-n-zero` `ring-prod-n-succ` 
+Declared by: `ring-prod-n-is-ring` `ring-prod-n-is-ring-ind` `ring-prod-n-succ` `ring-prod-n-zero` 
 
 ### `ring-row`  — def-functoid · element/number-valued
 
@@ -6752,13 +7260,17 @@ Declared by: `ring-prod-n-zero` `ring-prod-n-succ`
 
     rm-shell(s, dseq, n) := {rsy_ in pts(s): recip(nnsnd(n) + 1) <= (dist(s))(dseq(nnfst(n)), rsy_)}
 
-### `rm-two`  — kernel primitive (notation-declared, no def-*)
+### `rm-two`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the two-point set {0, 1}
 
-### `rm-two-ms`  — kernel primitive (notation-declared, no def-*)
+Declared by: `rm-two-def` 
+
+### `rm-two-ms`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the two-point metric space {0, 1}
+
+Declared by: `rm-two-ms-def` 
 
 ### `rmat-inv`  — def-functoid · element/number-valued
 
@@ -6796,9 +7308,11 @@ Declared by: `ring-prod-n-zero` `ring-prod-n-succ`
 
     rn-bump(n, u, c, r) := vnb-lambda(fbby_, u, rn-bump-upto(c, r, fbby_, n))
 
-### `rn-bump-upto`  — kernel primitive (notation-declared, no def-*)
+### `rn-bump-upto`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  rn-bump-upto()
+
+Declared by: `rn-bump-upto-zero` `rn-bump-upto-succ` 
 
 ### `rn-ccbox`  — def-functoid · set-valued
 
@@ -6848,9 +7362,11 @@ Declared by: `ring-prod-n-zero` `ring-prod-n-succ`
 
     rn-matact(n, m) := vnb-lambda(fmax_, fun(interval(1, n), rr), vnb-lambda(fmai_, interval(1, n), entry(matmul(field-as-integral-domain(rr-field), m, rn-colvec(n, fmax_)), fmai_, 1)))
 
-### `rn-maxabs`  — kernel primitive (notation-declared, no def-*)
+### `rn-maxabs`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  rn-maxabs()
+
+Declared by: `rn-maxabs-zero` `rn-maxabs-succ` 
 
 ### `rn-ms`  — def-functoid · element/number-valued
 
@@ -6906,13 +7422,17 @@ Declared by: `ring-prod-n-zero` `ring-prod-n-succ`
 
     rn-unit(n, i) := vnb-lambda(rnuj_, interval(1, n), if(rnuj_ = i, 1, 0))
 
-### `rn-weight-upto`  — kernel primitive (notation-declared, no def-*)
+### `rn-weight-upto`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  rn-weight-upto()
 
-### `rn1-embed`  — kernel primitive (notation-declared, no def-*)
+Declared by: `rn-weight-upto-zero` `rn-weight-upto-succ` 
+
+### `rn1-embed`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the map from R to R^1
+
+Declared by: `rn1-embed-def` 
 
 ### `road-length`  — def-functoid · element/number-valued
 
@@ -6930,17 +7450,23 @@ Declared by: `ring-prod-n-zero` `ring-prod-n-succ`
 
 Declared by: `rr-bounded-ms-def` 
 
-### `rr-ck-fns`  — kernel primitive (notation-declared, no def-*)
+### `rr-ck-fns`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  rr-ck-fns()
 
-### `rr-ext-down`  — kernel primitive (notation-declared, no def-*)
+Declared by: `rr-ck-fns-zero` `rr-ck-fns-succ` 
+
+### `rr-ext-down`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the real line with -infinity adjoined, [-inf, +inf)
 
-### `rr-ext-up`  — kernel primitive (notation-declared, no def-*)
+Declared by: `rr-ext-down-def` 
+
+### `rr-ext-up`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the real line with +infinity adjoined, (-inf, +inf]
+
+Declared by: `rr-ext-up-def` 
 
 ### `rr-field`  — characterized by axioms (def-constant)
 
@@ -6970,13 +7496,23 @@ Declared by: `rr-normed-field-def`
 
 Declared by: `rr-nvs-def` 
 
+### `rr-pos-star`  — characterized by axiom(s)
+
+Declared by: `eliminf-in-rr-pos-star` `elimsup-in-rr-pos-star` `etail-subset-rr-pos-star` `neg-inf-not-in-rr-pos-star` `pos-inf-in-rr-pos-star` `rr-pos-star-add-monoid-def` `rr-pos-star-add-monoid-denotes` `rr-pos-star-add-monoid@carr` 
+
 ### `rr-pos-star-add-monoid`  — characterized by axioms (def-constant)
 
 Declared by: `rr-pos-star-add-monoid-def` 
 
-### `rw-univ`  — kernel primitive (notation-declared, no def-*)
+### `rr-star`  — characterized by axiom(s)
+
+Declared by: `ccint-rr-star-iso-bijection` `ccint-rr-star-order-iso` `ccint-rr-star-order-iso-le` `neg-inf-in-rr-star` `pos-inf-in-rr-star` `rr-ext-down-in-rr-star` `rr-ext-up-in-rr-star` `rr-pos-star-subset-rr-star` 
+
+### `rw-univ`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the rewrite tuples [kind, context, expression, expression]
+
+Declared by: `rw-univ-def` 
 
 ### `sa-part`  — def-functoid · set-valued
 
@@ -7208,9 +7744,11 @@ Declared by: `sent-def`
 
     seq-scale(c, xq) := vnb-lambda(mkn_, nn, etimes(c, xq(mkn_)))
 
-### `seq-set`  — kernel primitive (notation-declared, no def-*)
+### `seq-set`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the sequents
+
+Declared by: `seq-def` 
 
 ### `seq-shift`  — def-functoid · function-valued
 
@@ -7278,9 +7816,11 @@ Declared by: `sent-def`
 
     set-inverse(qcg_, qcw_) := {qcz_ in carr(qcg_): (inv(qcg_))(qcz_) in qcw_}
 
-### `set-power`  — kernel primitive (notation-declared, no def-*)
+### `set-power`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  set-power()
+
+Declared by: `set-power-zero` `set-power-succ` 
 
 ### `set-prod`  — def-functoid · set-valued
 
@@ -7412,9 +7952,11 @@ Declared by: `sent-def`
 
     sn-oball(m, pf, ff, x, r) := {snoy_ in vec(m): forsome([snoe_ in rr], pos-rr(snoe_) and forall([sni_ in ff], (pf(sni_))((vadd(m))(snoy_, (vneg(m))(x))) + snoe_ <= r))}
 
-### `snd-iter`  — kernel primitive (notation-declared, no def-*)
+### `snd-iter`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  snd-iter()
+
+Declared by: `snd-iter-zero` `snd-iter-succ` 
 
 ### `snoc-col`  — def-functoid · element/number-valued
 
@@ -7628,9 +8170,11 @@ Declared by: `intersection-decompose` `union-decompose`
 
     sqrt-det-h(n, m) := iota(cmgw_, forsome([cmgr_, cmgq_, cmgl_], is-hplus-diag(n, m, cmgr_, cmgq_, cmgl_) and cmgw_ = cc-exp(num(1/2) * (cc-log(det(field-as-integral-domain(rr-field), n, cmat-re(n, m))) + finsum(normed-ag-as-abelian-group(cc-nag), vnb-lambda(cmgk_, interval(1, n), cc-log(1 + 1i * cmgl_(cmgk_))), interval(1, n))))))
 
-### `star-sq-sum`  — kernel primitive (notation-declared, no def-*)
+### `star-sq-sum`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  star-sq-sum()
+
+Declared by: `star-sq-sum-zero` `star-sq-sum-succ` 
 
 ### `states`  — def-functoid · set-valued
 
@@ -7671,6 +8215,12 @@ Declared by: `intersection-decompose` `union-decompose`
 > _Reads as:_  the subspace kk of v as an inner product space
 
     sub-cips(v, kk) := [normed-field-as-commutative-ring(cc-normed-field), kk, vnb-lambda([tsbx_, tsby_], cartesian(kk, kk), (vadd(v))(tsbx_, tsby_)), vzero(v), vnb-lambda(tsbx_, kk, (vneg(v))(tsbx_)), vnb-lambda([tsbc_, tsbx_], cartesian(cc, kk), (act(v))(tsbc_, tsbx_)), vnb-lambda([tsbx_, tsby_], cartesian(kk, kk), (ip(v))(tsbx_, tsby_))]
+
+### `sub-module`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the submodule trns_ of trnm_, as a module
+
+    sub-module(trnm_, trns_) := [scal(trnm_), trns_, vnb-lambda([trnx_, trny_], cartesian(trns_, trns_), (vadd(trnm_))(trnx_, trny_)), vzero(trnm_), vnb-lambda(trnx_, trns_, (vneg(trnm_))(trnx_)), vnb-lambda([trnc_, trnx_], cartesian(carr(scal(trnm_)), trns_), (act(trnm_))(trnc_, trnx_))]
 
 ### `sub-nf`  — def-functoid · tuple/structure-valued
 
@@ -7734,9 +8284,11 @@ Declared by: `intersection-decompose` `union-decompose`
 
     subst-fun(mxm_, mxu_) := vnb-lambda(mxw_, expr-set, expr-subst(mxw_, mxm_, mxu_))
 
-### `subst-stage`  — kernel primitive (notation-declared, no def-*)
+### `subst-stage`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  subst-stage()
+
+Declared by: `subst-stage-zero` `subst-stage-succ` 
 
 ### `subterm-rel`  — def-functoid · set-valued
 
@@ -7746,11 +8298,11 @@ Declared by: `intersection-decompose` `union-decompose`
 
 ### `succ_ord`  — characterized by axiom(s)
 
-Declared by: `card-insert` `card-insert-curried` `limit-ord-iff` `ord-lt-succ-iff-le` `ord-segment-succ` `ord-succ-above` `ord-succ-immediate` `ord-succ-in` 
+Declared by: `card-insert` `card-insert-curried` `limit-ord` `limit-ord-iff` `ord-lt-succ-iff-le` `ord-segment-succ` `ord-succ-above` `ord-succ-immediate` 
 
-### `sum`  — recursively defined (def-by-nn-recursion)
+### `sum`  — characterized by axiom(s)
 
-Declared by: `sum-zero` `sum-succ` 
+Declared by: `binomial-sum-value` `bt-sum-in-carr-zz` `series-partial-sum-is-ring-sum` `sum-collapse-first` `sum-expansion` `sum-in-carr-zz-ind` `sum-left-scalar` `sum-left-scalar-ind` 
 
 ### `sum-ag`  — recursively defined (def-by-nn-recursion)
 
@@ -7920,9 +8472,11 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     theta-parallelogram(fpt_, fpa_) := {fpz_ in cc: 0 <= lattice-r(fpt_, fpz_ - fpa_) and lattice-r(fpt_, fpz_ - fpa_) < theta-rho and 0 <= lattice-i(fpt_, fpz_ - fpa_) and lattice-i(fpt_, fpz_ - fpa_) < theta-rho}
 
-### `theta-rho`  — kernel primitive (notation-declared, no def-*)
+### `theta-rho`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the number sqrt(2 pi)
+
+Declared by: `theta-rho-def` 
 
 ### `theta-term`  — def-functoid · element/number-valued
 
@@ -8016,11 +8570,23 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     trace(pgam, a, b) := image(pgam, ccint(a, b))
 
+### `trace-class-cnvs`  — def-functoid · element/number-valued
+
+> _Reads as:_  the trace-class operators on trnv_ with the trace norm
+
+    trace-class-cnvs(trnv_) := cmod-cnvs(sub-module(bh-module(trnv_), trace-class-ops(trnv_)), vnb-lambda(trnt_, trace-class-ops(trnv_), trace-norm(trnv_, trnt_)))
+
 ### `trace-class-ops`  — def-functoid · set-valued
 
 > _Reads as:_  the trace-class operators on kqv_
 
     trace-class-ops(kqv_) := {kqt_ in bounded-ops(kqv_, kqv_): is-trace-class(kqv_, kqt_)}
+
+### `trace-norm`  — def-functoid · element/number-valued
+
+> _Reads as:_  the trace norm of trns_
+
+    trace-norm(trnv_, trns_) := op-trace(trnv_, abs-op(trnv_, trns_))
 
 ### `translate`  — def-functoid · set-valued
 
@@ -8064,9 +8630,11 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     tri-road-deriv(tra_, trb_, trc_) := juxta(juxta(seg-deriv(tra_, trb_), vnb-lambda(trs_, ccint(1, 2), (seg-deriv(trb_, trc_))(trs_ - 1)), 0, 1, 2), vnb-lambda(trs_, ccint(2, 3), (seg-deriv(trc_, tra_))(trs_ - 2)), 0, 2, 3)
 
-### `trinum`  — kernel primitive (notation-declared, no def-*)
+### `trinum`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  trinum()
+
+Declared by: `trinum-zero` `trinum-succ` 
 
 ### `triv-abs`  — def-functoid · element/number-valued
 
@@ -8074,9 +8642,11 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     triv-abs(a5k_, a5x_) := if(a5x_ = zero(a5k_), 0, 1)
 
-### `triv-group`  — kernel primitive (notation-declared, no def-*)
+### `triv-group`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the trivial group
+
+Declared by: `triv-group-def` 
 
 ### `triv-nf`  — def-functoid · tuple/structure-valued
 
@@ -8146,9 +8716,11 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     unit-act(baa_) := vnb-lambda([buc_, bup_], cartesian(cc, unit-vec(baa_)), [buc_ * nth(1, bup_), (act(baa_))(buc_, nth(2, bup_))])
 
-### `unit-circle`  — kernel primitive (notation-declared, no def-*)
+### `unit-circle`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the unit circle {z : |z| = 1}
+
+Declared by: `unit-circle-def` 
 
 ### `unit-istar`  — def-functoid · function-valued
 
@@ -8166,9 +8738,11 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     unit-max-vnrm(uca_, uce_) := vnb-lambda(ucp_, unit-vec(uca_), max(magnitude(nth(1, ucp_)), (vnrm(uca_))((vadd(uca_))((act(uca_))(nth(1, ucp_), uce_), nth(2, ucp_)))))
 
-### `unit-sphere-cr`  — kernel primitive (notation-declared, no def-*)
+### `unit-sphere-cr`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the unit sphere S^2 of C x R
+
+Declared by: `unit-sphere-cr-def` 
 
 ### `unit-vadd`  — def-functoid · function-valued
 
@@ -8208,6 +8782,12 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     unitary-group(cgrv_) := [unitary-ops(cgrv_), ug-opr(cgrv_), bop-id(cgrv_), ug-inv(cgrv_)]
 
+### `unitary-metric-group`  — def-functoid · element/number-valued
+
+> _Reads as:_  the unitary group of cgmv_ with the operator-norm distance
+
+    unitary-metric-group(cgmv_) := make-metric-group(subspace-ms(nag-metric-space(bop-normed-ag(cgmv_, cgmv_)), unitary-ops(cgmv_)), unitary-group(cgmv_))
+
 ### `unitary-ops`  — def-functoid · set-valued
 
 > _Reads as:_  the unitary operators on cgrv_
@@ -8242,9 +8822,11 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     upd(upw_, upn_, upm_) := vnb-lambda(upj_, nn, if(upj_ < upn_, upw_(upj_), upm_))
 
-### `upper-half-plane`  — kernel primitive (notation-declared, no def-*)
+### `upper-half-plane`  — characterized by axioms (def-constant)
 
 > _Reads as:_  the upper half plane {z : Im z > 0}
+
+Declared by: `upper-half-plane-def` 
 
 ### `urep-avg`  — def-functoid · element/number-valued
 
@@ -8288,6 +8870,12 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     urep-intertwiners(cgrg_, cgrv_, cgrp_, cgrw_, cgrq_) := {cgrs_ in bounded-ops(cgrv_, cgrw_): forall([cgra_ in pts(metric-group-ms(cgrg_))], bop-comp(cgrv_, cgrs_, cgrp_(cgra_)) = bop-comp(cgrv_, cgrq_(cgra_), cgrs_))}
 
+### `urep-outer-tensor`  — def-functoid · element/number-valued
+
+> _Reads as:_  the outer tensor product of the representation cgkp_ of cgkg_ and the representation cgkq_ of cgkh_
+
+    urep-outer-tensor(cgkg_, cgkv_, cgkp_, cgkh_, cgkw_, cgkq_) := urep-tensor(metric-group-prod(cgkg_, cgkh_), cgkv_, vnb-lambda(cgkz_, pts(metric-group-ms(metric-group-prod(cgkg_, cgkh_))), cgkp_(nth(1, cgkz_))), cgkw_, vnb-lambda(cgkz_, pts(metric-group-ms(metric-group-prod(cgkg_, cgkh_))), cgkq_(nth(2, cgkz_))))
+
 ### `urep-restrict`  — def-functoid · function-valued
 
 > _Reads as:_  the restriction of cgrp_ to cgrk_
@@ -8318,9 +8906,11 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     urep-unitary-conj(ucjg_, ucjw_, ucju_, ucjr_, ucjp_) := vnb-lambda(ucja_, pts(metric-group-ms(ucjg_)), unitary-conj(ucjw_, ucju_, ucjr_, ucjp_(ucja_)))
 
-### `ury-apx`  — kernel primitive (notation-declared, no def-*)
+### `ury-apx`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  ury-apx()
+
+Declared by: `ury-apx-zero` `ury-apx-succ` 
 
 ### `ury-k`  — def-functoid · element/number-valued
 
@@ -8468,15 +9058,35 @@ Declared by: `taylor-poly-v-zero` `taylor-poly-v-succ`
 
     weak-star-top(m, t) := subspace-top(tproduct-top(vec(m), vnb-lambda(b6n_, vec(m), metric-top(rr-ms))), top-dual(m, t))
 
+### `weierstrass-p-fn`  — def-functoid · function-valued
+
+> _Reads as:_  the Weierstrass p-function of the lattice [wpe1_, wpe2_]
+
+    weierstrass-p-fn(wpe1_, wpe2_) := vnb-lambda(wsz_, difference(cc, lattice(wpe1_, wpe2_)), cc-series-limit(vnb-lambda(wsk_, nn, recip(wsz_ - (lattice-enum(wpe1_, wpe2_))(wsk_)) * recip(wsz_ - (lattice-enum(wpe1_, wpe2_))(wsk_)) - if(wsk_ = 0, 0, recip((lattice-enum(wpe1_, wpe2_))(wsk_)) * recip((lattice-enum(wpe1_, wpe2_))(wsk_))))))
+
+### `weierstrass-p-fn-deriv`  — def-functoid · function-valued
+
+> _Reads as:_  the derivative of the Weierstrass p-function of the lattice [wpe1_, wpe2_]
+
+    weierstrass-p-fn-deriv(wpe1_, wpe2_) := vnb-lambda(wsz_, difference(cc, lattice(wpe1_, wpe2_)), deriv-on(cc-normed-field, difference(cc, lattice(wpe1_, wpe2_)), weierstrass-p-fn(wpe1_, wpe2_), wsz_))
+
+### `weighted-character-ms`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the continuous characters of cgdg_ with the cgdw_-weighted uniform distance
+
+    weighted-character-ms(cgdg_, cgdw_) := [continuous-characters(cgdg_), vnb-lambda([cgdc_, cgdd_], cartesian(continuous-characters(cgdg_), continuous-characters(cgdg_)), sup-dist(metric-group-ms(cgdg_), cc-ms, vnb-lambda(cgoy_, pts(metric-group-ms(cgdg_)), cgdw_(cgoy_) * cgdc_(cgoy_)), vnb-lambda(cgoy_, pts(metric-group-ms(cgdg_)), cgdw_(cgoy_) * cgdd_(cgoy_))))]
+
 ### `winding`  — def-functoid · element/number-valued
 
 > _Reads as:_  the winding number about wnz_ of the road wnp_ with derivative wnd_ on [wna_, wnb_]
 
     winding(wnp_, wnd_, wna_, wnb_, wnz_) := recip((2 * pi) * 1i) * line-int(vnb-lambda(wnw_, difference(cc, singleton(wnz_)), recip(wnw_ - wnz_)), wnp_, wnd_, wna_, wnb_)
 
-### `wks-stage`  — kernel primitive (notation-declared, no def-*)
+### `wks-stage`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  wks-stage()
+
+Declared by: `wks-stage-zero` `wks-stage-succ` 
 
 ### `wot`  — def-functoid · element/number-valued
 
@@ -8558,9 +9168,9 @@ Declared by: `zen-zero` `zen-succ` `zen-limit`
 
     zero-order(zou_, zof_, zoa_) := iota(zon_, has-zero-of-order(zou_, zof_, zoa_, zon_))
 
-### `zero-ring`  — characterized by axioms (def-constant)
+### `zero-ring`  — characterized by axiom(s)
 
-Declared by: `zero-ring-def` 
+Declared by: `zero-ring-def` `zero-ring-is-ring` `ring-prod-n-zero` 
 
 ### `zero-sets`  — def-functoid · set-valued
 
@@ -8644,11 +9254,13 @@ Declared by: `zz-ring-def`
 
     zz-units(n) := matof(n, 1, vnb-lambda([zua_, zub_], cartesian(interval(1, n), interval(1, 1)), vnb-lambda(zut_, interval(1, n), entry(unitrow(zz-ring, n, zua_), 1, zut_))))
 
-### `zz-walk`  — kernel primitive (notation-declared, no def-*)
+### `zz-walk`  — recursively defined (def-by-nn-recursion)
 
 > _Reads as:_  zz-walk()
 
-## Predicates  (1026)
+Declared by: `zz-walk-zero` `zz-walk-succ` 
+
+## Predicates  (1044)
 
 Proposition-valued operators.  Their defining axiom is an `iff` on the applied head.  Full definitions in `DEFINITIONS.md`.
 
@@ -8759,6 +9371,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `app-ar-ok`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  mcn_ is an arity allowed for the head mch_
+
+### `are-holomorphically-related`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  the charts rsc_ and rsd_ are holomorphically related
 
 ### `associated`  — def-predicate · proposition (arity 3)
 
@@ -9408,6 +10024,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  the head mchd_ at mcn_ arguments is at an arity of its axioms
 
+### `holomorphic-map-on`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  rsf_ is a holomorphic map from the open subset rsu_ of rsm_ to rsn_
+
 ### `holomorphic-on`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  f is holomorphic on u
@@ -9676,6 +10296,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  ch is a chain in grd under porel
 
+### `is-chart`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  rsc_ is a chart on rss_
+
 ### `is-ck-on`  — def-predicate · proposition (arity 4)
 
 > _Reads as:_  f is of class C^k on the open set u of R^n
@@ -9711,6 +10335,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-cnvs-bounded-op`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  cbt_ is a bounded operator from cbv_ to cbw_
+
+### `is-cnvs-isometric-iso`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  trnt_ is an isometric isomorphism from trnx_ onto trny_
 
 ### `is-cnvs-linear-op`  — def-predicate · proposition (arity 3)
 
@@ -9876,6 +10504,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  f is continuous at a
 
+### `is-continuous-character`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  cgrc_ is a continuous character of cgrg_
+
 ### `is-continuous-on`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  f is continuous on d
@@ -10015,6 +10647,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-doubling-below`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  f is doubling below r0 with constant dd: f(2t) <= dd f(t) for 0 < 2t < r0
+
+### `is-dual-weight`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  cgdw_ is a dual weight of the metric space cgds_
 
 ### `is-dualizing-character`  — def-predicate · proposition (arity 2)
 
@@ -10284,9 +10920,17 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  cfov_ is the Hilbert sum of the family cfok_
 
+### `is-holomorphic-atlas`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  rsa_ is a holomorphic atlas on the topological space rss_
+
 ### `is-holomorphic-automorphism`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  hap_ is an automorphism of hau_
+
+### `is-holomorphic-space`  — def-predicate · proposition (arity 1)
+
+> _Reads as:_  s is a topological space with a holomorphic atlas
 
 ### `is-hom-abelian-group`  — def-predicate · proposition (arity 3)
 
@@ -10364,6 +11008,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  f is a homomorphism from a to b
 
+### `is-hom-holomorphic-space`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  rsf_ is a holomorphic map from rsm_ to rsn_
+
 ### `is-hom-infiltrated-space`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  is-hom-infiltrated-space(a, b, f1, f2)
@@ -10440,6 +11088,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  f is a homomorphism from a to b
 
+### `is-hom-riemann-surface`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  f is a holomorphic map from the Riemann surface a to the Riemann surface b
+
 ### `is-hom-ring`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  f is a homomorphism from a to b
@@ -10495,6 +11147,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-homeomorphism`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  hmef_ is a homeomorphism from hmes_ onto hmet_
+
+### `is-homeomorphism-t`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  rsf_ is a homeomorphism from the topological space rss_ onto rst_
 
 ### `is-honest`  — def-predicate · proposition (arity 3)
 
@@ -10827,6 +11483,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-metric-group`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  s is a metric group
+
+### `is-metric-group-isomorphism`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  cgdf_ is an isomorphism of cgdg_ onto cgdh_ and a homeomorphism
 
 ### `is-metric-outer-measure`  — def-predicate · proposition (arity 2)
 
@@ -11184,6 +11844,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  lam is a positive linear functional on the continuous real functions on s
 
+### `is-positive-graph`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  abgg_ is a positive graph in abgv_ x abgv_
+
 ### `is-positive-lf`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  g4f_ is a positive linear functional on g4a_
@@ -11384,6 +12048,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  nls_ is a responder's strand of nlp_ for the names nla_, nlb_ and the values nlm_, nln_
 
+### `is-riemann-surface`  — def-predicate · proposition (arity 1)
+
+> _Reads as:_  s is a Riemann surface
+
 ### `is-right-ideal`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  bai_ is a right ideal of baa_
@@ -11423,6 +12091,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-scale-weight`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  s2w_ is a measurable weight >= 1 on s2o_
+
+### `is-second-countable`  — def-predicate · proposition (arity 1)
+
+> _Reads as:_  rss_ is second countable
 
 ### `is-self-adjoint-el`  — def-predicate · proposition (arity 2)
 
@@ -11840,9 +12512,17 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  klky_ is the weak integral over klks_ of klkph_(t) klkxp_(t) dklkmu_(t) in klkv_
 
+### `is-weakly-measurable`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  w is a weakly measurable function from omega to h
+
 ### `is-zz-abs-summable`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  the family zsa_ on ZZ is absolutely summable
+
+### `limit-ord`  — def-predicate · proposition (arity 1)
+
+> _Reads as:_  lambda is a limit ordinal
 
 ### `little-o-at`  — def-predicate · proposition (arity 2)
 
@@ -11915,6 +12595,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `opg-rep`  — def-predicate · proposition (arity 5)
 
 > _Reads as:_  rpy_ is the value at rpt_ of the extension of the segment rpp_ of length rpa_ in rpg_
+
+### `ord-lt`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  the ordinal alpha is less than beta
 
 ### `originates`  — def-predicate · proposition (arity 3)
 
@@ -12756,9 +13440,11 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  cpp_ is a prime number
 
-## Undeclared  (4)
+## Undeclared  (5)
 
 Registered operator heads with NO def-form and NO characterizing axiom.  Each is a defect: declare it or retire the head.
+
+### `^`  — REGISTERED HEAD, NO DECLARATION
 
 ### `cos`  — REGISTERED HEAD, NO DECLARATION
 

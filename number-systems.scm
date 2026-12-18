@@ -76,18 +76,7 @@
 ;;; macete has been live since 2026-08 and nothing went wrong: `-' is a CONSTANT
 ;;; head, so the rewrite reaches differences only, not every application the way
 ;;; app-graph's bare `(f x)' would.  The declaration was deleted 2026-09-20.
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'binary-minus-def
-    '(FORALL a (FORALL b (== (- a b) (+ a (- b))))))
-  ;; A `declare-named-only!' call stood here and was DEAD: it came AFTER the
-  ;; install, and the named-only list is read while the macete is being built.
-  ;; So binary-minus-def has been a LIVE macete all along, and the twelve call
-  ;; sites fire it BY NAME, which is what the library wants.  That is safe
-  ;; because its left side `(- a b)' is headed by the constant `-': unlike
-  ;; app-graph's `(f x)', it is not a bare application with a schema head, so
-  ;; it matches differences and nothing else.  Removed 2026-09-20 (batch 11);
-  ;; `declare-named-only!' now warns when it is called too late.
-  )
+;;; binary-minus-def MOVED to the front of library.scm 2026-12-16: a notation line (def-notation), same statement.
 
 ;;; BINARY DIVISION (added 2026-08-02) -- the same disease, one operator over.
 ;;;
@@ -113,7 +102,7 @@
 ;;; undefined -- which is the honest reading, and the reason `=' would have been
 ;;; the wrong connective here.
 (fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'binary-divide-def
+  (def-operator 'binary-divide-def
     '(FORALL a (FORALL b (== (/ a b) (* a (recip b))))))
   ;; Same story as binary-minus-def above: the `declare-named-only!' that stood
   ;; here came AFTER the install and was therefore DEAD.  binary-divide-def is
@@ -474,11 +463,11 @@
 ;;; binary-minus-def and binary-divide-def above: it says what a SYMBOL means,
 ;;; not what the reals are.  Both stamps contribute {} to every bill; the
 ;;; catalog counts this one as a definition rather than an axiom.
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'rr-abs-def
+;;; A definition by cases; that such a function exists: rr-abs-exists, theorem-library/rr-cases-exist.scm.
+(def-notation 'rr-abs-def
     '(FORALL x (IMPLIES (IN x RR)
         (AND (IMPLIES (<= 0 x) (= (abs x) x))
-             (IMPLIES (NOT (<= 0 x)) (= (abs x) (- x))))))))
+             (IMPLIES (NOT (<= 0 x)) (= (abs x) (- x)))))))
 
 ;;; -----------------------------------------------------------------------
 ;;; MAX on RR -- the binary maximum, DEFINED by cases, 2026-08-19.
@@ -506,11 +495,11 @@
 ;;; same value, so the cases may overlap and the definition is still a function.
 ;;; Splitting on `<=' means the FIRST branch covers equality, which is what a
 ;;; proof by cases on `rr-le-total' hands you.
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'rr-max-def
+;;; A definition by cases; that such a function exists: rr-max-exists, theorem-library/rr-cases-exist.scm.
+(def-notation 'rr-max-def
     '(FORALL x (IMPLIES (IN x RR) (FORALL y (IMPLIES (IN y RR)
         (AND (IMPLIES (<= y x) (= (max x y) x))
-             (IMPLIES (NOT (<= y x)) (= (max x y) y)))))))))
+             (IMPLIES (NOT (<= y x)) (= (max x y) y))))))))
 
 ;;; MIN, 2026-08-21, by the same recipe and for the same reason.  One equation
 ;;; here; every usable fact about it is PROVEN in
@@ -522,11 +511,11 @@
 ;;; both operators.  With `(< x y)' the two definitions would disagree at x = y
 ;;; about which argument they return, which matters not at all to the value and
 ;;; a great deal to a driver that handles them side by side.
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'rr-min-def
+;;; A definition by cases; that such a function exists: rr-min-exists, theorem-library/rr-cases-exist.scm.
+(def-notation 'rr-min-def
     '(FORALL x (IMPLIES (IN x RR) (FORALL y (IMPLIES (IN y RR)
         (AND (IMPLIES (<= x y) (= (min x y) x))
-             (IMPLIES (NOT (<= x y)) (= (min x y) y)))))))))
+             (IMPLIES (NOT (<= x y)) (= (min x y) y))))))))
 
 ;;; THE FIVE NORM-SHAPED AXIOMS THAT STOOD HERE ARE GONE (2026-08-17):
 ;;; rr-abs-closed, rr-abs-nonneg, rr-abs-zero, rr-abs-triangle and rr-abs-mult

@@ -75,11 +75,8 @@
 ;;; IS-COMPLETE.  Library-build phase: installed as support
 ;;; [[feedback-library-axioms-fine]].
 
-(support 'complete-cauchy-converges
-  '(FORALL s
-     (IMPLIES (IS-COMPLETE s)
-       (FORALL f (IMPLIES (IS-CAUCHY-SEQ s f)
-                          (CONVERGES s f))))))
+;;; complete-cauchy-converges RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+
 
 ;;; -----------------------------------------------------------------------
 ;;; cauchy-seq-is-fun: the TYPING conjunct of IS-CAUCHY-SEQ -- a Cauchy

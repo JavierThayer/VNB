@@ -925,7 +925,7 @@
 
 ;;; The final check, as `qed' makes it: the root is grounded.
 (define (cr--final-check! st)
-  (if (not (sequent-node-grounded? (cr-root st)))
+  (if (not (dg-proved? (cr-dg st) (cr-root st)))     ; read from the inferences (2026-12-17)
       (cr--refuse! (string-append "the root is not grounded: "
                                   (number->string (length (filter (lambda (n) (null? (sequent-node-in-arrows n)))
                                                                   (dg-ungrounded-nodes (cr-dg st)))))
@@ -964,7 +964,11 @@
                             (fluid-let ((*cr--refuse-k* esc))
                               (cr--check-header! page)
                               (let* ((w (cr--guarded (lambda () (make-wff (cp-statement page)))))
+                                     (old (hash-table-ref/default *theorem-table* (cadr page) #f))
                                      (ps (start-proof w)))
+                                ;; a page named like an installed theorem must state it (2026-12-15)
+                                (if (and old (not (alpha-equiv? old (wff-formula w))))
+                                    (cr--refuse! "the page states something else than the installed theorem of its name"))
                                 (set! *ps* ps)
                                 (set! st (cr--make-state page (proof-state-dg ps) (proof-state-root ps)))
                                 (for-each (lambda (s)

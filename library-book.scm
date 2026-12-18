@@ -172,8 +172,12 @@
                   (map (lambda (n)
                          (and (memq n names) (memq (provenance-of n) '(proven certified))
                               (list 'proposition n
-                                    (string-append "\\vnbprop{" (mt--escape-tt (symbol->string n)) "}{"
-                                                   (mt--statement-tex (mt--formula n)) "}\n"))))
+                                    (let ((h (lb--entry-head n)))
+                                      (if h
+                                          (string-append "\\vnbpropk{" (car h) "}{" (cdr h) "}{"
+                                                         (mt--statement-tex (mt--formula n)) "}\n")
+                                          (string-append "\\vnbprop{" (mt--escape-tt (symbol->string n)) "}{"
+                                                         (mt--statement-tex (mt--formula n)) "}\n"))))))
                        ;; install order, restricted to this file
                        (filter (lambda (n) (memq n names)) (reverse *proven-theorem-names*))))))
     (append (lb--sort-by-text rel (append structs dstructs) cadr)
@@ -186,6 +190,16 @@
 ;;; interword spaces, so breaking after `:=' would stretch them past any tolerance, and TeX
 ;;; set head and body on one overfull line instead (24 Overfull \hbox, up to 72 pt).
 ;;; Ragged right makes that break free; the displays inside are unaffected.
+;;; LABELS-2 (2026-12-13): a theorem with an entry in theorem-properties.sexp is headed by its
+;;; type and its first alternate name that is not a notes citation: "Theorem (Haar's theorem; name)";
+;;; with no such name, "Lemma (name)".  #f without an entry: the heading is as it was.
+(define (lb--entry-head n)
+  (let ((w (theorem-heading-word n)))
+    (and w
+         (let ((d (theorem-display-name n)))
+           (cons w (string-append (if d (string-append (mt--escape-tex d) "; ") "")
+                                  "\\texttt{" (mt--escape-tt (symbol->string n)) "}"))))))
+
 (define (lb--ragged tex)
   (string-append "{\\raggedright\n" tex "\\par}\n"))
 
@@ -196,6 +210,7 @@
    "\\providecommand{\\vnbaxiom}[2]{\\par\\medskip\\noindent\\textbf{Axiom} (\\texttt{#1}).\\par\\nopagebreak#2\\par}\n"
    "\\providecommand{\\vnbassume}[3]{\\par\\medskip\\noindent\\textbf{Assumption} (\\texttt{#1}; warrant: #2).\\par\\nopagebreak#3\\par}\n"
    "\\providecommand{\\vnbprop}[2]{\\par\\medskip\\noindent\\textbf{Proposition} (\\texttt{#1}).\\par\\nopagebreak#2\\par}\n"
+   "\\providecommand{\\vnbpropk}[3]{\\par\\medskip\\noindent\\textbf{#1} (#2).\\par\\nopagebreak#3\\par}\n"
    "\\providecommand{\\vnbbookfile}[2]{\\section*{\\href{file:../#2.scm}{\\texttt{#1}}}\\addcontentsline{toc}{section}{\\texttt{#1}}}\n"))
 
 (define (lb--write-by-library! out-path)
@@ -700,6 +715,8 @@
   (string-append
    "\\providecommand{\\vnbpropat}[3]{\\begin{list}{}{\\setlength{\\leftmargin}{#1pt}\\setlength{\\topsep}{2pt}\\setlength{\\itemsep}{0pt}}\\item[]"
    "\\textbf{\\ifdim#1pt>0pt Lemma\\else Proposition\\fi} (\\texttt{#2}).\\par\\nopagebreak#3\\end{list}}\n"
+   "\\providecommand{\\vnbpropatk}[4]{\\begin{list}{}{\\setlength{\\leftmargin}{#1pt}\\setlength{\\topsep}{2pt}\\setlength{\\itemsep}{0pt}}\\item[]"
+   "\\textbf{#2} (#3).\\par\\nopagebreak#4\\end{list}}\n"
    "\\providecommand{\\vnbmajor}[2]{\\par\\bigskip\\noindent\\phantomsection\\label{#2}#1.\\par\\nopagebreak}\n"
    "\\providecommand{\\vnbnotesays}[1]{{\\small\\noindent\\textit{The notes:} #1\\par}}\n"
    "\\providecommand{\\vnbuses}[1]{{\\small\\noindent\\textit{Uses:} #1\\par}}\n"
@@ -715,8 +732,12 @@
 ;;; A lemma at DEPTH is set 18 pt per level to the right (\vnbpropat's \leftmargin), so its
 ;;; rows get about 4 glyphs fewer per level (BOOK-BREAK, 2026-12-09; ~4.9 pt a glyph).
 (define (lbn--prop-tex n depth)
-  (string-append "\\vnbpropat{" (number->string (* 18 (min depth lbn--max-depth))) "}{"
-                 (mt--escape-tt (symbol->string n)) "}{"
+  (string-append (let ((h (lb--entry-head n)))
+                   (if h
+                       (string-append "\\vnbpropatk{" (number->string (* 18 (min depth lbn--max-depth))) "}{"
+                                      (car h) "}{" (cdr h) "}{")
+                       (string-append "\\vnbpropat{" (number->string (* 18 (min depth lbn--max-depth))) "}{"
+                                      (mt--escape-tt (symbol->string n)) "}{")))
                  (fluid-let ((tex--wide-cols (- tex--wide-cols (* 4 (min depth lbn--max-depth)))))
                    (mt--statement-tex (mt--formula n)))
                  "}\n"))

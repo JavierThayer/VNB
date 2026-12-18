@@ -212,6 +212,7 @@
        "Take back the last recorded command: restore the goal, the deduction graph and the proof script to the state before it.  Repeat to walk further back; (sp) clears the stack.  `undo' is an alias."
        "The one undo in VNB.  It restores the deduction graph -- not merely the focus -- by rolling back the journalled arrow and grounding writes and DROPPING every sequent and inference node posted since, so no node from the abandoned branch survives to be counted as an open leaf and `qed' cannot be handed a phantom obligation.  *proof-script* and the live trace are rewound with it, so the saved script and the printed proof are the proof you actually kept.  It backs up over the LAST RECORDED command: a command that changed nothing was never recorded and is not a step to back up over.  One thing is deliberately not restored -- *fresh-counter*, the eigenvariable source -- so backing up over an `ai' or `ew' that minted `u_4' and re-running it mints `u_5'; the proof is the same, the witness has a different name.  Depth is capped at *vnb-undo-depth* (64).")
      (undo   "(undo)"     "Alias for (backup-one).")
+     (drop-proof "(drop-proof)" "Drop the current proof.  Nothing is installed, and the names it used for its variables may be defined as constants again.  It cannot be undone.")
      (show   "(show)"     "Redisplay the current proof state.")
      (show-graph "(show-graph)" "Print EVERY node of the current proof, closed ones included: one line per sequent node in creation order (the bracketed number the panel prints, the sequent, [GROUNDED] when justified), and under each node one line per inference into it -- the rule and the numbers of the hypothesis nodes it rests on.  The focus and the open leaves are marked.  This is where a branch a composite closed is found: after (cut L), the side leaf G |- L and the main branch G, L |- goal are both nodes, and zero-it on an existential closes the main one.  Records nothing; the [Graph] button of the Focus Workspace shows it.")
      (dial   "(dial notch)"
@@ -389,7 +390,8 @@
     (have!     . "you want to state an intermediate fact that follows immediately from context and continue with it -- the `we have X' step")
     (vlet      . "you need to NAME a witness or a matched subterm from the proof state, rather than navigate to it by shape")
     (backup-one . "the last command was a mistake -- a greedy `di' that ate the induction, a `cut' you did not mean, a branch you want back")
-    (undo       . "the last command was a mistake -- alias for backup-one")))
+    (undo       . "the last command was a mistake -- alias for backup-one")
+    (drop-proof . "you give this proof up, for example because a definition you want to make is refused over one of its variables")))
 
 (define (tactic-when-of name)
   (cond ((assq name *tactic-when*) => cdr) (else #f)))
@@ -467,7 +469,7 @@
     (scout meta #f) (scout-show meta #f) (scout-run composite #f)
     ;; backup-one REMOVES inferences from the graph; it emits none, and it
     ;; cannot make an unsound proof sound -- what it drops was already there.
-    (backup-one meta #f) (undo meta #f)
+    (backup-one meta #f) (undo meta #f) (drop-proof meta #f)
     (minimize! composite (cut forall-intro forsome-elim))
     (obtain composite (forsome-elim))
     (have! composite cut)

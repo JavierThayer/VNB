@@ -265,18 +265,7 @@
 (clk-finish-ass!)
 (qed 'cc-im-zero)
 
-(sp (make-wff '(= (magnitude 1) 1)))
-(fact 'cc-i-in) (fact 'cc-one-in)
-(clk-type! '(* +i +i))
-(fact 'cc-i-squared)
-(clk-rewrite! 1 '(- (* +i +i)) (lambda () (subst '(= (* +i +i) -1)) (crs)))
-(subst (dk-cite! 'cc-magnitude-neg '(* +i +i)))
-(clk-cite-and! 'cc-magnitude-mul '((IN +i CC) (IN +i CC)) '+i '+i)
-(subst '(= (magnitude (* +i +i)) (* (magnitude +i) (magnitude +i))))
-(fact 'cc-magnitude-i)
-(subst '(= (magnitude +i) 1))
-(crs)
-(qed 'cc-magnitude-one)
+;;; cc-magnitude-one: in theorem-library/cc-magnitude-i.scm since 2026-12-16.
 
 ;;; Im w >= 0 keeps w away from the pole -i.
 (sp (make-wff `(FORALL w (IMPLIES (IN w CC) (IMPLIES (<= 0 (imag-part w)) ,clk-nz)))))

@@ -49,13 +49,13 @@
 ;; (not the bare `asserted' default): there is nothing above them to prove
 ;; FROM, so they are not warrant candidates.
 (fluid-let ((*current-provenance* 'definitional))
- (add-axiom! *library* 'binplus-apply
+ (def-operator 'binplus-apply
    '(FORALL x (FORALL y (== (binplus x y) (+ x y)))))
 
- (add-axiom! *library* 'bintimes-apply
+ (def-operator 'bintimes-apply
    '(FORALL x (FORALL y (== (bintimes x y) (* x y)))))
 
- (add-axiom! *library* 'binneg-apply
+ (def-operator 'binneg-apply
    '(FORALL x (== (binneg x) (- x)))))
 
 ;;; -----------------------------------------------------------------------
@@ -123,103 +123,25 @@
 ;;; uniformity.  Arities 3..5 cover the kid-friendly cases (granddaughters
 ;;; doing arithmetic).  Add higher arities when needed.
 ;;;
-;;; PROVENANCE (2026-08-10, the user's call).  The three arity-2/arity-1 forms
-;;; -- nary-plus-2, nary-times-2, nary-neg-1 -- are `definitional', and each is
-;;; wrapped individually below rather than as a block, because they are not
-;;; contiguous and reordering the file to make them so would cost more than it
-;;; saves.  The reason they are definitional is exactly the comment above: each
-;;; is the CONVERSE, written out, of binplus-apply / bintimes-apply /
-;;; binneg-apply, which sit forty lines above stamped `definitional' as the
-;;; defining equations of the bridge symbols.  `==' is quasi-equality, which is
-;;; symmetric, so the converse of a conservative definition introduces nothing
-;;; and owes nothing.  Until now they were `asserted' with no `warrant!', i.e.
-;;; `trust: none' -- and being cited by the arithmetic layer they were, between
-;;; them, the largest remaining source of that tier in the library.
-;;;
-;;; The wrap is what makes install-theorem! stamp the auto-generated `-rev'
-;;; companion too, which a later register-provenance! would miss.
-;;;
-;;; nary-minus-2 is also `definitional' as of the same day, but on a DIFFERENT
-;;; argument -- composition rather than symmetry -- so it carries its own note
-;;; at its own definition below.
-;;;
-;;; The arity 3-5 forms are `definitional' since 2026-10-12 (the user's decision,
-;;; on RAKE-ASM-B5's finding).  The claim recorded: they are not converses of
-;;; anything -- they DEFINE the parser's flat n-ary node (+ x y z ...) as the LEFT
-;;; FOLD of binplus / bintimes.  The node does reach the kernel (the parser builds
-;;; it; to-binary and the crs / ineq checkers read it as the sum), and nothing else
-;;; in the theory says what it denotes, so a definition is what they are.  On CC
-;;; they are also theorems (rb5-nary-*-cc, theorem-library/rake-asm-b5.scm).
+;;; PROVENANCE (2026-12-16).  nary-plus-2, nary-times-2 and nary-neg-1 are the equations
+;;; binplus-apply, bintimes-apply, binneg-apply read from right to left; they are theorems.  The flat
+;;; nodes with 3 to 5 arguments and the binary minus are notation (library.scm, def-notation).
 
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'nary-plus-2
-    '(FORALL x (FORALL y
-        (== (+ x y) (binplus x y))))))
+;;; nary-plus-2 RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
 
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'nary-plus-3
-    '(FORALL x (FORALL y (FORALL z
-        (== (+ x y z) (binplus (binplus x y) z)))))))
-
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'nary-plus-4
-    '(FORALL w (FORALL x (FORALL y (FORALL z
-        (== (+ w x y z) (binplus (binplus (binplus w x) y) z))))))))
-
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'nary-plus-5
-    '(FORALL v (FORALL w (FORALL x (FORALL y (FORALL z
-        (== (+ v w x y z)
-           (binplus (binplus (binplus (binplus v w) x) y) z)))))))))
-
-;; definitional: the converse of bintimes-apply (see the block comment above).
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'nary-times-2
-    '(FORALL x (FORALL y
-        (== (* x y) (bintimes x y))))))
-
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'nary-times-3
-    '(FORALL x (FORALL y (FORALL z
-        (== (* x y z) (bintimes (bintimes x y) z)))))))
-
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'nary-times-4
-    '(FORALL w (FORALL x (FORALL y (FORALL z
-        (== (* w x y z) (bintimes (bintimes (bintimes w x) y) z))))))))
-
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'nary-times-5
-    '(FORALL v (FORALL w (FORALL x (FORALL y (FORALL z
-        (== (* v w x y z)
-           (bintimes (bintimes (bintimes (bintimes v w) x) y) z)))))))))
+;;; nary-times-2 RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
 
 ;;; Unary - (negation) and binary - (subtraction).
 ;;; The parser produces (- x) for unary and (- x y) for binary; chained
 ;;; subtraction like x - y - z left-associates to (- (- x y) z), so a single
 ;;; binary axiom handles it after iterated rewriting.
 
-;; definitional: the converse of binneg-apply (see the block comment above).
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'nary-neg-1
-    '(FORALL x
-        (== (- x) (binneg x)))))
+;;; nary-neg-1 RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
 
-;; definitional, but NOT as a converse -- as a COMPOSITION of three definitions:
-;;   (- x y)  ==  x + (- y)          binary-minus-def   (number-systems.scm)
-;;            ==  binplus x (- y)    nary-plus-2        (above)
-;;            ==  binplus x (binneg y)   nary-neg-1     (above)
-;; `==' is a congruence, so the chain substitutes; each step is definitional, so
-;; the composite introduces nothing.  Recorded separately because the argument is
-;; a different one and was taken as a separate decision (2026-08-10, the user's
-;; call): a converse is free by symmetry alone, whereas this one leans on
-;; binary-minus-def actually BEING the definition of binary minus -- which it is,
-;; and which nothing else in the theory states (see CLAUDE.md on binary minus
-;; having had no axiom at all until 2026-08-01).
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'nary-minus-2
-    '(FORALL x (FORALL y
-        (== (- x y) (binplus x (binneg y)))))))
+
+;;; nary-plus-3, -4, -5, nary-times-3, -4, -5 and nary-minus-2 DROPPED 2026-12-16 (the user's decision;
+;;; FACTS-107, KREPAIR): no proof cited them.  The flat nodes and x - y have their meaning from the
+;;; notation lines of library.scm (plus-3-notation, .., binary-minus-def); `to-binary' uses those.
 
 ;;; -----------------------------------------------------------------------
 ;;; Ring instances: ZZ, QQ, RR, CC as RING

@@ -81,13 +81,14 @@
 (notation! 'ODD  'kind 'predicate 'arity 1 'english "$1 is odd")
 ;; def-predicate registers the definition but installs no CITEABLE macete (it
 ;; goes to library-definitions, not *theorem-table*), so mac-h 'EVEN cannot find
-;; it.  Install the defining IFF as a named theorem -- definitional provenance,
-;; so it carries no debt -- and cite THAT for both mac (goals) and mac-h (hyps).
-(fluid-let ((*current-provenance* 'definitional))
-  (install-theorem! 'even-def
-    '(FORALL x (IFF (EVEN x) (FORSOME k (AND (IN k ZZ) (= x (* 2 k)))))))
-  (install-theorem! 'odd-def
-    '(FORALL x (IFF (ODD x) (FORSOME k (AND (IN k ZZ) (= x (+ (* 2 k) 1))))))))
+;; it.  So the defining IFF is a theorem under its own name, PROVEN from the definition
+;; (2026-12-16, FACTS-107), and cited for both mac (goals) and mac-h (hyps).
+(law! 'even-def
+  '(FORALL x (IFF (EVEN x) (FORSOME k (AND (IN k ZZ) (= x (* 2 k))))))
+  (lambda () (fact 'EVEN 'x) (ass)))
+(law! 'odd-def
+  '(FORALL x (IFF (ODD x) (FORSOME k (AND (IN k ZZ) (= x (+ (* 2 k) 1))))))
+  (lambda () (fact 'ODD 'x) (ass)))
 
 ;;; =======================================================================
 ;;; zz-parity : every integer is EVEN or ODD.

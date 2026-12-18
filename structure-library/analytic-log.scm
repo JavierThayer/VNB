@@ -32,7 +32,7 @@
 ;;; BINDERS.  anl..._ and clg..._ are bound by nothing else in the tree.
 ;;; Dependencies: structure-library/cc-power-series (CPS-RADIUS,
 ;;; CC-SERIES-LIMIT), cc-elementary (CC-EXP), cc-pi (PI), metric balls.
-;;; LOAD SLOT: after structure-library/cc-pi.
+;;; LOAD SLOT: after theorem-library/cc-exp-kernel (PI).
 
 (def-predicate 'IS-ANALYTIC-AT '(anlf_ anlu_ anla_)
   '(AND (IS-OPEN CC-MS anlu_)

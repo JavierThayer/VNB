@@ -1,13 +1,14 @@
 ;;; fxt-fun-ext.scm -- FUNCTION EXTENSIONALITY AS A THEOREM (agent FUN-EXT-THM, 2026-12-08).
-;;; Destination: theorem-library/fun-ext-from-graph.scm.  Library: core.
+;;; Library: core.
 ;;;
-;;; THE THEOREM.  fun-domain-extensionality-from-graph, alpha-identical to the axiom
-;;; fun-domain-extensionality (library.scm), proved from the two NBG-level axioms
+;;; THE THEOREM.  fun-domain-extensionality: two functions in FUN(A) that agree on A are
+;;; equal.  It was an axiom of library.scm until 2026-12-15 (and this proof was installed
+;;; beside it as fun-domain-extensionality-from-graph, 2026-12-08); the name, the statement
+;;; and the macete are the axiom's.  Proved from the two axioms
 ;;;     fun-no-junk           f in FUN(A)  =>  forall z. (z in f <=> exists x, y.
 ;;;                                             z = LIST(x, y) and x in A and f(x) = y)
 ;;;     class-extensionality  (forall x. x in A <=> x in B)  =>  A = B
-;;; and logic / equality only.  The axiom fun-domain-extensionality is NOT cited, nor any
-;;; theorem, nor dk-fun-ext! (which cites the axiom).
+;;; and logic / equality only.  No theorem is cited, nor dk-fun-ext! (which cites this one).
 ;;;
 ;;; PROOF.  Let f, g in FUN(A) agree on A.  For z: if z in f, fun-no-junk at f gives x, y
 ;;; with z = LIST(x, y), x in A, f(x) = y; then g(x) = f(x) = y, so the same witnesses
@@ -18,10 +19,8 @@
 ;;; Tactics used: di, ai, ew, subst, ass, detach! and the driver kit (dk-peel!, dk-cite!,
 ;;; dk-apply!, dk-skolem!, dk-have!, dk-iff!, dk-conj-close!, dk-meta-iff-r!/-l!).  No
 ;;; `prop', no late tactic.
-;;; LOAD WINDOW: anywhere after interactive / proof-debt / driver-kit; both cited names are
-;;; kernel axioms of library.scm.  Earliest theorem-library slot: right after
-;;; "extend-band" in load.scm (beside theorem-library/sep-congruence), i.e. well before
-;;; the axiom's first citer theorem-library/id-fun-laws.
+;;; LOAD ORDER: right after "extend-band" in load.scm, before every citer.  A file that
+;;; loads earlier may not cite the name.
 
 (define (fxt-qed! name)
   (if (proof-done? *ps*)
@@ -77,9 +76,8 @@
                (lambda () (fxt-transfer! v 'g 'f fxt-hyp))))))
 (dk-cite! 'class-extensionality 'f 'g)                     ; detaches to (= f g)
 (if (pair? (dk-open-leaves)) (ass))
-(fxt-qed! 'fun-domain-extensionality-from-graph)
-(gloss! 'fun-domain-extensionality-from-graph
+(fxt-qed! 'fun-domain-extensionality)
+(gloss! 'fun-domain-extensionality
   "Function extensionality, proved: two members of FUN(A) that agree at every point of A
    are equal.  A function is exactly its graph (fun-no-junk), the two graphs have the same
-   pairs because the values agree, and class-extensionality concludes.  The same statement
-   as the axiom fun-domain-extensionality, which this proof does not use.")
+   pairs because the values agree, and class-extensionality concludes.")

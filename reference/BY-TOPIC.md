@@ -139,7 +139,7 @@ The library grouped by subject, like a textbook table of contents.  Each entry g
 
 - `mat-is-set` — forall([x in set, m, n], mat(m, n, x) in set)  declared in [~/prover/theorem-library/rake-mat-typing.scm](../theorem-library/rake-mat-typing.scm)
 - `matrix-sethood` — forall([s in set], matrix(s) in set)  declared in [~/prover/theorem-library/rake-algebra2.scm](../theorem-library/rake-algebra2.scm)
-- `matrix-membership` — forall([s, m], m in matrix(s) iff m in tuples(tuples(s)) and forall([i], i in nn and 1 <= i and i <= length(m) implies forall([j], j in nn and 1 <= j and j <= length(m) implies length(nth(i, m)) = length(nth(j, m)))))  declared in [~/prover/structure-library/matrix.scm](../structure-library/matrix.scm)
+- `matrix-membership` — forall([s, m], m in matrix(s) iff m in tuples(tuples(s)) and forall([i], i in nn and 1 <= i and i <= length(m) implies forall([j], j in nn and 1 <= j and j <= length(m) implies length(nth(i, m)) = length(nth(j, m)))))  declared in [~/prover/theorem-library/set-class-laws.scm](../theorem-library/set-class-laws.scm)
 - `matrix-entry-extensionality` — forall([m, n, x, p, q], p in mat(m, n, x) implies q in mat(m, n, x) implies forall([i in interval(1, m), j in interval(1, n)], entry(p, i, j) = entry(q, i, j)) implies p = q)  declared in [~/prover/theorem-library/tuple-extensionality.scm](../theorem-library/tuple-extensionality.scm)
 - `entry-in-carrier` — forall([m, n, x, p, i, j], p in mat(m, n, x) implies i in interval(1, m) implies j in interval(1, n) implies entry(p, i, j) in x)  declared in [~/prover/theorem-library/entry-in-carrier.scm](../theorem-library/entry-in-carrier.scm)
 - `matof-exists` — forall([m, n, g], m in nn implies n in nn implies forall([i_ in interval(1, m), j_ in interval(1, n)], g(i_, j_) in set) implies forsome([p in mat(m, n, image(g, cartesian(interval(1, m), interval(1, n))))], forall([i in interval(1, m), j in interval(1, n)], entry(p, i, j) = g(i, j))))  declared in [~/prover/theorem-library/tuple-tabulation.scm](../theorem-library/tuple-tabulation.scm)
@@ -275,9 +275,9 @@ The library grouped by subject, like a textbook table of contents.  Each entry g
 - `minor` — _(definition / vocabulary)_
 - `det` — _(definition / vocabulary)_
 - `minor-type` — forall([r, s, p, q, n], is-ring(r) implies p in nn implies q in nn implies n in nn implies s in mat(succ(n), succ(n), carr(r)) implies minor(s, p, q, n) in mat(n, n, carr(r)))  declared in [~/prover/theorem-library/rake-mat-typing.scm](../theorem-library/rake-mat-typing.scm)
-- `det-zero` — forall([r, a], det(r, 0, a) == one(r))  declared in [~/prover/structure-library/determinant.scm](../structure-library/determinant.scm)
-- `det-cofactor` — forall([r, n, a], is-ring(r) implies n in nn implies a in mat(succ(n), succ(n), carr(r)) implies det(r, succ(n), a) == finsum(ring-additive-ag(r), vnb-lambda(j, interval(1, succ(n)), (mul(r))(mpow(ring-multiplicative-monoid(r), (neg(r))(one(r)), succ(j)), (mul(r))(entry(a, 1, j), det(r, n, minor(a, 1, j, n))))), interval(1, succ(n))))  declared in [~/prover/structure-library/determinant.scm](../structure-library/determinant.scm)
-- `det-in-carrier` — forall([r, n, a], is-ring(r) implies n in nn implies a in mat(n, n, carr(r)) implies det(r, n, a) in carr(r))  declared in [~/prover/theorem-library/rake-mat-typing.scm](../theorem-library/rake-mat-typing.scm)
+- `det-zero` — forall([r, a], det(r, 0, a) == one(r))  declared in [~/prover/theorem-library/det-equations.scm](../theorem-library/det-equations.scm)
+- `det-cofactor` — forall([r, n, a], is-ring(r) implies n in nn implies a in mat(succ(n), succ(n), carr(r)) implies det(r, succ(n), a) == finsum(ring-additive-ag(r), vnb-lambda(j, interval(1, succ(n)), (mul(r))(mpow(ring-multiplicative-monoid(r), (neg(r))(one(r)), succ(j)), (mul(r))(entry(a, 1, j), det(r, n, minor(a, 1, j, n))))), interval(1, succ(n))))  declared in [~/prover/theorem-library/det-equations.scm](../theorem-library/det-equations.scm)
+- `det-in-carrier` — forall([r, n, a], is-ring(r) implies n in nn implies a in mat(n, n, carr(r)) implies det(r, n, a) in carr(r))  declared in [~/prover/theorem-library/det-equations.scm](../theorem-library/det-equations.scm)
 - `det-1x1` — forall([r, a], is-ring(r) implies a in mat(1, 1, carr(r)) implies det(r, 1, a) = entry(a, 1, 1))  declared in [~/prover/theorem-library/rake-det-small.scm](../theorem-library/rake-det-small.scm)
 - `det-2x2` — forall([r, a], is-ring(r) implies a in mat(2, 2, carr(r)) implies det(r, 2, a) = (add(r))((mul(r))(entry(a, 1, 1), entry(a, 2, 2)), (neg(r))((mul(r))(entry(a, 1, 2), entry(a, 2, 1)))))  declared in [~/prover/theorem-library/rake-det-small.scm](../theorem-library/rake-det-small.scm)
 - `det-identity` — forall([r, n], is-ring(r) implies n in nn implies det(r, n, one(mat-ring(r, n))) = one(r))  declared in [~/prover/theorem-library/rake-det-small.scm](../theorem-library/rake-det-small.scm)
@@ -346,7 +346,7 @@ The library grouped by subject, like a textbook table of contents.  Each entry g
 
 ### Sequences, limits, completeness
 
-- `complete-cauchy-converges` — forall([s], is-complete(s) implies forall([f], is-cauchy-seq(s, f) implies converges(s, f)))  declared in [~/prover/structure-library/metric-completeness.scm](../structure-library/metric-completeness.scm)
+- `complete-cauchy-converges` — forall([s], is-complete(s) implies forall([f], is-cauchy-seq(s, f) implies converges(s, f)))  declared in [~/prover/theorem-library/analysis-projections.scm](../theorem-library/analysis-projections.scm)
 
 ### Open / closed sets, balls
 

@@ -26,72 +26,32 @@
   (property is-identity MUL ONE CARR)
   (property is-distributive ADD MUL CARR))
 
-(add-axiom! *library* 'ring-add-assoc
-  '(FORALL s
-     (IMPLIES (IS-RING s)
-       (FORALL a (IMPLIES (IN a (CARR s))
-         (FORALL b (IMPLIES (IN b (CARR s))
-           (FORALL c (IMPLIES (IN c (CARR s))
-             (= ((ADD s) ((ADD s) a b) c)
-                ((ADD s) a ((ADD s) b c))))))))))))
+;;; ring-add-assoc RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
 
-(add-axiom! *library* 'ring-add-comm
-  '(FORALL s
-     (IMPLIES (IS-RING s)
-       (FORALL a (IMPLIES (IN a (CARR s))
-         (FORALL b (IMPLIES (IN b (CARR s))
-           (= ((ADD s) a b) ((ADD s) b a)))))))))
 
-(add-axiom! *library* 'ring-add-left-id
-  '(FORALL s
-     (IMPLIES (IS-RING s)
-       (FORALL a (IMPLIES (IN a (CARR s))
-         (= ((ADD s) (ZERO s) a) a))))))
+;;; ring-add-comm RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
 
-(add-axiom! *library* 'ring-add-left-inv
-  '(FORALL s
-     (IMPLIES (IS-RING s)
-       (FORALL a (IMPLIES (IN a (CARR s))
-         (= ((ADD s) ((NEG s) a) a) (ZERO s)))))))
 
-(add-axiom! *library* 'ring-mul-assoc
-  '(FORALL s
-     (IMPLIES (IS-RING s)
-       (FORALL a (IMPLIES (IN a (CARR s))
-         (FORALL b (IMPLIES (IN b (CARR s))
-           (FORALL c (IMPLIES (IN c (CARR s))
-             (= ((MUL s) ((MUL s) a b) c)
-                ((MUL s) a ((MUL s) b c))))))))))))
+;;; ring-add-left-id RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
 
-(add-axiom! *library* 'ring-mul-left-id
-  '(FORALL s
-     (IMPLIES (IS-RING s)
-       (FORALL a (IMPLIES (IN a (CARR s))
-         (= ((MUL s) (ONE s) a) a))))))
 
-(add-axiom! *library* 'ring-mul-right-id
-  '(FORALL s
-     (IMPLIES (IS-RING s)
-       (FORALL a (IMPLIES (IN a (CARR s))
-         (= ((MUL s) a (ONE s)) a))))))
+;;; ring-add-left-inv RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
 
-(add-axiom! *library* 'ring-left-dist
-  '(FORALL s
-     (IMPLIES (IS-RING s)
-       (FORALL a (IMPLIES (IN a (CARR s))
-         (FORALL b (IMPLIES (IN b (CARR s))
-           (FORALL c (IMPLIES (IN c (CARR s))
-             (= ((MUL s) a ((ADD s) b c))
-                ((ADD s) ((MUL s) a b) ((MUL s) a c))))))))))))
 
-(add-axiom! *library* 'ring-right-dist
-  '(FORALL s
-     (IMPLIES (IS-RING s)
-       (FORALL a (IMPLIES (IN a (CARR s))
-         (FORALL b (IMPLIES (IN b (CARR s))
-           (FORALL c (IMPLIES (IN c (CARR s))
-             (= ((MUL s) ((ADD s) a b) c)
-                ((ADD s) ((MUL s) a c) ((MUL s) b c))))))))))))
+;;; ring-mul-assoc RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+
+
+;;; ring-mul-left-id RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+
+
+;;; ring-mul-right-id RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+
+
+;;; ring-left-dist RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+
+
+;;; ring-right-dist RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+
 
 ;;; Zero is a two-sided annihilator under MUL.
 ;;; DERIVED: a·0 = a·(0+0) = a·0 + a·0; cancel a·0 against itself in the
@@ -106,14 +66,12 @@
 
 ;;; ZERO(r) ∈ CARR(r) when IS-RING(r).
 ;;; DERIVED (REVIEW.md R-2): follows from the auto-generated IS-RING IFF.
-(add-axiom! *library* 'ring-zero-in
-  '(FORALL r (IMPLIES (IS-RING r) (IN (ZERO r) (CARR r)))))
+;;; ring-zero-in RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+
 
 ;;; DERIVED (REVIEW.md R-3): IS-RING IFF + fun-apply-type.
-(add-axiom! *library* 'ring-carrier-closed-add
-  '(FORALL r (FORALL a (FORALL b
-      (IMPLIES (AND (IS-RING r) (AND (IN a (CARR r)) (IN b (CARR r))))
-               (IN ((ADD r) a b) (CARR r)))))))
+;;; ring-carrier-closed-add RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+
 
 ;;; Provenance.  The property/shape projections above ARE the IS-RING definition
 ;;; -- each is a conjunct of the auto-generated IS-RING IFF, unfolded -- so they
@@ -122,10 +80,7 @@
 ;;; drags every ring theorem to the weakest tier.)  ring-mul-zero-left/right ARE
 ;;; genuinely derived (0.a = 0 by distributivity + cancellation), so they take a
 ;;; well-known warrant rather than definitional provenance.
-(for-each (lambda (n) (register-provenance! n 'definitional))
-  '(ring-add-assoc ring-add-comm ring-add-left-id ring-add-left-inv
-    ring-mul-assoc ring-mul-left-id ring-mul-right-id ring-left-dist ring-right-dist
-    ring-zero-in ring-carrier-closed-add))
+;;; (the `definitional' mark on these eleven is gone with them, FACTS-107 2026-12-16)
 
 ;;; ADD closes on the carrier -- CURRIED (ring-carrier-closed-add above packs its
 ;;; guards into one AND, which a forward `fact' will not split; this is the twin

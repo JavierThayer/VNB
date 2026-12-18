@@ -276,6 +276,22 @@
          (or (null? as)
              (and (symbol? (car as)) (memq (car as) vs) (not (memq (car as) (cdr as))) (ok (cdr as)))))))
 
+;;; The axiom F of a head H that it applies (2026-12-15), stated here again: its matrix under the
+;;; leading universals and hypotheses, each call (H a ..) read as (IF a ..) -- the recursive
+;;; value, which neither offends nor guards.  #f when F has no call of H.
+(define (rcs--applied-body h f)
+  (define (calls? e) (and (pair? e) (or (eq? (car e) h) (calls? (car e)) (calls? (cdr e)))))
+  (define (blank e)
+    (if (pair? e)
+        (cons (if (and (eq? (car e) h) (list? e)) 'IF (blank (car e))) (blank (cdr e)))
+        e))
+  (define (matrix f)
+    (cond ((and (pair? f) (eq? (car f) 'FORALL) (= (length f) 3) (symbol? (cadr f))) (matrix (caddr f)))
+          ((and (pair? f) (eq? (car f) 'IMPLIES) (= (length f) 3))
+           (list 'AND (blank (cadr f)) (matrix (caddr f))))
+          (#t (blank f))))
+  (and (calls? f) (matrix f)))
+
 (define (rcs--index-definitions!)
   (set! rcs--df-table (make-strong-eqv-hash-table))
   (set! rcs--cl-table (make-strong-eqv-hash-table))
@@ -291,6 +307,10 @@
                      (hash-table-set! rcs--df-table (lhs-head)
                        (cons (list name 'pred (cdr (cadr m)) (caddr m))
                              (hash-table-ref/default rcs--df-table (lhs-head) '()))))
+                    ((and (eq? (car m) 'IFF) (= (length m) 3) (structure-class-membership? (cadr m) vs))   ; 2026-12-16
+                     (hash-table-set! rcs--df-table (caddr (cadr m))
+                       (cons (list name 'const '() (caddr m))
+                             (hash-table-ref/default rcs--df-table (caddr (cadr m)) '()))))
                     ((and (eq? prov 'primitive) (eq? (car m) 'IMPLIES) (symbol? (lhs-head))
                           (not (memq (lhs-head) rcs--not-heads)) (rcs--params-ok? (cdr (cadr m)) vs))
                      (let* ((args (cdr (cadr m)))
@@ -311,13 +331,18 @@
          (for-each
           (lambda (ax)
             (let ((f (and (pair? ax) (symbol? (car ax)) (hash-table-ref/default *theorem-table* (car ax) #f))))
-              (if (and (pair? f) (memq (car f) '(= ==)) (= (length f) 3) (eq? (cadr f) (car entry))
-                       (memq (rcs--prov (car ax)) '(definitional primitive)))
-                  (hash-table-set! rcs--df-table (car entry)
-                    (cons (list (car ax) 'const '() (caddr f))
-                          (hash-table-ref/default rcs--df-table (car entry) '()))))))
+              (if (and (pair? f) (memq (rcs--prov (car ax)) '(definitional primitive))
+                       (not (assq (car ax) (hash-table-ref/default rcs--df-table (car entry) '()))))   ; an IFF, read above
+                  (let ((body (if (and (memq (car f) '(= ==)) (= (length f) 3) (eq? (cadr f) (car entry)))
+                                  (caddr f)
+                                  (rcs--applied-body (car entry) f))))
+                    (if body
+                        (hash-table-set! rcs--df-table (car entry)
+                          (cons (list (car ax) 'const '() body)
+                                (hash-table-ref/default rcs--df-table (car entry) '()))))))))
           (cdr entry))))
-   (let ((d (library-definitions *library*))) (if (list? d) d '()))))
+   (append (map (lambda (p) (list (car p) (list (cdr p)))) *defined-operators*)
+           (let ((d (library-definitions *library*))) (if (list? d) d '())))))
 
 (define (rcs--sync!)
   (let ((d (list *pi-via-generation* (hash-table-size *functoid-registry*))))
@@ -348,7 +373,8 @@
 
 (define (rcs--head? x)
   (and (symbol? x) (not (memq x rcs--not-heads))
-       (or (rcs--functoid-def x) (pair? (hash-table-ref/default rcs--df-table x '())))
+       (or (rcs--functoid-def x) (pair? (hash-table-ref/default rcs--df-table x '()))
+           (lost-definition? x))
        #t))
 
 ;;; list terms (G4) and list components (G3, G4)
@@ -493,10 +519,12 @@
     (if (not (eq? m '?)) m
         (begin
           (hash-table-set! rcs--verdicts h (list 'CYCLE h))
-          (let ((v (let each ((ds (rcs--definientia h)))
-                     (cond ((null? ds) #f)
-                           ((rcs--offender (caddr (car ds))) => (lambda (o) o))
-                           (#t (each (cdr ds)))))))
+          (let ((v (if (lost-definition? h)          ; unknown: impredicative (2026-12-16)
+                       (list 'CYCLE h)
+                       (let each ((ds (rcs--definientia h)))
+                         (cond ((null? ds) #f)
+                               ((rcs--offender (caddr (car ds))) => (lambda (o) o))
+                               (#t (each (cdr ds))))))))
             (hash-table-set! rcs--verdicts h v)
             v)))))
 
@@ -626,9 +654,11 @@
                    (dom (caddr (cadr imp)))
                    (bod (cadr (caddr imp))))
               (cond
+                ((constant-symbol? v)                      ; KREPAIR: SET itself, ...
+                 "big-union-sethood: the universal's variable is a constant, hence free in the context")
                 ((not (alpha-equiv? dom A))
                  "big-union-sethood: the universal is not guarded by the union's own domain A")
-                ((not (or (eq? v z) (rcs--fresh-for? v (list A))))
+                ((not (rcs--fresh-for? v (list A)))       ; z itself too: A is read outside the union (2026-12-16)
                  "big-union-sethood: the universal's variable is captured by the domain A")
                 ;; 2026-09-24 (gap 2): v must not be free in the family's body
                 ;; either.  With v free in b and v /= z, the universal binds that
@@ -708,11 +738,12 @@
                                                (cons (list 'IN x (subst-free z (cadr (car cands)) body))
                                                      rest)))))
                    (try (cdr cands) bad))
-                  ((not (rcs--fresh-for? (cadr (car cands))
-                                         (cons goal (cons A (cons body (cons x rest))))))
+                  ((or (constant-symbol? (cadr (car cands)))      ; KREPAIR
+                       (not (rcs--fresh-for? (cadr (car cands))
+                                             (cons goal (cons A (cons body (cons x rest)))))))
                    (try (cdr cands)
-                        "big-union-mem-elim: the eigenvariable is not fresh -- it occurs free in the context, the goal, or the family"))
-                  (#t #t)))))))))))
+                        "big-union-mem-elim: the eigenvariable is not fresh -- it is a constant, hence free in the context, or it occurs free in the context, the goal, or the family"))
+                  (#t (dg-note-eigenvariable! (cadr (car cands))) #t)))))))))))
 
 ;;; -----------------------------------------------------------------------
 ;;; IOTA  (IOTA x p) = the unique x such that p
@@ -829,6 +860,7 @@
 ;;; the lambda's own domain.
 ;;; Returns #t or a reason.
 (define (rcs--lambda-typing-ok? f bvars doms body B)
+  (define all-doms doms)
   (let loop ((f f) (bvars bvars) (doms doms) (vs '()))
     (cond
       ((null? bvars)
@@ -844,10 +876,13 @@
        "lambda-type: the typing hypothesis is not a guarded universal for every binder")
       ((not (alpha-equiv? (caddr (cadr (caddr f))) (car doms)))
        "lambda-type: a guard is not the corresponding factor of the lambda's domain")
-      ((not (or (eq? (cadr f) (car bvars))
-                (and (rcs--fresh-for? (cadr f) (list body B))
-                     (not (memq (cadr f) (map cdr vs))))))
-       "lambda-type: a quantified variable is not fresh for the lambda's body and codomain")
+      ;; The quantifier binds in every guard from here on and in the codomain, and the lambda
+      ;; does not: its variable must be free in none of them, the lambda's own name included, and
+      ;; must differ from the earlier ones (2026-12-16).
+      ((not (and (rcs--fresh-for? (cadr f) (cons B all-doms))
+                 (not (memq (cadr f) (map cdr vs)))
+                 (or (eq? (cadr f) (car bvars)) (rcs--fresh-for? (cadr f) (list body)))))
+       "lambda-type: a quantified variable is not fresh for the lambda's domain, body and codomain")
       (#t (loop (caddr (caddr f)) (cdr bvars) (cdr doms)
                 (cons (cons (car bvars) (cadr f)) vs))))))
 
@@ -993,26 +1028,30 @@
     (#t (cons (rcs--dev (car e)) (map rcs--dev (cdr e))))))
 
 ;;; The memberships a binder contributes inside its own body.
+;;; The domain is read OUTSIDE the binder: a membership whose class mentions a variable of the
+;;; binder speaks of an outer variable of that name and is dropped (2026-12-16).
 (define (rcs--binder-scope bs A)
-  (cond ((symbol? bs) (list (list 'IN bs A)))
-        ((and (pair? bs) (eq? (car bs) 'LIST)
-              (pair? A) (eq? (car A) 'CARTESIAN)
-              (= (length (cdr bs)) (length (cdr A))))
-         (map (lambda (v d) (list 'IN v d)) (cdr bs) (cdr A)))
-        (#t '())))
+  (rcs--unshadowed-classes
+   (rcs--bspec-vars bs)
+   (cond ((symbol? bs) (list (list 'IN bs A)))
+         ((and (pair? bs) (eq? (car bs) 'LIST)
+               (pair? A) (eq? (car A) 'CARTESIAN)
+               (= (length (cdr bs)) (length (cdr A))))
+          (map (lambda (v d) (list 'IN v d)) (cdr bs) (cdr A)))
+         (#t '()))))
 
-;;; Adding to the scope.  A membership that holds where the redex sits holds in
-;;; its contracted form too -- the contraction of a redex inside the guard is
-;;; itself accounted for by this same relation, so the two formulas are the same
-;;; proposition -- and the kernel threads the UNCONTRACTED form while it emits
-;;; the contracted one.  Both are carried, so neither spelling refuses a licence
-;;; the other grants.
-(define (rcs--scope-add fs scope)
-  (let loop ((fs fs) (acc scope))
-    (if (null? fs)
-        acc
-        (let* ((f (car fs)) (d (rcs--dev f)))
-          (loop (cdr fs) (if (equal? f d) (cons f acc) (cons f (cons d acc))))))))
+(define (rcs--unshadowed-classes vs memberships)
+  (if (repeated-name vs)                    ; not a binder: it grants nothing
+      '()
+      (filter (lambda (m) (not (rcs--mentions-any? vs (caddr m)))) memberships)))
+
+;;; Adding to the scope: the guard AS WRITTEN, and nothing else (2026-12-17).  Until then the guard with its
+;;; redexes contracted was added too, on the word that the contractions inside it are accounted for by the
+;;; same relation.  They are not when the hypothesis keeps the guard as it was: with
+;;;   D = {y in NN : not (lambda x in NN. 0)(1/2) = 0},  which is NN, and D* = {y in NN : not 0 = 0}, empty,
+;;; "forall v in D. (lambda z in D*. 5)(v) = 5" was accepted, and FALSITY followed (attack 5, agent CC).
+;;; The builder has always passed down the written guard alone.
+(define (rcs--scope-add fs scope) (append fs scope))
 
 ;;; THE SHADOWING RULE (2026-09-20, batch 11-C).  A scope entry, and an
 ;;; assumption of the sequent, speak about the variables in scope at the ROOT of
@@ -1128,7 +1167,9 @@
                        (subst-free* (map cons (cdr (cadr lam)) dargs) (cadddr lam))))))
     (list (cdr e) dargs (caddr lam) scope bvars
           (rcs--collect-list (cdr e) scope bvars)
-          value)))
+          value
+          (rcs--contract e)                          ; the value on the arguments as written
+          lam)))
 
 ;;; THE FUEL.  Contraction does not terminate in general -- (\x.x x)(\x.x x) --
 ;;; and the search backtracks (contract this redex, or walk past it), so the
@@ -1230,6 +1271,8 @@
 (define (rcs--rx-bvars r) (car (cddddr r)))   ; bound between the root and the redex
 (define (rcs--rx-inner r) (cadr (cddddr r)))  ; the redexes inside the arguments
 (define (rcs--rx-value r) (caddr (cddddr r)))  ; the reduct, on the developed arguments (2026-10-01)
+(define (rcs--rx-wvalue r) (cadddr (cddddr r))) ; the reduct, on the arguments as written (2026-12-17)
+(define (rcs--rx-lam r) (car (cddddr (cddddr r))))
 
 (define (rcs--beta-licensed? args A known)
   (cond
@@ -1259,11 +1302,18 @@
 ;;; contractum.  So a licence granted through the developed spelling ADDS the
 ;;; argument's own redexes to the list to be accounted for, which is what the
 ;;; old two-variant matcher did by collecting them.
+;;;
+;;; THE VALUE GOES WITH THE ARGUMENT (2026-12-17).  The value used to be tested on the developed
+;;; arguments even where the argument was licensed as written, and nothing then accounted for the
+;;; contractions inside it: the value tested was not the one the step produces.  Now both are read in one
+;;; spelling: as written, or developed with the argument's own redexes accounted for.  And no redex
+;;; whose lambda is impredicative counts as contracted, inside an argument either.
 (define (rcs--rx-owed r)
   (let ((o1 (rcs--beta-obligation (rcs--rx-dargs r) (rcs--rx-dom r)))
         (o2 (rcs--beta-obligation (rcs--rx-args  r) (rcs--rx-dom r)))
-        (o3 (list 'IN (rcs--rx-value r) 'SET)))          ; the value's sethood (2026-10-01)
-    (if (equal? o1 o2) (list o1 o3) (list o1 o2 o3))))
+        (o3 (list 'IN (rcs--rx-value r) 'SET))           ; the value's sethood (2026-10-01)
+        (o4 (list 'IN (rcs--rx-wvalue r) 'SET)))
+    (if (equal? o1 o2) (list o1 o3) (list o1 o2 o3 o4))))
 
 ;;; THE VALUE CERTIFICATE, the checker's own reading (the builder's is
 ;;; `pi--value-may-be-class?', primitive-inferences.scm; written apart on purpose).
@@ -1378,8 +1428,8 @@
 ;;; `*pi-value-*-heads*' (primitive-inferences.scm); the same members, by design.
 (define *chk-set-constants* '(NN ZZ QQ RR CC EMPTY-SET RR-STAR RR-POS-STAR POS-INF NEG-INF))
 (define *chk-value-set-heads*             ; set or nothing, whatever the arguments
-  '(LIST PAIR MAKE-SET NTH LENGTH CHOICE IOTA INTERVAL
-    + - * / ^ min max abs succ recip conjugate exp sin cos
+  '(LIST PAIR MAKE-SET NTH LENGTH CHOICE INTERVAL             ; IOTA has a clause of its own (2026-12-16)
+    + - * / min max abs succ recip conjugate
     real-part imag-part magnitude binplus bintimes binneg))
 (define *chk-value-arg-heads*             ; a class exactly when an argument may be one
   '(POWER TUPLES UNION INTERSECTION DIFFERENCE COMPLEMENT-IN CARTESIAN))
@@ -1387,6 +1437,17 @@
   '(FUN INJECTION BIJECTION PARTIAL-FUN))
 (define *chk-value-first-arg-heads*       ; decided by the first argument
   '(DOM RES MATRIX ORD-SEGMENT SUP-ORD succ_ORD))
+
+(define (rcs--iota-confined? t)
+  (and (= (length t) 3)
+       (begin
+         (rcs--sync!)
+         (for-each (lambda (c)            ; CERT-KEY-2: the definitions of the predicates read here
+                     (if (and (pair? c) (symbol? (car c)))
+                         (for-each (lambda (row) (dg-note-read-def! (car row)))
+                                   (hash-table-ref/default rcs--df-table (car c) '()))))
+                   (rcs--and-leaves (caddr t)))
+         (rcs--quantifier-confined? t))))
 
 (define (chk-value-may-be-class? t known)
   (define (raw e) (if (wff? e) (wff-formula e) e))
@@ -1438,13 +1499,17 @@
                 (#t
                  (case h
                    ((COMP) #t)
+                   ((IOTA) (not (rcs--iota-confined? t)))   ; (IOTA v (= v ORD)) is ORD
                    ((SEP VNB-LAMBDA)            ; NBGSEP: an impredicative one is no class
                     (if (and (= (length as) 3) (rcs--binder-nbg? t)) (may? (cadr as) (+ d 1)) #t))
                    ((BIG-UNION)                 ; every member of a body value is a member
                     (if (and (= (length as) 3) (rcs--binder-nbg? t))
                         (if (may? (cadr as) (+ d 1))
                             #t
-                            (chk-value-may-be-class? (caddr as) (cons (list 'IN (car as) (cadr as)) known)))
+                            ;; an outer z of the same name is another variable (2026-12-16)
+                            (chk-value-may-be-class? (caddr as)
+                                                     (cons (list 'IN (car as) 'SET)
+                                                           (rcs--unshadowed (list (car as)) known))))
                         #t))
                    ((IMAGE) (if (= (length as) 2) (may? (cadr as) (+ d 1)) #t))
                    ((IF) (if (= (length as) 3) (any-may? (cdr as) (+ d 1)) #t))
@@ -1492,24 +1557,31 @@
                        (and (not (rcs--mentions-any? bvs o))
                             (chk-mem? o obligations))))
               (as-written (rcs--beta-obligation (rcs--rx-args  r) (rcs--rx-dom r)))
-              (developed  (rcs--beta-obligation (rcs--rx-dargs r) (rcs--rx-dom r))))
+              (developed  (rcs--beta-obligation (rcs--rx-dargs r) (rcs--rx-dom r)))
+              (written?   (or (rcs--beta-licensed? (rcs--rx-args r) (rcs--rx-dom r) known) (owed? as-written)))
+              (developed? (or (rcs--beta-licensed? (rcs--rx-dargs r) (rcs--rx-dom r) known) (owed? developed)))
+              ;; the VALUE must be a set, by certificate or by obligation (2026-10-01); `known' and not
+              ;; gamma: it holds what of gamma survives the binders (2026-12-16)
+              (value-ok?  (lambda (value args)
+                            (or (not (chk-value-may-be-class?
+                                      value (append (rcs--arg-typings args (rcs--rx-dom r)) known)))
+                                (owed? (list 'IN value 'SET))))))
          (cond
-           ;; the argument AS THE CONCLUSION WRITES IT: nothing else is needed
-           ;; the VALUE must be a set, by certificate or by obligation (2026-10-01)
-           ((and (chk-value-may-be-class? (rcs--rx-value r)
-                                          (append (rcs--arg-typings (rcs--rx-dargs r) (rcs--rx-dom r))
-                                                  (rcs--arg-typings (rcs--rx-args r) (rcs--rx-dom r))
-                                                  known gamma))
-                 (not (owed? (list 'IN (rcs--rx-value r) 'SET))))
+           ;; KREPAIR: under a binder named like a constant the certificates below would
+           ;; read the installed facts about the constant as facts about the variable
+           ((chk-any constant-symbol? bvs)
+            (string-append tag ": a redex was contracted under a binder named like a constant"))
+           ((not (rcs--binder-nbg? (rcs--rx-lam r)))
+            (string-append tag ": a redex was contracted whose lambda has a binder not confined to sets"))
+           ;; the argument AND the value as the conclusion writes them: nothing else is needed
+           ((and written? (value-ok? (rcs--rx-wvalue r) (rcs--rx-args r)))
+            (loop (cdr rs)))
+           ;; both DEVELOPED: the contractions inside the argument come with it
+           ((and (or written? developed?) (value-ok? (rcs--rx-value r) (rcs--rx-dargs r)))
+            (loop (append (rcs--rx-inner r) (cdr rs))))
+           ((or written? developed?)
             (string-append
              tag ": a redex was contracted to a value that may be a proper class, and no obligation (IN value SET) was posted"))
-           ((or (rcs--beta-licensed? (rcs--rx-args r) (rcs--rx-dom r) known)
-                (owed? as-written))
-            (loop (cdr rs)))
-           ;; the DEVELOPED argument: the contractions inside it come with it
-           ((or (rcs--beta-licensed? (rcs--rx-dargs r) (rcs--rx-dom r) known)
-                (owed? developed))
-            (loop (append (rcs--rx-inner r) (cdr rs))))
            (#t
             (string-append
              tag ": a redex was contracted off its domain -- neither the context nor the binders it sits under give the argument's membership, in either spelling, and no obligation was posted (an obligation naming a variable bound where the redex sits is not one: it would be read in the parent's context, about another variable)"))))))))

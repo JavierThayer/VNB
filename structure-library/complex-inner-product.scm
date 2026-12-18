@@ -187,92 +187,20 @@
 ;;; `cips-act-type' is the one that is a projection PLUS one step: the shape
 ;;; conjunct types ACT over carr(scal(s)), and the redundant carrier law rewrites
 ;;; that to CC.  Both steps are definitional, so the composite is.
-(fluid-let ((*current-provenance* 'definitional))
+;;; cips-scal-carrier RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+;;; cips-vzero-in RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+;;; cips-vadd-vzero RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+;;; cips-vadd-type RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+;;; cips-act-type RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+;;; cips-ip-type RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+;;; cips-ip-add-left RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+;;; cips-ip-homog-left RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+;;; cips-ip-conj-sym RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+;;; cips-ip-self-real RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+;;; cips-ip-self-nonneg RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+;;; cips-ip-definite RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+;;; cips-ip-zero-vector RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
 
-  (add-axiom! *library* 'cips-scal-carrier
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v)
-       (= (CARR (SCAL v)) CC))))
-
-  (add-axiom! *library* 'cips-vzero-in
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v)
-       (IN (VZERO v) (VEC v)))))
-
-  ;; the zero vector is the identity of VADD -- the `is-identity VADD VZERO VEC'
-  ;; property conjunct, unfolded (is-identity op unit crr says both sides;
-  ;; the left one is what cips-ip-zero-right needs).
-  (add-axiom! *library* 'cips-vadd-vzero
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v)
-       (FORALL x_ (IMPLIES (IN x_ (VEC v))
-         (= ((VADD v) (VZERO v) x_) x_))))))
-
-  (add-axiom! *library* 'cips-vadd-type
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v)
-       (FORALL x_ (IMPLIES (IN x_ (VEC v))
-         (FORALL y_ (IMPLIES (IN y_ (VEC v))
-           (IN ((VADD v) x_ y_) (VEC v)))))))))
-
-  (add-axiom! *library* 'cips-act-type
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v)
-       (FORALL a_ (IMPLIES (IN a_ CC)
-         (FORALL x_ (IMPLIES (IN x_ (VEC v))
-           (IN ((ACT v) a_ x_) (VEC v)))))))))
-
-  (add-axiom! *library* 'cips-ip-type
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v)
-       (FORALL x_ (IMPLIES (IN x_ (VEC v))
-         (FORALL y_ (IMPLIES (IN y_ (VEC v))
-           (IN ((IP v) x_ y_) CC))))))))
-
-  ;; <x+y, z> = <x,z> + <y,z>
-  (add-axiom! *library* 'cips-ip-add-left
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v)
-       (FORALL x_ (IMPLIES (IN x_ (VEC v))
-         (FORALL y_ (IMPLIES (IN y_ (VEC v))
-           (FORALL z_ (IMPLIES (IN z_ (VEC v))
-             (= ((IP v) ((VADD v) x_ y_) z_)
-                (+ ((IP v) x_ z_) ((IP v) y_ z_))))))))))))
-
-  ;; <a.x, y> = a <x,y>
-  (add-axiom! *library* 'cips-ip-homog-left
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v)
-       (FORALL a_ (IMPLIES (IN a_ CC)
-         (FORALL x_ (IMPLIES (IN x_ (VEC v))
-           (FORALL y_ (IMPLIES (IN y_ (VEC v))
-             (= ((IP v) ((ACT v) a_ x_) y_)
-                (* a_ ((IP v) x_ y_))))))))))))
-
-  ;; <y,x> = conj <x,y>
-  (add-axiom! *library* 'cips-ip-conj-sym
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v)
-       (FORALL x_ (IMPLIES (IN x_ (VEC v))
-         (FORALL y_ (IMPLIES (IN y_ (VEC v))
-           (= ((IP v) y_ x_) (conjugate ((IP v) x_ y_))))))))))
-
-  ;; <x,x> is a real
-  (add-axiom! *library* 'cips-ip-self-real
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v)
-       (FORALL x_ (IMPLIES (IN x_ (VEC v))
-         (IN ((IP v) x_ x_) RR))))))
-
-  ;; 0 <= <x,x>
-  (add-axiom! *library* 'cips-ip-self-nonneg
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v)
-       (FORALL x_ (IMPLIES (IN x_ (VEC v))
-         (<= 0 ((IP v) x_ x_)))))))
-
-  ;; the forward half of the definiteness law, in detachable form (an IFF in a
-  ;; context cannot be `detach!'-ed; every use of definiteness in
-  ;; theorem-library/inner-product-inequalities.scm wants exactly this half).
-  (add-axiom! *library* 'cips-ip-zero-vector
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v)
-       (FORALL x_ (IMPLIES (IN x_ (VEC v))
-         (IMPLIES (= ((IP v) x_ x_) 0) (= x_ (VZERO v))))))))
-
-  ;; <x,x> = 0 exactly at the zero vector
-  (add-axiom! *library* 'cips-ip-definite
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v)
-       (FORALL x_ (IMPLIES (IN x_ (VEC v))
-         (IFF (= ((IP v) x_ x_) 0) (= x_ (VZERO v)))))))))
 
 ;;; -----------------------------------------------------------------------
 ;;; THE VIEW: forget the form.  Pure slot selection, so def-functor expresses it,
@@ -302,15 +230,9 @@
 ;;; INNER-PRODUCT SPACE -- hence the guard.  Unguarded it was false under the list doctrine
 ;;; (at v = [0], VEC v = 0 while VADD v is undefined, so the tuple does not denote), the
 ;;; same species as the proven read-offs ip-normed-ag-opr / -inv (hilbert-projection.scm).
-(fluid-let ((*current-provenance* 'definitional))
-  (support 'ip-normed-ag-carrier
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v) (== (CARR (IP-NORMED-AG v)) (VEC v)))))
-  ;; GUARDED by IS-COMPLEX-INNER-PRODUCT-SPACE(v) as well (D8, 2026-11-15; DEFSTAMP s.3):
-  ;; x in VEC(v) does not certify the tuple, the structure predicate does -- the reason
-  ;; its carrier twin above was guarded on 2026-10-13.
-  (support 'ip-normed-ag-norm-value
-    '(FORALL v (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE v) (FORALL x (IMPLIES (IN x (VEC v))
-       (== ((NRM (IP-NORMED-AG v)) x) (IP-NORM v x))))))))
+;;; ip-normed-ag-carrier RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+;;; ip-normed-ag-norm-value RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+
 
 ;;; The induced norm IS a group norm.  Nonnegativity and definiteness are
 ;;; sqrt-nonneg and cips-ip-definite; the triangle inequality is MINKOWSKI,

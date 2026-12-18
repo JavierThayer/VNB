@@ -139,14 +139,7 @@
 ;;; undefined).  Either stamp contributes {} to a bill: no proof's debt changes; the catalog
 ;;; counts them as definitions.  The n = 1 case was not a definition but an identification
 ;;; of [a] with a, and it was false (above).
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'apply-tupling-2
-    '(FORALL f (FORALL a (FORALL b
-        (== (f a b) (f (LIST a b)))))))
-
-  (add-axiom! *library* 'apply-tupling-3
-    '(FORALL f (FORALL a (FORALL b (FORALL c
-        (== (f a b c) (f (LIST a b c)))))))))
+;;; They stand at the front of library.scm since 2026-12-16 (def-notation).
 
 ;;; -----------------------------------------------------------------------
 ;;; Equality substitution for membership

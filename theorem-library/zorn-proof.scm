@@ -23,20 +23,83 @@
 
 ;;; KEEP-SET's members get read out of the CONTEXT (every chain argument below
 ;;; starts from "x is in the kept piece"), and `mac-h' cannot unfold a functoid
-;;; in an assumption -- def-functoid installs a macete, not a theorem.  So state
-;;; the membership IFF once, as a DEFINITIONAL axiom: it is exactly the functoid
-;;; unfold composed with the SEP separation schema (pi-sep-mem-intro!/-elim!,
-;;; primitive-inferences.scm:1093,1107), both trusted base.  No debt.
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'keep-set-membership
-    (nest-quantifiers 'FORALL '(phi grd porel kset alpha y_)
+;;; in an assumption -- def-functoid installs a macete, not a theorem.  So the
+;;; membership IFF is proven once (2026-12-16, FACTS-107): the functoid unfolded, then
+;;; the two separation rules.
+(law! 'keep-set-membership
+  (nest-quantifiers 'FORALL '(phi grd porel kset alpha y_)
       '(IFF (IN y_ (KEEP-SET phi grd porel kset alpha))
             (AND (IN y_ grd)
                  (AND (= y_ (phi alpha))
                       (FORALL z (IMPLIES (IN z kset)
-                                         (IN (LIST z y_) porel)))))))))
+                                         (IN (LIST z y_) porel)))))))
+  (lambda () (law-sep! 'KEEP-SET)))
+
+;;; The recursion command asks that its step and its limit give a set wherever they denote, for every
+;;; class g_ in the place of the recursive values.
+;;; The goal (IN T SET), with T = T in the context and the sethood of T's domain there: T is the
+;;; value at 0 of the function  z -> T  on NN, and an application that denotes, denotes a set.
+(define (zkw-value-in-set! t)
+  (let* ((k (list 'VNB-LAMBDA 'wtcz_ 'NN t)) (k0 (list k 0)))
+    (fact 'nn-zero-in)
+    (dk-have! (list '== k0 t) (lambda () (dk-lam-b!) (qrfl)))
+    (dk-have! (list '= k0 k0) (lambda () (subst (list '== k0 t)) (ass)))
+    (fact 'app-in-set k 0)
+    (subst (list '== t k0))
+    (ass)))
+;; X union KEEP-SET(...): KEEP-SET has at most the member phi(alpha), whatever the class grd is.
+(define (zkw-union-in-set! a b)
+  (dk-have! (list 'AND (list 'IN a 'SET) (list 'IN b 'SET)) (lambda () (dk-conj-close! (lambda () (ass)))))
+  (fact 'union-set-closure a b)
+  (ass))
+(sp (make-wff '(FORALL phi (FORALL grd (FORALL porel (FORALL g_ (FORALL alpha (IMPLIES (IN alpha ORD)
+  (IMPLIES (= (UNION (g_ alpha) (KEEP-SET phi grd porel (g_ alpha) alpha)) (UNION (g_ alpha) (KEEP-SET phi grd porel (g_ alpha) alpha)))
+           (IN (UNION (g_ alpha) (KEEP-SET phi grd porel (g_ alpha) alpha)) SET))))))))))
+(dk-peel!)
+(let* ((t (cadr (dk-goal))) (gv (cadr t)) (ks (caddr t)))
+  (dk-have! (list '= gv gv) (lambda () (rfl)))
+  (fact 'app-in-set 'g_ 'alpha)
+  (let ((kept! (lambda (sup)
+          (dk-have! (list 'SUBSET ks sup)
+            (lambda ()
+              (mac 'subset-def)
+              (di)
+              (let* ((y (cadr (dk-goal))))
+                (fact 'keep-set-membership 'phi 'grd 'porel gv 'alpha y)
+                (dk-meta-iff-r! (find-first (lambda (f) (dk-head-is? f 'IFF)) (dk-asms)))
+                (dk-split-all!)
+                (if (eq? sup 'EMPTY-SET)
+                    (begin (dk-have! '(= (phi alpha) (phi alpha)) (lambda () (rfl))) (ai '(NOT (= (phi alpha) (phi alpha)))))
+                    (begin (dk-apply! (dk-pick (lambda (f) (and (dk-head-is? f 'FORALL) (dk-head-is? (caddr f) 'IFF)
+                                                        (dk-contains? f 'PAIR))) "the members of the pair") y)
+                           (prop))))))
+          (fact 'subclass-of-set-is-set ks sup))))
+    (use-em '(= (phi alpha) (phi alpha))
+      (lambda ()
+        (fact 'app-in-set 'phi 'alpha)
+        (dk-have! '(AND (IN (phi alpha) SET) (IN (phi alpha) SET)) (lambda () (dk-conj-close! (lambda () (ass)))))
+        (fact 'pairing '(phi alpha) '(phi alpha))
+        (fact 'pairing-membership '(phi alpha) '(phi alpha))
+        (kept! '(PAIR (phi alpha) (phi alpha)))
+        (zkw-union-in-set! gv ks))
+      (lambda ()
+        (fact 'empty-set-is-set)
+        (kept! 'EMPTY-SET)
+        (zkw-union-in-set! gv ks)))))
+(qed 'zkept-step-in-set)
+;; The union over the beta where g_(beta) denotes.
+(sp (make-wff '(FORALL phi (FORALL grd (FORALL porel (FORALL g_ (FORALL lam (IMPLIES (LIMIT-ORD lam)
+  (IMPLIES (= (BIG-UNION beta (ORD-SEGMENT lam) (g_ beta)) (BIG-UNION beta (ORD-SEGMENT lam) (g_ beta)))
+           (IN (BIG-UNION beta (ORD-SEGMENT lam) (g_ beta)) SET))))))))))
+(dk-peel!)
+(dk-meta-iff-r! (dk-cite! 'limit-ord-iff 'lam))
+(dk-split-all!)
+(fact 'ord-segment-is-set 'lam)
+(zkw-value-in-set! (cadr (dk-goal)))
+(qed 'zkept-limit-in-set)
 
 ;;; ZKEPT(phi, grd, porel, alpha): the cumulative kept set at stage alpha.
+(definition-witness! 'ZKEPT 'zkept-step-in-set 'zkept-limit-in-set)
 (def-by-ord-recursion 'ZKEPT '(phi grd porel)
   'EMPTY-SET                                        ; ZKEPT(...,0) = {}
   '(alpha val)                                      ; val = ZKEPT(...,alpha)

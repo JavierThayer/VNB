@@ -141,9 +141,6 @@
 (define c6g-hr '(VNB-LAMBDA egj_ NN (recip (succ egj_))))                                  ; j -> 1/(j + 1)
 (define c6g-ed '(VNB-LAMBDA egk_ NN (- (- (LOG (succ (succ egk_))) (LOG (succ egk_))) (recip (succ (succ egk_))))))
 (define c6g-es (list 'VNB-LAMBDA 'egn_ 'NN (list '- (list 'SERIES-PARTIAL-SUM c6g-hr '(succ egn_)) '(LOG (succ egn_)))))
-(def-constant 'EULER-GAMMA
-  (list 'euler-gamma-def (list '== 'EULER-GAMMA (list '- 1 (list 'SERIES-LIMIT c6g-ed)))))
-(notation! 'EULER-GAMMA 'kind 'constant 'arity 0 'english "Euler's constant")
 
 ;;; ---------------------------------------------------------------- helpers
 (define (c6g-nn! n) (fact 'nn-succ-closed n) (c6-nn! n) (c6-nn! (list 'succ n)))
@@ -248,6 +245,31 @@
       (let* ((v1 (c6g-val! c6g-hr sn)) (v2 (c6g-val! c6g-ed n)))
         (dk-ineq! ih v1 v2)))))
 (qed 'harmonic-minus-log-identity)
+
+;;; The series sum_k d_k converges: its terms are >= 0 and its partial sums <= 1.
+(sp (make-wff (list 'IN (list '- 1 (list 'SERIES-LIMIT c6g-ed)) 'RR)))
+(c6g-hr-typ!) (c6g-ed-typ!) (fact 'rr-zero-in) (fact 'rr-one-in)
+(dk-have! '(FORALL cpsk_ (IMPLIES (IN cpsk_ NN) (<= 0 ((VNB-LAMBDA egk_ NN (- (- (LOG (succ (succ egk_))) (LOG (succ egk_))) (recip (succ (succ egk_))))) cpsk_))))
+  (lambda () (let* ((k (dk-di-var!)) (p1 (c6g-pos! (list 'succ k))) (p2 (c6g-pos! (list 'succ (list 'succ k))))
+                    (p3 (c6-rr! (list '- (list 'LOG (list 'succ (list 'succ k))) (list 'LOG (list 'succ k)))))
+                    (v (c6g-val! c6g-ed k)) (lb (c6-cite! 'log-step-bounds k)))
+               (dk-split! lb) (dk-ineq! v (cadr lb)))))
+(dk-have! (list 'FORALL 'cpsk_ (list 'IMPLIES '(IN cpsk_ NN) (list '<= (list 'SERIES-PARTIAL-SUM c6g-ed 'cpsk_) 1)))
+  (lambda () (let* ((k (dk-di-var!)) (sk (list 'succ k)))
+               (c6g-pos! sk) (fact 'series-partial-sum-in-rr k c6g-ed) (fact 'series-partial-sum-in-rr k c6g-hr)
+               (fact 'series-partial-sum-in-rr sk c6g-hr)
+               (let* ((id (c6-cite! 'harmonic-minus-log-identity k)) (lh (c6-cite! 'log-le-harmonic k))
+                      (ss (c6g-sps-succ! c6g-hr k)) (v (c6g-val! c6g-hr k)))
+                 (dk-ineq! (dk-rewrite-h! id (cadr ss) (caddr ss)) lh v (list '< 0 (list 'recip sk)))))))
+(c6-cite! 'series-bounded-converges c6g-ed 1)
+(c6-cite! 'series-limit-in-rr c6g-ed)
+(c6-rr! (list '- 1 (list 'SERIES-LIMIT c6g-ed)))
+(dk-close-if! (lambda () #t) (lambda () (dk-ass!)))
+(qed 'euler-gamma-term-in-rr)
+(definition-witness! 'EULER-GAMMA 'euler-gamma-term-in-rr)
+(def-constant 'EULER-GAMMA
+  (list 'euler-gamma-def (list '== 'EULER-GAMMA (list '- 1 (list 'SERIES-LIMIT c6g-ed)))))
+(notation! 'EULER-GAMMA 'kind 'constant 'arity 0 'english "Euler's constant")
 
 ;;; H_{n+1} - log(n + 1) -> EULER-GAMMA
 (define c6g-cst '(VNB-LAMBDA egc_ NN 1))

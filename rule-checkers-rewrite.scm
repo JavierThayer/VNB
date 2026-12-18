@@ -227,7 +227,10 @@
                       (if (symbol? (cadr pat)) (list (cadr pat)) (cdr (cadr pat)))))
         #f)
        ((and (symbol? (car pat)) (eq? (car pat) (car expr)))
-        (rkw--match-args (cdr pat) (cdr expr) svars '()))
+        ;; a schema variable the source APPLIES matches its own name only; that name is its
+        ;; value, and is recorded so that the tests on values see it (2026-12-15)
+        (rkw--match-args (cdr pat) (cdr expr) svars
+                         (if (memq (car pat) svars) (list (cons (car pat) (car pat))) '())))
        ((and (pair? (car pat)) (pair? (car expr)))
         (let ((hm (rkw--match (car pat) (car expr) svars)))
           (and hm (rkw--match-args (cdr pat) (cdr expr) svars hm))))
@@ -395,7 +398,8 @@
           (cond ((null? fs) #f)
                 ((alpha-equiv? cc (rkw--numeral-collapse (car fs))) #t)
                 (else (loop (cdr fs))))))
-      (eq? #t (arith-eval-formula (rkw--numeral-collapse c)))
+      (eq? #t (rco--true (rkw--numeral-collapse c) '()))     ; the checkers' own evaluator (2026-12-16):
+                                                             ; succ of a natural number only
       ;; a minor premise is stated in the CONCLUSION's context: it discharges a condition only
       ;; when the condition mentions no variable bound by a binder the walk crossed (2026-10-09,
       ;; the META session's finding 0b: the bound variable, free in the minor premise, was closed
@@ -407,10 +411,19 @@
 ;;; walk of each binder's BODY; read by the minor-premise clauses above and below.
 (define *rkw--path-bvars* '())
 
+;;; KREPAIR (2026-12-15).  Nothing is rewritten under a binder named like a constant: a macete
+;;; is an installed statement, its free names are constants, and there the name is the variable
+;;; (PI = u rewrote  forall pi. pi = u  to  forall pi. u = u; the replacement can be captured
+;;; likewise).  The same for the certificates that read installed facts about a constant.
+(define (rkw--constant-binder-refusal bvars)
+  (and (any constant-symbol? bvars)
+       "a rewrite under a binder named like a constant"))
+
 (define (rkw--under-binder bvars thunk)
+ (or (rkw--constant-binder-refusal bvars)
   (fluid-let ((*rkw--path-bvars* (append bvars *rkw--path-bvars*))
               (*rkw--record-bvars* (rkw--remove-vars bvars *rkw--record-bvars*)))
-    (thunk)))
+    (thunk))))
 
 ;;; THE VARIABLES OF A FUNCTOID RECORD ON THE PATH (2026-10-21, repair KREC; the user's decision,
 ;;; option (a) of the META-FUN report s.1.1).  Every other binder the walk crosses ranges over
@@ -428,9 +441,10 @@
   (if (or (null? l) (null? vs)) l (filter (lambda (v) (not (memq v vs))) l)))
 
 (define (rkw--under-record-binder bvars thunk)
+ (or (rkw--constant-binder-refusal bvars)
   (fluid-let ((*rkw--path-bvars* (append bvars *rkw--path-bvars*))
               (*rkw--record-bvars* (append bvars *rkw--record-bvars*)))
-    (thunk)))
+    (thunk))))
 
 (define (rkw--mentions-record-bvar? t)
   (and (pair? *rkw--record-bvars*)
@@ -559,6 +573,8 @@
 ;;; class mentions a variable of the binder is not added.  The macete checker leaves the fluid #f
 ;;; and is unchanged.
 (define *rkw--binder-domains?* #f)
+(define (rkw--with-binder-domains thunk)
+  (with-mode (lambda () *rkw--binder-domains?*) (lambda (v) (set! *rkw--binder-domains?* v)) #t thunk))
 (define (rkw--domain-scope bs A)
   (if (not *rkw--binder-domains?*)
       '()
@@ -569,7 +585,8 @@
                           (#t '())))
              (vs (map car pairs)))
         (let loop ((ps pairs) (acc '()))
-          (cond ((null? ps) (reverse acc))
+          (cond ((repeated-name vs) '())        ; not a binder: it grants nothing (2026-12-16)
+                ((null? ps) (reverse acc))
                 ((let ((fv (rkw--free-vars (cdar ps))))
                    (let lp ((v vs)) (and (pair? v) (or (memq (car v) fv) (lp (cdr v))))))
                  (loop (cdr ps) acc))
@@ -682,11 +699,9 @@
 ;;; Returns (SVARS CONDITIONS SOURCE REPLACEMENT KIND) or #f.
 
 (define (rkw--functor-projection-def name)
-  (let* ((s (symbol->string name))
-         (i (string-search-forward "@" s 0)))
-    (and i
-         (let ((fn  (string->symbol (substring s 0 i)))
-               (acc (string->symbol (substring s (+ i 1) (string-length s)))))
+  (let ((p (hash-table-ref/default *projection-names* name #f)))      ; structures.scm, written when it is made
+    (and p
+         (let ((fn (car p)) (acc (cdr p)))
            (let ((reg (hash-table-ref/default *functoid-registry* fn #f))
                  (ai  (hash-table-ref/default *accessor-index* acc #f)))
              (and reg ai
@@ -719,13 +734,10 @@
   (or thm0
       (hash-table-ref/default *functoid-registry* name #f)
       (hash-table-ref/default *accessor-index* name #f)
-      (let* ((s (symbol->string name))
-             (i (string-search-forward "@" s 0)))
-        (and i
-             (cons (hash-table-ref/default *functoid-registry*
-                                           (string->symbol (substring s 0 i)) #f)
-                   (hash-table-ref/default *accessor-index*
-                                           (string->symbol (substring s (+ i 1) (string-length s))) #f))))
+      (let ((p (hash-table-ref/default *projection-names* name #f)))
+        (and p
+             (cons (hash-table-ref/default *functoid-registry* (car p) #f)
+                   (hash-table-ref/default *accessor-index* (cdr p) #f))))
       'none))
 
 (define (rkw--witness-same? a b)
@@ -805,6 +817,12 @@
 
 (define (rkw--macete-explainer def minor-goals)
   (let ((svars (car def)) (conds (cadr def)) (src (caddr def)) (rep (cadddr def)))
+   ;; KREPAIR: a schema variable or parameter that the rule APPLIES and whose name has become
+   ;; a constant since the rule was installed: the head now reads as the constant
+   (if (any (lambda (v) (and (constant-symbol? v)
+                             (any (lambda (e) (applied-free? v e)) (cons src (cons rep conds)))))
+            svars)
+    (lambda (a b ctx) "a schema variable of the macete is named like a constant")
     (lambda (a b ctx)
       (let ((sub (rkw--match src a svars)))
         (cond
@@ -857,7 +875,7 @@
                        "the macete fired at " (rkw--brief a)
                        " but its condition " (rkw--brief ci)
                        " is neither in the local context of that position nor a"
-                       " minor premise of the step")))))))))) ))
+                       " minor premise of the step")))))))))) )))
 
 ;;; -----------------------------------------------------------------------
 ;;; macete -- the GOAL side
@@ -993,7 +1011,7 @@
 ;;; are replaced by
 ;;;     (FORSOME v_1 (AND (IN v_1 A_1) ... (FORSOME v_n (AND (IN v_n A_n)
 ;;;                                           (= x (LIST v_1 ... v_n)))) ...))
-;;; with the v_i pairwise distinct and none of them free in x or in any A_j.
+;;; with the v_i pairwise distinct, none a constant, and none free in x or in any A_j.
 ;;; That freshness is the whole side condition: a v_i occurring free in x or in
 ;;; an A_j would be CAPTURED by the FORSOME, and the replacement would say
 ;;; something else.  (A v_i clashing with a binder further out is harmless: the
@@ -1019,6 +1037,7 @@
                    (let check ((vs vs))
                      (cond ((null? vs) #t)
                            ((memq (car vs) bad) #f)
+                           ((constant-symbol? (car vs)) #f)      ; KREPAIR 2026-12-15
                            (else (check (cdr vs)))))))))
       ((and (list? e) (= 3 (length e)) (eq? (car e) 'FORSOME)
             (let ((body (caddr e)))
@@ -1120,10 +1139,11 @@
      "a further hypothesis of tuple-equality-decompose is not an owed definedness sequent  Gamma => L = L  for a literal LIST")
     (else
      (let* ((minors (map rkw--goal-formula (cdr hyps)))
-            (r (fluid-let ((*rkw--binder-domains?* #t))
-                 (rkw--walk (rkw--goal-formula concl) (rkw--goal-formula (car hyps))
-                            (lambda (a b ctx) (rkw--tuple-explainer a b ctx minors))
-                            (rkw--asm-formulas concl)))))
+            (r (rkw--with-binder-domains
+                (lambda ()
+                  (rkw--walk (rkw--goal-formula concl) (rkw--goal-formula (car hyps))
+                             (lambda (a b ctx) (rkw--tuple-explainer a b ctx minors))
+                             (rkw--asm-formulas concl))))))
        (if (eq? r #t) #t r)))))
 
 ;;; -----------------------------------------------------------------------

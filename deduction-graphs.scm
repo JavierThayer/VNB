@@ -70,13 +70,19 @@
   deduction-graph?
   (sequent-nodes  dg-sequent-nodes  set-dg-sequent-nodes!)
   (inference-nodes dg-inference-nodes set-dg-inference-nodes!)
-  (node-counter   dg-node-counter   set-dg-node-counter!))
+  (node-counter   dg-node-counter   set-dg-node-counter!)
+  ;; KREPAIR (2026-12-15): the eigenvariables accepted in this graph, and the value
+  ;; of *constant-generation* at which they were last known to be variables.
+  (eigenvariables dg-eigenvariables set-dg-eigenvariables!)
+  (generation     dg-generation     set-dg-generation!))
 
 (define (make-deduction-graph)
   (let ((dg (%make-deduction-graph)))
     (set-dg-sequent-nodes!   dg '())
     (set-dg-inference-nodes! dg '())
     (set-dg-node-counter!    dg 0)
+    (set-dg-eigenvariables!  dg '())
+    (set-dg-generation!      dg *constant-generation*)
     dg))
 
 (define (dg-add-sequent-node! dg sqn)
@@ -137,7 +143,13 @@
       (set! *dg-journal*
             (cons (vector 'grounded sqn (sequent-node-grounded? sqn)) *dg-journal*))))
 
-(define (dg-journal-reset!) (set! *dg-journal* '()))
+;;; A reset is counted, and a mark holds the count (2026-12-17).  Emptied inside a transaction that had
+;;; begun with an empty journal, the journal looked as if nothing had happened: the rollback took the
+;;; inferences away and left the root grounded, and `qed' installed FALSITY with an empty bill (agent V).
+(define *dg-journal-resets* 0)
+(define (dg-journal-reset!)
+  (set! *dg-journal-resets* (+ *dg-journal-resets* 1))
+  (set! *dg-journal* '()))
 
 (define (dg-undo-entry! e)
   (case (vector-ref e 0)
@@ -158,24 +170,27 @@
 ;;; held directly: it is cons-built, so its old value is a shared tail and
 ;;; costs nothing to keep.
 (define-record-type <dg-mark>
-  (%make-dg-mark dg infs counter journal)
+  (%make-dg-mark dg infs counter journal resets)
   dg-mark?
   (dg      dg-mark-dg)
   (infs    dg-mark-infs)
   (counter dg-mark-counter)
-  (journal dg-mark-journal))
+  (journal dg-mark-journal)
+  (resets  dg-mark-resets))
 
 (define (dg-take-mark dg)
   (%make-dg-mark dg
                  (dg-inference-nodes dg)
                  (dg-node-counter    dg)
-                 *dg-journal*))
+                 *dg-journal*
+                 *dg-journal-resets*))
 
 ;;; #t exactly when nothing in the graph has moved since the mark was taken:
 ;;; no node posted, no inference recorded, no arrow written, no node grounded.
 (define (dg-mark-unchanged? m)
   (let ((dg (dg-mark-dg m)))
-    (and (eq? *dg-journal*            (dg-mark-journal m))
+    (and (eqv? *dg-journal-resets*    (dg-mark-resets m))
+         (eq? *dg-journal*            (dg-mark-journal m))
          (eq? (dg-inference-nodes dg) (dg-mark-infs m))
          (eqv? (dg-node-counter   dg) (dg-mark-counter m)))))
 
@@ -184,11 +199,23 @@
 ;;; inference posted since the mark, so no orphan survives to be counted as an
 ;;; open leaf.
 (define (dg-rollback! m)
+  ;; before anything is changed: what was done since the mark is no longer written down
+  (if (not (eqv? *dg-journal-resets* (dg-mark-resets m)))
+      (error (string-append "dg-rollback!: the proof cannot be put back as it was: another proof was begun, or this one"
+                            " was dropped, inside the step that is to be undone.  Nothing was changed.")))
+  ;; and the graph still holds all that the mark names: an `undo' inside the step that goes back past the
+  ;; mark used to be found out half-way, with the proof half undone (2026-12-17)
+  (let ((dg (dg-mark-dg m)))
+    (define (tail? t l) (let loop ((l l)) (cond ((eq? t l) #t) ((pair? l) (loop (cdr l))) (else #f))))
+    (if (not (and (tail? (dg-mark-journal m) *dg-journal*)
+                  (tail? (dg-mark-infs m) (dg-inference-nodes dg))
+                  (<= (dg-mark-counter m) (dg-node-counter dg))))
+        (error (string-append "dg-rollback!: the proof cannot be put back as it was: an undo inside the step that"
+                              " is to be undone went back to before its beginning.  Nothing was changed; the"
+                              " proof is where that undo, and what came after it, left it."))))
   (let loop ()
     (if (not (eq? *dg-journal* (dg-mark-journal m)))
         (begin
-          (if (null? *dg-journal*)
-              (error "dg-rollback!: journal was reset under the mark"))
           (dg-undo-entry! (car *dg-journal*))
           (set! *dg-journal* (cdr *dg-journal*))
           (loop))))
@@ -421,18 +448,131 @@
            (not (eq? (cadr rule) '<anonymous>)))
       (dg-note-used-name! (cadr rule))))
 
+;;; THE BILL READS THE INFERENCES (2026-12-16).  proof-debt.scm sets this procedure; it is called
+;;; with every inference recorded, its raw sequents, and the definitions its checker read.
+(define *dg-citation-recorder* #f)        ; (lambda (infn rule hyp-sequents conclusion names-read) ..)
+
+;;; AN EIGENVARIABLE STAYS A VARIABLE WHILE ITS PROOF IS OPEN (KREPAIR, 2026-12-15).
+;;; `constant-symbol?' is asked when the eigenvariable is taken; a statement or a
+;;; definition installed LATER can make the name a constant, and citing it in the
+;;; same proof would then use a fact about the variable.  So the graph keeps the
+;;; eigenvariables its checkers accepted, and every inference, before anything else,
+;;; asks again when some name has become a constant since the last one.  The list
+;;; belongs to the graph: a proof set aside and resumed carries it, and a core replay
+;;; builds its own.  An undo does not shorten it (that can only refuse).  The last
+;;; inference needs no test after it: whatever is installed then is cited by nothing.
+(define *dg-eigens-read* #f)             ; those the running checker took, or #f
+
+(define (dg-note-eigenvariable! y)
+  (if (and *dg-eigens-read* (symbol? y) (not (memq y *dg-eigens-read*)))
+      (set! *dg-eigens-read* (cons y *dg-eigens-read*))))
+
+;;; An eigenvariable is not the only name that may change its meaning: a name that is merely FREE
+;;; in the proof (an object of which nothing is assumed) can become a functoid with a proper class as
+;;; value, and a step made while it was an object is then read of the functoid (2026-12-16).  So no
+;;; name of any sequent of the graph, free or bound, may have become a constant since the last test.
+;;; The test is made before every inference and before a qed, hence for a proof set aside as well.
+(define (dg-mentions? dg s)
+  (define (in? w) (formula-mentions? s (wff-formula w)))
+  (let loop ((ns (dg-sequent-nodes dg)))
+    (and (pair? ns)
+         (or (in? (sequent-node-assertion (car ns)))
+             (let lp ((as (sequent-node-assumptions (car ns))))
+               (and (pair? as) (or (in? (car as)) (lp (cdr as)))))
+             (loop (cdr ns))))))
+
+(define (dg-free-name? dg s)              ; S is not a constant, and is free in some sequent of DG
+  (define (in? w) (and (memq s (free-vars (wff-formula w))) #t))
+  (let loop ((ns (dg-sequent-nodes dg)))
+    (and (pair? ns)
+         (or (in? (sequent-node-assertion (car ns)))
+             (let lp ((as (sequent-node-assumptions (car ns))))
+               (and (pair? as) (or (in? (car as)) (lp (cdr as)))))
+             (loop (cdr ns))))))
+
+(define (dg-recheck-eigenvariables! dg)
+  (if (not (eqv? (dg-generation dg) *constant-generation*))
+      (begin
+        (for-each
+         (lambda (s)
+           (if (dg-mentions? dg s)
+               (error (string-append
+                       "This proof uses the name `" (symbol->string s) "' as a variable, and the name has become a"
+                       " constant since (a statement or definition that names it was installed).  A definition is an"
+                       " implicit assumption of every sequent, so the variable would be free in the context.  The"
+                       " proof cannot go on and cannot be installed; start it again."))))
+         (constants-made-since (dg-generation dg)))
+        (for-each
+         (lambda (y)
+           (if (constant-symbol? y)
+               (error (string-append
+                       "dg-apply-rule!: `" (symbol->string y) "' is an eigenvariable of this"
+                       " proof and has become a constant since, hence free in the context (a statement"
+                       " or definition that names it was installed).  The proof cannot go on; start it again."))))
+         (dg-eigenvariables dg))
+        (set-dg-generation! dg *constant-generation*))))
+
+;;; THE BINDER GATE ON EVERY SEQUENT (2026-12-15).  `make-wff' refuses a formula that binds a
+;;; constant; a lemma, witness, instance or macete result need not have passed it.  Every
+;;; sequent of every proof, and of every core replay, is the conclusion or a hypothesis of a
+;;; call of dg-apply-rule!, so the test is made here.  A formula is walked once (the table
+;;; holds the formulas found good since a name last became a constant).
+(define *dg-good-binders* (make-key-weak-eqv-hash-table))
+(define *dg-good-binders-generation* -1)
+(define (dg-refuse-ill-formed! f)
+  (let ((m (call-with-current-continuation
+            (lambda (k)
+              (with-exception-handler
+               (lambda (e) (k (if (condition? e) (condition/report-string e) "not a formula")))
+               (lambda () (fluid-let ((*wff-warn?* #f)) (validate-wff! f)) #f))))))
+    (if m (error (string-append "dg-apply-rule!: a rule was given an expression that is no formula: " m) f))))
+
+(define *dg-check-binders?* #t)           ; the suite turns it off to reach the checkers behind it
+
+(define (dg-check-binders! sequent)
+  (define (check! w)
+    (let ((f (wff-formula w)))
+      (if (and (pair? f) (not (hash-table-ref/default *dg-good-binders* f #f)))
+          (let ((hits (wff-constant-binders f)))
+            (if (pair? hits)
+                (error (string-append "dg-apply-rule!: "
+                                      (bound-constant-message (cadr (car hits)) f))
+                       f))
+            ;; ... and it is a formula (2026-12-16): the rules are stated for formulas, and one
+            ;; with an INTERSECTION of no sets, or a list binder that repeats a name, is none.
+            (dg-refuse-ill-formed! f)
+            (hash-table-set! *dg-good-binders* f #t)))))
+  (if *dg-check-binders?*
+      (begin
+        (if (not (= *dg-good-binders-generation* *constant-generation*))
+            (begin (set! *dg-good-binders* (make-key-weak-eqv-hash-table))
+                   (set! *dg-good-binders-generation* *constant-generation*)))
+        (check! (sequent-assertion sequent))
+        (for-each check! (sequent-assumptions sequent)))))
+
 (define (dg-apply-rule! dg rule hyp-sequents conclusion-sqn)
+  (define names-read '())                  ; the definitions the checker read
+  (dg-recheck-eigenvariables! dg)
+  (dg-check-binders! (sequent-node-sequent conclusion-sqn))
+  (for-each dg-check-binders! hyp-sequents)
   (if *dg-check-inferences?*
       (let ((read
-             (fluid-let ((*dg-defs-read* '()))
+             (fluid-let ((*dg-defs-read* '()) (*dg-eigens-read* '()))
                (dg-check-inference! rule hyp-sequents (sequent-node-sequent conclusion-sqn))
+               (for-each (lambda (y)
+                           (if (not (memq y (dg-eigenvariables dg)))
+                               (set-dg-eigenvariables! dg (cons y (dg-eigenvariables dg)))))
+                         *dg-eigens-read*)
                *dg-defs-read*)))
         ;; accepted (a refusal raised above): the definitions it read are used
+        (set! names-read read)
         (for-each dg-note-used-name! (reverse read))))
   (dg-note-used-def! rule)
   (hash-table-set! *rules-applied* (rule-tag-head rule) #t)
   (let ((hyp-nodes (map (lambda (s) (dg-post! dg s)) hyp-sequents)))
     (let ((infn (make-inference-node rule hyp-nodes conclusion-sqn)))
+      (if *dg-citation-recorder*
+          (*dg-citation-recorder* infn rule hyp-sequents (sequent-node-sequent conclusion-sqn) names-read))
       (dg-add-inference-node! dg infn)
       (for-each (lambda (h)
                   (dg-journal-out! h)
@@ -473,8 +613,44 @@
     (append (filter (lambda (sqn) (null? (sequent-node-in-arrows sqn))) all)
             (filter (lambda (sqn) (not (null? (sequent-node-in-arrows sqn)))) all))))
 
+;;; PROVED IS READ FROM THE RECORDED INFERENCES (2026-12-17), the same list that the bill is read from.
+;;; A node is proved when some recorded inference concludes it and all its hypotheses are proved; a
+;;; circle of inferences proves nothing.  The mark `grounded?' on the nodes is for the tactics, which ask
+;;; it at every step.
+(define (dg-proved-by-inferences? dg root-sqn)
+  (let ((proved (make-strong-eqv-hash-table))          ; node -> #t
+        (waits  (make-strong-eqv-hash-table)))         ; node -> the inferences that wait for it, each #(count conclusion)
+    (define (prove! start)
+      (let loop ((todo (list start)))
+        (if (pair? todo)
+            (let ((n (car todo)))
+              (if (hash-table-ref/default proved n #f)
+                  (loop (cdr todo))
+                  (begin
+                    (hash-table-set! proved n #t)
+                    (let next ((ws (hash-table-ref/default waits n '())) (more (cdr todo)))
+                      (if (null? ws)
+                          (loop more)
+                          (let ((w (car ws)))
+                            (vector-set! w 0 (- (vector-ref w 0) 1))
+                            (next (cdr ws) (if (= (vector-ref w 0) 0) (cons (vector-ref w 1) more) more)))))))))))
+    (let ((ready '()))
+      (for-each (lambda (infn)
+                  (let* ((hyps (delete-duplicates (inference-node-hypotheses infn) eq?))
+                         (w    (vector (length hyps) (inference-node-conclusion infn))))
+                    (if (null? hyps) (set! ready (cons (vector-ref w 1) ready)))
+                    (for-each (lambda (h) (hash-table-set! waits h (cons w (hash-table-ref/default waits h '())))) hyps)))
+                (dg-inference-nodes dg))
+      (for-each prove! ready))
+    (hash-table-ref/default proved root-sqn #f)))
+
+;;; Asked by every door that installs a theorem or says that a proof is complete.  The mark and the
+;;; inferences say the same, or nothing is installed.
 (define (dg-proved? dg root-sqn)
-  (sequent-node-grounded? root-sqn))
+  (and (sequent-node-grounded? root-sqn)
+       (or (dg-proved-by-inferences? dg root-sqn)
+           (error (string-append "The proof is marked as complete, but the inferences recorded in it do not prove its goal."
+                                 "  It cannot be installed.  Start the proof again.")))))
 
 (define (dg-print dg)
   (display "Deduction graph:\n")

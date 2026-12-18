@@ -2,7 +2,7 @@
 ;;; Lemma 2.18, Prop 2.19, and what they rest on).
 ;;; Batch 31-B, 2026-09-25.  exp, cos, sin are theorem-library/cc-exp.scm's (31-A,
 ;;; definitions structure-library/cc-elementary.scm); PI is defined in
-;;; structure-library/cc-pi.scm (the user's definition: the generator of
+;;; this file, after cc-pi-unique (the user's definition: the generator of
 ;;; K = {z : exp z = 1} in the upper half plane, divided by 2i; as a description:
 ;;; THE positive real p with K = {k (2 p i) : k in ZZ}).
 ;;;
@@ -62,7 +62,7 @@
 ;;;     gives sin x >= x - x^3/6 - x^5/60 >= x/15 on (0, 2].
 ;;;
 ;;; NOTHING asserted: no support, stamp or axiom; the one definition is
-;;; cc-pi.scm's.  Helper prefix cek-; theorem binders cek..._ (and those of the
+;;; PI's.  Helper prefix cek-; theorem binders cek..._ (and those of the
 ;;; cited theorems where an instance must match).  The driver helpers copied
 ;;; from cc-exp.scm (a helper is local to its file) carry the prefix cek-.
 ;;; LOAD WINDOW: lo = theorem-library/cc-exp (31-A's theorems); structure-library/
@@ -1757,7 +1757,7 @@
 
 ;;; ======================================================================
 ;;; (PI) EXISTENCE AND UNIQUENESS of the p that the definition of PI describes
-;;; (structure-library/cc-pi.scm): p = a/2 for the least period a.
+;;; (below): p = a/2 for the least period a.
 ;;; ======================================================================
 (define (cek-P p)
   (list 'AND (list 'IN p 'RR)
@@ -1877,8 +1877,61 @@
 (qed 'cc-pi-unique)
 
 ;;; ======================================================================
+;;; THE CONSTANT PI.  Its definition stood in structure-library/cc-pi.scm until 2026-12-15; a defined constant must
+;;; denote, and a description denotes when exactly one object has the property: cc-pi-exists, cc-pi-unique.
+;;; The user's definition (2026-09-25): PI is the positive real p with {z in CC : exp z = 1} = {k (2 p i) : k in ZZ}.
+;;; The binders cekp_, cekz_, cekk_ are bound by nothing else in the tree.
+;;; ======================================================================
+(define cek-pi-description
+  '(IOTA cekp_
+               (AND (IN cekp_ RR)
+                    (AND (< 0 cekp_)
+                         (FORALL cekz_
+                           (IMPLIES (IN cekz_ CC)
+                             (IFF (= (CC-EXP cekz_) 1)
+                                  (FORSOME cekk_
+                                    (AND (IN cekk_ ZZ)
+                                         (= cekz_ (* cekk_ (* (* 2 cekp_) +i))))))))))))
+(sp (make-wff (list 'IN cek-pi-description 'RR)))
+(dk-have! (cek-P cek-pi-description)
+  (lambda ()
+    (for-each
+      (lambda (k)
+        (dk-focus! k)
+        (if (dk-head-is? (dk-goal) 'FORSOME)
+            (let ((w (dk-skolem! (dk-fact! 'cc-pi-exists) #f)))
+              (ew w)
+              (for-each
+                (lambda (k2)
+                  (dk-focus! k2)
+                  (if (dk-head-is? (dk-goal) 'FORALL)
+                      (let* ((ld (dk-peel!)) (y (caddr (dk-goal))))
+                        (fact 'cc-pi-unique w y)
+                        (ass))
+                      (ass)))
+                (dk-opened (lambda () (di)))))
+            (ass)))
+      (dk-opened (lambda () (iota-d cek-pi-description))))))
+(dk-split-all!)
+(dk-ass!)
+(qed 'pi-description-in-rr)
+(definition-witness! 'PI 'pi-description-in-rr)
+(def-constant 'PI
+  (list 'pi-def
+        '(== PI
+             (IOTA cekp_
+               (AND (IN cekp_ RR)
+                    (AND (< 0 cekp_)
+                         (FORALL cekz_
+                           (IMPLIES (IN cekz_ CC)
+                             (IFF (= (CC-EXP cekz_) 1)
+                                  (FORSOME cekk_
+                                    (AND (IN cekk_ ZZ)
+                                         (= cekz_ (* cekk_ (* (* 2 cekp_) +i))))))))))))))
+
+;;; ======================================================================
 ;;; (S) pi-spec: THE CHARACTERISATION OF PI, by `iota-d' from cc-pi-exists and
-;;; cc-pi-unique (the definition, structure-library/cc-pi.scm, is the IOTA).
+;;; cc-pi-unique (the definition, just above, is the IOTA).
 ;;; Then Lemma 2.18 and the special values.
 ;;; ======================================================================
 (sp (make-wff (cek-P 'PI)))

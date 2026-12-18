@@ -149,7 +149,7 @@
 (check "1+2+3+4+5 = 15"        (lambda () (arith-eval-term '(+ 1 2 3 4 5))) 15)
 (check "2*3*5 = 30 (n-ary *)"  (lambda () (arith-eval-term '(* 2 3 5)))     30)
 (check "10-4 = 6 (binary -)"   (lambda () (arith-eval-term '(- 10 4)))       6)
-(check "10-4-3 = 3 (chained -)" (lambda () (arith-eval-term '(- 10 4 3)))     3)
+(check "10-4-3 = 3 (chained -)" (lambda () (arith-eval-term '(- (- 10 4) 3)))     3)
 (check "-(7) = -7 (unary - kept)" (lambda () (arith-eval-term '(- 7)))       -7)
 (check "2+3*5 = 17 (precedence)" (lambda () (arith-eval-term '(+ 2 (* 3 5)))) 17)
 
@@ -1082,7 +1082,7 @@
 
 ;;; Unconditional IFF macete: and-comm
 (install-theorem! 'and-comm-iff
-  '(FORALL p (FORALL q (IFF (AND p q) (AND q p)))))
+  '(FORALL p (FORALL q (FORALL c (IFF (AND (IN p c) (IN q c)) (AND (IN q c) (IN p c)))))))
 
 (check "and-comm: (CARR and B) -> (B and A)"
        (lambda () (macete-str 'and-comm-iff "n in nn and m in nn"))
@@ -3957,6 +3957,11 @@
 ;;; The two things an accessor CORRESPONDENCE cannot express.
 
 (display "\n=== declare-hom! and def-constructed-functor ===\n")
+(define (kr-raises-text? text thunk)
+  (call-with-current-continuation
+    (lambda (k) (with-exception-handler
+                  (lambda (e) (k (and (string-search-forward text (condition/report-string e) 0) #t)))
+                  (lambda () (thunk) #f)))))
 
 ;; (1) A species may DECLARE its morphisms.  The generated hom is
 ;; preservation-of-slots -- right for algebra, and WRONG for a topological space,
@@ -3979,21 +3984,31 @@
            0)
          #t)))
 
-(declare-hom! 'TOY-TOP '(a b f)
-  "forall([u in topens(b)], preimage(f, u) in topens(a))")
+(check-true "declare-hom! replaces no definition: a structure without (own-hom) keeps the generated one"
+  (lambda ()
+    (kr-raises-text? "(own-hom)"
+      (lambda () (declare-hom! 'TOY-TOP '(a b f) "forall([u in topens(b)], preimage(f, u) in topens(a))")))))
 
-(check-true "declare-hom! replaces it with the continuity condition"
+(declare-structure TOY-TOP-B
+  (carriers TPTSB)
+  (constant TOPENSB (POWER (POWER TPTSB)))
+  (own-hom))
+
+(declare-hom! 'TOY-TOP-B '(a b f)
+  "forall([u in topensb(b)], preimage(f, u) in topensb(a))")
+
+(check-true "with (own-hom), declare-hom! gives the continuity condition"
   (lambda ()
     (let ((s (expression->string
-               (hash-table-ref/default *theorem-table* 'is-hom-toy-top-def #f))))
+               (hash-table-ref/default *theorem-table* 'is-hom-toy-top-b-def #f))))
       (and (string-search-forward
-             "forall([u in topens(b)], preimage(f, u) in topens(a))" s 0)
-           ;; and the nonsense conjunct is GONE
-           (not (string-search-forward "topens(a) = topens(b)" s 0))
+             "forall([u in topensb(b)], preimage(f, u) in topensb(a))" s 0)
+           ;; and the nonsense conjunct is not there
+           (not (string-search-forward "topensb(a) = topensb(b)" s 0))
            #t))))
 
 (check-true "an overridden species is recorded as such"
-  (lambda () (and (hom-overridden? 'toy-top) #t)))
+  (lambda () (and (hom-overridden? 'toy-top-b) #t)))
 
 ;; (2) A functor's object map may be a CONSTRUCTION, not a selection.  The metric
 ;; of a normed field is BUILT from the norm -- no accessor correspondence yields
@@ -5942,6 +5957,11 @@
                        br))
                 closing)))))
 
+(define (plant-proven! n)                 ; a fixture: NAME reads as proved, with no proof
+  (license-mark! n 'proven (hash-table-ref/default *theorem-table* n #f))
+  (register-provenance! n 'proven))
+(define (unplant! . names) (for-each (lambda (n) (hash-table-delete! *provenance* n) (hash-table-delete! *mark-licences* n)) names))
+
 ;; Transitive circularity: proving goal F by citing a PROVEN lemma L whose own
 ;; proof rests on F (a name alpha-equal to F is in L's debt) is `P by P' one hop
 ;; removed -- the `compact=>complete by compact=>bongo + bongo=>complete' trap.
@@ -5956,7 +5976,7 @@
       (hash-table-set! *theorem-table* 'bongo-fact Fstmt)
       (hash-table-set! *theorem-table* 'compact-bongo-lemma '(QUUX-CONCL))
       (register-provenance! 'bongo-fact 'asserted)
-      (register-provenance! 'compact-bongo-lemma 'proven)
+      (plant-proven! 'compact-bongo-lemma)
       (hash-table-set! *proof-debt* 'compact-bongo-lemma '(bongo-fact))
       (let* ((gn (vnb--goal-theorem-names Fstmt))
              (ok (and (memq 'bongo-fact gn)                  ; F resolves to its name
@@ -5969,7 +5989,7 @@
         (hash-table-delete! *theorem-table* 'compact-bongo-lemma)
         (hash-table-delete! *proof-debt* 'compact-bongo-lemma)
         (hash-table-delete! *provenance* 'bongo-fact)
-        (hash-table-delete! *provenance* 'compact-bongo-lemma)
+        (unplant! 'compact-bongo-lemma)
         ok))))
 
 ;; proof-cycle-check: a load-time soundness gate over the LIVE citation graph.
@@ -5977,20 +5997,20 @@
 ;; other); proof-cycle-from must return a path, an acyclic node must return #f.
 (check-true "proof-cycle-check: detects a circular proof dependency"
   (lambda ()
-    (register-provenance! 'gribble 'proven)
-    (register-provenance! 'grobble 'proven)
+    (plant-proven! 'gribble)
+    (plant-proven! 'grobble)
     (hash-table-set! *proof-citation-graph* 'gribble '(grobble))
     (hash-table-set! *proof-citation-graph* 'grobble '(gribble))
-    (register-provenance! 'gralone 'proven)
+    (plant-proven! 'gralone)
     (hash-table-set! *proof-citation-graph* 'gralone '())
     (let ((cyc (proof-cycle-from 'gribble))
           (clean (proof-cycle-from 'gralone)))
       (hash-table-delete! *proof-citation-graph* 'gribble)
       (hash-table-delete! *proof-citation-graph* 'grobble)
       (hash-table-delete! *proof-citation-graph* 'gralone)
-      (hash-table-delete! *provenance* 'gribble)
-      (hash-table-delete! *provenance* 'grobble)
-      (hash-table-delete! *provenance* 'gralone)
+      (unplant! 'gribble)
+      (unplant! 'grobble)
+      (unplant! 'gralone)
       (and (memq 'gribble cyc) (memq 'grobble cyc) (not clean)))))
 
 ;; proof-cycle-check ITSELF -- the load-time gate, as distinct from the
@@ -6004,8 +6024,8 @@
   (lambda ()
     (let ((saved *proven-theorem-names*)
           (clean-before (proof-cycle-check)))
-      (register-provenance! 'gribble2 'proven)
-      (register-provenance! 'grobble2 'proven)
+      (plant-proven! 'gribble2)
+      (plant-proven! 'grobble2)
       (hash-table-set! *proof-citation-graph* 'gribble2 '(grobble2))
       (hash-table-set! *proof-citation-graph* 'grobble2 '(gribble2))
       (set! *proven-theorem-names* (cons 'gribble2 (cons 'grobble2 saved)))
@@ -6013,8 +6033,8 @@
         (set! *proven-theorem-names* saved)
         (hash-table-delete! *proof-citation-graph* 'gribble2)
         (hash-table-delete! *proof-citation-graph* 'grobble2)
-        (hash-table-delete! *provenance* 'gribble2)
-        (hash-table-delete! *provenance* 'grobble2)
+        (unplant! 'gribble2)
+        (unplant! 'grobble2)
         (and (null? clean-before)
              (= 1 (length found))
              (memq 'gribble2 (car found))
@@ -6100,6 +6120,7 @@
 ;; itself -- nothing here sets that table by hand.
 (check-true "-rev companion: install-theorem! records the parentage at mint time"
   (lambda ()
+    (license-mark! 'bongo-sym-law 'proven '(= bongo-lhs bongo-rhs))
     (fluid-let ((*current-provenance* 'proven))
       (install-theorem! 'bongo-sym-law '(= bongo-lhs bongo-rhs)))
     (hash-table-set! *proof-debt* 'bongo-sym-law '(bongo-leaf))
@@ -8707,13 +8728,17 @@
                                              '(BIG-UNION k NN (SINGLETON k))
                                              '(av_ bv_))))))))
 
-(check-true "register-constant!: warns when the name is already an installed binder"
+(check-true "register-constant!: refuses a name that is already an installed binder"
   (lambda ()
     ;; `dg' is the Euclidean degree function's bound variable in
     ;; is-euclidean-ring-def -- renamed there on 2026-08-21 precisely because
     ;; registering DEG collided with its old spelling.
     (and (eq? 'is-euclidean-ring-def
               (hash-table-ref/default *installed-binder-names* 'dg #f))
+         (call-with-current-continuation
+           (lambda (k) (with-exception-handler (lambda (e) (k #t))
+                         (lambda () (register-constant! 'dg 'accessor) #f))))
+         (not (constant-head? 'dg))
          ;; ... and a name nothing binds is not in the table at all
          (not (hash-table-ref/default *installed-binder-names*
                                       'zzz-not-a-binder-anywhere #f)))))
@@ -9241,10 +9266,10 @@
 ;;; `-rev' companion; a later refactor to a `register-provenance!' call after the
 ;;; fact would stamp the forward direction, leave the companion `asserted', and
 ;;; every bill that happens to rewrite right-to-left would quietly regrow a leaf.
-(check-true "nn-add-succ and its -rev companion are BOTH stamped definitional"
+(check-true "nn-add-succ and its -rev companion are BOTH proven, with an empty bill"
   (lambda ()
-    (and (eq? (provenance-of 'nn-add-succ)     'definitional)
-         (eq? (provenance-of 'nn-add-succ-rev) 'definitional))))
+    (every (lambda (n) (and (memq (provenance-of n) '(proven certified)) (null? (debt-of n))))
+           '(nn-add-succ nn-add-succ-rev))))
 
 ;;; -----------------------------------------------------------------------
 ;;; EXAMPLE 4.7 -- every polynomial function is antiderivable
@@ -10627,9 +10652,11 @@
   (lambda () (pi--defined? (list (make-wff '(IN a RR)) (make-wff '(IN b RR))) '(+ (* a a) (* b b)) 0)))
 (check-false "certificate: a*a + b*b with b untyped is NOT certified (control: one uncertified leaf)"
   (lambda () (pi--defined? (list (make-wff '(IN a RR))) '(+ (* a a) (* b b)) 0)))
-(check-true "certificate: succ(n + 1) with n in NN is certified; |z * z| with z in CC too"
+(check-true "certificate: succ(n + 1) with n in NN is certified; |z * z| with z in RR too"
   (lambda () (and (pi--defined? (list (make-wff '(IN n NN))) '(succ (+ n 1)) 0)
-                  (pi--defined? (list (make-wff '(IN z CC))) '(abs (* z z)) 0))))
+                  (pi--defined? (list (make-wff '(IN z RR))) '(abs (* z z)) 0))))
+(check-false "certificate: |z * z| with z only in CC is not certified: abs is defined by cases on RR (2026-12-16)"
+  (lambda () (pi--defined? (list (make-wff '(IN z CC))) '(abs (* z z)) 0)))
 (check-false "certificate: succ(x + 1) with x in RR is NOT certified by the nested clause (succ wants NN)"
   (lambda () (pi--number-class (list (make-wff '(IN x RR))) '(succ (+ x 1)) 0)))
 (check "checker: chk-number-class of a*a + b*b with a in NN, b in RR is RR"
@@ -12084,10 +12111,20 @@
 (def-functoid 'VGS-F '(vga_) '(IOTA vgz_ (= vgz_ vga_)))                              ; unconfined IOTA body
 (def-functoid 'VGS-G '(vga_) '(IOTA vgz_ (AND (IN vgz_ NN) (= vgz_ vga_))))           ; guarded IOTA body
 (def-functoid 'VGS-PAIR '(vga_ vgb_) '(LIST vga_ vgb_))                               ; a list term
-(def-constant 'VGS-K '(vgs-k-def (== VGS-K (IOTA vgz_ (= vgz_ 0)))))
-(def-constant 'VGS-KOK '(vgs-kok-def (== VGS-KOK (IOTA vgz_ (AND (IN vgz_ NN) (= vgz_ 0))))))
+;; planted: `def-constant' refuses the first for its binder, the second for want of a witness
+(fluid-let ((*current-provenance* 'definitional))
+  (for-each (lambda (d)
+              (license-mark! (cadr d) 'definitional (caddr d))
+              (add-axiom! *library* (cadr d) (caddr d))
+              (set-library-definitions! *library*
+                (cons (list (car d) (cons (cadr d) (caddr d))) (library-definitions *library*)))
+              (pi-note-definition-change!)
+              (register-constant! (car d) 'defined-fn))
+            '((VGS-K vgs-k-def (== VGS-K (IOTA vgz_ (= vgz_ 0))))
+              (VGS-KOK vgs-kok-def (== VGS-KOK (IOTA vgz_ (AND (IN vgz_ NN) (= vgz_ 0))))))))
 ;; a head with a predicative def-predicate AND a second, impredicative, definitional IFF
 (def-predicate 'VGS-TWO '(vgx_) '(IN vgx_ NN))
+(license-mark! 'vgs-two-alt 'definitional '(FORALL vgx_ (IFF (VGS-TWO vgx_) (FORALL vgc_ (IN vgx_ vgc_)))))
 (fluid-let ((*current-provenance* 'definitional))
   (add-axiom! *library* 'vgs-two-alt '(FORALL vgx_ (IFF (VGS-TWO vgx_) (FORALL vgc_ (IN vgx_ vgc_))))))
 
@@ -12837,8 +12874,8 @@
   (lambda ()
     (and (find-cring-redex '(FORALL z_ (= (+ 1 2) z_)) #f)
          (find-cring-redex '(FORSOME z_ (= (+ 1 2) z_)) #f)
-         (equal? (car (find-cring-redex '(FORSOME a_ (= (^ (+ x y) 2) (* a_ y))) #f))
-                 '(^ (+ x y) 2))
+         (equal? (car (find-cring-redex '(FORSOME a_ (= (power (+ x y) 2) (* a_ y))) #f))
+                 '(power (+ x y) 2))
          #t)))
 
 (check-true "find-cring-redex refuses a redex that mentions the quantified variable"
@@ -13329,12 +13366,12 @@
     (and (pi--via-pred-hyps? (list (make-wff '(IS-ANTIDERIVABLE cert-f_ cert-a_ cert-b_))) 'cert-f_)
          #t)))
 
-(check "certificate: an ASSERTED IFF under a predicate's name certifies nothing"
+(check "certificate: an ASSERTED IFF under a predicate's name is refused (2026-12-17), and certifies nothing"
   (lambda ()
-    (quietly (lambda ()
-      (support 'cert-bogus-pred '(FORALL a (IFF (CERT-BOGUS-PRED a) (IN (recip 0) RR))))))
-    (pi--defined? (list (make-wff '(CERT-BOGUS-PRED cert-a_))) '(recip 0) 0))
-  #f)
+    (let ((refused (call-with-current-continuation (lambda (k) (with-exception-handler (lambda (e) (k #t)) (lambda ()
+                     (quietly (lambda () (support 'cert-bogus-pred '(FORALL a (IFF (CERT-BOGUS-PRED a) (IN (recip 0) RR)))))) #f))))))
+      (list refused (pi--defined? (list (make-wff '(CERT-BOGUS-PRED cert-a_))) '(recip 0) 0))))
+  '(#t #f))
 
 (check-true "certificate: the provenance hook is armed (unset, NOTHING is certified by this route)"
   (lambda () (and (procedure? *pi-provenance-of*) #t)))
@@ -13496,6 +13533,17 @@
 (check-false "extend-band: the same statement re-installed is NOT a change"
   (lambda () (xbt-safe (lambda () (xb-change-of 'xbt-rs (xb-fingerprint 'xbt-rs))))))
 (xbt-safe (lambda () (quietly (lambda () (retract-theorem! 'xbt-rs)))))
+;; The same statement, bill and oracles under the other of the two marks `certified' and `proven'
+;; is no change (the user, 2026-12-16); each other difference is one.
+(check "extend-band: `certified' and `proven' count as the same; the mark of an assertion, a bill, an oracle do not"
+  (lambda ()
+    (let* ((n (find-first (lambda (n) (and (memq (provenance-of n) '(proven certified)) (null? (debt-of n)))) (hash-table-keys *theorem-table*)))
+           (fp (xb-fingerprint n))
+           (with (lambda (i v) (let ((w (vector-copy fp))) (vector-set! w i v) (xb-change-of n w))))
+           (other (if (eq? (provenance-of n) 'proven) 'certified 'proven)))
+      (list (with 1 other) (with 1 'asserted) (with 1 'definitional) (with 2 '(xbt-owed)) (with 3 '(xbt-oracle))
+            (with 0 '(= xbt 0)))))
+  '(#f provenance provenance bill oracles restated))
 
 ;;; -- the dry run changes no table ----------------------------------------------
 (define xbt-dry-plan #f)
@@ -13596,21 +13644,23 @@
 
 (define (kc-has? f fs) (any (lambda (x) (alpha-equiv? x f)) fs))
 
+(for-each (lambda (n) (def-constant n (list (symbol-append n '-def) (list '= n 0)))) '(kctla_ kctlb_ kctld_ kctle_))   ; the free names of the statements below
+;;; The names end in `_': qed makes the free names of its statement constants.
 ;;; 1.  ONE step.  Context {d, b, a}, keep a: two drops, one recorded step, one
 ;;; mint entry per recorded step, and the leaf's context is exactly {a}.
 (check-true "keep: dk-only! records ONE keep step, not one wk per drop"
   (lambda ()
     (kc-safe
      (lambda ()
-       (sp (make-wff '(IMPLIES (IN a NN) (IMPLIES (IN b NN) (IMPLIES (IN d NN) (IN a NN))))))
+       (sp (make-wff '(IMPLIES (IN kctla_ NN) (IMPLIES (IN kctlb_ NN) (IMPLIES (IN kctld_ NN) (IN kctla_ NN))))))
        (di) (di) (di)
        (let ((n0 (length *proof-script*)))
-         (dk-only! '(IN a NN))
+         (dk-only! '(IN kctla_ NN))
          (let ((ok (and (= (length *proof-script*) (+ n0 1))
                         (eq? (car (car (last-pair *proof-script*))) 'keep)
                         (= (length *proof-mints*) (length *proof-script*))
                         (= (length (dk-asms)) 1)
-                        (kc-has? '(IN a NN) (dk-asms)))))
+                        (kc-has? '(IN kctla_ NN) (dk-asms)))))
            (ass)
            (qed 'keep-control-one-step)
            ok))))))
@@ -13637,26 +13687,26 @@
   (lambda ()
     (kc-safe
      (lambda ()
-       (let ((gee '(IMPLIES (IN e NN) (IN e NN))))
-         (sp (make-wff '(IMPLIES (IN a NN)
-                          (IMPLIES (IN d NN)
-                           (AND (IN a NN)
-                                (AND (IMPLIES (IN b NN) (IN a NN))
-                                     (IMPLIES (IN e NN) (IN e NN))))))))
+       (let ((gee '(IMPLIES (IN kctle_ NN) (IN kctle_ NN))))
+         (sp (make-wff '(IMPLIES (IN kctla_ NN)
+                          (IMPLIES (IN kctld_ NN)
+                           (AND (IN kctla_ NN)
+                                (AND (IMPLIES (IN kctlb_ NN) (IN kctla_ NN))
+                                     (IMPLIES (IN kctle_ NN) (IN kctle_ NN))))))))
          (di) (di) (di)                                   ; {d,a}; split the AND
-         (dk-focus! (kc-leaf-with-goal '(IN a NN)))
+         (dk-focus! (kc-leaf-with-goal '(IN kctla_ NN)))
          (ass)                                            ; {d,a} |- a is GROUNDED
          (dk-focus! (kc-leaf-with-goal
-                     '(AND (IMPLIES (IN b NN) (IN a NN)) (IMPLIES (IN e NN) (IN e NN)))))
+                     '(AND (IMPLIES (IN kctlb_ NN) (IN kctla_ NN)) (IMPLIES (IN kctle_ NN) (IN kctle_ NN)))))
          (di)                                             ; split
-         (dk-focus! (kc-leaf-with-goal '(IMPLIES (IN b NN) (IN a NN))))
+         (dk-focus! (kc-leaf-with-goal '(IMPLIES (IN kctlb_ NN) (IN kctla_ NN))))
          (di)                                             ; {b,d,a} |- a
-         (let* ((r   (dk-only! '(IN a NN)))
+         (let* ((r   (dk-only! '(IN kctla_ NN)))
                 (sib (kc-leaf-with-goal gee))
                 (ok  (and (eq? r #f)
                           (= (length (proof-open-leaves *ps*)) 1)
-                          (kc-has? '(IN d NN) (dk-asms-of sib))
-                          (kc-has? '(IN a NN) (dk-asms-of sib)))))
+                          (kc-has? '(IN kctld_ NN) (dk-asms-of sib))
+                          (kc-has? '(IN kctla_ NN) (dk-asms-of sib)))))
            (dk-focus! sib) (di) (ass)
            (qed 'keep-control-drift)
            (and ok
@@ -13669,13 +13719,13 @@
   (lambda ()
     (kc-safe
      (lambda ()
-       (sp (make-wff '(IMPLIES (IN a NN) (IN a NN))))
+       (sp (make-wff '(IMPLIES (IN kctla_ NN) (IN kctla_ NN))))
        (di)
        (let ((n0 (length *proof-script*)) (i0 *vnb-inert-count*))
-         (keep '(IN a NN))
+         (keep '(IN kctla_ NN))
          (let ((ok1 (and (= (length *proof-script*) n0)
                          (= *vnb-inert-count* (+ i0 1)))))
-           (let ((r (dk-only! '(IN a NN))))
+           (let ((r (dk-only! '(IN kctla_ NN))))
              (let ((ok2 (and (eq? r #t)
                              (= (length *proof-script*) n0)
                              (= *vnb-inert-count* (+ i0 1)))))
@@ -15075,6 +15125,7 @@
 ;;; and the kernel hash bound for the test.  Each behaviour that can fail
 ;;; silently has an accepted / refused pair.
 
+(for-each (lambda (n) (def-constant n (list (symbol-append n '-def) (list '= n 0)))) '(cfxa_ cfxb_ cfxc_ cfxd_ cfxe_ cfxf_ cfxg_ cfxh_ cfxi_ cfxj_ cfxk_ cfxl_))   ; the free names of the statements below
 (define cfx-root
   (string-append "/tmp/vnb-cert-suite-"
                  (number->string (get-universal-time)) "-"
@@ -15931,7 +15982,7 @@
                  (lambda () (hash-table-set! *accessor-index* ckey-acc (cons (+ (car old) 1) (cdr old))))
                  (lambda () (cert-record-invalid-reason ckey-rec-b))
                  (lambda () (hash-table-set! *accessor-index* ckey-acc old)))))))
-  (string-append "uses changed: " (symbol->string ckey-acc)))
+  (string-append "definition of " (symbol->string ckey-acc) " changed"))
 
 ;; (e) a record written before 2026-09-26 (no `uses' field) is not valid
 (check "certificate key (e): a record without a `uses' field is invalid (\"no uses list\")"
@@ -17029,7 +17080,7 @@
     (map (lambda (p) (and (b41-safe (lambda () (b41-page-of! (car p) (cadr p)))) #t))
          (list (list 'b41-page-typing b41-goal-1)
                (list 'b41-page-conj "forall([x in zz], x^2 + 1 in zz and 3 * x in rr)")
-               (list 'b41-page-cut '(FORALL u (IMPLIES (IN u NN) (IMPLIES (IMPLIES (IN u RR) (IN u bb)) (IN u bb)))))
+               (list 'b41-page-cut '(FORALL b41bb (FORALL u (IMPLIES (IN u NN) (IMPLIES (IMPLIES (IN u RR) (IN u b41bb)) (IN u b41bb))))))
                (list 'b41-page-ineq "forall([x in rr, y in rr], x <= y implies x + 1 <= y + 1)"))))
   '(#t #t #t #t))
 
@@ -17413,7 +17464,7 @@
 (define (lib-probe-with! src-rel cites thunk)
   ;; install a probe theorem sourced in SRC-REL citing CITES, run THUNK, remove every trace
   (hash-table-set! *theorem-table* 'lib-gate-probe '(IN 0 NN))
-  (register-provenance! 'lib-gate-probe 'proven)
+  (plant-proven! 'lib-gate-probe)
   (hash-table-set! *theorem-source* 'lib-gate-probe (string-append *prover-dir* src-rel ".scm"))
   (hash-table-set! *proof-citation-graph* 'lib-gate-probe cites)
   (let ((r (thunk)))
@@ -17430,7 +17481,7 @@
                (lambda () (null? (library-violations-of 'lib-gate-probe))))))
 (check-true "libraries: a statement using a strand functoid from a core file is a vocabulary violation (control)"
   (lambda () (hash-table-set! *theorem-table* 'lib-gate-probe '(FORALL spa (IN (NODES spa) SET)))
-             (register-provenance! 'lib-gate-probe 'proven)
+             (plant-proven! 'lib-gate-probe)
              (hash-table-set! *theorem-source* 'lib-gate-probe (string-append *prover-dir* "theorem-library/interval-basics.scm"))
              (let ((v (library-head-violations-of 'lib-gate-probe)))
                (hash-table-delete! *theorem-table* 'lib-gate-probe)
@@ -18098,7 +18149,7 @@
 (def-predicate 'ckc-p2 '(ckc_x2) '(IN ckc_x2 RR))
 (def-functoid 'ckc-g '(ckc_b) '(SEP ckv2_ ckc_b (ckc-p2 ckv2_)))
 (def-functoid 'ckc-f2 '(ckc_c) '(ckc-g ckc_c))
-(def-constant 'ckc-k '(ckc-k-def (IN 0 ckc-k)))
+(def-constant 'ckc-k '(ckc-k-def (= ckc-k NN)))
 (def-functoid 'ckc-f3 '(ckc_d) '(PAIR ckc_d ckc-k))
 
 (define ck-text
@@ -18172,7 +18223,7 @@
 ;; (refused) the def-constant K: its axiom ckc-k-def is named apart from it
 (ck-retract!)
 (define ck-r-k
-  (ck-with-statement 'ckc-k-def '(IN 1 ckc-k)
+  (ck-with-statement 'ckc-k-def '(= ckc-k ZZ)
     (lambda () (ck-safe (lambda () (cfx-load! "fx/ck" 'on #!default #f))))))
 (check "cert-key OLD-FAILS (refused): a def-constant's defining axiom changed under F3 -> the F3 theorem is re-proved"
   (lambda () (if (number? (car ck-r-k)) (list (ck-pc ck-r-k) (provenance-of 'cert-fx-ck3)) ck-r-k))
@@ -18206,6 +18257,7 @@
 (ck-retract!)
 
 ;; ---- (2) the output of a form that starts after a skipped proof
+(for-each (lambda (n) (def-constant n (list (symbol-append n '-def) (list '= n 0)))) '(ckga_ ckgb_ ckgc_ ckgd_))   ; the free names of the statements below
 (define ckg-helper "(define (ckg-prove! stmt n) (sp (make-wff stmt)) (di) (ass) (qed n))\n")
 (define (ckg-text gb-class)
   (string-append
@@ -18389,14 +18441,14 @@
 (check "cert-key-2 PIN (c, accepted): slots unchanged -> valid"
   (lambda () (ck2-reason "fx/slt" 'cert-fx-slt))
   #f)
-(check "cert-key-2 PIN (c, refused): the accessor moved to another slot -> invalid, `uses changed: pts'"
+(check "cert-key-2 PIN (c, refused): the accessor moved to another slot -> invalid, the slot is named"
   (lambda ()
     (let ((old (hash-table-ref/default *accessor-index* ck2-acc #f)))
       (dynamic-wind
        (lambda () (hash-table-set! *accessor-index* ck2-acc (cons (+ (car old) 1) (cdr old))))
        (lambda () (ck2-reason "fx/slt" 'cert-fx-slt))
        (lambda () (hash-table-set! *accessor-index* ck2-acc old)))))
-  "uses changed: pts")
+  "definition of pts changed")
 (ck2-retract!)
 
 ;;; =======================================================================
@@ -18772,9 +18824,9 @@
   (lambda () (list (length (guarded-def-gate-tables))
                    (length (filter (lambda (e) (not (list? (cdr e)))) (guarded-def-gate-tables)))))
   '(14 0))
-(check-true "GUARDDEF-2 gate: SUM-AG, DET, ZEN are guarded defined heads; EPLUS (def-operator) is not"
+(check-true "GUARDDEF-2 gate: SUM-AG, DET-FN, ZEN are guarded defined heads; DET and EPLUS (def-operator) are not"
   (lambda () (let ((hs (guarded-defined-heads)))
-               (and (memq 'SUM-AG hs) (memq 'DET hs) (memq 'ZEN hs) (not (memq 'eplus hs)) #t))))
+               (and (memq 'SUM-AG hs) (memq 'DET-FN hs) (memq 'ZEN hs) (not (memq 'DET hs)) (not (memq 'eplus hs)) #t))))
 (check "GUARDDEF-2 gate (refused): a guarded library head (SUM-AG) put in a table on purpose"
   (lambda ()
     (guarded-def-gate-violations (library-definitions *library*)
@@ -18805,7 +18857,7 @@
 (register-constant! 'GD-PRIM 'operator)
 (fluid-let ((*current-provenance* 'primitive))
   (library--add-definition! *library* 'GD-PRIM
-    (list (cons 'gd-prim-ax '(FORALL gd_x (== (GD-PRIM gd_x) EMPTY-SET))))))
+    (list (cons 'gd-prim-ax '(FORALL gd_x (== (GD-PRIM gd_x) EMPTY-SET)))) #f))
 (check "GUARDDEF-3 value row (builder, checker): a PRIMITIVE defining axiom is not read"
   (lambda () (list (pi--defined-fn-values 'GD-PRIM '(0)) (chk-defined-fn-values 'GD-PRIM '(0))))
   '(#f #f))
@@ -18815,16 +18867,17 @@
   '(#t #t))
 (fluid-let ((*current-provenance* 'definitional))
   (library--add-definition! *library* 'GD-DEFN
-    (list (cons 'gd-defn-ax '(FORALL gd_x (== (GD-DEFN gd_x) EMPTY-SET))))))
+    (list (cons 'gd-defn-ax '(FORALL gd_x (== (GD-DEFN gd_x) EMPTY-SET)))) #f))
 (check "GUARDDEF-3 value row (accepted): the same axiom under `definitional' is read by both"
   (lambda () (list (pi--defined-fn-values 'GD-DEFN '(0)) (chk-defined-fn-values 'GD-DEFN '(0))))
   '((EMPTY-SET) (EMPTY-SET)))
 
 ;;; item 4
-(check "GUARDDEF-4 DET: one library-definitions entry, det-zero and det-cofactor, both definitional"
+(check "GUARDDEF-4 DET: defined by det-def alone; det-zero and det-cofactor are proven"
   (lambda () (let ((e (assq 'DET (library-definitions *library*))))
-               (list (map car (cdr e)) (provenance-of 'det-zero) (provenance-of 'det-cofactor))))
-  '((det-zero det-cofactor) definitional definitional))
+               (list (map car (cdr e)) (and (memq (provenance-of 'det-zero) '(proven certified)) #t)
+                     (and (memq (provenance-of 'det-cofactor) '(proven certified)) #t))))
+  '((det-def) #t #t))
 
 ;;; item 5: def-operator
 (check "GUARDDEF-5 def-operator: the six already-registered operators are in its registry under their axiom names"
@@ -18867,6 +18920,7 @@
   '(#t #f gd-bare-def))
 ;;; (OLD: the theorem named GD-HAND-def was read, EMPTY-SET cleared, nothing owed)
 (register-constant! 'GD-HAND 'operator)
+(license-mark! 'gd-hand-def 'definitional '(FORALL gd_x (== (GD-HAND gd_x) EMPTY-SET)))   ; by hand it is refused (2026-12-16)
 (fluid-let ((*current-provenance* 'definitional))
   (add-axiom! *library* 'gd-hand-def '(FORALL gd_x (== (GD-HAND gd_x) EMPTY-SET))))
 (check "GUARDDEF-5 value row: a theorem NAMED gd-hand-def, stamped definitional by hand, is NOT read"
@@ -19207,11 +19261,12 @@
   '(53 #t))
 
 ;;; check 7: the kernel bill against the ledger bill
+(for-each (lambda (n) (def-constant n (list (symbol-append n '-def) (list '= n 0)))) '(cc7zz cc7gg))   ; the free names of the statements below
 (add-axiom! *library* 'cc7-ax '(IN cc7zz NN))
 (define (cc7--diff name)
   (let ((r (assq name (cadr (assq 'differ (core-capture-report))))))
     (and r (cdr r))))
-(check "CORE-CAPTURE 7 (refused): a citation of an asserted support inside a recording-suppressed step -- the ledger misses it, the kernel bill lists it"
+(check "CORE-CAPTURE 7 (hidden step): a citation of an asserted support inside a recording-suppressed step is on the ledger's bill too (it reads the inferences)"
   (lambda ()
     (core-capture-install!)
     (sp (make-wff '(IN cc7zz NN)))
@@ -19220,7 +19275,7 @@
     (qed 'cc7-hidden)
     (core-capture-uninstall!)
     (list (debt-of 'cc7-hidden) (cc7--diff 'cc7-hidden)))
-  '(() ((cc7-ax) ())))
+  '((cc7-ax) #f))
 (check "CORE-CAPTURE 7 (accepted): the same citation recorded -- kernel bill = ledger bill, no difference listed"
   (lambda ()
     (core-capture-install!)
@@ -19397,46 +19452,27 @@
                                    (list (cons w2c-thm (list 'a-different-formula-object))))
                              (list 1 'w2c-re '(x_) '(+ x_ 1) #f '() #f #f '()))))
   '((h3 redefined w2c-re #f)))
-(check "FGATE H3 (refused, the real log): def-functoid twice on a fresh head records `changed' and snapshots the theorem stated with it; the gate names the survivor"
+;; Since 2026-12-15 def-functoid itself refuses what H2 and H3 look for: the refused call leaves the
+;; registry and the log alone.  The gate stays, and its planted cases above and below.
+(define (w2c-refused? name params body)
+  (call-with-current-continuation
+    (lambda (k) (with-exception-handler (lambda (e) (k #t)) (lambda () (def-functoid name params body) #f)))))
+(check "FGATE H3: def-functoid accepts the same definition again, and refuses another body and logs nothing"
   (lambda ()
     (fluid-let ((*functoid-def-log* '()))
-      (hash-table-set! *theorem-table* 'w2c-toy-thm '(= (w2c-redef 0) 1))
-      (def-functoid 'w2c-redef '(x_) '(+ x_ 1))
-      (def-functoid 'w2c-redef '(x_) '(+ x_ 1))
-      (def-functoid 'w2c-redef '(x_) '(+ x_ 2))
-      (let* ((log *functoid-def-log*)
-             (vs (functoid-hypotheses-audit (list (cons 'w2c-redef (hash-table-ref/default *functoid-registry* 'w2c-redef #f)))
-                                            log '())))
-        (hash-table-delete! *theorem-table* 'w2c-toy-thm)
-        (hash-table-delete! *functoid-registry* 'w2c-redef)
-        (list (map (lambda (r) (list-ref r 6)) (reverse log))
-              (map car (list-ref (car log) 8))
-              (map (lambda (v) (list (car v) (cadr v) (caddr v))) vs)))))
-  '((#f identical changed) (w2c-toy-thm) ((h3 redefined w2c-redef) (h3 survivor w2c-redef))))
-(check "FGATE H2 (refused, the real log): a body naming a head defined only afterwards"
+      (let* ((a (w2c-refused? 'w2c-redef '(x_) '(+ x_ 1)))
+             (b (w2c-refused? 'w2c-redef '(x_) '(+ x_ 1)))
+             (c (w2c-refused? 'w2c-redef '(x_) '(+ x_ 2))))
+        (list a b c (length *functoid-def-log*) (cadr (hash-table-ref/default *functoid-registry* 'w2c-redef #f))))))
+  '(#f #f #t 2 (+ x_ 1)))
+(check "FGATE H2: def-functoid refuses a body that names a head, or an accessor, defined only afterwards"
   (lambda ()
     (fluid-let ((*functoid-def-log* '()))
-      (def-functoid 'w2c-fwd-a '(x_) '(w2c-fwd-b x_))
-      (def-functoid 'w2c-fwd-b '(x_) '(+ x_ 1))
-      (let* ((log *functoid-def-log*)
-             (reg (map (lambda (n) (cons n (hash-table-ref/default *functoid-registry* n #f))) '(w2c-fwd-a w2c-fwd-b)))
-             (vs (functoid-hypotheses-audit reg log '())))
-        (hash-table-delete! *functoid-registry* 'w2c-fwd-a)
-        (hash-table-delete! *functoid-registry* 'w2c-fwd-b)
-        vs)))
-  '((h2 forward w2c-fwd-a w2c-fwd-b)))
-(check "FGATE H2 (refused, the real log): a body naming a symbol registered as a constant only afterwards (an accessor declared later)"
-  (lambda ()
-    (fluid-let ((*functoid-def-log* '()))
-      (def-functoid 'w2c-acc-user '(x_) '(w2c-late-acc x_))
-      (register-constant! 'w2c-late-acc 'accessor)
-      (let ((vs (functoid-hypotheses-audit
-                  (list (cons 'w2c-acc-user (hash-table-ref/default *functoid-registry* 'w2c-acc-user #f)))
-                  *functoid-def-log* '())))
-        (hash-table-delete! *functoid-registry* 'w2c-acc-user)
-        (hash-table-delete! *constant-registry* 'w2c-late-acc)
-        vs)))
-  '((h2 forward w2c-acc-user w2c-late-acc)))
+      (list (w2c-refused? 'w2c-fwd-a '(x_) '(w2c-fwd-b x_))
+            (w2c-refused? 'w2c-acc-user '(x_) '(w2c-late-acc x_))
+            (length *functoid-def-log*)
+            (hash-table-ref/default *functoid-registry* 'w2c-fwd-a 'none))))
+  '(#t #t 0 none))
 (check "FGATE H4 (refused): a free variable in a body; a bound one, a constant and a class name are not"
   (lambda () (w2c-gate '((w2c-free (x_) (+ x_ (+ w2c_y (+ RR (FORALL w2c_b (= w2c_b x_))))) #f))))
   '((h4 free w2c-free (w2c_y))))
@@ -19746,7 +19782,11 @@
 ;;; ---------------------------------------------------------------------------
 ;;; D7 (2026-11-15, the user's "fix the grader"): install--grade! exempts from the head-only
 ;;; test the symbol the formula being installed DEFINES (primitive / definitional, object-
-;;; definition shape) and nothing else.
+;;; definition shape) and nothing else.  Since 2026-12-15 the grader refuses, it does not warn.
+(define (kr-raises? thunk)
+  (call-with-current-continuation
+    (lambda (k) (with-exception-handler (lambda (e) (k #t))
+                  (lambda () (let ((r (thunk))) (and (vnb-error? r) #t)))))))
 (register-constant! 'D7-TOY-K 'defined-fn)
 (check-true "D7 grader: the defining axiom of a fresh constant passes install grading (accepted)"
   (lambda ()
@@ -19758,14 +19798,14 @@
   (lambda ()
     (fluid-let ((*install-validation-failures* '()))
       (fluid-let ((*current-provenance* 'definitional))
-        (quietly (lambda () (install--grade! 'd7-toy-k-use '(IN (CARD D7-TOY-K) NN)))))
+        (kr-raises? (lambda () (install--grade! 'd7-toy-k-use '(IN (CARD D7-TOY-K) NN)))))
       (and (pair? *install-validation-failures*)
            (eq? (car (car *install-validation-failures*)) 'd7-toy-k-use)))))
 (check-true "D7 grader: the exemption is for the defining provenance only -- an ASSERTED (= K ...) is refused (control)"
   (lambda ()
     (fluid-let ((*install-validation-failures* '()))
       (fluid-let ((*current-provenance* 'asserted))
-        (quietly (lambda () (install--grade! 'd7-toy-k-asserted '(= D7-TOY-K (LIST 0))))))
+        (kr-raises? (lambda () (install--grade! 'd7-toy-k-asserted '(= D7-TOY-K (LIST 0))))))
       (pair? *install-validation-failures*))))
 (check-true "D7 grader: the library's install grading is clean (zero-ring-def, eplus-def, etimes-def, cc-inf-in-set no longer reported)"
   (lambda ()
@@ -20937,6 +20977,97 @@
   '(((a-thm colour)) #t))
 (theorem-properties-reload!)               ; leave the tree's own table loaded
 
+;;; LABELS-2 suite block (2026-12-13): headings that show a theorem's entry in theorem-properties.sexp.
+;;; GOES: in test-suite.scm right AFTER the THM-PROPS block (it uses tp-test--with-file and
+;;; tp-test--s from there), before the final (display "=== SUMMARY: ") form.  Pure ASCII.
+;;; Every property file is a temp file; the tree's own table is reloaded at the end.
+;;; Names: zz-lt-add-right has an entry with a standard name, zz-trichotomy an entry with
+;;; citations only, nn-one-le-nonzero an entry whose name holds every TeX special, rr-lt-trichotomy
+;;; no entry.
+
+(define l2-test--props
+  (string-append
+   "(theorem zz-lt-add-right (type \"theorem\") (alternate-names \"Calculus 1.1\" \"Haar's theorem\" \"Calculus 1.99\"))\n"
+   "(theorem zz-trichotomy (type \"lemma\") (alternate-names \"Operadores Exercise 3.17\" \"Calculus 1.2\"))\n"
+   "(theorem nn-one-le-nonzero (type \"corollary\") (alternate-names \"Banach & Steinhaus 100% #1 {x}_y ^ ~ $\" \"Calculus 1.3\"))\n"))
+
+(define (l2-test--contains? s pat) (and (string-search-forward pat s 0) #t))
+
+(tp-test--with-file l2-test--props
+  (lambda (path)
+    (theorem-properties-reload! path)
+    ;; the shared helpers
+    (check "labels-2: display name is the first alternate name that is not a citation; #f for citations only or no entry"
+      (lambda () (list (theorem-display-name 'zz-lt-add-right) (theorem-display-name 'zz-trichotomy)
+                       (theorem-display-name 'rr-lt-trichotomy)))
+      '("Haar's theorem" #f #f))
+    (check "labels-2: heading word is the type, capitalised; #f without an entry"
+      (lambda () (list (theorem-heading-word 'zz-lt-add-right) (theorem-heading-word 'zz-trichotomy)
+                       (theorem-heading-word 'rr-lt-trichotomy)))
+      '("Theorem" "Lemma" #f))
+    (check "labels-2: what is a citation (documents, Exercise, appendix letter, nested number, (proof)) and what is not"
+      (lambda () (map tp--citation?
+                      '("Compact groups 1.9" "Operadores Exercise 3.17" "Topological vector spaces A.6"
+                        "Complex analysis 2.3.3.1" "Fourier integrals 4.18(proof)"
+                        "Heinz inequality" "Gaussian integral 2" "Calculus")))
+      '(#t #t #t #t #t #f #f #f))
+    ;; the library book, notes-outline form: with an entry, with citations only, with TeX specials, without
+    (check-true "labels-2 book: a theorem with an entry is headed by its type and name"
+      (lambda () (string-prefix? "\\vnbpropatk{0}{Theorem}{Haar's theorem; \\texttt{zz-lt-add-right}}{"
+                                 (lbn--prop-tex 'zz-lt-add-right 0))))
+    (check-true "labels-2 book: an entry with citations only is headed by its type and the name; indent kept"
+      (lambda () (string-prefix? "\\vnbpropatk{18}{Lemma}{\\texttt{zz-trichotomy}}{" (lbn--prop-tex 'zz-trichotomy 1))))
+    (check-true "labels-2 book: no entry, the heading is as it was"
+      (lambda () (string-prefix? "\\vnbpropat{0}{rr-lt-trichotomy}{" (lbn--prop-tex 'rr-lt-trichotomy 0))))
+    (check-true "labels-2 book: a name holding TeX specials is escaped"
+      (lambda () (string-prefix?
+                  "\\vnbpropatk{0}{Corollary}{Banach \\& Steinhaus 100\\% \\#1 \\{x\\}\\_y \\textasciicircum{} \\textasciitilde{} \\$; \\texttt{nn-one-le-nonzero}}{"
+                  (lbn--prop-tex 'nn-one-le-nonzero 0))))
+    ;; the major theorems document: the table's kind is the environment; only the standard name is added
+    (let ((row (lambda (names title) `(entry (doc "calculus") (ref "1.1") (kind proposition) (title ,title) (names ,@names) (status proven))))
+          (out (lambda (e) (with-output-to-string (lambda () (mt--write-entry e "thm:l2"))))))
+      (check-true "labels-2 major theorems: a standard name goes before the title; the environment stays the table's kind"
+        (lambda () (l2-test--contains? (out (row '(zz-lt-add-right) "T")) "\\begin{prop}[{Haar's theorem: T}]")))
+      (check-true "labels-2 major theorems: citations only, nothing is added and the kind stays"
+        (lambda () (l2-test--contains? (out (row '(zz-trichotomy) "T")) "\\begin{prop}[{T}]")))
+      (check-true "labels-2 major theorems: no entry, the heading is as it was"
+        (lambda () (l2-test--contains? (out (row '(rr-lt-trichotomy) "T")) "\\begin{prop}[{T}]")))
+      (check-true "labels-2 major theorems: a name holding TeX specials is escaped"
+        (lambda () (l2-test--contains? (out (row '(nn-one-le-nonzero) "T"))
+                                       "\\begin{prop}[{Banach \\& Steinhaus 100\\% \\#1 \\{x\\}\\_y \\textasciicircum{} \\textasciitilde{} \\$: T}]")))
+      (check-true "labels-2 major theorems: the name is not said twice when the title holds it (case and apostrophe forms ignored)"
+        (lambda () (and (l2-test--contains? (out (row '(zz-lt-add-right) "Haar's theorem on addition")) "\\begin{prop}[{Haar's theorem on addition}]")
+                        (l2-test--contains? (out (row '(zz-lt-add-right) (tp-test--s "HAAR" #x2019 "S THEOREM on addition")))
+                                            (tp-test--s "\\begin{prop}[{HAAR" #x2019 "S THEOREM on addition}]")))))
+      (check-true "labels-2 major theorems: a row whose FIRST name has no entry gets no name, whatever its later names have"
+        (lambda () (l2-test--contains? (out (row '(rr-lt-trichotomy zz-lt-add-right) "T")) "\\begin{prop}[{T}]")))
+      (check "labels-2 major theorems: a first name shared by two rows is printed on the earlier one only"
+        (lambda () (let* ((a (row '(zz-lt-add-right) "T")) (b (row '(zz-lt-add-right rr-lt-trichotomy) "U"))
+                          (homes (mt--name-homes (list a b))))
+                     (fluid-let ((*mt--name-homes* homes))
+                       (list (mt--standard-name a '(zz-lt-add-right) "T") (mt--standard-name b '(zz-lt-add-right rr-lt-trichotomy) "U")))))
+        '("Haar's theorem" #f)))
+    ;; the proof reader
+    (check "labels-2 reader: with an entry, type and name, then the theorem's own name"
+      (lambda () (list (proof-reader--stmt-open 'zz-lt-add-right) (proof-reader--stmt-close 'zz-lt-add-right)))
+      '("\\begin{theorem*}[{Haar's theorem; zz-lt-add-right}]" "\\end{theorem*}"))
+    (check "labels-2 reader: citations only"
+      (lambda () (proof-reader--stmt-open 'zz-trichotomy)) "\\begin{lemma*}[{zz-trichotomy}]")
+    (check "labels-2 reader: no entry, the head is as it was"
+      (lambda () (list (proof-reader--stmt-open 'rr-lt-trichotomy) (proof-reader--stmt-close 'rr-lt-trichotomy)))
+      '("\\begin{proposition*}[rr-lt-trichotomy]" "\\end{proposition*}"))
+    (check "labels-2 reader: a name holding TeX specials is escaped"
+      (lambda () (proof-reader--stmt-open 'nn-one-le-nonzero))
+      "\\begin{corollary*}[{Banach \\& Steinhaus 100\\% \\#1 \\{x\\}\\_y \\textasciicircum{} \\textasciitilde{} \\$; nn-one-le-nonzero}]")
+    (check-true "labels-2 reader: the preamble defines the unnumbered environments the heads use"
+      (lambda () (let ((s (proof-reader--preamble)))
+                   (and (l2-test--contains? s "\\newtheorem*{theorem*}{Theorem}")
+                        (l2-test--contains? s "\\newtheorem*{lemma*}{Lemma}")
+                        (l2-test--contains? s "\\newtheorem*{corollary*}{Corollary}")
+                        (l2-test--contains? s "\\newtheorem*{observation*}{Observation}")))))))
+
+(theorem-properties-reload!)               ; leave the tree's own table loaded
+
 ;;; STATUS `corrected' (2026-12-12): the notes' statement is false as written and a corrected
 ;;; form is proven.  Printed like a proven entry, listed with the deviations, counted apart.
 (define mt-test-entries
@@ -20989,6 +21120,1947 @@
   (lambda ()
     (mt--every? (lambda (e) (memq (mt--one e 'status (mt--status-of-names (mt--list e 'names))) *mt-statuses*))
                 (mt--read-table "docs/major-theorems-table.sexp"))))
+
+;;; =======================================================================
+;;; KREPAIR (2026-12-15): constants and variables.
+;;;   Part 1-2: an eigenvariable is never a constant, and no binder is named like one.
+;;;   Part 5:   an applied variable is compared through the binders.
+;;;   Part 6:   a bound name may not become a registered constant.
+(define (kr-seq asms g)
+  (make-sequent (map (lambda (f) (%%make-concrete-wff f #f #f)) asms) (%%make-concrete-wff g #f #f)))
+(define (kr-check rule hyps concl)                ; #t accepted, #f refused
+  (eq? #t ((rule-checker-for (if (pair? rule) (car rule) rule)) rule hyps concl)))
+(define (kr-forall-intro y)
+  (kr-check 'forall-intro (list (kr-seq '() (list 'IN y 'SET))) (kr-seq '() '(FORALL x (IN x SET)))))
+(define (kr-forsome-elim y)
+  (kr-check 'forsome-elim (list (kr-seq (list (list 'IN y 'NN)) '(IN 0 NN)))
+            (kr-seq '((FORSOME x (IN x NN))) '(IN 0 NN))))
+(define (kr-bu-elim y)
+  (kr-check 'big-union-mem-elim
+            (list (kr-seq (list (list 'IN y 'NN) (list 'IN 1 (list 'MAKE-SET y))) '(IN 0 NN)))
+            (kr-seq '((IN 1 (BIG-UNION z NN (MAKE-SET z)))) '(IN 0 NN))))
+(define (kr-cartesian y)
+  (kr-check 'cartesian-decompose
+            (list (kr-seq '() `(FORSOME ,y (AND (IN ,y NN) (FORSOME wz_ (AND (IN wz_ RR) (= 5 (LIST ,y wz_))))))))
+            (kr-seq '() '(IN 5 (CARTESIAN NN RR)))))
+(define kr-constants '(group ring metric-space NN SET EXPR-SET PI CARR succ TRUTH FALSITY))
+(define kr-variables '(x y_12 e epsilon n fn_ s))
+(check "KREPAIR forall-intro checker: a constant is no eigenvariable, a variable is"
+  (lambda () (list (filter kr-forall-intro kr-constants) (map kr-forall-intro kr-variables)))
+  (list '() (map (lambda (v) #t) kr-variables)))
+(check "KREPAIR forsome-elim checker: a constant is no eigenvariable, a variable is"
+  (lambda () (list (filter kr-forsome-elim kr-constants) (map kr-forsome-elim kr-variables)))
+  (list '() (map (lambda (v) #t) kr-variables)))
+(check "KREPAIR big-union-mem-elim checker: a constant is no eigenvariable, a variable is"
+  (lambda () (list (filter kr-bu-elim kr-constants) (map kr-bu-elim kr-variables)))
+  (list '() (map (lambda (v) #t) kr-variables)))
+(check "KREPAIR cartesian-decompose checker: a constant is no witness name, a variable is"
+  (lambda () (list (filter kr-cartesian kr-constants) (map kr-cartesian '(v_ x y_12))))
+  '(() (#t #t #t)))
+(check "KREPAIR constant-symbol?: every free symbol of every installed statement and functoid body is one"
+  (lambda ()
+    (let ((bad '()))
+      (define (note! f) (for-each (lambda (s) (if (and (not (constant-symbol? s)) (not (memq s bad)))
+                                                  (set! bad (cons s bad))))
+                                  (free-vars f)))
+      (hash-table-walk *theorem-table* (lambda (n f) (if (not (install--variadic-schema? f)) (note! f))))
+      (hash-table-walk *functoid-registry*
+        (lambda (n e) (note! (fold-right (lambda (p b) (list 'FORALL p b)) (cadr e) (car e)))))
+      bad))
+  '())
+
+;; The example the defect was found on: FORALL group. FORALL s. s in group iff IS-GROUP(s).
+(define kr-every-class '(FORALL group (FORALL s (IFF (IN s group) (IS-GROUP s)))))
+(define (kr-run-every-class!)                     ; is the statement proved?
+  (fluid-let ((*reject-constant-binders?* #f))
+    (sp (make-wff kr-every-class))
+    (di) (fact 'group-class 's)
+    (if (pair? (proof-leaves)) (ass))
+    (let ((r (proof-done? *ps*))) (set! *ps* #f) r)))
+(check-true "KREPAIR gate: make-wff refuses  forall group. ..."
+  (lambda () (kr-raises? (lambda () (make-wff kr-every-class)))))
+(check-true "KREPAIR gate: install refuses a binder named like a class, and installs nothing"
+  (lambda () (and (kr-raises? (lambda () (support 'kr-bad-binder '(FORALL ring (IN 0 NN)))))
+                  (not (hash-table-ref/default *theorem-table* 'kr-bad-binder #f)))))
+(check-true "KREPAIR gate: a binder inside a compound HEAD is seen"
+  (lambda () (and (pair? (wff-constant-binders '(= ((VNB-LAMBDA succ (FUN NN NN) (succ 0)) f) 1)))
+                  (null? (wff-constant-binders '(= ((VNB-LAMBDA h_ (FUN NN NN) (h_ 0)) f) 1))))))
+(check-false "KREPAIR with the gate off, the builder renames and  every class is the class of groups  is not proved"
+  kr-run-every-class!)
+(check-true "KREPAIR CONTROL: with constant-symbol? switched off the same script proves it"
+  (lambda () (fluid-let ((constant-symbol? (lambda (s) #f))) (kr-run-every-class!))))
+;; META's t1: forall FALSITY. not FALSITY, instantiated at TRUTH, gave FALSITY.
+(define (kr-run-t1!)
+  (fluid-let ((*reject-constant-binders?* #f))
+    (sp (make-wff '(FORALL FALSITY (NOT FALSITY))))
+    (di) (if (pair? (proof-leaves)) (di)) (if (pair? (proof-leaves)) (ass))
+    (let ((r (proof-done? *ps*))) (set! *ps* #f) r)))
+(check "KREPAIR TRUTH and FALSITY are constants:  forall FALSITY. not FALSITY  is refused, and not proved with the gate off"
+  (lambda () (list (and (constant-symbol? 'TRUTH) #t) (and (constant-symbol? 'FALSITY) #t)
+                   (kr-raises? (lambda () (make-wff '(FORALL FALSITY (NOT FALSITY)))))
+                   (kr-run-t1!)))
+  '(#t #t #t #f))
+(check-true "KREPAIR builder: di renames a bound name that is a constant"
+  (lambda ()
+    (fluid-let ((*reject-constant-binders?* #f) (*dg-check-binders?* #f))
+      (sp (make-wff '(FORALL group (= group group)))) (di)
+      (let ((v (cadr (dk-goal)))) (set! *ps* #f)
+        (and (symbol? v) (not (eq? v 'group)) (not (constant-symbol? v)))))))
+(check-true "KREPAIR rewriting: nothing is rewritten under a binder named like a constant"
+  (lambda ()
+    (let ((to-1 (lambda (v) (lambda (a b ctx) (if (eq? a v) #t 'no)))))
+      (and (string? (rkw--walk '(FORALL pi (= pi 0)) '(FORALL pi (= 1 0)) (to-1 'pi) '()))
+           (eq? #t (rkw--walk '(FORALL q_ (= q_ 0)) '(FORALL q_ (= 1 0)) (to-1 'q_) '()))))))
+
+;; META's case (a): the name becomes a constant while the proof is open.
+(check "KREPAIR open proof: a statement that names its eigenvariable is refused, and the proof goes on"
+  (lambda ()
+    (sp (make-wff '(FORALL krv_ (FORALL s (IMPLIES (IS-GROUP s) (IN s krv_))))))
+    (di)
+    (let* ((r1 (kr-raises? (lambda () (support 'krv-class '(FORALL s (IFF (IN s krv_) (IS-GROUP s)))))))
+           (l  (and (installed-statement 'krv-class) #t)) (c (and (constant-symbol? 'krv_) #t)) (d (proof-done? *ps*)))
+      (set! *ps* #f)
+      (list r1 l c d)))
+  '(#t #f #f #f))
+(check "KREPAIR BONGO := 7 is refused while BONGO is the eigenvariable of an open proof; without that proof it is a definition"
+  (lambda ()
+    (sp (make-wff '(FORALL BONGO (= BONGO 7))))
+    (di)
+    (let* ((def (lambda () (def-constant 'BONGO '(kr-bongo-def (= BONGO 7)))))
+           (r (kr-raises? def)) (d (proof-done? *ps*)))
+      (set! *ps* #f)
+      (def)
+      (sp (make-wff '(= BONGO 7))) (fact 'kr-bongo-def)
+      (if (pair? (proof-leaves)) (ass))
+      (let ((fresh (proof-done? *ps*))) (set! *ps* #f) (list r d fresh))))
+  '(#t #f #t))
+
+;; Part 6: the registration.
+(define (kr-table-sizes)
+  (map hash-table-size (list *constant-registry* *operators* *theorem-table* *functoid-registry*
+                             *macete-table* *installed-free-symbols* *structure-table*)))
+(check "KREPAIR register-constant! and the defining commands refuse a bound name and write nothing"
+  (lambda ()
+    (let* ((before (kr-table-sizes))
+           (rs (map kr-raises?
+                    (list (lambda () (register-constant! 'fn_ 'functoid))
+                          (lambda () (def-functoid 'fn_ '(x_) 0))
+                          (lambda () (def-constant 'fn_ '(kr-fn-def (= fn_ 7))))
+                          (lambda () (def-predicate 'fn_ '(x_) '(= x_ 0)))))))
+      (list rs (equal? before (kr-table-sizes)))))
+  '((#t #t #t #t) #t))
+(check-true "KREPAIR app-graph is not instantiated once its applied binder is a head (registration forced)"
+  (lambda ()
+    (let ((inst '(FORALL arg_ (== (fn_ arg_) (IOTA val_ (IN (LIST arg_ val_) EMPTY-SET)))))
+          (g (hash-table-ref/default *theorem-table* 'app-graph #f)))
+      (dynamic-wind
+        (lambda () (hash-table-set! *constant-registry* 'fn_ 'functoid))
+        (lambda () (not (kr-check 'forall-elim (list (kr-seq (list g inst) '(IN 0 NN)))
+                                  (kr-seq (list g) '(IN 0 NN)))))
+        (lambda () (hash-table-delete! *constant-registry* 'fn_))))))
+
+;; Part 5: alpha-equivalence.  Both directions, the hash, the canonical form, the free variables.
+(define (kr-same-set? a b) (and (every (lambda (x) (memq x b)) a) (every (lambda (x) (memq x a)) b)))
+(define (kr-alpha a b)                            ; #t, #f, or (disagree ...)
+  (let ((r (list (and (alpha-equiv? a b) #t) (and (alpha-equiv? b a) #t)
+                 (= (formula-hash a) (formula-hash b))
+                 (and (equal? (formula-canon a) (formula-canon b)) #t))))
+    (cond ((equal? r '(#f #f #f #f)) #f)
+          ((and (equal? r '(#t #t #t #t)) (kr-same-set? (free-vars a) (free-vars b))) #t)
+          (else (cons 'disagree r)))))
+(define kr-alpha-equal
+  '(((FORSOME g (= (g 0) 1)) (FORSOME h (= (h 0) 1)))
+    ((FORALL f (FORALL g (= (f 0) (g 1)))) (FORALL g (FORALL f (= (g 0) (f 1)))))
+    ((VNB-LAMBDA (LIST f g) NN (f (g 0))) (VNB-LAMBDA (LIST g f) NN (g (f 0))))
+    ((BIG-UNION g NN (g 0)) (BIG-UNION h NN (h 0)))
+    ((FORALL s (= ((MUL s) 0 s) 0)) (FORALL t (= ((MUL t) 0 t) 0)))
+    ((FORALL group (= (group 0) 0)) (FORALL h (= (h 0) 0)))
+    ((VNB-LAMBDA succ SET (succ succ)) (VNB-LAMBDA g SET (succ g)))))      ; the head is the operator
+(define kr-alpha-unequal
+  '(((FORSOME g (= (g 0) 1)) (FORSOME h (= (g 0) 1)))
+    ((FORALL fa_ (FORSOME ga_ (= (ga_ 0) 0))) (FORALL ga_ (FORSOME fa_ (= (ga_ 0) 0))))
+    ((FORALL g (= (f 0) 0)) (FORALL f (= (f 0) 0)))
+    ((VNB-LAMBDA (LIST f g) NN (f (g 0))) (VNB-LAMBDA (LIST g f) NN (f (g 0))))
+    ((SEP g NN (= (g 0) 0)) (SEP h NN (= (g 0) 0)))
+    ((FORALL m (= ((m 0) 1) 0)) (FORALL k (= ((m 0) 1) 0)))
+    ((VNB-LAMBDA succ SET (succ 0)) (VNB-LAMBDA g SET (g 0)))))
+(check "KREPAIR alpha-equiv?: renamed applied variables agree, with hash, canonical form and free variables"
+  (lambda () (map (lambda (p) (kr-alpha (car p) (cadr p))) kr-alpha-equal))
+  (map (lambda (p) #t) kr-alpha-equal))
+;; Part 5, all pairs of small formulas.  kr-db is a comparison written here that respects scope and nothing else.
+;; The bodies share their lists across formulas, as formulas in memory may; the second round compares copies.
+(define (kr-db e env)                     ; bound variables by their place; ENV innermost first
+  (cond ((symbol? e) (let loop ((l env) (i 0)) (cond ((null? l) e) ((eq? (car l) e) (list 'v i)) (else (loop (cdr l) (+ i 1))))))
+        ((not (pair? e)) e)
+        ((eq? (car e) 'FORALL) (list (car e) (kr-db (caddr e) (cons (cadr e) env))))
+        ((eq? (car e) 'SEP) (list (car e) (kr-db (caddr e) env) (kr-db (cadddr e) (cons (cadr e) env))))
+        ((eq? (car e) 'VNB-LAMBDA) (list 'L (kr-db (caddr e) env) (kr-db (cadddr e) (append (reverse (cdr (cadr e))) env))))
+        (else (map (lambda (x) (kr-db x env)) e))))
+(define kr-small
+  (let* ((ns '(f g h))
+         (bs (append-map (lambda (a) (append-map (lambda (b) (list (list '= (list a 0) (list b 1)) (list '= (list a b) 0) (list '= (list (list a 0) b) 0))) ns)) ns))
+         (two (lambda (make) (append-map (lambda (x) (append-map (lambda (y) (map (lambda (b) (make x y b)) bs)) ns)) ns))))
+    (list (two (lambda (x y b) (list 'FORALL x (list 'FORALL y b))))
+          (two (lambda (x y b) (list 'FORALL x (list 'IN 0 (list 'SEP y 'NN b)))))
+          (two (lambda (x y b) (list 'VNB-LAMBDA (list 'LIST x (if (eq? x y) 'k y)) 'NN (cadr b))))
+          (append-map (lambda (x) (map (lambda (b) (list 'FORALL x b)) bs)) ns))))
+(define (kr-copy e) (if (pair? e) (cons (kr-copy (car e)) (kr-copy (cdr e))) e))
+(define (kr-all-pairs)                    ; -> the first disagreements, as (relation shared? a b), at most five
+  (let ((bad '()))
+    (define (note! x) (if (< (length bad) 5) (set! bad (cons x bad))))
+    (for-each
+     (lambda (fs)
+       (let ((v (map (lambda (f) (list f (kr-copy f) (kr-db f '()) (formula-hash f) (formula-canon f))) fs)))
+         (for-each (lambda (a) (for-each (lambda (b)
+             (let ((same (equal? (caddr a) (caddr b))))
+               (if (not (eq? same (and (alpha-equiv? (car a) (car b)) #t))) (note! (list 'alpha-equiv #t (car a) (car b))))
+               (if (not (eq? same (and (alpha-equiv? (car a) (cadr b)) #t))) (note! (list 'alpha-equiv #f (car a) (car b))))
+               (if (not (eq? same (and (chk-match-under '() (car a) (car b) '() '()) #t))) (note! (list 'checker #t (car a) (car b))))
+               (if (not (eq? same (and (equal? (list-ref a 4) (list-ref b 4)) #t))) (note! (list 'canon #t (car a) (car b))))
+               (if (and same (not (= (list-ref a 3) (list-ref b 3)))) (note! (list 'hash #t (car a) (car b))))))
+             v)) v)))
+     kr-small)
+    bad))
+(check "KREPAIR alpha-equivalence: all pairs of small formulas, shared or copied, against a comparison written in the test"
+  kr-all-pairs '())
+(check "KREPAIR alpha-equiv?: an applied variable bound elsewhere, or free, is another variable"
+  (lambda () (map (lambda (p) (kr-alpha (car p) (cadr p))) kr-alpha-unequal))
+  (map (lambda (p) #f) kr-alpha-unequal))
+(define (kr-ass-closes? goal n)           ; n times di, then ass: does it close?
+  (sp (make-wff goal))
+  (let loop ((i 0)) (if (< i n) (begin (di) (loop (+ i 1)))))
+  (if (pair? (proof-leaves)) (ass))
+  (let ((r (proof-done? *ps*))) (set! *ps* #f) r))
+;; the same step with no gate in front: only `alpha-equiv?' stands behind it
+(define (kr-ass-closes?* hyp goal)
+  (kr-check 'assumption '() (kr-seq (list hyp) goal)))
+(check "KREPAIR ass: META's two bad steps are refused, the plain renaming is accepted"
+  (lambda ()
+    (list (kr-ass-closes? '(IMPLIES (FORSOME g (= (g 0) 1)) (FORALL g (FORSOME h (= (g 0) 1)))) 2)
+          (kr-ass-closes? '(FORALL f (IMPLIES (FORALL g (= (f 0) 0)) (FORALL f (= (f 0) 0)))) 2)
+          (kr-ass-closes? '(IMPLIES (FORSOME g (= (g 0) 1)) (FORSOME h (= (h 0) 1))) 1)))
+  '(#f #f #t))
+
+;; Part 7: the calculators.
+(define (kr-oracle rule asms g) (kr-check rule '() (kr-seq asms g)))
+(check "KREPAIR crs, rs: a premise about another x types nothing under  forall x;  a premise about a constant does"
+  (lambda ()
+    (let ((g '(FORALL x (IMPLIES (IN x RR) (= (* 0 (recip x)) 0))))
+          (h '(FORALL x (IMPLIES (IN x RR) (= (* 0 (recip c)) 0)))))
+      (map (lambda (r) (list (kr-oracle r '((IN (recip x) RR)) g) (kr-oracle r '((IN (recip c) RR)) h)))
+           '(comm-ring-simplify ring-simplify))))
+  '((#f #t) (#f #t)))
+(check "KREPAIR ineq, sos: the same, called directly"
+  (lambda ()
+    (let ((le (lambda (t) (list 'FORALL 'x (list 'IMPLIES '(IN x RR) (list '<= t t)))))
+          (sq (lambda (t) (list 'FORALL 'x (list 'IMPLIES '(IN x RR) (list '<= 0 (list '* t t)))))))
+      (map (lambda (v)
+             (let ((t (list 'recip v)))
+               (list (kr-oracle '(ineq ((goal . 1))) (list (list 'IN t 'RR)) (le t))
+                     (kr-oracle (list 'sos (list (cons t 1))) (list (list 'IN t 'RR)) (sq t)))))
+           '(x c))))
+  '((#f #f) (#t #t)))
+(check "KREPAIR crs, structure surface: a peeled ring or element named in a premise"
+  (lambda ()
+    (let ((g (lambda (c) `(FORALL R (IMPLIES (IS-COMMUTATIVE-RING R)
+                                      (FORALL a (IMPLIES (IN a (CARR R)) (= ((ADD R) ,c a) ((ADD R) a ,c)))))))))
+      (list (kr-oracle 'comm-ring-simplify '((IN c (CARR R))) (g 'c))
+            (kr-oracle 'comm-ring-simplify '() (g 'a)))))
+  '(#f #t))
+(check "KREPAIR crs: expt and ^ are variables, power is the power"
+  (lambda ()
+    (map (lambda (h) (kr-oracle 'comm-ring-simplify '() (list '= (list h 3 2) 9))) '(expt ^ power)))
+  '(#f #f #t))
+(check "KREPAIR crs: u^0 = 1 wants u certified, also inside another term"
+  (lambda ()
+    (list (kr-oracle 'comm-ring-simplify '() '(= (power u 0) 1))
+          (kr-oracle 'comm-ring-simplify '((IN u RR)) '(= (power u 0) 1))
+          (kr-oracle 'comm-ring-simplify '() '(= (recip (power u 0)) 1))
+          (kr-oracle 'comm-ring-simplify '() '(= (power (recip 0) 0) 1))
+          (kr-oracle 'comm-ring-simplify '() '(= (power 3 0) 1))))
+  '(#f #t #f #f #t))
+(check "KREPAIR every head a checker interprets is a constant" (lambda () (interpreted-heads-audit)) '())
+(check "KREPAIR every constant the oracle checkers' source names in a quote or a case is in *rco-interpreted-heads*"
+  (lambda ()
+    (let ((out '()))
+      (define (note! x)
+        (cond ((symbol? x) (if (and (constant-head? x) (not (memq x *rco-interpreted-heads*)) (not (memq x out)))
+                               (set! out (cons x out))))
+              ((pair? x) (note! (car x)) (note! (cdr x)))))
+      (define (walk x)
+        (if (pair? x)
+            (cond ((and (eq? (car x) 'quote) (pair? (cdr x))) (note! (cadr x)))
+                  ((and (eq? (car x) 'case) (list? x))
+                   (for-each (lambda (cl) (if (pair? cl) (begin (if (pair? (car cl)) (note! (car cl))) (walk (cdr cl)))))
+                             (cddr x)))
+                  (else (walk (car x)) (walk (cdr x))))))
+      (call-with-input-file "rule-checkers-oracle.scm"
+        (lambda (p) (let loop () (let ((x (read p))) (if (not (eof-object? x)) (begin (walk x) (loop)))))))
+      out))
+  '())
+
+;; Part 8: the binder gate on every sequent.
+;; With the gate off, forall-intro reads the applied `succ' as the constant: what it accepts says
+;; succ(0) = 1 of the constant, under a binder that binds nothing.  Only the gate refuses it.
+(check "KREPAIR a lemma that binds a constant is refused by every rule; off, forall-intro reads the constant, beta refuses"
+  (lambda ()
+    (let ((bad '(FORALL succ (IMPLIES (IN succ (FUN NN NN)) (= (succ 0) 1)))))
+      (define (try-cut)
+        (sp (make-wff '(IN 0 NN)))
+        (let ((r (kr-raises? (lambda () (cmd-cut *ps* (%%make-concrete-wff bad #f #f)))))) (set! *ps* #f) r))
+      (list (try-cut)
+            (fluid-let ((*dg-check-binders?* #f))                 ; succ(0) = 1 from an ordinary y
+              (kr-check 'forall-intro (list (kr-seq '((IN y (FUN NN NN))) '(= (succ 0) 1)))
+                        (kr-seq '() bad)))
+            (kr-ass-closes?* '(= ((VNB-LAMBDA succ (FUN NN NN) (succ 0)) z) 1)
+                             '(= ((VNB-LAMBDA g (FUN NN NN) (g 0)) z) 1)))))
+  '(#t #t #f))
+
+;; Part 9: definitions.
+(check "KREPAIR definitions: a free variable, a used name or the name itself on the right is refused; nothing is written"
+  (lambda ()
+    (let* ((before (kr-table-sizes))
+           (rs (map kr-raises?
+                 (list (lambda () (def-predicate 'kr-p '(x) '(= yfree 0)))
+                       (lambda () (def-predicate 'kr-r '(x) '(NOT (kr-r x))))
+                       (lambda () (def-predicate 'is-group '(s) '(= s s)))
+                       (lambda () (def-constant 'kr-c '(kr-c-def (= kr-c yfree))))
+                       (lambda () (def-constant 'kr-c '(kr-c-def (= kr-c (succ kr-c)))))
+                       (lambda () (def-constant 'kr-c '(kr-c-def (IFF (= kr-c 0) (NOT (= kr-c 0))))))
+                       (lambda () (def-constant 'NN '(kr-nn-def (= NN EMPTY-SET))))
+                       (lambda () (def-functoid 'kr-f '(x) 'yfree))
+                       (lambda () (def-functoid 'kr-f '(x) '(kr-f x)))
+                       (lambda () (def-functoid 'succ '(x) 'x))
+                       (lambda () (def-operator 'kr-abs-def '(FORALL x (== (abs x) yfree))))
+                       (lambda () (def-operator 'kr-succ-def '(FORALL x (== (succ x) 0))))
+                       (lambda () (def-operator 'kr-gt-def '(FORALL x (FORALL y (== (> x y) 0)))))
+                       (lambda () (def-constant 'sin '(kr-sin-def (== sin NN))))
+                       (lambda () (def-operator 'kr-carr-def '(FORALL x (== (carr x) 0))))
+                       (lambda () (def-by-nn-recursion 'kr-rec '() 'yfree '(n v) 'v))
+                       (lambda () (def-by-nn-recursion 'kr-rec '() '(succ (kr-rec 0)) '(n v) 'v))
+                       (lambda () (def-by-ord-recursion 'kr-rec '() 0 '(a v) 'v '(l) '(kr-rec l)))
+                       (lambda () (def-by-ord-recursion 'kr-rec '() 0 '(a v) '(kr-rec (succ_ORD a)) '(l) 0))
+                       (lambda () (declare-instance! 'kr-inst 'GROUP 'kr-inst-def (cons 'yfree (map (lambda (x) 0) (cdr (structure-accessor-names 'GROUP))))))
+                       (lambda () (declare-instance! 'kr-inst 'GROUP 'kr-inst-def (cons 'kr-inst (map (lambda (x) 0) (cdr (structure-accessor-names 'GROUP))))))
+                       (lambda () (def-structure-from-clauses 'kr-s '((instance-var s) (same-shape-as GROUP) (law (NOT (IS-KR-S s))))))
+                       (lambda () (def-structure-from-clauses 'kr-s '((instance-var s) (same-shape-as GROUP) (law (= yfree 0)))))
+                       (lambda () (declare-hom! 'TOY-TOP-B '(a b f) '(= yfree 0)))
+                       (lambda () (def-predicate 'kr-p '(x x) '(= x 0)))
+                       (lambda () (def-structure-from-clauses 'nn '((instance-var s) (carrier kr-sa) (law (= 0 1)))))
+                       (lambda () (def-structure-from-clauses 'kr-s '((instance-var s) (carrier kr-sa) (law (NOT (IS-KR-S s))))))
+                       (lambda () (def-structure-from-clauses 'kr-s '((instance-var s) (carrier kr-sa) (law (= yfree 0)))))
+                       (lambda () (def-structure-from-clauses 'kr-s '((carrier succ))))))))
+      (list rs (equal? before (kr-table-sizes)))))
+  (list (make-initialized-list 29 (lambda (i) #t)) #t))
+(check "KREPAIR definitions: the same one twice is accepted, another one of the name is not"
+  (lambda ()
+    (def-functoid 'kr-twice '(x) 0)
+    (def-predicate 'kr-ptwice '(x) '(= x 0))
+    (list (kr-raises? (lambda () (def-functoid 'kr-twice '(x) 0)))
+          (kr-raises? (lambda () (def-functoid 'kr-twice '(x) 1)))
+          (kr-raises? (lambda () (def-predicate 'kr-ptwice '(x) '(= x 0))))
+          (kr-raises? (lambda () (def-predicate 'kr-ptwice '(x) '(= x 1))))))
+  '(#f #t #f #t))
+(check "KREPAIR recursion: the value at a smaller argument may occur"
+  (lambda ()
+    (list (recursion--below? 'zz '(X) 'a #t '(SEP y_ X (FORALL c_ (IMPLIES (IN c_ ORD) (IMPLIES (ORD-LE c_ a) (= (zz X c_) y_))))))
+          (recursion--below? 'zz '(X) 'a #f '(SEP y_ X (FORALL c_ (IMPLIES (IN c_ ORD) (IMPLIES (ORD-LE c_ a) (= (zz X c_) y_))))))
+          (recursion--below? 'zz '(X) 'a #f '(BIG-UNION b (ORD-SEGMENT a) (zz X b)))
+          (recursion--below? 'zz '(X) 'a #t '(zz X a))))
+  '(#t #f #t #f))
+;; Part 16: predicativity looks through a head defined by an equation with arguments (META r3.scm).
+(define kr-impr '(FORSOME krk_ (AND (NOT (IN krk_ SET)) (IN p krk_))))
+(check "KREPAIR an impredicative right side, hypothesis or step is refused in every defining command"
+  (lambda ()
+    (map kr-raises?
+      (list (lambda () (def-by-nn-recursion 'kr-rim '(p) 0 '(n v) `(IF ,kr-impr 1 0)))
+            (lambda () (def-by-nn-recursion 'kr-rim '(p) `(IF ,kr-impr 1 0) '(n v) 'v))
+            (lambda () (def-by-ord-recursion 'kr-rim '(p) 0 '(a v) 'v '(l) `(IF ,kr-impr 1 0)))
+            (lambda () (def-constant 'kr-rop `(kr-rop-def (FORALL p (== (kr-rop p) (IF ,kr-impr 1 0))))))
+            (lambda () (def-constant 'kr-rop `(kr-rop-def (FORALL p (IMPLIES ,kr-impr (== (kr-rop p) 1)))))))))
+  '(#t #t #t #t #t))
+(check "KREPAIR builder and checker look through such a head; the recursive value is no offence"
+  (lambda ()
+    (let ((bad `(FORALL p (== (kr-h p) (IF ,kr-impr 1 0))))
+          (rec '(FORALL n (IMPLIES (IN n NN) (== (kr-h (succ n)) (succ (kr-h n))))))
+          (trap '(FORALL p (== (kr-h p) (IF (FORSOME k (= (kr-h k) 1)) 1 0)))))
+      (map (lambda (f) (list (and (pi--comp-unconfined-binder (pi--via-equation-body 'kr-h f)) #t)
+                             (and (rcs--comp-unconfined-binder (list 'COMP 'x_ (rcs--applied-body 'kr-h f))) #t)))
+           (list bad rec trap))))
+  '((#t #t) (#f #f) (#t #t)))
+;; Part 9: a string, a bare symbol, a term or a malformed formula is no statement.
+(define kr-no-statements
+  (list "kstr == {x in rr : 0 <= x" 'formula '(succ 0) '(AND (= 0 0)) '(= kstr "x") '("kstr" 0) '(IMPLIES (RESTVAR AS) (= 0 0))))
+(define (kr-refuses-all install)
+  (let* ((before (kr-table-sizes)) (ax (length (library-axioms *library*)))
+         (rs (map (lambda (f) (kr-raises? (lambda () (install f)))) kr-no-statements)))
+    (list (every (lambda (r) r) rs) (equal? before (kr-table-sizes)) (= ax (length (library-axioms *library*))))))
+(for-each
+  (lambda (p) (check (string-append "KREPAIR " (car p) " refuses what is no well-formed formula, and writes nothing")
+                (lambda () (kr-refuses-all (cdr p))) '(#t #t #t)))
+  (list (cons "def-constant" (lambda (f) (def-constant 'kstr (list 'kstr-def f))))
+        (cons "def-predicate" (lambda (f) (def-predicate 'kstr '(x) f)))
+        (cons "def-operator" (lambda (f) (def-operator 'kstr-def f)))
+        (cons "add-axiom!" (lambda (f) (add-axiom! *library* 'kstr-def f)))
+        (cons "add-theorem!" (lambda (f) (add-theorem! *library* 'kstr-def f)))
+        (cons "support" (lambda (f) (support 'kstr-def f)))))
+(check "KREPAIR def-functoid and the recursion commands refuse a nested string or a formula for a term"
+  (lambda ()
+    (map kr-raises?
+      (list (lambda () (def-functoid 'kstr '(x) '(LIST x "x")))
+            (lambda () (def-functoid 'kstr '(x) '(AND (= x x))))
+            (lambda () (def-functoid 'kstr '(x) '(SEP y x (succ y))))
+            (lambda () (def-by-nn-recursion 'kstr '() '(= 0 0) '(n v) 'v))
+            (lambda () (def-by-nn-recursion 'kstr '() 0 '(n v) '(= v v)))
+            (lambda () (def-by-ord-recursion 'kstr '() 0 '(a v) 'v '(l) '(= l l))))))
+  '(#t #t #t #t #t #t))
+(check-true "KREPAIR the refusal says how to write a string"
+  (lambda ()
+    (let ((m (call-with-current-continuation (lambda (k)
+               (with-exception-handler (lambda (e) (k (condition/report-string e)))
+                 (lambda () (add-axiom! *library* 'kstr-def "0 = 0") ""))))))
+      (and (string-search-forward "(parse-string " m 0) #t))))
+(check-true "KREPAIR the parsed string is accepted"
+  (lambda ()
+    (def-constant 'kr-str-ok (list 'kr-str-ok-def (parse-string "kr-str-ok == 0")))
+    (equal? (hash-table-ref/default *theorem-table* 'kr-str-ok-def #f) '(== kr-str-ok 0))))
+;; Part 8: the refusal of a bound name gives its reason, and names a name that will do.
+(define (kr-message thunk)
+  (call-with-current-continuation
+    (lambda (k) (with-exception-handler (lambda (e) (k (condition/report-string e)))
+                  (lambda () (let ((r (thunk))) (if (vnb-error? r) (vnb-error-message r) "")))))))
+(define kr-applied '(FORALL card (= (card 0) (card 0))))     ; binds a constant and applies it
+(check "KREPAIR a formula that binds and applies a constant is refused at every entry, and nothing is written"
+  (lambda ()
+    (let* ((before (kr-table-sizes)) (lists (list (length (library-axioms *library*)) (length *proven-theorem-names*)))
+           (f kr-applied)
+           (rs (map kr-raises?
+                 (list (lambda () (fluid-let ((*reject-constant-binders?* #t)) (make-wff f)))
+                       (lambda () (add-axiom! *library* 'kr-en f))
+                       (lambda () (add-theorem! *library* 'kr-en f))
+                       (lambda () (support 'kr-en f))
+                       (lambda () (install-theorem! 'kr-en f))
+                       (lambda () (install-from-certificate! (list 'kr-en (cert-statement-hash f) f) f))
+                       (lambda () (def-constant 'kr-en (list 'kr-en-def (list 'IFF '(IN 0 kr-en) f))))
+                       (lambda () (def-predicate 'kr-en '(x) (list 'AND '(= x x) f)))
+                       (lambda () (def-predicate 'kr-en '(card) '(= (card 0) 0)))
+                       (lambda () (def-functoid 'kr-en '(x) (list 'SEP 'y 'x f)))
+                       (lambda () (def-functoid 'kr-en '(card) '(card 0)))
+                       (lambda () (def-by-nn-recursion 'kr-en '() 0 '(n v) (list 'SEP 'y 'NN f)))
+                       (lambda () (def-by-nn-recursion 'kr-en '(card) 0 '(n v) '(card n)))
+                       (lambda () (declare-structure KR-EN (carrier KR-EN-C) (instance-var s)
+                                    (law "forall([card], card(0) = card(0))")))))))
+      (list rs (equal? before (kr-table-sizes))
+            (equal? lists (list (length (library-axioms *library*)) (length *proven-theorem-names*))))))
+  '((#t #t #t #t #t #t #t #t #t #t #t #t #t #t) #t #t))
+(check "KREPAIR the reverse order: a free name bound elsewhere, or in the same formula, makes no constant"
+  (lambda ()
+    (support 'kr-rev-1 '(FORALL kr-g_ (= (kr-g_ 0) (kr-g_ 0))))
+    (let* ((before (kr-table-sizes))
+           (rs (map kr-raises?
+                 (list (lambda () (support 'kr-rev-2 '(= kr-g_ 1)))
+                       (lambda () (support 'kr-rev-2 '(= (kr-g_ 0) 1)))
+                       (lambda () (add-axiom! *library* 'kr-rev-2 '(= kr-g_ 1)))
+                       (lambda () (install-theorem! 'kr-rev-2 '(= kr-g_ 1)))
+                       (lambda () (support 'kr-rev-2 '(AND (= kr-h_ 1) (FORALL kr-h_ (= (kr-h_ 0) (kr-h_ 0))))))
+                       (lambda () (def-constant 'kr-g_ '(kr-rev-2 (== kr-g_ 0))))
+                       (lambda () (def-constant 'kr-h_ '(kr-rev-2 (== kr-h_ (SEP kr-h_ NN (= (kr-h_ 0) 0))))))))))
+      (list rs (equal? before (kr-table-sizes)) (constant-symbol? 'kr-g_) (constant-symbol? 'kr-h_))))
+  '((#t #t #t #t #t #t #t) #t #f #f))
+(check "KREPAIR the gate on every sequent: a goal, a hypothesis, a cut and an instance that apply a bound constant"
+  (lambda ()
+    (define (try goal step)
+      (fluid-let ((*reject-constant-binders?* #f))
+        (sp (make-wff goal))
+        (let ((r (kr-raises? step))) (set! *ps* #f) r)))
+    (list (try kr-applied (lambda () (cmd-direct-inference *ps*)))
+          (try (list 'IMPLIES kr-applied '(= 0 0)) (lambda () (cmd-direct-inference *ps*)))
+          (try '(= 0 0) (lambda () (cmd-cut *ps* (%%make-concrete-wff kr-applied #f #f))))))
+  '(#t #t #t))
+;; Names chosen by the program: the same choice twice from one value of the counter, the second
+;; time after the first choice has become a constant.  (first-is-x_N? second-differs? second-no-constant?)
+(define (kr-renames choose make-constant!)
+  (let* ((n *fresh-counter*)
+         (run (lambda () (fluid-let ((*fresh-counter* n)) (choose))))
+         (a (run)))
+    (make-constant! a)
+    (let ((b (run))) (list (and (string-suffix? (number->string n) (symbol->string a)) #t)
+                           (not (eq? a b)) (not (constant-symbol? b)) (and (constant-symbol? a) #t)))))
+(define (kr-di-name x)                    ; X is free in the context, so di must rename the bound X
+  (sp (make-wff (list 'IMPLIES (list 'IN x 'NN) (list 'FORALL x (list 'IMPLIES (list '= x 0) (list 'IN x 'NN))))))
+  (let lp ((k 0)) (if (and (< k 4) (not (eq? (car (dk-goal)) 'IN))) (begin (di) (lp (+ k 1)))))
+  (let ((v (cadr (dk-goal)))) (set! *ps* #f) v))
+(define (kr-by-registration c) (register-constant! c 'operator))
+(define (kr-by-installation c) (support (symbol-append 'kr-ren- c) (list '= c 1)))     ; free there, never registered
+(check "KREPAIR a name the program chooses is no constant's: di, capture in subst-free, fresh-var/bare"
+  (lambda ()
+    (append-map
+      (lambda (mk x y h)
+        (list (kr-renames (lambda () (kr-di-name x)) mk)
+              (kr-renames (lambda () (cadr (subst-free x (list 'succ y) (list 'FORALL y (list '= x y))))) mk)
+              (kr-renames (lambda () (fresh-var/bare h '(= 0 0))) mk)))
+      (list kr-by-registration kr-by-installation) '(kr-ra kr-rb) '(kr-rc kr-rd) '(succ card)))
+  (map (lambda (i) '(#t #t #t #t)) (iota 6)))      ; `make-list' builds a term here
+(check "KREPAIR the names a tactic chooses itself skip a constant: dk--fresh-binder, what-now"
+  (lambda ()
+    (register-constant! 'kr-cand1_ 'operator)
+    (list (dk--fresh-binder '(kr-cand1_ kr-cand2_) '((= 0 0)) "test")
+          (kr-raises? (lambda () (dk--fresh-binder '(kr-cand1_) '((= 0 0)) "test")))
+          (let ((v (what-now--fresh-elt '(= x (= x_ (= y_ (= z_ (= u_ w_)))))))) (constant-symbol? v))))
+  '(kr-cand2_ #t #f))
+(check "KREPAIR the checkers behind the gates read no applied bound constant: instance, macete, calculators"
+  (lambda ()
+    (append
+      (list (kr-check 'forall-elim (list (kr-seq (list kr-applied '(= (card 0) (card 0))) '(= 0 1)))
+                      (kr-seq (list kr-applied) '(= 0 1)))
+            (eq? #t ((rkw--macete-explainer (list '(card) '() '(card 0) 5) '()) '(card 0) 5 '())))
+      (append-map
+        (lambda (r)
+          (list (kr-oracle r '() '(FORALL succ (IMPLIES (IN succ (FUN NN NN)) (= (succ 0) 1))))
+                (kr-oracle r '() '(FORALL succ (IMPLIES (IN succ RR) (= (succ 0) 1))))
+                (kr-oracle r '() '(FORALL succ (IMPLIES (IN succ RR) (<= (succ 0) 1))))
+                (kr-oracle r '() '(= (BIG-UNION succ NN (succ 0)) (BIG-UNION g NN 1)))
+                (kr-oracle r '((IN (BIG-UNION succ NN (succ 0)) RR) (IN (BIG-UNION g NN (g 0)) RR))
+                           '(= (BIG-UNION succ NN (succ 0)) (BIG-UNION g NN (g 0))))
+                (kr-oracle r '() '(FORSOME succ (AND (IN succ NN) (= (succ 0) 1))))))
+        '(ineq arith-ground arith-forsome arith-simplify comm-ring-simplify ring-simplify sos))))
+  (map (lambda (i) #f) (iota 44)))
+(check "KREPAIR what the library holds: no formula and no functoid body binds a constant"
+  (lambda () (list (constant-binder-audit) (functoid-binder-audit))) '(() ()))
+(check-true "KREPAIR the printer shows a bound constant so that the text reads back as the same formula"
+  (lambda () (equal? (parse-string (expression->string kr-applied)) kr-applied)))
+(check "KREPAIR the refusal of a bound name: reason, and a proposed name that passes"
+  (lambda ()
+    (let* ((reason "This is not a logical error: a bound variable may have any name.")
+           (has? (lambda (p m) (and (string-search-forward p m 0) #t)))
+           (m1 (fluid-let ((*reject-constant-binders?* #t))
+                 (kr-message (lambda () (make-wff '(FORALL group (= group group_1)))))))
+           (owner (hash-table-ref/default *installed-binder-names* 'fn_ #f))
+           (m2 (kr-message (lambda () (register-constant! 'fn_ 'operator)))))
+      (list (has? "The bound variable GROUP has the name of a constant." m1) (has? reason m1)
+            (has? "for example group_2." m1) (not (constant-symbol? 'group_2))
+            (has? "would read CARD(x) as the constant"
+                  (fluid-let ((*reject-constant-binders?* #t)) (kr-message (lambda () (make-wff kr-applied)))))
+            (not (string-search-forward "as the constant" m1 0))
+            (has? "as in FN_(x), the program would read the new constant." m2)
+            (has? reason m2) (has? (string-append "rename the bound variable in `" (write-to-string owner) "'") m2))))
+  '(#t #t #t #t #t #t #t #t #t))
+;; Part 18: a defining command reads string syntax, then checks as for an expression.
+(define (kr-statement n) (hash-table-ref/default *theorem-table* n #f))
+(define (kr-both n string expression)     ; installed from the string, then again from the expression
+  (string)
+  (let ((a (kr-statement n))) (expression) (and a (equal? a (kr-statement n)))))
+(check "KREPAIR string syntax installs what the expression installs"
+  (lambda ()
+    (register-constant! 'kr-strop 'operator)
+    (list
+      (kr-both 'kr-sc-def
+        (lambda () (def-constant 'kr-sc '(kr-sc-def "KR-SC == {x in RR : 0 <= x}")))
+        (lambda () (def-constant 'kr-sc '(kr-sc-def (== KR-SC (SEP x RR (<= 0 x)))))))
+      (kr-both 'kr-sp
+        (lambda () (def-predicate 'kr-sp '(a x) "x in a and forall([y in a], y <= x)"))
+        (lambda () (def-predicate 'kr-sp '(a x)
+                     '(AND (IN x a) (FORALL y (IMPLIES (IN y a) (<= y x)))))))
+      (let ((body (lambda () (cadr (hash-table-ref/default *functoid-registry* 'kr-sf #f)))))
+        (def-functoid 'kr-sf '(a) "cartesian(a, {x in rr : x = 0})")
+        (let ((b (body)))
+          (def-functoid 'kr-sf '(a) '(CARTESIAN a (SEP x RR (= x 0))))
+          (equal? b (body))))
+      (kr-both 'kr-sn-succ
+        (lambda () (def-by-nn-recursion 'kr-sn '() "0" '(n v) "0"))
+        (lambda () (def-by-nn-recursion 'kr-sn '() 0 '(n v) 0)))
+      (kr-both 'kr-so-limit
+        (lambda () (def-by-ord-recursion 'kr-so '() "0" '(a v) "0" '(l) "0"))
+        (lambda () (def-by-ord-recursion 'kr-so '() 0 '(a v) 0 '(l) 0)))
+      (begin (def-operator 'kr-strop-def "forall([x], kr-strop(x) == [x, x])")
+             (equal? (kr-statement 'kr-strop-def) '(FORALL x (== (KR-STROP x) (LIST x x)))))))
+  '(#t #t #t #t #t #t))
+(check "KREPAIR in string syntax too, what does not exist is refused; add-axiom!, support, install-theorem! take no string"
+  (lambda ()
+    (let ((before (kr-table-sizes)))
+      (append
+        (map kr-raises?
+          (list (lambda () (def-constant 'kr-sw '(kr-sw-def "kr-sw == recip(0)")))
+                (lambda () (def-constant 'kr-sr '(kr-sr-def "forall([x], x in kr-sr iff not(x in x))")))
+                (lambda () (def-constant 'kr-sx '(kr-sx-def "kr-sx == yfree")))
+                (lambda () (add-axiom! *library* 'kr-sy "0 = 0"))
+                (lambda () (support 'kr-sy "0 = 0"))
+                (lambda () (install-theorem! 'kr-sy "0 = 0"))))
+        (list (equal? before (kr-table-sizes))))))
+  '(#t #t #t #t #t #t #t))
+(check "KREPAIR a string with a syntax error leaves every table as it was"
+  (lambda ()
+    (let ((before (cons (hash-table-size *structure-decl-table*) (kr-table-sizes))) (bad "x in (0"))
+      (append
+        (map kr-raises?
+          (list (lambda () (def-constant 'kr-se (list 'kr-se-def bad)))
+                (lambda () (def-operator 'kr-se-def bad))
+                (lambda () (def-predicate 'kr-se '(x) bad))
+                (lambda () (def-functoid 'kr-se '(x) bad))
+                (lambda () (def-by-nn-recursion 'kr-se '() 0 '(n v) bad))
+                (lambda () (def-by-ord-recursion 'kr-se '() 0 '(a v) 0 '(l) bad))
+                (lambda () (declare-structure KR-SE (carrier KR-SE-C) (instance-var s) (law "x in (0")))
+                (lambda () (declare-structure KR-SE2 (same-shape-as GROUP) (instance-var s) (law "x in (0")))
+                (lambda () (declare-hom! 'TOY-TOP-B '(a b f) bad))))
+        (list (equal? before (cons (hash-table-size *structure-decl-table*) (kr-table-sizes)))))))
+  '(#t #t #t #t #t #t #t #t #t #t))
+;; Part 17: a recursion gives sets.
+(check "KREPAIR a recursion whose step, limit or base may be a proper class is refused"
+  (lambda ()
+    (map kr-raises?
+      (list (lambda () (def-by-nn-recursion 'kr-rc '() 0 '(n v) 'ORD))
+            (lambda () (def-by-nn-recursion 'kr-rc '() '(recip 0) '(n v) '(IF (IN v SET) 0 ORD)))
+            (lambda () (def-by-nn-recursion 'kr-rc '(p) 'p '(n v) '(IF (= v p) 0 v)))
+            (lambda () (def-by-ord-recursion 'kr-rc '(p) 'p '(a v) '0 '(l) '0))
+            (lambda () (def-by-ord-recursion 'kr-rc '() 0 '(a v) 'v '(l) 'ORD)))))
+  '(#t #t #t #t #t))
+(check "KREPAIR a bare parameter may be stage 0 when the step gives sets at every value"
+  (lambda () (recursion-obligations 'kr-rc '(p) 'p 'n 'v '(succ v) 'NN #f))
+  '())
+(check "KREPAIR the theorem a recursion asks for; hypotheses may be left out, none added"
+  (lambda ()
+    (let ((o '(FORALL p (FORALL n (IMPLIES (IN n NN) (IMPLIES (= p p) (IN p SET)))))))
+      (map (lambda (f) (statement-covers? f o))
+           (list o '(FORALL q (FORALL m (IN q SET))) '(FORALL q (FORALL m (IMPLIES (IN q SET) (IN q SET))))
+                 '(FORALL n (FORALL p (IN p SET)))))))
+  '(#t #t #f #f))
+;; META's three points: F at other parameters; F left over; F at an argument not known to be smaller.
+(define (kr-guarded body) `(SEP y_ p (FORALL c_ (IMPLIES (IN c_ ORD) (IMPLIES (ORD-LT c_ l) (= ,body y_))))))
+(check "KREPAIR recursion: only (F p.. c) with the literal parameters and a smaller c is a recursive call"
+  (lambda ()
+    (map (lambda (e) (recursion--below? 'kr-rf '(p q) 'l #f e))
+         (list (kr-guarded '(kr-rf p q c_))                  ; the good one
+               (kr-guarded '(kr-rf q p c_)) (kr-guarded '(kr-rf p p c_)) (kr-guarded '(kr-rf p c_))
+               (kr-guarded '(kr-rf p q l)) (kr-guarded '(kr-rf p q (succ_ORD c_))) '(kr-rf p q l)
+               '(FORALL c_ (IMPLIES (IN c_ ORD) (= (kr-rf p q c_) 0))))))
+  '(#t #f #f #f #f #f #f #f))
+(check "KREPAIR recursion: the replacement leaves no occurrence of the constant, or refuses"
+  (lambda ()
+    (cons (formula-mentions? 'kr-rf (recursion-obligations 'kr-rf '(p q) 0 'a 'v 'v 'ORD (list 'l (kr-guarded '(kr-rf p q c_)))))
+          (map (lambda (e) (kr-raises? (lambda () (recursion-obligations 'kr-rf '(p q) 0 'a 'v 'v 'ORD (list 'l e)))))
+               (list '(kr-rf q p l) 'kr-rf '(LIST kr-rf 0) '(SEP y_ kr-rf (= y_ y_))
+                     '(VNB-LAMBDA y_ NN (apply-functoid kr-rf y_)) (make-functoid 'LAMBDOID (list (cons 'y_ 'NN)) 'kr-rf)))))
+  '(#f #t #t #t #t #t #t))
+(check "KREPAIR recursion: each is refused by the command too"
+  (lambda ()
+    (map kr-raises?
+      (list (lambda () (def-by-ord-recursion 'kr-rf '(p q) 0 '(a v) 'v '(l) (kr-guarded '(kr-rf q p c_))))
+            (lambda () (def-by-ord-recursion 'kr-rf '(p q) 0 '(a v) 'v '(l) (kr-guarded 'kr-rf)))
+            (lambda () (def-by-ord-recursion 'kr-rf '(p q) 0 '(a v) 'v '(l) (kr-guarded '(kr-rf p q l)))))))
+  '(#t #t #t))
+(check "KREPAIR an exception is its name with its equations"
+  (lambda ()
+    (let ((ax '((kr-x-zero . (== (kr-x 0) 0)))))
+      (fluid-let ((recursion-exceptions (lambda () (list (list 'kr-x (recursion-text-hash ax))))))
+        (map (lambda (p) (and (recursion-exception? (car p) (cdr p)) #t))
+             (list (cons 'kr-x ax) (cons 'kr-y ax) (cons 'kr-x '((kr-x-zero . (== (kr-x 0) 1)))))))))
+  '(#t #f #f))
+(check-true "KREPAIR free-variable-audit reports a long name"
+  (lambda () (and (audit--free-var-suspicious? 'yfree) (not (audit--free-var-suspicious? 'group))
+                  (not (audit--free-var-suspicious? 'NN)))))
+
+;; Part 10: the binder p is not (LIST p).
+(check "KREPAIR forall-elim: the binders p and (LIST p) are told apart"
+  (lambda ()
+    (let ((f (lambda (b) (list '= (list 'LENGTH (list (list 'VNB-LAMBDA b '(TUPLES NN) 'p) 'x)) 1))))
+      (map (lambda (b)
+             (let ((g (list 'FORALL 'x (f 'p))) (i (subst-free 'x 0 (f b))))
+               (kr-check 'forall-elim (list (kr-seq (list g i) '(IN 0 NN))) (kr-seq (list g) '(IN 0 NN)))))
+           '(p q (LIST p)))))
+  '(#t #f #f))
+
+;; Part 5, META's k-matrix: capture in head position under functoid-beta.
+(check "KREPAIR functoid-beta: an argument captured in head position is refused"
+  (lambda ()
+    (let* ((fb (make-functoid 'lambdoid '((x . SET)) '(SEP f NN (= x (f w)))))
+           (app (list 'apply-functoid fb '(f z)))
+           (t (lambda (b) (list 'IN 'a b))))
+      (map (lambda (r) (kr-check 'functoid-beta (list (kr-seq '() (t r))) (kr-seq '() (t app))))
+           '((SEP f NN (= (f z) (f w))) (SEP h NN (= (f z) (h w)))))))
+  '(#f #t))
+
+;; Part 9: functoid parameters.   Part 12: a schema variable the source applies.   Part 11: certificates.
+(check-true "KREPAIR a functoid's parameter may not become a constant"
+  (lambda ()
+    (def-functoid 'kr-app '(kr-hqq x_) '(kr-hqq x_))
+    (kr-raises? (lambda () (def-functoid 'kr-hqq '(y_) 1)))))
+(check "KREPAIR rkw--match records a schema variable in head position, as itself"
+  (lambda () (list (rkw--match '(= (fh 0) fh) '(= (fh 0) fh) '(fh))
+                   (rkw--match '(= (fh 0) fh) '(= (fh 0) (recip 0)) '(fh))))
+  '(((fh . fh)) #f))
+(check "KREPAIR certificate hash: names that look canonical, and constants, are kept apart"
+  (lambda ()
+    (let ((same? (lambda (a b) (string=? (cert-statement-hash a) (cert-statement-hash b)))))
+      (list (same? '(FORALL x_7 (= x_7 x_7)) '(FORALL x_9 (= x_9 x_9)))
+            (same? (list 'FORALL 'x_7 (list 'FORALL (string->symbol "x_#1") (list '= 'x_7 (string->symbol "x_#1"))))
+                   '(FORALL x_7 (FORALL x_7 (= x_7 x_7)))))))
+  '(#t #f))
+
+;; Part 14: core replay.
+(check "KREPAIR core replay: a page that does not state the installed theorem of its name is refused"
+  (lambda ()
+    (let ((v (core-replay-page '(core-page empty-set-is-set (statement (= 0 0)) (kernel-hash "*") (mints) (steps)))))
+      (list (car v) (and (string? (cadddr v)) (string-search-forward "states something else" (cadddr v) 0) #t))))
+  '(refused #t))
+;; Part 11 on the library: equal certificate hash, equal statement.
+(check "KREPAIR certificate hash: installed statements of equal hash are alpha-equivalent"
+  (lambda ()
+    (let ((t (make-equal-hash-table)) (bad '()))
+      (hash-table-walk *theorem-table*
+        (lambda (n f)
+          (let* ((h (cert-statement-hash f)) (g (hash-table-ref/default t h #f)))
+            (if g (if (not (alpha-equiv? (cdr g) f)) (set! bad (cons (cons n (car g)) bad)))
+                (hash-table-set! t h (cons n f))))))
+      bad))
+  '())
+
+;; Part 14: a defined constant denotes.
+(check "KREPAIR definition of a constant: undefined value, undefined component, Russell's class are refused"
+  (lambda ()
+    (let* ((before (kr-table-sizes))
+           (rs (map kr-raises?
+                 (list (lambda () (def-constant 'kr-weirdo '(kr-weirdo-def (== kr-weirdo (recip 0)))))
+                       (lambda () (def-constant 'kr-weirdo '(kr-weirdo-def (= kr-weirdo (recip 0)))))
+                       (lambda () (def-constant 'kr-g '(kr-g-def (FORALL x (= (kr-g x) (recip x))))))
+                       (lambda () (def-constant 'kr-rus '(kr-rus-def (FORALL x (IFF (IN x kr-rus) (NOT (IN x x)))))))
+                       (lambda () (def-constant 'kr-two '(kr-two-a (IN kr-two NN)) '(kr-two-b (= (succ kr-two) 0))))))))
+      (list rs (equal? before (kr-table-sizes)))))
+  '((#t #t #t #t #t) #t))
+(check "KREPAIR definition of a constant: a certified value, a quasi-equation, a cited theorem are accepted"
+  (lambda ()
+    (def-constant 'kr-ok1 '(kr-ok1-def (= kr-ok1 (LIST 0 1))))
+    (def-constant 'kr-ok2 '(kr-ok2-def (FORALL x (== (kr-ok2 x) (recip x)))))
+    (let ((ax '(kr-ok3-def (FORALL x (IFF (IN x kr-ok3) (IN x NN))))))
+      (let ((r0 (kr-raises? (lambda () (def-constant 'kr-ok3 ax)))))
+        (sp (make-wff '(FORSOME c (FORALL x (IFF (IN x c) (IN x NN)))))) (ew 'NN) (di) (prop)
+        (qed 'kr-ok3-exists)
+        (definition-witness! 'kr-ok3 'kr-ok3-exists)
+        (list r0 (kr-raises? (lambda () (def-constant 'kr-ok3 ax)))))))
+  '(#t #f))
+
+;; Part 15: TRUTH and FALSITY are formulas where a term holds a formula, and no argument elsewhere.
+(define kr-truth-terms-ok
+  '((IOTA z (AND (IN z NN) FALSITY)) (SEP z NN FALSITY) (SEP z NN TRUTH) (COMP z (NOT TRUTH))
+    (IF FALSITY 0 1) (IF (IMPLIES TRUTH (= 0 0)) 0 1) (SEP z NN (FORALL w (OR FALSITY (= w z))))
+    (succ (IF TRUTH 0 1)) (VNB-LAMBDA z NN (IF (AND TRUTH (= z 0)) 0 1))))
+(define kr-truth-terms-bad
+  '(TRUTH FALSITY (succ FALSITY) (LIST 0 TRUTH) (VNB-LAMBDA z NN FALSITY) (BIG-UNION z NN TRUTH)
+    (SEP z FALSITY (= z z)) (IF (= 0 0) TRUTH 1) (AND TRUTH FALSITY) (SEP z NN (= z FALSITY))
+    (IOTA z (IN (succ TRUTH) NN)) (FORALL z FALSITY)
+    (SEP z NN (AND TRUTH (IN card NN))) (IF (OR TRUTH (IN card NN)) 0 1)
+    (= 0 FALSITY) (IN TRUTH NN) (LIST FALSITY) (LIST 0 (LIST TRUTH 1)) AND NOT (LIST AND 0) (succ IFF)
+    (VNB-LAMBDA z NN OR) (SEP z NN (= z AND)) (IOTA z (IN FALSITY z)) (COMP z (= (LIST z TRUTH) z))
+    (SEP z NN (NOT (= z TRUTH))) (IF (FORALL w (= w FALSITY)) 0 1) (IF TRUTH FALSITY 0) (SEP z NN NOT)))
+(check "KREPAIR truth values inside a term: builder and checker accept them as formulas only"
+  (lambda ()
+    (map (lambda (ts) (list (map (lambda (t) (and (pi--object-term? t) #t)) ts)
+                            (map (lambda (t) (and (chk-object-term? t) #t)) ts)))
+         (list kr-truth-terms-ok kr-truth-terms-bad)))
+  (let ((all (lambda (v ts) (map (lambda (t) v) ts))))
+    (list (list (all #t kr-truth-terms-ok) (all #t kr-truth-terms-ok))
+          (list (all #f kr-truth-terms-bad) (all #f kr-truth-terms-bad)))))
+
+;; Pairs: a term with a formula built from TRUTH and FALSITY against the same term with z = z, z = z + 1.
+(define kp-cs
+  '((TRUTH (= z z)) (FALSITY (= z (+ z 1))) ((NOT FALSITY) (NOT (= z (+ z 1))))
+    ((AND (= z 0) TRUTH) (AND (= z 0) (= z z))) ((OR FALSITY (IN z NN)) (OR (= z (+ z 1)) (IN z NN)))
+    ((IFF TRUTH FALSITY) (IFF (= z z) (= z (+ z 1)))) ((FORALL w FALSITY) (FORALL w (= z (+ z 1))))
+    ((FORALL w (IMPLIES (IN w NN) TRUTH)) (FORALL w (IMPLIES (IN w NN) (= z z))))))
+(define kp-shapes
+  (list (cons 'sep (lambda (c) (list 'SEP 'z 'NN c)))
+        (cons 'comp (lambda (c) (list 'COMP 'z c)))
+        (cons 'iota (lambda (c) (list 'IOTA 'z c)))
+        (cons 'iota-in (lambda (c) (list 'IOTA 'z (list 'AND '(IN z NN) c))))
+        (cons 'if (lambda (c) (list 'IF (subst-free 'z 0 c) 0 1)))
+        (cons 'if-sep (lambda (c) (list 'IF (subst-free 'z 0 c) 'NN '(SEP y NN (= y y)))))
+        (cons 'sep-sep (lambda (c) (list 'SEP 'u 'NN (list 'IN 'u (list 'SEP 'z 'NN c)))))
+        (cons 'sep-iota (lambda (c) (list 'SEP 'u 'NN (list '= 'u (list 'IOTA 'z (list 'AND '(IN z NN) c))))))
+        (cons 'iota-if (lambda (c) (list 'IOTA 'u (list 'AND '(IN u NN) (list '= 'u (list 'IF (subst-free 'z 0 c) 0 1))))))
+        (cons 'comp-sep (lambda (c) (list 'COMP 'u (list 'IN 'u (list 'SEP 'z 'NN c)))))))
+(def-functoid 'kp-fun '(x_) '(+ x_ 1)) (def-functoid 'kp-id '(x_) 'x_) (def-functoid 'kp-k '(x_) '(SEP y_ NN (= y_ x_)))
+(install-theorem! 'kp-rule '(FORALL x_ (== (kp-id x_) x_)))
+(define (kp-out th)                       ; the answer, without its text
+  (call-with-current-continuation
+    (lambda (k) (with-exception-handler (lambda (e) (k 'refused))
+      (lambda () (let ((r (th))) (cond ((vnb-error? r) 'refused) ((string? r) 'refused) ((boolean? r) r) ((symbol? r) r) (else 'ok))))))))
+(define (kp-proof goal step)              ; builder: start, step, then the number of open leaves
+  (kp-out (lambda () (sp (make-wff goal)) (step)
+     (let ((n (length (proof-leaves)))) (set! *ps* #f) (symbol-append 'open- (string->symbol (number->string n)))))))
+(define (kp-done th) (let ((r (kp-out th))) (if (memq r '(refused #f)) r 'ok)))   ; the name made is not part of the answer
+(define kp-n 0)
+(define kp-places
+  (append
+    (map (lambda (p) (cons (list 'make-wff (car p)) (lambda (t) (kp-out (lambda () (make-wff ((cdr p) t)))))))
+      (list (cons 'eq-l (lambda (t) (list '= t 0))) (cons 'eq-r (lambda (t) (list '= 0 t)))
+            (cons 'qeq-l (lambda (t) (list '== t 0))) (cons 'qeq-r (lambda (t) (list '== 0 t)))
+            (cons 'in-l (lambda (t) (list 'IN t 'SET))) (cons 'in-r (lambda (t) (list 'IN 0 t)))
+            (cons 'list (lambda (t) (list '= (list 'LIST 0 t) 0))) (cons 'arg (lambda (t) (list '= (list 'succ t) 0)))
+            (cons 'functoid (lambda (t) (list '= (list 'kp-fun t) 0)))
+            (cons 'lambda (lambda (t) (list '= (list 'VNB-LAMBDA 'y 'NN t) 0)))
+            (cons 'lambda-dom (lambda (t) (list '= (list 'VNB-LAMBDA 'y t 'y) 0)))
+            (cons 'if-val (lambda (t) (list '= (list 'IF '(= 0 0) t 1) 0)))
+            (cons 'sep-set (lambda (t) (list '= (list 'SEP 'y t '(= y y)) 0)))
+            (cons 'bu-set (lambda (t) (list '= (list 'BIG-UNION 'y t 'y) 0)))
+            (cons 'bu-body (lambda (t) (list '= (list 'BIG-UNION 'y 'NN t) 0)))
+            (cons 'term-as-formula (lambda (t) (list 'AND t '(= 0 0))))
+            (cons 'head (lambda (t) (list '= (list t 0) 0)))))
+    (list
+      (cons 'object-builder (lambda (t) (kp-out (lambda () (and (pi--object-term? t) #t)))))
+      (cons 'object-checker (lambda (t) (kp-out (lambda () (and (chk-object-term? t) #t)))))
+      (cons 'object-in-fun (lambda (t) (kp-out (lambda () (and (pi--object-term? (list 'succ t)) (chk-object-term? (list 'succ t)) #t)))))
+      (cons 'object-in-lambda (lambda (t) (kp-out (lambda () (and (pi--object-term? (list 'VNB-LAMBDA 'y 'NN t)) (chk-object-term? (list 'VNB-LAMBDA 'y 'NN t)) #t)))))
+      (cons 'defined (lambda (t) (kp-out (lambda () (and (pi--defined? '() t 0) #t)))))
+      (cons 'defined-list (lambda (t) (kp-out (lambda () (and (pi--defined? '() (list 'LIST 0 t) 0) #t)))))
+      (cons 'chk-certified (lambda (t) (kp-out (lambda () (and (chk-elim-certified? (rcl--seq (list '() '(= 0 0))) t) #t)))))
+      (cons 'chk-certified-ctx (lambda (t) (kp-out (lambda () (and (chk-elim-certified? (rcl--seq (list (list (list 'IN t 'SET)) '(= 0 0))) t) #t)))))
+      (cons 'may-be-class (lambda (t) (kp-out (lambda () (and (pi--value-may-be-class? '() t) #t)))))
+      (cons 'def-status (lambda (t) (kp-out (lambda () (car (definition-status 'kp-new (list (cons 'kp-new-def (list '= 'kp-new t)))))))))
+      (cons 'def-predicative (lambda (t) (kp-out (lambda () (check-predicative-definition! "definition" 'kp-new (list (list '= 'kp-new t))) #t))))
+      (cons 'def-constant (lambda (t) (set! kp-n (+ kp-n 1))
+          (let ((c (symbol-append 'kp-c (string->symbol (number->string kp-n)) '-)))
+            (kp-done (lambda () (def-constant c (list (symbol-append c 'def) (list '= c t))))))))
+      (cons 'def-constant-q (lambda (t) (set! kp-n (+ kp-n 1))
+          (let ((c (symbol-append 'kp-c (string->symbol (number->string kp-n)) '-)))
+            (kp-done (lambda () (def-constant c (list (symbol-append c 'def) (list 'FORALL 'x_ (list '== (list c 'x_) t)))))))))
+      (cons 'install (lambda (t) (set! kp-n (+ kp-n 1))
+          (kp-done (lambda () (install-theorem! (symbol-append 'kp-t (string->symbol (number->string kp-n)) '-) (list 'IMPLIES (list 'IN t 'NN) (list 'IN t 'NN)))))))
+      (cons 'ew-checker (lambda (t) (rcl--verdict 'forsome-intro (rcl--h '() '(FORSOME x (IN x SET))) (list (rcl--h '() (list 'IN t 'SET))))))
+      (cons 'ew-checker-owed (lambda (t) (rcl--verdict 'forsome-intro (rcl--h '() '(FORSOME x (NOT (= x 0)))) (list (rcl--h '() (list 'NOT (list '= t 0))) (rcl--h '() (list '= t t))))))
+      (cons 'ew-checker-bare (lambda (t) (rcl--verdict 'forsome-intro (rcl--h '() '(FORSOME x (NOT (= x 0)))) (list (rcl--h '() (list 'NOT (list '= t 0)))))))
+      (cons 'inst-checker (lambda (t) (rcl--verdict 'forall-elim (rcl--h '((FORALL a (= a a))) '(IN q NN)) (list (rcl--h (list (list '= t t) '(FORALL a (= a a))) '(IN q NN))))))
+      (cons 'inst-checker-owed (lambda (t) (rcl--verdict 'forall-elim (rcl--h '((FORALL a (= a a))) '(IN q NN)) (list (rcl--h (list (list '= t t) '(FORALL a (= a a))) '(IN q NN)) (rcl--h '((FORALL a (= a a))) (list '= t t))))))
+      (cons 'ew-builder (lambda (t) (kp-proof '(FORSOME x (= x x)) (lambda () (ew t)))))
+      (cons 'ew-rfl (lambda (t) (kp-proof (list '= t t) (lambda () (rfl)))))
+      (cons 'inst-builder (lambda (t) (kp-proof '(IMPLIES (FORALL a (= a a)) (= 0 1)) (lambda () (di) (inst '(FORALL a (= a a)) t)))))
+      (cons 'macete (lambda (t) (kp-proof (list '== (list 'kp-id t) t) (lambda () (mac 'kp-rule)))))
+      (cons 'functoid-unfold (lambda (t) (kp-proof (list '== (list 'kp-k t) 0) (lambda () (mac 'kp-k)))))
+      (cons 'beta (lambda (t) (kp-proof (list 'IMPLIES (list 'IN t 'NN) (list '= (list '(VNB-LAMBDA y NN y) t) t)) (lambda () (di) (lam-b)))))
+      (cons 'eq-subst (lambda (t) (kp-proof (list 'IMPLIES (list '= t 0) (list 'IN t 'NN)) (lambda () (di) (subst (list '= t 0))))))
+      (cons 'sethood (lambda (t) (kp-proof (list 'IN t 'SET) (lambda () (ti)))))
+      (cons 'arith (lambda (t) (kp-proof (list 'IMPLIES (list 'IN t 'NN) (list '= (list '+ t 0) t)) (lambda () (di) (arith)))))
+      (cons 'crs (lambda (t) (kp-proof (list 'IMPLIES (list 'IN t 'RR) (list '= (list '+ t 0) t)) (lambda () (di) (crs))))))))
+
+(define (kr-distinct l) (let u ((l l) (o '())) (cond ((null? l) (reverse o)) ((member (car l) o) (u (cdr l) o)) (else (u (cdr l) (cons (car l) o))))))
+(check "KREPAIR pairs: a term whose condition is TRUTH or FALSITY is treated as with x = x, x = x + 1, in every place of a term"
+  (lambda ()
+    (let ((n 0) (differ '()))
+      (quietly (lambda ()
+        (for-each (lambda (sh) (for-each (lambda (c)
+          (let ((t1 ((cdr sh) (car c))) (t2 ((cdr sh) (cadr c))))
+            (for-each (lambda (pl) (set! n (+ n 1))
+                        (if (not (eq? ((cdr pl) t1) ((cdr pl) t2))) (set! differ (cons (list (car pl) (car sh) (car c)) differ))))
+                      kp-places)))
+          kp-cs)) kp-shapes)))
+      (list (= n (* (length kp-places) (length kp-cs) (length kp-shapes))) differ)))
+  '(#t ()))
+
+;; Pairs of formulas: TRUTH and FALSITY against z = z, z = z + 1, z = z + 2, in every formula position.
+(define (kq-out th)                       ; the answer, without its text
+  (call-with-current-continuation
+    (lambda (k) (with-exception-handler (lambda (e) (k 'refused))
+      (lambda () (let ((r (th))) (if (or (vnb-error? r) (string? r)) 'refused r)))))))
+(define kq-t '(= z z)) (define kq-f1 '(= z (+ z 1))) (define kq-f2 '(= z (+ z 2)))
+(define (kq-ord e f) (cond ((eq? e 'TRUTH) kq-t) ((eq? e 'FALSITY) f) ((pair? e) (cons (kq-ord (car e) f) (kq-ord (cdr e) f))) (else e)))
+(define kq-atoms '(TRUTH FALSITY (NOT FALSITY) (AND TRUTH FALSITY) (OR FALSITY TRUTH) (IMPLIES FALSITY TRUTH) (IFF TRUTH FALSITY)
+                   (FORALL w FALSITY) (FORSOME w TRUTH)))
+(define (kq-name s)                       ; z_1234 -> z
+  (if (symbol? s) (let* ((n (symbol->string s)) (i (string-search-forward "_" n 0))) (if i (string->symbol (string-head n i)) s)) s))
+(define (kq-norm e)                       ; the ordinary atoms back to TRUTH and FALSITY, eigenvariables without their numbers
+  (cond ((not (pair? e)) (kq-name e))
+        ((and (eq? (car e) '=) (list? e) (= (length e) 3) (symbol? (cadr e)))
+         (let ((v (cadr e)) (r (caddr e)))
+           (cond ((eq? v r) 'TRUTH)
+                 ((or (equal? r (list '+ v 1)) (equal? r (list '+ v 2))) 'FALSITY)
+                 (else (map kq-norm e)))))
+        (else (cons (kq-norm (car e)) (kq-norm (cdr e))))))
+(define (kq-set l) (sort (let u ((l l) (o '())) (cond ((null? l) o) ((member (car l) o) (u (cdr l) o)) (else (u (cdr l) (cons (car l) o))))) string<?))
+(define (kq-leaves)
+  (map (lambda (n) (cons (kq-set (map (lambda (w) (write-to-string (kq-norm (wff-formula w)))) (sequent-node-assumptions n)))
+                         (kq-norm (wff-formula (sequent-node-assertion n))))) (proof-leaves)))
+(define (kq-hyp head)                     ; the hypothesis with this head in the focused leaf
+  (let ((l (filter (lambda (f) (and (pair? f) (eq? (car f) head))) (map wff-formula (sequent-node-assumptions (car (proof-leaves)))))))
+    (if (pair? l) (car l) (error "none"))))
+(define (kq-prf goal . steps)
+  (kq-out (lambda () (sp (make-wff (list 'FORALL 'z goal))) (di) (for-each (lambda (s) (s)) steps)
+    (let ((r (kq-leaves))) (set! *ps* #f) r))))
+(define (kq-raw sym c) (lambda () (vnb--run! sym '() (lambda () (c *ps*)))))
+(define kq-n 0) (define (kq-new p) (set! kq-n (+ kq-n 1)) (symbol-append p (string->symbol (number->string kq-n)) '-))
+(define kq-c '(= 0 5))
+;; one formula g in a place
+(define kq-one
+  (list
+   (cons 'make-wff (lambda (g) (kq-out (lambda () (kq-norm (wff-formula (make-wff g)))))))
+   (cons 'gate-goal (lambda (g) (kq-out (lambda () (dg-check-binders! (rcl--seq (list '() g))) #t))))
+   (cons 'gate-hypothesis (lambda (g) (kq-out (lambda () (dg-check-binders! (rcl--seq (list (list g) kq-c))) #t))))
+   (cons 'install (lambda (g) (kq-out (lambda () (install-theorem! (kq-new 'kq-t) (list 'FORALL 'z g)) #t))))
+   (cons 'install-hyp (lambda (g) (kq-out (lambda () (install-theorem! (kq-new 'kq-t) (list 'FORALL 'z (list 'IMPLIES g kq-c))) #t))))
+   (cons 'def-predicate (lambda (g) (let ((p (kq-new 'kq-p)))
+       (kq-out (lambda () (def-predicate p '(z) g) (sp (make-wff (list p 0))) (mac p) (kq-norm (subst-free 'z 0 g)) (let ((r (length (kq-leaves)))) (set! *ps* #f) r))))))
+   (cons 'macete-image (lambda (g) (let ((p (kq-new 'kq-p)))
+       (kq-out (lambda () (def-predicate p '(z) g) (sp (make-wff (list 'FORALL 'z (list 'AND (list p 'z) kq-c)))) (di) (mac p) (let ((r (kq-leaves))) (set! *ps* #f) r))))))
+   (cons 'def-functoid (lambda (g) (let ((p (kq-new 'kq-g)))
+       (kq-out (lambda () (def-functoid p '(z) g) (sp (make-wff (list 'FORALL 'z (list 'AND (list p 'z) kq-c)))) (di) (mac p) (let ((r (kq-leaves))) (set! *ps* #f) r))))))
+   (cons 'match-variable (lambda (g) (kq-norm (match-expr '(AND p q) (list 'AND g g) '(p q)))))
+   (cons 'match-twice (lambda (g) (kq-norm (match-expr '(AND p p) (list 'AND g g) '(p)))))
+   (cons 'di (lambda (g) (kq-prf g di)))
+   (cons 'di-left (lambda (g) (kq-prf (list 'AND g kq-c) di)))
+   (cons 'or-left (lambda (g) (kq-prf (list 'OR g kq-c) (kq-raw 'orl cmd-or-intro-left))))
+   (cons 'or-right (lambda (g) (kq-prf (list 'OR kq-c g) (kq-raw 'orr cmd-or-intro-right))))
+   (cons 'implies-to (lambda (g) (kq-prf (list 'IMPLIES kq-c g) di)))
+   (cons 'implies-from (lambda (g) (kq-prf (list 'IMPLIES g kq-c) di)))
+   (cons 'not (lambda (g) (kq-prf (list 'NOT g) di)))
+   (cons 'iff (lambda (g) (kq-prf (list 'IFF g kq-c) di)))
+   (cons 'contradiction (lambda (g) (kq-prf g pbc)))
+   (cons 'assumption (lambda (g) (kq-prf (list 'IMPLIES g g) di ass)))
+   (cons 'cut (lambda (g) (kq-out (lambda () (sp (make-wff '(IMPLIES (IN 0 1) (= 0 5)))) (di) (cut (list 'FORALL 'z g)) (let ((r (kq-leaves))) (set! *ps* #f) r)))))
+   (cons 'use-em (lambda (g) (kq-out (lambda () (sp (make-wff '(IMPLIES (IN 0 1) (= 0 5)))) (di) (use-em (list 'FORALL 'z g)) (let ((r (kq-leaves))) (set! *ps* #f) r)))))
+   (cons 'contra (lambda (g) (kq-prf (list 'IMPLIES (list 'NOT g) (list 'IMPLIES g kq-c)) di di contra)))
+   (cons 'weaken (lambda (g) (kq-prf (list 'IMPLIES (list 'AND g kq-c) kq-c) di (lambda () (wk (kq-hyp 'AND))))))
+   (cons 'ai-and (lambda (g) (kq-prf (list 'IMPLIES (list 'AND g '(IN 0 1)) kq-c) di (lambda () (ai (kq-hyp 'AND))))))
+   (cons 'ai-or (lambda (g) (kq-prf (list 'IMPLIES (list 'OR g '(IN 0 1)) kq-c) di (lambda () (ai (kq-hyp 'OR))))))
+   (cons 'ai-iff (lambda (g) (kq-prf (list 'IMPLIES (list 'IFF g '(IN 0 1)) kq-c) di (lambda () (ai (kq-hyp 'IFF))))))
+   (cons 'ai-implies (lambda (g) (kq-prf (list 'IMPLIES (list 'IMPLIES g '(IN 0 1)) kq-c) di (lambda () (ai (kq-hyp 'IMPLIES))))))
+   (cons 'ai-not (lambda (g) (kq-prf (list 'IMPLIES (list 'NOT g) kq-c) di (lambda () (ai (kq-hyp 'NOT))))))
+   (cons 'ai-forsome (lambda (g) (kq-prf (list 'IMPLIES (list 'FORSOME 'v (list 'AND '(IN v 1) g)) kq-c) di (lambda () (ai (kq-hyp 'FORSOME))))))
+   (cons 'backchain (lambda (g) (kq-prf (list 'IMPLIES (list 'IMPLIES '(IN 0 1) g) g) di (lambda () (bc (kq-hyp 'IMPLIES))))))
+   (cons 'detach (lambda (g) (kq-prf (list 'IMPLIES (list 'IMPLIES '(IN 0 1) g) (list 'IMPLIES '(IN 0 1) kq-c)) di di (kq-raw 'det (lambda (ps) (cmd-detach ps (kq-hyp 'IMPLIES)))))))
+   (cons 'inst (lambda (g) (kq-prf (list 'IMPLIES (list 'FORALL 'v (list 'IMPLIES '(IN v 1) g)) kq-c) di (lambda () (inst (kq-hyp 'FORALL) 0)))))
+   (cons 'exists-witness (lambda (g) (kq-prf (list 'FORSOME 'v (list 'AND '(IN v 1) g)) (lambda () (ew 0)))))
+   (cons 'forall-intro (lambda (g) (kq-prf (list 'FORALL 'v (list 'IMPLIES '(IN v 1) g)) di)))
+   (cons 'eq-subst (lambda (g) (kq-prf (list 'IMPLIES '(= 5 z) (list 'AND '(IN 5 1) g)) di (lambda () (subst (kq-hyp '=))))))
+   (cons 'sep-intro (lambda (g) (kq-prf (list 'IN 0 (list 'SEP 'y 1 (list 'AND '(IN y 1) g))) (kq-raw 'sepi cmd-sep-mem-intro))))
+   (cons 'comp-intro (lambda (g) (kq-prf (list 'IN 0 (list 'COMP 'y (list 'AND '(IN y 1) g))) (kq-raw 'compi cmd-comp-mem-intro))))
+   (cons 'prop (lambda (g) (kq-prf (list 'OR g kq-c) prop)))
+   (cons 'prop-hypothesis (lambda (g) (kq-prf (list 'IMPLIES g kq-c) prop)))
+   (cons 'assumption-on-goal (lambda (g) (kq-prf g ass)))
+   (cons 'assumption-from (lambda (g) (kq-prf (list 'IMPLIES g kq-c) di ass)))
+   (cons 'arith (lambda (g) (kq-prf g arith)))
+   (cons 'ineq (lambda (g) (kq-prf (list 'IMPLIES g kq-c) di ineq)))))
+;; the checkers, called directly: the right inference, and near misses
+(define (kq-rules P Q)
+  (let ((C kq-c) (D '(IN 0 1)))
+   (list (list 'and-intro (list '() (list 'AND P Q)) (list '() P) (list '() Q))
+    (list 'or-intro-left (list '() (list 'OR P Q)) (list '() P))
+    (list 'or-intro-right (list '() (list 'OR P Q)) (list '() Q))
+    (list 'implies-intro (list '() (list 'IMPLIES P Q)) (list (list P) Q))
+    (list 'not-intro (list '() (list 'NOT P)) (list (list P) 'FALSITY))
+    (list 'iff-intro (list '() (list 'IFF P Q)) (list (list P) Q) (list (list Q) P))
+    (list 'forall-intro (list '() (list 'FORALL 'a (list 'IMPLIES '(IN a 1) P))) (list '((IN b 1)) P))
+    (list 'forsome-intro (list '() (list 'FORSOME 'a (list 'AND '(IN a 1) P))) (list '() (list 'AND '(IN 0 1) P)))
+    (list 'and-elim (list (list (list 'AND P Q)) C) (list (list P Q) C))
+    (list 'or-elim (list (list (list 'OR P Q)) C) (list (list P) C) (list (list Q) C))
+    (list 'not-elim (list (list (list 'NOT P) P) C))
+    (list 'iff-elim (list (list (list 'IFF P Q)) C) (list (list (list 'IMPLIES P Q) (list 'IMPLIES Q P)) C))
+    (list 'forsome-elim (list (list (list 'FORSOME 'a (list 'AND '(IN a 1) P))) C) (list (list (list 'AND '(IN b 1) P)) C))
+    (list 'forall-elim (list (list (list 'FORALL 'a (list 'IMPLIES '(IN a 1) P))) C)
+                       (list (list (list 'FORALL 'a (list 'IMPLIES '(IN a 1) P)) (list 'IMPLIES '(IN 0 1) P)) C))
+    (list 'assumption (list (list P D) P))
+    (list 'cut (list (list D) Q) (list (list D) P) (list (list D P) Q))
+    (list 'weakening (list (list D P) Q) (list (list D) Q))
+    (list 'detach (list (list (list 'IMPLIES P Q) P) C) (list (list (list 'IMPLIES P Q) P Q) C))
+    (list 'backchain (list (list (list 'IMPLIES P Q)) Q) (list (list (list 'IMPLIES P Q)) P))
+    (list 'proof-by-contradiction (list (list D) P) (list (list D (list 'NOT P)) 'FALSITY)))))
+(define (kq-verdicts r)                   ; the right one first, then the near misses
+  (let* ((tag (car r)) (c (cadr r)) (h (cddr r)) (v (lambda (c h) (rcl--verdict tag c h))))
+    (list (v c h) (v c (reverse h)) (v c (if (pair? h) (cdr h) (list c)))
+          (v c (map (lambda (x) (list (car x) '(IN 0 2))) h)) (v c (map (lambda (x) (list (cons '(IN 0 2) (car x)) (cadr x))) h))
+          (v c (map (lambda (x) (list '() (cadr x))) h)) (v (list '() (cadr c)) h) (v (list (car c) '(IN 0 2)) h))))
+
+;; The places where the answers differ are the ones that are ABOUT truth and falsity, and only these.
+(check "KREPAIR pairs: TRUTH and FALSITY are treated as x = x, x = x + 1, x = x + 2 in every place of a formula, but by the rules about them"
+  (lambda ()
+    (let ((differ '()))
+      (quietly (lambda ()
+        (for-each (lambda (g) (for-each (lambda (pl)
+            (let ((a ((cdr pl) g)))
+              (if (not (and (equal? a ((cdr pl) (kq-ord g kq-f1))) (equal? a ((cdr pl) (kq-ord g kq-f2))))) (set! differ (cons (car pl) differ)))))
+            kq-one))
+          (append kq-atoms (append-map (lambda (op) (append-map (lambda (p) (map (lambda (q) (list op p q)) '(TRUTH FALSITY))) '(TRUTH FALSITY))) '(AND OR IMPLIES IFF))))
+        (for-each (lambda (p) (for-each (lambda (q)
+            (for-each (lambda (r1 r2 r3)
+                (if (not (and (equal? (kq-verdicts r1) (kq-verdicts r2)) (eq? 'accepted (rcl--verdict (car r3) (cadr r3) (cddr r3)))))
+                    (set! differ (cons (list (car r1) p) differ))))
+              (kq-rules p q) (kq-rules (kq-ord p kq-f1) (kq-ord q kq-f1)) (kq-rules (kq-ord p kq-f1) (kq-ord q kq-f2))))
+            kq-atoms)) kq-atoms)))
+      (kr-distinct (reverse differ))))
+  '(prop assumption-on-goal arith prop-hypothesis (assumption TRUTH)))
+
+;; Part 19: what may be cited for a definition, on the certified path too.  A fixture file
+;; proves a theorem and cites it for a constant; the constant's name changes from load to load.
+(define (kr-def-text k extra)
+  (string-append
+   "(sp (make-wff '(FORSOME c (FORALL x (IFF (IN x c) (IN x NN))))))\n" extra
+   "(ew 'NN)\n(di)\n(prop)\n(qed 'cert-fx-w)\n"
+   "(definition-witness! '" k " 'cert-fx-w)\n"
+   "(def-constant '" k " '(" k "-def (FORALL x (IFF (IN x " k ") (IN x NN)))))\n"))
+(define (kr-def-load k mode extra)       ; -> (proved certified) or (error MESSAGE)
+  (set! cfx-names (append '(cert-fx-w) (delete 'cert-fx-w cfx-names)))
+  (cfx-retract-all!)
+  (cfx-write! "fx/def" (kr-def-text k extra))
+  (call-with-current-continuation
+    (lambda (esc)
+      (with-exception-handler
+        (lambda (e) (esc (list 'error (if (condition? e) (condition/report-string e) e))))
+        (lambda () (let ((r (cfx-load! "fx/def" mode))) (list (car r) (cadr r))))))))
+(define (kr-defined? n) (and (installed-statement n) #t))
+(define kr-def-fb *cert-fallbacks*)
+(check "KREPAIR witness from a certificate: proved in the exam, accepted in the certified and in the strict load"
+  (lambda ()
+    (let* ((a (kr-def-load "kr-w1" 'off ""))
+           (b (kr-def-load "kr-w2" 'on ""))
+           (p (provenance-of 'cert-fx-w))
+           (c (fluid-let ((*cert-uncovered* '())) (kr-def-load "kr-w3" 'strict ""))))
+      (list a b p c (map kr-defined? '(kr-w1-def kr-w2-def kr-w3-def)) (eq? kr-def-fb *cert-fallbacks*))))
+  '((1 0) (0 1) certified (0 1) (#t #t #t) #t))
+(check "KREPAIR witness: a certified theorem that owes something, an asserted one, a defining axiom are refused"
+  (lambda ()
+    (let* ((ax '(kr-w4-def (FORALL x (IFF (IN x kr-w4) (IN x NN)))))
+           (bill (hash-table-ref/default *proof-debt* 'cert-fx-w '()))
+           (try (lambda () (kr-raises? (lambda () (def-constant 'kr-w4 ax))))))
+      (definition-witness! 'kr-w4 'cert-fx-w)
+      (hash-table-set! *proof-debt* 'cert-fx-w '(cert-fx-a))
+      (let ((owing (try)))
+        (hash-table-set! *proof-debt* 'cert-fx-w bill)
+        (let ((by (map (lambda (p)
+                         (hash-table-set! *provenance* 'cert-fx-w p)
+                         (let ((r (try))) (hash-table-set! *provenance* 'cert-fx-w 'certified) r))
+                       '(asserted definitional))))
+          (let* ((before (kr-defined? 'kr-w4-def)) (last (try)) (after (kr-defined? 'kr-w4-def)))
+            (list owing by before last after))))))
+  '(#t (#t #t) #f #f #t))
+(define (kr-def-record)
+  (fluid-let ((*cert-dir-override* cfx-store)) (cert-read-file "fx/def")))
+(check "KREPAIR witness: the certificate of another statement does not install it"
+  (lambda ()
+    (let ((rec (find-first (lambda (r) (eq? (cert-rec-name r) 'cert-fx-w)) (cdr (kr-def-record)))))
+      (cfx-retract-all!)
+      (list (kr-raises? (lambda () (install-from-certificate! rec '(FORSOME c (FORALL x (IFF (IN x c) (IN x QQ)))))))
+            (kr-defined? 'cert-fx-w))))
+  '(#t #f))
+;; The record of a proof that used the definition it is cited for: before that definition
+;; exists, the record is not valid.
+(check "KREPAIR witness: a record that names the definition it is cited for is not valid before that definition"
+  (lambda ()
+    (let* ((st (kr-def-record))
+           (rec (find-first (lambda (r) (eq? (cert-rec-name r) 'cert-fx-w)) (cdr st)))
+           (with (lambda (key what)
+                   (map (lambda (x) (if (and (pair? x) (eq? (car x) key)) (append x (list what)) x)) rec)))
+           (why (lambda (r) (fluid-let ((*cert-kernel-hash* "suite-kernel-1")) (cert-record-invalid-reason r)))))
+      (list (why rec)
+            (why (with 'cites (cons 'kr-w5-def "0123456789abcdef")))
+            (why (with 'uses (cons 'kr-w5 "0123456789abcdef"))))))
+  '(#f "statement of kr-w5-def changed" "uses changed: kr-w5"))
+(check "KREPAIR witness: with such a record the theorem is proved again in `on' mode; strict stops at the definition"
+  (lambda ()
+    (let* ((st (kr-def-record))
+           (bad (map (lambda (r)
+                       (if (eq? (cert-rec-name r) 'cert-fx-w)
+                           (map (lambda (x) (if (and (pair? x) (eq? (car x) 'cites))
+                                                (append x '((kr-w6-def . "0123456789abcdef"))) x)) r)
+                           r))
+                     (cdr st)))
+           (put! (lambda () (fluid-let ((*cert-dir-override* cfx-store) (*cert-kernel-hash* "suite-kernel-1"))
+                              (cert-write-file! "fx/def" bad)))))
+      (put!)
+      (let ((s (fluid-let ((*cert-uncovered* '())) (kr-def-load "kr-w6" 'strict ""))))
+        (put!)
+        (let ((o (kr-def-load "kr-w7" 'on "")))
+          (list (car s) (cfx-has? (cadr s) "a definition is refused: (definition-witness! kr-w6)")
+                (kr-defined? 'kr-w6-def) o)))))
+  '(error #t #f (1 0)))
+;; Part 19: the certified loader does not swallow the refusal of a definition.
+(define (kr-bad-text k)
+  (string-append "(sp (make-wff '(IMPLIES (IN cfxa_ RR) (IN cfxa_ RR))))\n(di)\n(ass)\n(qed 'cert-fx-a)\n"
+                 "(dk-goal)\n"                     ; an error that IS swallowed
+                 "(let ((n '" k ")) (def-constant n '(" k "-def (= " k " (recip 0)))))\n"))
+(define (kr-bad-load k mode)
+  (cfx-retract-all!)
+  (cfx-write! "fx/bad" (kr-bad-text k))
+  (call-with-current-continuation
+    (lambda (esc)
+      (with-exception-handler
+        (lambda (e) (esc (list 'error (if (condition? e) (condition/report-string e) e))))
+        (lambda () (cfx-load! "fx/bad" mode))))))
+(check "KREPAIR certified load: a refused definition after a skipped proof is fatal, in strict mode at once"
+  (lambda ()
+    (cfx-retract-all!)
+    (cfx-write! "fx/bad" (substring (kr-bad-text "kr-b0") 0 (string-search-forward "(dk-goal)" (kr-bad-text "kr-b0") 0)))
+    (let* ((r0 (cfx-load! "fx/bad" 'off))
+           (n0 (length *cert-refused-definitions*))
+           (s (fluid-let ((*cert-uncovered* '())) (kr-bad-load "kr-b1" 'strict)))
+           (n1 (length *cert-refused-definitions*))
+           (fb (length *cert-fallbacks*))
+           (o (kr-bad-load "kr-b2" 'on))
+           (n2 (length *cert-refused-definitions*)))
+      (list (car r0) (car s) (cfx-has? (cadr s) "a definition is refused: (def-constant kr-b1)") (- n1 n0)
+            (car o) (- (length *cert-fallbacks*) fb) (cfx-has? (cdr (car *cert-fallbacks*)) "REFUSED: ") (- n2 n1))))
+  '(1 error #t 1 error 1 #t 1))
+
+;; Part 20: no constant over a variable of the open proof, at any command that makes one.
+(define (kr-op-start! v) (sp (make-wff (list 'FORALL v (list 'IMPLIES (list 'IN v 'NN) (list 'IN v 'NN))))) (di))
+(define (kr-op-try c th)                  ; refused, with the whole message?  accepted?  Is C a constant after it?
+  (let ((m (kr-message th)))
+    (list (cond ((or (not (string? m)) (equal? m "")) 'accepted)
+                ((every (lambda (s) (string-search-forward s m 0))
+                        (list (string-append "`" (symbol->string c) "' cannot become a constant now") "in nn"
+                              "A definition is an implicit assumption of every sequent" "another name" "(drop-proof)"))
+                 'refused)
+                (else (list 'other m)))
+          (and (constant-symbol? c) #t))))
+(define (kr-op-doors k)                   ; (title . a procedure of the name that makes it a constant)
+  (define (n s) (string->symbol (string-append "krop-" k "-" s)))
+  (list (cons 'def-constant (lambda (c) (def-constant c (list (n "d") (list '= c 0)))))
+        (cons 'support (lambda (c) (support (n "s") (list '= c 0))))
+        (cons 'register-constant! (lambda (c) (register-constant! c 'operator)))
+        (cons 'def-functoid (lambda (c) (def-functoid c '(krop_z) '(+ krop_z 1))))
+        (cons 'declare-structure (lambda (c) (eval (list 'declare-structure (n "st") (list 'carrier c) '(instance-var s) '(law "s = s"))
+                                                 (nearest-repl/environment))))))
+(define (kr-op-all k state)
+  (quietly (lambda ()
+    (let ((i 0))
+      (map (lambda (door)
+             (set! i (+ i 1))
+             (let ((v (string->symbol (string-append "krop" k (number->string i) "x"))))
+               (fluid-let ((*ps* #f))
+                 (kr-op-start! v)
+                 (let* ((to (case state
+                              ((complete) (ass) v)
+                              ((dropped) (drop-proof) v)
+                              ((unrelated) (symbol-append v 'other))
+                              (else v)))
+                        (r (kr-op-try to (lambda () ((cdr door) to)))))
+                   (cons (car door) (append r (if (eq? state 'unrelated) (list (begin (ass) (proof-done? *ps*))) '())))))))
+           (kr-op-doors (string-append k "n")))))))
+(define (kr-op-expect . r) (map (lambda (d) (cons d r)) '(def-constant support register-constant! def-functoid declare-structure)))
+(check "KREPAIR open proof: its variable becomes a constant by no command" (lambda () (kr-op-all "a" 'current)) (kr-op-expect 'refused #f))
+(check "KREPAIR open proof: complete and not installed is open" (lambda () (kr-op-all "b" 'complete)) (kr-op-expect 'refused #f))
+(check "KREPAIR open proof: after (drop-proof) the name is free" (lambda () (kr-op-all "c" 'dropped)) (kr-op-expect 'accepted #t))
+(check "KREPAIR open proof: an unrelated name is defined and the proof goes on" (lambda () (kr-op-all "d" 'unrelated)) (kr-op-expect 'accepted #t #t))
+(check "KREPAIR open proof: a variable the program numbered; a name only bound in the statement; after qed"
+  (lambda () (quietly (lambda () (fluid-let ((*ps* #f))
+    (sp (make-wff '(IMPLIES (FORSOME kropex (IN kropex NN)) (= 0 0)))) (di) (ai '(FORSOME kropex (IN kropex NN)))
+    (let* ((v (car (dg-eigenvariables (proof-state-dg *ps*))))
+           (a (kr-op-try v (lambda () (def-constant v (list 'krop-e1 (list '= v 0))))))
+           (b (kr-op-try 'kropex (lambda () (def-constant 'kropex '(krop-e2 (= kropex 0)))))))
+      (arith) (qed 'krop-e3)
+      (list (eq? v 'kropex) a b (car (kr-op-try v (lambda () (def-constant v (list 'krop-e1 (list '= v 0)))))))))))) 
+  '(#f (refused #f) (refused #f) accepted))
+(check "KREPAIR match-expr: a compound head shared by pattern and expression is matched, not skipped"
+  (lambda ()
+    (let* ((h (list 'krmf 'krma)) (copy (list 'krmf 'krma)))
+      (list (match-expr (list h 'krmb) (list h 0) '(krma krmb))
+            (equal? (match-expr (list h 'krmb) (list h 0) '(krma krmb)) (match-expr (list h 'krmb) (list copy 0) '(krma krmb)))
+            (match-expr (list h 'krma) (list h 0) '(krma)))))
+  '(((krmb . 0) (krma . krma)) #t #f))
+
+;; Parts 21-31.  Each name below is new; what is refused writes nothing.
+(define (kr-def-ok? c t) (quietly (lambda () (def-constant c (list (symbol-append c '-def) (list '= c t))) #t)))
+(check "KREPAIR the same definition twice: whole, yes; a part of it, or a support of the same text, no"
+  (lambda ()
+    (def-by-nn-recursion 'krz-a '() 0 '(n v) 'v)
+    (list (kr-raises? (lambda () (def-by-nn-recursion 'krz-a '() 0 '(n v) 'v)))
+          (kr-raises? (lambda () (def-constant 'krz-a (cadr (cdr (assq 'krz-a (library-definitions *library*)))))))
+          (begin (support 'krz-s '(= krz-t 0)) (kr-raises? (lambda () (def-constant 'krz-t '(krz-s (= krz-t 0))))))))
+  '(#f #t #t))
+(check "KREPAIR a definition is not overwritten by another statement"
+  (lambda () (kr-def-ok? 'krz-o 0)
+    (list (kr-raises-text? "not given to another one" (lambda () (add-axiom! *library* 'krz-o-def '(= 0 0)))) (lost-definition? 'krz-o)))
+  '(#t #f))
+(check "KREPAIR IOTA: a set only under a guard, for builder and checker"
+  (lambda () (append (map (lambda (t) (and (pi--value-may-be-class? '() t) #t)) '((IOTA v (= v ORD)) (IOTA v (AND (IN v NN) (= v 0)))))
+                     (map (lambda (t) (and (chk-value-may-be-class? t '()) #t)) '((IOTA v (= v ORD)) (IOTA v (AND (IN v NN) (= v 0)))))))
+  '(#t #f #t #f))
+(check "KREPAIR the conjuncts of a predicate follow its left side, not its universals"
+  (lambda () (def-predicate 'krz-q '(x y) '(AND (IN x RR) (= y y)))
+    (install-theorem! 'krz-dummy '(= 0 0))
+    (list (equal? (pi--pred-def-conjuncts '(krz-q a_ b_)) '((IN a_ RR) (= b_ b_)))))
+  '(#t))
+(check "KREPAIR the predicate of an instance certifies no slot; that of a structure or a refinement does"
+  (lambda () (map (lambda (p) (and (pi--structure-pred-for p) #t)) '(IS-ZZ-RING IS-GROUP IS-COMMUTATIVE-RING GROUP)))
+  '(#f #t #t #f))
+(check "KREPAIR the constants the calculators read as total are not definable"
+  (lambda () (list (kr-raises? (lambda () (def-constant '^ '(krz-pow (= ^ 0))))) (kr-raises? (lambda () (def-operator 'krz-max '(FORALL x (= (max x x) 0)))))))
+  '(#t #t))
+(check "KREPAIR a name twice in a binder list is refused"
+  (lambda () (list (kr-raises? (lambda () (make-wff '(= (VNB-LAMBDA (LIST x x) (CARTESIAN NN NN) x) 0))))
+                   (kr-raises? (lambda () (def-functoid 'krz-f '(x x) 'x)))))
+  '(#t #t))
+(check "KREPAIR the kind of a constant: an accessor or a functoid is made by its command only"
+  (lambda () (list (kr-raises? (lambda () (register-constant! 'krz-o 'accessor))) (kr-raises? (lambda () (register-constant! 'krz-o 'functoid)))
+                   (kr-raises? (lambda () (register-constant! 'krz-o 'operator)))))
+  '(#t #t #f))
+(check "KREPAIR a mark is given by the defining commands only"
+  (lambda ()
+    (add-axiom! *library* 'krz-m '(= krz-n 0))
+    (list (kr-raises? (lambda () (register-provenance! 'krz-m 'definitional)))
+          (kr-raises? (lambda () (register-provenance! 'krz-m 'primitive)))
+          (kr-raises? (lambda () (fluid-let ((*current-provenance* 'definitional)) (add-axiom! *library* 'krz-m2 '(= krz-n 1)))))
+          (provenance-of 'krz-m) (provenance-of 'krz-o-def)))
+  '(#t #t #t asserted definitional))
+
+;; Part 3: function extensionality.
+(check "KREPAIR fun-domain-extensionality is a theorem, proved from fun-no-junk and class-extensionality"
+  (lambda ()
+    ;; proven in a load that ran the proof, certified in one that read its certificate: both say "a theorem"
+    (list (if (memq (provenance-of 'fun-domain-extensionality) '(proven certified)) 'proven-or-certified
+              (provenance-of 'fun-domain-extensionality))
+          (and (assq 'fun-domain-extensionality (library-axioms *library*)) #t)
+          (sort (map symbol->string (xb-citations-of 'fun-domain-extensionality)) string<?)
+          (debt-of 'fun-domain-extensionality)
+          (and (hash-table-ref/default *theorem-table* 'fun-domain-extensionality-rev #f) #t)))
+  '(proven-or-certified #f ("class-extensionality" "fun-no-junk") () #t))
+
+;;; tests-bill.scm (BILL-1216): a bill names every asserted statement that the inferences of the
+;;; proof use.  To be placed in test-suite.scm before the final (display "=== SUMMARY: ") form.
+;;; A label that begins "BILL control" holds on the old code too; every other one fails there.
+;;; No statement object is shared between two axioms: (b16-01) builds a new one at each call.
+(define (b16-01) (list '= 0 1))
+(define (b16-try thunk)                  ; the value, or ERR
+  (call-with-current-continuation
+   (lambda (k) (with-exception-handler (lambda (e) (k 'err)) thunk))))
+(define (b16-run thunk)                  ; quiet, with a proof state of its own
+  (quietly (lambda () (fluid-let ((*ps* #f) (*proof-script* '())) (thunk)))))
+(define (b16-prove! name goal . steps)   ; the bill of the theorem installed, or ERR
+  (b16-try (lambda ()
+    (sp (make-wff goal)) (for-each (lambda (s) (s)) steps)
+    (let ((r (qed name))) (if (eq? r name) (debt-of name) 'err)))))
+(define (b16-triv! name) (b16-prove! name '(= 0 0) rfl))
+(define (b16-cite n) (lambda () (fact n)))
+
+(check "BILL control: proven is modulo 0; a support shows; so does its -rev companion"
+  (lambda () (b16-run (lambda ()
+    (support 'b16-s '(FORALL x_ (IMPLIES (IN x_ NN) (= (+ x_ 0) (+ x_ 1)))))
+    (b16-prove! 'b16-t0 '(IN 1 NN) arith)                ; first: arguments run from the right
+    (list (debt-of 'b16-t0)
+          (b16-prove! 'b16-t1 '(IN 1 NN) (b16-cite 'b16-t0) ass)
+          (b16-prove! 'b16-t2 '(FORALL x_ (IMPLIES (IN x_ NN) (= (+ x_ 0) (+ x_ 1)))) (b16-cite 'b16-s) ass)
+          (b16-prove! 'b16-t3 '(FORALL x_ (IMPLIES (IN x_ NN) (= (+ x_ 1) (+ x_ 0)))) (b16-cite 'b16-s-rev) ass)))))
+  '(() () (b16-s) (b16-s)))
+(check "BILL control: a view's companion of a proven law is modulo 0, of an asserted one billed to its source"
+  (lambda () (b16-run (lambda ()
+    (support 'b16-ag '(FORALL s (IMPLIES (IS-ABELIAN-GROUP s) (= (ZERO s) (NEG s)))))
+    (view-as-auto-specialize! 'ring-additive-ag 'b16-ag)
+    (let ((c (find-first (lambda (n) (and (eq? (view-specialized-source n) 'abelian-group-inverse-unique)
+                                          (view--discharged? (hash-table-ref/default *view-companion-view* n #f))))
+                         (hash-table-keys *view-specialized-source*))))
+      (list (debt-of 'b16-ag-ring-additive-ag) (and c (debt-of c)))))))
+  '((b16-ag) ()))
+(check "BILL control: an induction; a theorem may not take the name of a definition"
+  (lambda () (b16-run (lambda ()
+    (def-predicate 'B16-P '(x_) '(= x_ x_))
+    (list (b16-prove! 'b16-ind '(FORALL n_ (IMPLIES (IN n_ NN) (IN n_ NN))) ni
+            (lambda () (focus-on *ps* (car (proof-open-leaves *ps*)))) arith
+            (lambda () (focus-on *ps* (car (proof-open-leaves *ps*)))) di di (lambda () (fact 'nn-succ-closed 'n_)) ass)
+          (b16-prove! 'b16-p '(FORALL y_ (IMPLIES (IN y_ SET) (B16-P y_))) di (lambda () (mac 'B16-P)) rfl)))))
+  '(() err))
+
+(check "BILL S7: a theorem proved from its own assertion is refused, and nothing is installed"
+  (lambda () (b16-run (lambda ()
+    (support 'b16-self (b16-01))
+    (let* ((a (b16-prove! 'b16-self (b16-01) (b16-cite 'b16-self) ass)) (p (provenance-of 'b16-self))
+           (h (b16-prove! 'b16-half (b16-01) (b16-cite 'b16-self) ass)))
+      (list a p h (b16-prove! 'b16-self (b16-01) (b16-cite 'b16-half) ass) (debt-of 'b16-self))))))
+  '(err asserted (b16-self) err (b16-self)))
+(check "BILL L1: an axiom that is only NAMED X-rev stays asserted when X is proved"
+  (lambda () (b16-run (lambda ()
+    (add-axiom! 'b16-x-rev '(IN 0 EMPTY-SET))
+    (b16-prove! 'b16-x '(IN 1 NN) arith)
+    (list (provenance-of 'b16-x-rev) (b16-prove! 'b16-x1 '(IN 0 EMPTY-SET) (b16-cite 'b16-x-rev) ass)))))
+  '(asserted (b16-x-rev)))
+(check "BILL L2: an axiom may not take the name of a view's companion"
+  (lambda () (b16-run (lambda ()
+    (support 'b16-vl '(FORALL s (IMPLIES (IS-ABELIAN-GROUP s) (= (ZERO s) (ZERO s)))))
+    (view-as-auto-specialize! 'ring-additive-ag 'b16-vl)
+    (b16-try (lambda () (add-axiom! 'b16-vl-ring-additive-ag (b16-01)) 'accepted)))))
+  'err)
+(check "BILL L3: apply-thm, cmd-fact typed, slot"
+  (lambda () (b16-run (lambda ()
+    (add-axiom! 'b16-at '(FORALL x_ (= 0 1)))
+    (add-axiom! 'b16-cf (b16-01))
+    (list (b16-prove! 'b16-at1 (b16-01) (lambda () (apply-thm 'b16-at 5)) ass)
+          (b16-prove! 'b16-cf1 (b16-01) (lambda () (cmd-fact *ps* 'b16-cf '())) ass)))))
+  '((b16-at) (b16-cf)))
+(check "BILL 20: a replayed proof is billed as the proof"
+  (lambda () (b16-run (lambda ()
+    (add-axiom! 'b16-rp (b16-01))
+    (b16-prove! 'b16-rp1 (b16-01) (b16-cite 'b16-rp) ass)
+    (list (debt-of 'b16-rp1)
+          (b16-prove! 'b16-rp2 (b16-01) (lambda () (replay-proof 'b16-rp1)))))))
+  '((b16-rp) (b16-rp)))
+(check "BILL 21: the step that a failed command left in the proof is billed"
+  (lambda () (b16-run (lambda ()
+    (add-axiom! 'b16-er '(FORALL x_ (= x_ 1)))
+    (b16-prove! 'b16-er1 '(FORALL x_ (= x_ 1))
+      (lambda () (b16-try (lambda () (fact 'b16-er '(FORALL x_))))) ass))))
+  '(b16-er))
+(check "BILL 22: cited, then proved, restated or retracted and defined, before the qed"
+  (lambda () (b16-run (lambda ()
+    (define (between name ax act)
+      (b16-prove! name (b16-01) (b16-cite ax)
+        (lambda () (let ((ps *ps*) (sc *proof-script*)) (b16-try act) (set! *ps* ps) (set! *proof-script* sc))) ass))
+    (for-each (lambda (n) (add-axiom! n (b16-01))) '(b16-m1 b16-m2 b16-m3-rev))
+    (list (between 'b16-n1 'b16-m1 (lambda () (b16-triv! 'b16-m1)))
+          (between 'b16-n2 'b16-m2 (lambda () (retract-theorem! 'b16-m2) (def-predicate 'b16-m2 '(x_) '(= x_ x_))))
+          (between 'b16-n3 'b16-m3-rev (lambda () (def-constant 'b16-cc '(b16-m3 (== b16-cc 0)))))))))
+  '((b16-m1) (b16-m2) (b16-m3-rev)))
+(check "BILL 22: the -rev companion of a theorem that was restated is an assertion of its own"
+  (lambda () (b16-run (lambda ()
+    (add-axiom! 'b16-o '(FORALL x_ (IMPLIES (IN x_ NN) (= x_ (+ x_ 1)))))
+    (b16-prove! 'b16-o '(IN 1 NN) arith)
+    (list (debt-of 'b16-o) (debt-of 'b16-o-rev)))))
+  '(() (b16-o-rev)))
+(check "BILL 18: an asserted statement that a defining command meets under its name is refused or stays billed"
+  (lambda () (b16-run (lambda ()
+    (define (bill-or-refused name ax act)
+      (support ax (b16-01)) (b16-try act) (b16-prove! name (b16-01) (b16-cite ax) ass))
+    (list (bill-or-refused 'b16-d1 'b16-c1 (lambda () (def-constant 'b16-k1 '(b16-c1 (= 0 1)))))
+          (bill-or-refused 'b16-d2 'b16-c2 (lambda () (def-structure-from-clauses 'b16-st '((carrier b16-c2)))))))))
+  '((b16-c1) (b16-c2)))
+(check "BILL view: a companion through a view whose typing is not proven is not there, or owes the typing"
+  (lambda () (b16-run (lambda ()
+    (def-structure-from-clauses 'b16-sa '((carrier b16-pa)))
+    (def-structure-from-clauses 'b16-sb '((carrier b16-pb) (instance-var s) (law (= (b16-pb s) EMPTY-SET))))
+    (support 'b16-vx '(FORALL s (IMPLIES (IS-B16-SB s) (= (b16-pb s) (b16-pb s)))))
+    (b16-try (lambda () (def-functor 'b16-view 'b16-sa '(b16-pa) 'b16-sb '(b16-pb))))
+    (or (not (hash-table-ref/default *theorem-table* 'b16-vx-b16-view #f))
+        (and (memq 'b16-view-is-b16-sb (debt-of 'b16-vx-b16-view)) #t)))))
+  #t)
+(check "BILL: cmd-qed typed by hand leaves no empty bill"
+  (lambda () (b16-run (lambda ()
+    (add-axiom! 'b16-q (b16-01)) (sp (make-wff (b16-01))) (fact 'b16-q) (ass) (cmd-qed *ps* 'b16-q1)
+    (pair? (debt-of 'b16-q1)))))
+  #t)
+(define (b16-cert billed)                 ; the bill of b16-z installed from a hand-made record, or 'refused
+  (b16-run (lambda ()
+    (add-axiom! 'b16-u (b16-01)) (add-axiom! 'b16-w (b16-01))
+    (let* ((st '(= 7 7))
+           (rec (append (list 'b16-z (cert-statement-hash st) st '(cites) '(defs) '(uses (b16-u . "x")) (list 'decls (cons 'b16-z (cert-own-hash 'b16-z))) '(own-oracles) '(bill b16-w) '(oracles))
+                        (billed) (list (list 'kernel (cert-kernel-hash))))))
+      (if (kr-raises? (lambda () (install-from-certificate! rec st)))
+          'refused
+          (list (and (memq 'b16-u (debt-of 'b16-z)) #t) (and (memq 'b16-w (debt-of 'b16-z)) #t)))))))
+(check "BILL: a certificate's bill counts the names the kernel saw and the bill of the exam"
+  (lambda () (b16-cert (lambda () (list (list 'billed (cons 'b16-w (cert-name-hash 'b16-w)))))))
+  '(#t #t))
+(check "BILL: a certificate whose bill names another statement, or no statement, is refused"
+  (lambda () (list (b16-cert (lambda () '())) (b16-cert (lambda () '((billed (b16-w . "T0")))))))
+  '(refused refused))
+
+;;; ----- notation lines, and the numbers of arguments of the arithmetic heads (2026-12-16) -----
+(define (ntn-says f)                      ; the message def-notation refuses F with, or the name it returns
+  (call-with-current-continuation
+    (lambda (k) (with-exception-handler
+      (lambda (c) (k (if (condition? c) (condition/report-string c) c)))
+      (lambda () (quietly (lambda () (def-notation 'ntn-new f))))))))
+(define (ntn-refused? part f) (let ((r (ntn-says f))) (and (string? r) (string-search-forward part r 0) #t)))
+(check "notation: the lines stand, each marked by the command"
+  (lambda () (map (lambda (n) (provenance-of n))
+    '(apply-tupling-2 apply-tupling-3 apply-tupling-4 apply-tupling-5 binary-minus-def plus-3-notation plus-4-notation
+      plus-5-notation times-3-notation times-4-notation times-5-notation rr-abs-def rr-max-def rr-min-def)))
+  (map (lambda (i) 'definitional) (iota 14)))
+(check "notation: the same line again changes nothing; another name for the form is refused"
+  (lambda () (list (def-notation 'binary-minus-def '(FORALL x (FORALL y (== (- x y) (+ x (- y))))))
+                   (ntn-refused? "already has a notation" '(FORALL x (FORALL y (== (- x y) (+ x (- y))))))
+                   (ntn-refused? "already has a notation" "forall([a, b], a - b == a + (-b))")))
+  '(binary-minus-def #t #t))
+(check "notation: the form holds distinct variables, all quantified, and nothing else"
+  (lambda () (list
+    (ntn-refused? "distinct variables" '(FORALL f (FORALL a (== (f a a) (f (LIST a a))))))
+    (ntn-refused? "distinct variables" '(FORALL x (FORALL y (== (+ x y 0) (+ (+ x y) 0)))))
+    (ntn-refused? "twice" '(FORALL f (FORALL f (FORALL b (== (f f b) (f (LIST f b)))))))
+    (ntn-refused? "the quantified ones" '(FORALL f (FORALL a (FORALL b (FORALL c (== (f a b) (f (LIST a b))))))))
+    (ntn-refused? "the quantified ones" '(FORALL a (FORALL b (== (f a b) (f (LIST a b))))))))
+  '(#t #t #t #t #t))
+(check "notation: the right side is the one the checkers compute with"
+  (lambda () (list
+    (ntn-refused? "the right side must be" '(FORALL f (FORALL a (FORALL b (== (f a b) SET)))))
+    (ntn-refused? "the right side must be" '(FORALL x (FORALL y (FORALL z (== (* x y z) (* x (* y z)))))))
+    (ntn-refused? "the right side must be" '(FORALL x (FORALL y (FORALL z (== (* x y z) (* x y z))))))))
+  '(#t #t #t))
+(check "notation: == and no hypothesis; one argument, or two terms of +, is no notation"
+  (lambda () (list
+    (ntn-refused? "not of the form" '(FORALL f (FORALL a (FORALL b (= (f a b) (f (LIST a b)))))))
+    (ntn-refused? "not of the form" '(FORALL f (FORALL a (FORALL b (IMPLIES (IN a SET) (== (f a b) (f (LIST a b))))))))
+    (ntn-refused? "not of the form" '(FORALL x (IMPLIES (IN x CC) (= (abs x) x))))
+    (ntn-refused? "a notation is for" '(FORALL f (FORALL a (== (f a) (f (LIST a))))))
+    (ntn-refused? "a notation is for" '(FORALL x (FORALL y (== (+ x y) (binplus x y)))))))
+  '(#t #t #t #t #t))
+(check "notation: a form that a statement uses is refused"
+  (lambda () (fluid-let ((*notations* '()))
+    (ntn-refused? "already uses the form" '(FORALL a (FORALL b (== (- a b) (+ a (- b))))))))
+  #t)
+(check "notation: the existence theorems of abs, max and min are proven" (lambda () (notation-existence-gate)) '())
+(check "arithmetic heads: make-wff refuses a number of arguments that nothing defines"
+  (lambda () (map (lambda (t) (kr-raises? (lambda () (make-wff (list '= t 0)))))
+    '((+) (+ 1) (+ 1 1 1 1 1 1) (*) (* 2) (* 1 1 1 1 1 1) (- 6 1 2) (binplus 1 2 3) (bintimes 1 2 3) (binneg 3 1)
+      (abs 1 2) (max 1) (min 1 2 3) (succ 1 2) (+ 1 2 3 4 5) (- 1 2) (max 1 2))))
+  '(#t #t #t #t #t #t #t #t #t #t #t #t #t #t #f #f #f))
+(check "arithmetic heads: no checker gives such a form a value"
+  (lambda () (list (rco--ev '(- 6 1 2) '()) (rco--ev '(+ 1 1 1 1 1 1) '()) (rco--ev '(+ 1 1 1 1 1) '())
+                   (equal? (rco--lin '(binplus 1 2 3)) (rco--l-atom '(binplus 1 2 3)))
+                   (equal? (rco--lin '(binneg 3 1)) (rco--l-atom '(binneg 3 1)))
+                   (rco--num-poly '(+) rco--comm-ops)
+                   (pi--defined? '() '(abs 1 2) 0) (pi--defined? '() '(- 1 2 3) 0) (pi--defined? '() '(abs +i) 0)
+                   (pi--defined? '() '(abs -2) 0)))
+  '(#f #f 5 #t #t #f #f #f #f #t))
+(check "arithmetic heads: the evaluator gives no value to succ of a number that is not natural, nor to a wrong number of arguments"
+  (lambda () (map (lambda (t) (arith-eval-term t))
+    '((succ (recip 2)) (succ (- 1)) (succ 3) (succ_ORD (- 3)) (+ 1 2 3 4 5 6) (- 1 2 3) (* 2))))
+  '(#f #f 4 #f #f #f #f))
+(check "arithmetic heads: a wrong number of arguments is in no number class, for the builder and for the checker"
+  (lambda () (map (lambda (t) (list (pi--number-class '() t 0) (chk-number-class '() t 0)))
+    '((+ 1 2 3 4 5 6) (- 1 2 3) (* 2) (+ 1 2))))
+  '((#f #f) (#f #f) (#f #f) (NN NN)))
+(check "application: five arguments at most for a variable and for a compound term"
+  (lambda () (map (lambda (t) (kr-raises? (lambda () (make-wff (list 'FORALL 'f (list '= t 0))))))
+    '((f 1 2 3 4 5) (f 1 2 3 4 5 6) ((f 0) 1 2 3 4 5 6))))
+  '(#f #t #t))
+(check "parser: a typed sum or product of more than five is grouped from the left, and prints as it reads"
+  (lambda () (map (lambda (s)
+      (let* ((e (caddr (wff-formula (make-wff-from-string (string-append "forall([a], a = " s ")"))))) (p (expression->string e)))
+        (list (caddr e) (equal? e (wff-formula (make-wff-from-string p))))))
+    '("1 + 2 + 3 + 4 + 5" "1 + 2 + 3 + 4 + 5 + 6" "1 * 2 * 3 * 4 * 5 * 6 * 7")))
+  '(((+ 1 2 3 4 5) #t) ((+ (+ 1 2 3 4 5) 6) #t) ((* (* 1 2 3 4 5) 6 7) #t)))
+(check "power x^6 is still a polynomial" (lambda () (rco--p-eq? rco--comm-ops (rco--num-poly (rco--expand-pow '(power x 6)) rco--comm-ops)
+      (rco--num-poly (rco--expand-pow '(* (power x 2) (power x 4))) rco--comm-ops))) #t)
+
+
+(check "the seven dropped statements: the message names the one to use, which is installed"
+  (lambda () (filter (lambda (p)
+      (not (and (not (installed-statement (car p))) (installed-statement (cdr p))
+                (string-search-forward (symbol->string (cdr p))
+                  (call-with-current-continuation (lambda (k) (with-exception-handler
+                    (lambda (c) (k (if (condition? c) (condition/report-string c) c))) (lambda () (lookup-theorem (car p)) "")))) 0))))
+    *replaced-statements*))
+  '())
+
+;;; ----- cause 19: a new bound name is none of its siblings (META's n19, the step itself) -----
+(define (n19-names b) (map (lambda (i) (symbol-append b '_ (string->symbol (number->string (+ *fresh-counter* i))))) (iota 12)))
+(define (n19-lam vs last) `(VNB-LAMBDA (LIST ,@vs) (CARTESIAN ,@(map (lambda (v) 'NN) vs)) (LIST ,@vs ,last)))
+(define (n19-others n) (map (lambda (i) (symbol-append 'qv_ (string->symbol (number->string i)))) (iota n)))
+(define (n19-distinct? l) (= (length l) (length (delete-duplicates l eq?))))
+(check "cause 19: subst-free renames a captured name of a LIST binder past the names of its siblings"
+  (lambda ()
+    (let* ((vs (cons 'r (n19-names 'r))) (e (subst-free 's '(CARR r) (n19-lam vs 's))) (b (cdr (cadr e))))
+      (list (n19-distinct? b) (and (memq 'r b) #t) (alpha-equiv? e (n19-lam (n19-others (length vs)) '(CARR r))))))
+  '(#t #f #t))
+(check "cause 19: the companion of a view whose typing is proved keeps the bound names apart"
+  (lambda ()
+    (let* ((vs (cons 'r (n19-names 'r))) (law (lambda (vs str) `(IMPLIES (= (CARR ,str) (CARR ,str)) (= ,(n19-lam vs `(CARR ,str)) ,(n19-lam vs `(CARR ,str)))))))
+      (add-support! *library* 'n19-law `(FORALL s (IMPLIES (IS-ABELIAN-GROUP s) ,(law vs 's))))
+      (view-as-auto-specialize! 'RING-ADDITIVE-AG 'n19-law)
+      (let ((c (hash-table-ref/default *theorem-table* 'n19-law-ring-additive-ag #f)))
+        (list (and c #t) (provenance-of 'n19-law) (debt-of 'n19-law-ring-additive-ag)
+              (alpha-equiv? c `(FORALL q (IMPLIES (IS-RING q) ,(law (n19-others (length vs)) 'q))))))))
+  '(#t asserted (n19-law) #t))
+;;; ----- what declare-structure declared (2026-12-16) -----
+(check "structures: the predicate and the class are the two symbols declared, not what is spelled like them"
+  (lambda ()
+    (map (lambda (p) (and (apply declared-structure-shape p) #t))
+         (list '(is-ring predicate) '(ring class) '(ring predicate) '(is-ring class) (list (string->symbol "IS-ring") 'predicate)
+               '(commutative-ring class) '(is-commutative-ring predicate) '(rr-nvs class) '(is-rr-nvs predicate) '(is-foo predicate))))
+  '(#t #t #f #f #f #t #t #f #f #f))
+(check "structures: a refinement and a view want a declared structure, not an instance or a name"
+  (lambda () (map (lambda (th) (kr-raises? (lambda () (quietly th))))
+    (list (lambda () (def-substructure 'stq-a 'RR-NVS 'x_ '(= x_ x_))) (lambda () (def-substructure 'stq-b 'stq-none 'x_ '(= x_ x_)))
+          (lambda () (def-functor 'stq-v 'RR-NVS '(VEC) 'SEMIGROUP '(CARR))))))
+  '(#t #t #t))
+(check "structures: a law that quantifies over proper classes is refused, and nothing is left"
+  (lambda () (list (kr-raises? (lambda () (quietly (lambda () (def-substructure 'stq-c 'SEMIGROUP 'x_ '(FORALL k_ (IMPLIES (= k_ k_) (= (CARR x_) (CARR x_)))))))))
+                   (hash-table-ref/default *theorem-table* 'is-stq-c-def 'none) (declared-structure-shape 'stq-c 'class)))
+  '(#t none #f))
+;;; ----- bills and certificates -----
+(check "qed: X does not write over an installed X-rev that is not its companion"
+  (lambda () (add-support! *library* 'crv-a-rev '(= (crv-g 0) 1))
+    (list (kr-raises? (lambda () (quietly (lambda () (add-support! *library* 'crv-a '(FORALL x (FORALL y (= (crv-g x) (crv-k y)))))))))
+          (hash-table-ref/default *theorem-table* 'crv-a 'none) (hash-table-ref/default *theorem-table* 'crv-a-rev 'none)))
+  '(#t none (= (crv-g 0) 1)))
+(check "oracles: read from the inferences; a step inside another command counts, a command that did nothing does not"
+  (lambda ()
+    (sp (make-wff '(= (+ 1 2) 3))) (arith)
+    (let ((a (graph-oracles *ps*)))
+      (sp (make-wff '(IMPLIES (= 1 1) (= 1 1)))) (di) (ass)
+      (fluid-let ((*proof-script* '((arith) (crs)))) (list a (graph-oracles *ps*)))))
+  '((arith) ()))
+;;; ----- at the prompt after an error no test is loosened (2026-12-16) -----
+;;; The handler below runs where the error was raised, that is, where the prompt "2 error>" would be.
+(define (at-the-prompt thunk)
+  (call-with-current-continuation
+    (lambda (k) (with-exception-handler
+      (lambda (e) (k (list *current-provenance* *undo-log* *wff-head-only-exempt* *rkw--binder-domains?*
+                           (call-with-current-continuation (lambda (kk) (with-exception-handler (lambda (e) (kk 'refused))
+                             (lambda () (def-constant 'atp-w '(atp-w-def (= atp-w (recip 0)))) 'accepted)))))))
+      (lambda () (thunk) 'no-error)))))
+(define atp-clean (list *current-provenance* #f '() #f 'refused))
+(check "after a refused command the prompt has the modes of before, and  w = recip(0)  is refused there"
+  (lambda ()
+    (def-by-nn-recursion 'atp-r '() 0 '(n_ v_) 'v_)
+    (map (lambda (th) (equal? (at-the-prompt th) atp-clean))
+      (list (lambda () (def-by-nn-recursion 'atp-r '() 1 '(n_ v_) 'v_))
+            (lambda () (def-by-ord-recursion 'atp-r '() 1 '(n_ v_) 'v_ '(l_) '0))
+            (lambda () (def-predicate 'atp-r '(x_) '(= x_ x_)))
+            (lambda () (def-constant 'atp-r '(atp-r-def (= atp-r 7))))
+            (lambda () (def-functoid 'atp-r '(x_) 'x_))
+            (lambda () (def-operator 'atp-op-def '(== atp-r 0)))
+            (lambda () (def-notation 'atp-n '(= 0 0)))
+            (lambda () (def-functor 'atp-v 'RING '(nothing) 'ABELIAN-GROUP '(CARR)))
+            (lambda () (declare-instance! 'atp-i 'nothing 'atp-i-def '(RR)))
+            (lambda () (declare-category! 'atp-k 'RR-NVS '(a b f) '(= f f)))
+            (lambda () (add-axiom! *library* 'atp-a "no formula"))
+            (lambda () (install--grade! 'atp-g '(= (IN 0 NN) 0)))
+            (lambda () (rkw--with-binder-domains (lambda () (error "in a checker")))))))
+  (map (lambda (i) #t) (iota 13)))
+(check "a head that a checker reads takes no definition but the library's"
+  (lambda ()
+    (append (map (lambda (n) (and (assq n *interpreted-definitions*) #t)) '(interval pos-rr is-commutative-ring is-ring difference < magnitude))
+            (list (kr-raises? (lambda () (check-interpreted-definition! "test" '(interval) '((interval . (FORALL a (FORALL b (== (INTERVAL a b) SET))))))))
+                  (kr-raises? (lambda () (check-interpreted-definition! "test" '(interval) (hash-table-ref/default *checked-definitions* 'interval #f))))
+                  (interpreted-definitions-audit))))
+  '(#t #t #t #t #t #t #t #t #f ()))
+
+;;; ----- ALL OR NOTHING (2026-12-16): a refused command leaves every table as it was -----
+;;; Every table and variable of the program, not a list of some: what a command writes and does not
+;;; put back is found.  Memos, which hold only what can be computed again, are left out.
+(define aon-memos
+  '(*dg-good-binders* *rkw--fv-memo* *rkw--def-memo* *cert-hash-memo* *cert-fhash-memo* *cert-def-memo* *cert-libdefs-cache*
+    *pi--object-def-memo* pi--via-index pi--via-closure pi--via-head-memo pi--via-conf-memo pi--via-lpos-memo pi--via-lterm-memo
+    pi--via-index-key pi--via-memo-key *pi-via-generation* *chk-theorem-index* *chk-theorem-index-size* *chk-objdef-index*
+    *undo-log* *statement-names* *fresh-counter* *constant-generation* *lemma-fingerprint-memo* table-set! *pass-count* *fail-count*))
+(define (aon-operator-fields e)
+  (map (lambda (g) (g e)) (list operator-kind operator-arity operator-params operator-tex operator-english operator-noun
+                                operator-article operator-prec operator-infix? operator-file)))
+(define (aon-snapshot)
+  (filter-map
+   (lambda (n)
+     (and (not (memq n aon-memos)) (not (string-prefix? "aon-" (symbol->string n)))
+          (environment-assigned? *driver-kit-env* n)
+          (let ((v (environment-lookup *driver-kit-env* n)))
+            (cond ((hash-table? v)
+                   (let ((h (make-strong-eqv-hash-table)))
+                     (hash-table-walk v (lambda (k x) (hash-table-set! h k (if (eq? v *operators*) (aon-operator-fields x) x))))
+                     (cons n (cons v h))))
+                  ((or (procedure? v) (environment? v)) #f)
+                  (else (cons n v))))))
+   (filter (lambda (n) (eq? #\* (string-ref (string-append (symbol->string n) " ") 0)))
+           (environment-bound-names *driver-kit-env*))))
+(define (aon-changes snap)
+  (append-map
+   (lambda (e)
+     (let ((v (environment-lookup *driver-kit-env* (car e))) (old (cdr e)))
+       (if (and (pair? old) (hash-table? (car old)) (hash-table? (cdr old)))
+           (let ((bad '()))
+             (if (not (eq? v (car old))) (set! bad (list (list (car e) 'replaced))))
+             (hash-table-walk v (lambda (k x)
+               (let ((o (hash-table-ref/default (cdr old) k aon-memos)) (x (if (eq? v *operators*) (aon-operator-fields x) x)))
+                 (if (not (or (eqv? o x) (and (eq? v *operators*) (equal? o x)))) (set! bad (cons (list (car e) k) bad))))))
+             (if (not (= (hash-table-size v) (hash-table-size (cdr old)))) (set! bad (cons (list (car e) 'size) bad)))
+             bad)
+           (if (eqv? v old) '() (list (car e))))))
+   snap))
+(define aon-n #f)
+(define (aon-run thunk)                         ; -> 'ok or the message
+  (call-with-current-continuation
+   (lambda (k) (with-exception-handler
+                (lambda (c) (k (if (condition? c) (condition/report-string c) 'raised)))
+                (lambda () (quietly (lambda () (let ((r (thunk))) (if (vnb-error? r) (vnb-error-message r) 'ok)))))))))
+;; THUNK: (a) complete, then undone as a whole; (b) stopped at its 1st, 2nd, .. write.  What is left over each time.
+(define aon-writes '())
+(define aon-snap #f)                            ; one for all commands, taken again after a failure
+(define (aon-try name thunk)
+  (if (not aon-snap) (set! aon-snap (aon-snapshot)))
+  (let ((snap aon-snap) (set table-set!) (count 0) (left '()))
+    (define (look! what) (let ((c (aon-changes snap))) (if (pair? c) (set! left (cons (cons what c) left)))))
+    (define (with-stop at th)
+      (set! count 0)
+      (dynamic-wind
+       (lambda () (set! table-set! (lambda (t k v) (set! count (+ count 1)) (if (eqv? count at) (error "stopped here")) (set t k v))))
+       th
+       (lambda () (set! table-set! set))))
+    (let ((r (with-stop #f (lambda () (aon-run (lambda () (all-or-nothing (lambda () (thunk) (error "the end")))))))))
+      (if (not (equal? r "the end")) (set! left (list (list 'did-not-run r))))
+      (look! 'whole)
+      (let ((n count))
+        (set! aon-writes (cons (cons name n) aon-writes))
+        (do ((i 1 (+ i (max 1 (quotient n 2))))) ((> i n))
+          (with-stop i (lambda () (aon-run thunk)))
+          (look! i))
+        (if (> n 0) (begin (with-stop n (lambda () (aon-run thunk))) (look! (list 'last n))))))
+    (if (pair? left) (set! aon-snap #f))
+    (reverse left)))
+(define aon-proof (quietly (lambda () (sp (make-wff '(IN 3 NN))) (arith) *ps*)))
+(define aon-ag (lambda () (def-functoid 'aon-f '(x_) '(LIST (CARR x_) (ADD x_) (ZERO x_) (NEG x_)))))
+(register-constant! 'aon-o 'operator)
+(quietly (lambda () (declare-structure aon-hs (carriers aon-hp) (op aon-ho (CARTESIAN aon-hp aon-hp) aon-hp) (property is-associative aon-ho aon-hp) (own-hom))))
+(define aon-commands
+  (list
+   (cons 'def-constant     (lambda () (def-constant 'aon-c '(aon-c-def (= aon-c 7)))))
+   (cons 'def-predicate    (lambda () (def-predicate 'aon-p '(x_) '(IN x_ RR))))
+   (cons 'def-functoid     aon-ag)
+   (cons 'recursion        (lambda () (def-by-nn-recursion 'aon-r '() '0 '(n_ v_) '(+ v_ n_))))
+   (cons 'def-operator     (lambda () (def-operator 'aon-o-def '(FORALL x_ (== (aon-o x_) (LIST x_ x_))))))
+   (cons 'structure        (lambda () (eval '(declare-structure aon-s (carriers aon-pts) (op aon-op (CARTESIAN aon-pts aon-pts) aon-pts) (property is-associative aon-op aon-pts)) *driver-kit-env*)))
+   (cons 'refinement       (lambda () (def-substructure 'aon-rs 'ABELIAN-GROUP '((= (IDEN x_) (IDEN x_))) 'x_)))
+   (cons 'view             (lambda () (def-functor 'aon-v 'RING '(CARR ADD ZERO NEG) 'ABELIAN-GROUP '(CARR OPR IDEN INV))))
+   (cons 'constructed      (lambda () (def-constructed-functor 'aon-w 'METRIC-SPACE 'METRIC-SPACE '(m_) '(LIST (PTS m_) (DIST m_)))))
+   (cons 'instance         (lambda () (declare-instance! 'aon-i 'METRIC-SPACE 'aon-i-def '(RR (VNB-LAMBDA (LIST x y) (CARTESIAN RR RR) (abs (- x y)))))))
+   (cons 'hom              (lambda () (declare-hom! 'aon-hs '(a b f) '(= f f))))
+   (cons 'category         (lambda () (declare-category! 'aon-k 'METRIC-SPACE '(a b f) '(IN f (FUN (PTS a) (PTS b))))))
+   (cons 'add-axiom        (lambda () (add-axiom! *library* 'aon-a '(FORALL x (FORALL y (= (aon-h x y) (aon-h y x)))))))
+   (cons 'install-theorem  (lambda () (install-theorem! 'aon-t '(FORALL x (FORALL y (= (aon-h x y) (aon-h y x)))))))
+   (cons 'qed              (lambda () (all-or-nothing (lambda () (cmd-qed aon-proof 'aon-th) (record-proof-debt! 'aon-th)))))
+   (cons 'support          (lambda () (add-support! *library* 'aon-q '(FORALL x (= x x)))))
+   (cons 'notation         (lambda () (notation! 'IS-RING 'english "another reading")))
+   (cons 'new-notation     (lambda () (notation! 'aon-nh 'kind 'functoid 'arity 1 'english "n of $1")))))
+(for-each
+ (lambda (c)
+   (check (string-append "ALL OR NOTHING " (symbol->string (car c)) ": stopped at a write, or undone at the end, it leaves nothing")
+     (lambda () (aon-try (car c) (cdr c))) '()))
+ aon-commands)
+(check-true "ALL OR NOTHING: each of the commands writes to a table (notation! on a known head writes into its entry)"
+  (lambda () (equal? '(notation) (map car (filter (lambda (p) (= (cdr p) 0)) aon-writes)))))
+(check "ALL OR NOTHING (control): with a table-set! that keeps no record, the test sees what is left"
+  (lambda ()
+    (let ((snap (aon-snapshot)) (log log-table-entry!))
+      (let ((seen (dynamic-wind (lambda () (set! log-table-entry! (lambda (t k) #f)))
+                                (lambda () (aon-run (lambda () (all-or-nothing (lambda () (def-functoid 'aon-z '(x_) 'x_) (error "the end"))))) 
+                                           (pair? (aon-changes snap)))
+                                (lambda () (set! log-table-entry! log)))))
+        (for-each (lambda (t) (hash-table-delete! t 'aon-z))
+                  (list *functoid-registry* *constant-registry* *checked-definitions* *mark-licences* *macete-table* *operators* *provenance* *mentioned-symbols* *installed-free-symbols*))
+        seen)))
+  #t)
+
+;;; A COMMAND REFUSED INSIDE ANOTHER ONE (2026-12-17) is put back by itself.  The command around it catches the
+;;; error and goes on: what it wrote before and after stays, and nothing of the inner one is left.
+(define (aon-inner thunk) (call-with-current-continuation (lambda (k) (with-exception-handler (lambda (c) (k 'refused)) thunk))))
+(define (aon-names changes) (map (lambda (c) (if (pair? c) (list (car c) (cadr c)) c)) changes))
+(check "an inner command that is refused leaves nothing, at each of its writes; the outer one goes on and keeps its own"
+  (lambda ()
+    (let ((set table-set!) (bad '()) (n 0))
+      (define (stopping at thunk)
+        (let ((count 0))
+          (dynamic-wind (lambda () (set! table-set! (lambda (t k v) (set! count (+ count 1)) (if (eqv? count at) (error "stopped here")) (set t k v))))
+                        (lambda () (aon-inner thunk))
+                        (lambda () (set! n count) (set! table-set! set)))))
+      (define (outer at)                            ; -> what is there after the outer command has gone on and ended
+        (aon-run (lambda ()
+          (all-or-nothing (lambda ()
+            (def-predicate 'aon-in1 '(x_) '(IN x_ NN))
+            (let* ((snap (aon-snapshot))
+                   (r (stopping at (lambda () (all-or-nothing (lambda () (def-functoid 'aon-in '(r_) '(LIST (CARR r_) (ADD r_) (ZERO r_) (NEG r_)))
+                                                                         (def-functor 'aon-inv 'RING '(CARR ADD ZERO NEG) 'ABELIAN-GROUP '(CARR OPR IDEN INV))
+                                                                         (error "the end"))))))
+                   (left (aon-changes snap)))
+              (if (not (and (eq? r 'refused) (null? left))) (set! bad (cons (list at r left) bad)))
+              (def-predicate 'aon-in2 '(x_) '(IN x_ RR))
+              (if (not (and (installed-statement 'aon-in1) (installed-statement 'aon-in2))) (set! bad (cons (list at 'outer) bad)))
+              (if at (error "put the outer one back too"))))))))
+      (outer 0)
+      (let ((m n)) (do ((i 1 (+ i (max 1 (quotient m 6))))) ((> i m)) (outer i)))
+      (outer #f)                                    ; once to the end: the outer command's two definitions stay
+      (if (not (and (installed-statement 'aon-in1) (installed-statement 'aon-in2) (not (lookup-view-as 'aon-inv)))) (set! bad (cons 'after bad)))
+      bad))
+  '())
+(check "an inner view that is refused by a rule, and the outer command goes on: no view is left"
+  (lambda ()
+    (let ((r #f))
+      (aon-run (lambda () (all-or-nothing (lambda ()
+        (def-functoid 'aon-nf '(r_) '(LIST (CARR r_) (ADD r_) (ZERO r_) (NEG r_)))
+        (set! r (aon-inner (lambda () (def-functor 'aon-nf 'RING '(CARR MUL ZERO NEG) 'ABELIAN-GROUP '(CARR OPR IDEN INV)))))))))
+      (list r (and (lookup-view-as 'aon-nf) #t) (and (hash-table-ref/default *functoid-registry* 'aon-nf #f) #t))))
+  '(refused #f #t))
+(check "the counter of constants does not go back when a command is undone, and a proof of that command is tested again"
+  (lambda ()
+    (let ((g0 *constant-generation*))
+      (aon-run (lambda () (all-or-nothing (lambda () (def-constant 'aon-gen '(aon-gen-def (= aon-gen 7))) (error "the end")))))
+      (list (> *constant-generation* g0) (constant-symbol? 'aon-gen))))
+  '(#t #f))
+(check "a command stores a copy: the caller's list changed afterwards changes nothing"
+  (lambda ()
+    (let ((f (list 'aon-own-def (list '= 'aon-own 7))) (b (list 'IN 'x_ 'NN)) (g (list '= 1 1)))
+      (quietly (lambda ()
+        (def-constant 'aon-own f) (set-car! (cddr (cadr f)) 8)
+        (def-predicate 'aon-ownp '(x_) b) (set-car! (cddr b) 'RR)
+        (sp (make-wff 'TRUTH)) (pi-cut! (proof-state-focus *ps*) g) (set-car! (cddr g) 2)))
+      (list (installed-statement 'aon-own-def) (installed-statement 'aon-ownp)
+            (any (lambda (n) (equal? (wff-formula (sequent-node-assertion n)) '(= 1 1))) (proof-open-leaves *ps*)))))
+  '((= aon-own 7) (FORALL x_ (IFF (aon-ownp x_) (IN x_ NN))) #t))
+(check-true "the domain of a slot certifies only as a slot name or a closed class"
+  (lambda ()
+    (quietly (lambda () (eval '(declare-structure aon-sd (carriers aon-sdc) (op aon-sdf (NTH 1 s) NN) (op aon-sdg aon-sdc NN) (op aon-sdh NN NN) (own-hom)) *driver-kit-env*)))
+    (let ((sd (lookup-structure 'aon-sd)))
+      (and (not (pi--slot-domain-term sd 't_ '(NTH 1 s))) (not (pi--slot-domain-term sd 't_ 's)) (not (pi--slot-domain-term sd 't_ '(POWER aon-sdc)))
+           (equal? (pi--slot-domain-term sd 't_ 'aon-sdc) '(aon-sdc t_)) (eq? (pi--slot-domain-term sd 't_ 'NN) 'NN)
+           (equal? (pi--slot-domain-term sd 't_ '(POWER NN)) '(POWER NN))))))
+
+;;; WHAT A CERTIFICATE NAMES (2026-12-17): every declaration its proof rests on.  Attack 3: the domain of a slot
+;;; was changed, the old record was taken, FALSITY followed.  Each table is changed in one entry and put back.
+(define (cdt-with table key f thunk)
+  (let ((old (hash-table-ref/default table key #f)))
+    (if f (hash-table-set! table key f) (hash-table-delete! table key))
+    (let ((r (thunk))) (if old (hash-table-set! table key old) (hash-table-delete! table key)) r)))
+(define (cdt-rec goal uses)
+  (let* ((ps (start-proof (make-wff goal))) (u (map (lambda (n) (cons n (cert-use-hash n))) uses)))
+    (list 'cdt-nothing "h" goal (cons 'decls (cert--decls ps 'cdt-nothing u '())) (list 'kernel (cert-kernel-hash)))))
+(define (cdt tag goal uses table key f)
+  (let* ((r (cdt-rec goal uses)) (a (cert--declaration-fault r)) (b (cdt-with table key f (lambda () (cert--declaration-fault r)))) (c (cert--declaration-fault r)))
+    (check (string-append "a certificate is refused when this has changed: " tag) (lambda () (list a (string? b) c)) '(#f #t #f))))
+(define (cdt-of t k) (hash-table-ref/default t k #f))
+(define cdt-g1 '(FORALL s (IMPLIES (IN s GROUP) (= s s))))
+(define cdt-ge (cdt-of *declared-structures* 'group)) (define cdt-gs (vector-ref cdt-ge 2))
+(define cdt-slots2 (map (lambda (s) (if (eq? (cadr s) 'op) (list (car s) 'op 'NN 'NN) s)) (structure-def-slots cdt-gs)))
+(define cdt-gs2 (%make-structure-def (structure-def-name cdt-gs) cdt-slots2 (structure-def-axiom-names cdt-gs) #f))
+(cdt "structure, a slot's domain" cdt-g1 '() *declared-structures* 'group (vector 'class (vector-ref cdt-ge 1) cdt-gs2 (vector-ref cdt-ge 3)))
+(cdt "structure, gone" cdt-g1 '() *declared-structures* 'group #f)
+(define cdt-sub (find-first (lambda (n) (let ((e (cdt-of *declared-structures* n))) (and (eq? (vector-ref e 0) 'class) (vector-ref e 3)))) (hash-table-keys *declared-structures*)))
+(define cdt-se (cdt-of *declared-structures* cdt-sub)) (define cdt-g2 (list 'FORALL 's (list 'IMPLIES (list 'IN 's cdt-sub) '(= s s))))
+(cdt "structure, another parent" cdt-g2 '() *declared-structures* cdt-sub (vector 'class (vector-ref cdt-se 1) (vector-ref cdt-se 2) 'ring))
+(cdt "structure, its parent's slot" cdt-g2 '() *declared-structures* (vector-ref cdt-se 3) (let ((e (cdt-of *declared-structures* (vector-ref cdt-se 3)))) (vector 'class (vector-ref e 1) cdt-gs2 #f)))
+(cdt "law: the definition of IS-X" cdt-g1 '() *theorem-table* 'is-group '(FORALL s (IFF (IS-GROUP s) (= s s))))
+(cdt "definition asserted only" cdt-g1 '() *provenance* 'is-group 'asserted)
+(cdt "definition gone" cdt-g1 '() *theorem-table* 'is-group #f)
+(cdt "slot number" '(FORALL s (= (CARR s) (CARR s))) '() *accessor-index* 'carr '(7 . x))
+(define cdt-pr (car (hash-table-keys *projection-names*)))
+(cdt "functor projection" '(= 0 0) (list cdt-pr) *projection-names* cdt-pr '(class . carr))
+(define cdt-fn (find-first (lambda (n) (= 1 (length (car (cdt-of *functoid-registry* n))))) (hash-table-keys *functoid-registry*)))
+(cdt "functoid" (list 'FORALL 's (list '== (list cdt-fn 's) (list cdt-fn 's))) '() *functoid-registry* cdt-fn (list '(p) '(LIST p p)))
+(define cdt-hh (find-first (lambda (n) (and (string-prefix? "is-hom-" (symbol->string n)) (cdt-of *checked-definitions* n))) (hash-table-keys *checked-definitions*)))
+(define cdt-he (cdt-of *checked-definitions* cdt-hh))
+(cdt "morphisms IS-HOM-X" (list 'FORALL 's (list 'IMPLIES (list cdt-hh 's 's 's) '(= s s))) '() (if (cdt-of *theorem-table* cdt-hh) *theorem-table* *checked-definitions*) cdt-hh (if (cdt-of *theorem-table* cdt-hh) '(FORALL s (= s s)) (list (cons (caar cdt-he) '(= 0 0)))))
+(cdt "operator" '(FORALL z (== (MAGNITUDE z) (MAGNITUDE z))) '() *theorem-table* 'magnitude-def '(FORALL z (== (magnitude z) z)))
+(cdt "kind of a constant" '(FORALL x (== (+ x 1) (+ x 1))) '() *constant-registry* '+ 'functoid)
+;;; Attack 4: a definition whose name is also a theorem's, put in by hand (the commands refuse the pair)
+(check "a certificate is refused when a definition changed that a theorem of the same name hid"
+  (lambda ()
+    (let* ((th (cdt-of *theorem-table* cdt-hh)) (go (lambda () (cdt-rec (list 'FORALL 's (list 'IMPLIES (list cdt-hh 's 's 's) '(= s s))) '()))))
+      (cdt-with *theorem-table* cdt-hh '(= 0 0) (lambda ()
+        (let ((r (go))) (list (cert--declaration-fault r)
+          (string? (cdt-with *checked-definitions* cdt-hh (list (cons (caar cdt-he) '(= 0 0))) (lambda () (cert--declaration-fault r))))))))))
+  '(#f #t))
+;;; Attack 4: what the record's own name means, and a theorem and a functoid of one name.
+(cdt "a functoid of the theorem's own name" '(= 0 0) '() *functoid-registry* 'cdt-nothing (list '(p) 'p))
+(cdt "a functoid with the name of a theorem it uses" '(= 0 0) '(empty-set-is-set) *functoid-registry* 'empty-set-is-set (list '(p) 'p))
+(check "a certificate that does not say what its own name means is refused"
+  (lambda () (string? (cert--declaration-fault (list 'cdt-nothing "h" '(= 0 0) '(decls) (list 'kernel (cert-kernel-hash)))))) #t)
+(check "a certificate: every table that a kernel file reads is recorded, or listed with a reason" cert-kernel-tables-audit '())
+(check "a certificate without the list of declarations is refused" (lambda () (string? (cert--declaration-fault (list 'x "h" '(= 0 0) (list 'kernel (cert-kernel-hash)))))) #t)
+(check "two missing hashes do not agree; no defined name lacks one"
+  (lambda () (list (cert-hash=? (cert-decl-hash 'cdt-no-such-name) (cert-decl-hash 'cdt-no-such-name))
+                   (filter (lambda (n) (equal? (cert-def-hash n) "-"))
+                           (append (hash-table-keys *checked-definitions*) (map car (library-definitions *library*)) (map car *defined-operators*)
+                                   (hash-table-keys *declared-structures*) (hash-table-keys *accessor-index*) (hash-table-keys *projection-names*)))))
+  '(#f ()))
+
+;;; A PRODUCT OF ONE FACTOR (attack 3): the members of CARTESIAN(NN) are the lists [a], not the numbers.
+(define (one-factor-closes? f) (quietly (lambda () (sp (make-wff f)) (dk-peel!) (rfl) (null? (proof-leaves)))))
+(check "a slot on CARTESIAN(NN): its value at 1 is not certified from 1 in NN; at a member of CARTESIAN(NN), and on two factors, it is"
+  (lambda ()
+    (quietly (lambda () (eval '(declare-structure ofc-s (carriers ofc-c) (op ofc-f (CARTESIAN NN) NN) (op ofc-g (CARTESIAN NN NN) NN) (own-hom)) *driver-kit-env*)))
+    (list (one-factor-closes? '(FORALL t_ (IMPLIES (IS-ofc-s t_) (IMPLIES (IN 1 NN) (= ((ofc-f t_) 1) ((ofc-f t_) 1))))))
+          (one-factor-closes? '(FORALL t_ (FORALL a_ (IMPLIES (IS-ofc-s t_) (IMPLIES (IN a_ (CARTESIAN NN)) (= ((ofc-f t_) a_) ((ofc-f t_) a_)))))))
+          (one-factor-closes? '(FORALL t_ (IMPLIES (IS-ofc-s t_) (IMPLIES (IN 1 NN) (= ((ofc-g t_) 1 1) ((ofc-g t_) 1 1))))))))
+  '(#f #t #t))
+;;; THE CALCULATORS COMPUTE ONLY WITH HEADS THAT A STATEMENT OF THE LIBRARY SPEAKS OF.
+(check "cos, sin, exp, ^ and >= have no value: no statement of the library says what they are"
+  (lambda () (append (filter-map (lambda (e) (let ((v (arith-eval-term e))) (and v (list e v)))) '((cos 0) (sin 0) (exp 0) (^ 0 0)))
+                     (filter (lambda (h) (not (hash-table-ref/default *mentioned-symbols* h #f)))
+                             (append *rco-interpreted-heads* *chk-number-class-heads* *chk-value-set-heads* *pi-value-set-heads* *pi-arith-total-heads*))))
+  '())
+
+;;; ATTACK 4 (2026-12-17): four routes, each closed at its first step.
+(check "one name is not a theorem and a functoid, a constant or a structure, in either order; a definition keeps its own name"
+  (lambda () (b16-run (lambda ()
+    (define (no? th) (eq? (b16-try th) 'err))
+    (def-functoid 'a4-fn '(x_) 'x_) (def-structure-from-clauses 'a4-st '((carrier a4-ca))) (support 'a4-th (b16-01))
+    (list (no? (lambda () (support 'a4-fn (b16-01)))) (no? (lambda () (support 'a4-ca (b16-01)))) (no? (lambda () (support 'is-a4-st (b16-01))))
+          (eq? (b16-triv! 'a4-fn) 'err)
+          (no? (lambda () (def-functoid 'a4-th '(x_) 'x_))) (no? (lambda () (def-constant 'a4-th '(a4-th-def (= a4-th 0)))))
+          (no? (lambda () (register-constant! 'a4-th 'operator)))
+          (no? (lambda () (def-predicate 'a4-pr '(x_) '(= x_ 0))))))))
+  '(#t #t #t #t #t #t #t #f))
+(check "a proof dropped inside a step that is undone: the undoing is refused, and nothing is installed"
+  (lambda () (b16-run (lambda ()
+    (support 'a4-f (b16-01)) (sp (make-wff (b16-01)))
+    (list (b16-try (lambda () (dk--transaction (lambda () (fact 'a4-f) (ass) (drop-proof) #f))))
+          (begin (b16-try (lambda () (qed 'a4-g))) (and (installed-statement 'a4-g) (null? (debt-of 'a4-g))))))))
+  '(err #f))
+(check "a goal that is only marked as proved is not proved"
+  (lambda () (b16-run (lambda ()
+    (sp (make-wff (b16-01)))
+    (let ((root (car (proof-leaves))))
+      (set-sequent-node-grounded?! root #t)
+      (b16-try (lambda () (qed 'a4-h)))
+      (list (b16-try (lambda () (dg-proved? (sqn-dg root) root))) (installed-statement 'a4-h))))))
+  '(err #f))
+(check "a companion through a view: nothing is reduced under a binder of its variable, and it is made with a new one"
+  (lambda ()
+    (let ((red (lambda (e) (view-as-reduce-accessors e 'a4-v '((a4-tc . (a4-sc r))) 'r))))
+      (list (equal? (red '(= (a4-tc (a4-v r)) NN)) '(= (a4-sc r) NN))
+            (equal? (red '(FORALL r (= (a4-tc (a4-v r)) NN))) '(FORALL r (= (a4-tc (a4-v r)) NN)))
+            (view-as-new-variable '(FORALL r1_ (= r2_ 0))))))
+  '(#t #t r3_))
+(check "a proof a qed installed is not installed again under a second name, also after a nested proof"
+  (lambda () (b16-run (lambda ()
+    (b16-triv! 'a4-q1) (let ((ps *ps*)) (b16-triv! 'a4-q2) (set! *ps* ps))
+    (list (b16-try (lambda () (let ((r (qed 'a4-q3))) (if (eq? r 'a4-q3) r 'err)))) (installed-statement 'a4-q3)))))
+  '(err #f))
+(check "specialize-structure: a theorem of the new name is never replaced; another statement is refused, the same one stays"
+  (lambda () (b16-run (lambda ()
+    (def-structure-from-clauses 'a4-sp '((own-hom) (carrier a4-sc)))
+    (support 'a4-gen '(FORALL s (IMPLIES (IS-A4-SP s) (= (a4-sc s) (a4-sc s)))))
+    (def-constant 'a4-in '(a4-in-def (== a4-in (LIST 0)))) (support 'a4-in-is '(IS-A4-SP a4-in))
+    (b16-prove! 'a4-gen-a4-in '(= 0 0) rfl)
+    (let ((no (b16-try (lambda () (specialize-structure 'a4-in 'a4-sp 'a4-in-is)))) (st (installed-statement 'a4-gen-a4-in)))
+      (retract-theorem! 'a4-gen-a4-in) (specialize-structure 'a4-in 'a4-sp 'a4-in-is)
+      (list no st (installed-statement 'a4-gen-a4-in) (specialize-structure 'a4-in 'a4-sp 'a4-in-is))))))
+  '(err (= 0 0) (= (a4-sc a4-in) (a4-sc a4-in)) 0))
+(check "a refinement of a structure with (own-hom) and no arrows: the refusal names the clause"
+  (lambda () (b16-run (lambda ()
+    (def-structure-from-clauses 'a4-oh '((own-hom) (carrier a4-oc)))
+    (let ((m (call-with-current-continuation (lambda (k) (with-exception-handler (lambda (e) (k (condition/report-string e)))
+                (lambda () (def-structure-from-clauses 'a4-or '((same-shape-as a4-oh) (instance-var s) (law (= (a4-oc s) (a4-oc s))))) "no error"))))))
+      (list (and (string-search-forward "(own-hom)" m 0) #t)
+            (b16-try (lambda () (def-structure-from-clauses 'a4-os '((own-hom) (same-shape-as a4-oh) (instance-var s) (law (= (a4-oc s) (a4-oc s))))) 'ok)))))))
+  '(#t ok))
+(check "a slot whose term binds the structure's own variable is refused"
+  (lambda () (b16-run (lambda ()
+    (list (b16-try (lambda () (expand-accessors '(SEP s a4-c (= s a4-z)) '(a4-c a4-z) 's)))
+          (expand-accessors '(SEP x_ a4-c (= x_ a4-z)) '(a4-c a4-z) 's)))))
+  '(err (SEP x_ (a4-c s) (= x_ (a4-z s)))))
+
+;;; A RECORD OF THE PRIOR KERNEL (the user's decision, 2026-12-17): only in a slice, only of the kernel named.
+(define cpk-h "0123456789abcdef0123456789abcdef")
+(define (cpk-in prior mode loading? thunk)
+  (let ((old *cert-prior-kernel*))
+    (dynamic-wind (lambda () (set! *cert-prior-kernel* prior))
+                  (lambda () (fluid-let ((*cert-mode-override* mode) (*cert-in-load-list* loading?)) (thunk)))
+                  (lambda () (set! *cert-prior-kernel* old)))))
+(define (cpk-rec stmt uses kernel)           ; the record as build 6 writes it: no entry for its own name
+  (let* ((r (fluid-let ((*cert-read-as-prior?* #t)) (cdt-rec stmt uses)))
+         (hd (fluid-let ((*cert-read-as-prior?* #t)) (map (lambda (n) (cons n (cert-def-hash n))) (cert--defs-closure stmt 'cdt-nothing)))))
+    (list 'cdt-nothing (cert-statement-hash stmt) stmt '(cites) (cons 'defs hd)
+          (cons 'uses (map (lambda (n) (cons n (cert-use-hash n))) uses))
+          (cons 'decls (filter (lambda (p) (not (eq? (car p) 'cdt-nothing))) (cdr (assq 'decls (cdddr r)))))
+          '(own-oracles) '(bill) '(oracles) (list 'kernel kernel))))
+(define (cpk-why r) (let ((w (cert-record-invalid-reason r))) (if (string? w) w #f)))
+(check "a record of the prior kernel: taken in a slice; refused in strict mode, outside a load, with no or another kernel named"
+  (lambda ()
+    (let ((r (cpk-rec cdt-g1 '(empty-set-is-set) cpk-h)))
+      (list (cpk-in cpk-h 'on #t (lambda () (cpk-why r)))
+            (cpk-in cpk-h 'strict #t (lambda () (cpk-why r))) (cpk-in cpk-h 'on #f (lambda () (cpk-why r)))
+            (cpk-in #f 'on #t (lambda () (cpk-why r))) (cpk-in "f123456789abcdef0123456789abcdef" 'on #t (lambda () (cpk-why r)))
+            (cpk-why r))))
+  '(#f "kernel changed" "kernel changed" "kernel changed" "kernel changed" "kernel changed"))
+(check "a record of the prior kernel is refused when a definition, a slot, a used statement or its own name's meaning changed, or without the list"
+  (lambda ()
+    (let ((r (cpk-rec cdt-g1 '(empty-set-is-set) cpk-h)))
+      (cpk-in cpk-h 'on #t (lambda ()
+        (map (lambda (w) (and w #t))
+          (list (cpk-why r)
+                (cdt-with *theorem-table* 'is-group '(FORALL s (IFF (IS-GROUP s) (= s s))) (lambda () (cpk-why r)))
+                (cdt-with *declared-structures* 'group (vector 'class (vector-ref cdt-ge 1) cdt-gs2 (vector-ref cdt-ge 3)) (lambda () (cpk-why r)))
+                (cdt-with *theorem-table* 'empty-set-is-set '(= 0 0) (lambda () (cpk-why r)))
+                (cdt-with *functoid-registry* 'cdt-nothing (list '(p) 'p) (lambda () (cpk-why r)))
+                (cpk-why (filter (lambda (x) (not (and (pair? x) (eq? (car x) 'decls)))) r))))))))
+  '(#f #t #t #t #t #t))
+(check "a record of the prior kernel is not installed with another statement, nor when its declarations do not fit"
+  (lambda ()
+    (let ((r (cpk-rec '(= 0 0) '() cpk-h)))
+      (list (cpk-in cpk-h 'on #t (lambda () (b16-try (lambda () (install-from-certificate! r '(= 1 1))))))
+            (b16-try (lambda () (install-from-certificate! (cpk-rec cdt-g1 '() cpk-h) cdt-g1)))
+            (installed-statement 'cdt-nothing))))
+  '(err err #f))
+(check "a record of this kernel without an entry for its own name stays refused, in a slice too"
+  (lambda () (cpk-in cpk-h 'on #t (lambda () (string? (cpk-why (cpk-rec '(= 0 0) '() (cert-kernel-hash))))))) #t)
+
+;;; ATTACK 5 (2026-12-17).  A trial works on a scratch copy of the focus: nothing is installed there.
+(check "qed, support, a new proof and undo do nothing in a trial; outside one they work"
+  (lambda () (b16-run (lambda ()
+    (define (in-trial th) (let ((r 'not-run)) (vnb--probe-on-scratch (lambda () (set! r (b16-try th)) r)) (if (vnb-error? r) 'err r)))
+    (sp (make-wff '(FORALL x_ (IMPLIES (IN x_ ZZ) (IMPLIES (IN x_ NN) (OR (IN x_ NN) FALSITY)))))) (dk-peel!)
+    (let* ((q (in-trial (lambda () (oi-l) (ass) (qed 'a5-q)))) (s1 (in-trial (lambda () (support 'a5-s (b16-01)) 'ok)))
+           (s2 (in-trial (lambda () (sp (make-wff (b16-01)))))) (u (in-trial (lambda () (undo)))))
+      (list q s1 s2 u (installed-statement 'a5-q) (installed-statement 'a5-s)
+            (begin (oi-l) (ass) (qed 'a5-r) (provenance-of 'a5-r)))))))
+  '(err err err err #f #f proven))
+(check "while the loader skips a certified proof, a new proof starts as ever; qed refuses the loader's placeholder itself"
+  (lambda () (b16-run (lambda ()
+    (set! *ps* *cert-finished-ps*)
+    (let ((t (*in-trial?*)) (q (b16-try (lambda () (cmd-qed *cert-finished-ps* 'a5-ph)))))
+      (sp (make-wff (b16-01))) (list t q (*in-trial?*) (trial-proof? *ps*) (installed-statement 'a5-ph))))))
+  '(#f err #f #f #f))
+(define (a5-real-trial ps)                  ; what installing and qed do in a trial begun while PS is the current proof
+  (b16-run (lambda ()
+    (set! *ps* ps)
+    (let ((scratch (vnb--scratch-from-goal '(= 0 0))))
+      (vnb--probing scratch (lambda ()
+        (rfl)
+        (let* ((d (proof-done? *ps*)) (s (b16-try (lambda () (support 'a5-ts (b16-01)) 'ok)))
+               (q (b16-try (lambda () (cmd-qed *ps* 'a5-tq) 'ok))) (c (b16-try (lambda () (def-constant 'a5-tc (list 'a5-tc-def '(== a5-tc 0))) 'ok))))
+          (list d s q c))))))))
+(check "a trial begun while the loader skips a certified proof: nothing installs, qed refuses"
+  (lambda () (append (a5-real-trial *cert-finished-ps*) (map installed-statement '(a5-ts a5-tq a5-tc-def)) (list (constant-symbol? 'a5-tc))))
+  '(#t err err err #f #f #f #f))
+;;; A load from certificates, two proofs in one file: the second `sp' comes while the placeholder of the first one is current.
+(check "certificates: a file of two proofs loads from its certificates, and a third proof without one is proved after them"
+  (lambda ()
+    (let ((a "(sp (make-wff '(= 7101 7101)))\n(rfl)\n(qed 'cert-fx-v)\n")
+          (b "(sp (make-wff '(= 7102 7102)))\n(rfl)\n(qed 'cert-fx-w)\n")
+          (c "(sp (make-wff '(= 7103 7103)))\n(rfl)\n(qed 'cert-fx-y)\n"))
+      (fluid-let ((cfx-names (append '(cert-fx-v cert-fx-w cert-fx-y) cfx-names)))
+        (cfx-retract-all!) (cfx-write! "fx/seven" (string-append a b)) (let ((r0 (cfx-load! "fx/seven" 'off)))
+          (cfx-retract-all!) (let ((r1 (cfx-load! "fx/seven" 'strict)))
+            (cfx-retract-all!) (cfx-write! "fx/seven" (string-append a b c)) (let ((r2 (cfx-load! "fx/seven" 'on)))
+              (let ((v (map provenance-of '(cert-fx-v cert-fx-w cert-fx-y)))) (cfx-retract-all!)
+                (list (car r0) (car r1) (cadr r1) (cfx-has? (cadddr r1) "FALLBACK") (car r2) (cadr r2) (cfx-has? (cadddr r2) "FALLBACK") v))))))))
+  '(2 0 2 #f 1 2 #f (certified certified proven)))
+(check "qed refuses a proof whose root has assumptions"
+  (lambda () (b16-run (lambda ()
+    (let* ((dg (make-deduction-graph)) (n (dg-post! dg (make-sequent (list (make-wff '(IN x_ NN))) (make-wff '(IN x_ NN))))) (ps (make-proof-state dg n n)))
+      (cmd-assumption ps)
+      (list (proof-done? ps) (b16-try (lambda () (cmd-qed ps 'a5-c)))
+            (begin (hash-table-set! *started-proofs* ps #t) (b16-try (lambda () (cmd-qed ps 'a5-c)))) (installed-statement 'a5-c))))))
+  '(#t err err #f))
+(check "an undo past the beginning of a step that is taken back: refused as a whole"
+  (lambda () (b16-run (lambda ()
+    (support 'a5-f (b16-01)) (sp (make-wff (b16-01))) (fact 'a5-f)
+    (let* ((m (dg-take-mark (proof-state-dg *ps*))))
+      (undo) (fact 'a5-f) (ass)
+      (let ((n (dg-node-counter (proof-state-dg *ps*))) (i (dg-inference-nodes (proof-state-dg *ps*))) (j *dg-journal*))
+        (list (b16-try (lambda () (dg-rollback! m)))
+              (eqv? n (dg-node-counter (proof-state-dg *ps*))) (eq? i (dg-inference-nodes (proof-state-dg *ps*))) (eq? j *dg-journal*)
+              (proof-done? *ps*)))))))
+  '(err #t #t #t #t))
+;;; The guard of a binder licenses as it is written, not with its redexes contracted.
+(define a5-d '(SEP y_ NN (NOT (= ((VNB-LAMBDA x_ NN 0) 1/2) 0))))      ; NN
+(define a5-d* '(SEP y_ NN (NOT (= 0 0))))                             ; empty
+(define (a5-f d) `((VNB-LAMBDA z_ ,d 5) v_))
+(for-each
+  (lambda (name in)
+    (check (string-append "a contraction under a binder: the contracted guard is no licence (" name ")")
+      (lambda ()
+        (define (g d) `(= ,(in (a5-f d)) 0)) (define h `(= ,(in 5) 0))
+        (list (rcs-chk--verdict 'lambda-beta `((() ,h)) `(() ,(g a5-d*)))
+              (rcs-chk--verdict 'lambda-beta `((() ,h)) `(() ,(g a5-d)))
+              (rcs-chk--verdict 'lambda-beta-hyp `(((,h) (= 1 1))) `((,(g a5-d*)) (= 1 1)))
+              (rcs-chk--verdict 'lambda-beta-hyp `(((,h) (= 1 1))) `((,(g a5-d)) (= 1 1)))))
+      '(refused accepted refused accepted)))
+  '("separation" "union" "lambda" "universal inside a separation")
+  (list (lambda (b) `(SEP v_ ,a5-d (= ,b 5))) (lambda (b) `(BIG-UNION v_ ,a5-d ,b)) (lambda (b) `(VNB-LAMBDA v_ ,a5-d ,b))
+        (lambda (b) `(SEP w_ NN (FORALL v_ (IMPLIES (IN v_ ,a5-d) (= ,b 5)))))))
+(check "the value of a contraction is tested in the spelling in which the argument is licensed"
+  (lambda ()
+    (let* ((b (lambda (x) `(IF (= ,x ,a5-d*) 0 SET))) (asms (list `(IN ,a5-d (POWER NN)) `(IN ,(b a5-d*) SET)))
+           (g `(= ((VNB-LAMBDA x_ (POWER NN) ,(b 'x_)) ,a5-d) SET)) (h `(= ,(b a5-d) SET)))
+      (list (rcs-chk--verdict 'lambda-beta `((,asms ,h)) `(,asms ,g))
+            (rcs-chk--verdict 'lambda-beta `((,asms ,h) (,asms (IN ,(b a5-d) SET))) `(,asms ,g)))))
+  '(refused accepted))
+
+;;; The gate over the library's own Scheme code (2026-12-17): no file writes into kernel data or calls what is
+;;; internal to the kernel, but for the places read and accepted in kernel-write-scan.scm.
+(load (string-append *prover-dir* "kernel-write-scan.scm") *driver-kit-env*)
+(check "no library file writes into kernel data, but for the accepted places"
+  (lambda () (kernel-write-audit *prover-dir* (kws-library-files *prover-dir*))) '())
 
 (display "=== SUMMARY: ")
 (display *pass-count*) (display " passed, ")

@@ -56,6 +56,13 @@
 (notation! 'CC-INF 'kind 'constant 'arity 0
            'english "the point at infinity of the extended complex plane")
 
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(UNION CC (SINGLETON CC-INF)))) (list '= t t))))
+(fact 'cc-is-set)
+(fact 'cc-inf-in-set)
+(rfl)
+(qed 'cc-hat-denotes)
+(definition-witness! 'CC-HAT 'cc-hat-denotes)
 (def-constant 'CC-HAT
   (list 'cc-hat-def
         '(== CC-HAT (UNION CC (SINGLETON CC-INF)))))
@@ -77,6 +84,22 @@
 (notation! 'CC-HAT-OPENS 'kind 'constant 'arity 0
            'english "the open sets of the extended complex plane")
 
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(LIST CC-HAT CC-HAT-OPENS))) (list '= t t))))
+(fact 'cc-is-set)
+(fact 'cc-inf-in-set)
+(dk-have! '(IN CC-HAT SET)
+  (lambda ()
+    (subst (dk-cite! 'cc-hat-def))
+    (dk-cite! 'singleton-is-set 'CC-INF)
+    (dk-have! '(AND (IN CC SET) (IN (SINGLETON CC-INF) SET)) (lambda () (dk-conj-close! (lambda () (dk-ass!)))))
+    (fact 'union-set-closure 'CC '(SINGLETON CC-INF))
+    (dk-ass!)))
+(dk-cite! 'power-set 'CC-HAT)
+(dk-have! '(IN CC-HAT-OPENS SET) (lambda () (subst (dk-cite! 'cc-hat-opens-def)) (dk-sethood! (cadr (dk-goal)))))
+(rfl)
+(qed 'cc-hat-top-denotes)
+(definition-witness! 'CC-HAT-TOP 'cc-hat-top-denotes)
 (declare-instance! 'CC-HAT-TOP 'TOP-SPACE 'cc-hat-top-def
   '(CC-HAT CC-HAT-OPENS))
 (notation! 'CC-HAT-TOP 'kind 'constant 'arity 0
@@ -120,6 +143,26 @@
 (notation! 'LFTS 'kind 'constant 'arity 0
            'english "the set of linear fractional transformations of the extended plane")
 
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(LIST LFTS
+    (VNB-LAMBDA (LIST lfg_ lfh_) (CARTESIAN LFTS LFTS) (COMPOSE lfg_ lfh_))
+    (ID-FUN CC-HAT)
+    (VNB-LAMBDA lfg_ LFTS (INVERSE-BIJ lfg_ CC-HAT CC-HAT))))) (list '= t t))))
+(fact 'cc-is-set)
+(fact 'cc-inf-in-set)
+(dk-have! '(IN CC-HAT SET)
+  (lambda ()
+    (subst (dk-cite! 'cc-hat-def))
+    (dk-cite! 'singleton-is-set 'CC-INF)
+    (dk-have! '(AND (IN CC SET) (IN (SINGLETON CC-INF) SET)) (lambda () (dk-conj-close! (lambda () (dk-ass!)))))
+    (fact 'union-set-closure 'CC '(SINGLETON CC-INF))
+    (dk-ass!)))
+(let ((iff (dk-cite! 'fun-set-iff 'CC-HAT 'CC-HAT)))
+  (dk-have! '(IN (FUN CC-HAT CC-HAT) SET) (lambda () (dk-only! iff '(IN CC-HAT SET)) (prop))))
+(dk-have! '(IN LFTS SET) (lambda () (subst (dk-cite! 'lfts-def)) (dk-sethood! (cadr (dk-goal)))))
+(rfl)
+(qed 'lft-group-denotes)
+(definition-witness! 'LFT-GROUP 'lft-group-denotes)
 (declare-instance! 'LFT-GROUP 'GROUP 'lft-group-def
   '(LFTS
     (VNB-LAMBDA (LIST lfg_ lfh_) (CARTESIAN LFTS LFTS) (COMPOSE lfg_ lfh_))

@@ -920,59 +920,8 @@
             (dk-conj-close! (lambda () (if (dk-asm? (dk-goal)) (ass) (begin (ew x) (dk-conj-close! (lambda () (if (dk-asm? (dk-goal)) (ass) (begin (mac 'converges-to) (dk-conj-close! (lambda () (pb-close!)))))))))))))))))
 (pb-qed! 'complete-step-sequence)
 
-;;; ---- continuity into a topological space, read pointwise ------------------------------------
-(define (fs-hom-def! s t f) (dk-cite! 'is-hom-top-space-def s t f))
-(pb-sp '(s t f x u) '((IS-HOM-TOP-SPACE s t f) (IN x (PTS s)) (IN u (OPENS t)) (IN (f x) u))
-  '(FORSOME v (AND (IN v (OPENS s)) (AND (IN x v) (FORALL q (IMPLIES (IN q v) (IN (f q) u)))))))
-(dk-peel!)
-(dk-iff-fwd! (fs-hom-def! 's 't 'f)) (dk-split-all!)
-(dk-apply! (dk-pick (lambda (h) (and (dk-head-is? h 'FORALL) (dk-contains? h 'PREIMAGE))) "preimages") 'u)
-(let ((P '(PREIMAGE s f u)))
-  (ew P)
-  (dk-conj-close!
-    (lambda ()
-      (cond ((dk-asm? (dk-goal)) (ass))
-            ((dk-head-is? (dk-goal) 'IN)
-             (let ((i (dk-cite! 'preimage-membership 's 'f 'u 'x)))
-               (dk-have! (caddr i) (lambda () (dk-conj-close! (lambda () (pb-close!)))))
-               (dk-iff-bwd! i) (pb-close!)))
-            (#t (let ((q (dk-di-var!))) (dk-iff-fwd! (dk-cite! 'preimage-membership 's 'f 'u q)) (dk-split-all!) (pb-ass!)))))))
-(pb-qed! 'hom-top-space-local)
-
-(pb-sp '(s t f) '((IS-TOP-SPACE s) (IS-TOP-SPACE t) (IN f (FUN (PTS s) (PTS t)))
-                  (FORALL x (IMPLIES (IN x (PTS s)) (FORALL u (IMPLIES (IN u (OPENS t)) (IMPLIES (IN (f x) u)
-                     (FORSOME v (AND (IN v (OPENS s)) (AND (IN x v) (FORALL q (IMPLIES (IN q v) (IN (f q) u)))))))))))
-                  )
-  '(IS-HOM-TOP-SPACE s t f))
-(dk-peel!)
-(dk-project! '(IN (PTS s) SET) 'is-top-space '(IS-TOP-SPACE s))
-(let ((i (fs-hom-def! 's 't 'f)) (loc (dk-pick (lambda (h) (and (dk-head-is? h 'FORALL) (dk-contains? h 'FORSOME) (equal? (caddr (cadr (caddr h))) '(PTS s)))) "local")))
-  (dk-have! (caddr i)
-    (lambda ()
-      (dk-conj-close!
-        (lambda ()
-          (if (dk-asm? (dk-goal)) (ass)
-            (let* ((u (dk-di-var!)) (P (list 'PREIMAGE 's 'f u)))
-              (dk-have! (list 'SUBSET P '(PTS s))
-                (lambda () (mac 'subset-def) (let ((z (dk-di-var!))) (dk-iff-fwd! (dk-cite! 'preimage-membership 's 'f u z)) (dk-split-all!) (pb-ass!))))
-              (dk-have! (list 'FORALL 'p4a_ (list 'IMPLIES (list 'IN 'p4a_ P)
-                          (list 'FORSOME 'w (list 'AND '(IN w (OPENS s)) (list 'AND '(IN p4a_ w) (list 'SUBSET 'w P))))))
-                (lambda ()
-                  (let* ((z (dk-di-var!)) (l (dk-iff-fwd! (dk-cite! 'preimage-membership 's 'f u z))) (l1 (dk-split-all!))
-                         (v (dk-skolem! (pb-chain! (dk-apply! loc z u)) #t)))
-                    (dk-split-all!) (ew v)
-                    (dk-conj-close!
-                      (lambda ()
-                        (if (dk-asm? (dk-goal)) (ass)
-                          (begin (mac 'subset-def)
-                            (let* ((q (dk-di-var!)) (i (dk-cite! 'preimage-membership 's 'f u q)))
-                              (dk-cite! 'top-open-subset 's v) (pb-cite! 'subset-mem-fwd v '(PTS s) q)
-                              (dk-apply! (dk-pick (lambda (h) (and (dk-head-is? h 'FORALL) (dk-contains? h v) (dk-contains? h u))) "v") q)
-                              (dk-have! (caddr i) (lambda () (dk-conj-close! (lambda () (pb-close!)))))
-                              (dk-iff-bwd! i) (pb-close!)))))))))
-              (pb-cite! 'top-open-of-local 's P) (pb-close!)))))))
-  (dk-iff-bwd! i) (pb-close!))
-(pb-qed! 'hom-top-space-of-local)
+;;; hom-top-space-local and hom-top-space-of-local (continuity read at the points) are proved in
+;;; theorem-library/partial-b16-riemann-surfaces.
 
 ;;; ---- closures ---------------------------------------------------------------------------------
 (define (fs-cl-mono! t a b x)            ; x in cl b from x in cl a, (SUBSET a b) in context

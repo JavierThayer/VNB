@@ -320,6 +320,21 @@
 (b12p-qed! 'telescoped-cutoff-sum)
 
 ;;; THE TELESCOPED FAMILY
+;;; F with the universal binder OLD called NEW (the lambdas inside keep their names), so that the point named by `di'
+;;; is not a bound name of the family: an instance would rename it, and the page could not say the new name.
+(define (b12p-rebind f old new)
+  (cond ((not (pair? f)) f)
+        ((and (eq? (car f) 'FORALL) (eq? (cadr f) old)) (list 'FORALL new (subst-free old new (caddr f))))
+        ((eq? (car f) 'FORALL) (list 'FORALL (cadr f) (b12p-rebind (caddr f) old new)))
+        ((eq? (car f) 'IMPLIES) (list 'IMPLIES (cadr f) (b12p-rebind (caddr f) old new)))
+        (#t f)))
+(define (b12p-renamed-then! R body)        ; the two pointwise clauses first, their point called mbz_; then the witness R
+  (let loop ((c (subst-free 'rho R (caddr (dk-goal)))))
+    (if (dk-head-is? c 'AND)
+        (begin (loop (cadr c)) (loop (caddr c)))
+        (let ((h (b12p-rebind c 'mbw_ 'mbz_))) (if (not (equal? c h)) (b12p-have! h body)))))
+  (ew R)
+  (dk-conj-close! body))
 (define (b12p-p-R) (list 'VNB-LAMBDA 'mbj_ 'NN (b12p-p-rho 'mbj_)))
 (b12p-sp '(n u ps) (append b12p-p-hyps (list b12p-p-unit))
   (list 'FORSOME 'rho (list 'AND (list 'IN 'rho (list 'FUN 'NN b12p-p-T))
@@ -352,8 +367,7 @@
                (b12p-pwe! 'd1y_ 'u (b12p-p-rho j) (lambda (y) (list '* (list (b12p-p-prf j) y) (list (list 'ps j) y))) (lambda (y) (val! j y) (b12p-app! (b12p-p-prf j) 'u 'CC y)))
                (b12p-c! 'test-mul-smooth 'n 'u (b12p-p-prf j) (list 'ps j) (b12p-p-rho j)))))
   (b12p-lt! R 'NN b12p-p-T (lambda (j) (tst! j)))
-  (ew R)
-  (dk-conj-close!
+  (b12p-renamed-then! R
     (lambda ()
       (if (dk-asm? (dk-goal)) (ass)
         (let* ((lk (dk-peel!)) (g (dk-goal)) (isn (filter (lambda (a) (and (b12p-op? a 'IN 3) (memq (caddr a) '(NN u)))) lk)))

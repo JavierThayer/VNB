@@ -48,6 +48,28 @@
 ;;; each carries its guard.
 ;;; =======================================================================
 
+;;; The strict order of the ordinals, in front of its first mention (2026-12-16, FACTS-107; it was the
+;;; axiom `ord-lt-iff' of ordinals.scm, now a theorem of theorem-library/set-class-laws.scm).
+(def-predicate 'ORD-LT '(alpha beta)
+  '(AND (ORD-LE alpha beta) (NOT (= alpha beta))))
+(notation! 'ORD-LT 'kind 'predicate 'arity 2 'english "the ordinal $1 is less than $2")
+
+;;; BIJECTION(X, Y): the functions from X to Y that are injective on X and reach every point of Y.
+;;; In front of its first mention (2026-12-16, FACTS-107; it was the axiom `bijection-membership-iff'
+;;; of bijection.scm, now a theorem of theorem-library/set-class-laws.scm).
+(def-functoid 'BIJECTION '(X Y)
+  '(SEP phi (FUN X Y)
+     (AND
+                     (FORALL a
+                       (IMPLIES (IN a X)
+                         (FORALL b
+                           (IMPLIES (IN b X)
+                             (IMPLIES (= (phi a) (phi b)) (= a b))))))
+                     (FORALL w
+                       (IMPLIES (IN w Y)
+                         (FORSOME z
+                           (AND (IN z X) (= (phi z) w))))))))
+
 (def-functoid 'CARD '(a_)
   '(IOTA alpha
      (AND (IN alpha ORD)

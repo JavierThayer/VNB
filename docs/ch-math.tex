@@ -971,8 +971,11 @@ $f(a_1, \ldots, a_n)$ its value as the unary application to the tuple
 $[a_1, \ldots, a_n]$ (Section~\ref{sec:apply-tupling}).
 
 The base library itself, in \texttt{library.scm}, also holds
-\texttt{fun-domain-apply-def}, \texttt{fun-domain-extensionality},
-\texttt{fun-codomain-iff} and \texttt{choice-axiom}.  The ordinal axioms,
+\texttt{fun-domain-apply-def}, \texttt{fun-codomain-iff} and
+\texttt{choice-axiom}.  Function extensionality,
+\texttt{fun-domain-extensionality}, is a theorem
+(\texttt{theorem-library/fun-ext-from-graph.scm}), proved from
+\texttt{fun-no-junk} and \texttt{class-extensionality}.  The ordinal axioms,
 \texttt{nn-subset-ord} among them, are in
 \texttt{structure-library/ordinals.scm} (Section~\ref{sec:ordinals}); they
 carry provenance \texttt{primitive} as well.
@@ -2081,10 +2084,8 @@ $\mathtt{mat}(n, n, \mathtt{carr}(R))$.
 
 \subsection{\texttt{det}: the defining recursion}
 
-Two axioms, installed by \texttt{def-constant}
-(\texttt{structure-library/determinant.scm}) with provenance
-\emph{definitional}\index{stamp!definitional}, so they carry no warrant
-and owe no proof debt:
+The determinant is computed by two equations, \texttt{det-zero} and
+\texttt{det-cofactor}:
 
 \begin{align*}
 \mathtt{det\text{-}zero}: &\quad \mathtt{det}(R, 0, A) \simeq \mathtt{one}(R) \\
@@ -2106,18 +2107,24 @@ $\mathtt{neg}(R)(\mathtt{one}(R))$.  The $0 \times 0$ case is the empty
 product, $\mathtt{one}(R)$, and the $1 \times 1$ case falls out of the
 recursion: $\mathtt{det}(R,1,A) = \mathtt{entry}(A,1,1)$.
 
-The axioms are hand-stated rather than emitted by
-\texttt{def-by-nn-recursion} because the matrix \emph{shrinks} in the
-recursive call---to its own minor---so the size is not a fixed recursion
-parameter.  Their consistency rests on $\mathtt{det}$ being well defined
-by this recursion, which is the projection of the legitimate
-size-indexed recursion $\mathtt{mat}(n,n) \to \mathtt{carr}$.
+They are theorems (\texttt{theorem-library/det-equations.scm}).  The matrix
+\emph{shrinks} in the recursive call, to its own minor, so the recursion
+runs on functions: $\mathtt{det\text{-}fn}(R, n)$ is a function on
+$\mathtt{mat}(n, n, \mathtt{carr}(R))$, defined by
+\texttt{def-by-nn-recursion} with the one parameter $R$.  The definition of
+the determinant (\texttt{det-def}, \texttt{structure-library/determinant.scm})
+reads the value off it:
+\[
+  \mathtt{det}(R, n, A) \;\simeq\;
+  \mathbf{if}\; n = 0 \;\mathbf{then}\; \mathtt{one}(R)
+  \;\mathbf{else}\; \mathtt{det\text{-}fn}(R, n)(A).
+\]
 
 \subsection{Properties}
 
 \begin{remark}
 The statements in this subsection are theorems of the library
-(\texttt{det-in-carrier} in \texttt{rake-mat-typing.scm}; \texttt{det-1x1},
+(\texttt{det-in-carrier} in \texttt{det-equations.scm}; \texttt{det-1x1},
 \texttt{det-2x2}, \texttt{det-identity} in \texttt{rake-det-small.scm};
 \texttt{det-alternating-rows} and \texttt{det-expand-row} in \texttt{det-rows.scm};
 \texttt{det-multiplicative} in \texttt{det-multiplicative.scm};

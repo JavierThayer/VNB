@@ -167,7 +167,7 @@
 (define *structure-decl-table* (make-equal-hash-table))
 
 (define (record-structure-declaration! name clauses)
-  (hash-table-set! *structure-decl-table* name clauses))
+  (table-set! *structure-decl-table* name clauses))
 
 (define (structure-declaration name)
   (hash-table-ref/default *structure-decl-table* name #f))
@@ -322,19 +322,19 @@
   (let ((prev (hash-table-ref/default *accessor-index* name #f)))
     (cond
       ((not prev)
-       (hash-table-set! *accessor-index* name (cons k struct))
+       (table-set! *accessor-index* name (cons k struct))
        (not (accessor-ambiguous? name)))
       ((= (car prev) k)                    ; same slot: consistent, keep it
        (not (accessor-ambiguous? name)))
       (else
        (let ((hits (hash-table-ref/default *ambiguous-accessors* name '())))
-         (hash-table-set! *ambiguous-accessors* name
+         (table-set! *ambiguous-accessors* name
            (cons (cons struct k)
                  (if (null? hits)
                      (list (cons (cdr prev) (car prev)))
                      hits))))
        ;; the installed rewrite is wrong for at least one of the claimants
-       (hash-table-delete! *macete-table* name)
+       (table-delete! *macete-table* name)
        #f))))
 
 ;;; ONE NAME, ONE SLOT, REFUSED AT THE DOOR (the user, 2026-11-05).  An accessor
@@ -350,7 +350,7 @@
     ;; def-structure-from-clauses recorded the declaration verbatim before
     ;; expanding it; a refused NEW structure must leave no trace in the browser.
     (if (not (lookup-structure name))
-        (hash-table-delete! *structure-decl-table* name))
+        (table-delete! *structure-decl-table* name))
     (error msg))
   (let loop ((rest slots) (k 1) (seen '()))
     (unless (null? rest)
@@ -388,6 +388,7 @@
 ;;; both HARD gates in load.scm: an accessor name may denote only one slot, and
 ;;; may be applied only to a structure that has it.  A wrong one cannot load.
 (define (install-accessor-macete! accessor-name k)
+  (license-mark! accessor-name 'definitional #f)             ; a rewrite rule, no statement
   (register-provenance! accessor-name 'definitional)
   (install-macete! accessor-name
     (make-elementary-macete
@@ -479,16 +480,21 @@
 ;;; EUCLIDEAN-RING, not the RING shape it was declared with); the point is that
 ;;; forgetting one can no longer LOSE it.
 (define (declare-instance! name struct def-axiom tuple)
-  (let ((slots (structure-accessor-names struct)))
+  (let* ((shape (declared-structure-shape struct 'class)) (slots (and shape (structure-slot-names shape))))
     (if (not slots)
         (error "declare-instance!: unknown structure" struct))
     (if (not (= (length slots) (length tuple)))
         (error "declare-instance!: tuple length does not match the shape of"
                struct (list 'got (length tuple) 'want (length slots))))
+    (for-each (lambda (acc)                          ; before anything is written (2026-12-15)
+                (let ((mname (symbol-append name '@ acc)))
+                  (if (or (hash-table-ref/default *macete-table* mname #f) (installed-statement mname))
+                      (error "declare-instance!: macete name already taken" mname))))
+              slots)
     (def-constant name (list def-axiom `(= ,name (LIST ,@tuple))))
     (register-definitional-structure! name struct)
     (let ((prov (provenance-of def-axiom)))
-      (hash-table-set! *structure-instances* name
+      (table-set! *structure-instances* name
         (cons struct
               (let loop ((accs slots) (vals tuple) (k 1) (acc '()))
                 (if (null? accs)
@@ -507,6 +513,8 @@
                       ;; transport! (transport.scm) needs to cite it as one.
                       ;; `==' (not `='): the slot value is unconditionally that
                       ;; term, so no definedness obligation is owed.
+                      (if (eq? prov 'definitional)
+                          (license-mark! mname 'definitional `(== (,(car accs) ,name) ,(car vals))))
                       (fluid-let ((*current-provenance* prov))
                         (install-theorem! mname
                           `(== (,(car accs) ,name) ,(car vals))))
@@ -522,6 +530,8 @@
     ((and (symbol? expr) (member expr all-accessors))
      `(,expr ,ivar))
     ((pair? expr)
+     (if (assq ivar (formula-binder-names expr))       ; (SEP s A .. ACC ..) would read (ACC s) at the bound s
+         (error "expand-accessors: a binder has the name of the instance variable; rename it" ivar expr))
      (cons (expand-accessors (car expr) all-accessors ivar)
            (expand-accessors (cdr expr) all-accessors ivar)))
     (else expr)))
@@ -746,12 +756,95 @@
                    'noun phrase 'article (structure--article-for phrase))
         (set! *derived-structure-nouns* (cons is-name *derived-structure-nouns*))))))
 
+;;; The check of a structure: its name, its predicate, its defining axiom (2026-12-15).
+;;; WHAT DECLARE-STRUCTURE DECLARED (2026-12-16).  symbol -> #(role structure shape parent), one entry for
+;;; the predicate IS-X (role `predicate') and one for the class X (role `class').  Written by
+;;; def-structure and def-substructure alone, after the definitions of both symbols are installed;
+;;; the parent of a refinement is the one its definition names, and its shape is the parent's.  The
+;;; kernel, the checkers and the commands below read it.  *definitional-structure-table* is for the
+;;; browser: it holds instances too, and a file may write it.
+(define *declared-structures* (make-strong-eqv-hash-table))
+(define (declared-structure-entry sym role)
+  (let ((e (and (symbol? sym) (hash-table-ref/default *declared-structures* sym #f))))
+    (and e (eq? (vector-ref e 0) role) e)))       ; (what a proof rests on here: cert--vocabulary, certificates.scm)
+(define (declared-structure-shape sym role)               ; -> structure-def, or #f
+  (let ((e (declared-structure-entry sym role))) (and e (vector-ref e 2))))
+(define (declared-structure-of-predicate sym)             ; IS-X -> X, or #f
+  (let ((e (declared-structure-entry sym 'predicate))) (and e (vector-ref e 1))))
+(define (record-declared-structure! name is-name shape parent)
+  (table-set! *declared-structures* is-name (vector 'predicate name shape parent))
+  (table-set! *declared-structures* name (vector 'class name shape parent)))
+
+(define (structure--check! name is-axiom ivar slot-names)
+  (let ((is-name (symbol-append 'IS- name)))
+    ;; NAME is a class, { s | IS-NAME(s) }.  NBG has it when no binder of the laws ranges over proper
+    ;; classes; the commands refuse such a comprehension everywhere else (2026-12-16).
+    (let ((bad (pi--comp-unconfined-binder (definition-body (cdr is-axiom)))))
+      (if bad
+          (definition-fault! "declare-structure" name
+            (string-append "has a law with a binder not confined to sets, " (pi--offender-description bad)
+                           "; then there need be no class " (write-to-string name)
+                           ".  Let the law speak of sets, or define a predicate with def-predicate."))))
+    (check-definition! "declare-structure" (list name is-name)
+      (list is-axiom
+            (cons (symbol-append name '-class) `(FORALL ,ivar (IFF (IN ,ivar ,name) (,is-name ,ivar)))))
+      slot-names
+      'class-axiom)))
+
+;;; THE ARROWS (2026-12-16).  IS-HOM-NAME is a definition like any other: one statement, under a new
+;;; name, checked before anything is written.  A structure whose arrows are not the maps that preserve
+;;; its slots says so in its declaration, with the clause (own-hom); then no definition is generated and
+;;; `declare-hom!' gives the one there is.  Before, declare-hom! REPLACED the generated definition, and
+;;; a theorem proved from the first stayed beside the second.
+(define *structure-own-hom* (make-equal-hash-table))     ; structure -> #t
+(define (structure-own-hom? name) (hash-table-ref/default *structure-own-hom* name #f))
+
+(define (structure--check-hom! name slot-names build)    ; BUILD -> hom, args, axiom
+  (call-with-values build
+    (lambda (hom args axiom)
+      (check-definition! "declare-structure" (list hom) (list (cons (symbol-append hom '-def) axiom))
+                         (cons* name (symbol-append 'IS- name) slot-names)
+                         #f)
+      (structure--check-hom-set! name))))
+
+(define (structure--check-hom-set! name)
+  (let* ((hs (structure-hom-set-name name)) (used (symbol-in-use hs)))
+    (if (and used (not (hash-table-ref/default *functoid-registry* hs #f)))    ; a reload is def-functoid's matter
+        (definition-fault! "declare-structure" hs
+          (string-append "is already in use, by `" (write-to-string used) "'; the set of arrows needs a new name")))))
+
 (define (def-structure name slots axiom-names #!optional laws ivar0)
   (def-structure--refuse-slot-clash! name slots)
+  ;; 2026-12-15: everything that can be refused is refused before the first write.
+  (begin
+    (begin
+      (for-each refuse-bound-name! (cons* name (symbol-append 'IS- name) (map car slots)))
+      (for-each (lambda (s)                 ; a slot may be shared with another structure, no more
+                  (if (and (constant-symbol? (car s))
+                           (not (eq? (hash-table-ref/default *constant-registry* (car s) #f) 'accessor)))
+                      (definition-fault! "declare-structure" (car s)
+                        "is already a constant that is not an accessor; a slot needs another name"))
+                  (if (installed-statement (car s))         ; it would take the mark of the slot (2026-12-16)
+                      (definition-fault! "declare-structure" (car s)
+                        "already names an installed statement; a slot needs another name")))
+                slots)
+      (let ((old (lookup-structure name)))        ; given again: the same slots, of the same kinds
+        (if (and old (not (equal? (structure-def-slots old) slots)))
+            (definition-fault! "declare-structure" name
+              "is already declared, with other slots; what was proved of it was proved of those")))
+      (structure--check! name
+        (cons (symbol-append 'IS- name)
+              (build-is-axiom name slots axiom-names
+                              (if (default-object? laws) '() laws)
+                              (if (default-object? ivar0) 's ivar0)))
+        's (map car slots))
+      ;; ... the generated arrows too (2026-12-16): IS-HOM-NAME and HOM-NAME are new names
+      (if (not (structure-own-hom? name))
+          (structure--check-hom! name (map car slots) (lambda () (build-hom-axiom name slots))))))
   (fluid-let ((*current-provenance* 'definitional))
    (let* ((source (safe-load-pathname))   ; #f when not in a load context (also at the REPL)
          (sd (%make-structure-def name slots axiom-names source)))
-    (hash-table-set! *structure-table* name sd)
+    (table-set! *structure-table* name sd)
     ;; Walk slots in declaration order: each slot's position is its accessor
     ;; index, regardless of whether it's a carrier, op, or constant.
     (let loop ((rest slots) (k 1))
@@ -787,9 +880,11 @@
       (declare-structure-noun! is-name name))
     ;; the MORPHISMS of this species, read off the same slot list (see
     ;; build-hom-axiom).  Objects without morphisms are not a category.
-    (install-hom-axiom! name slots)
-    ;; ... and their HOM-SET, HOM-NAME(a, b), when there is one carrier
-    (install-hom-set! name)
+    (if (not (structure-own-hom? name))
+        (begin
+          (install-hom-axiom! name slots)
+          ;; ... and their HOM-SET, HOM-NAME(a, b), when there is one carrier
+          (install-hom-set! name)))
     ;; Associated class: NAME itself is the proper class
     ;;   { s | IS-NAME(s) }.  Letting NAME (and not just IS-NAME) name
     ;;   the class makes bounded quantification natural:
@@ -799,7 +894,8 @@
     (let ((is-name           (symbol-append 'IS- name))
           (class-axiom-name  (symbol-append name '-class)))
       (add-axiom! *library* class-axiom-name
-        `(FORALL s (IFF (IN s ,name) (,is-name s)))))
+        `(FORALL s (IFF (IN s ,name) (,is-name s))))
+      (record-declared-structure! name is-name sd #f))
     (isx-set--declared! name)
     name)))
 
@@ -817,7 +913,7 @@
 (define *isx-set-hook* #f)
 (define (isx-set--declared! name)
   (if *isx-set-hook*
-      (*isx-set-hook* name)
+      (after-command! (lambda () (*isx-set-hook* name)))
       (set! *isx-set-pending* (append *isx-set-pending* (list name)))))
 
 ;;; -----------------------------------------------------------------------
@@ -912,32 +1008,46 @@
 ;;;
 ;;; parses and expands to exactly the S-expression it replaces (the typed-binder
 ;;; sugar `[a in carr(s), b in carr(s)]' expands the same way make-wff expands it).
-(define (structure--law->formula l)
-  (if (string? l)
-      (expand-destructuring-quantifiers (parse-string l))
-      l))
+(define (structure--law->formula l) (surface->expression "declare-structure" 'law l))
 
 (define (def-substructure name parent laws0 #!optional ivar0)
   (let* ((laws      (map structure--law->formula laws0))
          (ivar      (if (default-object? ivar0) 's ivar0))
          (is-name   (symbol-append 'IS- name))
          (is-parent (symbol-append 'IS- parent))
+         (shape     (or (declared-structure-shape parent 'class)
+                        (error (string-append "declare-structure " (symbol->string name) ": (same-shape-as "
+                                              (write-to-string parent) ") does not name a declared structure"))))
          (def-name  (symbol-append 'is- name '-def))
          ;; IS-NAME(s) <=> IS-PARENT(s) and <laws>.  The parent FIRST and
          ;; LITERAL: subtype-laws.scm unfolds this and reads it straight off.
          (rhs       (conjuncts->and (cons `(,is-parent ,ivar) laws))))
+    (begin                      ; before anything is written (2026-12-15)
+      (begin
+        (refuse-bound-name! name) (refuse-bound-name! is-name)
+        (structure--check! name (cons def-name `(FORALL ,ivar (IFF (,is-name ,ivar) ,rhs))) ivar '())
+        (if (and (not (structure-own-hom? name)) (structure-own-hom? parent)
+                 (not (constant-symbol? (structure-hom-name parent))))
+            (error (string-append "declare-structure " (symbol->string name) ": its parent `" (symbol->string parent)
+                                  "' was declared with (own-hom) and has no arrows, so none can be made for this one.  Put the"
+                                  " clause (own-hom) in this declaration too, or declare the parent's arrows first (declare-hom!).")))
+        (if (and (not (structure-own-hom? name)) (find-shape-structure parent))
+            (structure--check-hom! name '() (lambda () (build-refinement-hom-axiom name parent))))))
     (fluid-let ((*current-provenance* 'definitional))
       (add-axiom! *library* def-name
         `(FORALL ,ivar (IFF (,is-name ,ivar) ,rhs)))
       ;; the associated proper class, exactly as def-structure installs one
       (add-axiom! *library* (symbol-append name '-class)
         `(FORALL ,ivar (IFF (IN ,ivar ,name) (,is-name ,ivar)))))
+    (record-declared-structure! name is-name shape parent)
     (register-definitional-structure! name parent)
     (register-operator! is-name 'predicate (list ivar))
     (declare-structure-noun! is-name name)   ; "s is a commutative ring"
     ;; a hom of X's is a hom of PARENTs between X's -- same shape, same maps
-    (install-refinement-hom-axiom! name parent)
-    (install-hom-set! name)                  ; HOM-NAME(a, b), see install-hom-set!
+    (if (not (structure-own-hom? name))
+        (begin
+          (install-refinement-hom-axiom! name parent)
+          (install-hom-set! name)))          ; HOM-NAME(a, b), see install-hom-set!
     (isx-set--declared! name)                ; is-NAME-is-set, from the parent's (W1I)
     name))
 
@@ -948,6 +1058,8 @@
   ;; A (same-shape-as PARENT) clause makes this a REFINEMENT, not a shape: it
   ;; inherits the parent's slots and accessors and adds laws.  See
   ;; def-substructure above for why it must not emit a shape clause of its own.
+  (for-each (lambda (c) (if (and (pair? c) (eq? (car c) 'law)) (structure--law->formula (cadr c))))
+            clauses)                                   ; a law that does not parse, before any write
   ;; Keep the clauses as written: they, not the expansion, are what the
   ;; browser and describe-structure show (see *structure-decl-table*).
   (record-structure-declaration! name clauses)
@@ -962,8 +1074,10 @@
                                 clauses))
          (has-law   (find-first (lambda (c) (and (pair? c) (eq? (car c) 'law))) clauses))
          (ivar      (if iv-clause (cadr iv-clause) 's))
-         (clauses   (filter (lambda (c) (not (and (pair? c) (eq? (car c) 'instance-var))))
+         (own-hom   (and (member '(own-hom) clauses) #t))
+         (clauses   (filter (lambda (c) (not (and (pair? c) (memq (car c) '(instance-var own-hom)))))
                             clauses)))
+    (table-set! *structure-own-hom* name own-hom)
     (when (and has-law (not iv-clause))
       (error (string-append
               "declare-structure " (symbol->string name)
@@ -1118,7 +1232,6 @@
 ;; unfolding bodies.  def-functor functoids are recorded here too, but the
 ;; catalog writer filters them out via lookup-view-as (they have their own
 ;; STRUCTURE-INDEX section).
-(define *functoid-registry* (make-equal-hash-table))
 
 (define (def-functoid name params body)
   ;; A functoid is a DEFINITION: its unfold macete rewrites the defined symbol
@@ -1133,14 +1246,35 @@
   ;; defined object with no parameters is a `def-constant'.
   (if (null? params)
       (error "def-functoid: empty parameter list -- use def-constant for" name))
+  (set! body (surface->expression "def-functoid" name body))
   (fluid-let ((*current-provenance* 'definitional))
-    (let* ((pvars (if (pair? params) params (list params))))
+    (let* ((pvars (if (pair? params) params (list params)))
+           (wrapped (fold-right (lambda (p b) (list 'FORALL p b)) body pvars)))
+      ;; KREPAIR (2026-12-15): no binder of the body may be named like a constant, and the
+      ;; symbols free in the body outside the parameters are constants from now on.
+      ;; A parameter named like a constant is refused when the body applies it: there the head
+      ;; is the constant.  (In argument position it is an ordinary parameter: GAUSS-PHI's sigma.)
+      (let* ((p (find-first (lambda (p) (and (constant-symbol? p) (applied-free? p body))) pvars))
+             (b (if p (bound-constant-message p wrapped)
+                    (bound-name-fault (fold-right (lambda (p b) (if (constant-symbol? p) b (list 'FORALL p b))) body pvars)
+                                      (list name)))))
+        (if b (error (string-append "def-functoid: `" (symbol->string name) "' is refused.  " b))))
+      (refuse-bound-name! name)
+      (let ((old (hash-table-ref/default *functoid-registry* name #f)))
+        (if (not (and old (equal? (car old) pvars) (equal? (cadr old) body)))    ; a reloaded file
+            (check-definition! "def-functoid" (list name)
+              (list (cons name (fold-right (lambda (p b) (list 'FORALL p b))
+                                           (list '== (cons name pvars) body) pvars)))
+              '() #f)))
+      (note-installed-free-symbols! name wrapped)
+      (note-installed-binders! name wrapped)      ; parameters and bound names (2026-12-15)
+      (note-mentioned-symbols! name wrapped)
       (install-macete! name
         (make-elementary-macete pvars '() (cons name pvars) body name))
       (register-provenance! name *current-provenance*)
       (register-constant! name 'functoid)
       (register-operator! name 'functoid pvars)     ; the ONE table (operators.scm)
-      (hash-table-set! *functoid-registry* name
+      (table-set! *functoid-registry* name
         (list pvars body (safe-load-pathname)))
       name)))
 
@@ -1160,13 +1294,16 @@
 ;;;   (def-predicate 'IS-CAUCHY-SEQ '(PTS f) '(AND ... ))
 
 (define (def-predicate pred-name params body)
-  (register-operator! pred-name 'predicate params)   ; the ONE table (operators.scm)
+  (set! body (surface->expression "def-predicate" pred-name body))
   (fluid-let ((*current-provenance* 'definitional))
    (let* ((app     `(,pred-name ,@params))
          (iff     `(IFF ,app ,body))
          (formula (fold-right (lambda (p f) `(FORALL ,p ,f)) iff params)))
-    (add-definition! *library* pred-name
-      (list (cons pred-name formula))))))
+    (refuse-bound-name! pred-name)                   ; before anything is written (2026-12-15)
+    (check-definition! "def-predicate" (list pred-name) (list (cons pred-name formula)) '() #f)
+    (register-operator! pred-name 'predicate params)   ; the ONE table (operators.scm)
+    (library--add-definition! *library* pred-name
+      (list (cons pred-name formula)) 'checked))))     ; not asked again: the name is registered now
 
 ;;; -----------------------------------------------------------------------
 ;;; specialize-structure
@@ -1291,7 +1428,8 @@
 (define *view-companion-view* (make-equal-hash-table))
 
 ;;; Replace `(tgt-slot (view-name r-sym))` with `(src-comp r-sym)` throughout
-;;; expr, using slot->comp alist.  Walks the full cons tree; safe on atoms.
+;;; expr, using slot->comp alist.  It goes from a term to its parts, so two arguments that stand side by
+;;; side are not taken for a term, and it does not go under a binder that binds r-sym again (2026-12-17).
 (define (view-as-reduce-accessors expr view-name slot->comp r-sym)
   (cond
     ((and (pair? expr)
@@ -1302,10 +1440,19 @@
           (eq? (cadr (cadr expr)) r-sym)
           (assq (car expr) slot->comp))
      (view-as-comp-at (cdr (assq (car expr) slot->comp)) r-sym))
-    ((pair? expr)
-     (cons (view-as-reduce-accessors (car expr) view-name slot->comp r-sym)
-           (view-as-reduce-accessors (cdr expr) view-name slot->comp r-sym)))
+    ((and (pair? expr) (memq (car expr) '(FORALL FORSOME IOTA COMP SEP BIG-UNION VNB-LAMBDA)) (pair? (cdr expr)) (formula-mentions? r-sym (cadr expr)))
+     expr)
+    ((and (pair? expr) (list? expr))
+     (map (lambda (e) (view-as-reduce-accessors e view-name slot->comp r-sym)) expr))
     (else expr)))
+
+(declare-binder-walker! 'view-as-reduce-accessors '(FORALL FORSOME IOTA COMP SEP BIG-UNION VNB-LAMBDA))
+
+;;; A variable for a companion of FORMULA: no symbol of the formula, free or bound, and no constant.
+(define (view-as-new-variable formula)
+  (let loop ((k 1))
+    (let ((v (string->symbol (string-append "r" (number->string k) "_"))))
+      (if (or (constant-symbol? v) (formula-mentions? v formula)) (loop (+ k 1)) v))))
 
 ;;; Specialize every theorem  (FORALL s (IMPLIES (IS-TARGET s) P[s]))
 ;;; via the view, installing  (FORALL r (IMPLIES (IS-SOURCE r) P[(NAME r)]))
@@ -1327,8 +1474,57 @@
 (define (view-specialized-source name)
   (hash-table-ref/default *view-specialized-source* name #f))
 
+;;; NO COMPANION BEFORE THE TYPING (2026-12-16).  P(NAME r) follows from a theorem  IS-TGT(s) => P(s)
+;;; only through  IS-SRC(r) => IS-TGT(NAME r).  Until that typing is a theorem (view--discharged?) a
+;;; companion would be an axiom that no bill names, so the request WAITS here: view -> list of
+;;; (THEOREM . N), newest first, N the number of views declared when it was made.
+;;; `view-typing-installed!' serves the list, and hands each new companion to the views numbered N
+;;; and later, which would have found it at their declaration.  The reversed form (-rev) of a companion is not
+;;; handed on: its statement stands under the name of the companion itself.
+(define *view-waiting* (make-equal-hash-table))
+
+(define (view--wait! view-name only-name from)           ; FROM: the first view it is to be handed to, or #f : all later ones
+  (let* ((is-tgt (symbol-append 'IS- (view-as-target-struct (lookup-view-as view-name))))
+         (n      (or from (length *view-as-order*)))
+         (old    (hash-table-ref/default *view-waiting* view-name '()))
+         (new    (filter (lambda (t) (and (generic-for-struct? (hash-table-ref/default *theorem-table* t #f) is-tgt)
+                                          (not (assq t old))))
+                         (if only-name (list only-name) (hash-table-keys *theorem-table*)))))
+    (table-set! *view-waiting* view-name (append (map (lambda (t) (cons t n)) new) old))
+    (display ";; def-functor ") (display view-name) (display ": ") (display (length new))
+    (display " theorems wait for the typing  ") (display (view-typing-name view-name)) (newline)
+    0))
+
+(define (view--serve-waiting! v)
+  (let ((entries (reverse (hash-table-ref/default *view-waiting* v '()))))
+    ;; the list stays: a file that is loaded again (a fallback) proves the typing again, and the
+    ;; companions that were retracted with it are made again; one that is installed is left alone
+    (for-each (lambda (e)
+                (if (hash-table-ref/default *theorem-table* (car e) #f)
+                    (begin (view-as-auto-specialize! v (car e))
+                           (for-each (lambda (c) (view--transport! c (cdr e))) (reverse *view-as-last-minted*)))))
+              entries)))
+
+(define (view--transport! thm k)          ; THM onto the views numbered K and later, and on from there
+  (let ((f (hash-table-ref/default *theorem-table* thm #f)))
+    (let loop ((ws (if (< k (length *view-as-order*)) (list-tail *view-as-order* k) '())) (j k))
+      (if (pair? ws)
+          (begin
+            (if (and f (generic-for-struct? f (symbol-append 'IS- (view-as-target-struct (lookup-view-as (car ws))))))
+                (begin (view-as-auto-specialize! (car ws) thm (+ j 1))
+                       (for-each (lambda (c) (view--transport! c (+ j 1))) (reverse *view-as-last-minted*))))
+            (loop (cdr ws) (+ j 1)))))))
+
 (define *view-as-last-minted* '())     ; companions minted by the latest call, newest first
-(define (view-as-auto-specialize! view-name #!optional only-name)
+(define (view-as-auto-specialize! view-name #!optional only-name from)
+  (if (not (lookup-view-as view-name))
+      (error "view-as-auto-specialize!: unknown view" view-name))
+  (set! *view-as-last-minted* '())
+  (if (view--discharged? view-name)
+      (if (default-object? only-name) (view--specialize! view-name) (view--specialize! view-name only-name))
+      (view--wait! view-name (if (default-object? only-name) #f only-name) (if (default-object? from) #f from))))
+
+(define (view--specialize! view-name #!optional only-name)
   (fluid-let ((*current-provenance* 'definitional))
    (let* ((v          (or (lookup-view-as view-name)
                          (error "view-as-auto-specialize!: unknown view"
@@ -1341,7 +1537,6 @@
          (suffix     (string->symbol
                       (string-append "-"
                        (string-downcase (symbol->string view-name)))))
-         (r-sym      'r)
          (count      (begin (set! *view-as-last-minted* '()) 0))
          (all        (if (default-object? only-name)
                          (hash-table->alist *theorem-table*)
@@ -1357,16 +1552,31 @@
                (formula  (cdr entry))
                (match    (generic-for-struct? formula is-tgt)))
           (when match
+            ;; Made with a variable that occurs nowhere in the theorem, and only then renamed to r by
+            ;; the ordinary substitution (2026-12-17).  Made with r itself, a theorem that binds its main
+            ;; variable again and r below it gave a false companion (agent W).
             (let* ((s         (car match))
                    (p-body    (cdr match))
+                   (r-sym     (view-as-new-variable formula))
                    (p-sub     (subst-free s `(,view-name ,r-sym) p-body))
                    (p-reduced (view-as-reduce-accessors
                                 p-sub view-name slot->comp r-sym))
-                   (new-formula
+                   (made
                     `(FORALL ,r-sym
                        (IMPLIES (,is-src ,r-sym) ,p-reduced)))
+                   (new-formula
+                    `(FORALL r
+                       (IMPLIES (,is-src r) ,(subst-free r-sym 'r p-reduced))))
                    (new-name (symbol-append thm-name suffix)))
               (unless (hash-table-ref/default *theorem-table* new-name #f)
+                ;; made by substitution, and checked like any statement (2026-12-16)
+                (let ((why (or (and (not (alpha-equiv? made new-formula)) "its variable cannot be named r")
+                               (statement-fault new-formula '())
+                               (and (any (lambda (v) (not (constant-symbol? v))) (free-vars new-formula)) "it has a free variable"))))
+                  (if why (error (string-append "view `" (write-to-string view-name) "': no companion of `"
+                                                (write-to-string thm-name) "'.  ")
+                                 why)))
+                (license-mark! new-name 'definitional new-formula)     ; the view's typing is a theorem
                 (add-axiom! *library* new-name new-formula)
                 ;; Record where this companion came from.  It is stamped
                 ;; `definitional' (the fluid-let above) because the TRANSPORT is
@@ -1374,8 +1584,8 @@
                 ;; as thm-name.  Without this table, citing an asserted structure
                 ;; law through its view companion would report zero debt; see
                 ;; debt-of in proof-debt.scm.
-                (hash-table-set! *view-specialized-source* new-name thm-name)
-                (hash-table-set! *view-companion-view* new-name view-name)
+                (table-set! *view-specialized-source* new-name thm-name)
+                (table-set! *view-companion-view* new-name view-name)
                 (set! *view-as-last-minted* (cons new-name *view-as-last-minted*))
                 (set! count (+ count 1)))))))
       all)
@@ -1394,7 +1604,8 @@
 ;;; (COMMUTATIVE-RING, EUCLIDEAN-RING, …) declare no slots of their own, so a
 ;;; view-as FROM a refinement uses its ancestor's slots.
 (define (find-shape-structure name)
-  (or (lookup-structure name)
+  (or (declared-structure-shape name 'class)              ; the rest is for names that are no structure
+      (lookup-structure name)
       (let ((dsd (lookup-definitional-structure name)))
         (and dsd (find-shape-structure
                   (definitional-structure-parent dsd))))))
@@ -1406,8 +1617,8 @@
     (error "def-functor: MODE is 'generic or 'deferred" name mode))
   ;; Validation — source/target may be shape OR definitional structures;
   ;; in the latter case we walk up to the ancestor shape for the slot list.
-  (let ((src-def (find-shape-structure source-struct))
-        (tgt-def (find-shape-structure target-struct)))
+  (let ((src-def (declared-structure-shape source-struct 'class))
+        (tgt-def (declared-structure-shape target-struct 'class)))
     (unless src-def
       (error "def-functor: unknown source structure" source-struct))
     (unless tgt-def
@@ -1429,8 +1640,14 @@
                            'source-struct: source-struct
                            'source-slots: src-slots)))
                 source-comps)))
+  ;; A view given again (a file loaded again) is the same view: what was proved of it was proved of
+  ;; these structures and components (2026-12-16).
+  (let ((old (lookup-view-as name)))
+    (if (and old (not (and (eq? (view-as-source-struct old) source-struct) (eq? (view-as-target-struct old) target-struct)
+                           (equal? (view-as-source-comps old) source-comps) (equal? (view-as-target-comps old) target-comps))))
+        (definition-fault! "def-functor" name "is already a view, of other structures or components; choose a new name")))
   ;; Record the view.
-  (hash-table-set! *view-as-table* name
+  (table-set! *view-as-table* name
     (%make-view-as name source-struct source-comps target-struct target-comps
                    (safe-load-pathname)))
   (if (not (memq name *view-as-order*))
@@ -1439,7 +1656,7 @@
   (def-functoid name '(r)
     `(LIST ,@(map (lambda (c) (view-as-comp-at c 'r)) source-comps)))
   ;; The typing OBLIGATION, posted, not installed (D8): see the header above.
-  (hash-table-set! *view-obligations* name
+  (table-set! *view-obligations* name
     (list (view-typing-name name) (view-typing-statement name) mode))
   ;; Auto-specialize target theorems.
   (view-as-auto-specialize! name)
@@ -1500,16 +1717,10 @@
   (let ((thm (view-typing-name v)) (k (view-as-index v)))
     (if (not (hash-table-ref/default *theorem-table* thm #f))
         (error "view-typing-installed!: the typing theorem is not installed" thm))
-    (let replay ((thm thm) (k k))
-      (let ((f (hash-table-ref/default *theorem-table* thm #f)))
-        (let loop ((ws (list-tail *view-as-order* (+ k 1))) (j (+ k 1)))
-          (if (pair? ws)
-              (let* ((w (car ws)) (wd (lookup-view-as w)))
-                (if (and f (generic-for-struct? f (symbol-append 'IS- (view-as-target-struct wd))))
-                    (begin
-                      (view-as-auto-specialize! w thm)
-                      (for-each (lambda (c) (replay c j)) (reverse *view-as-last-minted*))))
-                (loop (cdr ws) (+ j 1)))))))
+    (if (not (view--discharged? v))
+        (error "view-typing-installed!: the typing is not a proved theorem with the statement of the obligation" thm))
+    (view--serve-waiting! v)                  ; what waited for this typing (2026-12-16)
+    (view--transport! thm (+ k 1))
     thm))
 
 ;;; An obligation is DISCHARGED when a theorem of the typing name is installed,
@@ -1619,7 +1830,7 @@
   (hash-table-ref/default *definitional-structure-table* name #f))
 
 (define (register-definitional-structure! name parent)
-  (hash-table-set! *definitional-structure-table* name
+  (table-set! *definitional-structure-table* name
     (%make-definitional-structure name parent (safe-load-pathname)))
   name)
 
@@ -1636,17 +1847,22 @@
                     (string-append "-"
                      (string-downcase (symbol->string instance-name)))))
            (count  0)
-           (all    (hash-table->alist *theorem-table*)))
-      (for-each
-        (lambda (entry)
-          (let ((match (generic-for-struct? (cdr entry) is-pred)))
-            (when match
-              (let* ((thm-name  (car entry))
-                     (special-p (subst-free (car match) instance-name (cdr match)))
-                     (new-name  (symbol-append thm-name suffix)))
-                (install-theorem! new-name special-p)
-                (set! count (+ count 1))))))
-        all)
+           (new    (filter-map                      ; (name . statement), before anything is installed
+                     (lambda (entry)
+                       (let ((match (generic-for-struct? (cdr entry) is-pred)))
+                         (and match (cons (symbol-append (car entry) suffix)
+                                          (subst-free (car match) instance-name (cdr match))))))
+                     (hash-table->alist *theorem-table*))))
+      ;; a theorem is never replaced (2026-12-17): the same statement stays as it is, another one is refused
+      (for-each (lambda (p)
+                  (let ((old (hash-table-ref/default *theorem-table* (car p) #f)))
+                    (if (and old (not (alpha-equiv? old (cdr p))))
+                        (error "specialize-structure: another statement already has this name; nothing was installed" (car p)))))
+                new)
+      (for-each (lambda (p)
+                  (if (not (hash-table-ref/default *theorem-table* (car p) #f))
+                      (begin (install-theorem! (car p) (cdr p)) (set! count (+ count 1)))))
+                new)
       (display (number->string count))
       (display " theorems specialized for ")
       (display instance-name)
@@ -1679,11 +1895,7 @@
     (and sd (structure-slot-names sd))))
 
 (define (isx-predicate->structure p)
-  (let ((s (symbol->string p)))
-    (and (> (string-length s) 3)
-         (string=? (substring s 0 3) "is-")
-         (let ((nm (string->symbol (substring s 3 (string-length s)))))
-           (and (find-shape-structure nm) nm)))))
+  (declared-structure-of-predicate p))
 
 ;;; ((ACC var STRUCT) ...) for every accessor application in E whose argument is
 ;;; a variable guarded by a structure predicate that has no such slot.
@@ -2019,8 +2231,17 @@
 ;;; A REFINEMENT shares its parent's shape, so a hom of X's is a hom of PARENTs
 ;;; between X's: IS-HOM-X(a,b,f...) <=> IS-X(a) and IS-X(b) and IS-HOM-PARENT(...).
 (define (install-refinement-hom-axiom! name parent)
+  (and (find-shape-structure parent)
+       (call-with-values (lambda () (build-refinement-hom-axiom name parent))
+         (lambda (hom args axiom)
+           (fluid-let ((*current-provenance* 'definitional))
+             (add-axiom! *library* (symbol-append hom '-def) axiom))
+           (register-operator! hom 'predicate args)
+           (declare-hom-english! hom args)   ; "f is a homomorphism from a to b"
+           hom))))
+
+(define (build-refinement-hom-axiom name parent)         ; -> hom, args, axiom
   (let* ((sd (find-shape-structure parent)))
-    (and sd
          (let* ((carriers (map car (filter (lambda (s) (eq? (cadr s) 'carrier))
                                            (structure-def-slots sd))))
                 (fvars    (if (= (length carriers) 1)
@@ -2034,16 +2255,12 @@
                 (args     (append '(a b) fvars))
                 (body     (conjuncts->and
                             (list `(,is-name a) `(,is-name b) `(,phom ,@args)))))
-           (fluid-let ((*current-provenance* 'definitional))
-             (add-axiom! *library* (symbol-append hom '-def)
+           (values hom args
                `(FORALL a (FORALL b
                   ,(let loop ((fs fvars))
                      (if (null? fs)
                          `(IFF (,hom ,@args) ,body)
-                         `(FORALL ,(car fs) ,(loop (cdr fs)))))))))
-           (register-operator! hom 'predicate args)
-           (declare-hom-english! hom args)   ; "f is a homomorphism from a to b"
-           hom))))
+                         `(FORALL ,(car fs) ,(loop (cdr fs)))))))))))
 
 ;;; -----------------------------------------------------------------------
 ;;; TWO THINGS THE ALIST CANNOT DO
@@ -2085,7 +2302,7 @@
 ;;; typing of each map are supplied here, so the body states only what is
 ;;; characteristic.  Replaces the generated IS-HOM-X definition.
 (define (declare-hom! name args body)
-  (let* ((sd       (find-shape-structure name))
+  (let* ((sd       (declared-structure-shape name 'class))
          (_        (or sd (error "declare-hom!: unknown structure" name)))
          (carriers (map car (filter (lambda (s) (eq? (cadr s) 'carrier))
                                     (structure-def-slots sd))))
@@ -2101,6 +2318,17 @@
                            (list body*))))
     (unless (= (length fvars) (length carriers))
       (error "declare-hom!: one map per carrier expected" name carriers fvars))
+    (if (not (structure-own-hom? name))
+        (error (string-append "declare-hom!: the structure `" (symbol->string name) "' has the arrows its declaration"
+                              " generated, and a definition is not replaced.  Put the clause (own-hom) in its"
+                              " declare-structure.")))
+    (check-definition! "declare-hom!" (list hom)
+      (list (cons (symbol-append hom '-def)
+                  (fold-right (lambda (v b) (list 'FORALL v b))
+                              `(IFF (,hom ,avar ,bvar ,@fvars) ,(conjuncts->and conjs))
+                              (cons* avar bvar fvars))))
+      '() #f)
+    (structure--check-hom-set! name)
     (fluid-let ((*current-provenance* 'definitional))
       (add-axiom! *library* (symbol-append hom '-def)
         `(FORALL ,avar (FORALL ,bvar
@@ -2113,7 +2341,8 @@
     ;; wrong word for it -- but it is not a WRONG default, and a `notation!' beside
     ;; the declare-hom! says the right one (METRIC-SPACE / TOP-SPACE: "continuous").
     (declare-hom-english! hom (append (list avar bvar) fvars))
-    (hash-table-set! *hom-overrides* name #t)
+    (table-set! *hom-overrides* name #t)
+    (install-hom-set! name)
     hom))
 
 ;;; --- (1b) a species may carry SEVERAL categories: declare-category! -------
@@ -2166,7 +2395,7 @@
         (lambda (a b) (string<? (symbol->string a) (symbol->string b)))))
 
 (define (category--carriers x)
-  (let ((sd (find-shape-structure x)))
+  (let ((sd (declared-structure-shape x 'class)))
     (or sd (error "declare-category!: unknown structure" x))
     (map car (filter (lambda (s) (eq? (cadr s) 'carrier)) (structure-def-slots sd)))))
 
@@ -2227,6 +2456,18 @@
       (error "declare-category!: one map per carrier expected" cat x carriers fvars))
     (unless (<= k 2)
       (error "declare-category!: more than two carriers (no SEP over triples yet)" cat x))
+    ;; a definition like any other, checked before anything is written (2026-12-16)
+    (let ((def (list (cons (category-arrow-def-name cat)
+                           (fold-right (lambda (v b) (list 'FORALL v b))
+                                       `(IFF (,arrow ,avar ,bvar ,@fvars) ,(conjuncts->and conjs))
+                                       (cons* avar bvar fvars))))))
+      (if (and (hash-table-ref/default *categories* cat #f) (not (installed-statement (category-arrow-def-name cat)))
+               (not (returning-definition? (list arrow) def)))   ; its file is loaded again (extend-band.scm)
+          (error "declare-category!: already declared" cat))
+      (check-definition! "declare-category!" (list arrow) def '() #f))
+    (let ((used (symbol-in-use hs)))
+      (if (and used (not (hash-table-ref/default *functoid-registry* hs #f)))
+          (definition-fault! "declare-category!" hs (string-append "is already in use, by `" (write-to-string used) "'"))))
     (fluid-let ((*current-provenance* 'definitional))
       (add-axiom! *library* (category-arrow-def-name cat)
         `(FORALL ,avar (FORALL ,bvar
@@ -2247,7 +2488,7 @@
                      'english (string-append "$3 is a " noun " map from $1 to $2")))
       (notation! hs 'kind 'functoid 'arity 2
                  'english (string-append "the " noun " maps from $1 to $2")))
-    (hash-table-set! *categories* cat
+    (table-set! *categories* cat
       (list x k (list-head (category--statements cat x carriers) 3)
             (safe-load-pathname)))
     cat))
@@ -2328,6 +2569,7 @@
 ;;; asserted is being laundered (contrast declare-instance!, which INHERITS its
 ;;; tuple equation's provenance because that equation may be an axiom).
 (define *functor-projections* (make-equal-hash-table))  ; functor -> ((acc mname term) ...)
+(define *projection-names* (make-equal-hash-table))     ; macete name -> (functor . accessor), read by the checker
 (define *functor-info* (make-equal-hash-table))         ; functor -> (src tgt param)
 
 (define (functor-info fn) (hash-table-ref/default *functor-info* fn #f))
@@ -2376,7 +2618,7 @@
     (let ((slots (structure-slot-names tgt-sd))
           (comps (cdr term)))
       (when (= (length slots) (length comps))
-        (hash-table-set! *functor-projections* name
+        (table-set! *functor-projections* name
           (let loop ((accs slots) (ts comps) (acc '()))
             (if (null? accs)
                 (reverse acc)
@@ -2398,6 +2640,8 @@
                       (car ts)
                       mname
                       (list term)))
+                  (table-set! *projection-names* mname (cons name (car accs)))
+                  (license-mark! mname 'definitional #f)
                   (register-provenance! mname 'definitional)
                   (loop (cdr accs) (cdr ts)
                         (cons (list (car accs) mname (car ts)) acc)))))))))
@@ -2417,8 +2661,9 @@
 ;;;      NAME-is-TGT     : IS-SRC(r) => IS-TGT(NAME r)
 ;;;      NAME-functorial : IS-HOM-SRC(a,b,f) => IS-HOM-TGT(NAME a, NAME b, f)
 (define (def-constructed-functor name src tgt params term)
-  (let* ((src-sd (find-shape-structure src))
-         (tgt-sd (find-shape-structure tgt)))
+  (set! term (surface->expression "def-constructed-functor" name term))
+  (let* ((src-sd (declared-structure-shape src 'class))
+         (tgt-sd (declared-structure-shape tgt 'class)))
     (unless src-sd (error "def-constructed-functor: unknown source" src))
     (unless tgt-sd (error "def-constructed-functor: unknown target" tgt))
     (let* ((ps       (if (pair? params) params (list params)))
@@ -2441,9 +2686,9 @@
         (error "def-constructed-functor: source and target have different carrier counts"
                name src tgt))
       (def-functoid name ps term)
-      (hash-table-set! *functor-info* name (list src tgt r))
+      (table-set! *functor-info* name (list src tgt r))
       (install-functor-projections! name tgt-sd r term)
-      (hash-table-set! *functor-obligations* name
+      (table-set! *functor-obligations* name
         (list (cons typing
                     `(FORALL ,r (IMPLIES (,is-src ,r) (,is-tgt (,name ,r)))))
               (cons functl
@@ -2462,8 +2707,7 @@
 (define (functor-obligation-audit)
   (append-map
     (lambda (fn)
-      (filter (lambda (ob)
-                (not (hash-table-ref/default *theorem-table* (car ob) #f)))
+      (filter (lambda (ob) (not (category--discharged? ob)))     ; proven, and of that statement (2026-12-16)
               (functor-obligations fn)))
     (sort (hash-table-keys *functor-obligations*)
           (lambda (a b) (string<? (symbol->string a) (symbol->string b))))))
@@ -2474,3 +2718,23 @@
           ((assq name (functor-obligations (car fns)))
            => (lambda (p) (make-wff (cdr p))))
           (else (loop (cdr fns))))))
+
+;;; ALL OR NOTHING (expressions.scm): a refused command leaves nothing behind.
+(undoable-variable! (lambda () *derived-structure-nouns*) (lambda (v) (set! *derived-structure-nouns* v)))
+(undoable-variable! (lambda () *isx-set-pending*) (lambda (v) (set! *isx-set-pending* v)))
+(undoable-variable! (lambda () *view-as-order*) (lambda (v) (set! *view-as-order* v)))
+(undoable-variable! (lambda () *view-typing-pending*) (lambda (v) (set! *view-typing-pending* v)))
+(undoable-variable! (lambda () *view-as-last-minted*) (lambda (v) (set! *view-as-last-minted* v)))
+(set! def-functoid (atomic def-functoid))
+(set! def-predicate (atomic def-predicate))
+(set! def-structure (atomic def-structure))
+(set! def-substructure (atomic def-substructure))
+(set! def-structure-from-clauses (atomic def-structure-from-clauses))
+(set! declare-instance! (atomic declare-instance!))
+(set! declare-hom! (atomic declare-hom!))
+(set! declare-category! (atomic declare-category!))
+(set! def-functor (atomic def-functor))
+(set! def-constructed-functor (atomic def-constructed-functor))
+(set! specialize-structure (atomic specialize-structure))
+(set! view-as-auto-specialize! (atomic view-as-auto-specialize!))
+(set! view-typing-installed! (atomic view-typing-installed!))

@@ -120,13 +120,8 @@
 ;;; =======================================================================
 
 ;;; a + succ(b) = succ(a + b)
-(fluid-let ((*current-provenance* 'definitional))
-  (support 'nn-add-succ
-    '(FORALL a
-       (IMPLIES (IN a NN)
-         (FORALL b
-           (IMPLIES (IN b NN)
-             (= (+ a (succ b)) (succ (+ a b)))))))))
+;;; nn-add-succ RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/nn-add-succ-by-order.scm, same statement.
+
 
 ;;; nn-mul-succ (a * succ(b) = a*b + a) MOVED 2026-08-31 to
 ;;; theorem-library/nn-parity-proof.scm, where it is PROVEN `modulo 0'.  It

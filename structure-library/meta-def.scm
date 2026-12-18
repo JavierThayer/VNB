@@ -225,6 +225,24 @@
 ;;; 4. The encoded catalog axiom DEF-APP is derived from.
 ;;;  fun-domain-apply-def (library.scm 473):  forall A f x. f in FUN(A) => (f(x) = f(x) iff x in A)
 ;;;  (A = index 2, f = index 1, x = index 0 under the innermost binder).
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+;;; A CODE DENOTES: unfolded, it is a list of lists of numbers.  On the goal t = t.
+(define (wta-code!)
+  (for-each (lambda (c) (if (dk-contains? (dk-goal) (car c)) (subst (dk-cite! (cdr c)))))
+    '((ENC-NNC . enc-nnc-def) (ENC-ORDC . enc-ordc-def) (ENC-SETC . enc-setc-def)))
+  (let loop ()
+    (let ((h (find-first (lambda (n) (dk-contains? (dk-goal) n)) wta-code-heads)))
+      (if h (begin (mac h) (loop)))))
+  (rfl))
+(define wta-code-heads
+  '(ENC-ALL ENC-EX ENC-IMP ENC-IFF ENC-AND ENC-NOT ENC-IN ENC-EQ ENC-NUM ENC-FUN1 ENC-APPLY ENC-TUPLES ENC-LENGTH EBVAR ECONST EAPP EBIND))
+
+(sp (make-wff (let ((t '(ENC-ALL (ENC-ALL (ENC-ALL (ENC-IMP (ENC-IN (EBVAR 1) (ENC-FUN1 (EBVAR 2)))
+                                             (ENC-IFF (ENC-EQ (ENC-APPLY (EBVAR 1) (EBVAR 0)) (ENC-APPLY (EBVAR 1) (EBVAR 0)))
+                                                      (ENC-IN (EBVAR 0) (EBVAR 2))))))))) (list '= t t))))
+(wta-code!)
+(qed 'ax-fun-app-denotes)
+(definition-witness! 'AX-FUN-APP 'ax-fun-app-denotes)
 (def-constant 'AX-FUN-APP
   '(ax-fun-app-def
      (== AX-FUN-APP
@@ -240,6 +258,12 @@
 ;;; holding the encoded library axiom length-in-nn (library.scm):  forall A L. L in TUPLES(A) => LENGTH(L) in NN
 ;;; (A = index 1, L = index 0 under the inner binder; ENC-NNC the class code of NN, meta-ind.scm).  NOT covered:
 ;;; the classes of tuples reached through SEP domains and functoid bodies (pi--class-of-tuples?: MAT -> MATRIX -> TUPLES).
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(ENC-ALL (ENC-ALL (ENC-IMP (ENC-IN (EBVAR 0) (ENC-TUPLES (EBVAR 1)))
+                                    (ENC-IN (ENC-LENGTH (EBVAR 0)) ENC-NNC)))))) (list '= t t))))
+(wta-code!)
+(qed 'ax-len-nn-denotes)
+(definition-witness! 'AX-LEN-NN 'ax-len-nn-denotes)
 (def-constant 'AX-LEN-NN
   '(ax-len-nn-def
      (== AX-LEN-NN

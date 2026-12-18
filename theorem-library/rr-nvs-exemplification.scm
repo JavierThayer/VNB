@@ -50,6 +50,19 @@
 ;;; foundational sentence about what a lambda is.  The next rung -- RR^n, with
 ;;; FINSUM for the sum norm -- is where the real work starts.
 
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(LIST (NORMED-FIELD-AS-COMMUTATIVE-RING RR-NORMED-FIELD) RR
+    (VNB-LAMBDA (LIST x_ y_) (CARTESIAN RR RR) (+ x_ y_)) 0
+    (VNB-LAMBDA x_ RR (- x_))
+    (VNB-LAMBDA (LIST r_ x_) (CARTESIAN RR RR) (* r_ x_))
+    (VNB-LAMBDA x_ RR (abs x_))))) (list '= t t))))
+(fact 'rr-is-normed-field)
+(fact 'normed-field-as-commutative-ring-is-commutative-ring 'RR-NORMED-FIELD)
+(fact 'rr-is-set)
+(rfl)
+(qed 'rr-nvs-denotes)
+(definition-witness! 'RR-NVS 'rr-nvs-denotes)
+
 (declare-instance! 'RR-NVS 'NORMED-VECTOR-SPACE 'rr-nvs-def
   '((NORMED-FIELD-AS-COMMUTATIVE-RING RR-NORMED-FIELD) RR
     (VNB-LAMBDA (LIST x_ y_) (CARTESIAN RR RR) (+ x_ y_)) 0

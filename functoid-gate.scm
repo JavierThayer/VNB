@@ -42,6 +42,9 @@
 ;;; The log is a fluid: the suite's controls bind it around a planted definition.
 (define *functoid-def-log* '())
 (define *functoid-def-seq* 0)
+;;; a definition that is undone with a larger command leaves no record (2026-12-16, expressions.scm)
+(undoable-variable! (lambda () *functoid-def-log*) (lambda (v) (set! *functoid-def-log* v)))
+(undoable-variable! (lambda () *functoid-def-seq*) (lambda (v) (set! *functoid-def-seq* v)))
 (define *functoid-def-log-armed?* #f)
 
 (define (fg--symbols e)                  ; the distinct symbols of an expression
@@ -134,12 +137,12 @@
   (if (not *functoid-def-log-armed?*)
       (let ((orig def-functoid))
         (set! def-functoid
-              (lambda (name params body)
+              (atomic (lambda (name params body)
                 (let ((rec (and (symbol? name) (not (null? params))
                                 (fg--log-record name params body (safe-load-pathname)))))
                   (let ((v (orig name params body)))
                     (if rec (set! *functoid-def-log* (cons rec *functoid-def-log*)))
-                    v))))
+                    v)))))
         (set! *functoid-def-log-armed?* #t))))
 
 ;;; -----------------------------------------------------------------------

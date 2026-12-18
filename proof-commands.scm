@@ -15,15 +15,23 @@
 ;;; The root sequent has NO assumptions.  It used to inherit one per active
 ;;; local context (contexts.scm); that facility was removed on 2026-07-29, so
 ;;; a proof now begins from the bare goal and every hypothesis arrives through
-;;; an inference.  cmd-qed's discharge loop over root assumptions is kept: it
-;;; is now vacuous, and it is the guard REVIEW.md S-2 asked for.
+;;; an inference.  cmd-qed refuses a root that has assumptions.
+;;;
+;;; STARTED PROOFS (2026-12-17).  A proof state made here is a proof; one made in another way (the scratch
+;;; copies of suggest.scm, whose root has the context of a focus) is a trial, and so is a proof begun
+;;; while a trial is the current proof.  Nothing is installed from a trial or during one.
+(define *started-proofs* (make-key-weak-eqv-hash-table))
+(define (trial-proof? ps)
+  (and (proof-state? ps) (not (hash-table-ref/default *started-proofs* ps #f))))
 (define (start-proof wic)
   (let* ((theory  (wff-library wic))
          (asms    '())
-         (assert  (wff-in-library (wff-formula wic) theory))
+         (assert  (wff-in-library (own-copy (wff-formula wic)) theory))
          (dg      (make-deduction-graph))
-         (sqn     (dg-post! dg (make-sequent asms assert))))
-    (make-proof-state dg sqn sqn)))
+         (sqn     (dg-post! dg (make-sequent asms assert)))
+         (ps      (make-proof-state dg sqn sqn)))
+    (if (not (*in-trial?*)) (hash-table-set! *started-proofs* ps #t))
+    ps))
 
 (define (proof-done? ps)
   (dg-proved? (proof-state-dg ps) (proof-state-root ps)))
@@ -235,7 +243,7 @@
                  (hash-table-ref/default *theorem-table* thm-name #f))))
     (if (not f0)
         (vnb--warn "fact: unknown theorem"
-                   (if (symbol? thm-name) (symbol->string thm-name) "(not a symbol)"))
+                   (if (symbol? thm-name) (string-append (symbol->string thm-name) (replaced-hint thm-name)) "(not a symbol)"))
         ;; A functoid is outside the range of quantification (2026-10-01): refuse
         ;; such an argument BEFORE the theorem lands, so a refused `fact' leaves
         ;; no step behind (the kernel's forall-elim refuses it too, but by then
@@ -361,7 +369,7 @@
   (let ((sqn (proof-state-focus ps)))
     (cond
       ((not (hash-table-ref/default *theorem-table* macete-name #f))
-       (vnb--warn "mac-h: unknown theorem/macete" (symbol->string macete-name)))
+       (vnb--warn "mac-h: unknown theorem/macete" (string-append (symbol->string macete-name) (replaced-hint macete-name))))
       ((not (macete-equivalence? macete-name))
        (vnb--warn (string-append
                    "mac-h: " (symbol->string macete-name)
@@ -482,13 +490,11 @@
 ;;; QED: install a completed proof as a named theorem in the current
 ;;; theory.
 ;;;
-;;; The root sequent's assumptions (which came from contexts active when
-;;; start-proof ran) must be DISCHARGED before installation; otherwise a
-;;; theorem proved as Gamma |- phi would be installed as the bare phi,
-;;; usable in any context.  We discharge by wrapping phi in (FORALL <bind> _)
-;;; for each assumption, outermost first; expand-destructuring-quantifiers
-;;; then converts (FORALL (IN x A) B) to (FORALL x (IMPLIES (IN x A) B)),
-;;; giving the standard universal closure.
+;;; THE ROOT HAS NO ASSUMPTIONS, or qed refuses (2026-12-17).  Until then each assumption was discharged
+;;; by a quantifier, (FORALL (IN x A) _), the first outermost.  Two assumptions about one variable became
+;;; two quantifiers over one name, the inner one captured the other's, and from x in NN, x in ZZ a false
+;;; statement was installed with an empty bill, and FALSITY (attack 5, agent BB).  start-proof makes no such
+;;; root since 2026-07-29; only a scratch copy of a focus had one.
 
 ;;; HOLE MODE (2026-09-18).  Under a keep-going load (load.scm sets
 ;;; *vnb-qed-hole-mode?*), a proof that does not complete is NOT an error: its
@@ -502,6 +508,10 @@
 (define *vnb-qed-holes* '())              ; (name . open-goal-strings), newest first
 
 (define (cmd-qed ps name)
+  (if (trial-proof? ps)
+      (error "qed: this proof is a scratch copy made to try a step, not a proof that was started; nothing is installed from it" name))
+  (if (not (null? (sequent-node-assumptions (proof-state-root ps))))
+      (error "qed: the proof begins from a sequent with assumptions, so its goal alone is not what was proven; state the theorem with them as hypotheses" name))
   (if (not (proof-done? ps))
       (if *vnb-qed-hole-mode?*
           (let ((goals (map (lambda (l)
@@ -519,27 +529,20 @@
   ;; that is grounded (found by a repair agent, batch 21, 2026-09-23).
   (if (proof-done? ps)
       (set! *vnb-qed-holes* (del-assq name *vnb-qed-holes*)))
+  ;; a name of this proof may have become a constant since its last step (2026-12-16)
+  (dg-recheck-eigenvariables! (proof-state-dg ps))
   (let* ((root      (proof-state-root ps))
-         (asms      (sequent-node-assumptions root))
-         (assertion (wff-formula (sequent-node-assertion root)))
-         (wrapped   (let loop ((rest asms))
-                      (if (null? rest)
-                          assertion
-                          `(FORALL ,(wff-formula (car rest))
-                                   ,(loop (cdr rest))))))
-         (formula   (expand-destructuring-quantifiers wrapped)))
+         (formula   (expand-destructuring-quantifiers
+                     (own-copy (wff-formula (sequent-node-assertion root))))))
     (if (proof-done? ps)
         ;; THE ONE PLACE THAT SAYS `proven': the root sequent is grounded (checked above and
         ;; again here), so the statement has a deduction graph behind it.
-        (begin (fluid-let ((*current-provenance* 'proven))
+        (begin (license-mark! name 'proven formula)
+               (fluid-let ((*current-provenance* 'proven))
                  (add-theorem! *library* name formula))
                (register-proven-theorem! name))
         (fluid-let ((*current-provenance* 'asserted))
           (add-theorem! *library* name formula)))
-    (when (not (null? asms))
-      (display "qed: discharged ")
-      (display (length asms))
-      (display " context assumption(s).\n"))
     name))
 
 ;;; -----------------------------------------------------------------------
@@ -549,6 +552,8 @@
 ;;;   Applies capture-avoiding substitutions to the raw formula of a wff
 ;;;   and returns a new <wff> (re-validated).  This is a source-level
 ;;;   rewrite, not a logical inference; after substitution you must reprove.
+
+(set! cmd-qed (atomic cmd-qed))           ; expressions.scm: a refused qed leaves nothing behind
 
 (define (subst-wff substitution wic-or-formula)
   (let* ((src (if (wff? wic-or-formula)

@@ -22,11 +22,8 @@
 ;;; NN)'.  INF-SUBSETS(A) is a SEP over POWER(A), so a member is a SET; without the
 ;;; conjunct the stamp gave, at A := S := ORD (subset-refl; CARD(ORD) not in NN),
 ;;; ORD in INF-SUBSETS(ORD), hence ORD in SET, and with Burali-Forti 0 = 1 modulo 0.
-(add-axiom! *library* 'inf-subsets-membership
-  '(FORALL A
-     (FORALL S
-       (IFF (IN S (INF-SUBSETS A))
-            (AND (IN S SET) (AND (SUBSET S A) (NOT (IN (CARD S) NN))))))))
+;;; inf-subsets-membership RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/set-class-laws.scm, same statement.
+
 
 ;;; inf-subsets-is-set: INF-SUBSETS(A) in SET when A in SET.
 ;;; Direct from SEP sethood (POWER A in SET when A in SET).

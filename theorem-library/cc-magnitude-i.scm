@@ -84,3 +84,31 @@
   (ass))
 (qed 'cc-magnitude-i)
 
+;;; cc-magnitude-one: MOVED 2026-12-16 out of ca-lft-cayley.scm, verbatim, with a copy of three
+;;; helpers; cna-normed-ag-typing cites it, and loads before the files that use its views.
+(define (clk-type! t)
+  (if (not (dk-asm? (list 'IN t 'CC)))
+      (dk-have! (list 'IN t 'CC) (lambda () (type-term)))))
+(define (clk-rewrite! s t prove)
+  (if (not (equal? s t))
+      (begin (dk-have! (list '= s t) prove) (subst (list '= s t)))))
+(define (clk-conj fs)
+  (if (null? (cdr fs)) (car fs) (list 'AND (car fs) (clk-conj (cdr fs)))))
+(define (clk-cite-and! thm fs . terms)
+  (let ((c (clk-conj fs)))
+    (if (not (dk-asm? c)) (dk-have! c (lambda () (dk-conj-close! (lambda () (ass))))))
+    (apply dk-cite! thm terms)))
+
+(sp (make-wff '(= (magnitude 1) 1)))
+(fact 'cc-i-in) (fact 'cc-one-in)
+(clk-type! '(* +i +i))
+(fact 'cc-i-squared)
+(clk-rewrite! 1 '(- (* +i +i)) (lambda () (subst '(= (* +i +i) -1)) (crs)))
+(subst (dk-cite! 'cc-magnitude-neg '(* +i +i)))
+(clk-cite-and! 'cc-magnitude-mul '((IN +i CC) (IN +i CC)) '+i '+i)
+(subst '(= (magnitude (* +i +i)) (* (magnitude +i) (magnitude +i))))
+(fact 'cc-magnitude-i)
+(subst '(= (magnitude +i) 1))
+(crs)
+(qed 'cc-magnitude-one)
+

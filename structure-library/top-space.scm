@@ -82,6 +82,7 @@
 ;;; (metric-space-repack, theorem-library/metric-top-proof.scm).
 (declare-structure METRIZABLE-TOP-SPACE
   (instance-var s)
+  (own-hom)                                  ; declare-hom!, below
   (same-shape-as TOP-SPACE)
   (law (FORSOME md (AND (IN md SET) (AND (IS-METRIC-SPACE md)
                     (== s (LIST (PTS md) (SEP u (POWER (PTS md)) (IS-OPEN md u)))))))))

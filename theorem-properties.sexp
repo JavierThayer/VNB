@@ -299,6 +299,21 @@
   (lookup-keys "one-parameter group" "compact group" "extension" "uniqueness")
   (by claude))
 
+;; (by claude)
+(theorem sa-perp-invariant
+  (type "proposition")
+  (alternate-names "Compact groups 2.5")
+  (lookup-keys "orthocomplement" "invariant subspace" "self-adjoint operator" "closed subspace")
+  (by claude))
+
+;; CHECK: labelled on sa-eigen-expansion (eigenbasis and expansion T x = sum lm_i <x|e_i> e_i); sa-eigen-onb, sa-norm-eigenvalue and the finiteness results are the row's other names and carry no entry
+;; (by claude)
+(theorem sa-eigen-expansion
+  (type "theorem")
+  (alternate-names "Spectral theorem for compact self-adjoint operators" "Compact groups 2.6")
+  (lookup-keys "compact operator" "self-adjoint operator" "eigenvector" "orthonormal basis" "spectral")
+  (by claude))
+
 ;;; ===== fourier-integrals =====
 ;; (by claude)
 (theorem hilbert-closest-point
@@ -913,6 +928,21 @@
   (type "proposition")
   (alternate-names "Fourier inversion theorem" "Fourier integrals 5.12")
   (lookup-keys "fourier inversion" "integrable" "point of continuity")
+  (by claude))
+
+;; CHECK: row 4.18(proof) names two step lemmas, both labelled; cited as 4.18 like the existing entries of Prop 4.18
+;; (by claude)
+(theorem fourier-modulation
+  (type "lemma")
+  (alternate-names "Fourier integrals 4.18")
+  (lookup-keys "fourier transform" "modulation" "translation" "integrable function")
+  (by claude))
+
+;; (by claude)
+(theorem fourier-translation
+  (type "lemma")
+  (alternate-names "Fourier integrals 4.18")
+  (lookup-keys "fourier transform" "translation" "modulation" "integrable function")
   (by claude))
 
 ;;; ===== operadores =====
@@ -1696,7 +1726,7 @@
   (lookup-keys "multiplication operator" "closed" "densely defined")
   (by claude))
 
-;; CHECK: definition row 5.27(b) proving a statement; status partial in the table
+;; CHECK: definition row 5.27(b) proving a statement
 ;; (by claude)
 (theorem ccm-unique-sa-extension-of-ess-sa
   (type "proposition")
@@ -2127,6 +2157,22 @@
   (type "theorem")
   (alternate-names "Rellich's theorem" "Rellich compactness theorem" "Operadores 8.20")
   (lookup-keys "sobolev space" "compact operator" "compact support" "compact inclusion")
+  (by claude))
+
+;; CHECK: exercise row proving a statement; type proposition, citation follows the Exercise 3.17 entries
+;; (by claude)
+(theorem schwartz-classes-dense
+  (type "proposition")
+  (alternate-names "Operadores Exercise 8.15(b)")
+  (lookup-keys "schwartz space" "dense" "l2" "classes")
+  (by claude))
+
+;; CHECK: row Ex 8.6 has seven items (a)-(g) over 17 names; labelled on item (g), the conclusion (g) ||u_k||_L2 -> 0, from which Rellich is read; item (a) is sobolev-h-supp-closed
+;; (by claude)
+(theorem sob-supp-weak-null-l2
+  (type "proposition")
+  (alternate-names "Operadores Exercise 8.6")
+  (lookup-keys "sobolev space" "compact support" "weak convergence" "rellich" "l2 norm")
   (by claude))
 
 ;;; ===== functional-analysis =====
@@ -5281,6 +5327,27 @@
   (lookup-keys "simply connected" "injective holomorphic" "unit disc" "riemann mapping")
   (by claude))
 
+;; (by claude)
+(theorem diff-on-implies-continuous
+  (type "proposition")
+  (alternate-names "Complex analysis 2.2")
+  (lookup-keys "differentiable" "continuous" "open set" "normed field")
+  (by claude))
+
+;; (by claude)
+(theorem diff-on-chain
+  (type "proposition")
+  (alternate-names "Chain rule" "Complex analysis 2.4")
+  (lookup-keys "chain rule" "composition" "differentiable" "holomorphic" "normed field")
+  (by claude))
+
+;; (by claude)
+(theorem equicont-set-ptwise-iff-unif-on-compacta
+  (type "proposition")
+  (alternate-names "Complex analysis 5.14")
+  (lookup-keys "equicontinuous" "pointwise convergence" "uniform convergence on compacta" "locally compact")
+  (by claude))
+
 ;;; ===== construction-of-measures =====
 ;; (by claude)
 (theorem finite-algebra-atoms
@@ -7258,6 +7325,13 @@
   (lookup-keys "polynomial approximation" "uniform limit" "continuous function")
   (by claude))
 
+;; (by claude)
+(theorem antiderivable-uniform-limit
+  (type "corollary")
+  (alternate-names "Calculus 4.17")
+  (lookup-keys "antiderivable" "uniform limit" "continuous function" "interval")
+  (by claude))
+
 ;;; ===== linear-algebra =====
 ;; (by claude)
 (theorem matunit-col-shift
@@ -7877,6 +7951,20 @@
   (type "proposition")
   (alternate-names "Topological vector spaces A.15")
   (lookup-keys "equicontinuous" "pointwise convergence" "uniform convergence on compacta")
+  (by claude))
+
+;; (by claude)
+(theorem sip-schwarz
+  (type "proposition")
+  (alternate-names "Cauchy-Schwarz inequality" "Topological vector spaces 1.18")
+  (lookup-keys "semi-inner product" "pre-hilbert space" "inner product" "inequality")
+  (by claude))
+
+;; (by claude)
+(theorem hahn-banach-seminorm
+  (type "proposition")
+  (alternate-names "Hahn-Banach theorem" "Topological vector spaces 2.33")
+  (lookup-keys "seminorm" "linear functional" "extension" "dominated extension" "real or complex")
   (by claude))
 
 ;;; ===== strand-spaces =====
@@ -8681,3 +8769,900 @@
   (lookup-keys "finite abelian group" "cyclic" "elements of order dividing d")
   (by claude))
 
+;; (by claude)
+(theorem h2-loc-frechet
+  (type "corollary")
+  (alternate-names "Fourier integrals 11.8")
+  (lookup-keys "entire function" "several complex variables" "Frechet space" "H2 loc" "L^2 norm over a polydisk")
+  (by claude))
+
+;; (by claude)
+(theorem riemann-surface-localization
+  (type "proposition")
+  (alternate-names "Complex analysis 10.5" "Localization")
+  (lookup-keys "Riemann surface" "holomorphic map" "open cover" "local property")
+  (by claude))
+
+;; (by claude)
+(theorem riemann-surface-holomorphic-compose
+  (type "proposition")
+  (alternate-names "Complex analysis 10.6")
+  (lookup-keys "Riemann surface" "holomorphic map" "composition" "chart")
+  (by claude))
+
+;; (by claude)
+(theorem carleman-everywhere-defined-bounded
+  (type "corollary")
+  (alternate-names "CCR 10.34")
+  (lookup-keys "Carleman operator" "bounded operator" "closed graph theorem" "everywhere defined")
+  (by claude))
+
+;; (by claude)
+(theorem ess-sa-iff-unique-sa-operator
+  (type "theorem")
+  (alternate-names "Operadores 5.27(b)")
+  (lookup-keys "essentially self-adjoint" "self-adjoint extension" "unique extension" "symmetric operator")
+  (by claude))
+
+;; (by claude)
+(theorem ccr-6-18-local
+  (type "proposition")
+  (alternate-names "CCR 6.18")
+  (lookup-keys "bicharacter" "faithful" "unipolar" "local field")
+  (by claude))
+
+;; (by claude)
+(theorem local-nv-field-nontrivial-character-exists
+  (type "theorem")
+  (lookup-keys "additive character" "local field" "non-trivial character" "ring of integers")
+  (by claude))
+
+;; (by claude)
+(theorem subgroup-character-extends
+  (type "theorem")
+  (alternate-names "Extension of characters")
+  (lookup-keys "character" "abelian group" "subgroup" "unit circle" "Zorn's lemma")
+  (by claude))
+
+;; (by claude)
+(theorem gns-construction
+  (type "theorem")
+  (alternate-names "GNS construction, existence and uniqueness")
+  (lookup-keys "positive functional" "cyclic vector" "representation" "unitary equivalence")
+  (by claude))
+
+;; (by claude)
+(theorem ultraweakly-continuous-functionals
+  (type "theorem")
+  (alternate-names "Ultraweakly continuous functionals on L(H) are trace functionals")
+  (lookup-keys "ultraweak topology" "trace class" "finite rank" "weakly continuous functional" "predual")
+  (by claude))
+
+;; (by claude)
+(theorem functional-star-ultraweakly-continuous
+  (type "theorem")
+  (alternate-names "The adjoint of an ultraweakly continuous functional")
+  (lookup-keys "ultraweak topology" "adjoint functional" "trace class")
+  (by claude))
+
+;; (by claude)
+(theorem functional-star-weakly-continuous
+  (type "theorem")
+  (alternate-names "The adjoint of a weakly continuous functional")
+  (lookup-keys "weak operator topology" "adjoint functional" "finite rank")
+  (by claude))
+
+;; (by claude)
+(theorem bounded-polar-decomposition
+  (type "theorem")
+  (alternate-names "Polar decomposition of a bounded operator")
+  (lookup-keys "polar decomposition" "partial isometry" "absolute value" "positive square root")
+  (by claude))
+
+;; (by claude)
+(theorem weak-dual-iff-hs-finite-rank
+  (type "theorem")
+  (alternate-names "Weakly continuous functionals on L(H) are Hilbert-Schmidt pairings with finite rank operators")
+  (lookup-keys "weak operator topology" "finite rank" "Hilbert-Schmidt inner product")
+  (by claude))
+
+;; (by claude)
+(theorem ultraweak-dual-iff-hilbert-schmidt
+  (type "theorem")
+  (alternate-names "Ultraweakly continuous functionals on L(H) are Hilbert-Schmidt pairings")
+  (lookup-keys "ultraweak topology" "Hilbert-Schmidt operators" "predual")
+  (by claude))
+
+;; (by claude)
+(theorem trace-functional-norm
+  (type "theorem")
+  (alternate-names "The norm of a trace functional is the trace norm")
+  (lookup-keys "trace norm" "trace class" "dual of L(H)")
+  (by claude))
+
+;; (by claude)
+(theorem trace-class-normed-space
+  (type "theorem")
+  (alternate-names "The trace norm is a norm on the trace class operators")
+  (lookup-keys "trace norm" "trace class" "normed space")
+  (by claude))
+
+;; (by claude)
+(theorem compact-ops-dual-trace-class
+  (type "theorem")
+  (alternate-names "The dual of the compact operators is the trace class")
+  (lookup-keys "compact operators" "trace class" "dual space" "trace norm")
+  (by claude))
+
+;; (by claude)
+(theorem finite-rank-projection-trace-bound
+  (type "theorem")
+  (alternate-names "A trace bound over finite rank projections")
+  (lookup-keys "positive operator" "finite rank projection" "trace class")
+  (by claude))
+
+;; (by claude)
+(theorem bounded-ops-are-the-dual-of-the-predual
+  (type "theorem")
+  (alternate-names "L(H) is the dual of the space of ultraweakly continuous functionals")
+  (lookup-keys "predual" "ultraweak topology" "isometric isomorphism" "dual space")
+  (by claude))
+
+;; (by claude)
+(theorem convex-set-weakly-closed-iff-strongly-closed
+  (type "theorem")
+  (alternate-names "A convex set of operators is weakly closed if and only if it is strongly closed")
+  (lookup-keys "weak operator topology" "strong operator topology" "convex set")
+  (by claude))
+
+;; (by claude)
+(theorem ultrastrongly-continuous-functionals
+  (type "theorem")
+  (alternate-names "Ultrastrongly continuous functionals on L(H) are given by two square summable sequences")
+  (lookup-keys "ultrastrong topology" "continuous linear functional" "square summable")
+  (by claude))
+
+;; (by claude)
+(theorem ultraweak-topology-is-pairing-topology
+  (type "theorem")
+  (alternate-names "The ultraweak topology is the weak topology of the pairing of L(H) with its predual")
+  (lookup-keys "ultraweak topology" "predual" "pairing")
+  (by claude))
+
+;; (by claude)
+(theorem ultrastrong-dual-equals-ultraweak-dual
+  (type "theorem")
+  (alternate-names "The ultrastrong and the ultraweak topology have the same continuous linear functionals")
+  (lookup-keys "ultrastrong topology" "ultraweak topology" "dual space")
+  (by claude))
+
+;; (by claude)
+(theorem convex-set-ultraweakly-closed-iff-ultrastrongly-closed
+  (type "theorem")
+  (alternate-names "A convex set of operators is ultraweakly closed if and only if it is ultrastrongly closed")
+  (lookup-keys "ultraweak topology" "ultrastrong topology" "convex set")
+  (by claude))
+
+;; (by claude)
+(theorem operator-topologies-coincide-on-bounded-sets
+  (type "theorem")
+  (alternate-names "The strong and ultrastrong, and the weak and ultraweak, topologies coincide on bounded sets")
+  (lookup-keys "bounded set of operators" "ultrastrong topology" "ultraweak topology")
+  (by claude))
+
+;; (by claude)
+(theorem ultraweak-topology-by-hilbert-schmidt-pairings
+  (type "theorem")
+  (alternate-names "The ultraweak topology is given by the pairings with Hilbert-Schmidt operators")
+  (lookup-keys "ultraweak topology" "Hilbert-Schmidt inner product" "seminorm")
+  (by claude))
+
+;; (by claude)
+(theorem ultrastrong-topology-by-hilbert-schmidt-norms
+  (type "theorem")
+  (alternate-names "The ultrastrong topology is given by the seminorms ||A T||_HS")
+  (lookup-keys "ultrastrong topology" "Hilbert-Schmidt norm" "seminorm")
+  (by claude))
+
+;; (by claude)
+(theorem functionals-below-correspondence
+  (type "theorem")
+  (alternate-names "The positive functionals below f correspond to operators of the commutant")
+  (lookup-keys "positive functional" "commutant" "cyclic representation" "Radon-Nikodym")
+  (by claude))
+
+;; (by claude)
+(theorem irreducible-iff-commutant-scalar
+  (type "theorem")
+  (alternate-names "Schur's lemma for representations of involutive Banach algebras")
+  (lookup-keys "Schur's lemma" "irreducible representation" "commutant")
+  (by claude))
+
+;; (by claude)
+(theorem irreducible-iff-pure-state
+  (type "theorem")
+  (alternate-names "A cyclic representation is irreducible if and only if its state is pure")
+  (lookup-keys "irreducible representation" "pure state" "GNS representation")
+  (by claude))
+
+;; (by claude)
+(theorem state-attaining-norm
+  (type "theorem")
+  (alternate-names "A state attains the norm of a positive element")
+  (lookup-keys "state" "C*-algebra" "positive element" "norm")
+  (by claude))
+
+;; (by claude)
+(theorem norming-states-closed-extremal
+  (type "theorem")
+  (alternate-names "The states attaining the norm of a positive element are a closed extremal set")
+  (lookup-keys "state" "extremal subset" "weak* topology")
+  (by claude))
+
+;; (by claude)
+(theorem irreducible-representation-attaining-norm
+  (type "theorem")
+  (alternate-names "An irreducible representation attains the norm of an element")
+  (lookup-keys "irreducible representation" "C*-algebra" "norm")
+  (by claude))
+
+;; (by claude)
+(theorem gelfand-naimark
+  (type "theorem")
+  (alternate-names "Gelfand-Naimark theorem: a C*-algebra is isometrically *-isomorphic to a norm closed *-algebra of operators")
+  (lookup-keys "Gelfand-Naimark" "C*-algebra" "isometric representation" "GNS representation" "direct sum of representations")
+  (by claude))
+
+;; (by claude)
+(theorem pure-state-extends-from-subalgebra
+  (type "theorem")
+  (alternate-names "A pure state of a closed *-subalgebra extends to a pure state")
+  (lookup-keys "pure state" "extension" "closed *-subalgebra" "Krein-Milman")
+  (by claude))
+
+;; (by claude)
+(theorem radical-is-joint-kernel-of-irreducible-representations
+  (type "theorem")
+  (alternate-names "The radical is the joint kernel of the irreducible representations")
+  (lookup-keys "radical" "irreducible representation" "pure state" "Krein-Milman")
+  (by claude))
+
+;; (by claude)
+(theorem bicommutant-is-ultrastrong-closure
+  (type "theorem")
+  (alternate-names "The bicommutant of an involutive algebra of operators is its ultrastrong closure")
+  (lookup-keys "bicommutant" "ultrastrong topology" "double commutant theorem")
+  (by claude))
+
+;; (by claude)
+(theorem kaplansky-density
+  (type "theorem")
+  (alternate-names "Kaplansky density theorem")
+  (lookup-keys "Kaplansky density theorem" "unit ball" "strong operator topology" "self-adjoint operator")
+  (by claude))
+
+;; (by claude)
+(theorem von-neumann-algebra-iff-unit-ball-weakly-closed
+  (type "theorem")
+  (alternate-names "An involutive algebra of operators is a von Neumann algebra if and only if its unit ball is weakly closed")
+  (lookup-keys "von Neumann algebra" "unit ball" "weak operator topology")
+  (by claude))
+
+;; (by claude)
+(theorem closed-operator-abs-domain
+  (type "theorem")
+  (alternate-names "A closed operator and its absolute value have the same domain")
+  (lookup-keys "closed operator" "absolute value of an operator" "domain")
+  (by claude))
+
+;; (by claude)
+(theorem closed-operator-polar-decomposition
+  (type "theorem")
+  (alternate-names "Polar decomposition of a closed operator")
+  (lookup-keys "polar decomposition" "closed operator" "partial isometry")
+  (by claude))
+
+;; (by claude)
+(theorem closed-operator-bounded-transform
+  (type "theorem")
+  (alternate-names "The bounded transform of a closed, densely defined operator")
+  (lookup-keys "bounded transform" "closed operator" "resolvent")
+  (by claude))
+
+;; (by claude)
+(theorem representation-extends-from-subalgebra
+  (type "theorem")
+  (alternate-names "A representation of a closed involutive subalgebra with the same order extends to the whole algebra")
+  (lookup-keys "extension of a representation" "isometry" "GNS construction")
+  (by claude))
+
+;; (by claude)
+(theorem irreducible-representation-extends-from-subalgebra
+  (type "theorem")
+  (alternate-names "An irreducible representation of a closed involutive subalgebra with the same order extends to an irreducible representation")
+  (lookup-keys "irreducible representation" "pure state" "extension of a representation")
+  (by claude))
+
+;; (by claude)
+(theorem self-adjoint-part-embeds-in-continuous-functions-on-states
+  (type "theorem")
+  (alternate-names "The self-adjoint part of a C*-algebra embeds isometrically and in order in the continuous functions on its state space")
+  (lookup-keys "state space" "weak* topology" "order isomorphism" "isometry")
+  (by claude))
+
+;; (by claude)
+(theorem elliptic-root-count
+  (type "corollary")
+  (alternate-names "The number of roots of f = c for an elliptic function")
+  (lookup-keys "elliptic function" "fundamental parallelogram" "counting multiplicities")
+  (by claude))
+
+;; (by claude)
+(theorem elliptic-nonconstant-zero-and-pole
+  (type "theorem")
+  (alternate-names "A nonconstant elliptic function has a zero and a pole")
+  (lookup-keys "elliptic function" "pole" "zero")
+  (by claude))
+
+;; (by claude)
+(theorem weierstrass-p-two-roots
+  (type "theorem")
+  (alternate-names "The Weierstrass p-function takes every value twice")
+  (lookup-keys "Weierstrass p-function" "elliptic function" "double root")
+  (by claude))
+
+;; (by claude)
+(theorem weierstrass-p-half-periods
+  (type "theorem")
+  (alternate-names "The values of the Weierstrass p-function at the half periods are distinct")
+  (lookup-keys "Weierstrass p-function" "half period")
+  (by claude))
+
+;; (by claude)
+(theorem weierstrass-p-derivative-zeros
+  (type "theorem")
+  (alternate-names "The zeros of the derivative of the Weierstrass p-function are the half periods")
+  (lookup-keys "Weierstrass p-function" "half period" "derivative")
+  (by claude))
+
+;; (by claude)
+(theorem lattice-sum-abs-converges
+  (type "theorem")
+  (alternate-names "The lattice sums of weight at least 3 converge absolutely")
+  (lookup-keys "lattice sum" "Eisenstein series" "absolute convergence")
+  (by claude))
+
+;; (by claude)
+(theorem weierstrass-p-differential-equation
+  (type "theorem")
+  (alternate-names "The differential equation of the Weierstrass p-function")
+  (lookup-keys "Weierstrass p-function" "differential equation" "Eisenstein series")
+  (by claude))
+
+;; (by claude)
+(theorem weierstrass-p-laurent-expansion
+  (type "theorem")
+  (alternate-names "The Laurent expansion of the Weierstrass p-function at 0")
+  (lookup-keys "Weierstrass p-function" "Laurent expansion" "Eisenstein series")
+  (by claude))
+
+;; (by claude)
+(theorem weierstrass-cubic-parametrization
+  (type "theorem")
+  (alternate-names "The Weierstrass p-function and its derivative parametrize a cubic curve")
+  (lookup-keys "Weierstrass p-function" "elliptic curve" "cubic curve")
+  (by claude))
+
+;; (by claude)
+(theorem weierstrass-cubic-roots
+  (type "theorem")
+  (alternate-names "The roots of the Weierstrass cubic")
+  (lookup-keys "Weierstrass p-function" "cubic curve" "half period")
+  (by claude))
+
+;; (by claude)
+(theorem even-periodic-polynomial-in-p
+  (type "theorem")
+  (alternate-names "An even elliptic function with poles on the lattice only is a polynomial in the Weierstrass p-function")
+  (lookup-keys "Weierstrass p-function" "elliptic function" "even function" "polynomial")
+  (by claude))
+
+;; (by claude)
+(theorem even-elliptic-rational-in-p
+  (type "theorem")
+  (alternate-names "An even elliptic function is a rational function of the Weierstrass p-function")
+  (lookup-keys "Weierstrass p-function" "elliptic function" "even function")
+  (by claude))
+
+;; (by claude)
+(theorem elliptic-rational-in-p-and-derivative
+  (type "theorem")
+  (alternate-names "The elliptic functions are the rational functions of p and p'")
+  (lookup-keys "Weierstrass p-function" "elliptic function" "field of elliptic functions")
+  (by claude))
+
+;; (by claude)
+(theorem urep-char-operations
+  (type "theorem")
+  (alternate-names "Characters of the direct sum, the tensor product, the Hilbert-Schmidt product, the conjugate and the trivial representation")
+  (lookup-keys "character of a representation" "tensor product of representations" "trace")
+  (by claude))
+
+;; (by claude)
+(theorem character-functions-closed
+  (type "theorem")
+  (alternate-names "The character functions of a compact group are closed under addition, multiplication and conjugation")
+  (lookup-keys "character function" "compact group")
+  (by claude))
+
+;; (by claude)
+(theorem intertwiner-dimension-formula
+  (type "theorem")
+  (alternate-names "The dimension of the space of intertwining operators is the inner product of the characters")
+  (lookup-keys "intertwining operator" "character" "Haar measure")
+  (by claude))
+
+;; (by claude)
+(theorem urep-irreducible-iff-character-norm-one
+  (type "theorem")
+  (alternate-names "A finite-dimensional representation of a compact group is irreducible if and only if its character has norm 1")
+  (lookup-keys "irreducible representation" "character" "irreducibility criterion")
+  (by claude))
+
+;; (by claude)
+(theorem multiplicity-formula
+  (type "theorem")
+  (alternate-names "The multiplicity of an irreducible representation is the inner product of the characters")
+  (lookup-keys "multiplicity" "irreducible representation" "character")
+  (by claude))
+
+;; (by claude)
+(theorem irreducible-multiplicities-unique
+  (type "theorem")
+  (alternate-names "The decomposition of a finite-dimensional representation into irreducible ones is unique up to equivalence")
+  (lookup-keys "multiplicity" "irreducible representation" "decomposition")
+  (by claude))
+
+;; (by claude)
+(theorem op-trace-hilbert-sum
+  (type "theorem")
+  (alternate-names "The trace is the sum of the traces on the invariant summands")
+  (lookup-keys "trace" "orthogonal direct sum")
+  (by claude))
+
+;; (by claude)
+(theorem equal-characters-unitarily-equivalent
+  (type "theorem")
+  (alternate-names "Finite-dimensional representations with the same character are unitarily equivalent")
+  (lookup-keys "character" "unitary equivalence" "compact group")
+  (by claude))
+
+;; (by claude)
+(theorem irreducible-subrepresentation-of-multiple
+  (type "corollary")
+  (alternate-names "An irreducible subrepresentation of a multiple of an irreducible representation is equivalent to it")
+  (lookup-keys "subrepresentation" "irreducible representation")
+  (by claude))
+
+;; (by claude)
+(theorem abelian-irreducible-character
+  (type "theorem")
+  (alternate-names "An irreducible unitary representation of a compact abelian group is one-dimensional and given by a character")
+  (lookup-keys "abelian group" "character" "irreducible representation")
+  (by claude))
+
+;; (by claude)
+(theorem continuous-characters-separate-points
+  (type "theorem")
+  (alternate-names "The continuous characters of a compact abelian group separate its points")
+  (lookup-keys "abelian group" "character" "separation of points")
+  (by claude))
+
+;; (by claude)
+(theorem distinct-group-characters-orthogonal
+  (type "theorem")
+  (alternate-names "Distinct continuous characters of a compact group are orthogonal")
+  (lookup-keys "character" "Haar measure" "orthogonality")
+  (by claude))
+
+;; (by claude)
+(theorem separating-characters-are-all
+  (type "theorem")
+  (alternate-names "A set of characters closed under product and conjugation which separates points is the set of all characters")
+  (lookup-keys "character" "Stone-Weierstrass" "abelian group")
+  (by claude))
+
+;; (by claude)
+(theorem primary-decomposition
+  (type "theorem")
+  (alternate-names "A unitary representation of a compact group is the Hilbert sum of its primary components")
+  (lookup-keys "primary component" "irreducible representation" "orthogonal direct sum")
+  (by claude))
+
+;; (by claude)
+(theorem primary-component-least
+  (type "theorem")
+  (alternate-names "The primary component is the least closed subspace that contains the irreducible subspaces of the given character")
+  (lookup-keys "primary component" "invariant subspace")
+  (by claude))
+
+;; (by claude)
+(theorem characters-span-class-functions
+  (type "theorem")
+  (alternate-names "The irreducible characters of a compact group are an orthonormal basis of the square-integrable class functions")
+  (lookup-keys "irreducible character" "class function" "orthonormal basis")
+  (by claude))
+
+;; (by claude)
+(theorem class-function-orthogonal-to-characters-is-zero
+  (type "theorem")
+  (alternate-names "A square-integrable class function orthogonal to every irreducible character is zero")
+  (lookup-keys "irreducible character" "class function")
+  (by claude))
+
+;; (by claude)
+(theorem orthonormal-family-spans-closed-subspace
+  (type "theorem")
+  (alternate-names "An orthonormal family total in a closed subspace of a Hilbert space spans it densely")
+  (lookup-keys "orthonormal family" "closed subspace" "Hilbert space")
+  (by claude))
+
+;; (by claude)
+(theorem l2-class-functions-iff-invariant-almost-everywhere
+  (type "theorem")
+  (alternate-names "The class of f is a class function iff f is invariant under conjugation almost everywhere")
+  (lookup-keys "class function" "conjugation")
+  (by claude))
+
+;; (by claude)
+(theorem conjugation-preserves-haar
+  (type "theorem")
+  (alternate-names "Conjugation preserves the Haar measure of a compact group")
+  (lookup-keys "Haar measure" "conjugation")
+  (by claude))
+
+;; (by claude)
+(theorem outer-tensor-of-irreducibles-irreducible
+  (type "theorem")
+  (alternate-names "The outer tensor product of irreducible representations of two compact groups is irreducible")
+  (lookup-keys "outer tensor product" "irreducible representation" "product of groups")
+  (by claude))
+
+;; (by claude)
+(theorem outer-tensors-of-inequivalent-irreducibles-inequivalent
+  (type "theorem")
+  (alternate-names "Outer tensor products of inequivalent irreducible representations are inequivalent")
+  (lookup-keys "outer tensor product" "irreducible representation" "equivalence of representations")
+  (by claude))
+
+;; (by claude)
+(theorem haar-integral-of-product-function
+  (type "theorem")
+  (alternate-names "The Haar integral of u(a) v(b) on a product of compact groups is the product of the Haar integrals")
+  (lookup-keys "Haar integral" "product of groups" "Fubini")
+  (by claude))
+
+;; (by claude)
+(theorem metric-group-prod-is-metric-group
+  (type "theorem")
+  (alternate-names "The product of two metric groups is a metric group")
+  (lookup-keys "metric group" "product of groups")
+  (by claude))
+
+;; (by claude)
+(theorem countable-discrete-group-isomorphic-to-bidual
+  (type "theorem")
+  (alternate-names "Pontryagin duality for a countable discrete abelian group")
+  (lookup-keys "Pontryagin duality" "dual group" "bidual" "discrete abelian group")
+  (by claude))
+
+;; (by claude)
+(theorem evaluation-map-natural-compact-groups
+  (type "theorem")
+  (alternate-names "Naturality of the bidual embedding, compact abelian groups")
+  (lookup-keys "Pontryagin duality" "natural transformation" "dual homomorphism")
+  (by claude))
+
+;; (by claude)
+(theorem evaluation-map-natural-discrete-groups
+  (type "theorem")
+  (alternate-names "Naturality of the bidual embedding, countable discrete abelian groups")
+  (lookup-keys "Pontryagin duality" "natural transformation" "dual homomorphism")
+  (by claude))
+
+;; (by claude)
+(theorem dual-group-convergence
+  (type "theorem")
+  (alternate-names "Convergence in the dual group is uniform convergence on compact sets")
+  (lookup-keys "dual group" "compact-open topology" "uniform convergence on compacta")
+  (by claude))
+
+;; (by claude)
+(theorem dual-of-compact-abelian-group-countable
+  (type "theorem")
+  (alternate-names "A compact metrizable abelian group has countably many characters")
+  (lookup-keys "dual group" "countable" "characters")
+  (by claude))
+
+;; (by claude)
+(theorem dual-object-of-compact-abelian-group
+  (type "theorem")
+  (alternate-names "The irreducible characters of a compact abelian group are its continuous characters")
+  (lookup-keys "dual object" "irreducible characters" "abelian group")
+  (by claude))
+
+;; (by claude)
+(theorem compact-abelian-group-isomorphic-to-bidual
+  (type "theorem")
+  (alternate-names "Pontryagin duality for a compact abelian group")
+  (lookup-keys "Pontryagin duality" "dual group" "bidual" "compact abelian group")
+  (by claude))
+
+;; (by claude)
+(theorem closed-subgroup-with-trivial-annihilator-is-all
+  (type "theorem")
+  (alternate-names "A closed subgroup of a compact abelian group with trivial annihilator is the whole group")
+  (lookup-keys "annihilator" "closed subgroup" "character")
+  (by claude))
+
+;; (by claude)
+(theorem unitary-metric-group-is-metric-group
+  (type "theorem")
+  (alternate-names "The unitary group with the operator-norm distance is a metric group")
+  (lookup-keys "unitary group" "operator norm" "metric group")
+  (by claude))
+
+;; (by claude)
+(theorem compact-group-closed-subgroup-of-unitary-product
+  (type "theorem")
+  (alternate-names "A compact group is a closed subgroup of a product of finite-dimensional unitary groups")
+  (lookup-keys "compact group" "unitary group" "closed subgroup" "product of groups" "embedding")
+  (by claude))
+
+;; (by claude)
+(theorem metric-group-seq-prod-is-metric-group
+  (type "theorem")
+  (alternate-names "A countable product of metric groups is a metric group")
+  (lookup-keys "product of groups" "countable product" "metric group")
+  (by claude))
+
+;; (by claude)
+(theorem compact-group-injective-homomorphism-embedding
+  (type "theorem")
+  (alternate-names "A continuous injective homomorphism of a compact group is a homeomorphism onto a closed subgroup")
+  (lookup-keys "compact group" "homomorphism" "closed subgroup" "homeomorphism")
+  (by claude))
+
+;; (by claude)
+(theorem collinear-points-sum-to-lattice-point
+  (type "lemma")
+  (alternate-names "Collinear points of the Weierstrass cubic sum to a lattice point")
+  (lookup-keys "Weierstrass p-function" "elliptic curve" "addition theorem")
+  (by claude))
+
+;; (by claude)
+(theorem weierstrass-p-addition-formula
+  (type "theorem")
+  (alternate-names "The addition theorem of the Weierstrass p-function")
+  (lookup-keys "Weierstrass p-function" "addition theorem" "elliptic curve")
+  (by claude))
+
+;; (by claude)
+(theorem weierstrass-p-duplication-formula
+  (type "theorem")
+  (alternate-names "The duplication formula of the Weierstrass p-function")
+  (lookup-keys "Weierstrass p-function" "duplication formula")
+  (by claude))
+
+;; (by claude)
+(theorem weierstrass-sigma-product
+  (type "proposition")
+  (alternate-names "The Weierstrass sigma function")
+  (lookup-keys "Weierstrass sigma function" "infinite product" "canonical product" "lattice")
+  (by claude))
+
+;; (by claude)
+(theorem same-automorphy-factor-quotient-constant
+  (type "observation")
+  (alternate-names "Functions with one automorphy factor and no zeros are proportional")
+  (lookup-keys "automorphy factor" "elliptic function" "theta function")
+  (by claude))
+
+;; (by claude)
+(theorem theta-translate-automorphy
+  (type "observation")
+  (alternate-names "The automorphy factor of a translated theta function")
+  (lookup-keys "theta function" "automorphy factor" "translation")
+  (by claude))
+
+;; (by claude)
+(theorem theta-translate-quasi-period
+  (type "observation")
+  (alternate-names "The quasi-periods of a translated theta function")
+  (lookup-keys "theta function" "quasi-period" "translation")
+  (by claude))
+
+;; (by claude)
+(theorem normal-series-complex-integral
+  (type "lemma")
+  (alternate-names "Termwise integration of a normally convergent complex series")
+  (lookup-keys "series" "integral" "dominated convergence")
+  (by claude))
+
+;; (by claude)
+(theorem fourier-telescoping-sum
+  (type "lemma")
+  (alternate-names "A telescoping sum of Fourier transform values")
+  (lookup-keys "Fourier transform" "Poisson summation" "Riemann-Lebesgue lemma")
+  (by claude))
+
+;; (by claude)
+(theorem lattice-step-function
+  (type "lemma")
+  (alternate-names "The step function of a sequence on the cells of a lattice")
+  (lookup-keys "Poisson summation" "step function" "integral")
+  (by claude))
+
+;; (by claude)
+(theorem poisson-summation
+  (type "proposition")
+  (alternate-names "Poisson summation formula")
+  (lookup-keys "Poisson summation" "Fourier transform" "Schwartz space" "theta function")
+  (by claude))
+
+;; (by claude)
+(theorem theta-functional-equation
+  (type "proposition")
+  (alternate-names "functional equation of the theta function")
+  (lookup-keys "theta function" "Poisson summation" "Jacobi identity" "principal square root")
+  (by claude))
+
+;; (by claude)
+(theorem elliptic-residue-sum
+  (type "proposition")
+  (alternate-names "residue sum of an elliptic function")
+  (lookup-keys "elliptic function" "residue" "period parallelogram")
+  (by claude))
+
+;; (by claude)
+(theorem residue-affine-pullback
+  (type "lemma")
+  (alternate-names "residue under an affine change of variable")
+  (lookup-keys "residue" "change of variable" "meromorphic function")
+  (by claude))
+
+;; (by claude)
+(theorem diff-ops-commute-mod-lower-order
+  (type "lemma")
+  (alternate-names "Operadores Lemma 6.9" "differential operators commute modulo lower order")
+  (lookup-keys "differential operator" "commutator" "order")
+  (by claude))
+
+;; (by claude)
+(theorem diff-op-min-iff-some-order
+  (type "observation")
+  (lookup-keys "differential operator" "order")
+  (by claude))
+
+;; (by claude)
+(theorem gen-sing-support-add-smooth
+  (type "proposition")
+  (alternate-names "singular support modulo smooth functions")
+  (lookup-keys "singular support" "generalized function" "smooth function")
+  (by claude))
+
+;; (by claude)
+(theorem sing-support-sine-plus-dirac
+  (type "observation")
+  (alternate-names "Operadores Exercise 6.3 (c)")
+  (lookup-keys "dirac delta" "singular support" "sine")
+  (by claude))
+
+;; (by claude)
+(theorem unitary-test-extends-to-generalized
+  (type "proposition")
+  (alternate-names "Operadores Exercise 6.4 (a)")
+  (lookup-keys "unitary operator" "generalized function" "test function" "extension")
+  (by claude))
+
+;; (by claude)
+(theorem power-of-coordinate-smooth
+  (type "proposition")
+  (alternate-names "real powers are smooth on the half-line")
+  (lookup-keys "real power" "smooth function" "half-line")
+  (by claude))
+
+;; (by claude)
+(theorem local-field-finite-over-base
+  (type "theorem")
+  (alternate-names "A local field is a finite extension of its base field B(K)")
+  (lookup-keys "local field" "finite extension" "base field" "non-archimedean")
+  (by claude))
+
+;; (by claude)
+(theorem local-field-base-is-padic
+  (type "theorem")
+  (alternate-names "The base field of a local field of characteristic 0 is the field of p-adic numbers")
+  (lookup-keys "local field" "p-adic numbers" "base field")
+  (by claude))
+
+;; (by claude)
+(theorem local-field-base-is-laurent-series
+  (type "theorem")
+  (alternate-names "The base field of a local field of characteristic p is the field of Laurent series over F_p")
+  (lookup-keys "local field" "Laurent series" "base field")
+  (by claude))
+
+;; (by claude)
+(theorem fields-with-common-digits-isomorphic
+  (type "theorem")
+  (alternate-names "Complete fields with the same digits are isomorphic")
+  (lookup-keys "non-archimedean" "complete field" "isomorphism")
+  (by claude))
+
+;; (by claude)
+(theorem norm-power-isomorphism-isometry
+  (type "theorem")
+  (alternate-names "An isomorphism which carries the powers of the parameter to the powers of the parameter preserves the norm")
+  (lookup-keys "non-archimedean" "isometry")
+  (by claude))
+
+;; (by claude)
+(theorem local-field-degree-over-base-char-0
+  (type "theorem")
+  (alternate-names "The degree of a local field of characteristic 0 over the field of p-adic numbers")
+  (lookup-keys "local field" "degree" "ramification index" "residue field")
+  (by claude))
+
+;; (by claude)
+(theorem local-field-degree-over-base-char-p
+  (type "theorem")
+  (alternate-names "The degree of a local field of characteristic p over its base field")
+  (lookup-keys "local field" "degree" "residue field")
+  (by claude))
+
+;; (by claude)
+(theorem sing-support-abs-power
+  (type "proposition")
+  (alternate-names "Operadores Exercicio 6.3 (b)" "singular support of a power of the absolute value")
+  (lookup-keys "singular support" "generalized function" "power function" "locally integrable")
+  (by claude))
+
+;; (by claude)
+(theorem abs-power-locally-integrable
+  (type "proposition")
+  (alternate-names "a power of the absolute value with exponent above -1 is locally integrable")
+  (lookup-keys "locally integrable" "power function" "Lebesgue integral")
+  (by claude))
+
+;; (by claude)
+(theorem smooth-two-sided-power
+  (type "lemma")
+  (lookup-keys "smooth function" "power function" "one-sided")
+  (by claude))
+
+;; (by claude)
+(theorem smooth-zero-of-lambda-zero
+  (type "lemma")
+  (alternate-names "a smooth function that is zero as a generalized function is zero")
+  (lookup-keys "generalized function" "smooth function" "test function")
+  (by claude))
+
+;; (by claude)
+(theorem gen-lambda-local-representative
+  (type "lemma")
+  (lookup-keys "generalized function" "locally integrable" "restriction")
+  (by claude))
+
+;; (by claude)
+(theorem real-power-deriv
+  (type "lemma")
+  (alternate-names "derivative of a real power")
+  (lookup-keys "derivative" "power function")
+  (by claude))
+
+;; (by claude)
+(theorem integrable-of-bounded-truncations
+  (type "lemma")
+  (lookup-keys "Lebesgue integral" "monotone convergence" "truncation")
+  (by claude))

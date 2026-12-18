@@ -40,14 +40,8 @@
 ;;; theorem -- and every argument below reads a Bezout combination out of the
 ;;; context ("d is in the set, so d = x*a + y*b").  This is the functoid unfold
 ;;; composed with the SEP separation schema, both trusted base; it costs no debt.
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'zz-bezout-set-membership
-    (nest-quantifiers 'FORALL '(a b z_)
-      '(IFF (IN z_ (ZZ-BEZOUT-SET a b))
-            (AND (IN z_ ZZ)
-                 (FORSOME x_ (AND (IN x_ ZZ)
-                   (FORSOME y_ (AND (IN y_ ZZ)
-                     (= z_ (+ (* x_ a) (* y_ b))))))))))))
+;;; zz-bezout-set-membership RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+
 
 ;;; ZZ-IS-GCD(a, b, d): d is A greatest common divisor of a and b -- a common
 ;;; divisor that every common divisor divides.  "A", not "the": gcds are unique

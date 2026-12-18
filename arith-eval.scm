@@ -59,6 +59,8 @@
   (cond
     ((number? e) (arith--exactify e))
     ((functoid? e) #f)            ; functoids are not ground arithmetic values
+    ((not (arith-shape-ok? e)) #f)  ; 2026-12-16: no axiom gives it a value (expressions.scm); a value here
+                                    ; certifies that the term denotes (pi--arith-number?)
     ((pair? e)
      (case (car e)
        ((+)
@@ -83,7 +85,7 @@
        ((abs)
         (and (= (length e) 2)
              (let ((a (arith-eval-term (cadr e))))
-               (and a (abs a)))))
+               (and a (real? a) (abs a)))))    ; rr-abs-def speaks of RR only
        ((succ succ_ORD)
         ;; succ is the NN successor, succ_ORD the ordinal successor; on a
         ;; ground natural number both are n+1.  card-insert emits succ_ORD,
@@ -91,23 +93,13 @@
         ;; without a manual succ_ORD->succ bridge.
         (and (= (length e) 2)
              (let ((a (arith-eval-term (cadr e))))
-               (and a (+ a 1)))))
+               ;; of a natural number only (2026-12-16): no axiom says what succ(1/2) is
+               (and a (real? a) (integer? a) (>= a 0) (+ a 1)))))
        ((conjugate)
         (and (= (length e) 2)
              (let ((a (arith-eval-term (cadr e))))
                (and a (conjugate a)))))
-       ((exp)
-        (and (= (length e) 2)
-             (let ((a (arith-eval-term (cadr e))))
-               (and a (exp a)))))
-       ((sin)
-        (and (= (length e) 2)
-             (let ((a (arith-eval-term (cadr e))))
-               (and a (sin a)))))
-       ((cos)
-        (and (= (length e) 2)
-             (let ((a (arith-eval-term (cadr e))))
-               (and a (cos a)))))
+       ;; exp, sin and cos had clauses here until 2026-12-17: no statement of the library defines them.
        ((real-part)
         (and (= (length e) 2)
              (let ((a (arith-eval-term (cadr e))))

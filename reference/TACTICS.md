@@ -34,7 +34,7 @@ Every tactic is tagged with a **kind**, grounded in the `dg-apply-rule!` tag it 
 - **rule** -- a single primitive KERNEL inference rule (the fixed trusted base): `di` `ai` `pbc` `oi-l` `oi-r` `ew` `ci` `ti` `ii` `ui` `ni` `tfi` `tfi3` `ass` `ta` `inst` `detach!` `bc` `cut` `wk` `ce` `te` `ie` `ue` `mac` `macm` `mac-h` `subst` `rfl` `qrfl` `beta` `lam-b` `lam-b-h` `lam-t` `nth-r` `len-r` `if-true` `if-false` `sep-set` `sep-mi` `sep-me` `comp-mi` `comp-me` `iota-d` `iota-e` `bu-set` `bu-mi` `bu-me` 
 - **oracle** -- a trusted DECISION PROCEDURE run as a black box, sound+complete on its domain but trusted: `arith` `rs` `crs` `simp` `ineq` `sos` 
 - **composite** -- a Scheme procedure that only CHAINS kernel rules, adding no new inference rule: `type-term` `ew-poly` `expand` `zero-it` `preamble` `inst+` `mp` `grind-and-mp` `fact` `bc*` `mac-h*` `grind` `wbc` `calc` `scout-run` `minimize!` `obtain` `have!` `vlet` 
-- **meta** -- no deduction: session / search / navigation: `sp` `qed` `save-proof` `replay-proof` `scout` `scout-show` `backup-one` `undo` 
+- **meta** -- no deduction: session / search / navigation: `sp` `qed` `save-proof` `replay-proof` `scout` `scout-show` `backup-one` `undo` `drop-proof` 
 
 The `rule` set is the fixed kernel; a proof's trust surface is exactly its `rule` steps plus whichever `oracle`s and asserted premises it cites.  You can read any finished proof's actual rule inventory off its deduction graph (each node records its justifying rule).
 
@@ -1318,6 +1318,16 @@ Alias for (backup-one).
 *Uses:* no kernel operation: it records no inference
 
 *When useful:* the last command was a mistake -- alias for backup-one
+
+### drop-proof
+
+    (drop-proof)
+
+Drop the current proof.  Nothing is installed, and the names it used for its variables may be defined as constants again.  It cannot be undone.
+
+*Kind:* `meta`
+
+*When useful:* you give this proof up, for example because a definition you want to make is refused over one of its variables
 
 ### show
 

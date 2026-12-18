@@ -27,11 +27,15 @@
 ;;;
 ;;; x in RR-STAR iff x is a real, or x = POS-INF, or x = NEG-INF.
 
-(add-axiom! *library* 'rr-star-membership
-  '(FORALL x
-      (IFF (IN x RR-STAR)
-           (OR (IN x RR)
-               (OR (= x POS-INF) (= x NEG-INF))))))
+;;; The defining command since 2026-12-16 (FACTS-107): a class given by separation, so nothing is
+;;; owed.  `rr-star-membership', the statement that stood here, is proven from it in
+;;; theorem-library/analysis-projections.scm.
+(register-constant! 'RR-STAR 'operator)                  ; before def-operator asks
+(declare-named-only! 'rr-star-def "a definition is unfolded by name")
+(def-operator 'rr-star-def
+  '(== RR-STAR
+      (SEP x SET (OR (IN x RR)
+                     (OR (= x POS-INF) (= x NEG-INF))))))
 
 ;;; Convenience: RR subset RR-STAR (immediate from the iff above).
 ;;; Stated as a named axiom so the user does not have to peel the iff each

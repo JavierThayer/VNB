@@ -130,14 +130,14 @@
 ;;; printer (the inverse of the reader above), rendered via expression->string.
 ;;; =======================================================================
 
-;;; Pre-expand a literal natural-number power (^ b k) / (expt b k) into the
+;;; Pre-expand a literal natural-number power (power b k) into the
 ;;; k-fold product cvnb->poly understands; recurse through every subterm.  A
 ;;; non-literal or negative exponent is left intact (becomes an opaque
 ;;; generator downstream, which is the honest thing to do).
 (define (cvnb-expand-pow e)
   (cond
     ((not (pair? e)) e)
-    ((and (memq (car e) '(power ^ expt))
+    ((and (eq? (car e) 'power)            ; `^' and `expt' are no constants: a formula may bind them
           (pair? (cdr e)) (pair? (cddr e)) (null? (cdddr e))
           (integer? (caddr e)) (>= (caddr e) 0))
      ;; NB: VNB shadows Scheme's make-list (expressions.scm builds a LIST
@@ -158,7 +158,7 @@
       (let loop ((gs gens) (factors '()))
         (if (null? gs)
             (let ((fs (reverse factors)))
-              (if (null? (cdr fs)) (car fs) (cons '* fs)))
+              (if (null? (cdr fs)) (car fs) (arith-nary '* fs)))
             (let count ((rest (cdr gs)) (n 1))
               (if (and (pair? rest) (equal? (car rest) (car gs)))
                   (count (cdr rest) (+ n 1))
@@ -193,13 +193,13 @@
              (pos-part
               (cond ((null? pos) #f)
                     ((null? (cdr pos)) (->t (car pos)))
-                    (else (cons '+ (map ->t pos))))))
+                    (else (arith-nary '+ (map ->t pos))))))
         (cond
           ((null? neg) (or pos-part 0))
-          (pos-part (cons '- (cons pos-part (map ->t neg))))
+          (pos-part (arith-nary '- (cons pos-part (map ->t neg))))
           ;; all-negative: negate the sum of the magnitudes
           ((null? (cdr neg)) (list '- (->t (car neg))))
-          (else (list '- (cons '+ (map ->t neg))))))))
+          (else (list '- (arith-nary '+ (map ->t neg))))))))
 
 ;;; Top-level: a concrete-surface expression (string or s-expr) to its
 ;;; canonical commutative-ring term, or #f if it is not polynomializable
@@ -237,7 +237,7 @@
 ;;; number-surface ring operators (same set cvnb->poly walks, plus powers).
 (define (concrete-ring-head? e)
   (and (pair? e)
-       (memq (car e) '(+ * - binplus bintimes binneg power ^ expt))))
+       (memq (car e) '(+ * - binplus bintimes binneg power))))
 
 ;;; Find the OUTERMOST ring subterm of g whose canonical form DIFFERS from it
 ;;; -- the redex (simp) will rewrite.  Returns (list e e' surface R) or #f,

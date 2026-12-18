@@ -22,27 +22,10 @@
 ;;; and surjective onto Y.
 ;; Conservative IFF definition of BIJECTION-membership -> `definitional', so
 ;; unfolding it (bijection-is-injection) carries no debt.
-(fluid-let ((*current-provenance* 'definitional))
- (add-axiom! *library* 'bijection-membership-iff
-  '(FORALL X
-     (FORALL Y
-       (FORALL phi
-         (IFF (IN phi (BIJECTION X Y))
-              (AND (IN phi (FUN X Y))
-                   (AND
-                     (FORALL a
-                       (IMPLIES (IN a X)
-                         (FORALL b
-                           (IMPLIES (IN b X)
-                             (IMPLIES (= (phi a) (phi b)) (= a b))))))
-                     ;; Surjectivity.  Element vars are w (codomain) and
-                     ;; z (domain) -- NOT y/x: the reader case-folds, so a
-                     ;; bound y would collide with the class parameter Y
-                     ;; (and x with X), capturing (IN y Y) into (IN y y).
-                     (FORALL w
-                       (IMPLIES (IN w Y)
-                         (FORSOME z
-                           (AND (IN z X) (= (phi z) w)))))))))))))
+;;; BIJECTION(X, Y) is DEFINED in cardinality.scm since 2026-12-16 (FACTS-107), in front of CARD, which
+;;; mentions it; `bijection-membership-iff', the statement that stood here, is proven from the
+;;; definition in theorem-library/set-class-laws.scm.
+
 
 ;;; BIJECTION(X, Y) is a set when both X and Y are sets.
 ;;; Derivable: BIJECTION(X, Y) is a subclass of FUN(X, Y), and FUN(X, Y) is

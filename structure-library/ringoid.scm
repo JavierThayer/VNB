@@ -37,6 +37,7 @@
 (declare-structure RINGOID
   ;; Slots 1-6 mirror RING so the shared CARR/ADD/MUL/NEG/ZERO/ONE accessors keep
   ;; their NTH indices (a ringoid IS a ring on its first six slots).
+  (own-hom)                                  ; declare-hom!, below
   (carriers CARR)
   (op ADD (CARTESIAN CARR CARR) CARR)
   (op MUL (CARTESIAN CARR CARR) CARR)
@@ -116,25 +117,14 @@
 ;; denotes for EVERY r, while under the list doctrine a list denotes only when its
 ;; components are sets, which nothing certifies for an arbitrary r.  IS-RINGOID(r)
 ;; types every component, so the guarded read-off is the definitional fact.
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'rq-carr
-    '(FORALL r (IMPLIES (IS-RINGOID r) (== (CARR (RINGOID-QUOTIENT-RING r)) (QUOTIENT (RINGOID-SETOID r))))))
-  (add-axiom! *library* 'rq-add
-    '(FORALL r (IMPLIES (IS-RINGOID r) (== (ADD (RINGOID-QUOTIENT-RING r))
-                   (DESCEND2 (RINGOID-SETOID r) (VNB-LAMBDA (LIST a b) (CARTESIAN (CARR r) (CARR r)) (CLASS (RINGOID-SETOID r) ((ADD r) a b))))))))
-  (add-axiom! *library* 'rq-mul
-    '(FORALL r (IMPLIES (IS-RINGOID r) (== (MUL (RINGOID-QUOTIENT-RING r))
-                   (DESCEND2 (RINGOID-SETOID r) (VNB-LAMBDA (LIST a b) (CARTESIAN (CARR r) (CARR r)) (CLASS (RINGOID-SETOID r) ((MUL r) a b))))))))
-  (add-axiom! *library* 'rq-neg
-    '(FORALL r (IMPLIES (IS-RINGOID r) (== (NEG (RINGOID-QUOTIENT-RING r))
-                   (DESCEND (RINGOID-SETOID r) (VNB-LAMBDA a (CARR r) (CLASS (RINGOID-SETOID r) ((NEG r) a))))))))
-  (add-axiom! *library* 'rq-zero
-    '(FORALL r (IMPLIES (IS-RINGOID r) (== (ZERO (RINGOID-QUOTIENT-RING r)) (CLASS (RINGOID-SETOID r) (ZERO r))))))
-  (add-axiom! *library* 'rq-one
-    '(FORALL r (IMPLIES (IS-RINGOID r) (== (ONE (RINGOID-QUOTIENT-RING r)) (CLASS (RINGOID-SETOID r) (ONE r))))))
-  ;; PTS of the ringoid setoid is the ring carrier (RINGOID-SETOID = [CARR, REL]).
-  (add-axiom! *library* 'ringoid-setoid-pts
-    '(FORALL r (IMPLIES (IS-RINGOID r) (== (PTS (RINGOID-SETOID r)) (CARR r))))))
+;;; rq-carr RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+;;; rq-add RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+;;; rq-mul RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+;;; rq-neg RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+;;; rq-zero RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+;;; ringoid-setoid-pts RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+;;; rq-one RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+
 
 ;;; ---- descend interface: the operations compute on classes (well-known) --------
 ;; The DESCEND2/DESCEND specialisation to this ring, one per operation.  Each is
@@ -161,41 +151,22 @@
 ;; The SEP characterization, stated so it can drive mac / mac-h on goal AND hypothesis
 ;; (mac-h cannot unfold the RINGOID-REL functoid in an assumption; functoid_mac_h_trap).
 ;; Definitional: the SEP membership unfolded (base-membership AND the predicate).
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'ringoid-rel-mem
-    (forall-iff '(r a b)
-      '(IN (LIST a b) (RINGOID-REL r))
-      (list '(IN (LIST a b) (CARTESIAN (CARR r) (CARR r)))
-            '(IN ((ADD r) a ((NEG r) b)) (IDL r))))))
+;;; ringoid-rel-mem RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+
 
 ;;; ---- projections of IS-RINGOID (definitional; they pay nothing) --------------
 ;; Read off the folded structure IFF: the carrier typing, the additive inverse law
 ;; (has-inverses), and the four ideal-closure laws (is-ideal-in).  The ringoid-setoid
 ;; proof cites these for reflexivity, symmetry and transitivity.
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'ringoid-carr-in-set
-    (forall-guarded '(r) '((IS-RINGOID r)) '(IN (CARR r) SET)))
-  (add-axiom! *library* 'ringoid-add-right-inv
-    (forall-guarded '(r a) '((IS-RINGOID r) (IN a (CARR r)))
-      '(= ((ADD r) a ((NEG r) a)) (ZERO r))))
-  (add-axiom! *library* 'ringoid-ideal-subset
-    (forall-guarded '(r) '((IS-RINGOID r)) '(SUBSET (IDL r) (CARR r))))
-  (add-axiom! *library* 'ringoid-ideal-zero
-    (forall-guarded '(r) '((IS-RINGOID r)) '(IN (ZERO r) (IDL r))))
-  (add-axiom! *library* 'ringoid-ideal-add
-    (forall-guarded '(r a b) '((IS-RINGOID r) (IN a (IDL r)) (IN b (IDL r)))
-      '(IN ((ADD r) a b) (IDL r))))
-  (add-axiom! *library* 'ringoid-ideal-neg
-    (forall-guarded '(r a) '((IS-RINGOID r) (IN a (IDL r)))
-      '(IN ((NEG r) a) (IDL r))))
-  ;; two-sided absorption (R.I and I.R land in I) -- the ideal projections the
-  ;; add/neg block above omitted; needed for MUL to respect the congruence.
-  (add-axiom! *library* 'ringoid-ideal-mul-left
-    (forall-guarded '(r x_ a) '((IS-RINGOID r) (IN x_ (CARR r)) (IN a (IDL r)))
-      '(IN ((MUL r) x_ a) (IDL r))))
-  (add-axiom! *library* 'ringoid-ideal-mul-right
-    (forall-guarded '(r a x_) '((IS-RINGOID r) (IN a (IDL r)) (IN x_ (CARR r)))
-      '(IN ((MUL r) a x_) (IDL r)))))
+;;; ringoid-carr-in-set RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+;;; ringoid-add-right-inv RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+;;; ringoid-ideal-subset RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+;;; ringoid-ideal-zero RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+;;; ringoid-ideal-add RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+;;; ringoid-ideal-neg RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+;;; ringoid-ideal-mul-left RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+;;; ringoid-ideal-mul-right RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+
 
 ;;; ---- two additive-group identities on the ring (warranted PSS supports) ------
 ;; -(a-b) = b-a  and  (a-b)+(b-c) = a-c, on the ringoid's own operations.  These are the

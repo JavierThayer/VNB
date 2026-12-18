@@ -60,7 +60,9 @@
 ;;;
 ;;; Dependencies: structure-library/ordinals (def-by-nn-recursion), structure-library/list-recursion
 ;;; (MAKE-SET of a list), the base theory (TUPLES, CARTESIAN, PAIR, LENGTH, NTH, UNION, BIG-UNION,
-;;; SEP, IOTA, LIST, IF).  No proof is cited.
+;;; SEP, IOTA, LIST, IF).  Proven here, because the recursion commands want it first: each stage is a set
+;;; (expr-stage-in-set), and the base and the step of FV-, SUBST-, OPEN- and LCD-STAGE give sets
+;;; (they cite app-in-set).
 
 ;;; -----------------------------------------------------------------------
 ;;; The five constructors.
@@ -86,6 +88,43 @@
   '(UNION mxv_ (UNION (CARTESIAN (PAIR 3 3) NN (TUPLES mxv_))
                       (CARTESIAN (PAIR 4 4) NN NN (TUPLES mxv_) mxv_))))
 (notation! 'EXPR-STAGE 'kind 'functoid 'arity 1 'english "the stage $1 of the expressions")
+
+;;; The goal (IN T SET), with T = T in the context and the sethood of T's domain there: T is the
+;;; value at 0 of the function  z -> T  on NN, and an application that denotes, denotes a set.
+(define (mxw-value-in-set! t)
+  (let* ((k (list 'VNB-LAMBDA 'wtcz_ 'NN t)) (k0 (list k 0)))
+    (fact 'nn-zero-in)
+    (dk-have! (list '== k0 t) (lambda () (dk-lam-b!) (qrfl)))
+    (dk-have! (list '= k0 k0) (lambda () (subst (list '== k0 t)) (ass)))
+    (fact 'app-in-set k 0)
+    (subst (list '== t k0))
+    (ass)))
+
+;;; Every stage is a set.  (The laws file proves it a second way, expr-stage-set, through the explicit 5-ary product.)
+(sp (make-wff '(FORALL n (IMPLIES (IN n NN) (IN (EXPR-STAGE n) SET)))))
+(let ((cs (dk-meta-ni-cases!)))
+  (dk-focus! (car cs))
+  (subst (dk-meta-stage-eq 0))
+  (fact 'nn-is-set)
+  (dk-have! (list '= (cadr (dk-goal)) (cadr (dk-goal))) (lambda () (rfl)))
+  (mxw-value-in-set! (cadr (dk-goal)))
+  (dk-focus! (cadr cs))
+  (dk-peel!)
+  (subst (dk-meta-stage-eq (cadr (cadr (dk-goal)))))
+  (fact 'nn-is-set)
+  (dk-have! (list '= (cadr (dk-goal)) (cadr (dk-goal))) (lambda () (rfl)))
+  (mxw-value-in-set! (cadr (dk-goal))))
+(qed 'expr-stage-in-set)
+
+;;; The same for a map given on EXPR-STAGE(n), or on EXPR-STAGE(n) x NN.
+(define (mxw-stage-map-in-set! n)
+  (dk-peel!)
+  (let* ((t (cadr (dk-goal))) (dom (caddr t)) (st (list 'EXPR-STAGE n)))
+    (if (pair? n) (fact 'nn-succ-closed (cadr n)) (fact 'nn-zero-in))
+    (fact 'expr-stage-in-set n)
+    (if (not (equal? dom st))
+        (begin (fact 'nn-is-set) (fact 'cartesian-set-iff st 'NN)))
+    (mxw-value-in-set! t)))
 
 (def-constant 'EXPR-SET
   '(expr-set-def (== EXPR-SET (BIG-UNION mxn_ NN (EXPR-STAGE mxn_)))))
@@ -122,6 +161,23 @@
 ;;; -----------------------------------------------------------------------
 ;;; FV: the free names.
 
+;; The recursion command asks that the base and the step give a set wherever they denote, the step
+;; for every class g_ in the place of the recursive values.
+(sp (make-wff (let ((t '(VNB-LAMBDA mxe_ (EXPR-STAGE 0)
+                  (IF (= (NTH 1 mxe_) 0) (PAIR (NTH 2 mxe_) (NTH 2 mxe_)) EMPTY-SET))))
+  `(IMPLIES (= ,t ,t) (IN ,t SET)))))
+(mxw-stage-map-in-set! 0)
+(qed 'fv-stage-base-in-set)
+(sp (make-wff (let ((t '(VNB-LAMBDA mxe_ (EXPR-STAGE (succ mxn_))
+                  (IF (IN mxe_ (EXPR-STAGE mxn_))
+                      ((g_ mxn_) mxe_)
+                      (IF (= (NTH 1 mxe_) 3)
+                          (BIG-UNION mxw_ (MAKE-SET (NTH 3 mxe_)) ((g_ mxn_) mxw_))
+                          (UNION (BIG-UNION mxw_ (MAKE-SET (NTH 4 mxe_)) ((g_ mxn_) mxw_)) ((g_ mxn_) (NTH 5 mxe_))))))))
+  `(FORALL g_ (FORALL mxn_ (IMPLIES (IN mxn_ NN) (IMPLIES (= ,t ,t) (IN ,t SET))))))))
+(mxw-stage-map-in-set! '(succ mxn_))
+(qed 'fv-stage-step-in-set)
+(definition-witness! 'FV-STAGE 'fv-stage-base-in-set 'fv-stage-step-in-set)
 (def-by-nn-recursion 'FV-STAGE '()
   '(VNB-LAMBDA mxe_ (EXPR-STAGE 0)
      (IF (= (NTH 1 mxe_) 0) (PAIR (NTH 2 mxe_) (NTH 2 mxe_)) EMPTY-SET))
@@ -140,6 +196,20 @@
 ;;; -----------------------------------------------------------------------
 ;;; SUBST: replace the free variable m by u.
 
+(sp (make-wff (let ((t '(VNB-LAMBDA mxe_ (EXPR-STAGE 0) (IF (= mxe_ (LIST 0 mxm_)) mxu_ mxe_))))
+  `(FORALL mxm_ (FORALL mxu_ (IMPLIES (= ,t ,t) (IN ,t SET)))))))
+(mxw-stage-map-in-set! 0)
+(qed 'subst-stage-base-in-set)
+(sp (make-wff (let ((t '(VNB-LAMBDA mxe_ (EXPR-STAGE (succ mxn_))
+                  (IF (IN mxe_ (EXPR-STAGE mxn_))
+                      ((g_ mxn_) mxe_)
+                      (IF (= (NTH 1 mxe_) 3)
+                          (LIST 3 (NTH 2 mxe_) (MAPL (g_ mxn_) (NTH 3 mxe_)))
+                          (LIST 4 (NTH 2 mxe_) (NTH 3 mxe_) (MAPL (g_ mxn_) (NTH 4 mxe_)) ((g_ mxn_) (NTH 5 mxe_))))))))
+  `(FORALL mxm_ (FORALL mxu_ (FORALL g_ (FORALL mxn_ (IMPLIES (IN mxn_ NN) (IMPLIES (= ,t ,t) (IN ,t SET))))))))))
+(mxw-stage-map-in-set! '(succ mxn_))
+(qed 'subst-stage-step-in-set)
+(definition-witness! 'SUBST-STAGE 'subst-stage-base-in-set 'subst-stage-step-in-set)
 (def-by-nn-recursion 'SUBST-STAGE '(mxm_ mxu_)
   '(VNB-LAMBDA mxe_ (EXPR-STAGE 0) (IF (= mxe_ (LIST 0 mxm_)) mxu_ mxe_))
   '(mxn_ mxv_)
@@ -164,6 +234,22 @@
 ;;; -----------------------------------------------------------------------
 ;;; OPEN: replace the index k (k + n under a binder of n variables) by u.
 
+(sp (make-wff (let ((t '(VNB-LAMBDA (LIST mxe_ mxk_) (CARTESIAN (EXPR-STAGE 0) NN)
+                  (IF (= mxe_ (LIST 1 mxk_)) mxu_ mxe_))))
+  `(FORALL mxu_ (IMPLIES (= ,t ,t) (IN ,t SET))))))
+(mxw-stage-map-in-set! 0)
+(qed 'open-stage-base-in-set)
+(sp (make-wff (let ((t '(VNB-LAMBDA (LIST mxe_ mxk_) (CARTESIAN (EXPR-STAGE (succ mxn_)) NN)
+                  (IF (IN mxe_ (EXPR-STAGE mxn_))
+                      ((g_ mxn_) mxe_ mxk_)
+                      (IF (= (NTH 1 mxe_) 3)
+                          (LIST 3 (NTH 2 mxe_) (MAPLK (g_ mxn_) (NTH 3 mxe_) mxk_))
+                          (LIST 4 (NTH 2 mxe_) (NTH 3 mxe_) (MAPLK (g_ mxn_) (NTH 4 mxe_) mxk_)
+                                ((g_ mxn_) (NTH 5 mxe_) (+ mxk_ (NTH 3 mxe_)))))))))
+  `(FORALL mxu_ (FORALL g_ (FORALL mxn_ (IMPLIES (IN mxn_ NN) (IMPLIES (= ,t ,t) (IN ,t SET)))))))))
+(mxw-stage-map-in-set! '(succ mxn_))
+(qed 'open-stage-step-in-set)
+(definition-witness! 'OPEN-STAGE 'open-stage-base-in-set 'open-stage-step-in-set)
 (def-by-nn-recursion 'OPEN-STAGE '(mxu_)
   '(VNB-LAMBDA (LIST mxe_ mxk_) (CARTESIAN (EXPR-STAGE 0) NN)
      (IF (= mxe_ (LIST 1 mxk_)) mxu_ mxe_))
@@ -190,6 +276,23 @@
 ;;; -----------------------------------------------------------------------
 ;;; LC: the closing depths, and local closure.
 
+(sp (make-wff (let ((t '(VNB-LAMBDA mxe_ (EXPR-STAGE 0)
+                  (IF (= (NTH 1 mxe_) 1) (SEP mxd_ NN (< (NTH 2 mxe_) mxd_)) NN))))
+  `(IMPLIES (= ,t ,t) (IN ,t SET)))))
+(mxw-stage-map-in-set! 0)
+(qed 'lcd-stage-base-in-set)
+(sp (make-wff (let ((t '(VNB-LAMBDA mxe_ (EXPR-STAGE (succ mxn_))
+                  (IF (IN mxe_ (EXPR-STAGE mxn_))
+                      ((g_ mxn_) mxe_)
+                      (IF (= (NTH 1 mxe_) 3)
+                          (SEP mxd_ NN (FORALL mxw_ (IMPLIES (IN mxw_ (MAKE-SET (NTH 3 mxe_))) (IN mxd_ ((g_ mxn_) mxw_)))))
+                          (SEP mxd_ NN (AND (FORALL mxw_ (IMPLIES (IN mxw_ (MAKE-SET (NTH 4 mxe_)))
+                                                                  (IN mxd_ ((g_ mxn_) mxw_))))
+                                            (IN (+ mxd_ (NTH 3 mxe_)) ((g_ mxn_) (NTH 5 mxe_))))))))))
+  `(FORALL g_ (FORALL mxn_ (IMPLIES (IN mxn_ NN) (IMPLIES (= ,t ,t) (IN ,t SET))))))))
+(mxw-stage-map-in-set! '(succ mxn_))
+(qed 'lcd-stage-step-in-set)
+(definition-witness! 'LCD-STAGE 'lcd-stage-base-in-set 'lcd-stage-step-in-set)
 (def-by-nn-recursion 'LCD-STAGE '()
   '(VNB-LAMBDA mxe_ (EXPR-STAGE 0)
      (IF (= (NTH 1 mxe_) 1) (SEP mxd_ NN (< (NTH 2 mxe_) mxd_)) NN))

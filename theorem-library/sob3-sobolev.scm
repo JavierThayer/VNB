@@ -3602,7 +3602,8 @@
                       (dk-rewrite-h! (list '<= j (list 'succ k)) j (list 'succ j1))
                       (sb6-cite! 'nn-succ-le-cancel j1 k)
                       (dk-split-all! (list (sb6-cite-ctx! Qall i)))
-                      (let ((ful (sb6-wj k (sb6-ulF (lambda (m) (sb6-IP 'sb6w_ (sb6-PD i (list 'ws m)) 'sb6j_)) (sb6-IP 'sb6w_ (sb6-PD i 'f) 'sb6j_)))))
+                      ;; I = w(0) speaks of the fixed w, which may have the name of the quantifier here: put in capture-free
+                      (let ((ful (subst-free 'sb6i0_ i (sb6-wj k (sb6-ulF (lambda (m) (sb6-IP 'sb6w_ (sb6-PD 'sb6i0_ (list 'ws m)) 'sb6j_)) (sb6-IP 'sb6w_ (sb6-PD 'sb6i0_ 'f) 'sb6j_))))))
                         (sb6-cite-ctx! ful w1 j1)
                         (subst (list '= j (list 'succ j1)))
                         (sb6-move! (sb6-ulF (lambda (m) (sb6-IP w1 (sb6-PD i (list 'ws m)) j1)) (sb6-IP w1 (sb6-PD i 'f) j1)) (dk-goal)

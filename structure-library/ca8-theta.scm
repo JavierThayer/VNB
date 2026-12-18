@@ -30,6 +30,16 @@
         '(== RIGHT-HALF-PLANE (SEP rhpz_ CC (< 0 (real-part rhpz_))))))
 (notation! 'RIGHT-HALF-PLANE 'kind 'constant 'english "the open right half-plane")
 
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff '(IN (SQRT (* 2 PI)) RR)))
+(dk-split-all! (list (dk-cite! 'pi-pos)))
+(dk-real! '(* 2 PI))
+(dk-have! '(AND (IN (* 2 PI) RR) (<= 0 (* 2 PI)))
+  (lambda () (dk-conj-close! (lambda () (if (dk-head-is? (dk-goal) 'IN) (dk-ass!) (dk-ineq! '(< 0 PI)))))))
+(dk-split-all! (list (dk-cite! 'sqrt-prop '(* 2 PI))))
+(dk-ass!)
+(qed 'sqrt-two-pi-in-rr)
+(definition-witness! 'THETA-RHO 'sqrt-two-pi-in-rr)
 (def-constant 'THETA-RHO
   (list 'theta-rho-def
         '(== THETA-RHO (SQRT (* 2 PI)))))

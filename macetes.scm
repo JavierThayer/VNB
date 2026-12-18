@@ -24,12 +24,12 @@
 (define *macete-table* (make-equal-hash-table))
 
 (define (install-macete! name macete)
-  (hash-table-set! *macete-table* name macete)
+  (table-set! *macete-table* name macete)
   name)
 
 (define (lookup-macete name)
   (or (hash-table-ref/default *macete-table* name #f)
-      (error "lookup-macete: unknown macete" name)))
+      (error (string-append "lookup-macete: unknown macete" (replaced-hint name)) name)))
 
 ;;; -----------------------------------------------------------------------
 ;;; Macete representation
@@ -141,7 +141,9 @@
           (= (length pattern) (length expr)))
      (let ((am (match-list-with-rest (cdr pattern) (cdr expr) schema-vars)))
        (and am (merge-subst (list (cons (car pattern) (car expr))) am))))
-    ((and (pair? pattern) (pair? expr) (eq? (car pattern) (car expr)))
+    ;; a SYMBOL head: a compound head, even one list object on both sides, is matched below, since
+    ;; it may hold a schema variable (2026-12-16, as in alpha-equiv-under?)
+    ((and (pair? pattern) (pair? expr) (symbol? (car pattern)) (eq? (car pattern) (car expr)))
      (case (car pattern)
        ((NOT CHOICE MAKE-SET LENGTH)
         (match-expr (cadr pattern) (cadr expr) schema-vars))
@@ -422,7 +424,7 @@
                 ((alpha-equiv? f (numeral-collapse (car ctx))) #t)
                 (else (loop (cdr ctx))))))
       ;; Ground arithmetic: (IN 0 NN), (<= 1 2), ... need no hypothesis.
-      (eq? #t (arith-eval-formula (numeral-collapse formula)))))
+      (eq? #t (rco--true (numeral-collapse formula) '()))))  ; as the checker reads it (2026-12-16)
 
 (define (all-conditions-hold? cond-instances local-ctx)
   (let loop ((cs cond-instances))
@@ -1118,7 +1120,7 @@
 ;;; -----------------------------------------------------------------------
 ;;; Install-theorem: registers a theorem and its macete
 
-(define *theorem-table* (make-equal-hash-table))
+(if (not (hash-table? *theorem-table*)) (error "no theorem table"))      ; made in expressions.scm
 
 ;;; name -> the source pathname where it was installed (current-load-pathname at
 ;;; install time).  Used by the browser topic pages to link each entry to the
@@ -1170,15 +1172,22 @@
 (define (rev-companion-source name)
   (hash-table-ref/default *rev-companion-source* name #f))
 
+;;; The -rev companion minted from NAME, or #f.  An installed statement that is merely SPELLED
+;;; NAME-rev is a fact of its own (2026-12-16): it takes nothing from NAME.
+(define (rev-companion-of name)
+  (let ((rev (rev-name-of name)))
+    (and (eq? (rev-companion-source rev) name)
+         (hash-table-ref/default *theorem-table* rev #f)
+         rev)))
+
 (define (register-support-theorem! name)
   (unless (memq name *support-theorem-names*)
     (set! *support-theorem-names* (cons name *support-theorem-names*)))
   ;; The auto-generated -rev companion is the same fact flipped; if it exists,
   ;; it belongs to the PSS alongside its forward (else it orphans as an
   ;; asserted/not-PSS leaf -- the early "fuzzy border" leak).
-  (let ((rev (rev-name-of name)))
-    (when (and (hash-table-ref/default *theorem-table* rev #f)
-               (not (memq rev *support-theorem-names*)))
+  (let ((rev (rev-companion-of name)))
+    (when (and rev (not (memq rev *support-theorem-names*)))
       (set! *support-theorem-names* (cons rev *support-theorem-names*)))))
 
 ;;; -----------------------------------------------------------------------
@@ -1383,8 +1392,8 @@
         (hash-table-delete! *reference-anchors* name))
     ;; Propagate the warrant to the auto-generated -rev companion (same fact,
     ;; flipped), so warranting a forward doesn't leave its reverse unwarranted.
-    (let ((rev (rev-name-of name)))
-      (when (hash-table-ref/default *theorem-table* rev #f)
+    (let ((rev (rev-companion-of name)))
+      (when rev
         (hash-table-set! *warrants* rev (cons kind text*))
         (when anchor (hash-table-set! *reference-anchors* rev anchor)))))
   name)
@@ -1465,8 +1474,10 @@
 ;;; the support `vtaylor-clear' bound `rR' -- which the reader folds onto RR -- and typed
 ;;; it `(IN rR RR)', so its statement read `forall X. X in X => ...' and said nothing
 ;;; about the reals (found by rake batch 5).  A binder may not be named like any of these.
-(define *class-name-constants*
-  '(NN ZZ QQ RR CC ORD SET EMPTY-SET POS-INF NEG-INF RR-STAR RR-POS-STAR))
+;;; `*class-name-constants*' is in expressions.scm since 2026-12-15, beside
+;;; `constant-symbol?', which is the whole test: it also knows every name that occurs
+;;; free in an installed statement, so the class name of a structure (GROUP, RING, ...)
+;;; from its first axiom on.  A hand list alone let  forall group. ...  through.
 
 (define (wff-constant-binders e0)
   ;; Coerce: handed a wff RECORD, the walk below (which descends pairs) would
@@ -1475,8 +1486,7 @@
   (let ((e (if (wff? e0) (wff-formula e0) e0))
         (hits '()))
     (define (chk v where)
-      (let ((k (or (constant-head? v)
-                   (and (memq v *class-name-constants*) 'class-name))))
+      (let ((k (constant-symbol? v)))
         (when k (set! hits (cons (list where v k) hits)))))
     (define (walk e)
       (cond
@@ -1494,7 +1504,9 @@
             (walk (caddr e))                     ; the domain, outside the binder
             (for-each (lambda (v) (chk v 'VNB-LAMBDA)) (vnb-lambda-bvars (cadr e)))
             (walk (cadddr e)))
-           (else (for-each walk (cdr e)))))))
+           ;; the HEAD too when it is compound: ((VNB-LAMBDA succ A b) x) binds (2026-12-15)
+           (else (if (not (symbol? (car e))) (walk (car e)))
+                 (for-each walk (cdr e)))))))
     (walk e)
     (reverse hits)))
 
@@ -1533,7 +1545,15 @@
                   (body    (cadr reg))
                   ;; params as nested outer FORALLs over the body
                   (wrapped (fold-right (lambda (p b) (list 'FORALL p b)) body pvars))
-                  (sh      (wff-shadowing-binders wrapped)))
+                  ;; and (2026-12-15) a body binder named like a constant, or a
+                  ;; parameter so named that the body APPLIES: there the head is
+                  ;; the constant.  Such a parameter in argument position only
+                  ;; (GAUSS-PHI's sigma, an accessor too) is an ordinary parameter.
+                  (sh      (append (wff-shadowing-binders wrapped)
+                                   (wff-constant-binders body)
+                                   (filter (lambda (p) (and (constant-symbol? p)
+                                                            (applied-free? p body)))
+                                           pvars))))
              (when (pair? sh) (set! bad (cons (cons name sh) bad)))))))
      (hash-table-keys *functoid-registry*))
     (reverse bad)))
@@ -1569,24 +1589,6 @@
         (cdr entry))))
    bad)
   (bang-line) (bang-line) (newline))
-
-;;; Per-wff loud warning, fired at construction time (make-wff) when the user
-;;; builds a formula whose binder is named like a registered constant -- the
-;;; interactive counterpart of the load-time constant-binder-audit gate.  `hits'
-;;; is the (where var kind) list from wff-constant-binders; non-fatal (returns),
-;;; but impossible to miss.
-(define (warn-constant-binders! hits)
-  (newline) (bang-line)
-  (display "!!!!!  RESERVED NAME: a bound variable is named like a registered constant.\n")
-  (for-each
-   (lambda (hit)
-     (display "!!!!!    the ") (display (car hit)) (display " binder `") (display (cadr hit))
-     (display "' shadows a registered ") (display (caddr hit)) (display ".\n"))
-   hits)
-  (display "!!!!!  In head position (") (display (cadr (car hits)))
-  (display " ...) reads as the CONSTANT, not your bound variable -- scope-blind.\n")
-  (display "!!!!!  RENAME IT (trailing underscore, or a non-accessor/operator/functoid name).\n")
-  (bang-line) (newline))
 
 ;;; -----------------------------------------------------------------------
 ;;; Classic-name discovery.  Theorems carry terse internal names (rolle, mvt,
@@ -1708,8 +1710,8 @@
   (hash-table-set! *glosses* name text)
   ;; Propagate to the -rev companion (same statement, flipped) so a glossed
   ;; forward does not leave its reverse bare -- mirrors register-warrant!.
-  (let ((rev (rev-name-of name)))
-    (when (hash-table-ref/default *theorem-table* rev #f)
+  (let ((rev (rev-companion-of name)))
+    (when rev
       (hash-table-set! *glosses* rev text)))
   name)
 
@@ -1807,8 +1809,8 @@
       (begin
         (hash-table-set! *pss-topics* name cat)
         ;; Propagate to the -rev companion, like warrants/glosses.
-        (let ((rev (rev-name-of name)))
-          (when (hash-table-ref/default *theorem-table* rev #f)
+        (let ((rev (rev-companion-of name)))
+          (when rev
             (hash-table-set! *pss-topics* rev cat)))))
   name)
 
@@ -1851,12 +1853,13 @@
 (define *provenance* (make-equal-hash-table))    ; name -> kind
 
 (define (register-provenance! name kind)
+  (refuse-unlicensed-mark! name kind)                        ; library.scm (2026-12-16)
   ;; VIAGAP (2026-10-29): the NBG relation's definientia index (primitive-inferences.scm)
   ;; is rebuilt when a formula enters or leaves the definitional / primitive tiers.
   (if (or (memq kind '(definitional primitive))
           (memq (hash-table-ref/default *provenance* name #f) '(definitional primitive)))
       (pi-note-definition-change!))
-  (hash-table-set! *provenance* name kind)
+  (table-set! *provenance* name kind)
   ;; Propagate to the auto-generated -rev companion -- the SAME FACT flipped,
   ;; installed by install-theorem! rather than written by an author, so it has
   ;; no provenance of its own to defend.  This mirrors register-warrant!, which
@@ -1870,10 +1873,42 @@
   ;; ring-mul-assoc-rev `asserted' with no warrant, i.e. trust: none.  A proof
   ;; that happened to rewrite right-to-left then paid debt the left-to-right
   ;; direction did not, for the same fact.
-  (let ((rev (rev-name-of name)))
-    (when (hash-table-ref/default *theorem-table* rev #f)
-      (hash-table-set! *provenance* rev kind)))
+  ;;
+  ;; The companion, and not a statement that merely has its name (2026-12-16): an axiom
+  ;; X-rev became `proven' when X was proved, and left every bill.
+  (let ((rev (rev-companion-of name)))
+    (when rev
+      (table-set! *provenance* rev kind)))
+  (if *vnb-loading* (table-delete! *asserted-statements* name))
   name)
+
+;;; AN ASSERTION STAYS ONE (2026-12-16).  A defining command that meets an asserted statement
+;;; under its own name used to mark it `definitional', and it left every bill.  debt-of bills a
+;;; statement that was asserted and then only re-marked.  Inside the load of the library the
+;;; mark decides (definitional-reclass.scm).
+(define *asserted-statements* (make-equal-hash-table))       ; name -> the formula asserted
+(define (asserted-then-marked? name)
+  (let ((f (hash-table-ref/default *asserted-statements* name #f)))
+    (and f (eq? f (hash-table-ref/default *theorem-table* name #f)))))
+
+;;; NAME is about to get another statement.  What was minted from the OLD one keeps the old
+;;; content, so it can no longer be billed as NAME: it becomes an assertion of its own.
+(define (orphan-companions! name)
+  (define (orphan-in! table)
+    (if table
+        (for-each
+         (lambda (c)
+           (if (eq? (hash-table-ref/default table c #f) name)
+               (begin (table-delete! table c)
+                      (table-delete! *mark-licences* c)       ; what licensed it was the source
+                      (register-provenance! c 'asserted)
+                      (orphan-companions! c))))
+         (hash-table-keys table))))
+  (orphan-in! *rev-companion-source*)
+  (orphan-in! (view-companion-table)))
+
+(define (view-companion-table)            ; structures.scm defines it, after this file
+  (pi--safe-ref (lambda () *view-specialized-source*)))
 
 (define (provenance-of name)
   (hash-table-ref/default *provenance* name 'asserted))
@@ -1951,30 +1986,75 @@
               (list (cadr formula) (caddr formula)))
       '()))
 
+;;; forall x.. h(x..) == B  as  forall x.. h(x..) iff B : a functoid may stand for a formula.
+(define (equation->iff f)
+  (cond ((not (and (list? f) (= (length f) 3))) f)
+        ((eq? (car f) 'FORALL) (list 'FORALL (cadr f) (equation->iff (caddr f))))
+        ((eq? (car f) '==) (cons 'IFF (cdr f)))
+        (else f)))
+
+;;; The four variadic schemata, by NAME (2026-12-15): the shape alone would let any formula with a
+;;; RESTVAR in it past the grader.
+(define (install--variadic? name formula)
+  (and (memq name '(union-decompose union-decompose-rev intersection-decompose intersection-decompose-rev))
+       (install--variadic-schema? formula)))
+
+;;; validate-wff! (wff.scm) does not look at the head of an application; a string there is no name.
+(define (formula-stray-atom e)
+  (cond ((functoid? e) (or (any (lambda (b) (formula-stray-atom (cdr b))) (functoid-bindings e))
+                           (formula-stray-atom (functoid-body e))))
+        ((pair? e) (or (formula-stray-atom (car e)) (formula-stray-atom (cdr e))))
+        (else (not (or (symbol? e) (number? e) (null? e))))))
+
+;;; Why FORMULA is no well-formed statement, or #f.  DEFINED: the symbols it defines as objects.
+;;; Silent: install--grade! prints validate-wff!'s remarks, once.
+(define (statement-fault formula defined)
+  (call-with-current-continuation
+    (lambda (k)
+      (with-exception-handler
+        (lambda (c) (k (if (condition? c) (condition/report-string c) "not a formula")))
+        (lambda ()
+          (with-output-to-string
+            (lambda () (fluid-let ((*wff-head-only-exempt* defined)) (validate-wff! formula))))
+          (and (formula-stray-atom formula) "it contains a string or another object that is no name"))))))
+
+(define (statement-fault-message name why)
+  (string-append "`" (write-to-string name) "' is not given a well-formed statement: " why
+    ".  Write the formula as an expression, or in string syntax through the parser:  (list '"
+    (write-to-string name) " (parse-string \"...\"))"))
+
+;;; Raised BEFORE anything is written, by every procedure that records a statement
+;;; (install-theorem! itself runs under vnb-guard, which turns an error into a value).
+(define (refuse-ill-formed! name formula-or-wff)
+  (let* ((formula (if (wff? formula-or-wff) (wff-formula formula-or-wff) formula-or-wff))
+         (why (and (not (install--variadic? name formula))
+                   (statement-fault formula (if (pair? formula) (install--defined-objects formula) '())))))
+    (if why (error (string-append "install: " (statement-fault-message name why))))
+    (let ((b (and (not (install--variadic? name formula)) (bound-name-fault formula '()))))
+      (if b (error (string-append "install: `" (write-to-string name) "' is refused.  " b))))))
+
 (define (install--grade! name formula)
+  (if (not (install--variadic? name formula))
+      (let* ((defined (install--defined-objects formula)) (why (statement-fault formula defined)))
+        (if why
+            (begin                 ; recorded too: install-theorem! runs under vnb-guard
+              (set! *install-validation-failures*
+                    (cons (list name why (safe-load-pathname)) *install-validation-failures*))
+              (error (string-append "install: " (statement-fault-message name why)))))
+        (with-mode (lambda () *wff-head-only-exempt*) (lambda (v) (set! *wff-head-only-exempt* v)) defined
+          (lambda () (validate-wff! formula)))))
   ;; Record this formula's bound names, so that a constant registered LATER
   ;; whose spelling collides is reported when it is registered rather than by
   ;; the end-of-load sweep.  See register-constant! (expressions.scm).
+  ;; KREPAIR (2026-12-15): a binder named like a constant is REFUSED, and the free
+  ;; symbols of the formula are constants from here on.  The variadic schemata are
+  ;; exempt: `e', `or' and `AS' there are the macete engine's metavariables.
+  (unless (install--variadic? name formula)
+    (let ((b (bound-name-fault formula '())))
+      (if b (error (string-append "install: `" (write-to-string name) "' is refused.  " b))))
+    (note-installed-free-symbols! name formula))
   (note-installed-binders! name formula)
-  (unless (install--variadic-schema? formula)
-    (let ((why (call-with-current-continuation
-                 (lambda (k)
-                   (bind-condition-handler (list condition-type:error)
-                     (lambda (c) (k (condition/report-string c)))
-                     (lambda ()
-                       ;; D7 (2026-11-15): the symbol THIS formula defines as an object is not
-                       ;; yet defined by an installed statement; it is exempt from the head-only
-                       ;; test for this one call, and nothing else is (wff.scm, *wff-head-only-exempt*)
-                       (fluid-let ((*wff-head-only-exempt* (install--defined-objects formula)))
-                         (validate-wff! formula))
-                       #f))))))
-      (when why
-        (set! *install-validation-failures*
-              (cons (list name why (safe-load-pathname))
-                    *install-validation-failures*))
-        (display ";VNB warning: install-theorem! -- ") (display name)
-        (display " does not pass make-wff's grading:\n;              ")
-        (display why) (newline)))))
+  (note-mentioned-symbols! name formula))
 
 ;;; ((name message file) ...), install order.  Empty is the good case.
 (define (install-validation-failures)
@@ -2015,16 +2095,9 @@
 ;;; repaired by renaming the theorem to `smith-normal-form'
 ;;; (theorem-library/smith-staircase-proof.scm), not by adding it here.  This
 ;;; list is for redefinitions that are the point, not for ones nobody noticed.
-(define *install-intentional-redefinitions*
-  '(is-hom-ringoid-def
-    is-hom-top-space-def
-    is-hom-metrizable-top-space-def
-    ;; the SUITE's own toy structure (test-suite.scm), same shape: the generated
-    ;; hom definition reads `topens(a) = topens(b)' and the fixture states the
-    ;; real preimage condition.  Listed so that the baseline is ZERO warnings in
-    ;; both the library load and the suite, which is what makes a future warning
-    ;; mean something.
-    is-hom-toy-top-def))
+;;; EMPTY since 2026-12-16: a structure with arrows of its own says (own-hom), and no definition
+;;; is replaced (structures.scm, declare-hom!).
+(define *install-intentional-redefinitions* '())
 
 ;;; Names re-installed during the LIBRARY LOAD, newest first -- the tally the
 ;;; end of load.scm reports as `install-duplicate-audit'.  Each warning below
@@ -2065,19 +2138,60 @@
 (define (install-theorem! name formula-or-wff)
   (vnb-guard
     (lambda ()
-      (let ((formula (if (wff? formula-or-wff)
-                         (wff-formula formula-or-wff)
-                         formula-or-wff)))
+      (let ((formula (own-copy (if (wff? formula-or-wff)        ; own-copy, atomic: expressions.scm
+                                   (wff-formula formula-or-wff)
+                                   formula-or-wff))))
         (install--grade! name formula)
+        ;; one name, one thing (2026-12-17, expressions.scm): asked after the grading, which makes the
+        ;; free names of the formula constants, the theorem's own name perhaps among them
+        (for-each
+         (lambda (n)
+           (let ((why (or (theorem-name-fault n (if (eq? n name) formula #f))
+                          (and (hash-table-ref/default *macete-table* n #f) (not (installed-statement n))
+                               (string-append "`" (write-to-string n) "' is the name of a rewrite rule that is no theorem."
+                                              "  Choose another name for the theorem.")))))
+             (if why (error (string-append "install: " why)))))
+         (if (flip-symmetric-core-in-formula formula) (list name (rev-name-of name)) (list name)))
+        ;; a definition or a primitive axiom is not overwritten by another statement (2026-12-16)
+        (let ((old (hash-table-ref/default *theorem-table* name #f)))
+          (if (and old (memq (provenance-of name) '(definitional primitive)) (not (alpha-equiv? old formula)))
+              (error (string-append "install: `" (write-to-string name) "' names a " (symbol->string (provenance-of name))
+                                    " statement, and is not given to another one.  Choose a new name."))))
+        ;; The companion NAME-rev is written below.  A statement of that name which is not NAME's
+        ;; companion stands in its own right, asserted or proved: it is not overwritten.
+        (let ((rev (rev-name-of name)))
+          (if (and (hash-table-ref/default *theorem-table* rev #f) (not (eq? (rev-companion-source rev) name))
+                   (flip-symmetric-core-in-formula formula))
+              (error (string-append "install: `" (write-to-string name) "' would put its reversed form under the name `"
+                                    (write-to-string rev) "', which is another installed statement.  Choose a new name."))))
+        ;; a licence is for one statement, and ends when the name gets another
+        (let ((l (hash-table-ref/default *mark-licences* name #f)))
+          (if (and l (not (and (cdr l) (alpha-equiv? (cdr l) formula)))) (table-delete! *mark-licences* name)))
         (install--warn-overwrite! name formula)
-        (hash-table-set! *theorem-table* name formula)
+        (let ((old (hash-table-ref/default *theorem-table* name #f)))
+          (let ((rev (rev-name-of name)) (flipped (flip-symmetric-core-in-formula formula)))
+            (if (and flipped (not (eq? (rev-companion-source rev) name)))
+                (install--warn-overwrite! rev flipped)))      ; a statement that was not NAME's companion
+          (if (and old (not (alpha-equiv? old formula))) (orphan-companions! name)))
+        (table-set! *provenance* name 'asserted)        ; until the mark is licensed, below
+        (table-set! *theorem-table* name formula)
         (hash-table-delete! *lemma-fingerprint-memo* name)   ; stale on reinstall
         ;; NAME is being installed as a theorem in its own right, so it is not
         ;; (any longer) somebody's auto-minted companion.  Matters only for a
         ;; hand-written theorem whose name happens to end in -rev.
-        (hash-table-delete! *rev-companion-source* name)
+        (table-delete! *rev-companion-source* name)
+        ;; nor a view's companion (2026-12-16); def-functor records the link after this call
+        (let ((views (view-companion-table)))
+          (if views (table-delete! views name)))
+        (if (or (eq? *current-provenance* 'asserted)
+                ;; the same statement again, now called a definition
+                (and (not *vnb-loading*) (memq *current-provenance* '(primitive definitional))
+                     (let ((f (hash-table-ref/default *asserted-statements* name #f)))
+                       (and f (alpha-equiv? f formula)))))
+            (table-set! *asserted-statements* name formula)
+            (table-delete! *asserted-statements* name))
         (let ((src (safe-load-pathname)))   ; #f at the REPL; qed installs interactively
-          (when src (hash-table-set! *theorem-source* name src)))
+          (when src (table-set! *theorem-source* name src)))
         (register-provenance! name *current-provenance*)
         (install-macete! name (theorem->elementary-macete formula name))
         ;; Symmetric-core theorems also install a reverse-direction macete.
@@ -2085,19 +2199,32 @@
           (when flipped
             (let ((rev-name (string->symbol
                              (string-append (symbol->string name) "-rev"))))
-              (hash-table-set! *theorem-table* rev-name flipped)
+              (table-set! *theorem-table* rev-name flipped)
               (hash-table-delete! *lemma-fingerprint-memo* rev-name)
               ;; Record the parentage HERE, where the name is chosen, so the
               ;; ledger reads a companion's debt off its forward.
-              (hash-table-set! *rev-companion-source* rev-name name)
+              (table-set! *rev-companion-source* rev-name name)
               (register-provenance! rev-name *current-provenance*)
               (install-macete! rev-name
                 (theorem->elementary-macete flipped rev-name)))))
         name))))
 
+;;; Re-marking and installing are all or nothing; install-theorem! keeps its own report of an error.
+(set! register-provenance! (atomic register-provenance!))
+(set! declare-named-only! (atomic declare-named-only!))
+(set! install-theorem!
+  (let ((install install-theorem!))
+    (lambda (name formula) (vnb-guard (lambda () (all-or-nothing (lambda () (install name formula))))))))
+(undoable-variable! (lambda () *current-provenance*) (lambda (v) (set! *current-provenance* v)))
+(undoable-variable! (lambda () *named-only-macetes*) (lambda (v) (set! *named-only-macetes* v)))
+(undoable-variable! (lambda () *named-only-late-declarations*) (lambda (v) (set! *named-only-late-declarations* v)))
+(undoable-variable! (lambda () *proven-theorem-names*) (lambda (v) (set! *proven-theorem-names* v)))
+(undoable-variable! (lambda () *support-theorem-names*) (lambda (v) (set! *support-theorem-names* v)))
+(undoable-variable! (lambda () *install-duplicates*) (lambda (v) (set! *install-duplicates* v)))
+
 (define (lookup-theorem name)
   (or (hash-table-ref/default *theorem-table* name #f)
-      (error "lookup-theorem: unknown theorem" name)))
+      (error (string-append "lookup-theorem: unknown theorem" (replaced-hint name)) name)))
 
 ;;; -----------------------------------------------------------------------
 ;;; Apply a named macete to a sequent node

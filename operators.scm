@@ -82,18 +82,31 @@
 ;;; variable of the same (case-folded) name.  `head-registry-sweep' (audit.scm)
 ;;; enumerates the leaks; this line is what keeps the count at what it is.
 (define (register-operator! name kind params)
+  (refuse-bound-name! (op-key name))                 ; before anything is written (2026-12-15)
+  (refuse-constant-kind! name kind)                  ; the name as given: op-key folds its case (2026-12-16)
   (let* ((k   (or (op-key name) (error "register-operator!: not a symbol" name)))
          (ps  (cond ((not params) '()) ((pair? params) params) (else (list params))))
          (old (hash-table-ref/default *operators* k #f)))
     (if old
-        (begin (set-operator-kind! old kind)
+        (begin (log-undo! (operator-restorer old))
+               (set-operator-kind! old kind)
                (set-operator-arity! old (length ps))
                (set-operator-params! old ps)
                (if (not (operator-file old)) (set-operator-file! old (safe-load-pathname))))
-        (hash-table-set! *operators* k
+        (table-set! *operators* k
           (make-operator kind (length ps) ps #f #f #f #f #f #f (safe-load-pathname))))
     (register-constant! k kind)
     name))
+
+;;; How to put an entry back as it is now (all-or-nothing, expressions.scm).
+(define (operator-restorer e)
+  (let ((old (map (lambda (get) (get e)) (list operator-kind operator-arity operator-params operator-tex operator-english
+                                               operator-noun operator-article operator-prec operator-infix? operator-file))))
+    (lambda ()
+      (for-each (lambda (set v) (set e v))
+                (list set-operator-kind! set-operator-arity! set-operator-params! set-operator-tex! set-operator-english!
+                      set-operator-noun! set-operator-article! set-operator-prec! set-operator-infix?! set-operator-file!)
+                old))))
 
 ;;; Declare the NOTATION of a head.  Keyword-style, so a call names only what it
 ;;; has to say:
@@ -107,6 +120,7 @@
   (let ((entry (or (operator-ref name)
                    (begin (register-operator! name 'primitive #f)
                           (operator-ref name)))))
+    (log-undo! (operator-restorer entry))
     (let loop ((kvs kvs))
       (cond
         ((null? kvs) name)
@@ -126,6 +140,9 @@
            (loop (cddr kvs))))))))
 
 ;;; -----------------------------------------------------------------------
+(set! register-operator! (atomic register-operator!))
+(set! notation! (atomic notation!))
+
 ;;; COMMENTS ON A DEFINITION (the user, notes-64, 2026-10-12).  A separate form beside
 ;;; the definition, never an argument of the def-* form, so it serves every way a name
 ;;; is defined -- def-predicate, def-constant, def-functoid, a definitional add-axiom!

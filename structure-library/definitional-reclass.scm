@@ -25,24 +25,22 @@
           ;; restrictive-structure defining iff missed in the earlier pass
           is-integral-domain-def
           ;; constructor membership characterisations
-          preimage-membership image-membership-iff inf-subsets-membership
-          matrix-membership rr-star-membership rr-pos-star-membership
+          ;; (preimage, image, inf-subsets, matrix, rr-star, rr-pos-star: proven, FACTS-107)
           ;; order / topology definitions
           ;; (is-r-net-def / totally-bounded-def removed 2026-06-21: converted to
           ;;  def-predicate at source in metric-topology.scm, so they are stamped
           ;;  definitional directly and indexed in DEFINITIONS.md.)
-          ord-lt-iff limit-ord-iff
+          ;; (ord-lt-iff, limit-ord-iff: proven, FACTS-107)
           ;; functoid-beta slot reads + definitional elimination forms that
           ;; were stated as `support' rather than derived (caught 2026-06-12).
           ;; nf-metric-carrier/-distance just read a slot off the NF-METRIC-SPACE
           ;; def-functoid; complete-cauchy-converges is the elimination form of
           ;; the is-complete definition.  (nf-metric-space-is-metric-space is NOT
           ;; here -- it discharges the metric axioms, so it is a genuine theorem.)
-          nf-metric-carrier nf-metric-distance complete-cauchy-converges)))
+          ;; All three are proven since 2026-12-16 (theorem-library/analysis-projections.scm).
+          )))
   (for-each (lambda (n)
-              (register-provenance! n 'definitional)
-              (register-provenance! (string->symbol (string-append (symbol->string n) "-rev"))
-                                    'definitional))
+              (register-provenance! n 'definitional))        ; its -rev companion follows
             defining-iffs)
   (display ";; definitional-reclass: ")
   (display (length defining-iffs))

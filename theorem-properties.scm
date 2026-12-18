@@ -167,6 +167,52 @@
   (tp--ensure!)
   *theorem-properties-order*)
 
+;;; --- headings (LABELS-2, 2026-12-13) -------------------------------------
+;;; What a heading shows: the entry's type and its FIRST alternate name that is not a notes
+;;; citation.  A citation is "<document title> <ref>" ("Compact groups 1.9", "Operadores
+;;; Exercise 3.17", "Topological vector spaces A.6"): the title is one of the sixteen below
+;;; and the last word holds a digit.
+;;;
+;;;   (theorem-heading-word NAME)   -> "Theorem" (the type, capitalised), or #f without an entry
+;;;   (theorem-display-name NAME)   -> "Haar's theorem", or #f (no entry, or only citations)
+
+(define *tp--citation-titles*
+  '("Algebraic numbers" "Banach algebras" "CCR" "Calculus" "Compact groups" "Complex analysis"
+    "Construction of measures" "Fourier integrals" "Functional analysis" "Galois theory"
+    "Linear algebra" "Operadores" "Strand spaces" "Topological vector spaces"))
+
+(define (tp--last-space s)
+  (let loop ((i (- (string-length s) 1)))
+    (cond ((< i 0) #f)
+          ((char=? (string-ref s i) #\space) i)
+          (#t (loop (- i 1))))))
+
+(define (tp--citation? s)
+  (let ((i (tp--last-space s)))
+    (and i
+         (let* ((tok (string-tail s (+ i 1)))
+                (head (string-head s i))
+                (hn (string-length head))
+                (head (if (and (> hn 9) (string=? (string-tail head (- hn 9)) " Exercise"))
+                          (string-head head (- hn 9))
+                          head)))
+           (and (any char-numeric? (string->list tok))
+                (every (lambda (c) (or (char-alphabetic? c) (char-numeric? c) (memv c '(#\. #\( #\)))))
+                       (string->list tok))
+                (member head *tp--citation-titles*)
+                #t)))))
+
+(define (theorem-display-name name)
+  (let loop ((l (theorem-alternate-names name)))
+    (cond ((null? l) #f)
+          ((tp--citation? (car l)) (loop (cdr l)))
+          (#t (car l)))))
+
+(define (theorem-heading-word name)
+  (let ((ty (theorem-type name)))
+    (and ty (> (string-length ty) 0)
+         (string-append (string (char-upcase (string-ref ty 0))) (string-tail ty 1)))))
+
 ;;; --- search --------------------------------------------------------------
 
 (define (tp--rank name folded-pat)

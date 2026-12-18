@@ -94,7 +94,120 @@
   (or (view-specialized-source name)
       (rev-companion-source name)))
 
+(define (pd-root-of name)                 ; through a companion of a companion
+  (let ((src (pd-source-of name))) (if src (pd-root-of src) name)))
+
+;;; --- the citations the INFERENCES record  (2026-12-16) -----------------
+;;;
+;;; The typed commands say what the user wrote; the inferences say what the proof uses.  A
+;;; command outside *pd-citing-verbs* (`apply-thm', `minimize!'), a rewrite inside a tactic, a
+;;; predicate read by the definedness certificate: each is an inference of the graph, and every
+;;; inference passes dg-apply-rule!, which calls this recorder.  An installed statement enters a
+;;; proof in three ways only: `theorem-assumption' adds it to the context, `macete' and
+;;; `macete-hyp' carry its name, and a checker notes the definitions it read.
+;;;
+;;; What is cited is written down WHEN it is cited: the name, what it stands for, its
+;;; provenance, its bill and its statement at that moment.  A name that is proved, restated or retracted before
+;;; the qed changes nothing here.  The entry belongs to the inference, so an undo removes it and
+;;; a proof set aside keeps it.
+(define *inference-citations* (make-key-weak-eqv-hash-table))   ; infn -> (#(NAME ROOT PROV BILL STATEMENT) ..)
+
+(define (pd-citation-entry name)
+  (let ((root (pd-root-of name)))
+    (vector name root (provenance-of root) (debt-of name) (hash-table-ref/default *theorem-table* name #f))))
+
+;;; The formulas the first hypothesis has in its context and the conclusion has not.
+(define (pd-formulas-added hyps concl)
+  (if (not (pair? hyps))
+      '()
+      (let ((old (sequent-assumptions concl)))
+        (let loop ((as (sequent-assumptions (car hyps))) (acc '()))
+          (cond ((or (null? as) (eq? as old)) (reverse acc))
+                ((memq (car as) old) (loop (cdr as) acc))
+                (else (loop (cdr as) (cons (wff-formula (car as)) acc))))))))
+
+;;; The names under which F is installed.  The rule hands over the table's own object, so
+;;; identity finds it; the list per object is a cache, and every answer is tested against the
+;;; table.  Failing that, all names whose statement is alpha-equivalent: more names, a larger bill.
+(define *statement-names* (make-key-weak-eqv-hash-table))        ; formula object -> names
+(define (pd-names-of-statement f)
+  (define (holds? n) (eq? (hash-table-ref/default *theorem-table* n #f) f))
+  (define (scan same?)
+    (let ((acc '()))
+      (hash-table-walk *theorem-table* (lambda (n g) (if (same? g f) (set! acc (cons n acc)))))
+      acc))
+  (if (not (pair? f))
+      (scan alpha-equiv?)
+      (let ((known (filter holds? (hash-table-ref/default *statement-names* f '()))))
+        (if (pair? known)
+            known
+            (let ((l (scan eq?)))
+              (if (pair? l)
+                  (begin (hash-table-set! *statement-names* f l) l)
+                  (scan alpha-equiv?)))))))
+
+(define (pd-names-cited rule hyps concl names-read)
+  (append
+   (case (rule-tag-head rule)
+     ((theorem-assumption)
+      (append-map (lambda (f)
+                    (let ((l (pd-names-of-statement f)))
+                      (if (pair? l) l '(unidentified-theorem))))      ; billed as an assertion
+                  (pd-formulas-added hyps concl)))
+     ((macete macete-hyp) (if (and (pair? rule) (pair? (cdr rule))) (list (cadr rule)) '()))
+     (else '()))
+   names-read))
+
+(define (pd-record-inference! infn rule hyps concl names-read)
+  (let ((names (pd-names-cited rule hyps concl names-read)))
+    (if (pair? names)
+        (hash-table-set! *inference-citations* infn (map pd-citation-entry (pd-uniq names))))))
+(set! *dg-citation-recorder* pd-record-inference!)
+
+;;; Every citation of the graph of PS, abandoned branches included, oldest first.
+(define (pd-graph-citations ps)
+  (if ps
+      (append-map (lambda (infn) (hash-table-ref/default *inference-citations* infn '()))
+                  (reverse (dg-inference-nodes (proof-state-dg ps))))
+      '()))
+
+(define (pd-settled? prov) (and (memq prov '(primitive definitional)) #t))
+
+;;; Is the citation a fact the ledger lists (a theorem, or anything that carries a bill)?  An
+;;; accessor, a functoid and a functor's projection are definitions without a statement.
+(define (pd-listed? e)
+  (or (and (symbol? (vector-ref e 0)) (hash-table-ref/default *theorem-table* (vector-ref e 0) #f))
+      (pair? (vector-ref e 3))))
+
+;;; A THEOREM THAT RESTS ON ITSELF IS REFUSED (2026-12-16).  Called by qed before anything is
+;;; installed, when NAME still is what the proof cited.  Citing NAME, one of its companions, or
+;;; anything whose bill holds NAME proves nothing about NAME.  Two things are not circles and
+;;; pass: an induction hypothesis (it is in the context, no statement is cited) and the unfold
+;;; of a DEFINITION that has the theorem's name (it was definitional when it was cited).
+(define (refuse-circular-proof! ps name)
+  (for-each
+   (lambda (e)
+     (if (or (and (eq? (vector-ref e 1) name) (not (pd-settled? (vector-ref e 2))))
+             (memq name (vector-ref e 3)))
+         (error (string-append
+                 "qed: the proof of `" (symbol->string name) "' rests on `" (symbol->string name) "' itself: it cites `"
+                 (symbol->string (vector-ref e 0)) "'"
+                 (if (eq? (vector-ref e 0) name) "" ", which comes from it or was proved with it")
+                 ".  Nothing is installed; prove that step in another way."))))
+   (pd-graph-citations ps)))
+
 (define *proof-oracles* (make-equal-hash-table))   ; proven name -> (verb ...)
+
+;;; The oracles of the proof in PS itself, read off its inferences (2026-12-16): a replayed proof has
+;;; no typed command, and a typed command that did nothing has no inference.  The names are the verbs.
+(define *oracle-rules*
+  '((ineq . ineq) (arith-ground . arith) (arith-forsome . arith) (arith-simplify . arith)
+    (comm-ring-simplify . crs) (ring-simplify . rs) (sos . sos)))
+(define (graph-oracles ps)
+  (if ps
+      (pd-uniq (filter-map (lambda (infn) (let ((e (assq (rule-tag-head (inference-node-rule infn)) *oracle-rules*))) (and e (cdr e))))
+                           (reverse (dg-inference-nodes (proof-state-dg ps)))))
+      '()))
 
 ;;; The oracles a script invokes DIRECTLY.
 (define (script-oracles script)
@@ -169,16 +282,40 @@
 ;;; an asserted structure law through its companion reported an empty bill:
 ;;; `module-act-neg-one' would read trust:none while resting on the asserted
 ;;; abelian-group-inverse-unique.  (71 companions had an asserted source.)
+;;;
+;;; The transport of X along a view V is definitional only where V is typed: V(r) is an IS-TARGET
+;;; for every IS-SOURCE r.  That is a theorem, posted by def-functor (D8) and proved apart, so a
+;;; companion also carries its debt; while the typing is not proven, its name is the leaf.
+(define (pd-view-debt name)
+  (let ((v (hash-table-ref/default *view-companion-view* name #f)))
+    (cond ((or (not v) (not (hash-table-ref/default *view-obligations* v #f))) '())
+          ((view--discharged? v) (debt-of (view-typing-name v)))
+          (else (list (view-typing-name v))))))
 (define (debt-of name)
   (let ((src (pd-source-of name)))
     (if src
-        (debt-of src)
+        (pd-union (debt-of src) (pd-view-debt name))
         (case (provenance-of name)
-          ((primitive definitional) '())
+          ((primitive definitional) (if (asserted-then-marked? name) (list name) '()))
           ;; `certified' (certificates.scm): proven by the exam, installed from
           ;; its certificate with the bill recomputed from the recorded citations
-          ((proven certified) (hash-table-ref/default *proof-debt* name '()))
+          ((proven certified) (pd-stored-bill name))
           (else (list name))))))    ; asserted (the bare default) -> leaf
+
+;;; The bill written by qed or by the certificate, for the statement it was written for
+;;; (2026-12-16).  `proven' without a bill is a stamp, not a proof, and a bill of another
+;;; statement is not this one's: NAME is then an assertion.
+(define *proof-debt-statement* (make-equal-hash-table))      ; name -> the formula billed
+(define (pd-store-bill! name bill)
+  (table-set! *proof-debt* name bill)
+  (table-set! *proof-debt-statement* name (hash-table-ref/default *theorem-table* name #f)))
+(define (pd-stored-bill name)
+  (let ((bill (hash-table-ref/default *proof-debt* name #f))
+        (stmt (hash-table-ref/default *proof-debt-statement* name #f))
+        (now  (hash-table-ref/default *theorem-table* name #f)))
+    (if (and bill (or (not stmt) (eq? stmt now) (and now (alpha-equiv? stmt now))))
+        bill
+        (list name))))
 
 ;;; Compute and store the bill for the proof just closed under NAME, from the
 ;;; current *proof-script*.  Returns the bill.  Called by qed AFTER install
@@ -186,12 +323,17 @@
 (define (record-proof-debt! name)
   ;; *proof-hidden-citations*: the steps taken inside bc* handlers, which the
   ;; script holds only as quoted forms (interactive.scm, beside record-cmd!).
-  (let ((cits (proof-citations
-               (append *proof-script* (reverse *proof-hidden-citations*)))))
+  ;; 2026-12-16: united with what the inferences of the graph cite.  ENTRIES carry the bill each
+  ;; name had when it was cited.
+  (let* ((entries (pd-graph-citations *ps*))
+         (cits (pd-union (proof-citations
+                          (append *proof-script* (reverse *proof-hidden-citations*)))
+                         (map (lambda (e) (vector-ref e 0)) (filter pd-listed? entries)))))
     ;; kept for the certificate record (certificates.scm), which must name
     ;; exactly the citations this bill was computed from
     (set! *pd-last-citations* cits)
-    (hash-table-set! *proof-all-citations* name (filter (lambda (c) (not (eq? c name))) cits))
+    (set! *pd-last-entries* entries)
+    (table-set! *proof-all-citations* name (filter (lambda (c) (not (eq? c name))) cits))
     ;; The BILL (below) is computed over the FULL citation list and is unchanged
     ;; by the filter here.  The cycle GRAPH, however, must exclude two kinds of
     ;; edge that are never a real proof dependency, or a well-founded induction
@@ -207,24 +349,24 @@
     ;; debt-of(definitional) is '().  It can only remove false cycles, never hide
     ;; a real one (a genuine circular DEPENDENCY runs through proven citations,
     ;; which are kept).
-    (hash-table-set! *proof-citation-graph* name
+    (table-set! *proof-citation-graph* name
       (filter (lambda (c)
                 (and (not (eq? c name))
                      (not (eq? (provenance-of c) 'definitional))))
               cits))
     ;; the ORACLE inventory, transitively -- own calls plus every citation's
-    (hash-table-set! *proof-oracles* name
-      (let loop ((cs cits) (ors (script-oracles
-                                 ;; 2026-09-26: oracles fired inside a recording-suppressed
-                                 ;; step (bc* handlers, zero-it) live in the hidden list
-                                 (append *proof-script* (reverse *proof-hidden-citations*)))))
+    (table-set! *proof-oracles* name
+      (let loop ((cs cits) (ors (graph-oracles *ps*)))
         (if (null? cs)
             ors
             (loop (cdr cs) (pd-union ors (oracles-of (car cs)))))))
-    (let loop ((cs cits) (bill '()))
-      (if (null? cs)
-          (begin (hash-table-set! *proof-debt* name bill) bill)
-          (loop (cdr cs) (pd-union bill (debt-of (car cs))))))))
+    ;; NAME itself has no bill yet; what it was when it was cited is in ENTRIES.
+    (let loop ((bs (append (map (lambda (c) (if (eq? (pd-root-of c) name) '() (debt-of c))) cits)
+                           (map (lambda (e) (vector-ref e 3)) entries)))
+               (bill '()))
+      (if (null? bs)
+          (begin (pd-store-bill! name bill) bill)
+          (loop (cdr bs) (if (null? (car bs)) bill (pd-union bill (car bs))))))))
 
 ;;; --- circular-dependency detection -----------------------------------
 ;;; Bills (above) are FROZEN snapshots taken at qed time, so they go stale when
@@ -440,6 +582,9 @@
 ;;; (certificates.scm) passes "certified" -- `proven' alone means the
 ;;; proof ran here.
 (define *pd-last-citations* '())
+(define *pd-last-entries* '())           ; the same from the inferences, with statement and bill
+(undoable-variable! (lambda () *pd-last-citations*) (lambda (v) (set! *pd-last-citations* v)))
+(undoable-variable! (lambda () *pd-last-entries*) (lambda (v) (set! *pd-last-entries* v)))
 (define (announce-proof-debt name bill #!optional label)
   (display ";; qed ") (display name) (display ": ")
   (display (if (default-object? label) "proven" label))

@@ -63,12 +63,8 @@
 ;;; characterisations in definitional-reclass.scm; this one was missed by that
 ;;; sweep.  The `fluid-let' wrap -- rather than a later register-provenance! --
 ;;; is what also stamps the auto-generated `-rev' companion.
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'principal-ideal-membership
-    '(FORALL s (FORALL a (FORALL x
-       (IFF (IN x (PRINCIPAL-IDEAL s a))
-            (AND (IN x (CARR s))
-                 (FORSOME r (AND (IN r (CARR s)) (= x ((MUL s) r a)))))))))))
+;;; principal-ideal-membership RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/algebra-projections.scm, same statement.
+
 
 ;;; -----------------------------------------------------------------------
 ;;; IS-PID(s): s is a principal-ideal domain -- an integral domain in which

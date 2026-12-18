@@ -54,10 +54,8 @@
 
 ;;; preimage-membership: a in PREIMAGE(s,f,V) iff a in PTS(s) and f(a) in V.
 ;;; Direct from SEP membership; recorded so proofs can rewrite by name.
-(add-axiom! *library* 'preimage-membership
-  '(FORALL s (FORALL f (FORALL V (FORALL a
-     (IFF (IN a (PREIMAGE s f V))
-          (AND (IN a (PTS s)) (IN (f a) V))))))))
+;;; preimage-membership RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+
 
 ;;; (No `preimage-subset-carrier' axiom: PREIMAGE(s,f,V) subset PTS(s) is a SEP
 ;;; over PTS(s), so it falls straight out of the kernel separation rule sep-me

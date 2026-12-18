@@ -408,8 +408,9 @@
 ;;; WHAT IS NOT A HIT.  free-vars reports a bare class constant (NN, RR, SET)
 ;;; and an un-applied predicate name as free, because the constant registry
 ;;; keys on APPLIED heads.  Those are noise here, so the audit reports a free
-;;; variable only when it is not a registered constant head and does not look
-;;; like a class or predicate name.  The four n-ary decompose axioms
+;;; variable only when it is no registered constant head, no class constant and not
+;;; the class of a declared structure (which has a NAME-class axiom).  Until
+;;; 2026-12-15 only names of at most two characters were reported.  The four n-ary decompose axioms
 ;;; (union-decompose, intersection-decompose and their -rev) legitimately carry
 ;;; the splice metavariables `e' and `or', and are whitelisted by name.
 (define *free-var-audit-exempt*
@@ -419,9 +420,9 @@
 (define (audit--free-var-suspicious? v)
   (and (symbol? v)
        (not (constant-head? v))
-       (let ((s (symbol->string v)))
-         (and (<= (string-length s) 2)
-              (not (memq v '(nn zz qq rr cc <= >= < > = ==)))))))
+       (not (memq v *class-name-constants*))
+       (not (memq v *reserved-symbols*))
+       (not (hash-table-ref/default *theorem-table* (symbol-append v '-class) #f))))
 
 ;;; -----------------------------------------------------------------------
 ;;; head-registry-sweep -- every applied head in the library, checked against
@@ -919,11 +920,7 @@
 ;;; NAME, if SYM is IS-NAME for a declared structure; else #f.
 (define (structure--of-is-predicate sym)
   (and (symbol? sym)
-       (let ((s (symbol->string sym)))
-         (and (> (string-length s) 3)
-              (string=? (substring s 0 3) "is-")
-              (let ((n (string->symbol (substring s 3 (string-length s)))))
-                (and (structure-declaration n) n))))))
+       (declared-structure-of-predicate sym)))
 
 (define (structure--conjuncts f)
   (if (and (pair? f) (eq? (car f) 'AND))
@@ -1531,6 +1528,20 @@
   (filter (lambda (e) (> (caddr e) 0)) (kernel-callers-census)))
 
 ;;; -----------------------------------------------------------------------
+;;; notation-existence-gate (2026-12-16).  The statements by cases that define abs, max and min on
+;;; RR (def-notation, library.scm) are conservative because a function with the property exists.
+;;; That is a theorem proven later: (FORSOME f <the statement with f for the operator>), under the
+;;; name rr-abs-exists, rr-max-exists, rr-min-exists.  Returns the operators for which it is
+;;; missing, has another statement, or is not proven with an empty bill.
+(define (notation-existence-gate)
+  (define (with-f head e) (cond ((eq? e head) 'f_) ((pair? e) (cons (with-f head (car e)) (with-f head (cdr e)))) (else e)))
+  (filter (lambda (head)
+            (let* ((name (symbol-append 'rr- head '-exists)) (s (installed-statement name)))
+              (not (and s (alpha-equiv? s (list 'FORSOME 'f_ (with-f head (notation-cases-statement head))))
+                        (memq (provenance-of name) '(proven certified))
+                        (null? (debt-of name))))))
+          '(abs max min)))
+
 ;;; guarded-definition-gate (GUARDDEF, the user's decision of 2026-10-24).
 ;;;
 ;;; A head introduced by a defining command with a GUARDED defining equation

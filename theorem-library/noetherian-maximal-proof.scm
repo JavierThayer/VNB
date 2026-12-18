@@ -64,9 +64,9 @@
 
 ;;; the step set and the dc-on-nn-pred totality hypothesis
 (define NXT (list 'VNB-LAMBDA '(LIST kx ux) (list 'CARTESIAN 'NN nm-sig)
-                  (list 'SEP 'zz nm-sig '(AND (SUBSET ux zz) (NOT (= zz ux))))))
+                  (list 'SEP 'zz_1 nm-sig '(AND (SUBSET ux zz_1) (NOT (= zz_1 ux))))))
 (define (NXTapp k u) (list NXT k u))
-(define (SEPof u) (list 'SEP 'zz nm-sig (list 'AND (list 'SUBSET u 'zz) (list 'NOT (list '= 'zz u)))))
+(define (SEPof u) (list 'SEP 'zz_1 nm-sig (list 'AND (list 'SUBSET u 'zz_1) (list 'NOT (list '= 'zz_1 u)))))
 (define TOT
   (list 'FORALL 'k (list 'IMPLIES '(IN k NN)
     (list 'FORALL 'u (list 'IMPLIES (list 'IN 'u nm-sig)
@@ -81,7 +81,7 @@
 
 ;;; ---- prove the totality item: uu (in sig) has a strict superset in sig ----
 (pbc)                                                ; Hno=NOT(exists strict superset); goal FALSITY
-(define Hno (dc-find (lambda (z) (and ((dc-head? 'NOT) z) (dc-ment? 'zz z)))))
+(define Hno (dc-find (lambda (z) (and ((dc-head? 'NOT) z) (dc-ment? 'zz_1 z)))))
 (define MAINEX (cadr Hmax))                          ; the main existential
 (define MAXPuu (list 'FORALL 'w (list 'IMPLIES
                   (list 'AND (list 'IN 'w nm-sig) (list 'SUBSET nm-u-tot 'w)) (list '= nm-u-tot 'w))))
@@ -124,10 +124,10 @@
 ;;; chunk C: build the ascending chain, apply ACC, contradict
 ;;; ====================================================================
 (quietly (lambda () (fact 'dc-on-nn-pred nm-sig nm-t0 NXT)))   ; -> FORSOME f (chain)
-(ai (dc-find (lambda (z) (and ((dc-head? 'FORSOME) z) (dc-ment? nm-t0 z) (dc-ment? 'zz z)))))
+(ai (dc-find (lambda (z) (and ((dc-head? 'FORSOME) z) (dc-ment? nm-t0 z) (dc-ment? 'zz_1 z)))))
 (dc-split)                                            ; (IN FF (FUN NN sig)); (= (FF 0) t0); FSTEP
 (define FF (cadr (dc-find (lambda (z) (and ((dc-head? 'IN) z) (equal? (caddr z) (list 'FUN 'NN nm-sig)))))))
-(define FSTEP (dc-find (lambda (z) (and ((dc-head? 'FORALL) z) (dc-ment? FF z) (dc-ment? 'zz z)))))
+(define FSTEP (dc-find (lambda (z) (and ((dc-head? 'FORALL) z) (dc-ment? FF z) (dc-ment? 'zz_1 z)))))
 (quietly (lambda () (fact 'fun-codomain-superset FF 'NN nm-sig '(POWER (VEC m)))))  ; IN FF (FUN NN POWER)
 
 ;; CH1: every f(n) is a submodule

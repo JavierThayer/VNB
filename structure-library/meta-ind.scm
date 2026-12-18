@@ -137,6 +137,25 @@
 ;; inner binder C is the index 1, the inner variable the index 0).
 ;;  nn-induction (number-systems.scm 179-183):
 ;;    forall C. (0 in C and forall n. (n in NN and n in C) => succ n in C) => forall n. n in NN => n in C
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+;;; A CODE DENOTES: unfolded, it is a list of lists of numbers.  On the goal t = t.
+(define (wta-code!)
+  (for-each (lambda (c) (if (dk-contains? (dk-goal) (car c)) (subst (dk-cite! (cdr c)))))
+    '((ENC-NNC . enc-nnc-def) (ENC-ORDC . enc-ordc-def) (ENC-SETC . enc-setc-def)))
+  (let loop ()
+    (let ((h (find-first (lambda (n) (dk-contains? (dk-goal) n)) wta-code-heads)))
+      (if h (begin (mac h) (loop)))))
+  (rfl))
+(define wta-code-heads
+  '(ENC-ALL ENC-EX ENC-IMP ENC-IFF ENC-AND ENC-NOT ENC-IN ENC-EQ ENC-NUM ENC-SUCC ENC-SUCCO ENC-ORDLT ENC-LIMIT EBVAR ECONST EAPP EBIND))
+
+(sp (make-wff (let ((t '(ENC-ALL (ENC-IMP (ENC-AND (ENC-IN (ENC-NUM 0) (EBVAR 0))
+                                    (ENC-ALL (ENC-IMP (ENC-AND (ENC-IN (EBVAR 0) ENC-NNC) (ENC-IN (EBVAR 0) (EBVAR 1)))
+                                                      (ENC-IN (ENC-SUCC (EBVAR 0)) (EBVAR 1)))))
+                           (ENC-ALL (ENC-IMP (ENC-IN (EBVAR 0) ENC-NNC) (ENC-IN (EBVAR 0) (EBVAR 1)))))))) (list '= t t))))
+(wta-code!)
+(qed 'ax-nn-ind-denotes)
+(definition-witness! 'AX-NN-IND 'ax-nn-ind-denotes)
 (def-constant 'AX-NN-IND
   '(ax-nn-ind-def
      (== AX-NN-IND
@@ -146,6 +165,14 @@
                            (ENC-ALL (ENC-IMP (ENC-IN (EBVAR 0) ENC-NNC) (ENC-IN (EBVAR 0) (EBVAR 1)))))))))
 ;;  transfinite-induction (structure-library/ordinals.scm 226-235):
 ;;    forall C. (forall a. (a in ORD and forall b. ORD-LT(b, a) => b in C) => a in C) => forall a. a in ORD => a in C
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(ENC-ALL (ENC-IMP (ENC-ALL (ENC-IMP (ENC-AND (ENC-IN (EBVAR 0) ENC-ORDC)
+                                                      (ENC-ALL (ENC-IMP (ENC-ORDLT (EBVAR 0) (EBVAR 1)) (ENC-IN (EBVAR 0) (EBVAR 2)))))
+                                             (ENC-IN (EBVAR 0) (EBVAR 1))))
+                           (ENC-ALL (ENC-IMP (ENC-IN (EBVAR 0) ENC-ORDC) (ENC-IN (EBVAR 0) (EBVAR 1)))))))) (list '= t t))))
+(wta-code!)
+(qed 'ax-tfi-denotes)
+(definition-witness! 'AX-TFI 'ax-tfi-denotes)
 (def-constant 'AX-TFI
   '(ax-tfi-def
      (== AX-TFI
@@ -154,6 +181,11 @@
                                              (ENC-IN (EBVAR 0) (EBVAR 1))))
                            (ENC-ALL (ENC-IMP (ENC-IN (EBVAR 0) ENC-ORDC) (ENC-IN (EBVAR 0) (EBVAR 1)))))))))
 ;;  membership-implies-sethood (library.scm 288):  forall x. forall C. x in C => x in SET
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(ENC-ALL (ENC-ALL (ENC-IMP (ENC-IN (EBVAR 1) (EBVAR 0)) (ENC-IN (EBVAR 1) ENC-SETC)))))) (list '= t t))))
+(wta-code!)
+(qed 'ax-mem-set-denotes)
+(definition-witness! 'AX-MEM-SET 'ax-mem-set-denotes)
 (def-constant 'AX-MEM-SET
   '(ax-mem-set-def
      (== AX-MEM-SET (ENC-ALL (ENC-ALL (ENC-IMP (ENC-IN (EBVAR 1) (EBVAR 0)) (ENC-IN (EBVAR 1) ENC-SETC)))))))
@@ -164,6 +196,12 @@
 ;;  (A = index 2, B = index 1, x = index 0 under the innermost binder; A = index 1, B = index 0 outside it).
 ;;  Added 2026-10-21 (agent META-FUN): the COMP half of the stage-7 rewrite clause is derived from it
 ;;  (theorem-library/meta-ind-laws.scm, section M, der-comp-cr).
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(ENC-ALL (ENC-ALL (ENC-IMP (ENC-ALL (ENC-IFF (ENC-IN (EBVAR 0) (EBVAR 2)) (ENC-IN (EBVAR 0) (EBVAR 1))))
+                                                 (ENC-EQ (EBVAR 1) (EBVAR 0))))))) (list '= t t))))
+(wta-code!)
+(qed 'ax-class-ext-denotes)
+(definition-witness! 'AX-CLASS-EXT 'ax-class-ext-denotes)
 (def-constant 'AX-CLASS-EXT
   '(ax-class-ext-def
      (== AX-CLASS-EXT (ENC-ALL (ENC-ALL (ENC-IMP (ENC-ALL (ENC-IFF (ENC-IN (EBVAR 0) (EBVAR 2)) (ENC-IN (EBVAR 0) (EBVAR 1))))
@@ -406,7 +444,17 @@
 ;;; 5. Two more catalog axioms, encoded, for nn-induction's derivation:
 ;;;  nn-zero-in (number-systems.scm 128):     0 in NN
 ;;;  nn-succ-closed (number-systems.scm 130): forall n. n in NN => succ n in NN
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(ENC-IN (ENC-NUM 0) ENC-NNC))) (list '= t t))))
+(wta-code!)
+(qed 'ax-zero-nn-denotes)
+(definition-witness! 'AX-ZERO-NN 'ax-zero-nn-denotes)
 (def-constant 'AX-ZERO-NN '(ax-zero-nn-def (== AX-ZERO-NN (ENC-IN (ENC-NUM 0) ENC-NNC))))
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(ENC-ALL (ENC-IMP (ENC-IN (EBVAR 0) ENC-NNC) (ENC-IN (ENC-SUCC (EBVAR 0)) ENC-NNC))))) (list '= t t))))
+(wta-code!)
+(qed 'ax-succ-nn-denotes)
+(definition-witness! 'AX-SUCC-NN 'ax-succ-nn-denotes)
 (def-constant 'AX-SUCC-NN
   '(ax-succ-nn-def (== AX-SUCC-NN (ENC-ALL (ENC-IMP (ENC-IN (EBVAR 0) ENC-NNC) (ENC-IN (ENC-SUCC (EBVAR 0)) ENC-NNC))))))
 (notation! 'AX-ZERO-NN 'kind 'constant 'arity 0 'english "the encoded axiom nn-zero-in")
@@ -417,6 +465,15 @@
 ;;;  limit-ord-iff (ordinals.scm 124):   forall l. LIMIT-ORD(l) iff (l in ORD and l /= 0 and
 ;;;                                        not exists a. (a in ORD and l = succ_ORD(a)))
 ;;;  ord-succ-above (ordinals.scm 92):   forall a. a in ORD => ORD-LT(a, succ_ORD(a))
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(ENC-ALL (ENC-IFF (ENC-LIMIT (EBVAR 0))
+                           (ENC-AND (ENC-IN (EBVAR 0) ENC-ORDC)
+                                    (ENC-AND (ENC-NOT (ENC-EQ (EBVAR 0) (ENC-NUM 0)))
+                                             (ENC-NOT (ENC-EX (ENC-AND (ENC-IN (EBVAR 0) ENC-ORDC)
+                                                                       (ENC-EQ (EBVAR 1) (ENC-SUCCO (EBVAR 0)))))))))))) (list '= t t))))
+(wta-code!)
+(qed 'ax-limit-iff-denotes)
+(definition-witness! 'AX-LIMIT-IFF 'ax-limit-iff-denotes)
 (def-constant 'AX-LIMIT-IFF
   '(ax-limit-iff-def
      (== AX-LIMIT-IFF
@@ -425,6 +482,11 @@
                                     (ENC-AND (ENC-NOT (ENC-EQ (EBVAR 0) (ENC-NUM 0)))
                                              (ENC-NOT (ENC-EX (ENC-AND (ENC-IN (EBVAR 0) ENC-ORDC)
                                                                        (ENC-EQ (EBVAR 1) (ENC-SUCCO (EBVAR 0)))))))))))))
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(ENC-ALL (ENC-IMP (ENC-IN (EBVAR 0) ENC-ORDC) (ENC-ORDLT (EBVAR 0) (ENC-SUCCO (EBVAR 0))))))) (list '= t t))))
+(wta-code!)
+(qed 'ax-ord-succ-above-denotes)
+(definition-witness! 'AX-ORD-SUCC-ABOVE 'ax-ord-succ-above-denotes)
 (def-constant 'AX-ORD-SUCC-ABOVE
   '(ax-ord-succ-above-def
      (== AX-ORD-SUCC-ABOVE (ENC-ALL (ENC-IMP (ENC-IN (EBVAR 0) ENC-ORDC) (ENC-ORDLT (EBVAR 0) (ENC-SUCCO (EBVAR 0))))))))

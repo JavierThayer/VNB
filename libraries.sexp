@@ -16,6 +16,10 @@
   (about "Logic and sets; the number systems NN, ZZ, QQ, RR and CC with their arithmetic and order; tuples and lists; functions, bijections and intervals; finite sums; cardinality and ordinals; choice (Zermelo, Zorn); the combinatorial lemmas. Every other book stands on this one.")
   (imports)
   (files
+    "theorem-library/nn-add-succ-by-order"   ; FACTS-107 2026-12-16
+    "theorem-library/makeset-cons"   ; FACTS-107 2026-12-16
+    "theorem-library/rr-cases-exist"   ; FACTS-107 2026-12-16
+    "theorem-library/set-class-laws"   ; FACTS-107 2026-12-16
     "theorem-library/singleton-membership"   ; wave 2026-10-26/27: moved lemmas
     "theorem-library/card-cartesian-nn"   ; wave 2026-10-26/27: moved lemmas
     "theorem-library/rr-mul-le-cancel"   ; wave 2026-10-26/27: moved lemmas
@@ -48,8 +52,8 @@
     "structure-library/real-powers"
     "structure-library/qq-fractions"
     "structure-library/complex"
-    "structure-library/reduce"
     "structure-library/ordinals"
+    "structure-library/reduce"
     "structure-library/bijection"
     "structure-library/cardinality"
     "structure-library/injection"
@@ -78,7 +82,6 @@
     "theorem-library/founder-warrants"
     "theorem-library/ord-well-ordered-proof"
     "theorem-library/equality-basics"
-    "theorem-library/factorial-in-nn"
     "theorem-library/rake-compose-typing"
     "theorem-library/co-eq-lt-trans"
     "theorem-library/interval-basics"
@@ -90,6 +93,9 @@
     "theorem-library/fun-apply-type-proof"
     "theorem-library/image-subset-codomain"
     "theorem-library/rake-dc-on-nn"
+    "theorem-library/factorial-exists"
+    "structure-library/factorial"
+    "theorem-library/factorial-in-nn"
     "theorem-library/compose-apply-proof"
     "theorem-library/id-fun-laws"
     "theorem-library/pair-tuple-sethood"
@@ -153,9 +159,11 @@
     "theorem-library/zz-order"
     "theorem-library/zz-parity-proof"
     "theorem-library/nn-pos-is-succ"
+    "theorem-library/reduce-equations"
     "theorem-library/nn-order-proof"
     "theorem-library/makeset-basics"
     "theorem-library/empty-cardinality"
+    "theorem-library/list-laws"   ; FACTS-107 2026-12-16
     "theorem-library/tuples-induction"
     "theorem-library/tuples-in-set"
     "theorem-library/tuple-extensionality"
@@ -197,6 +205,7 @@
     "theorem-library/union-subset-both"   ; wave 2026-11-09/10
     "theorem-library/th3-sort"   ; wave 2026-11-09/10
     "theorem-library/make-set-one"   ; WIRE-1130 2026-11-30 (copied from meta-core-laws for cg-orth)
+    "theorem-library/app-in-set"
     "theorem-library/fun-ext-from-graph"   ; FUN-EXT-THM 2026-12-08
     ))
 
@@ -205,6 +214,7 @@
   (about "Semigroups, monoids, groups, rings, integral domains and fields; ideals, Euclidean rings and Bezout; polynomials and monoid algebras; setoids, quotients and ringoids; homomorphisms, categories and views.")
   (imports core)
   (files
+    "theorem-library/algebra-projections"   ; FACTS-107 2026-12-16
     "theorem-library/prod-ring-succ"   ; wave 2026-10-26/27: moved lemmas
     "theorem-library/field-one-ne"   ; wave 2026-10-26/27: moved lemmas
     "theorem-library/zz-divides-basics"   ; wave 2026-10-26/27: moved lemmas
@@ -340,6 +350,7 @@
   (about "Modules and vector spaces; matrices, elementary operations, determinants and the Smith normal form; spans, submodules, bases and rank; finite-dimensional spaces.")
   (imports algebra)
   (files
+    "theorem-library/module-projections"   ; FACTS-107 2026-12-16
     "structure-library/module"
     "structure-library/finite-dimensional"
     "structure-library/transpose"
@@ -360,6 +371,7 @@
     "theorem-library/rake-border-siblings"
     "theorem-library/mat-typing-bundle"
     "theorem-library/rake-mat-typing"
+    "theorem-library/det-equations"
     "theorem-library/rake-det-small"
     "theorem-library/rake-mat-ring-readoffs"
     "theorem-library/matmul-entry-proof"
@@ -470,6 +482,7 @@
   (about "Metric spaces and their topology, completeness, compactness and continuity; normed fields and normed vector spaces; sequences and series of real and complex numbers; the calculus of one real variable on an interval: derivatives, the mean value theorem, Taylor, antiderivatives, regulated functions and the integral; roads and line integrals; Ascoli, Baire, Hahn-Banach, Bernstein.")
   (imports linear-algebra)
   (files
+    "theorem-library/analysis-projections"   ; FACTS-107 2026-12-16
     "theorem-library/cvx-alg"   ; wave 2026-10-26/27 (analysis: cites the NVS laws)
     "structure-library/cvx-vocab"   ; wave 2026-10-26/27 (analysis: cites the NVS laws)
     "theorem-library/cc-power-add"   ; wave 2026-10-26/27: moved lemmas
@@ -515,6 +528,7 @@
     "structure-library/metric-completion"
     "structure-library/extended-reals"
     "structure-library/extended-reals-pos"
+    "structure-library/rr-pos-star-monoid"
     "structure-library/nth-deriv"
     "structure-library/block-family-combinatorial"
     "structure-library/subsequence-capture"
@@ -1106,7 +1120,6 @@
     "structure-library/cc-elementary"
     "theorem-library/cc-exp"
     "theorem-library/partial-b2a-ca112"   ; PARTIAL-B2a
-    "structure-library/cc-pi"
     "structure-library/analytic-log"
     "theorem-library/cc-exp-kernel"
     "theorem-library/cc-exp-surjective"
@@ -1236,6 +1249,8 @@
     "theorem-library/qp-laws"   ; wave-2 2026-10-30
     "structure-library/pruefer-vocab"   ; wave-2 2026-10-30
     "theorem-library/pruefer-laws"   ; wave-2 2026-10-30
+    "theorem-library/partial-b17c-subgroup-characters"   ; PARTIAL-B17c 2026-12-13
+    "theorem-library/partial-b17c-local-character"   ; PARTIAL-B17c 2026-12-13
     
     "theorem-library/ccr1109a-late"   ; wave 2026-11-09/10
     "theorem-library/ccr1109a-nv"   ; wave 2026-11-09/10
@@ -1271,6 +1286,16 @@
     "theorem-library/ccr4f-poly"   ; wave 2026-11-11
     "theorem-library/ccr4g-coords"   ; wave 2026-11-11
     "theorem-library/ccr4g-residue"   ; wave 2026-11-11
+    "theorem-library/partial-b40-row-combinations"    ; B40 2026-12-14: for ccr 4.24
+    "theorem-library/partial-b40-approximate-bases"    ; B40 2026-12-14: for ccr 4.24
+    "theorem-library/partial-b40-finite-over-base"    ; B40 2026-12-14: ccr 4.24, finiteness
+    "theorem-library/partial-b41-common-digits"    ; B41 2026-12-14: for ccr 4.26, 4.27
+    "theorem-library/partial-b41-base-field-char-0"    ; B41 2026-12-14: ccr 4.27
+    "theorem-library/partial-b41-characteristic-p"    ; B41 2026-12-14: for ccr 4.26
+    "theorem-library/partial-b41-base-field-char-p"    ; B41 2026-12-14: ccr 4.26
+    "theorem-library/partial-b43-unit-ball-nets"    ; B43 2026-12-14: for ccr 4.24
+    "theorem-library/partial-b43-approximate-basis-count"    ; B43 2026-12-14: for ccr 4.24
+    "theorem-library/partial-b43-local-field-degree"    ; B43 2026-12-14: ccr 4.24
     "structure-library/csq-vocab"   ; FT3 2026-12-07 CC-SQRT
     "theorem-library/csq-sqrt"   ; FT3 2026-12-07 CC-SQRT
     "theorem-library/fbu-bump"   ; FT3 2026-12-07 FT-BUMP
@@ -1284,6 +1309,7 @@
     "theorem-library/ca6-normal-conv"   ; INTEG-1210 ELLTH-R0b
     "structure-library/ca57-vocab"   ; INTEG-1210 ELLTH-R0
     "structure-library/ca57b-vocab"   ; INTEG-1210 ELLTH-R0
+    "structure-library/ca7-weierstrass-vocab"   ; B21 2026-12-13
     "theorem-library/ca57-equicont"   ; INTEG-1210 ELLTH-R0
     "theorem-library/ca57-ascoli"   ; INTEG-1210 ELLTH-R0
     "theorem-library/ca57-mero"   ; INTEG-1210 ELLTH-R0
@@ -1334,12 +1360,30 @@
     "theorem-library/ca8-elliptic-degree-sum-any"   ; INTEG-1210 ELLTH-R0
     "theorem-library/finsum-partial-sum"   ; INTEG-1210 ELLTH-R0
     "theorem-library/ca8-elliptic-quotient"   ; INTEG-1210 ELLTH-R0
+    "theorem-library/ca8-theta-translate"   ; B33 2026-12-14
     "theorem-library/partial-b8-lattice"   ; PARTIAL-B8 2026-12-13 (7.5, 7.7, 7.15, 7.16)
+    "theorem-library/ca7-residue-pullback"   ; B37 2026-12-14
+    "theorem-library/ca7-elliptic-residue-sum"   ; B37 2026-12-14
+    "theorem-library/ca7-elliptic-roots"   ; B21 2026-12-13
+    "theorem-library/ca7-weierstrass-p"   ; B21 2026-12-13
+    "theorem-library/ca7-weierstrass-p-values"   ; B21 2026-12-13
+    "theorem-library/ca7-weierstrass-expansion"   ; B22 2026-12-13
+    "theorem-library/ca7-weierstrass-equation"   ; B22 2026-12-13
+    "theorem-library/ca7-weierstrass-cubic"   ; B22 2026-12-13
+    "theorem-library/ca7-elliptic-even-polynomial"   ; B22 2026-12-13
+    "theorem-library/ca7-elliptic-pole-cancellation"   ; B26 2026-12-13
+    "theorem-library/ca7-elliptic-pole-extension"   ; B26 2026-12-13
+    "theorem-library/ca7-elliptic-rational"   ; B26 2026-12-13
+    "theorem-library/ca7-elliptic-root-sum"   ; B31 2026-12-14
+    "theorem-library/ca7-weierstrass-addition"   ; B31 2026-12-14
+    "theorem-library/ca7-weierstrass-sigma"   ; B31 2026-12-14
     "structure-library/loc1-vocab"   ; INTEG-1211 LOC-1
     "theorem-library/loc1-frechet"   ; INTEG-1211 LOC-1
     "theorem-library/partial-b2a-tvsa16"   ; PARTIAL-B2a
     "theorem-library/loc1-diffop"   ; INTEG-1211 LOC-1
     "theorem-library/partial-b12-diffop"   ; PARTIAL-B12 2026-12-13
+    "structure-library/pb16-vocab"   ; PARTIAL-B16 2026-12-13
+    "theorem-library/partial-b16-riemann-surfaces"   ; PARTIAL-B16 2026-12-13
     ))
 
 (library measure
@@ -1347,6 +1391,7 @@
   (about "Sigma-algebras, outer measures and the Caratheodory construction; measures and measurable maps; the integral of simple and measurable functions; sums over the extended nonnegative reals.")
   (imports analysis)
   (files
+    "theorem-library/measure-class-laws"   ; FACTS-107 2026-12-16
     "theorem-library/mb12-metric"   ; wave 2026-10-26/27 (measure: it states SET-DIST)
     "structure-library/sigma-algebra"
     "structure-library/measure"
@@ -1591,6 +1636,7 @@
     "structure-library/ba-bh2-vocab"   ; wave 2026-11-09/10
     "theorem-library/ba-bh2"   ; wave 2026-11-09/10
     "structure-library/ba-unbdd-vocab"   ; wave 2026-11-09/10
+    "structure-library/ba-abs-graph-vocab"   ; B29 2026-12-14
     "theorem-library/ba-g1"   ; wave 2026-11-09/10
     "theorem-library/ba-g2"   ; wave 2026-11-09/10
     "structure-library/ba-deficiency-vocab"   ; wave 2026-11-25
@@ -1613,6 +1659,8 @@
     "theorem-library/cnvs-ba"   ; wave 2026-11-09/10
     "theorem-library/cnvs-bop-bridge"   ; wave 2026-11-09/10
     "structure-library/th3-vocab"   ; wave 2026-11-09/10
+    "structure-library/ba-trace-norm-vocab"   ; B18 2026-12-13
+    "structure-library/ba-hs-seminorm-vocab"   ; B19 2026-12-13
     "theorem-library/th3-vocab-unfold"   ; wave 2026-11-09/10
     "theorem-library/th3-compact"   ; wave 2026-11-09/10
     "structure-library/th3a2-vocab"   ; wave 2026-11-09/10
@@ -1785,6 +1833,7 @@
     "theorem-library/fd2-rl"   ; FT3 2026-12-07 FT-DENSE2
     "structure-library/gf1-vocab"   ; FT3 2026-12-07 GF-1
     "structure-library/do1-vocab"   ; FT3 2026-12-07 DO-1
+    "structure-library/diff-ops-vocab"    ; B39 2026-12-14: DIFF-OPS, the differential operators of order at most k
     "structure-library/fmg-gvocab"   ; FT3 2026-12-07 FT-MGAUSS
     "structure-library/cmg-vocab"   ; FT3 2026-12-07 CC-MAT
     "theorem-library/fli-lin"   ; FT3 2026-12-07 FT-LIN
@@ -1792,6 +1841,7 @@
     "theorem-library/fmg-mat"   ; FT3 2026-12-07 FT-MGAUSS
     "structure-library/ccm-vocab"   ; FT3 2026-12-07 CC-MULT
     "theorem-library/ccm-graph"   ; FT3 2026-12-07 CC-MULT
+    "theorem-library/partial-b17a-esssa"   ; B17a 2026-12-13
     "theorem-library/ccm-spec"   ; FT3 2026-12-07 CC-MULT
     "theorem-library/ccm-meas"   ; FT3 2026-12-07 CC-MULT
     "theorem-library/fd4-fl"   ; FT3 2026-12-07 FT-DENSE4
@@ -1930,6 +1980,13 @@
     "structure-library/mmn-haar-top-vocab"   ; INTEG-1210 M67
     "theorem-library/mmn-haar-groups"   ; INTEG-1210 M67
     "theorem-library/sch-cont"   ; INTEG-1211 SCH-CONT
+    "theorem-library/ca8-normal-series-integral"   ; B33 2026-12-14
+    "theorem-library/ca8-fourier-telescoping"   ; B33 2026-12-14
+    "theorem-library/ca8-lattice-step-function"   ; B33 2026-12-14
+    "theorem-library/ca8-lattice-cells"   ; B35 2026-12-14
+    "theorem-library/ca8-schwartz-lattice"   ; B35 2026-12-14
+    "theorem-library/ca8-poisson-summation"   ; B35 2026-12-14
+    "theorem-library/ca8-theta-functional-equation"   ; B37 2026-12-14
     "structure-library/pb15-vocab"   ; PARTIAL-B15 2026-12-13
     "theorem-library/partial-b15-ckspaces"   ; PARTIAL-B15 2026-12-13
     "theorem-library/th8-ops"   ; INTEG-1211 SC-OPS
@@ -1938,9 +1995,22 @@
     "theorem-library/sc2m-scales"   ; INTEG-1211 SC-2M
     "theorem-library/sc2m-midpoint"   ; INTEG-1211 SC-2M
     "theorem-library/sc2m-interp"   ; INTEG-1211 SC-2M-B + SC-2M-C
+    "theorem-library/partial-b17b-gram-unitary"   ; B17b 2026-12-13
+    "theorem-library/partial-b17b-gns-uniqueness"   ; B17b 2026-12-13
+    "theorem-library/partial-b17b-polar-decomposition"   ; B17b 2026-12-13
+    "theorem-library/partial-b17b-bounded-functionals"   ; B17b 2026-12-13
+    "theorem-library/partial-b17b-ultraweak-topology"   ; B17b 2026-12-13
+    "theorem-library/partial-b17b-ultraweak-dual"   ; B17b 2026-12-13
+    "theorem-library/partial-b17b-trace-functionals"   ; B17b 2026-12-13
+    "theorem-library/partial-b18-trace-norm"   ; B18 2026-12-13
+    "theorem-library/partial-b18-spaces"   ; B18 2026-12-13
+    "theorem-library/partial-b18-compact-dual"   ; B18 2026-12-13
+    "theorem-library/partial-b18-predual"   ; B18 2026-12-13
     "structure-library/sob1a-vocab"   ; INTEG-1211 SOB-1A
     "theorem-library/sob1a-sobolev"   ; INTEG-1211 SOB-1A
     "theorem-library/sob1b-glue"   ; INTEG-1211 SOB-1B
+    "structure-library/partial-b17a-vocab"   ; B17a 2026-12-13
+    "theorem-library/partial-b17a-carleman"   ; B17a 2026-12-13
     "theorem-library/partial-b12-mollify"   ; PARTIAL-B12 2026-12-13
     "theorem-library/sob1b-density"   ; INTEG-1211 SOB-1B
     "theorem-library/partial-b2b-fderiv"   ; PARTIAL-B2b 2026-12-12
@@ -1974,17 +2044,82 @@
     "theorem-library/sob-4b-sobolev"   ; SOB-4B: th-main Ex 8.6 (a)-(g)
     "theorem-library/cg-pw3"   ; 2026-12-12 CG-PW3
     "theorem-library/cg-pw4"   ; 2026-12-12 CG-PW4
+    "theorem-library/partial-b20-functionals-below"   ; B20 2026-12-13
+    "theorem-library/partial-b20-irreducible-representations"   ; B20 2026-12-13
+    "theorem-library/partial-b20-positive-extension"   ; B20 2026-12-13
+    "theorem-library/partial-b20-norming-states"   ; B20 2026-12-13
+    "theorem-library/partial-b20-gelfand-naimark"   ; B20 2026-12-13
+    "theorem-library/partial-b20-subalgebra-extension"   ; B20 2026-12-13
+    "theorem-library/partial-b20-radical"   ; B20 2026-12-13
+    "theorem-library/partial-b27-representation-extension"   ; B27 2026-12-13
+    "theorem-library/partial-b27-state-space-embedding"   ; B27 2026-12-13
     "theorem-library/cg-pw5"   ; 2026-12-12 CG-PW5
     "theorem-library/cg-char"   ; 2026-12-12 CG-CHAR
     "theorem-library/partial-b11-hplus"   ; PARTIAL-B11 2026-12-13
     "theorem-library/partial-b11-weighted"   ; PARTIAL-B11 2026-12-13
+    "structure-library/cg-dual-vocab"    ; B24 2026-12-13: CHARACTER-FUNCTIONS, DUAL-OBJECT
+    "theorem-library/partial-b24-finite-dim-traces"    ; B24 2026-12-13: compact-groups 3.7 (1), (4), (5)
+    "theorem-library/partial-b24-hs-product-representations"    ; B24 2026-12-13: compact-groups 3.7 (2), (3)
+    "theorem-library/partial-b24-character-functions"    ; B24 2026-12-13: compact-groups 3.7, 3.8, 3.13
+    "theorem-library/partial-b24-irreducibility-by-character"    ; B24 2026-12-13: compact-groups 3.39
+    "structure-library/cg-character-vocab"    ; B25 2026-12-13: IS-CONTINUOUS-CHARACTER, CONTINUOUS-CHARACTERS
+    "theorem-library/partial-b25-hilbert-sum-traces"    ; B25 2026-12-13: compact-groups 3.34, the trace on a Hilbert sum
+    "theorem-library/partial-b25-character-multiplicities"    ; B25 2026-12-13: compact-groups 3.34
+    "theorem-library/partial-b25-equal-characters"    ; B25 2026-12-13: compact-groups 3.35
+    "theorem-library/partial-b25-subrepresentations-of-multiples"    ; B25 2026-12-13: compact-groups 3.36
+    "theorem-library/partial-b25-abelian-group-characters"    ; B25 2026-12-13: compact-groups 3.21, 3.22
+    "theorem-library/partial-b25-separating-characters"    ; B25 2026-12-13: compact-groups 3.23
+    "structure-library/cg-primary-vocab"    ; B28 2026-12-14: IRREDUCIBLE-SUBSPACES, PRIMARY-COMPONENT
+    "theorem-library/partial-b28-primary-decomposition"    ; B28 2026-12-14: compact-groups 3.38
+    "structure-library/cg-class-function-vocab"    ; B30 2026-12-14: L2-CLASS-FUNCTIONS
+    "theorem-library/partial-b30-class-function-operators"    ; B30 2026-12-14: for compact-groups 3.42
+    "theorem-library/partial-b30-class-function-coefficients"    ; B30 2026-12-14: for compact-groups 3.42
+    "theorem-library/partial-b30-characters-span-class-functions"    ; B30 2026-12-14: compact-groups 3.42
+    "structure-library/cg-product-vocab"    ; B32 2026-12-14: METRIC-GROUP-PROD, UREP-OUTER-TENSOR
+    "theorem-library/partial-b32-product-metric-groups"    ; B32 2026-12-14: for compact-groups 3.40, 3.41
+    "theorem-library/partial-b32-representations-of-product-groups"    ; B32 2026-12-14: for compact-groups 3.40, 3.41
+    "theorem-library/partial-b32-haar-integral-of-product-groups"    ; B32 2026-12-14: for compact-groups 3.40
+    "theorem-library/partial-b32-outer-tensor-products"    ; B32 2026-12-14: compact-groups 3.40, 3.41
+    "structure-library/cg-duality-vocab"    ; B34 2026-12-14: DUAL-GROUP, EVALUATION-MAP, DUAL-HOM
+    "theorem-library/partial-b34-character-groups"    ; B34 2026-12-14: for compact-groups 3.26, 3.31
+    "theorem-library/partial-b34-dual-group-topology"    ; B34 2026-12-14: for compact-groups 3.26, 3.31
+    "theorem-library/partial-b34-discrete-group-duality"    ; B34 2026-12-14: compact-groups 3.26
+    "theorem-library/partial-b34-compact-group-characters"    ; B34 2026-12-14: for compact-groups 3.31
+    "theorem-library/partial-b34-double-dual-naturality"    ; B34 2026-12-14: compact-groups 3.31
+    "theorem-library/partial-b36-closed-subgroups-and-characters"    ; B36 2026-12-14: for compact-groups 3.29
+    "theorem-library/partial-b36-compact-abelian-group-duality"    ; B36 2026-12-14: compact-groups 3.29
+    "structure-library/cg-unitary-vocab"    ; B36 2026-12-14: UNITARY-METRIC-GROUP
+    "theorem-library/partial-b36-unitary-metric-group"    ; B36 2026-12-14: towards compact-groups 2.9
     "theorem-library/cg-partial"   ; 2026-12-12 CG-PARTIAL
     "theorem-library/partial-b13-weak"   ; PARTIAL-B13 2026-12-13
+    "theorem-library/partial-b19-seminorm-topologies"   ; B19 2026-12-13
+    "theorem-library/partial-b19-ultrastrong"   ; B19 2026-12-13
+    "theorem-library/partial-b19-ultrastrong-dual"   ; B19 2026-12-13
+    "theorem-library/partial-b19-hs-seminorms"   ; B19 2026-12-13
+    "theorem-library/partial-b19-bounded-sets"   ; B19 2026-12-13
     "structure-library/partial-b13-vocab"   ; PARTIAL-B13 2026-12-13
     "theorem-library/partial-b13-nets"   ; PARTIAL-B13 2026-12-13
     "theorem-library/partial-b13-ascoli"   ; PARTIAL-B13 2026-12-13
+    "structure-library/pb15b-vocab"   ; PARTIAL-B15b 2026-12-13
+    "theorem-library/partial-b15b-h2-loc"   ; PARTIAL-B15b 2026-12-13
     "structure-library/pb14-vocab"   ; PARTIAL-B14 2026-12-13
     "theorem-library/partial-b14-fspaces"   ; PARTIAL-B14 2026-12-13
+    "theorem-library/diff-ops-commutator"    ; B39 2026-12-14: th-main Lemma 6.9, PQ = QP + R
+    "theorem-library/sing-support-smooth-shift"    ; B39 2026-12-14: th-main Ex 6.3 (c)
+    "theorem-library/unitary-test-extension"    ; B39 2026-12-14: th-main Ex 6.4 (a)
+    "theorem-library/power-of-coordinate-smooth"    ; B42 2026-12-14
+    "theorem-library/abs-power-integrable"    ; B44 2026-12-14: abs(t)^al, al > -1, is locally integrable (th-main Ex 6.3 (b))
+    "theorem-library/sing-support-abs-power"    ; B44 2026-12-14: th-main Exercicio 6.3 (b)
+    "structure-library/cg-seq-product-vocab"    ; B38 2026-12-14: METRIC-GROUP-SEQ-PROD, the countable product
+    "theorem-library/partial-b38-finite-dimensional-norm-continuity"    ; B38 2026-12-14: for compact-groups 2.9
+    "theorem-library/partial-b38-product-of-metric-groups"    ; B38 2026-12-14: for compact-groups 2.9
+    "theorem-library/partial-b38-separating-subspaces"    ; B38 2026-12-14: for compact-groups 2.9
+    "theorem-library/partial-b38-compact-group-embedding"    ; B38 2026-12-14: compact-groups 2.9
+    "theorem-library/partial-b23-resolvent-approximation"   ; B23 2026-12-13
+    "theorem-library/partial-b23-strong-approximation"   ; B23 2026-12-13
+    "theorem-library/partial-b23-kaplansky"   ; B23 2026-12-13
+    "theorem-library/partial-b29-bounded-transform"   ; B29 2026-12-14
+    "theorem-library/partial-b29-abs-graph"   ; B29 2026-12-14
     ))
 
 (library strand

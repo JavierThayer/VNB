@@ -46,18 +46,15 @@
 
 ;;; phi in INJECTION(X, Y) iff phi : X -> Y is injective on X.
 ;;; Conservative IFF definition of INJECTION-membership -> `definitional'.
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'injection-membership-iff
-    '(FORALL X
-       (FORALL Y
-         (FORALL phi
-           (IFF (IN phi (INJECTION X Y))
-                (AND (IN phi (FUN X Y))
-                     (FORALL a
-                       (IMPLIES (IN a X)
-                         (FORALL b
-                           (IMPLIES (IN b X)
-                             (IMPLIES (= (phi a) (phi b)) (= a b)))))))))))))
+;;; The defining command since 2026-12-16 (FACTS-107).  `injection-membership-iff', the statement that
+;;; stood here, is proven from it in theorem-library/set-class-laws.scm.
+(def-functoid 'INJECTION '(X Y)
+  '(SEP phi (FUN X Y)
+     (FORALL a
+       (IMPLIES (IN a X)
+         (FORALL b
+           (IMPLIES (IN b X)
+             (IMPLIES (= (phi a) (phi b)) (= a b))))))))
 
 ;;; -----------------------------------------------------------------------
 ;;; INJECTIVE-STAR -- injectivity for things that are NOT set-functions.
@@ -117,11 +114,14 @@
 ;;; by the probe docs/probes/image-functoid-probe.scm.  With the conjunct, IMAGE(phi, S)
 ;;; is the image of the set-valued part of phi's graph: a class-valued point contributes
 ;;; nothing, and `image-set' (replacement, below) is true of it.
-(add-axiom! *library* 'image-membership-iff
-  '(FORALL phi (FORALL S (FORALL w
-      (IFF (IN w (IMAGE phi S))
-           (AND (IN w SET)
-                (FORSOME x (AND (IN x S) (= (phi x) w)))))))))
+;;; The defining command since 2026-12-16 (FACTS-107): a class given by separation, so nothing is
+;;; owed.  `image-membership-iff', the statement that stood here, is proven from it in
+;;; theorem-library/set-class-laws.scm.
+(declare-named-only! 'image-def "a definition is unfolded by name")
+(def-operator 'image-def
+  '(FORALL phi (FORALL S
+     (== (IMAGE phi S)
+         (SEP w SET (FORSOME x (AND (IN x S) (= (phi x) w))))))))
 
 ;;; IMAGE(phi, S) is a set when S is a set.
 ;;;
@@ -197,19 +197,8 @@
 (def-functoid 'PERMUTATIONS '(n)
   '(INJECTION (ORD-SEGMENT n) (ORD-SEGMENT n)))
 
-;;; -----------------------------------------------------------------------
-;;; FACTORIAL via its defining recurrence:  0! = 1,  (k+1)! = (k+1) * k!.
-;;;
-;;; Defined as a constant with characterizing axioms (def-constant), NOT a
-;;; def-functoid: the definition is recursive, so an unfolding functoid
-;;; would not terminate.  Well-definedness is by NN-recursion (accepted).
-;;; 1 is written (succ 0) to match the succ-based NN model of the card
-;;; lemmas (card-singleton etc.).
-(def-constant 'FACTORIAL
-  '(factorial-zero (= (FACTORIAL 0) (succ 0)))
-  '(factorial-succ (FORALL k (IMPLIES (IN k NN)
-                     (= (FACTORIAL (succ k))
-                        (* (succ k) (FACTORIAL k)))))))
+;;; FACTORIAL is defined in structure-library/factorial.scm, after its witness
+;;; (theorem-library/factorial-exists.scm): a definition by properties needs an existence theorem.
 
 ;;; Typing: n! is a natural number.  Derivable from the recurrence by
 ;;; nn-induction; installed for direct use.

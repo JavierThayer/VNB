@@ -640,6 +640,7 @@
                          (sml-nth-in-sab! i)
                          (dk-have! `(<= ,i (LENGTH ,mm)) (lambda () (subst `(= (LENGTH ,mm) ,len)) (ass)))
                          (sab-have-and! `(IN ,i NN) `(<= 1 ,i) `(<= ,i (LENGTH ,mm)))
+                         (dk-list-guard! mm)   ; the tail guard (2026-12-16)
                          (fact 'nth-cons-succ i x mm)
                          (sab-have-and! `(IN ,i NN) `(<= 1 ,i) `(<= ,i ,len))
                          (dk-apply! tab i)

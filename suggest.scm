@@ -862,8 +862,8 @@
 (define (what-now--fresh-elt e)
   (let ((used (vnb-guard (lambda () (free-vars e)))))
     (let loop ((cands '(x x_ y_ z_ u_ w_)))
-      (cond ((null? cands) 'x_1)
-            ((and (list? used) (memq (car cands) used)) (loop (cdr cands)))
+      (cond ((null? cands) (fresh-var 'x e))
+            ((or (constant-symbol? (car cands)) (and (list? used) (memq (car cands) used))) (loop (cdr cands)))
             (else (car cands))))))
 
 ;;; Print the lane and return its move, or '() when the goal is not an equality

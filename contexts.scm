@@ -69,19 +69,13 @@
     (lambda ()
       (if (string? formula)
           (make-wff (parse-string formula))
-          (let* ((expanded (expand-destructuring-quantifiers formula)))
+          (let* ((expanded (expand-destructuring-quantifiers (own-copy formula))))
             (validate-wff! expanded)
             (wff--warn-caret! expanded)                  ; KIT-7 block D, warn-only
             (when *reject-constant-binders?*
               (let ((hits (wff-constant-binders expanded)))
-                (when (pair? hits)
-                  (warn-constant-binders! hits)          ; the loud diagnosis, then:
-                  (error (string-append
-                          "make-wff: bound variable named like a registered constant: "
-                          (symbol->string (cadr (car hits)))
-                          " (a " (symbol->string (caddr (car hits)))
-                          ").  In head position it reads as the constant, not your"
-                          " binder.  Rename it (trailing underscore).")))))
+                (when (pair? hits)                       ; the reason, and a name that will do
+                  (error (string-append "make-wff: " (bound-constant-message (cadr (car hits)) expanded))))))
             (%make-concrete-wff expanded (library-name *library*)))))))
 
 ;;; display-contents: print a wff with its formula, theory, and kind.

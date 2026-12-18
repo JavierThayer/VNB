@@ -70,15 +70,15 @@
 ;;;   of g on the index box.
 
 ;;; M in MATRIX(S):  M is a list of lists over S, with all rows equilong.
-(add-axiom! *library* 'matrix-membership
-  '(FORALL S (FORALL M
-     (IFF (IN M (MATRIX S))
-          (AND (IN M (TUPLES (TUPLES S)))
-               (FORALL i (IMPLIES (AND (IN i NN)
+;;; The defining command since 2026-12-16 (FACTS-107).  `matrix-membership', the statement that
+;;; stood here, is proven from it in theorem-library/set-class-laws.scm.
+(def-functoid 'MATRIX '(S)
+  '(SEP M (TUPLES (TUPLES S))
+     (FORALL i (IMPLIES (AND (IN i NN)
                                        (AND (<= 1 i) (<= i (LENGTH M))))
                  (FORALL j (IMPLIES (AND (IN j NN)
                                          (AND (<= 1 j) (<= j (LENGTH M))))
-                   (= (LENGTH (NTH i M)) (LENGTH (NTH j M))))))))))))
+                   (= (LENGTH (NTH i M)) (LENGTH (NTH j M)))))))))
 
 ;;; MATRIX(S) is a set when S is a set -- it is a subclass of the set
 ;;; TUPLES(TUPLES S).  Installed as an axiom for direct use.

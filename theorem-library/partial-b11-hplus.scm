@@ -302,6 +302,15 @@
   (let ((fa (list 'FORALL 'fmgz_ (list 'IMPLIES (list 'IN 'fmgz_ (pch-I n)) (list '= (list A 'fmgz_) (list B 'fmgz_))))))
     (pch-have! fa (lambda () (let ((k (dk-di-var!))) (pt k))))
     (pch-inst! 'finsum-congruence-q pch-G (pch-I n) A B)))
+;;; the same, through a copy of the cited law whose bound names are not variables of the statement (z, g)
+(define (pch-gcong-named! A B n pt)
+  (pch-gset! n)
+  (let* ((S (pch-I n)) (gs (lambda (f) (list 'FINSUM pch-G f S)))
+         (pw (lambda (a b) (list 'FORALL 'fmgz_ (list 'IMPLIES (list 'IN 'fmgz_ S) (list '= (list a 'fmgz_) (list b 'fmgz_))))))
+         (law (list 'FORALL 'fmgf_ (list 'FORALL 'fmgh_ (list 'IMPLIES (pw 'fmgf_ 'fmgh_) (list '== (gs 'fmgf_) (gs 'fmgh_)))))))
+    (pch-have! (pw A B) (lambda () (let ((k (dk-di-var!))) (pt k))))
+    (pch-have! law (lambda () (pch-inst! 'finsum-congruence-q pch-G S) (ass)))
+    (dk-apply! law A B)))
 (define (pch-gsum-cc! lam n)
   (let ((goal (list 'IN (pch-gs lam n) 'CC)))
     (if (not (dk-asm? goal))
@@ -620,7 +629,7 @@
   (let* ((at! (lambda (j)
                 (fact 'entry-in-carrier 'n 'n 'CC 'm 'k j)
                 (pch-chain! (dk-apply! (pch-zt 'n 'z) j))))
-         (cong (pch-gcong! lam row 'n
+         (cong (pch-gcong-named! lam row 'n
                  (lambda (j)
                    (let ((lf (proof-state-focus *ps*)))
                      (at! j)
@@ -1274,7 +1283,7 @@
        (at! (lambda (k) (fact 'fun-apply-type-c 'g (pch-I 'n) 'CC k)))
        (_1 (pch-lam-cc! f 'n at!)) (_4 (pch-lam-cc! z0 'n (lambda (k) (pch-cc! 0))))
        (l2 (pch-chain! (dk-cite! 'cc-finsum-linear 'n 'a z0 'g)))
-       (k2 (pch-gcong! f (caddr (cadr l2)) 'n
+       (k2 (pch-gcong-named! f (caddr (cadr l2)) 'n
                 (lambda (k) (let ((lf (proof-state-focus *ps*)))
                   (at! k) (pch-lb!) (if (not (sequent-node-grounded? lf)) (pch-crs-opaque! (list 'g k))))))))
   (pch-gsum-cc! 'g 'n)

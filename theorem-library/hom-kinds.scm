@@ -42,6 +42,10 @@
 ;;; cites hom-NAME-compose / -in-set / -member-iff for both.
 
 ;;; --- names ------------------------------------------------------------------
+;;; FLUSH POINT (2026-12-15): MEASURE-SPACE-AS-MEASURABLE-SPACE is declared after view-typing-laws since measurable-space
+;;; moved below rake-eplus-defined; its typing is proven here, before its first citer (structures.scm, view-typing-flush!).
+(view-typing-flush!)
+
 (define (hmk-is name) (symbol-append 'IS- name))
 (define (hmk-hom name) (structure-hom-name name))
 (define (hmk-hom-def name) (symbol-append (structure-hom-name name) '-def))

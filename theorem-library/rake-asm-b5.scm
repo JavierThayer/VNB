@@ -89,7 +89,7 @@
 (rb5-nary-cc! 'rb5-nary-times-5-cc '* 'bintimes '(v w x y z))
 ;;; ---- rb5-nary-plus-N-list-cc / rb5-nary-times-N-list-cc (N = 2..5) ------
 ;;; The CC-guarded content of nary-plus-N-list / nary-times-N-list: REDUCE and
-;;; FAM-OF-LIST unfolded by their own axioms (reduce-one, reduce-succ,
+;;; FAM-OF-LIST unfolded by their equations (reduce-one, reduce-succ,
 ;;; fam-of-list-apply, the kernel LENGTH / NTH reductions), then beta, then `crs'.
 ;;; THE OPERATION IS AN OBJECT (FREF, 2026-10-29).  REDUCE's `op' is a quantified variable,
 ;;; so its instance must be an object term; binplus / bintimes are the surface bridge
@@ -132,7 +132,7 @@
                   (lambda () (len-r) (arith)))
                 (have! (list 'AND (list 'IN i 'NN) (list '<= (list 'succ i) (list 'LENGTH L))))
                 (dk-cite! 'fam-of-list-apply L i)
-                (subst (list '= (list F i) (list 'NTH (list 'succ i) L)))
+                (subst (list '== (list F i) (list 'NTH (list 'succ i) L)))
                 (dk-have! (list '= (list 'succ i) (+ i 1)) (lambda () (arith)))
                 (subst (list '= (list 'succ i) (+ i 1)))
                 (let ((nd (proof-state-focus *ps*))) (nth-r) (if (not (sequent-node-grounded? nd)) (rfl)))))

@@ -5,7 +5,9 @@
 ;;; definition (user, 2026-07-23): no exterior algebra, no symmetric group, no
 ;;; sign-of-permutation -- just the recursion on size, minors, and FINSUM.
 ;;;
-;;; DEFINITION (two definitional recursion axioms, no proof debt):
+;;; DEFINITION.  DET(R, n, A) == IF n = 0 THEN ONE(R) ELSE DET-FN(R, n)(A), where DET-FN(R, n)
+;;; is a function on the n by n matrices, given by recursion on n.  The two equations that
+;;; every proof uses are theorems, det-zero and det-cofactor (theorem-library/det-equations.scm):
 ;;;   DET(R, 0,      A) == ONE(R)                       -- 0x0 = empty product
 ;;;   DET(R, succ n, A) == sum_{j=1..succ n}
 ;;;                          (-1)^(1+j)_R * A(1,j) * DET(R, n, MINOR(A,1,j,n))
@@ -13,12 +15,8 @@
 ;;; monoid, the sum is FINSUM over R's additive group, and MINOR(A,1,j,n) deletes
 ;;; row 1 and column j.  1x1 falls out: DET(R,1,A) = (+1)A(1,1)DET(R,0,-) = A(1,1).
 ;;;
-;;; These are installed DEFINITIONAL (def-constant, since 2026-10-24; a hand-stamped
-;;; add-definition! before), so they owe no warrant.  They are hand-stated rather than machine-
-;;; generated because the matrix SHRINKS in the recursive call (to its minor), so
-;;; the size is not a fixed def-by-nn-recursion parameter; their consistency rests
-;;; on DET being well-defined by this recursion (the projection of the legitimate
-;;; size-indexed recursion MAT(n,n) -> CARR).
+;;; The matrix shrinks in the step (to its minor), so the recursion is not on the value at A but
+;;; on the function A |-> DET(R, n, A): a def-by-nn-recursion with the one parameter R.
 ;;;
 ;;; COMPUTE-PHASE OBSTACLE (found 2026-07-23): `mac det-cofactor' does not fire on
 ;;; a goal with a LITERAL size like DET(R,1,A) -- the axiom is keyed on
@@ -53,29 +51,30 @@
 ;; the matrix (3rd arg), hiding the ring and size, as the lambda intended.
 (notation! 'DET 'arity 3 'english "det($3)")
 
-(define det--cofactor-rhs
-  '(FINSUM (RING-ADDITIVE-AG R)
-     (VNB-LAMBDA j (INTERVAL 1 (succ n))
-       ((MUL R)
-         (MPOW (RING-MULTIPLICATIVE-MONOID R) ((NEG R) (ONE R)) (succ j))
-         ((MUL R) (ENTRY A 1 j) (DET R n (MINOR A 1 j n)))))
-     (INTERVAL 1 (succ n))))
+;; the value at the size N and the matrix A, when FN is the function for the size N
+(define (det--value n fn a) (list 'IF (list '= n 0) '(ONE R) (list fn a)))
+;; the expansion along row 1 of A, of size succ N; (AT M) is the determinant of the minor M
+(define (det--cofactor-sum n a at)
+  (let ((ivl (list 'INTERVAL 1 (list 'succ n))))
+    (list 'FINSUM '(RING-ADDITIVE-AG R)
+      (list 'VNB-LAMBDA 'j ivl
+        (list '(MUL R)
+          '(MPOW (RING-MULTIPLICATIVE-MONOID R) ((NEG R) (ONE R)) (succ j))
+          (list '(MUL R) (list 'ENTRY a 1 'j) (at (list 'MINOR a 1 'j n)))))
+      ivl)))
 
-;;; Installed by `def-constant' (GUARDDEF item 4, 2026-10-24): the same two axioms under
-;;; the same names that the hand-stamped `add-definition!' installed here before (a
-;;; `definitional' fluid-let written by hand, which the GUARDDEF audit, check D, listed as
-;;; not coming from a defining command).  `def-constant' makes exactly that call.
+;;; DET-FN(R, 0) is the constant 1_R on MAT(0, 0, CARR R); DET-FN(R, succ n) expands along row 1,
+;;; with the determinant of size n at the minors.
+(def-by-nn-recursion 'DET-FN '(R)
+  '(VNB-LAMBDA x_ (MAT 0 0 (CARR R)) (ONE R))
+  '(n val)
+  (list 'VNB-LAMBDA 'x_ '(MAT (succ n) (succ n) (CARR R))
+    (det--cofactor-sum 'n 'x_ (lambda (m) (det--value 'n 'val m)))))
+
 (def-constant 'DET
-  (list 'det-zero
-        (forall-guarded '(R A) '() '(== (DET R 0 A) (ONE R))))
-  (list 'det-cofactor
-        (forall-guarded '(R n A)
-          (list '(IS-RING R) '(IN n NN)
-                '(IN A (MAT (succ n) (succ n) (CARR R))))
-          (list '== '(DET R (succ n) A) det--cofactor-rhs))))
-(gloss! 'det-cofactor
-  "Cofactor (Laplace) expansion along row 1: det(A) = sum_j (-1)^(1+j) A(1,j)
-   det(minor_{1,j}).  The definition of DET over a ring, recursive on the size.")
+  (list 'det-def
+        (list 'FORALL 'R (list 'FORALL 'n (list 'FORALL 'A
+          (list '== '(DET R n A) (det--value 'n '(DET-FN R n) 'A)))))))
 
 ;;; ---- theorem seeds (stated, not proved) -------------------------------
 ;;; The first menu of determinant facts.  Computational sanity checks first

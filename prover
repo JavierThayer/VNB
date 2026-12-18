@@ -8,6 +8,9 @@
 #   prover --build-band -- load the library once and save a heap image
 #   prover --extend-band [--dry-run] [--retire NAME ...]
 #                       -- update that image with what the tree changed (see below)
+#                          FOR DEVELOPMENT: such an image says so when it starts, and writes no certificate;
+#                          nothing in it counts as proved by a cold load.  A changed statement, definition or
+#                          bill loads again what rests on it.  The gates at the end are those of a full build.
 #   prover -b file.scm  -- run a script against that image (SECONDS, not minutes)
 #   prover -b           -- interactive REPL from that image
 

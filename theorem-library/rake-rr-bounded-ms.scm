@@ -13,6 +13,16 @@
 ;;; Window: [rake-metric-constructions + 1, end).  Statements copied literally from
 ;;; structure-library/bounded-metric.scm.
 
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(BDD-METRIC RR-MS))) (list '= t t))))
+(fact 'rr-is-metric-space)
+(fact 'rr-is-set)
+(rfl)
+(qed 'rr-bounded-ms-denotes)
+(definition-witness! 'RR-BOUNDED-MS 'rr-bounded-ms-denotes)
+(def-constant 'RR-BOUNDED-MS
+  (list 'rr-bounded-ms-def '(== RR-BOUNDED-MS (BDD-METRIC RR-MS))))
+
 (define rbm-def '(== RR-BOUNDED-MS (BDD-METRIC RR-MS)))
 
 (define (rbm-run! name stmt cited)

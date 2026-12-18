@@ -59,13 +59,8 @@
 ;;; -----------------------------------------------------------------------
 ;;; Distance = norm of the difference, on the carrier.
 
-(support 'nf-metric-distance
-  '(FORALL nf
-     (IMPLIES (IS-NORMED-FIELD nf)
-       (FORALL x (IMPLIES (IN x (CARR nf))
-         (FORALL y (IMPLIES (IN y (CARR nf))
-           (= ((DIST (NF-METRIC-SPACE nf)) x y)
-              ((FNRM nf) ((ADD nf) x ((NEG nf) y)))))))))))
+;;; nf-metric-distance RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+
 
 ;;; -----------------------------------------------------------------------
 ;;; Every normed field is (carries) a metric space.
@@ -78,7 +73,5 @@
 ;;; 10-13 ruling on ip-normed-ag-carrier): the read-off of the constructed tuple holds
 ;;; where the tuple denotes, which the structure predicate certifies.
 
-(support 'nf-metric-carrier
-  '(FORALL nf
-     (IMPLIES (IS-NORMED-FIELD nf)
-       (== (PTS (NF-METRIC-SPACE nf)) (CARR nf)))))
+;;; nf-metric-carrier RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/analysis-projections.scm, same statement.
+

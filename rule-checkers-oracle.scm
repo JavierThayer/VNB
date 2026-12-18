@@ -77,6 +77,20 @@
 (define (rco--all? p lst)
   (or (null? lst) (and (p (car lst)) (rco--all? p (cdr lst)))))
 
+;;; THE CONTEXT UNDER PEELED UNIVERSALS (2026-12-15).  An oracle may close  forall v in D. ...
+;;; without a `di'.  An assumption that mentions v speaks of ANOTHER v, so it certifies nothing
+;;; about the peeled one:  recip(x) in RR  in the context does not type the recip(x) under
+;;; forall x in RR.  Such an assumption is read as TRUTH, which certifies nothing and keeps
+;;; the numbering the ineq certificates use.
+(define (rco--asms-outside asms vars)
+  (if (null? vars)
+      asms
+      (map (lambda (f)
+             (if (let ((fv (free-vars f))) (rco--any? (lambda (v) (memq v fv)) vars))
+                 'TRUTH
+                 f))
+           asms)))
+
 (define (rco--any? p lst)
   (and (pair? lst) (or (p (car lst)) (rco--any? p (cdr lst)))))
 
@@ -129,6 +143,7 @@
     ((number? e) (rco--exactify e))
     ((symbol? e) (let ((p (assq e env))) (and p (cdr p))))
     ((not (pair? e)) #f)
+    ((not (arith-shape-ok? e)) #f)        ; no axiom gives it a value
     (else
      (case (car e)
        ;; n-ary sum / product / (left-folded) difference, as the surface writes
@@ -152,11 +167,7 @@
        ((real-part)  (rco--ev1 e env real-part))
        ((imag-part)  (rco--ev1 e env imag-part))
        ((magnitude)  (rco--ev1 e env magnitude))
-       ;; exp / sin / cos are exact only at the point where their value is
-       ;; rational; anywhere else the exactness gate above rejects the flonum.
-       ((exp) (rco--ev1 e env exp))
-       ((sin) (rco--ev1 e env sin))
-       ((cos) (rco--ev1 e env cos))
+       ;; exp, sin and cos had clauses here until 2026-12-17: no statement of the library defines them.
        ;; power: an exact integer exponent; a negative one needs a nonzero base.
        ((power)
         (and (= (length e) 3)
@@ -266,6 +277,7 @@
   (let* ((f (rco--goal concl))
          (cands (rco--forsome-candidates f)))
     (cond
+      ((and cands (constant-symbol? (cadr f))) "the existential binds a name that is a constant")
       ((pair? hyps) "arith-forsome takes no hypotheses")
       ((not cands) "goal is not (FORSOME x (AND (IN x CLASS) (= EXPR x)))")
       ((rco--any?
@@ -367,6 +379,7 @@
     ((number? t) (let ((v (rco--exactify t)))
                    (if (and v (real? v)) (rco--l-const v) (rco--l-atom t))))
     ((not (pair? t)) (rco--l-atom t))
+    ((not (arith-shape-ok? t)) (rco--l-atom t))
     (else
      (let ((op (car t)) (args (cdr t)))
        (cond
@@ -409,6 +422,7 @@
     ((number? t) (let ((v (rco--exactify t)))
                    (if (and v (real? v)) '() (list t))))
     ((not (pair? t)) (list t))
+    ((not (arith-shape-ok? t)) (list t))
     (else
      (let ((op (car t)) (args (cdr t)))
        (cond
@@ -498,6 +512,7 @@
 (define (rco--peel-rr g)
   (let loop ((g g) (vs '()))
     (if (and (pair? g) (eq? (car g) 'FORALL) (= (length g) 3)
+             (not (constant-symbol? (cadr g)))            ; KREPAIR 2026-12-15
              (let ((b (caddr g)))
                (and (pair? b) (eq? (car b) 'IMPLIES) (= (length b) 3)
                     (let ((a (cadr b)))
@@ -611,10 +626,10 @@
 
 (define (rco--check-ineq rule hyps concl)
   (let* ((cert (rco--tag-arg rule))
-         (asms (rco--asms concl))
          (peel (rco--peel-rr (rco--goal concl)))
          (gpr  (rco--lin-rel (car peel)))
-         (rrvars (cdr peel)))
+         (rrvars (cdr peel))
+         (asms (rco--asms-outside (rco--asms concl) rrvars)))
     (cond
       ((pair? hyps) "ineq takes no hypotheses")
       ((not cert) "the ineq tag carries no Farkas certificate")
@@ -755,14 +770,36 @@
 (define (rco--expand-pow e)
   (cond
     ((not (pair? e)) e)
-    ((and (memq (car e) '(power ^ expt)) (= (length e) 3)
+    ((and (eq? (car e) 'power) (= (length e) 3)     ; `^' and `expt' are no constants (2026-12-15)
           (integer? (caddr e)) (exact? (caddr e)) (>= (caddr e) 0))
      (let ((b (rco--expand-pow (cadr e))) (k (caddr e)))
        (cond ((= k 0) 1)
              ((= k 1) b)
-             (#t (cons '* (let rep ((i k) (acc '()))
-                            (if (= i 0) acc (rep (- i 1) (cons b acc)))))))))
-    (#t (cons (car e) (map rco--expand-pow (cdr e))))))
+             (#t (arith-nary '* (let rep ((i k) (acc '()))
+                                  (if (= i 0) acc (rep (- i 1) (cons b acc)))))))))
+    ;; Only where the polynomial reading goes on reading (2026-12-16).  Any other term is ONE
+    ;; opaque generator and stays as written: inside it a power may stand under a binder, or at
+    ;; an argument that nothing certifies, and  u^0 = 1  needs u in CC.
+    ((memq (car e) '(+ * - binplus bintimes binneg))
+     (cons (car e) (map rco--expand-pow (cdr e))))
+    (#t e)))
+
+;;; u^0 is read as 1, so u leaves the polynomial; but u^0 = 1 says that u^0 is defined, and
+;;; `power-zero' asks u in CC.  The generators of every base raised to 0, wherever
+;;; `rco--expand-pow' expands, are certified like the others (2026-12-15).
+(define (rco--zeroth-gens e)
+  (cond
+    ((not (pair? e)) '())
+    ((and (eq? (car e) 'power) (= (length e) 3) (eqv? (caddr e) 0))
+     (append (rco--num-gens (rco--expand-pow (cadr e))) (rco--zeroth-gens (cadr e))))
+    ((memq (car e) '(power + * - binplus bintimes binneg))
+     (apply append (map rco--zeroth-gens (cdr e))))
+    (#t '())))
+
+;;; A polynomial with rational coefficients is real where its generators are (2026-12-16).  The
+;;; coefficients are all the numerals of the term and all the values computed from its ground parts.
+(define (rco--p-rational? p)
+  (rco--all? (lambda (t) (let ((c (cdr t))) (and (number? c) (exact? c) (real? c) (rational? c)))) p))
 
 ;;; THE NUMBER SURFACE: +, *, - and their binary aliases over NN/ZZ/QQ/RR/CC.
 ;;; Anything else is a generator, unless it evaluates to an exact number, in
@@ -772,6 +809,7 @@
     ((number? e) (let ((v (rco--exactify e))) (and v (rco--p-const v))))
     ((symbol? e) (rco--p-gen ops e))
     ((not (pair? e)) #f)
+    ((not (arith-shape-ok? e)) #f)
     (#t
      (case (car e)
        ((+ binplus)
@@ -805,6 +843,7 @@
     ((number? e) '())
     ((symbol? e) (list e))
     ((not (pair? e)) '())
+    ((not (arith-shape-ok? e)) (list e))
     (#t
      (case (car e)
        ((+ * - binplus bintimes binneg)
@@ -870,6 +909,7 @@
     (if (and (pair? g) (eq? (car g) 'FORALL) (= (length g) 3))
         (let ((v (cadr g)) (b (caddr g)))
           (if (and (pair? b) (eq? (car b) 'IMPLIES) (= (length b) 3)
+                   (not (constant-symbol? v))             ; KREPAIR
                    (let ((a (cadr b)))
                      (and (pair? a) (= (length a) 3) (eq? (car a) 'IN)
                           (equal? (cadr a) v) (rco--number-class? (caddr a)))))
@@ -882,12 +922,15 @@
 (define (rco--peel-cring-foralls g)
   (and (pair? g) (eq? (car g) 'FORALL) (= (length g) 3)
        (let ((R (cadr g)) (b (caddr g)))
-         (and (pair? b) (eq? (car b) 'IMPLIES) (= (length b) 3)
+         (and (not (constant-symbol? R))                  ; KREPAIR
+              (pair? b) (eq? (car b) 'IMPLIES) (= (length b) 3)
               (let ((a (cadr b)))
                 (and (pair? a) (= (length a) 2)
                      (eq? (car a) 'IS-COMMUTATIVE-RING) (equal? (cadr a) R)
                      (let loop ((g (caddr b)) (vs '()))
                        (if (and (pair? g) (eq? (car g) 'FORALL) (= (length g) 3)
+                                (not (constant-symbol? (cadr g)))
+                                (not (eq? (cadr g) R))         ; it would hide the ring
                                 (let ((c (caddr g)))
                                   (and (pair? c) (eq? (car c) 'IMPLIES) (= (length c) 3)
                                        (let ((t (cadr c)))
@@ -941,20 +984,24 @@
 (define (rco--crs-number-ok? g asms ops)
   (let ((peeled (rco--peel-num-foralls g)))
     (and peeled
-         (let ((inner (car peeled)) (qs (cdr peeled)))
+         (let* ((inner (car peeled)) (qs (cdr peeled))
+                (asms (rco--asms-outside asms (map car qs))))
            (and (pair? inner) (eq? (car inner) '=) (= (length inner) 3)
                 (let ((e1 (rco--expand-pow (cadr inner)))
                       (e2 (rco--expand-pow (caddr inner))))
                   (let ((p1 (rco--num-poly e1 ops)) (p2 (rco--num-poly e2 ops)))
                     (and p1 p2 (rco--p-eq? ops p1 p2)
                          (rco--num-gens-ok?
-                          (rco--dedup (append (rco--num-gens e1) (rco--num-gens e2)))
+                          (rco--dedup (append (rco--num-gens e1) (rco--num-gens e2)
+                                              (rco--zeroth-gens (cadr inner))
+                                              (rco--zeroth-gens (caddr inner))))
                           qs asms)))))))))
 
 (define (rco--crs-structure-ok? g asms)
   (let* ((peeled (rco--peel-cring-foralls g))
          (inner  (if peeled (caddr peeled) g))
-         (qvars  (if peeled (cadr peeled) '())))
+         (qvars  (if peeled (cadr peeled) '()))
+         (asms   (if peeled (rco--asms-outside asms (cons (car peeled) qvars)) asms)))
     (and (pair? inner) (eq? (car inner) '=) (= (length inner) 3)
          (let ((R (or (and peeled (car peeled))
                       (rco--find-ring (cadr inner))
@@ -1015,21 +1062,20 @@
 ;;; arithmetic that shares nothing with the oracle's simplex.
 (define (rco--check-sos rule hyps concl)
   (let* ((cert (rco--tag-arg rule))
-         (asms (rco--asms concl))
          (peel (rco--peel-rr (rco--goal concl)))
          (goal (car peel))
-         (rrvars (cdr peel)))
+         (rrvars (cdr peel))
+         (asms (rco--asms-outside (rco--asms concl) rrvars)))
     (cond
       ((pair? hyps) "sos takes no hypotheses")
       ((not (list? cert)) "the sos tag carries no ((term . lambda) ...) certificate")
-      ((not (and (pair? goal) (= (length goal) 3) (memq (car goal) '(<= >=))))
+      ((not (and (pair? goal) (= (length goal) 3) (eq? (car goal) '<=)))
        "the goal is not a nonstrict inequality")
       ((not (rco--all? (lambda (c) (and (pair? c) (rco--exact-nonneg? (cdr c)))) cert))
        "a sos weight is missing or is not an exact nonnegative rational")
       (#t
-       (let* ((flip (eq? (car goal) '>=))
-              (a (rco--expand-pow (if flip (caddr goal) (cadr goal))))
-              (b (rco--expand-pow (if flip (cadr goal) (caddr goal))))
+       (let* ((a (rco--expand-pow (cadr goal)))               ; `>=' until 2026-12-17: it has no definition
+              (b (rco--expand-pow (caddr goal)))
               (pa (rco--num-poly a rco--comm-ops))
               (pb (rco--num-poly b rco--comm-ops))
               (squares (map (lambda (c)
@@ -1039,6 +1085,8 @@
                             cert))
               (gens (rco--dedup
                      (append (rco--num-gens a) (rco--num-gens b)
+                             (apply append (map rco--zeroth-gens
+                                                (append (cdr goal) (map car cert))))
                              (apply append
                                     (map (lambda (c)
                                            (rco--num-gens (rco--expand-pow (car c))))
@@ -1046,6 +1094,10 @@
          (cond
            ((not (and pa pb (rco--all? (lambda (s) s) squares)))
             "a side or a certificate term is not a polynomial")
+           ;; the square of a real is nonnegative: 0 - 1 is the square of +i
+           ((not (rco--all? rco--p-rational? (cons* pa pb
+                    (map (lambda (c) (rco--num-poly (rco--expand-pow (car c)) rco--comm-ops)) cert))))
+            "a side or a certificate term holds a number that is not a real rational")
            ((not (rco--all? (lambda (v) (rco--real-atom? v asms rrvars)) gens))
             "a generator of the goal or of a certificate term is not certified real")
            (#t
@@ -1060,6 +1112,83 @@
               (if (rco--p-eq? rco--comm-ops D S)
                   #t
                   "b - a is not the certificate's nonnegative combination of squares")))))))))
+
+;;; THE HEADS THE CHECKERS INTERPRET (2026-12-15).  A checker that reads (power a k) as a
+;;; power, or (ADD R) as a ring's sum, is right only if no formula can bind that name: every
+;;; such head must be a registered constant or reserved.  Returns the ones that are not;
+;;; load.scm refuses the load when there is one.  A head added to a checker goes here too
+;;; (the suite compares this list with the heads the checkers' sources name).
+(define *rco-interpreted-heads*
+  '(+ * - binplus bintimes binneg / recip abs succ succ_ORD conjugate real-part imag-part
+    magnitude power = <= < IN NOT AND OR IMPLIES FORALL FORSOME
+    ADD MUL NEG ZERO ONE CARR IS-COMMUTATIVE-RING NN ZZ QQ RR CC))
+
+;;; EVERY FILE OF CHECKERS AND BUILDERS (2026-12-16).  `^' was read by two of them and was no
+;;; constant: a proof could bind it.  So the names are read off the source: every symbol that a file
+;;; below compares with something (eq?, eqv?, equal?), looks for in a quoted list (memq, memv, assq),
+;;; names in a `case', or puts in a quoted list that is defined.  Each is a constant, or is listed
+;;; here as a word that is not the head of a term.  A new one stops the load until it is one or the other.
+(define *interpreted-heads-files*
+  '("rule-checkers-logic" "rule-checkers-schema" "rule-checkers-rewrite" "rule-checkers-oracle"
+    "primitive-inferences" "arith-eval" "macetes"))
+;;; Reviewed one by one (2026-12-16): marks and grades; kinds of slot, of binder and of table entry;
+;;; verdicts and relation codes of the checkers; classes of macetes; Scheme's own names; three citations.
+(define *checker-words*
+  '(primitive definitional proven asserted certified theorem proof warrant well-known hand-wave informal plumbing reference
+    simple domain accessor functor-projection family-fun op statement name aliases
+    cycle via lambda none ? undef goal rev eq le lt rkw-rest rkw-miss <anonymous>
+    constructions inequalities algebra set-quotient combinatorial analysis
+    case define quote eq? eqv? equal? memq memv member assq assv words
+    union-decompose union-decompose-rev intersection-decompose intersection-decompose-rev))
+
+(define (compared-symbols file)
+  (let ((out (make-strong-eqv-hash-table)))
+    (define (note! x)
+      (cond ((symbol? x) (hash-table-set! out x #t))
+            ((pair? x) (note! (car x)) (note! (cdr x)))))
+    (define (quoted! x) (if (and (pair? x) (eq? (car x) 'quote) (pair? (cdr x))) (note! (cadr x))))
+    (define (walk x)
+      (if (pair? x)
+          (begin
+            (if (list? x)
+                (case (car x)
+                  ((eq? eqv? equal? memq memv member assq assv) (for-each quoted! (cdr x)))
+                  ((define) (if (and (= (length x) 3) (symbol? (cadr x))) (quoted! (caddr x))))
+                  ((case) (if (pair? (cdr x))
+                              (for-each (lambda (cl) (if (and (pair? cl) (pair? (car cl))) (note! (car cl)))) (cddr x))))))
+            (if (not (eq? (car x) 'quote))
+                (begin (walk (car x)) (walk (cdr x)))))))
+    (call-with-input-file (string-append *prover-dir* file ".scm")
+      (lambda (p) (let loop () (let ((x (read p))) (if (not (eof-object? x)) (begin (walk x) (loop)))))))
+    (hash-table-keys out)))
+
+;;; The heads above that the library defines, and every defined head their definitions mention.
+(define (interpreted-definitions-now)
+  (let ((seen (make-strong-eqv-hash-table)))
+    (define (walk e) (cond ((symbol? e) (look! e)) ((pair? e) (walk (car e)) (walk (cdr e)))))
+    (define (look! h)
+      (let ((axs (hash-table-ref/default *checked-definitions* h #f)))
+        (if (and axs (not (hash-table-ref/default seen h #f)))
+            (begin (hash-table-set! seen h (definition-text-hash axs))
+                   (for-each (lambda (ax) (walk (cdr ax))) axs)))))
+    (for-each look! *rco-interpreted-heads*)
+    (for-each (lambda (f) (for-each look! (compared-symbols f))) *interpreted-heads-files*)
+    (sort (map (lambda (p) (list (car p) (cdr p))) (hash-table->alist seen))
+          (lambda (a b) (string<? (symbol->string (car a)) (symbol->string (car b)))))))
+
+(define (interpreted-definitions-audit)    ; -> what differs: ((in-the-list ..) (in-the-image ..)), or '()
+  (let* ((now (interpreted-definitions-now))
+         (old (filter (lambda (e) (not (member e now))) *interpreted-definitions*))
+         (new (filter (lambda (e) (not (member e *interpreted-definitions*))) now)))
+    (if (and (null? old) (null? new)) '() (list (cons 'in-the-list old) (cons 'in-the-image new)))))
+
+(define (interpreted-heads-audit)
+  (let ((seen '()))
+    (define (look! h)
+      (if (not (or (constant-symbol? h) (memq h *checker-words*) (memq h seen))) (set! seen (cons h seen))))
+    (for-each look! *rco-interpreted-heads*)
+    (for-each (lambda (f) (for-each look! (compared-symbols f))) *interpreted-heads-files*)
+    (sort seen (lambda (a b) (string<? (symbol->string a) (symbol->string b))))))
 
 ;;; =======================================================================
 ;;; 7.  Registration, and what is still taken on trust

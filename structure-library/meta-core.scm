@@ -89,7 +89,8 @@
 ;;;
 ;;; Dependencies: structure-library/meta-syntax (EXPR-SET, the constructors, EXPR-FV, EXPR-SUBST,
 ;;; EXPR-OPEN, EXPR-LC, EXPR-RANK, EXPR-STAGE), structure-library/ordinals (def-by-nn-recursion),
-;;; list-recursion (MAKE-SET), cardinality (CARD).  No proof is cited.
+;;; list-recursion (MAKE-SET), cardinality (CARD); app-in-set and expr-stage-in-set, for the two theorems
+;;; before WKS-STAGE (its base and its step give sets).
 
 ;;; -----------------------------------------------------------------------
 ;;; 1. The head table.
@@ -120,6 +121,48 @@
 ;;; -----------------------------------------------------------------------
 ;;; 2. Well-formedness.
 
+;;; The goal (IN T SET), with T = T in the context and the sethood of T's domain there: T is the
+;;; value at 0 of the function  z -> T  on NN, and an application that denotes, denotes a set.
+(define (mcw-value-in-set! t)
+  (let* ((k (list 'VNB-LAMBDA 'wtcz_ 'NN t)) (k0 (list k 0)))
+    (fact 'nn-zero-in)
+    (dk-have! (list '== k0 t) (lambda () (dk-lam-b!) (qrfl)))
+    (dk-have! (list '= k0 k0) (lambda () (subst (list '== k0 t)) (ass)))
+    (fact 'app-in-set k 0)
+    (subst (list '== t k0))
+    (ass)))
+;;; The same for a map given on EXPR-STAGE(n), or on EXPR-STAGE(n) x NN.
+(define (mcw-stage-map-in-set! n)
+  (dk-peel!)
+  (let* ((t (cadr (dk-goal))) (dom (caddr t)) (st (list 'EXPR-STAGE n)))
+    (if (pair? n) (fact 'nn-succ-closed (cadr n)) (fact 'nn-zero-in))
+    (fact 'expr-stage-in-set n)
+    (if (not (equal? dom st))
+        (begin (fact 'nn-is-set) (fact 'cartesian-set-iff st 'NN)))
+    (mcw-value-in-set! t)))
+;; The recursion command asks that the base and the step give a set wherever they denote, the step
+;; for every class g_ in the place of the recursive values.
+(sp (make-wff (let ((t '(VNB-LAMBDA mce_ (EXPR-STAGE 0) (PAIR 1 1))))
+  `(IMPLIES (= ,t ,t) (IN ,t SET)))))
+(mcw-stage-map-in-set! 0)
+(qed 'wks-stage-base-in-set)
+(sp (make-wff (let ((t '(VNB-LAMBDA mce_ (EXPR-STAGE (succ mcn_))
+                  (IF (IN mce_ (EXPR-STAGE mcn_))
+                      ((g_ mcn_) mce_)
+                      (IF (= (NTH 1 mce_) 3)
+                          (SEP mckk_ NN (AND (= mckk_ (HD-RES (NTH 2 mce_)))
+                                        (AND (APP-AR-OK (NTH 2 mce_) (LENGTH (NTH 3 mce_)))
+                                             (FORALL mcw_ (IMPLIES (IN mcw_ (MAKE-SET (NTH 3 mce_)))
+                                                                   (IN (HD-ARGK (NTH 2 mce_)) ((g_ mcn_) mcw_)))))))
+                          (SEP mckk_ NN (AND (= mckk_ (HD-BRES (NTH 2 mce_)))
+                                        (AND (BIND-SIG (NTH 2 mce_) (NTH 3 mce_) (LENGTH (NTH 4 mce_)))
+                                        (AND (FORALL mcw_ (IMPLIES (IN mcw_ (MAKE-SET (NTH 4 mce_)))
+                                                                   (IN 1 ((g_ mcn_) mcw_))))
+                                             (IN (HD-BODY (NTH 2 mce_)) ((g_ mcn_) (NTH 5 mce_))))))))))))
+  `(FORALL g_ (FORALL mcn_ (IMPLIES (IN mcn_ NN) (IMPLIES (= ,t ,t) (IN ,t SET))))))))
+(mcw-stage-map-in-set! '(succ mcn_))
+(qed 'wks-stage-step-in-set)
+(definition-witness! 'WKS-STAGE 'wks-stage-base-in-set 'wks-stage-step-in-set)
 (def-by-nn-recursion 'WKS-STAGE '()
   '(VNB-LAMBDA mce_ (EXPR-STAGE 0) (PAIR 1 1))
   '(mcn_ mcv_)

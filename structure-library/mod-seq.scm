@@ -231,13 +231,8 @@
 ;;; the separation schema, both trusted base -- exactly the IFF `def-predicate'
 ;;; would have generated had SPAN been a predicate.  (hahn-banach-proof.scm's
 ;;; span-add-one-membership is the same read-off, but was asserted.)
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'span-membership
-    '(FORALL md (FORALL n (FORALL u (FORALL x_
-       (IFF (IN x_ (SPAN md n u))
-            (AND (IN x_ (VEC md))
-                 (FORSOME c_ (AND (IN c_ (MAT 1 n (CARR (SCAL md))))
-                                  (= x_ (LINCOMB md n c_ u))))))))))))
+;;; span-membership RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/module-projections.scm, same statement.
+
 
 ;;; -----------------------------------------------------------------------
 ;;; LASTCOEFF-SET(md, p, u, sm) -- the set of possible LAST coefficients of an
@@ -254,14 +249,8 @@
                  (AND (= (ENTRY c_ 1 (succ p)) r_)
                       (IN (LINCOMB md (succ p) c_ u) sm))))))
 
-(fluid-let ((*current-provenance* 'definitional))
-  (add-axiom! *library* 'lastcoeff-set-membership
-    '(FORALL md (FORALL p (FORALL u (FORALL sm (FORALL r_
-       (IFF (IN r_ (LASTCOEFF-SET md p u sm))
-            (AND (IN r_ (CARR (SCAL md)))
-                 (FORSOME c_ (AND (IN c_ (MAT 1 (succ p) (CARR (SCAL md))))
-                             (AND (= (ENTRY c_ 1 (succ p)) r_)
-                                  (IN (LINCOMB md (succ p) c_ u) sm)))))))))))))
+;;; lastcoeff-set-membership RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/module-projections.scm, same statement.
+
 
 ;;; A submodule is closed under finite sums of its elements.  IS-SUBMODULE gives
 ;;; closure under the binary VADD and contains VZERO; FINSUM is built from those by

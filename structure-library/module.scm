@@ -65,76 +65,17 @@
 ;;; directly instead of peeling the 15-conjunct IFF.  Definitional (a
 ;;; projection of the definition), not new mathematical content.
 
-(fluid-let ((*current-provenance* 'definitional))
+;;; module-scalar-ring RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/module-projections.scm, same statement.
+;;; module-scalar-zero-in RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/module-projections.scm, same statement.
+;;; module-vzero-in RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/module-projections.scm, same statement.
+;;; module-act-type RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/module-projections.scm, same statement.
+;;; module-vadd-type RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/module-projections.scm, same statement.
+;;; module-vneg-type RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/module-projections.scm, same statement.
+;;; module-act-distrib-vec RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/module-projections.scm, same statement.
+;;; module-act-distrib-scalar RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/module-projections.scm, same statement.
+;;; module-act-mul-compat RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/module-projections.scm, same statement.
+;;; module-act-unital RETIRED 2026-12-16 (FACTS-107): proven in theorem-library/module-projections.scm, same statement.
 
-  ;; the scalar component is a ring
-  (add-axiom! *library* 'module-scalar-ring
-    '(FORALL m (IMPLIES (IS-MODULE m) (IS-RING (SCAL m)))))
-
-  ;; ring zero lives in the scalar carrier (an action argument)
-  (add-axiom! *library* 'module-scalar-zero-in
-    '(FORALL m (IMPLIES (IS-MODULE m) (IN (ZERO (SCAL m)) (CARR (SCAL m))))))
-
-  ;; the zero vector is a vector (the shape conjunct, surfaced for rfl's
-  ;; definedness obligation on VZERO terms)
-  (add-axiom! *library* 'module-vzero-in
-    '(FORALL m (IMPLIES (IS-MODULE m) (IN (VZERO m) (VEC m)))))
-
-  ;; action closure:  r . x  is a vector
-  (add-axiom! *library* 'module-act-type
-    '(FORALL m (IMPLIES (IS-MODULE m)
-       (FORALL r_ (IMPLIES (IN r_ (CARR (SCAL m)))
-         (FORALL x_ (IMPLIES (IN x_ (VEC m))
-           (IN ((ACT m) r_ x_) (VEC m)))))))))
-
-  ;; addition and negation close on the vectors -- the same read-off of the shape
-  ;; conjuncts (IN (VADD m) (FUN (CARTESIAN (VEC m) (VEC m)) (VEC m))) and
-  ;; (IN (VNEG m) (FUN (VEC m) (VEC m))) that module-act-type is of its own.
-  ;; Surfaced because whole-module-is-submodule needs all three closures, and
-  ;; IS-SUBMODULE states them in applied form.
-  (add-axiom! *library* 'module-vadd-type
-    '(FORALL m (IMPLIES (IS-MODULE m)
-       (FORALL x_ (IMPLIES (IN x_ (VEC m))
-         (FORALL y_ (IMPLIES (IN y_ (VEC m))
-           (IN ((VADD m) x_ y_) (VEC m)))))))))
-
-  (add-axiom! *library* 'module-vneg-type
-    '(FORALL m (IMPLIES (IS-MODULE m)
-       (FORALL x_ (IMPLIES (IN x_ (VEC m))
-         (IN ((VNEG m) x_) (VEC m)))))))
-
-  ;; (1) action distributes over vector addition
-  (add-axiom! *library* 'module-act-distrib-vec
-    '(FORALL m (IMPLIES (IS-MODULE m)
-       (FORALL r_ (IMPLIES (IN r_ (CARR (SCAL m)))
-         (FORALL x_ (IMPLIES (IN x_ (VEC m))
-           (FORALL y_ (IMPLIES (IN y_ (VEC m))
-             (= ((ACT m) r_ ((VADD m) x_ y_))
-                ((VADD m) ((ACT m) r_ x_) ((ACT m) r_ y_))))))))))))
-
-  ;; (2) action distributes over ring addition
-  (add-axiom! *library* 'module-act-distrib-scalar
-    '(FORALL m (IMPLIES (IS-MODULE m)
-       (FORALL r_ (IMPLIES (IN r_ (CARR (SCAL m)))
-         (FORALL s_ (IMPLIES (IN s_ (CARR (SCAL m)))
-           (FORALL x_ (IMPLIES (IN x_ (VEC m))
-             (= ((ACT m) ((ADD (SCAL m)) r_ s_) x_)
-                ((VADD m) ((ACT m) r_ x_) ((ACT m) s_ x_))))))))))))
-
-  ;; (3) action compatible with ring multiplication
-  (add-axiom! *library* 'module-act-mul-compat
-    '(FORALL m (IMPLIES (IS-MODULE m)
-       (FORALL r_ (IMPLIES (IN r_ (CARR (SCAL m)))
-         (FORALL s_ (IMPLIES (IN s_ (CARR (SCAL m)))
-           (FORALL x_ (IMPLIES (IN x_ (VEC m))
-             (= ((ACT m) ((MUL (SCAL m)) r_ s_) x_)
-                ((ACT m) r_ ((ACT m) s_ x_))))))))))))
-
-  ;; (4) unital
-  (add-axiom! *library* 'module-act-unital
-    '(FORALL m (IMPLIES (IS-MODULE m)
-       (FORALL x_ (IMPLIES (IN x_ (VEC m))
-         (= ((ACT m) (ONE (SCAL m)) x_) x_)))))))
 
 ;;; Notation -- read by wff->english / the proof reader (operators.scm).
 (notation! 'IS-MODULE             'kind 'predicate 'arity 1 'noun "module" 'article "a")

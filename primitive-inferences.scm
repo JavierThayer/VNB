@@ -53,8 +53,11 @@
              ;; when x genuinely clashes do we fall back to a fresh x_<n>.
              ;; This keeps variable names stable and predictable across di
              ;; (no gratuitous gensym drift) in the common no-conflict case.
+             ;; A name that is a CONSTANT is no eigenvariable (KREPAIR, 2026-12-15):
+             ;; it is renamed too.
              (avoids (append added ambient-avoids))
-             (y     (if (memq x (apply append (map free-vars avoids)))
+             (y     (if (or (constant-symbol? x)
+                            (memq x (apply append (map free-vars avoids))))
                         (apply fresh-var x body raw-goal avoids)
                         x))
              (body* (subst-free x y body)))
@@ -347,6 +350,7 @@
 ;;; s -> the name of the trusted statement that defines s as an object (memoised: the base
 ;;; only grows), or the theorem-table size at which no such statement was found.
 (define *pi--object-def-memo* (make-strong-eqv-hash-table))
+(after-undo! (lambda () (hash-table-clear! *pi--object-def-memo*) (pi-note-definition-change!)))
 
 (define (pi--object-def-shape? f s)
   (and (pair? f) (= (length f) 3)
@@ -376,7 +380,8 @@
 (define (pi--head-only-symbol? s)
   (and (symbol? s)
        (not (pi--safe-ref (lambda () (memq s *class-name-constants*))))
-       (or (and (pi--safe-ref (lambda () (hash-table-ref/default *functoid-registry* s #f))) #t)
+       (or (and (memq s *reserved-symbols*) #t)           ; a connective is no object (2026-12-15)
+           (and (pi--safe-ref (lambda () (hash-table-ref/default *functoid-registry* s #f))) #t)
            (and (pi--safe-ref (lambda () (hash-table-ref/default *accessor-index* s #f))) #t)
            (and (constant-head? s)
                 (not (pi--object-definition s))))))
@@ -403,13 +408,26 @@
        (let ((h (car e)))
          (cond
            ((and (memq h '(FORALL FORSOME IOTA COMP)) (= (length e) 3))
-            (walk (caddr e) (cons (cadr e) bound)))
+            ((if (memq h '(IOTA COMP)) walk-formula walk) (caddr e) (cons (cadr e) bound)))
            ((and (memq h '(SEP BIG-UNION VNB-LAMBDA)) (= (length e) 4))
             (or (walk (caddr e) bound)
-                (walk (cadddr e) (append (bspec-vars (cadr e)) bound))))
+                ((if (eq? h 'SEP) walk-formula walk)
+                 (cadddr e) (append (bspec-vars (cadr e)) bound))))
            ((and (eq? h 'apply-functoid) (pair? (cdr e)))
             (or (head (cadr e) bound) (walk-all (cddr e) bound)))
+           ((and (eq? h 'IF) (= (length e) 4))
+            (or (walk-formula (cadr e) bound) (walk-all (cddr e) bound)))
            (else (or (head h bound) (walk-all (cdr e) bound))))))))
+  ;; a formula that a term holds (the condition of IOTA, COMP, SEP, the test of IF): there
+  ;; TRUTH and FALSITY are formulas, not arguments (2026-12-15)
+  (define (walk-formula f bound)
+    (cond ((memq f '(TRUTH FALSITY)) #f)
+          ((and (pair? f) (list? f) (memq (car f) '(NOT AND OR IMPLIES IFF)))
+           (let loop ((gs (cdr f)))
+             (and (pair? gs) (or (walk-formula (car gs) bound) (loop (cdr gs))))))
+          ((and (pair? f) (list? f) (memq (car f) '(FORALL FORSOME)) (= (length f) 3))
+           (walk-formula (caddr f) (cons (cadr f) bound)))
+          (else (walk f bound))))
   (define (walk-all es bound)
     (and (pair? es) (or (walk (car es) bound) (walk-all (cdr es) bound))))
   (define (head h bound)               ; a head: any symbol; a record, read through
@@ -982,6 +1000,7 @@
 ;;; (ACC (V r)) where V is a view functoid whose body is a LIST of accessor
 ;;; applications: the k-th component, at the actual argument, must itself be
 ;;; certified (recursively, through the same two tests).
+;;; Which predicate belongs to which structure is read from *declared-structures* (2026-12-16).
 (define (pi--accessor-certified? asms t)
   (and (pair? t) (= (length t) 2) (symbol? (car t))
        (let ((acc (car t)) (arg (cadr t)))
@@ -991,12 +1010,8 @@
                  (let ((f (wff-formula (car as))))
                    (or (and (pair? f) (= (length f) 2) (symbol? (car f))
                             (alpha-equiv? (cadr f) arg)
-                            (let ((nm (symbol->string (car f))))
-                              (and (> (string-length nm) 3)
-                                   (string-ci=? (substring nm 0 3) "is-")
-                                   (let ((sd (lookup-structure
-                                              (string->symbol (substring nm 3 (string-length nm))))))
-                                     (and sd (memq acc (structure-slot-names sd)) #t)))))
+                            (let ((sd (declared-structure-shape (car f) 'predicate)))
+                              (and sd (memq acc (structure-slot-names sd)) #t)))
                        (loop (cdr as))))))
           (and (pair? arg) (symbol? (car arg))
                (let ((body (pi--functoid-body (car arg)))
@@ -1036,7 +1051,7 @@
   (or (null? l1) (null? l2)
       (and (pred (car l1) (car l2)) (pi--every2 pred (cdr l1) (cdr l2)))))
 (define *pi-number-classes* '(RR ZZ NN QQ CC))
-(define *pi-arith-total-heads* '(+ - * min max abs succ ^))   ; ^ : power-closed-at (x in RR, n in NN)
+(define *pi-arith-total-heads* '(+ - * min max abs succ))   ; `^' until 2026-12-17: no statement says what it is
 
 (define (pi--in-context? asms a X)
   (let loop ((as asms))
@@ -1068,7 +1083,7 @@
 ;;;   t typed  t in X  (X a number class), or POS-RR t       X, resp. RR;
 ;;;   + , *                         the join of the arguments' classes;
 ;;;   - (unary or binary)           the join with ZZ;
-;;;   abs                           RR for a CC argument, else the argument's class;
+;;;   abs                           the argument's class, when that is at most RR;
 ;;;   min , max                     the join, only when every argument is at most RR;
 ;;;   succ                          NN, only for an NN argument;
 ;;;   x ^ n                         x's class, only for n in NN (the head `^'; see POWER);
@@ -1109,7 +1124,7 @@
 (define (pi--number-class asms t depth)
   (or (and (not (pair? t)) (pi--numeral-class t))
       (pi--typed-number-class asms t)
-      (and (pair? t) (symbol? (car t)) (< depth 12)
+      (and (pair? t) (symbol? (car t)) (< depth 12) (arith-shape-ok? t)
            (let ((cs (map (lambda (a) (pi--number-class asms a (+ depth 1))) (cdr t)))
                  (n  (length (cdr t))))
              (and (pair? cs)
@@ -1117,12 +1132,11 @@
                   (case (car t)
                     ((+ *)     (and (>= n 2) (fold-left pi--class-join (car cs) (cdr cs))))
                     ((-)       (and (<= 1 n 2) (fold-left pi--class-join 'ZZ cs)))
-                    ((abs)     (and (= n 1) (if (eq? (car cs) 'CC) 'RR (car cs))))
+                    ((abs)     (and (= n 1) (not (eq? (car cs) 'CC)) (car cs)))     ; rr-abs-def speaks of RR only
                     ((min max) (and (= n 2)
                                     (every (lambda (c) (<= (pi--class-rank c) 3)) cs)
                                     (pi--class-join (car cs) (cadr cs))))
                     ((succ)    (and (= n 1) (eq? (car cs) 'NN) 'NN))
-                    ((^)       (and (= n 2) (eq? (cadr cs) 'NN) (car cs)))
                     ;; W1P (2026-11-07, the user's decision): the parser stores x ^ n as
                     ;; (POWER x n), so the `^' row above never met a parsed term.  A
                     ;; TWO-argument POWER with n in NN: RR for x at most RR (licence:
@@ -1134,19 +1148,12 @@
                     (else #f)))))
       (and (pair? t) (pi--numeral-class t))))
 
-;;; 'IS-X or the class name X  ->  the DECLARED structure-def, through the
-;;; definitional parent chain (IS-COMMUTATIVE-RING -> RING), or #f.
-(define (pi--structure-def-for sym)
-  (let* ((nm   (symbol->string sym))
-         (base (if (and (> (string-length nm) 3)
-                        (string-ci=? (substring nm 0 3) "is-"))
-                   (string->symbol (substring nm 3 (string-length nm)))
-                   sym)))
-    (let loop ((x base) (depth 0))
-      (and x (symbol? x) (< depth 8)
-           (or (lookup-structure x)
-               (let ((d (hash-table-ref/default *definitional-structure-table* x #f)))
-                 (and d (loop (definitional-structure-parent d) (+ depth 1)))))))))
+;;; The shape of the structure whose predicate, or whose class, the symbol IS; or #f.  Read from the
+;;; one table that declare-structure writes (structures.scm, *declared-structures*), by the exact
+;;; symbol.  Until 2026-12-16 the structure was found by taking "IS-" off the name; a variable and a
+;;; predicate of the user's own could have such a name.
+(define (pi--structure-pred-for h) (declared-structure-shape h 'predicate))
+(define (pi--structure-class-for h) (declared-structure-shape h 'class))
 
 ;;; The structure-def some hypothesis IS-X s / s in X gives for the term s.
 (define (pi--structure-hyp asms s)
@@ -1155,16 +1162,27 @@
          (let ((f (wff-formula (car as))))
            (or (and (pair? f) (= (length f) 2) (symbol? (car f))
                     (alpha-equiv? (cadr f) s)
-                    (pi--structure-def-for (car f)))
+                    (pi--structure-pred-for (car f)))
                (and (pair? f) (= (length f) 3) (eq? (car f) 'IN) (symbol? (caddr f))
                     (alpha-equiv? (cadr f) s)
-                    (pi--structure-def-for (caddr f)))
+                    (pi--structure-class-for (caddr f)))
                (loop (cdr as)))))))
 
-;;; A domain symbol of a slot spec: an accessor name means (ACC s); anything
-;;; else is a global class (RR, NN, ...).
+;;; The domain D of a slot, or one factor of it, read at the structure S; or #f, and then it certifies
+;;; nothing.  The name of a slot means (ACC s).  Anything else must be a CLOSED class (RR, NN, ...): no
+;;; free variable and no name of a slot in it.  In the declaration `s' is the structure itself, so the
+;;; domain (NTH 1 s) of one structure was read here at the variable s of the user's context, another
+;;; thing (2026-12-17; FALSITY followed).
 (define (pi--slot-domain-term sd s d)
-  (if (and (symbol? d) (memq d (structure-slot-names sd))) (list d s) d))
+  (let ((slots (structure-slot-names sd)))
+    (cond ((and (symbol? d) (memq d slots)) (list d s))
+          ((and (every constant-symbol? (free-vars d))
+                (let no-slot? ((e d))
+                  (if (pair? e) (and (no-slot? (car e)) (no-slot? (cdr e))) (not (memq e slots)))))
+           d)
+          (else #f))))
+(define (pi--in-slot-domain? asms a sd s d)
+  (let ((c (pi--slot-domain-term sd s d))) (and c (pi--in-context? asms a c))))
 
 (define (pi--functoid-instance t)
   (let ((body (pi--functoid-body (car t))) (params (pi--functoid-params (car t))))
@@ -1326,12 +1344,16 @@
                   (hash-table-ref/default *theorem-table* (car f) #f))))
     (if def (dg-note-read-def! (car f)))        ; a definition the certificate read (CERT-KEY-2)
     (and def (pair? def)
-         (let loop ((e def) (args (cdr f)) (binds '()))
-           (cond ((and (pair? e) (eq? (car e) 'FORALL) (pair? args))
-                  (loop (caddr e) (cdr args) (cons (cons (cadr e) (car args)) binds)))
-                 ((and (pair? e) (eq? (car e) 'IFF) (null? args)
-                       (pair? (cadr e)) (eq? (car (cadr e)) (car f)))
-                  (let strip ((b (subst-free* binds (caddr e))))
+         ;; the arguments go to the variables of the LEFT SIDE, in its order, which need not be the
+         ;; order of the universals (2026-12-16)
+         (let loop ((e def) (vs '()))
+           (cond ((and (pair? e) (eq? (car e) 'FORALL) (= (length e) 3) (symbol? (cadr e)))
+                  (loop (caddr e) (cons (cadr e) vs)))
+                 ((and (pair? e) (eq? (car e) 'IFF)
+                       (pair? (cadr e)) (eq? (car (cadr e)) (car f))
+                       (= (length (cadr e)) (length f))
+                       (pi--via-distinct-vars? (cdr (cadr e)) vs))
+                  (let strip ((b (subst-free* (map cons (cdr (cadr e)) (cdr f)) (caddr e))))
                     (if (and (pair? b) (eq? (car b) 'FORSOME) (= (length b) 3))
                         (if (symbol? (cadr b))
                             (strip (subst-free* (list (cons (cadr b) (generate-uninterned-symbol)))
@@ -1343,11 +1365,11 @@
   (any (lambda (c)
          (and (pair? c) (symbol? (car c))
               (or (pi--atom-certifies? c t 0)
-                  (and (= (length c) 2) (pi--structure-def-for (car c))
+                  (and (= (length c) 2) (pi--structure-pred-for (car c))
                        (or (alpha-equiv? (cadr c) t)
                            (and (pair? t) (= (length t) 2) (symbol? (car t))
                                 (alpha-equiv? (cadr c) (cadr t))
-                                (memq (car t) (structure-slot-names (pi--structure-def-for (car c))))
+                                (memq (car t) (structure-slot-names (pi--structure-pred-for (car c))))
                                 #t)))
                   (and (< depth 3) (not (memq (car c) *pi-connectives*))
                        (let ((cs2 (pi--pred-def-conjuncts c)))
@@ -1422,7 +1444,7 @@
           (pair? (caddr t)) (symbol? (car (caddr t)))
           (let ((b (pi--functoid-instance (caddr t))))
             (and b (pi--defined? asms (list 'NTH (cadr t) b) (+ depth 1))))) #t)
-    ((and (symbol? (car t)) (memq (car t) *pi-arith-total-heads*)
+    ((and (memq (car t) '(+ * -)) (arith-shape-ok? t)                  ; abs, min, max, succ: by the class, below
           (every (lambda (a) (pi--number-typed? asms a)) (cdr t))) #t)
     ;; nested arithmetic over certified numbers (2026-10-09, the user's decision)
     ((and (symbol? (car t)) (memq (car t) *pi-arith-total-heads*)
@@ -1447,12 +1469,14 @@
                  (spec (and sd (assq acc (structure-def-slots sd)))))
             (and spec (memq (cadr spec) '(op family-fun)) (pair? (cddr spec))
                  (let ((dom (caddr spec)) (args (cdr t)))
-                   (cond ((and (pair? dom) (eq? (car dom) 'CARTESIAN)
+                   ;; a product is read factor by factor for TWO or more arguments only: the members of
+                   ;; CARTESIAN(A) are the lists [a], and one argument must be such a list (2026-12-17)
+                   (cond ((and (pair? dom) (eq? (car dom) 'CARTESIAN) (> (length args) 1)
                                (= (length (cdr dom)) (length args)))
-                          (pi--every2 (lambda (a d) (pi--in-context? asms a (pi--slot-domain-term sd s d)))
+                          (pi--every2 (lambda (a d) (pi--in-slot-domain? asms a sd s d))
                                       args (cdr dom)))
                          ((= (length args) 1)
-                          (pi--in-context? asms (car args) (pi--slot-domain-term sd s dom)))
+                          (pi--in-slot-domain? asms (car args) sd s dom))
                          (else #f)))))) #t)
     ;; an application of a function the context types
     ((and (pair? (cdr t)) (pi--fun-typed-app? asms (car t) (cdr t))) #t)
@@ -1706,10 +1730,12 @@
         (vs (cond ((symbol? bs) (list bs))
                   ((and (pair? bs) (eq? (car bs) 'LIST)) (cdr bs))
                   (#t '()))))
-    (filter (lambda (f)
-              (let ((fv (free-vars (caddr f))))
-                (not (any (lambda (v) (memq v fv)) vs))))
-            fs)))
+    (if (repeated-name vs)                  ; not a binder: it grants nothing (2026-12-16)
+        '()
+        (filter (lambda (f)
+                  (let ((fv (free-vars (caddr f))))
+                    (not (any (lambda (v) (memq v fv)) vs))))
+                fs))))
 
 ;;; Returns (NEW-EXPR . OWED), OWED the distinct lists whose  L = L  is owed, in order of first use.
 (define (pi--reduce-lists expr redex? contract asms)
@@ -2218,7 +2244,9 @@
 ;;; GUARD.  The design and its soundness argument: VIAGAP-REPORT.md s.1.
 ;;;   (H) A defined head -- a def-functoid, a symbol with a definitional / primitive
 ;;;       defining IFF `forall p1..pn. H(p1..pn) <=> D' (any name), a constant with a
-;;;       definitional / primitive equation `H = t' / `H == t' -- is predicative when
+;;;       definitional / primitive equation `H = t' / `H == t', a head whose defining
+;;;       command gave axioms that APPLY it (2026-12-15: a recursion, a function equation,
+;;;       a def-operator; hypotheses and right side both count) -- is predicative when
 ;;;       EVERY definiens is (memoised; a head met while its own verdict is computed
 ;;;       is an offender, CYCLE).  A condition naming a head that is not predicative
 ;;;       is not predicative; the offender is (VIA H inner).
@@ -2274,8 +2302,39 @@
           ((not (and (symbol? (car ps)) (memq (car ps) vs) (not (memq (car ps) seen)))) #f)
           (#t (loop (cdr ps) (cons (car ps) seen))))))
 
+(define (structure-class-membership? l vs)               ; (IN s K), K a declared structure, s the only universal
+  (and (pair? l) (eq? (car l) 'IN) (= (length l) 3) (equal? vs (list (cadr l))) (symbol? (caddr l))
+       (declared-structure-shape (caddr l) 'class) #t))
+
 (define (pi--via-trusted? name)
   (and *pi-provenance-of* (memq (*pi-provenance-of* name) '(definitional primitive)) #t))
+
+;;; What the axiom F says of the head H that it applies, or #f when it does not apply H: the
+;;; hypotheses and the core under the leading universals.  A call of H itself is the recursive
+;;; value and no offence: (H a ..) becomes (IF a ..), which keeps the arguments in view and
+;;; guards nothing (a LIST would make each a_i look confined).  A bare H stays, as a CYCLE.
+(define (pi--via-equation-body h f)
+  (define applied? #f)
+  (define (mask e)
+    (cond ((not (pair? e)) e)
+          ((and (eq? (car e) h) (list? e))
+           (set! applied? #t) (cons 'IF (map mask (cdr e))))
+          (#t (cons (mask (car e)) (mask (cdr e))))))
+  (let peel ((f f) (parts '()))
+    (cond ((and (pair? f) (eq? (car f) 'FORALL) (= (length f) 3) (symbol? (cadr f)))
+           (peel (caddr f) parts))
+          ((and (pair? f) (eq? (car f) 'IMPLIES) (= (length f) 3))
+           (peel (caddr f) (cons (mask (cadr f)) parts)))
+          (#t (let ((core (mask f)))
+                (and applied? (cons 'AND (reverse (cons core parts)))))))))
+
+;;; The library's definitions, the def-operator ones included: ((head axiom-name ..) ..).
+(define (pi--via-recorded-definitions)
+  (define (safe thunk)
+    (call-with-current-continuation
+      (lambda (k) (with-exception-handler (lambda (c) (k '())) thunk))))
+  (append (safe (lambda () (map (lambda (e) (cons (car e) (map car (cdr e)))) (library-definitions *library*))))
+          (safe (lambda () (map (lambda (p) (list (car p) (cdr p))) *defined-operators*)))))
 
 (define (pi--via-rebuild-index!)
   (set! pi--via-index (make-strong-eqv-hash-table))
@@ -2296,6 +2355,10 @@
                        (pi--via-distinct-vars? (cdr (cadr m)) vs))
                   (hash-table-update!/default pi--via-index (car (cadr m))
                     (lambda (l) (cons (cons name (cons 'pred (cons (cdr (cadr m)) (caddr m)))) l)) '()))
+                 ;; the class of a structure:  s in K  says what IS-K(s) says (2026-12-16)
+                 ((and (pair? m) (eq? (car m) 'IFF) (= (length m) 3) (structure-class-membership? (cadr m) vs))
+                  (hash-table-update!/default pi--via-index (caddr (cadr m))
+                    (lambda (l) (cons (cons name (cons 'const (cons '() (caddr m)))) l)) '()))
                  ;; a PRIMITIVE closure axiom  forall x.. (IMPLIES (P x..) G), (IN x_i C) in G
                  ((and (eq? (*pi-provenance-of* name) 'primitive)
                        (pair? m) (eq? (car m) 'IMPLIES) (= (length m) 3)
@@ -2317,23 +2380,23 @@
   ;; a constant's defining equation  (= H t) / (== H t), as def-constant records it in
   ;; library-definitions (an equation merely stamped definitional, such as
   ;; RR = PTS(RR-MS), is a fact about a primitive constant, not its definition)
-  (let ((defs (call-with-current-continuation
-                (lambda (k) (with-exception-handler (lambda (c) (k '()))
-                              (lambda () (library-definitions *library*)))))))
-    (if (list? defs)
-        (for-each
-         (lambda (entry)
-           (if (and (pair? entry) (symbol? (car entry)) (not (memq (car entry) *pi-via-logical*)))
-               (for-each
-                (lambda (ax)
-                  (if (and (pair? ax) (symbol? (car ax)))
-                      (let ((f (hash-table-ref/default *theorem-table* (car ax) #f)))
-                        (if (and (pair? f) (memq (car f) '(= ==)) (= (length f) 3) (eq? (cadr f) (car entry))
-                                 (pi--via-trusted? (car ax)))
-                            (hash-table-update!/default pi--via-index (car entry)
-                              (lambda (l) (cons (cons (car ax) (cons 'const (cons '() (caddr f)))) l)) '())))))
-                (cdr entry))))
-         defs))))
+  (for-each
+   (lambda (entry)
+     (if (and (symbol? (car entry)) (not (memq (car entry) *pi-via-logical*)))
+         (for-each
+          (lambda (ax)
+            (let* ((f (hash-table-ref/default *theorem-table* ax #f))
+                   (d (cond ((not (and (pair? f) (pi--via-trusted? ax))) #f)
+                            ((assq ax (hash-table-ref/default pi--via-index (car entry) '())) #f)  ; a defining IFF, read above
+                            ((and (memq (car f) '(= ==)) (= (length f) 3) (eq? (cadr f) (car entry)))
+                             (cons 'const (cons '() (caddr f))))
+                            ((pi--via-equation-body (car entry) f)
+                             => (lambda (body) (cons 'eqn (cons '() body))))
+                            (#t #f))))
+              (if d (hash-table-update!/default pi--via-index (car entry)
+                      (lambda (l) (cons (cons ax d) l)) '()))))
+          (cdr entry))))
+   (pi--via-recorded-definitions)))
 
 (define (pi--via-some p xs)
   (cond ((not (pair? xs)) #f) ((p (car xs)) #t) (#t (pi--via-some p (cdr xs)))))
@@ -2369,7 +2432,8 @@
 
 (define (pi--via-defined-head? h)
   (and (symbol? h) (not (memq h *pi-via-logical*))
-       (or (pi--via-functoid-entry h) (pair? (hash-table-ref/default pi--via-index h '())))
+       (or (pi--via-functoid-entry h) (pair? (hash-table-ref/default pi--via-index h '()))
+           (lost-definition? h))
        #t))
 
 ;;; LIST terms and components (G3, G4).
@@ -2465,10 +2529,10 @@
     (if (not (eq? m 'none)) m
         (begin
           (hash-table-set! pi--via-head-memo h (list 'CYCLE h))
-          (let ((r (let loop ((ds (pi--via-definientia h)))
+          (let ((r (if (lost-definition? h) (list 'CYCLE h) (let loop ((ds (pi--via-definientia h)))
                      (cond ((null? ds) #f)
                            ((pi--comp-walk (cddr (car ds))) => (lambda (b) b))
-                           (#t (loop (cdr ds)))))))
+                           (#t (loop (cdr ds))))))))
             (hash-table-set! pi--via-head-memo h r)
             r)))))
 
@@ -3099,7 +3163,7 @@
 ;;;   CHOICE, IOTA: a member of the class chosen from, or the object described (an IOTA
 ;;;     binds a set variable), or nothing;
 ;;;   INTERVAL: a SEP over NN (matrix.scm), a subclass of a set;
-;;;   the number operations + - * / min max abs succ ^ recip conjugate exp sin cos
+;;;   the number operations + - * / min max abs succ recip conjugate
 ;;;     real-part imag-part magnitude binplus bintimes binneg: the library characterises
 ;;;     them only as numbers on number arguments, and their reading as applications of
 ;;;     operations on a number class (a set or nothing) is a model of those axioms;
@@ -3140,8 +3204,8 @@
 (define *pi-proper-class-constants* '(SET ORD))
 (define *pi-set-constants* '(NN ZZ QQ RR CC EMPTY-SET RR-STAR RR-POS-STAR POS-INF NEG-INF))
 (define *pi-value-set-heads*              ; set or nothing, whatever the arguments
-  '(LIST PAIR MAKE-SET NTH LENGTH CHOICE IOTA INTERVAL
-    / recip conjugate exp sin cos real-part imag-part magnitude binplus bintimes binneg))
+  '(LIST PAIR MAKE-SET NTH LENGTH CHOICE INTERVAL             ; IOTA has a clause of its own (2026-12-16)
+    / recip conjugate real-part imag-part magnitude binplus bintimes binneg))
 (define *pi-value-arg-heads*              ; a class exactly when an argument may be one
   '(POWER TUPLES UNION INTERSECTION DIFFERENCE COMPLEMENT-IN CARTESIAN))
 (define *pi-value-first-arg-heads*        ; decided by the first argument
@@ -3230,6 +3294,14 @@
                               (loop (cdr axs)
                                     (cons (subst-free* binds (hide-head (caddr eqn))) acc))))))))))))
 
+;;; (IOTA v P) whose P has a conjunct that puts v in a class: IN, or a predicate whose definition
+;;; does (CC-SERIES-CONVERGES-TO f v).  The guards are those of a comprehension's binder.
+(define (pi--iota-confined? t)
+  (and (= (length t) 3) (symbol? (cadr t))
+       (begin (pi--via-refresh!)
+              (pi--via-some (lambda (c) (pi--via-guard-of? (cadr t) c)) (pi--and-conjuncts (caddr t))))
+       #t))
+
 (define (pi--value-may-be-class? known t)
   (define (raw e) (if (wff? e) (wff-formula e) e))
   (define (holds? pred)
@@ -3265,13 +3337,19 @@
       ((and (memq (car t) *pi-value-first-arg-heads*) (>= (length t) 2))
        (may? (cadr t) (+ depth 1)))
       ((eq? (car t) 'COMP) #t)
+      ;; the v with P(v) is an object, and an object may be a proper class (v = ORD): a set only
+      ;; when a conjunct of P puts v in a class (2026-12-16)
+      ((eq? (car t) 'IOTA) (not (pi--iota-confined? t)))
       ;; NBGSEP: an impredicative SEP / VNB-LAMBDA / BIG-UNION is no NBG class: owe it
       ((and (memq (car t) '(SEP VNB-LAMBDA BIG-UNION)) (= (length t) 4)
             (not (pi--binder-predicative? t))) #t)
       ((and (memq (car t) '(SEP VNB-LAMBDA)) (= (length t) 4)) (may? (caddr t) (+ depth 1)))
       ((and (eq? (car t) 'BIG-UNION) (= (length t) 4))   ; the domain, and the body at its points
        (or (may? (caddr t) (+ depth 1))
-           (pi--value-may-be-class? (cons (list 'IN (cadr t) (caddr t)) known) (cadddr t))))
+           ;; under the binder z is another variable: what is known of an outer z says nothing
+           ;; about it (2026-12-16); a member of the domain is a set
+           (pi--value-may-be-class? (cons (list 'IN (cadr t) 'SET) (pi--unshadowed (list (cadr t)) known))
+                                    (cadddr t))))
       ((and (eq? (car t) 'IMAGE) (= (length t) 3)) (may? (caddr t) (+ depth 1)))
       ((and (eq? (car t) 'IF) (= (length t) 4))
        (or (may? (caddr t) (+ depth 1)) (may? (cadddr t) (+ depth 1))))
@@ -3358,13 +3436,11 @@
 ;;; immediate, since the two terms then have the same graph.  It is NOT an extra
 ;;; axiom about arbitrary function equality: the domains must be the same term,
 ;;; because `mem?' below matches the membership formula up to alpha only.
-(define (pi--binder-scope bind-spec A)
-  (cond ((symbol? bind-spec) (list (list 'IN bind-spec A)))
-        ((and (pair? bind-spec) (eq? (car bind-spec) 'LIST)
-              (pair? A) (eq? (car A) 'CARTESIAN)
-              (= (length (cdr bind-spec)) (length (cdr A))))
-         (map (lambda (v d) (list 'IN v d)) (cdr bind-spec) (cdr A)))
-        (else '())))
+;;; The domain is read OUTSIDE the binder: a name of the binder that is free in it is another,
+;;; outer variable, and "x in A(x)" with one x inside and one outside says nothing that can be
+;;; written down.  Such a membership is dropped (2026-12-16); until then the body was given it and a
+;;; redex was contracted off its domain.  One reading for all binders: `pi--binder-domain-scope'.
+(define (pi--binder-scope bind-spec A) (pi--binder-domain-scope bind-spec A))
 
 ;;; THE SHADOWING RULE (2026-09-20, batch 11-C).  `scope' and the sequent's
 ;;; ASSUMPTIONS both speak about the variables in scope AT THE ROOT of the
@@ -3543,3 +3619,31 @@
 ;; bind and with what shape, so a binder added to *binder-shapes* is handled
 ;; here with no edit -- and shadows the scope and the context, as it must.
 (declare-binder-walker! 'reduce-lambda-in-expr/scope 'from-binder-shapes)
+
+;;; A term or formula given to a builder goes into the sequents: each builder takes a copy of its own
+;;; (expressions.scm, own-copy), so that no list in a proof is a list of the caller (2026-12-17).
+(define (with-own-copies builder) (lambda (sqn . args) (apply builder sqn (map own-copy args))))
+(set! pi-antecedent-inference! (with-own-copies pi-antecedent-inference!))
+(set! pi-weaken! (with-own-copies pi-weaken!))
+(set! pi-cut! (with-own-copies pi-cut!))
+(set! pi-instantiate! (with-own-copies pi-instantiate!))
+(set! pi-spec! (with-own-copies pi-spec!))
+(set! pi-exists-witness! (with-own-copies pi-exists-witness!))
+(set! pi-backchain! (with-own-copies pi-backchain!))
+(set! pi-detach! (with-own-copies pi-detach!))
+(set! pi-eq-subst! (with-own-copies pi-eq-subst!))
+(set! pi-if-true! (with-own-copies pi-if-true!))
+(set! pi-if-false! (with-own-copies pi-if-false!))
+(set! pi-theorem-assumption! (with-own-copies pi-theorem-assumption!))
+(set! pi-cartesian-elim! (with-own-copies pi-cartesian-elim!))
+(set! pi-tuples-elim! (with-own-copies pi-tuples-elim!))
+(set! pi-union-intro! (with-own-copies pi-union-intro!))
+(set! pi-union-elim! (with-own-copies pi-union-elim!))
+(set! pi-intersection-elim! (with-own-copies pi-intersection-elim!))
+(set! pi-sep-mem-elim! (with-own-copies pi-sep-mem-elim!))
+(set! pi-comp-mem-elim! (with-own-copies pi-comp-mem-elim!))
+(set! pi-big-union-mem-intro! (with-own-copies pi-big-union-mem-intro!))
+(set! pi-big-union-mem-elim! (with-own-copies pi-big-union-mem-elim!))
+(set! pi-iota-def! (with-own-copies pi-iota-def!))
+(set! pi-iota-in-elim! (with-own-copies pi-iota-in-elim!))
+(set! pi-lambda-beta-hyp! (with-own-copies pi-lambda-beta-hyp!))

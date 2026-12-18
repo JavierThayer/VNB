@@ -164,8 +164,31 @@
 ;;;
 ;;; An empty result is '(), which is not #f, so the caller tests with `and'.
 
+;;; KREPAIR (2026-12-15).  A hole spelled like a constant is matched under an uninterned
+;;; name: the walk below does not tell a head from an argument, and the head of (CARR x)
+;;; is the accessor whatever binds the name.  `subst-free' does tell them apart.  When the
+;;; pattern APPLIES the name, nothing matches: the name became a head after the formula was
+;;; installed, and its text no longer reads as it did.  (app-graph is  forall fn_, arg_.
+;;; fn_(arg_) == ...; after (def-functoid fn_ (x) 0) an instance would speak of the functoid.)
 (define (chk-match pvars pattern instance)
-  (chk-match-under pvars pattern instance '() '()))
+  (if (chk-any constant-symbol? pvars)
+     (and
+      (not (chk-any (lambda (v) (and (constant-symbol? v) (applied-free? v pattern))) pvars))
+      (let* ((holes (map (lambda (v) (generate-uninterned-symbol v)) pvars))
+             (b (chk-match-under holes (subst-free* (map cons pvars holes) pattern)
+                                 instance '() '())))
+        (and b (let loop ((vs pvars) (hs holes) (acc '()))
+                 (if (null? vs) acc
+                     (let ((p (assq (car hs) b)))
+                       (loop (cdr vs) (cdr hs)
+                             (if p (cons (cons (car vs) (cdr p)) acc) acc))))))))
+      (chk-match-under pvars pattern instance '() '())))
+
+;;; For the same reason two binders of different names correspond only when neither name
+;;; is a constant.
+(define (chk-binders-correspond? vs1 vs2)
+  (or (equal? vs1 vs2)
+      (not (or (chk-any constant-symbol? vs1) (chk-any constant-symbol? vs2)))))
 
 (define (chk-match-ext pvars pattern instance bnds)
   (and bnds (chk-match-under pvars pattern instance '() bnds)))
@@ -195,6 +218,8 @@
      (and (functoid? inst)
           (eq? (functoid-kind pat) (functoid-kind inst))
           (= (length (functoid-bindings pat)) (length (functoid-bindings inst)))
+          (chk-binders-correspond? (map car (functoid-bindings pat))
+                                   (map car (functoid-bindings inst)))
           (let loop ((b1 (functoid-bindings pat))
                      (b2 (functoid-bindings inst))
                      (b  bnds))
@@ -214,16 +239,21 @@
     ;; the binder forms: (H v body) and (H v domain body), domain OUTSIDE
     ((and (memq (car pat) '(FORALL FORSOME IOTA COMP))
           (= (length pat) 3) (eq? (car inst) (car pat)) (= (length inst) 3))
-     (chk-match-under pvars (caddr pat) (caddr inst)
-                      (cons (cons (cadr pat) (cadr inst)) env) bnds))
+     (and (chk-binders-correspond? (list (cadr pat)) (list (cadr inst)))
+      (chk-match-under pvars (caddr pat) (caddr inst)
+                      (cons (cons (cadr pat) (cadr inst)) env) bnds)))
     ((and (memq (car pat) '(SEP BIG-UNION VNB-LAMBDA))
           (= (length pat) 4) (eq? (car inst) (car pat)) (= (length inst) 4))
      (let ((b (chk-match-under pvars (caddr pat) (caddr inst) env bnds))
            (v1 (cadr pat)) (v2 (cadr inst)))
        (and b
+            ;; the binder p is not the one-entry list binder (LIST p): the first is the
+            ;; point, the second its only entry (2026-12-15, as alpha-equiv-under?)
+            (eq? (symbol? v1) (symbol? v2))
             (let ((vs1 (if (symbol? v1) (list v1) (cdr v1)))
                   (vs2 (if (symbol? v2) (list v2) (cdr v2))))
               (and (= (length vs1) (length vs2))
+                   (chk-binders-correspond? vs1 vs2)
                    (chk-match-under pvars (cadddr pat) (cadddr inst)
                                     (append (map cons vs1 vs2) env) b))))))
     ;; any other application / connective: element by element, the HEAD too
@@ -498,8 +528,12 @@
 ;;; eigenvariables y_1 ... y_k, with every guard  (IN y_i A_i)  that the chain
 ;;; carried moved into the context and nothing else moved.  Each y_i must be a
 ;;; SYMBOL that is free neither in the context, nor in the formula still being
-;;; generalised at that step, nor in a guard already collected -- which is the
-;;; eigenvariable condition, and the only thing that makes the rule sound.
+;;; generalised at that step, nor in a guard already collected, and that is NOT A
+;;; CONSTANT (`constant-symbol?', expressions.scm; KREPAIR, 2026-12-15).  The defined
+;;; constants, with their definitions, are implicit assumptions of every sequent: a
+;;; constant counts as free in the context, where the first two tests do not see it.
+;;; This is the eigenvariable condition, and the only thing that makes the
+;;; rule sound.
 ;;;
 ;;; The y_i are FOUND, never minted: the chain is stripped to a pattern with one
 ;;; hole per universal, the holes are filled by matching the pattern's guards
@@ -515,8 +549,7 @@
         (list (reverse holes) (reverse guards) cur)
         (and (pair? cur) (eq? (car cur) 'FORALL) (= (length cur) 3)
              (let* ((x    (quantifier-var cur))
-                    (hole (string->symbol
-                           (string-append "chk-hole-" (number->string i))))
+                    (hole (generate-uninterned-symbol))                   ; no name that a formula can hold
                     (body (subst-free x hole (quantifier-body cur))))
                (if (and (pair? body) (eq? (car body) 'IMPLIES) (= (length body) 3)
                         (pair? (binary-left body))
@@ -566,6 +599,7 @@
                (let ((y (list-ref ys i))
                      (x (quantifier-var cur)))
                  (and (symbol? y)
+                      (not (constant-symbol? y))
                       (not (memq y avoid))
                       (not (memq y (free-vars cur)))
                       (let ((body (subst-free x y (quantifier-body cur))))
@@ -608,7 +642,8 @@
                        (fw (chk-forall-eigen-ok? g k ys (chk-asms concl))))
                   (and fw
                        (chk-same? (car fw) (chk-goal hyp))
-                       (chk-ctx+? hyp concl (cadr fw)))))))))
+                       (chk-ctx+? hyp concl (cadr fw))
+                       (begin (for-each dg-note-eigenvariable! ys) #t))))))))
 
 ;;; The bound name at depth I of a universal chain (the eigenvariable the
 ;;; kernel keeps when it does not clash), used only for a hole the match never
@@ -616,7 +651,8 @@
 (define (chk-vacuous-name g i)
   (let loop ((cur g) (n 0))
     (cond ((not (and (pair? cur) (eq? (car cur) 'FORALL) (= (length cur) 3))) 'chk-vacuous)
-          ((= n i) (quantifier-var cur))
+          ((= n i) (let ((v (quantifier-var cur)))      ; a constant is renamed (KREPAIR)
+                     (if (constant-symbol? v) (generate-uninterned-symbol v) v)))
           (else
            (let ((body (quantifier-body cur)))
              (loop (if (and (pair? body) (eq? (car body) 'IMPLIES) (= (length body) 3)
@@ -641,7 +677,7 @@
          (let ((hyp (car hyps)))
            (let loop ((k (chk-forall-depth g)))
              (cond ((< k 1)
-                    "no eigenvariable reading of the hypothesis: it is not the body of the universal chain at variables fresh for the context")
+                    "no eigenvariable reading of the hypothesis: it is not the body of the universal chain at variables fresh for the context (a name that is a constant is free in the context)")
                    ((chk-forall-intro-at g k hyp concl) #t)
                    (else (loop (- k 1)))))))))))
 
@@ -759,7 +795,7 @@
 
 ;;; forsome-elim: some (FORSOME x p) in the context is replaced by p[x := y]
 ;;; for an eigenvariable y free nowhere else -- not in the rest of the context,
-;;; not in the goal, not in the existential itself.
+;;; not in the goal, not in the existential itself -- and not a constant.
 (register-rule-checker! 'forsome-elim
   (lambda (rule hyps concl)
     (if (not (chk-arity? hyps 1))
@@ -784,14 +820,16 @@
                                         (let ((y (chk-bound x b)))
                                           (and (or (not y) (symbol? y))
                                                (or (not y)
-                                                   (and (not (memq y (chk-ctx-free-vars rest)))
+                                                   (and (not (constant-symbol? y))
+                                                        (not (memq y (chk-ctx-free-vars rest)))
                                                         (not (memq y (free-vars (chk-goal concl))))
                                                         (not (memq y (free-vars f)))))
-                                               (chk-ctx-+? hyp concl (list f) (list inst)))))))
+                                               (chk-ctx-+? hyp concl (list f) (list inst))
+                                               (begin (if y (dg-note-eigenvariable! y)) #t))))))
                                delta))))
                      asms)
                     #t
-                    "no existential in the context was opened at a fresh eigenvariable"))))))))
+                    "no existential in the context was opened at a fresh eigenvariable (a name that is a constant is free in the context)"))))))))
 
 ;;; forall-elim: some (FORALL x p) in the context yields p[x := t] for a term t
 ;;; (found by matching), which the context gains.
@@ -915,7 +953,7 @@
 ;;; the builder's `pi--number-class'.  The classes form the chain  NN < ZZ < QQ < RR < CC,  each
 ;;; closed under  + and * , ZZ and above under  - .  A numeral is in its own class; a term typed
 ;;; t in X  (X in the chain) or  POS-RR t  in the context is in X, resp. RR; + and * go to the
-;;; join; - (unary or binary) to the join with ZZ; abs of a CC term to RR, else its class;
+;;; join; - (unary or binary) to the join with ZZ; abs of a term at most RR to its class;
 ;;; min / max of terms at most RR to the join; succ of an NN term to NN; x ^ n with n in NN to
 ;;; x's class; POWER(x, n) -- the parsed x ^ n -- with n in NN to RR for x at most RR, CC for x
 ;;; in CC (W1P, 2026-11-07); the one-argument POWER(A) is no number.  Every other term: #f.
@@ -923,7 +961,7 @@
 ;;; The heads `chk-number-class' reads, NAMED (GUARDDEF item 2, 2026-10-24) so that the
 ;;; load-end guarded-definition gate (audit.scm) can read them; a head outside this list
 ;;; is #f below even if a `case' clause names it.
-(define *chk-number-class-heads* '(+ * - abs min max succ ^ POWER))   ; POWER: W1P 2026-11-07
+(define *chk-number-class-heads* '(+ * - abs min max succ POWER))   ; POWER: W1P 2026-11-07
 (define (chk-class-rank c)
   (let loop ((cs *chk-number-chain*) (i 0))
     (cond ((null? cs) #f) ((eq? (car cs) c) i) (else (loop (cdr cs) (+ i 1))))))
@@ -947,7 +985,7 @@
     ((and (number? t) (exact-rational? t))
      (cond ((and (exact-integer? t) (>= t 0)) 'NN) ((exact-integer? t) 'ZZ) (else 'QQ)))
     ((typed) => (lambda (c) c))
-    ((not (and (pair? t) (list? t) (symbol? (car t)) (pair? (cdr t)) (< depth 12))) #f)
+    ((not (and (pair? t) (list? t) (symbol? (car t)) (pair? (cdr t)) (< depth 12) (arith-shape-ok? t))) #f)
     (else
      (let ((cs (map (lambda (a) (chk-number-class asms a (+ depth 1))) (cdr t)))
            (n  (length (cdr t))))
@@ -956,11 +994,10 @@
             (case (car t)
               ((+ *)     (and (>= n 2) (fold-left chk-class-max (car cs) (cdr cs))))
               ((-)       (and (<= n 2) (fold-left chk-class-max 'ZZ cs)))
-              ((abs)     (and (= n 1) (if (eq? (car cs) 'CC) 'RR (car cs))))
+              ((abs)     (and (= n 1) (not (eq? (car cs) 'CC)) (car cs)))     ; rr-abs-def speaks of RR only
               ((min max) (and (= n 2) (<= (chk-class-rank (car cs)) 3) (<= (chk-class-rank (cadr cs)) 3)
                               (chk-class-max (car cs) (cadr cs))))
               ((succ)    (and (= n 1) (eq? (car cs) 'NN) 'NN))
-              ((^)       (and (= n 2) (eq? (cadr cs) 'NN) (car cs)))
               ;; W1P (2026-11-07): the parsed x ^ n is (POWER x n).  Two arguments, n in NN:
               ;; RR for x at most RR (power-closed-at), CC for x in CC (power-typing-nonneg).
               ;; POWER(A), one argument, the power set: #f.
@@ -1045,6 +1082,7 @@
 ;;; no installed PRIMITIVE or DEFINITIONAL statement defines as an object -- an atomic
 ;;; statement  (= s u), (== s u), (= u s), (== u s)  or  (IN s C)  with s a whole side.
 ;;; The object definition a verdict rests on is noted as read (CERT-KEY-2).
+(after-undo! (lambda () (set! *chk-objdef-index* #f)))
 (define *chk-objdef-index* #f)              ; s -> the defining statement's name
 (define *chk-objdef-size* -1)
 (define (chk-objdef-rebuild!)
@@ -1073,11 +1111,22 @@
                   (lambda () (and (hash-table-ref/default (tbl-thunk) s #f) #t))))))
 (define (chk-head-only-symbol? s)
   (cond ((memq s *class-name-constants*) #f)
+        ((memq s *reserved-symbols*) #t)                  ; a connective is no object (2026-12-15)
         ((chk-table-has? (lambda () *functoid-registry*) s) #t)
         ((chk-table-has? (lambda () *accessor-index*) s) #t)
         ((not (chk-table-has? (lambda () *constant-registry*) s)) #f)
         (else (let ((d (chk-objdef-of s)))
                 (if d (begin (dg-note-read-def! d) #f) #t)))))
+;;; The parts of a formula F that a term holds, as ((atom . bound) ...): connectives and quantifiers
+;;; are read through, TRUTH and FALSITY are formulas there and no arguments (2026-12-15).
+(define (chk-formula-parts f bd)
+  (cond ((memq f '(TRUTH FALSITY)) '())
+        ((not (and (pair? f) (list? f))) (list (cons f bd)))
+        ((memq (car f) '(NOT AND OR IMPLIES IFF))
+         (append-map (lambda (g) (chk-formula-parts g bd)) (cdr f)))
+        ((and (memq (car f) '(FORALL FORSOME)) (= (length f) 3))
+         (chk-formula-parts (caddr f) (cons (cadr f) bd)))
+        (else (list (cons f bd)))))
 ;;; the argument-position items of T, as a list of (item . bound-symbols), by an explicit stack
 (define (chk-argument-items t)
   (let loop ((todo (list (cons t '()))) (acc '()))
@@ -1099,15 +1148,23 @@
                                     (push (map cdr (functoid-bindings hd)) bd l)))
                              (else (cons (cons hd bd) l))))))
                (cond
-                 ((and (= n 3) (memq h '(FORALL FORSOME IOTA COMP)))
+                 ((and (= n 3) (memq h '(IOTA COMP)))
+                  (loop (append (chk-formula-parts (caddr e) (cons (cadr e) bd)) rest) acc))
+                 ((and (= n 3) (memq h '(FORALL FORSOME)))
                   (loop (cons (cons (caddr e) (cons (cadr e) bd)) rest) acc))
+                 ((and (= n 4) (eq? h 'IF))
+                  (loop (append (chk-formula-parts (cadr e) bd) (push (cddr e) bd rest)) acc))
                  ((and (= n 4) (memq h '(SEP BIG-UNION VNB-LAMBDA)))
                   (let ((vs (let ((b (cadr e)))
                               (cond ((symbol? b) (list b))
                                     ((and (pair? b) (eq? (car b) 'LIST)) (cdr b))
                                     ((list? b) b)
                                     (else '())))))
-                    (loop (cons (cons (caddr e) bd) (cons (cons (cadddr e) (append vs bd)) rest)) acc)))
+                    (loop (cons (cons (caddr e) bd)
+                                (if (eq? h 'SEP)
+                                    (append (chk-formula-parts (cadddr e) (append vs bd)) rest)
+                                    (cons (cons (cadddr e) (append vs bd)) rest)))
+                          acc)))
                  ((and (eq? h 'apply-functoid) (>= n 2))
                   (loop (head-items (cadr e) (push (cddr e) bd rest)) acc))
                  (else
@@ -1555,6 +1612,7 @@
           "the goal is not an INTERSECTION membership"
           (let ((sets (cdr (caddr g))) (x (cadr g)))
             (cond
+              ((null? sets) "an INTERSECTION of no sets has every object as a member")     ; 2026-12-16
               ((not (chk-arity? hyps (length sets)))
                "one hypothesis per set is required")
               ((not (chk-every2 (lambda (h s)
@@ -1671,8 +1729,9 @@
                                             " owed for it (or it mentions a variable bound there)"))
                        'no)))
                'no))
-         (fluid-let ((*chk-list-red-reason* #f) (*rkw--binder-domains?* #t))
-           (let ((r (rkw--walk (chk-goal concl) (chk-goal (car hyps)) explain (chk-asms concl))))
+         (fluid-let ((*chk-list-red-reason* #f))
+           (let ((r (rkw--with-binder-domains
+                     (lambda () (rkw--walk (chk-goal concl) (chk-goal (car hyps)) explain (chk-asms concl))))))
              (cond ((eq? r #t) #t)
                    (*chk-list-red-reason* *chk-list-red-reason*)
                    ((string? r) r)
@@ -1797,6 +1856,8 @@
                            (equal? (binary-left b)
                                    (list 'IN (quantifier-var g) 'NN))))))
           "the goal is not  forall n in NN. body  with n outermost"
+       (if (constant-symbol? (quantifier-var g))         ; KREPAIR: NN itself, ...
+          "nn-induction: the induction variable is a constant, hence free in the context"
           (let* ((n     (quantifier-var g))
                  (inner (binary-right (quantifier-body g)))
                  (base  (subst-free n 0 inner))
@@ -1813,7 +1874,7 @@
                "the first hypothesis is not the BASE case body[n := 0]")
               ((not (chk-same? (chk-goal (cadr hyps)) step))
                "the second hypothesis is not the STEP case")
-              (else #t)))))))
+              (else #t))))))))
 
 ;;; The induction hypothesis shared by the two transfinite schemata:
 ;;;   (FORALL b (IMPLIES (ORD-LT b var) P[var := b]))
@@ -1834,6 +1895,7 @@
 (define (chk-tfi-goal-parts g)
   ;; (var . P) for a goal  forall var in ORD. P
   (and (pair? g) (eq? (car g) 'FORALL) (= (length g) 3)
+       (not (constant-symbol? (quantifier-var g)))       ; KREPAIR: ORD itself, ...
        (let ((b (quantifier-body g)))
          (and (pair? b) (eq? (car b) 'IMPLIES) (= (length b) 3)
               (equal? (binary-left b) (list 'IN (quantifier-var g) 'ORD))
@@ -1842,6 +1904,7 @@
 (define (chk-tfi-beta-ok? beta var p concl)
   (and (symbol? beta)
        (not (eq? beta var))
+       (not (constant-symbol? beta))
        (not (memq beta (free-vars p)))
        (not (memq beta (chk-ctx-free-vars (chk-asms concl))))))
 

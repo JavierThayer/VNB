@@ -73,8 +73,8 @@
 ;;; mentions.  The bare constant was uninterpreted and the three supports about it
 ;;; said nothing about BDD-METRIC(RR-MS) (rake batch 5, batch S).  The defining
 ;;; equation is a quasi-equation: it introduces a name and claims no definedness.
-(def-constant 'RR-BOUNDED-MS
-  (list 'rr-bounded-ms-def '(== RR-BOUNDED-MS (BDD-METRIC RR-MS))))
+;;; MOVED 2026-12-15 to theorem-library/rake-rr-bounded-ms.scm, its first user: the definition needs the proof
+;;; that BDD-METRIC(RR-MS) denotes, and that cites IS-METRIC-SPACE(RR-MS).
 
 ;;; rr-bounded-ms-is-metric-space RETIRED 2026-09-18 (rake batch 5): proven modulo 0 in theorem-library/rake-rr-bounded-ms.scm
 

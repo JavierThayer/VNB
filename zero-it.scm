@@ -191,7 +191,7 @@
         (expand--flat-mono ct w)
         (let ((m (expand--flat-mono 1 w)))
           (cond ((eqv? m 1) ct)
-                ((and (pair? m) (eq? (car m) '*)) (cons '* (cons ct (cdr m))))
+                ((and (pair? m) (eq? (car m) '*)) (arith-nary '* (cons ct (cdr m))))
                 (#t (list '* ct m)))))))
 
 (define (zi--poly->term p)
@@ -201,10 +201,10 @@
              (pos (filter (lambda (tm) (not (zi--neg-coef? (cdr tm)))) ts))
              (neg (filter (lambda (tm) (zi--neg-coef? (cdr tm))) ts))
              (->t (lambda (tm) (zi--mono (zi--mag (cdr tm)) (car tm))))
-             (sum (lambda (xs) (if (null? (cdr xs)) (->t (car xs)) (cons '+ (map ->t xs))))))
+             (sum (lambda (xs) (if (null? (cdr xs)) (->t (car xs)) (arith-nary '+ (map ->t xs))))))
         (cond ((null? neg) (sum pos))
               ((null? pos) (list '- (sum neg)))
-              (#t (cons '- (cons (sum pos) (map ->t neg))))))))
+              (#t (arith-nary '- (cons (sum pos) (map ->t neg))))))))
 
 ;;; The constant of a poly that has no generator: 0 for '(), c for ((() . c)); else #f.
 (define (zi--poly-const p)

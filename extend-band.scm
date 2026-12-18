@@ -257,8 +257,10 @@
                           (if (not (memq n (cdr e))) (set-cdr! e (cons n (cdr e))))
                           (set! removed (cons (list tbl n) removed))))))
          (batch   (make-strong-eqv-hash-table)))
-    ;; the batch: the names, their -rev companions, and -- in full mode -- the
-    ;; view companions minted from them (transitively)
+    ;; the batch: the names, their -rev companions, and the view companions minted from
+    ;; them (transitively), in both modes since 2026-12-16: a companion that outlived its
+    ;; source took the bill of whatever was proved next under the source's name.  In reload
+    ;; mode they are noted, and made again when the source is back (xb-remint-companions!).
     (for-each (lambda (n) (hash-table-set! batch n #t)) names)
     (let grow ()
       (let ((added #f))
@@ -269,12 +271,17 @@
                       (not (hash-table-ref/default batch rev #f)))
                  (begin (hash-table-set! batch rev #t) (set! added #t)))))
          (hash-table-keys batch))
-        (if full?
-            (hash-table-walk *view-specialized-source*
-              (lambda (comp src)
-                (if (and (hash-table-ref/default batch src #f)
-                         (not (hash-table-ref/default batch comp #f)))
-                    (begin (hash-table-set! batch comp #t) (set! added #t))))))
+        (hash-table-walk *view-specialized-source*
+          (lambda (comp src)
+            (if (and (hash-table-ref/default batch src #f)
+                     (not (hash-table-ref/default batch comp #f)))
+                (begin
+                  (hash-table-set! batch comp #t) (set! added #t)
+                  (if (not full?)
+                      (set! *xb-dropped-companions*
+                            (cons (vector comp src (hash-table-ref/default *view-companion-view* comp #f)
+                                          (hash-table-ref/default *theorem-source* comp #f))
+                                  *xb-dropped-companions*)))))))
         (if added (grow))))
     (let* ((all  (hash-table-keys batch))
            (in?  (lambda (n) (hash-table-ref/default batch n #f)))
@@ -304,6 +311,10 @@
          (del! '*rev-companion-source* *rev-companion-source* n)
          (del! '*view-specialized-source* *view-specialized-source* n)
          (del! '*provenance* *provenance* n)
+         ;; a licence, a bill and a certificate are for the statement that goes (2026-12-16)
+         (del! '*mark-licences* *mark-licences* n)
+         (del! '*proof-debt-statement* *proof-debt-statement* n)
+         (del! '*certified-theorems* *certified-theorems* n)
          (del! '*lemma-fingerprint-memo* *lemma-fingerprint-memo* n)
          (del! '*proof-citation-graph* *proof-citation-graph* n)
          (del! '*proof-all-citations* *proof-all-citations* n)
@@ -371,6 +382,184 @@
       (xb-reset-derived-caches!)
       (cons (reverse (map (lambda (e) (cons (car e) (reverse (cdr e)))) removed))
             citers))))
+
+;;; #(COMPANION SOURCE VIEW FILE) of the view companions a reload-mode retraction removed.
+(define *xb-dropped-companions* '())
+
+;;; Make again every companion that was dropped and whose source is installed again: by the view's own
+;;; command, so it is licensed and checked as at first.  A companion of a companion waits for its
+;;; source: loop until a pass makes nothing.  The file that minted it is recorded as before.
+(define (xb-remint-companions!)
+  (let loop ()
+    (let ((made 0))
+      (for-each
+       (lambda (d)
+         (let ((comp (vector-ref d 0)) (src (vector-ref d 1)) (view (vector-ref d 2)))
+           (if (and view (hash-table-ref/default *theorem-table* src #f)
+                    (not (hash-table-ref/default *theorem-table* comp #f)))
+               (begin
+                 (fluid-let ((*vnb-loading* #f))     ; between two files: no file is being loaded
+                   (view-as-auto-specialize! view src))
+                 (if (hash-table-ref/default *theorem-table* comp #f)
+                     (begin (set! made (+ made 1))
+                            (if (vector-ref d 3) (hash-table-set! *theorem-source* comp (vector-ref d 3)))))))))
+       *xb-dropped-companions*)
+      (if (> made 0) (loop)))))
+
+;;; =======================================================================
+;;; A DEFINITION THAT HAS CHANGED  (2026-12-16)
+;;; =======================================================================
+;;;
+;;; The kernel refuses a second definition of a name.  While an extension loads a file again, the
+;;; definition of that file is replaced when NOTHING that was said of the old one stays:
+;;;
+;;; 1. D is the name, and every defined name whose definition mentions a member of D: its text may be
+;;;    the same, its meaning is not.
+;;; 2. Every installed statement that mentions a member of D is retracted, and its file is loaded
+;;;    again.  So is every theorem whose BILL names such a statement: "T, if S" was proved of the old S.
+;;;    A theorem that mentions no member of D and whose bill mentions none stays: a definition adds
+;;;    nothing to what can be proved of the other names.
+;;; 3. What cannot be loaded again -- another library, a file loaded earlier, a structure, an instance,
+;;;    a view, a notation, an open proof -- refuses the extension, and the refusal names it.
+;;;
+;;; The tables are read as they stand at that moment; only where a name comes from (the files) and the
+;;; bills are read from the record of the band.
+(define *xb-release-context* #f)     ; while extending: #(F I VIEW SNAPSHOT DEFS LOAD-AGAIN!)
+
+;;; name -> (FILE . the entry of its definition in the band), for every defined name
+(define (xb-definition-table)
+  (let ((h (make-strong-eqv-hash-table)))
+    (hash-table-walk *checked-definitions*
+      (lambda (n axs)
+        (hash-table-set! h n (cons (let loop ((as axs)) (cond ((null? as) #f) ((xb-name-file (caar as))) (else (loop (cdr as))))) axs))))
+    (hash-table-walk *functoid-registry*
+      (lambda (n e) (hash-table-set! h n (cons (xb-rel-source (and (pair? (cddr e)) (caddr e))) e))))
+    h))
+(define (xb-definition-entry n)
+  (or (hash-table-ref/default *functoid-registry* n #f) (hash-table-ref/default *checked-definitions* n #f)))
+
+;;; Why N is no plain definition that an extension can replace, or #f.
+(define (xb-not-plain-definition n)
+  (cond ((or (memq n *class-name-constants*) (memq n *reserved-symbols*) (memq n *language-heads*)
+             (memq n *pi-set-constants*) (memq n *pi-proper-class-constants*)) "is a name of the language")
+        ((or (declared-structure-entry n 'class) (declared-structure-entry n 'predicate)
+             (lookup-structure n) (lookup-definitional-structure n)) "belongs to a structure or an instance")
+        ((hash-table-ref/default *accessor-index* n #f) "is an accessor")
+        ((or (lookup-view-as n) (hash-table-ref/default *functor-info* n #f) (hash-table-ref/default *functor-projections* n #f)) "is a view or a functor")
+        ((hash-table-ref/default *categories* n #f) "is a category")
+        ((or (assq n *defined-operators*) (memq n *defined-operators*)) "is an operator")
+        (else #f)))
+
+(define (xb-release! n)
+  (let* ((c (or *xb-release-context* (xb-refuse-now! "no file is being loaded")))
+         (f (vector-ref c 0)) (i (vector-ref c 1)) (view (vector-ref c 2)) (snapshot (vector-ref c 3))
+         (defs (vector-ref c 4)) (load-again! (vector-ref c 5))
+         (position (lambda (g) (hash-table-ref/default *xb-position-table* g #f)))
+         (d (list n)))
+    (define (stop! what why)
+      (xb-refuse-now! (string-append "the definition of " (symbol->string n) " changed, and " what " " why)))
+    (define (in-d? e) (any (lambda (x) (formula-mentions? x e)) d))
+    (define (axiom-of-d? t)
+      (any (lambda (x) (let ((axs (hash-table-ref/default *checked-definitions* x #f))) (and axs (assq t axs) #t))) d))
+    ;; X joins D, if it can be replaced
+    (define (free-too! x)
+      (let ((e (hash-table-ref/default defs x #f)) (why (xb-not-plain-definition x)))
+        (cond (why (stop! (string-append "`" (symbol->string x) "', which depends on it,") why))
+              ((not (and e (car e))) (stop! (string-append "`" (symbol->string x) "'") "has no recorded file"))
+              ((not (eq? (cdr e) (xb-definition-entry x)))
+               (stop! (string-append "`" (symbol->string x) "'") "was defined earlier in this extension"))
+              ((equal? (car e) f) #t)
+              (else (reload! (car e) (string-append "the definition of `" (symbol->string x) "'"))))
+        (if (not (memq x d)) (set! d (cons x d)))))
+    (define (reload! g what)
+      (cond ((not g) (stop! what "mentions it and has no recorded file"))
+            ((not (xb-theorem-library? g)) (stop! what (string-append "depends on it, in " g)))
+            ((not (position g)) #f)                                 ; its file left the list, the names are retracted
+            ((<= (position g) i) (stop! what (string-append "depends on it, in " g ", which is not loaded after " f)))
+            (else (load-again! g what))))
+    ;; one pass over every table; #t when it changed something
+    (define (pass)
+      (let ((again #f) (todo '()))
+        (define (found! thunk) (set! again #t) (set! todo (cons thunk todo)))
+        (hash-table-walk *functoid-registry*
+          (lambda (x e) (if (and (not (memq x d)) (in-d? (cadr e))) (found! (lambda () (free-too! x))))))
+        (hash-table-walk *checked-definitions*
+          (lambda (x axs) (if (and (not (memq x d)) (in-d? (map cdr axs))) (found! (lambda () (free-too! x))))))
+        (hash-table-walk *view-as-table*
+          (lambda (v r) (if (in-d? (list (view-as-source-comps r) (view-as-target-comps r)))
+                            (stop! (string-append "the view `" (symbol->string v) "'") "is made from it"))))
+        (for-each (lambda (p) (if (in-d? p) (stop! (string-append "the notation line " (write-to-string (cadr p))) "mentions it"))) *notations*)
+        (hash-table-walk *theorem-table*
+          (lambda (t s)
+            (if (and (in-d? s) (not (axiom-of-d? t)))
+                (let ((g (xb-name-file t)) (what (string-append "the statement `" (symbol->string t) "'")))
+                  (found! (lambda ()
+                            (if (hash-table-ref/default *theorem-table* t #f)     ; not gone with an earlier one
+                                (reload! g what))))))))
+        ;; the bills: statements of the band that mention D, retracted or not
+        (let ((m (make-strong-eqv-hash-table)))
+          (hash-table-walk snapshot (lambda (t v) (if (in-d? (vector-ref v 0)) (hash-table-set! m t #t))))
+          (hash-table-walk snapshot
+            (lambda (t v)
+              (if (and (any (lambda (b) (hash-table-ref/default m b #f)) (vector-ref v 2))
+                       (hash-table-ref/default *theorem-table* t #f)
+                       (not (hash-table-ref/default m t #f)))
+                  (let ((g (hash-table-ref/default (xb-view-files view) t #f)))
+                    (if (not (equal? g f))
+                        (found! (lambda ()
+                                  (if (hash-table-ref/default *theorem-table* t #f)
+                                      (reload! g (string-append "the bill of `" (symbol->string t) "'")))))))))))
+        (for-each (lambda (th) (th)) (reverse todo))
+        again))
+    (free-too! n)
+    (if (not (equal? (car (hash-table-ref/default defs n #f)) f))
+        (stop! "it" (string-append "belongs to " (car (hash-table-ref/default defs n #f)) ", not to " f)))
+    (if (and *ps* (pair? (proof-open-goals *ps*)) (any (lambda (x) (dg-mentions? (proof-state-dg *ps*) x)) d))
+        (stop! "the open proof" "mentions it"))
+    (let loop ((k 0))
+      (let ((size (length d)))
+        (if (and (pass) (< k 200)) (loop (+ k 1)))))
+    (xb-forget-definitions! d)
+    (display ";; extend-band: the definition of ") (display n) (display " changed; defined anew: ")
+    (display (reverse d)) (newline)
+    ;; asked of the tables once more, as the kernel will ask
+    (hash-table-walk *theorem-table*
+      (lambda (t s) (if (in-d? s) (stop! (string-append "the statement `" (symbol->string t) "'") "still mentions it"))))
+    (hash-table-walk *functoid-registry*
+      (lambda (t e) (if (in-d? (cadr e)) (stop! (string-append "the definition of `" (symbol->string t) "'") "still mentions it"))))))
+
+;;; D leaves every table of definitions, with its own statements, licences and reductions.
+(define (xb-forget-definitions! d)
+  (let ((axs (append-map (lambda (x) (map car (hash-table-ref/default *checked-definitions* x '()))) d)))
+    (xb-retract-names! (append d axs) 'reload)
+    (hash-table-walk *mark-licences*
+      (lambda (t l) (if (and (pair? l) (any (lambda (x) (formula-mentions? x (cdr l))) d)) (hash-table-delete! *mark-licences* t))))
+    (for-each
+     (lambda (x)
+       (for-each (lambda (tbl) (hash-table-delete! tbl x))
+                 (list *constant-registry* *functoid-registry* *checked-definitions* *definition-witnesses*
+                       *mentioned-symbols* *installed-free-symbols* *operators* *macete-table*
+                       (library-constants *library*))))
+     d)
+    (set-library-definitions! *library*
+      (filter (lambda (e) (not (memq (car e) d))) (library-definitions *library*)))
+    ;; everything remembered about definitions
+    (set! *constant-generation* (+ *constant-generation* 1))
+    (for-each hash-table-clear! (list *pi--object-def-memo* *rkw--def-memo* *cert-def-memo* *cert-fhash-memo* *cert-hash-memo*))
+    (set! *chk-objdef-index* #f)
+    (set! *cert-libdefs-cache* (cons 'none #f))
+    (pi-note-definition-change!)
+    (xb-reset-derived-caches!)))
+
+;;; A band that was extended says so when it starts, and no certificate is written from it.
+(define *vnb-band-extended* #f)                 ; or the files that were loaded again
+(define (xb-announce-extended-band!)
+  (if *vnb-band-extended*
+      (begin (set! *vnb-write-certs* #f)
+             (display ";; This image was extended (prover --extend-band: ") (display (length *vnb-band-extended*))
+             (display " file(s) loaded again).  It is for development: it writes no certificate.\n")
+             (display ";; The proofs count when a cold load has run them (prover --build-band).\n"))))
+(add-event-receiver! event:after-restore xb-announce-extended-band!)
 
 ;;; (NAME . ALIAS-STRINGS) removed by reload-mode retractions (see the note in
 ;;; `xb-retract-names!').
@@ -808,12 +997,20 @@
           (xb-sorted-syms (debt-of n))
           (xb-sorted-syms (oracles-of n))))
 
+;;; `certified' in the band, `proven' now that its file ran, or the other way (the user, 2026-12-16):
+;;; both say that the proof was checked.  The statement must have the hash that a certificate records
+;;; for it; that bill and oracles are the same is tested below, as for every name.
+(define (xb-earned-again? n old new)
+  (and (memq (vector-ref old 1) '(proven certified))
+       (memq (provenance-of n) '(proven certified))
+       (equal? (cert-statement-hash (vector-ref old 0)) (cert-statement-hash new))))
+
 ;;; #f when N is unchanged against its snapshot OLD; else the kind of change.
 (define (xb-change-of n old)
   (let ((new (hash-table-ref/default *theorem-table* n #f)))
     (cond ((not new) 'vanished)
           ((not (alpha-equiv? (vector-ref old 0) new)) 'restated)
-          ((not (eq? (vector-ref old 1) (provenance-of n))) 'provenance)
+          ((not (or (eq? (vector-ref old 1) (provenance-of n)) (xb-earned-again? n old new))) 'provenance)
           ((not (equal? (vector-ref old 2) (xb-sorted-syms (debt-of n)))) 'bill)
           ((not (equal? (vector-ref old 3) (xb-sorted-syms (oracles-of n)))) 'oracles)
           (else #f))))
@@ -906,6 +1103,11 @@
         (if (and (eq? src n)
                  (not (equal? (hash-table-ref/default (xb-view-files view) comp #f) f)))
             (set! acc (cons comp acc)))))
+    (for-each (lambda (d)                  ; dropped with a source that did not come back
+                (if (and (eq? (vector-ref d 1) n) (not (memq (vector-ref d 0) acc))
+                         (not (equal? (hash-table-ref/default (xb-view-files view) (vector-ref d 0) #f) f)))
+                    (set! acc (cons (vector-ref d 0) acc))))
+              *xb-dropped-companions*)
     acc))
 
 ;;; After file F (position I) has loaded: every name F stated in the band
@@ -970,7 +1172,22 @@
      (xb-view-names-of-file view f))
     (reverse changes)))
 
+;;; An extension that stops has retracted what it did not bring back: the image is of no use.  The
+;;; launcher throws it away; here it says so itself, installs nothing more, and is not strict.
 (define (xb-execute! plan)
+  (set! *vnb-band-strict?* #f)
+  (with-exception-handler
+   (lambda (e)
+     (if (and (condition? e) (not (condition/error? e)))
+         (raise-continuable e)
+         (begin
+           (set! *image-refused* #t)
+           (set! *definition-release-hook* #f) (set! *xb-release-context* #f)
+           (set! *vnb-loading* #f) (set! *reject-constant-binders?* #t)
+           (raise e))))
+   (lambda () (xb-execute--run! plan))))
+
+(define (xb-execute--run! plan)
   (let* ((new-files (car (xb-read-load-scm)))
          (view      (xb-current-view))
          (snapshot  (let ((h (make-strong-eqv-hash-table)))
@@ -982,11 +1199,27 @@
          (n-retracted 0)
          (loaded    '())
          (t0        (get-universal-time))
+         (defs      (xb-definition-table))
+         (retract-file! (lambda (f)
+                          (let ((ns (xb-view-names-of-file view f)))
+                            (if (pair? ns) (xb-retract-names! ns 'reload))
+                            (set! n-retracted (+ n-retracted (length ns)))
+                            (hash-table-set! retracted-files f #t)
+                            (set! *case-fold-define-collisions*
+                                  (filter (lambda (e) (not (equal? (car e) f)))
+                                          *case-fold-define-collisions*)))))
+         (load-again! (lambda (g what)          ; a definition changed: G goes now and is loaded at its place
+                        (if (not (hash-table-ref/default retracted-files g #f))
+                            (begin (display ";; extend-band:   pulls in ") (display g) (display ": ") (display what)
+                                   (display " depends on a changed definition\n")
+                                   (retract-file! g)
+                                   (hash-table-set! pending g #t)))))
          (specializers (xb-specializers new-files
                                         (let ((b (member "extend-band" new-files)))
                                           (- (length new-files) (length b))))))
     (for-each (lambda (f) (hash-table-set! pending f #t)) (xb-plan-ref plan 'reload))
     (set! *xb-alias-snapshot* '())
+    (set! *xb-dropped-companions* '())
     ;; RETRACT FIRST, everything the plan names, before any file loads (a new
     ;; proof must not find a support that was removed from a LATER file)
     (let ((full   (map car (filter (lambda (e) (eq? (cdr e) 'full)) (xb-plan-ref plan 'retract))))
@@ -1003,6 +1236,8 @@
     (set! *vnb-files* new-files)
     (set! *xb-order-violations* '())
     (set! *vnb-loading* #t)
+    (set! *vnb-write-certs* #f)              ; only a cold load writes the store
+    (set! *vnb-band-extended* (append (or *vnb-band-extended* '()) (xb-plan-ref plan 'reload)))
     (set! *reject-constant-binders?* #f)     ; as during a cold load (load.scm resets it)
     (xb-with-order-check new-files
       (lambda ()
@@ -1013,16 +1248,12 @@
                     (begin
                       ;; a file pulled in during the run: retract its names now
                       (if (not (hash-table-ref/default retracted-files f #f))
-                          (let ((ns (xb-view-names-of-file view f)))
-                            (if (pair? ns) (xb-retract-names! ns 'reload))
-                            (set! n-retracted (+ n-retracted (length ns)))
-                            (hash-table-set! retracted-files f #t)
-                            (set! *case-fold-define-collisions*
-                                  (filter (lambda (e) (not (equal? (car e) f)))
-                                          *case-fold-define-collisions*))))
+                          (retract-file! f))
                       (display ";; extend-band: loading ") (display f)
                       (display " (position ") (display i) (display ")\n")
                       (set! *xb-order-position* i)
+                      (set! *xb-release-context* (vector f i view snapshot defs load-again!))
+                      (set! *definition-release-hook* xb-release!)
                       (let ((t1 (get-universal-time)))
                         ;; Load EXACTLY as the cold load does: the .com when it
                         ;; is fresh, the .scm otherwise (load.scm's rule).  The
@@ -1036,6 +1267,15 @@
                                                (if (file-fresh-com? base) base (string-append base ".scm"))))
                         (set! loaded (cons (cons f (- (get-universal-time) t1)) loaded)))
                       (set! *xb-order-position* #f)
+                      ;; a definition that the file had in the band and has no more
+                      (hash-table-walk defs
+                        (lambda (n e)
+                          (if (and (equal? (car e) f) (eq? (cdr e) (xb-definition-entry n))
+                                   (or (hash-table-ref/default *functoid-registry* n #f) (not (every definition-axiom-stands? (cdr e))))
+                                   (not (xb-not-plain-definition n)))
+                              (xb-release! n))))
+                      (set! *definition-release-hook* #f)
+                      (set! *xb-release-context* #f)
                       (if (pair? *xb-order-violations*)
                           (xb-refuse-now!
                            (string-append "order violation(s) in " f ": "
@@ -1044,6 +1284,7 @@
                       (if (pair? *vnb-qed-failures*)
                           (error "vnb-extend-band!: qed failed while reloading" f
                                  (reverse *vnb-qed-failures*)))
+                      (xb-remint-companions!)
                       ;; what changed among the names this file stated in the band
                       (xb-after-file! f i view snapshot new-files pending specializers)))
                 (loop (cdr fs) (+ i 1)))))

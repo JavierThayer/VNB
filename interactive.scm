@@ -10,6 +10,7 @@
 ;;; Without Emacs the sentinels appear as two comment lines -- ignorable.
 
 (define *ps* #f)
+(set! *in-trial?* (lambda () (trial-proof? *ps*)))   ; expressions.scm, proof-commands.scm (2026-12-17)
 
 ;;; -----------------------------------------------------------------------
 ;;; Proof-script recording
@@ -564,6 +565,7 @@
   (if (pair? extra)
       (error "sp: takes ONE statement; got extra arguments -- the statement is closed one paren short and swallowed the following forms, which have ALREADY RUN against the previous proof state (right-to-left evaluation)"
              (length extra)))
+  (refuse-in-trial!)                     ; a proof begun inside a trial would be installed from there
   ;; W1B: an NBG induction-census record left unnamed by the previous proof had no qed.
   (nbg-induction-census-close!)
   (vnb-guard
@@ -860,6 +862,7 @@
 (define (backup-one)
   (vnb-guard
    (lambda ()
+     (refuse-in-trial!)
      (cond
        ((null? *vnb-undo-stack*)
         (vnb--print-warning
@@ -874,8 +877,8 @@
          "backup-one: the undo stack belongs to a different proof -- discarded"))
        (else
         (let ((m (car *vnb-undo-stack*)))
+          (dg-rollback! (vnb-undo-mark-dg-mark m))      ; first: it may refuse
           (set! *vnb-undo-stack* (cdr *vnb-undo-stack*))
-          (dg-rollback! (vnb-undo-mark-dg-mark m))
           (set-proof-state-focus! (vnb-undo-mark-ps m) (vnb-undo-mark-focus m))
           (set! *ps*            (vnb-undo-mark-ps m))
           (set! *proof-script*  (vnb-undo-mark-script m))
@@ -924,6 +927,36 @@
 
 (define *ps-closed-by-qed* #f)       ; the proof-state object the last qed installed
 (define *ps-closed-by-qed-name* #f)
+;;; Every proof state a qed installed -> the name, not the last one only (2026-12-17): after a nested proof the
+;;; finished outer one was installed again under a second name (agent V).  The statement was right and so was
+;;; its bill; but the new name is put on a statement nobody meant.
+(define *ps-closed-names* (make-key-weak-eqv-hash-table))
+
+;;; The proof is OPEN from `sp' until `qed' has installed it or `drop-proof' has dropped it; a
+;;; proof that is complete and not installed is open.  Read by open-proof-fault (expressions.scm).
+(set! *open-proof-statement-using*
+  (lambda (sym)
+    (and (proof-state? *ps*)
+         (not (eq? *ps* *ps-closed-by-qed*))
+         (let ((statement (wff-formula (sequent-node-assertion (proof-state-root *ps*)))))
+           (and (or (dg-free-name? (proof-state-dg *ps*) sym)
+                    (memq sym (dg-eigenvariables (proof-state-dg *ps*)))
+                    (assq sym (formula-binder-names statement)))
+                (expression->string statement))))))
+
+;;; Drop the current proof: nothing is installed, and its variables are free names again.
+(define (drop-proof)
+  (vnb-guard
+   (lambda ()
+     (refuse-in-trial!)
+     (vnb--require-proof!)
+     (set! *ps* #f)
+     (set! *proof-script* '())
+     (set! *current-goal* #f)
+     (set! *live-trace* '())
+     (vnb--undo-reset!)
+     (unless *vnb-quiet* (display ";; the proof is dropped") (newline))
+     'dropped)))
 (define *vnb-after-qed-steps* '())    ; (THEOREM . COMMAND) per step run on a qed-closed state
 ;;; ===========================================================================
 ;;; THE DRIFT MARKER (KIT-7, 2026-10-26; wired 2026-10-27, batch 0).
@@ -1359,48 +1392,99 @@
 ;; to-binary / to-nary -- one-shot surface conversion between the kiddie n-ary
 ;; +/*/-  and the binary structure operators binplus/bintimes/binneg (which are
 ;; the (ADD s)/(MUL s)/(NEG s) slots of the number rings ZZ/QQ/RR/CC-NORMED-FIELD).
-;; Saturating: applies the arity-bridge macetes until none fire.  Unconditional
-;; -- the binX-apply / nary-* axioms are definitional, so no typing is needed.
+;; Saturating: applies the arity-bridge macetes until none fire.  In stages: the flat
+;; nodes (+ x y z), (- x y) are grouped by their notation lines (library.scm), then
+;; nary-plus-2, nary-times-2, nary-neg-1 turn the binary nodes, so that the rewritten
+;; parts are still surface terms when a stage asks whether they denote.  Between numbers
+;; that is certified at once; a part not known to denote leaves the goal  t = t .
 ;; to-binary pushes a goal onto the STRUCTURE surface (so a structure-level
 ;; theorem or macete can match); to-nary brings it back to everyday arithmetic.
-;; n-ary arities 2..5 are bridged; longer sums/products need more nary-* axioms.
-(define *to-binary-macetes*
-  '(nary-plus-5 nary-plus-4 nary-plus-3 nary-plus-2
-    nary-times-5 nary-times-4 nary-times-3 nary-times-2
-    nary-minus-2 nary-neg-1))
-(define *to-nary-macetes* '(binplus-apply bintimes-apply binneg-apply))
+;; n-ary arities 2..5 are bridged; longer sums/products have no notation line.
+(define *group-macetes*
+  '(plus-5-notation plus-4-notation plus-3-notation
+    times-5-notation times-4-notation times-3-notation))
+(define *to-binary-stages*
+  (list (append *group-macetes* '(binary-minus-def))
+        '(nary-plus-2) '(nary-times-2) '(nary-neg-1)))
+(define *to-nary-stages* '((binplus-apply bintimes-apply binneg-apply)))
 (define (to-binary--focus-formula)
   (and *ps* (wff-formula (sequent-node-assertion (proof-state-focus *ps*)))))
-;; Saturate the bridge MACETES over the focus goal.  Each (mac m) is recorded
+;; Saturate each stage (a list of macetes) over the focus goal, in order.  Each (mac m) is recorded
 ;; (so proof scripts replay) and quiet (warnings suppressed for non-firing
 ;; macetes); we loop on the GOAL FORMULA changing -- NOT (eq? *ps* ...), which
 ;; never changes because tactics mutate *ps* in place (repeat/orelse rely on
 ;; that identity and so silently run once -- a separate latent bug).
-(define (to-binary--saturate who macetes)
+;;
+;; BACK TO AN EARLIER FORM.  to-nary after to-binary leads to a goal the proof has passed
+;; through, and equal sequents are one node of the graph: the step would close a circle, and
+;; the goal would be no open leaf any more.  surface--mac! never leaves such a circle.  If only
+;; surface steps were made since, it goes back to that node with the undo journal; if there was
+;; other work, it takes back this one step and answers `circle'.
+(define (surface--hyps n) (append-map inference-node-hypotheses (sequent-node-in-arrows n)))
+(define (surface--reaches? from to)
+  (let walk ((todo (surface--hyps from)) (seen '()))
+    (cond ((null? todo) #f)
+          ((eq? (car todo) to) #t)
+          ((memq (car todo) seen) (walk (cdr todo) seen))
+          (else (walk (append (surface--hyps (car todo)) (cdr todo)) (cons (car todo) seen))))))
+(define (surface--first-mark-at node marks)  ; the newest of MARKS whose focus is NODE, or #f
+  (find-first (lambda (m) (eq? (vnb-undo-mark-focus m) node)) marks))
+(define (surface--earlier-form n0 marks)    ; the first node met below N0 that MARKS worked on and that leads to N0
+  (let walk ((todo (surface--hyps n0)) (seen (list n0)))
+    (cond ((null? todo) #f)
+          ((memq (car todo) seen) (walk (cdr todo) seen))
+          ((and (surface--first-mark-at (car todo) marks) (surface--reaches? (car todo) n0)) (car todo))
+          (else (walk (append (cdr todo) (surface--hyps (car todo))) (cons (car todo) seen))))))
+(define (surface--pop-to! mark)             ; undo until MARK is taken back
+  (let loop ()
+    (if (pair? *vnb-undo-stack*)
+        (let ((m (car *vnb-undo-stack*))) (backup-one) (if (not (eq? m mark)) (loop))))))
+(define *surface-marks* '())                ; the undo marks of the steps surface--mac! made, its discharge steps included
+(define (surface--mac! m)                   ; #t, or `back' / `circle' as above
+  (let* ((n0 (proof-state-focus *ps*)) (old *vnb-undo-stack*)
+         (old? (lambda (mk) (memq mk old))))
+    (mac m)
+    (let ((new (let take ((s *vnb-undo-stack*)) (if (or (null? s) (old? (car s))) '() (cons (car s) (take (cdr s)))))))
+      (if (or (null? new) (not (surface--reaches? n0 n0)))
+          (begin (set! *surface-marks* (append new (filter old? *surface-marks*))) #t)
+          (let* ((node (surface--earlier-form n0 old))
+                 (mark (and node (surface--first-mark-at node old)))
+                 (own? (and mark (let all ((s old))
+                                   (and (or (memq (car s) *surface-marks*) (eq? (car (vnb-undo-mark-entry (car s))) 'focus-id))
+                                        (or (eq? (car s) mark) (all (cdr s))))))))
+            (surface--pop-to! (if own? mark (last new)))
+            (if own? 'back 'circle))))))
+(define (to-binary--saturate who stages)
   (vnb--require-proof!)
   ;; This one does NOT go through vnb--run! -- it drives `mac' in a loop and
   ;; each firing records itself -- so the inert notice is taken here by hand,
   ;; off the same mark.  Without it a saturation with nothing to saturate is
   ;; completely silent: no warning (the inner `mac' warnings are swallowed by
   ;; `quietly'), nothing recorded, and a redisplayed unchanged goal.
-  (let ((mark (vnb--take-mark (list who))))
+  (let ((mark (vnb--take-mark (list who))) (circle? #f))
     (quietly
       (lambda ()
-        (let loop ((guard 0))
-          (let ((before (to-binary--focus-formula)))
-            (for-each mac macetes)
-            (when (and (< guard 200)
-                       (not (equal? (to-binary--focus-formula) before)))
-              (loop (+ guard 1)))))))
+        (for-each
+          (lambda (macetes)
+            (let loop ((guard 0))
+              (let ((before (to-binary--focus-formula)))
+                (for-each (lambda (m) (if (eq? (surface--mac! m) 'circle) (set! circle? #t))) macetes)
+                (when (and (< guard 200)
+                           (not (equal? (to-binary--focus-formula) before)))
+                  (loop (+ guard 1))))))
+          stages)))
+    (if circle?
+        (vnb--print-warning (string-append (symbol->string who) ": the next step leads back to a goal this proof came from;"
+                              " it was not made.  (undo) goes back.")))
     (if (vnb--inert? mark *ps*)
         (vnb--report-inert! who '())
         (show))))
-(define (to-binary) (to-binary--saturate 'to-binary *to-binary-macetes*))
-(define (to-nary)   (to-binary--saturate 'to-nary   *to-nary-macetes*))
+(define (to-binary) (to-binary--saturate 'to-binary *to-binary-stages*))
+(define (to-nary)   (to-binary--saturate 'to-nary   *to-nary-stages*))
 
 ;; (in-rr) -- discharge a goal (IN <arith-term> D) for a ring domain D in
-;; {RR,ZZ,QQ,CC}, by structural recursion: to-binary normalizes the n-ary
-;; +/-/* surface to binplus/bintimes/binneg, then each application is typed
+;; {RR,ZZ,QQ,CC}, by structural recursion: the notation lines group the flat
+;; n-ary + and * into binary ones, then each application is typed
 ;; FORWARD via fun-apply-type-c (driven by `fact`, NOT `bc` -- bc on its
 ;; higher-order conclusion (f x) loops) plus cartesian-intro (ci) for the
 ;; tupled binary operators.  Function applications (f x) with (IN f (FUN A D))
@@ -1683,9 +1767,11 @@
         (in-rr--run!))))
 
 (define (in-rr--run!)
-  ;; to-binary folds the parser's FLAT n-ary node -- `a + b + c' is one term of
+  ;; The notation lines group the parser's FLAT n-ary node -- `a + b + c' is one term of
   ;; length 4 that no binary closure axiom matches -- into nested binary
-  ;; applications.  It is run ONLY when such a node is present.
+  ;; applications.  The goal stays on the surface, where the closure axioms are
+  ;; (until 2026-12-16 the whole of to-binary ran here, and each step back from
+  ;; binplus left a goal t = t).  Done ONLY when such a node is present.
   ;;
   ;; Running it unconditionally (as this did until 2026-08-29) is harmful now
   ;; that typing goes through surface closure axioms: it rewrites EVERY
@@ -1694,7 +1780,7 @@
   ;; `g(k - 1) in RR' stops matching it.  The old typing route went through the
   ;; bridge symbols anyway, so the mangling cost nothing and was not noticed.
   (if (in-rr--has-nary? (in-rr--goal))
-      (quietly (lambda () (to-binary))))
+      (quietly (lambda () (to-binary--saturate 'in-rr (list *group-macetes*)))))
   (in-rr--close!)
   (quietly (lambda () (ass-all)))
   (proof-done? *ps*))
@@ -3218,8 +3304,8 @@
         (display "- A **syntax** head forms terms and denotes NOTHING itself.  ")
         (display "`+` is not an object of the theory: there is no `+ in SET` to ")
         (display "be had, and `x + y + z` is the flat node `(+ x y z)`, so the ")
-        (display "head is not even of fixed arity (`nary-plus-3/4/5` interpret ")
-        (display "the 3-, 4- and 5-ary forms).  When a binary addition must be ")
+        (display "head is not even of fixed arity (`plus-3-notation` to `plus-5-notation` ")
+        (display "group the 3-, 4- and 5-ary forms).  When a binary addition must be ")
         (display "NAMED as an object, that object is `binplus`, tied to the ")
         (display "syntax by `x + y == binplus(x, y)`.  The theory characterizes ")
         (display "the APPLICATIONS of these heads by axiom and says nothing ")
@@ -5913,17 +5999,19 @@
       ;; under the new name, modulo 0.  The after-qed gate watches COMMANDS on the closed state,
       ;; and qed ran none.  The error is a <vnb-error>, so it lands in *vnb-qed-failures* and the
       ;; qed-failure gate makes it fatal in a strict load.
-      (if (and *ps-closed-by-qed* (eq? *ps* *ps-closed-by-qed*))
+      (if (hash-table-ref/default *ps-closed-names* *ps* #f)
           (error (string-append
                   "qed: this proof state was already installed by (qed '"
-                  (symbol->string *ps-closed-by-qed-name*)
+                  (symbol->string (hash-table-ref/default *ps-closed-names* *ps* #f))
                   "); no `sp' ran since.  The statement of `" (symbol->string name)
                   "' was never started -- a form closed one paren short swallowed its sp?")))
+      (refuse-circular-proof! *ps* name)        ; proof-debt.scm: before NAME is installed
       (cmd-qed *ps* name)
       (nbg-induction-census-name! name)         ; W1B: name this proof's NBG census records
       (save-proof name)
       (set! *ps-closed-by-qed* *ps*)          ; see vnb--run!
       (set! *ps-closed-by-qed-name* name)
+      (hash-table-set! *ps-closed-names* *ps* name)
       (set! *session-log*
             (append *session-log*
                     (list (list name *current-goal* *proof-script*))))
@@ -6279,7 +6367,7 @@
                                    (script--symbols goal '())))))
     (define (fresh-alias j)                ; the first wK, K >= J, the proof does not use
       (let ((a (string->symbol (string-append "w" (number->string j)))))
-        (if (memq a used) (fresh-alias (+ j 1)) (cons a j))))
+        (if (or (memq a used) (constant-symbol? a)) (fresh-alias (+ j 1)) (cons a j))))
     (let loop ((ns (reverse (script--minted-names script '()))) (i 1) (acc '()))
       (if (null? ns)
           (reverse acc)

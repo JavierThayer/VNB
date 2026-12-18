@@ -5,7 +5,7 @@
 ;;; literally.  Induction on n: 0! = succ(0) is in NN (factorial-zero), and
 ;;; (n+1)! = (n+1) n! is a product of naturals (factorial-succ, nn-mul-closed).
 ;;; NOTHING asserted.  Helper prefix: fnn-.
-;;; LOAD WINDOW: lo = structure-library/injection (factorial-zero,
+;;; LOAD WINDOW: lo = structure-library/factorial (factorial-zero,
 ;;; factorial-succ); hi: none (no theorem-library file cites factorial-in-nn;
 ;;; taylor-proof.scm names it only in a comment).
 

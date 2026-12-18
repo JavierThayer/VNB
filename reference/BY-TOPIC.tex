@@ -546,7 +546,7 @@
 {\small\[
 \forall s, m.\; ((m \in \operatorname{matrix}(s)) \Leftrightarrow ((m \in \operatorname{tuples}(\operatorname{tuples}(s))) \wedge \forall i.\; (((i \in \mathbb{N}) \wedge ((1 \leq i) \wedge (i \leq \operatorname{length}(m)))) \Rightarrow \forall j.\; (((j \in \mathbb{N}) \wedge ((1 \leq j) \wedge (j \leq \operatorname{length}(m)))) \Rightarrow (\operatorname{length}(\operatorname{nth}(i, m)) = \operatorname{length}(\operatorname{nth}(j, m)))))))
 \]}
-\noindent\textbf{Definition.}
+\noindent\textbf{Asserted}
 
 \subsubsection*{\texttt{matrix-entry-extensionality}}
 \emph{for every m, n, x, p, q, if p is in mat(m, n, x), then if q is in mat(m, n, x), then if for every i in interval(1, m), j in interval(1, n), entry(p, i, j) equals entry(q, i, j), then p equals q}
@@ -1262,14 +1262,14 @@
 {\small\[
 \forall r, a.\; (\operatorname{det}(r, 0, a) \simeq \operatorname{one}(r))
 \]}
-\noindent\textbf{Definition.}
+\noindent\textbf{Asserted}
 
 \subsubsection*{\texttt{det-cofactor}}
 \emph{for every r, n, a, if r is a ring, then if n is in nn, then if a is in mat(succ(n), succ(n), carr(r)), then det(r, succ(n), a) is identical to finsum(ring-additive-ag(r), vnb-lambda(j, interval(1, succ(n)), (mul(r))(mpow(ring-multiplicative-monoid(r), (neg(r))(one(r)), succ(j)), (mul(r))(entry(a, 1, j), det(r, n, minor(a, 1, j, n))))), interval(1, succ(n)))}
 {\small\[
 \forall r, n, a.\; (\operatorname{is\text{-}ring}(r) \Rightarrow ((n \in \mathbb{N}) \Rightarrow ((a \in M_{n + 1}(r)) \Rightarrow (\operatorname{det}(r, n + 1, a) \simeq \operatorname{finsum}(\operatorname{ring\text{-}additive\text{-}ag}(r), (\lambda j \in \operatorname{interval}(1, n + 1).\; \operatorname{mul}(r)(\operatorname{mpow}(\operatorname{ring\text{-}multiplicative\text{-}monoid}(r), \operatorname{neg}(r)(\operatorname{one}(r)), j + 1), \operatorname{mul}(r)(\operatorname{entry}(a, 1, j), \operatorname{det}(r, n, \operatorname{minor}(a, 1, j, n))))), \operatorname{interval}(1, n + 1))))))
 \]}
-\noindent\textbf{Definition.}
+\noindent\textbf{Asserted}
 
 \subsubsection*{\texttt{det-in-carrier}}
 \emph{for every r, n, a, if r is a ring, then if n is in nn, then if a is in mat(n, n, carr(r)), then det(r, n, a) is in carr(r)}
@@ -1567,7 +1567,7 @@
 {\small\[
 \forall s.\; (\operatorname{is\text{-}complete}(s) \Rightarrow \forall f.\; (\operatorname{is\text{-}cauchy\text{-}seq}(s, f) \Rightarrow \operatorname{converges}(s, f)))
 \]}
-\noindent\textbf{Definition.}
+\noindent\textbf{Asserted}
 
 \subsection{Open / closed sets, balls}
 

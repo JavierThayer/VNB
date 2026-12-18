@@ -18,6 +18,25 @@
 ;;; IF, NN) is needed, so the definition belongs here.  Its name and its
 ;;; defining theorem `nn-minus-def' are unchanged; the typing support and every
 ;;; law keep their homes.
+;;;
+;;; 2026-12-15: loads after the proof commands, because nn-minus-value-denotes must be proven first; the
+;;; vocabulary that states with NN-MINUS (mat-equiv, la-z2-vocab, la-z4-vocab) follows it.
+
+;;; The right side denotes: k - l is an integer, and IF takes one of two defined branches.
+(sp (make-wff '(FORALL k (IMPLIES (IN k NN) (FORALL l (IMPLIES (IN l NN)
+  (= (IF (<= l k) (- k l) 0) (IF (<= l k) (- k l) 0))))))))
+(dk-peel!)
+(fact 'nn-subset-zz 'k)
+(fact 'nn-subset-zz 'l)
+(use-em '(<= l k)
+  (lambda ()
+    (dk-each-leaf! (lambda () (if-true '(IF (<= l k) (- k l) 0)))
+                   (lambda () (if (dk-head-is? (dk-goal) '<=) (ass) (rfl)))))
+  (lambda ()
+    (dk-each-leaf! (lambda () (if-false '(IF (<= l k) (- k l) 0)))
+                   (lambda () (if (dk-head-is? (dk-goal) 'NOT) (ass) (rfl))))))
+(qed 'nn-minus-value-denotes)
+(definition-witness! 'NN-MINUS 'nn-minus-value-denotes)
 
 (def-constant 'NN-MINUS
   '(nn-minus-def

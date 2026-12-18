@@ -33,6 +33,18 @@
 ;;; through the FIELD-AS-INTEGRAL-DOMAIN view (field-id-carr and siblings), then
 ;;; through QQ-FIELD's own slot equations.
 
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(LIST (FIELD-AS-INTEGRAL-DOMAIN QQ-FIELD) QQ
+    (VNB-LAMBDA (LIST x_ y_) (CARTESIAN QQ QQ) (+ x_ y_)) 0
+    (VNB-LAMBDA x_ QQ (- x_))
+    (VNB-LAMBDA (LIST r_ x_) (CARTESIAN QQ QQ) (* r_ x_))))) (list '= t t))))
+(fact 'qq-is-set)
+(fact 'qq-field-is-field)
+(fact 'field-as-integral-domain-is-integral-domain 'QQ-FIELD)
+(rfl)
+(qed 'qq-line-denotes)
+(definition-witness! 'QQ-LINE 'qq-line-denotes)
+
 (declare-instance! 'QQ-LINE 'VECTOR-SPACE 'qq-line-def
   '((FIELD-AS-INTEGRAL-DOMAIN QQ-FIELD) QQ
     (VNB-LAMBDA (LIST x_ y_) (CARTESIAN QQ QQ) (+ x_ y_)) 0

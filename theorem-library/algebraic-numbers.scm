@@ -857,7 +857,8 @@
                    ;; the value at n + 1: the partial sums of the cofactor expansion of e
                    (let* ((fs (dk-apply! (dk-cite! 'cp-finsum-step) 'n 'e v)) (fsp (dk-split-all! (list fs)))
                           (sv (dk-apply! (dk-cite! 'cp-summand-value) 'n 'e j0)) (svp (dk-split-all! (list sv))))
-                     (dk-apply! (dk-ctx-form (list 'FORALL 'k (list 'IMPLIES '(IN k NN) (list '= (list s 'k) (list '+ (list d 'k) (list q 'k)))))) sn)
+                     ;; the bound name is new: q holds the eigenvariable k (2026-12-16)
+                     (dk-apply! (dk-ctx-form (list 'FORALL 'cqk_ (list 'IMPLIES '(IN cqk_ NN) (list '= (list s 'cqk_) (list '+ (list d 'cqk_) (list q 'cqk_)))))) sn)
                      (subst (list '= (list s sn) (list '+ (list d sn) (list q sn))))
                      (subst (list '= (list d sn) (cp-fs (cp-summ 'n 'e) (list 'INTERVAL 1 v))))
                      (subst (list '= (list q sn) (list '* be (list c 'n))))

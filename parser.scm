@@ -279,6 +279,11 @@
             (list op left right))
           left))))
 
+;; At most FIVE operands in one flat node: plus-3-notation .. times-5-notation say what they
+;; mean.  A sixth starts a group from the left, as a typed pair of parentheses would:
+;; a + b + c + d + e + f  is  (+ (+ a b c d e) f).  (2026-12-16)
+(define (p-flat-room? node) (< (length node) 6))
+
 ;; ADD — n-ary +, binary -
 ;;
 ;; MINE? records whether LEFT was accumulated by THIS loop (so splicing another
@@ -297,7 +302,7 @@
         ((and (pair? t) (eq? (car t) 'sym) (eq? (cdr t) '+))
          (p-adv)
          (let* ((right (p-parse-mul))
-                (node  (if (and mine? (pair? left) (eq? (car left) '+))
+                (node  (if (and mine? (pair? left) (eq? (car left) '+) (p-flat-room? left))
                            (append left (list right))
                            (list '+ left right))))
            (loop node #t)))
@@ -318,7 +323,7 @@
         ((and (pair? t) (eq? (car t) 'sym) (eq? (cdr t) '*))
          (p-adv)
          (let* ((right (p-parse-unary))
-                (node  (if (and mine? (pair? left) (eq? (car left) '*))
+                (node  (if (and mine? (pair? left) (eq? (car left) '*) (p-flat-room? left))
                            (append left (list right))
                            (list '* left right))))
            (loop node #t)))

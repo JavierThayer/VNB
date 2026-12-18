@@ -87,6 +87,7 @@
               "reduced by functoid-beta), or build a VNB-LAMBDA for a "
               "set-function (an element of FUN(A,B), typed by lam-t and "
               "reduced by lam-b).")))
+  (refuse-repeated-name! (map car bindings))
   (%make-functoid kind bindings body))
 
 (define (apply-functoid-expr? e)
@@ -200,9 +201,24 @@
 ;;; The parsed user-string form `lambda([x in nn], body)` becomes a <functoid>
 ;;; record instead and is handled separately above.
 
+;;; A NAME ONCE (2026-12-16).  (LIST p p) over (CARTESIAN A B) would say p in A and p in B of one
+;;; bound variable.  Every walk over a formula reads the binder here (the free variables, the binder
+;;; gate of each inference, formation), so a formula with such a binder is refused wherever it appears.
+(define (repeated-name vs)                ; -> the first name that occurs twice, or #f
+  (and (pair? vs)
+       (if (memq (car vs) (cdr vs)) (car vs) (repeated-name (cdr vs)))))
+
+(define (refuse-repeated-name! vs)
+  (let ((r (repeated-name vs)))
+    (if r
+        (error (string-append "A binder names the variable `" (write-to-string r)
+                              "' twice.  Give each place a name of its own.")
+               vs))))
+
 (define (vnb-lambda-bvars bind-spec)
   (cond ((symbol? bind-spec) (list bind-spec))
         ((and (pair? bind-spec) (eq? (car bind-spec) 'LIST))
+         (refuse-repeated-name! (cdr bind-spec))
          (cdr bind-spec))
         (else
          (error "vnb-lambda-bvars: malformed binding spec" bind-spec))))
@@ -388,6 +404,7 @@
 ;;; kind in {operator accessor defined-fn functoid predicate}
 
 (define *constant-registry* (make-equal-hash-table))
+(define *theorem-table* (make-equal-hash-table))      ; name -> statement; filled by install-theorem! (macetes.scm)
 
 ;;; Every name BOUND by some already-installed formula, mapped to the first
 ;;; result that bound it.  Filled at install time (`note-installed-binders!',
@@ -398,8 +415,456 @@
 (define (note-installed-binders! thm-name e)
   (for-each (lambda (p)
               (unless (hash-table-ref/default *installed-binder-names* (car p) #f)
-                (hash-table-set! *installed-binder-names* (car p) thm-name)))
+                (table-set! *installed-binder-names* (car p) thm-name)))
             (formula-binder-names e)))
+
+;;; -----------------------------------------------------------------------
+;;; WHAT A CONSTANT IS  (KREPAIR, 2026-12-15)
+;;;
+;;; An eigenvariable must be a VARIABLE.  Until this date the checkers of
+;;; forall-intro, forsome-elim and big-union-mem-elim asked only that it be free
+;;; nowhere in the context; a structure class name such as GROUP passed, so
+;;;   |- s in group iff IS-GROUP(s)   gave   |- forall group. forall s. ...
+;;; and FALSITY followed.  `constant-symbol?' is the one test, used by every
+;;; checker, by the builders and by the binder gate.  S is a constant when
+;;;   * it is reserved (a connective, a quantifier, TRUTH, FALSITY), or
+;;;   * it is a registered head (*constant-registry*), or
+;;;   * it is one of the class names the kernel rules themselves mention, or
+;;;   * it occurs FREE in an installed statement, or in a functoid's body outside
+;;;     its parameters (*installed-free-symbols*, filled by install-theorem! and
+;;;     def-functoid, the only writers of the two tables).
+;;; The last clause is the one that matters: outside the rules, the only facts
+;;; about a name come from installed statements and functoid bodies, so a name
+;;; that fails the test is one nothing has been assumed about.
+;;;
+;;; In other words: the defined constants, with their definitions, are IMPLICIT
+;;; ASSUMPTIONS OF EVERY SEQUENT.  So a constant counts as free in the context of every
+;;; sequent, and the eigenvariable condition (the variable is not free in the context)
+;;; excludes it.  The builders of the direct inferences rename such a bound name, silently.
+;;; The table only grows; a retraction leaves it alone (a name stays a constant).
+(define *class-name-constants*
+  '(NN ZZ QQ RR CC ORD SET EMPTY-SET POS-INF NEG-INF RR-STAR RR-POS-STAR))
+
+;;; THE ARITHMETIC HEADS AND THEIR NUMBERS OF ARGUMENTS (2026-12-16).  An axiom or a notation line
+;;; says what each means at these and at no others; `make-wff' refuses the rest, and the
+;;; checkers do not compute with them:  (binplus 1 2 3)  was 6 to `ineq', by no axiom.
+(define *arith-head-arities*
+  '((+ 2 3 4 5) (* 2 3 4 5) (- 1 2) (binplus 2) (bintimes 2) (binneg 1)
+    (abs 1) (min 2) (max 2) (succ 1) (succ_ORD 1)))
+(define (arith-shape-ok? t)                 ; #t for every term with another head
+  (let ((a (and (pair? t) (symbol? (car t)) (assq (car t) *arith-head-arities*))))
+    (or (not a) (and (list? t) (memv (length (cdr t)) (cdr a)) #t))))
+
+;;; The sum or product of two or more terms, in nodes of at most five, grouped from the left as
+;;; the parser groups it:  (+ (+ a b c d e) f).  A difference of several: (- (- a b) c).
+(define (arith-nary op xs)
+  (let ((room (if (eq? op '-) 2 5)))
+    (let loop ((xs xs))
+      (if (<= (length xs) room)
+          (cons op xs)
+          (loop (cons (cons op (list-head xs room)) (list-tail xs room)))))))
+
+(define *reserved-symbols*
+  '(TRUTH FALSITY NOT AND OR IMPLIES IFF FORALL FORSOME))
+
+(define *installed-free-symbols* (make-strong-eqv-hash-table))   ; symbol -> first owner
+
+;;; Counts the events by which a symbol becomes a constant.  A deduction graph
+;;; holds the value it was last checked at (deduction-graphs.scm).
+(define *constant-generation* 0)
+
+;;; The names those events made constant, newest first: (generation . name).  A proof that was
+;;; begun before one of them may have used the name as a variable (deduction-graphs.scm).
+(define *constant-log* '())
+
+(define (note-new-constant! s)
+  (set! *constant-generation* (+ *constant-generation* 1))
+  (set! *constant-log* (cons (cons *constant-generation* s) *constant-log*)))
+
+(define (constants-made-since generation)
+  (let loop ((l *constant-log*) (acc '()))
+    (if (or (null? l) (<= (car (car l)) generation))
+        acc
+        (loop (cdr l) (cons (cdr (car l)) acc)))))
+
+;;; ALL OR NOTHING (2026-12-16).  A command that defines or installs writes many tables.  When it is
+;;; refused, at whatever point, every table and list is put back as it was: a refused command leaves
+;;; no licence, no statement, no view and no constant behind.  The commands are wrapped by `atomic' at
+;;; the end of their files; the procedures below them write with table-set! and table-delete!.
+;;; Inside such a command an error is raised, not printed and forgotten, so no step runs after it.
+(define *undo-log* #f)                    ; inside a command: a list (how to undo) . (what to do at the end)
+(define *undoable-variables* '())         ; ((get . set) ..), lists that are replaced, never changed in place
+(define *after-undo* '())                 ; what is remembered about definitions is forgotten
+(define (after-undo! thunk) (set! *after-undo* (cons thunk *after-undo*)))
+(define *image-refused* #f)               ; set when an extension of the image stopped half-way (extend-band.scm)
+(define (undoable-variable! get set)
+  (set! *undoable-variables* (cons (cons get set) *undoable-variables*)))
+;;; *constant-generation* only grows (2026-12-17).  Put back, it gave the next constant the number at
+;;; which a proof begun inside the refused command was last tested, and that proof was not tested again.
+(undoable-variable! (lambda () *constant-log*) (lambda (v) (set! *constant-log* v)))
+
+(define (log-undo! thunk) (if *undo-log* (set-car! *undo-log* (cons thunk (car *undo-log*)))))
+(define (log-table-entry! table key)
+  (if *undo-log*
+      (log-undo! (if (hash-table-contains? table key)
+                     (let ((old (hash-table-ref/default table key #f))) (lambda () (hash-table-set! table key old)))
+                     (lambda () (hash-table-delete! table key))))))
+(define (table-set! table key value) (log-table-entry! table key) (hash-table-set! table key value))
+(define (table-delete! table key) (log-table-entry! table key) (hash-table-delete! table key))
+
+(define (after-command! thunk)            ; now, or when the command has succeeded
+  (if *undo-log* (set-cdr! *undo-log* (cons thunk (cdr *undo-log*))) (thunk)))
+
+;;; A command inside a command is put back by itself when it is refused (2026-12-17): the command around
+;;; it may go on after the error, and at a breakpoint inside a command every command is an inner one.
+(define (all-or-nothing thunk)
+  (let* ((outer *undo-log*) (log (or outer (list '()))) (mark (car log)) (after (cdr log)) (open? #t)
+         (guard *vnb-guard-active*)
+         (saved (map (lambda (v) (cons (cdr v) ((car v)))) *undoable-variables*)))
+    (define (close!)
+      (set! open? #f)
+      (set! *undo-log* outer)
+      (if (not outer) (set! *vnb-guard-active* guard)))
+    (define (undo!)
+      (if (and open? (eq? *undo-log* log))
+          (begin (set! *undo-log* #f)               ; what puts back is not recorded
+                 (let loop ((l (car log)))
+                   (if (not (eq? l mark)) (begin ((car l)) (loop (cdr l)))))
+                 (set-car! log mark)
+                 (set-cdr! log after)
+                 (for-each (lambda (v) ((car v) (cdr v))) saved)
+                 (for-each (lambda (t) (t)) *after-undo*)
+                 (close!))))
+    (if *image-refused*
+        (error "This image is what a refused extension left (prover --extend-band); nothing can be installed in it.  Start again."))
+    (set! *undo-log* log)
+    (set! *vnb-guard-active* #t)
+    (let ((result
+           (dynamic-wind
+            (lambda () #f)
+            (lambda ()
+              (let ((r (with-exception-handler
+                        (lambda (e)
+                          (if (and (condition? e) (not (condition/error? e)))
+                              (raise-continuable e)
+                              (begin (undo!) (raise e))))
+                        thunk)))
+                (close!)
+                r))
+            undo!)))                  ; left without an error and without an end
+      (if (not outer) (for-each (lambda (t) (t)) (reverse (cdr log))))
+      result)))
+
+;;; WHAT IS CHECKED IS WHAT IS STORED (2026-12-17).  A caller keeps the list that it gave to a command,
+;;; and `set-car!' on it would change an installed definition after its check.  So a command works on a
+;;; copy from its first step on, and stores that copy.
+(define (own-copy x)
+  (cond ((pair? x) (cons (own-copy (car x)) (own-copy (cdr x))))
+        ((functoid? x) (%make-functoid (functoid-kind x) (own-copy (functoid-bindings x)) (own-copy (functoid-body x))))
+        (else x)))
+
+;;; NOTHING IS INSTALLED IN A TRIAL (2026-12-17).  what-now, the preamble and others try a step on a scratch
+;;; proof that begins at the focus, with its context.  An installing command in there changed the library for
+;;; good, and a `qed' installed the scratch goal (attack 5, agent BB).  Every installing command is `atomic',
+;;; so the test stands here.  *in-trial?* is set in interactive.scm, where *ps* is made.
+(define *in-trial?* (lambda () #f))
+(define (refuse-in-trial!)
+  (if (*in-trial?*)
+      (error (string-append "Not possible during a trial.  The current proof is a scratch copy made to try a step, and a trial"
+                            " installs nothing, begins no proof and takes back no step.  If an error left you inside the"
+                            " trial, go back to the top level first: type (restart 1) or Control-C Control-G."))))
+
+(define (atomic command)
+  (lambda args
+    (refuse-in-trial!)
+    (let ((own (map own-copy args)))
+      (all-or-nothing (lambda () (apply command own))))))
+
+;;; A MODE THAT LOOSENS A TEST ENDS WITH THE ERROR (2026-12-16).  After an error Scheme goes on at the
+;;; prompt "2 error>", inside every fluid-let that was entered: the mode would hold for what the user
+;;; types next.  So where a test is loosened for the time of a call, the old value is put back before
+;;; the error is passed on.  A mode that a procedure needs is an argument of it where that is possible.
+(define (with-mode get set! value thunk)
+  (let ((old (get)))
+    (dynamic-wind
+     (lambda () (set! value))
+     (lambda ()
+       (with-exception-handler
+        (lambda (e) (if (and (condition? e) (not (condition/error? e)))
+                        (raise-continuable e)
+                        (begin (set! old) (raise e))))
+        thunk))
+     (lambda () (set! old)))))
+
+;;; The kind of S when it is a constant, else #f.
+(define (constant-symbol? s)
+  (and (symbol? s)
+       (or (hash-table-ref/default *constant-registry* s #f)
+           (and (memq s *class-name-constants*) 'class-name)
+           (and (hash-table-ref/default *installed-free-symbols* s #f) 'installed-constant)
+           (and (memq s *reserved-symbols*) 'reserved))))
+
+;;; ONE NAME, ONE THING (2026-12-17).  A theorem named like a functoid or a structure hid the definition from
+;;; every record, for the hash of a name was then that of the theorem (agent X).  So a theorem may not have
+;;; the name of a constant, of any kind, and a name that names a theorem does not become a constant.
+;;; The one exception is the statement that defines the name and is installed under it ( is-ring :
+;;; forall s. IS-RING(s) iff ... ).  It is compared with the definition that was checked, not known by
+;;; its mark.  The answer is a message, or #f.
+(define (theorem-name-fault name formula)
+  (and (symbol? name)
+       (constant-symbol? name)
+       (let* ((d (hash-table-ref/default *checked-definitions* name #f)) (own (and d (assq name d))))
+         (not (and own (alpha-equiv? (cdr own) formula))))
+       (string-append "`" (write-to-string name) "' is the name of a constant (" (write-to-string (constant-symbol? name))
+                      "), and a theorem cannot have the same name.  Choose another name for the theorem.")))
+
+(define (refuse-theorem-name! s)           ; S is about to become a constant
+  (let ((f (and (symbol? s) (installed-statement s))))
+    (if (and f (let* ((d (hash-table-ref/default *checked-definitions* s #f)) (own (and d (assq s d))))
+                 (not (and own (alpha-equiv? (cdr own) f)))))
+        (error (string-append "`" (write-to-string s) "' is the name of an installed theorem and cannot become a constant."
+                              "  Choose another name for the constant.")))))
+
+;;; FORMULA is being installed as OWNER: its free symbols are constants from now on.
+(define (note-installed-free-symbols! owner formula)
+  (for-each
+   (lambda (s)
+     (if (not (hash-table-ref/default *installed-free-symbols* s #f))
+         (begin
+           (refuse-theorem-name! s)
+           (if (not (constant-symbol? s))         ; that S is bound nowhere: bound-name-fault
+               (note-new-constant! s))
+           (table-set! *installed-free-symbols* s owner))))
+   (free-vars formula)))
+
+;;; THE CHECK OF A DEFINITION (2026-12-15).  Asked by every defining command before it writes
+;;; anything.  FORMULAS is the list of (theorem-name . formula) the command would install,
+;;; NAMES the names it gives a meaning to, NEW-KNOWN further names it introduces itself (the
+;;; slots of a structure).  Refused:
+;;;   a name that already means something: defined, or mentioned by an installed statement or a
+;;;     functoid body, or a class constant (a head registered beforehand, by a table, is free to
+;;;     be defined once); or a theorem name that already states something else;
+;;;   a symbol free in a formula that is neither a constant nor introduced here -- a free
+;;;     variable: `k3p(x) iff y = 0' gives a predicate that depends on y;
+;;;   unless RECURSIVE?, one of NAMES in the defining side of an equation or equivalence:
+;;;     `k3r(x) iff not k3r(x)' is FALSITY;
+;;;   a parameter named twice.
+;;; RECURSIVE? is #f ; #t for the recursion commands, which check their base themselves ;
+;;; 'class-axiom when the second formula is the class axiom of a structure ; 'checked when the caller has asked.
+;;; The same definition given twice (a reloaded file) is accepted: nothing changes.
+;;; What a characterization says beyond that -- existence, uniqueness -- is the user's
+;;; responsibility, as def-constant says.
+(define (definition-fault! who name reason)
+  (error (string-append who ": `" (write-to-string name) "' " reason)))
+
+(define (installed-statement name) (hash-table-ref/default *theorem-table* name #f))
+
+(define (formula-mentions? s e)
+  (cond ((symbol? e) (eq? s e))
+        ((functoid? e)
+         (or (formula-mentions? s (functoid-body e))
+             (any (lambda (b) (formula-mentions? s (cdr b))) (functoid-bindings e))))
+        ((pair? e) (or (formula-mentions? s (car e)) (formula-mentions? s (cdr e))))
+        (else #f)))
+
+;;; The defining side of  forall.. H => .. (lhs = rhs), == or iff ; #f for any other formula.
+(define (definition-body f)
+  (cond ((and (pair? f) (memq (car f) '(FORALL IMPLIES)) (= (length f) 3)) (definition-body (caddr f)))
+        ((and (pair? f) (memq (car f) '(= == IFF)) (= (length f) 3)) (caddr f))
+        (else #f)))
+
+;;; Every symbol an installed statement or functoid body mentions -> the first that does.
+(define *mentioned-symbols* (make-strong-eqv-hash-table))
+
+(define (note-mentioned-symbols! owner e)
+  (cond ((symbol? e)
+         (if (not (hash-table-ref/default *mentioned-symbols* e #f))
+             (table-set! *mentioned-symbols* e owner)))
+        ((functoid? e) (note-mentioned-symbols! owner (functoid-body e))
+                       (note-mentioned-symbols! owner (functoid-bindings e)))
+        ((pair? e) (note-mentioned-symbols! owner (car e)) (note-mentioned-symbols! owner (cdr e)))))
+
+;;; THE DEFINITIONS THE CHECKERS COMPUTE WITH (2026-12-16).  Some heads that a checker reads by name are
+;;; defined in files of the library: INTERVAL is taken for a set, POS-RR t for "t is real",
+;;; IS-COMMUTATIVE-RING R opens the ring calculator.  The checker is right about the definition it was
+;;; written for and no other.  So such a head can be given that definition only: (NAME HASH), HASH of
+;;; its axioms.  With them every defined head that those definitions mention.  The list is computed
+;;; from the checkers' source by `interpreted-definitions-now' (rule-checkers-oracle.scm); the load
+;;; stops when it differs from this one.
+(define *interpreted-definitions*
+  '((/ "3615562e5a796ff5c2e5faf620be13ed")
+    (< "b2383640259e5c5e4b00c824f7a9d641")
+    (bijection "c7081743cdd21d631c25986cf6fde3c5")
+    (binneg "de0f36dd0a2dcb5ce7c49e6f807082b2")
+    (binplus "83e024bdadb2eded47938dda60dd65ba")
+    (bintimes "5ac670f74b570058c9d87f6a8081f705")
+    (commutative-ring "717c09cfa6d9931eb75c1015c4ff365c")
+    (difference "daf68fbae7ec7f860ac94e617cf48f0b")
+    (has-inverses "94cb67db2fdb19de2f8f45aaca50de54")
+    (imag-part "095df02ef4bd24d705bab72564299503")
+    (image "ec55879cb51058f0f95640c03d99000c")
+    (injection "5e28e14bd01277789240609b596acf52")
+    (interval "6893d764f3ec333e2518f40d895a263c")
+    (is-associative "b1c229ca1f87f0a3023bc8c43cc3d73b")
+    (is-commutative "77f05d3e1b3575d6e07ee90314a41cac")
+    (is-commutative-ring "717c09cfa6d9931eb75c1015c4ff365c")
+    (is-distributive "b493b06c5128cacf11b9722ed33ce3b3")
+    (is-identity "355def59d83360a28f24689eeec8b443")
+    (is-ring "9130f8252cba38cc04c1bd148e206cdb")
+    (magnitude "d8c3dcfa8c477400690a2790f921a2ae")
+    (matrix "d646cdfccae6d1f3cf1b711f27000a73")
+    (pos-rr "7c9776cc3ce48d137a0c2e8277d418e5")
+    (pred "1d6d42c208a9b08911b06d25417fc452")
+    (real-part "4457826a8bd9d4d2f4fc3f24be7fa71b")
+    (ring "9130f8252cba38cc04c1bd148e206cdb")
+    (rr-pos-star "d13a73e7aa5dff13d6cc0fb590b9a4c2")
+    (rr-star "f1d622b849f2727114580246b9de87fc")
+    (singleton "918ef2265941f7d3c9e08ecf771885bd")
+    (sqn "50d8cd02bed62e23d2cf58ad9df0f606")
+    (sqrt "73088bef54b19ed82abf33e7158e7be5")))
+(define (check-interpreted-definition! who names formulas)
+  (for-each
+   (lambda (n)
+     (let ((e (assq n *interpreted-definitions*)))
+       (if (and e (not (equal? (cadr e) (definition-text-hash formulas))))
+           (definition-fault! who n
+             (string-append "is a name that a checker of the kernel reads, by its definition in the library; it can have no other."
+                            "  Choose another name.  (When the library's definition itself is to change, the checkers that read"
+                            " the name are to be read again first, and then the list *interpreted-definitions* is renewed.)")))))
+   names))
+
+;;; Heads that a calculator or the syntax gives a meaning and that no statement of the library
+;;; mentions: to define one would be a second meaning.
+(define *language-heads* '(> >= sin cos exp ^ COMP apply-functoid))
+
+(define (symbol-in-use n)                 ; -> what uses it, or #f
+  (cond ((hash-table-ref/default *mentioned-symbols* n #f))
+        ((or (memq n *class-name-constants*) (memq n *reserved-symbols*) (memq n *language-heads*))
+         'the-language)
+        ((hash-table-ref/default *functoid-registry* n #f) n)
+        ((installed-statement n) n)
+        ((assq n (library-definitions *library*)) n)
+        (else #f)))
+
+;;; A definition that passes gets the licence to be called one (library.scm, mark-licensed?).
+(define (check-definition! who names formulas new-known recursive?)
+  (check-definition--ask! who names formulas new-known recursive?)
+  (grant-definition! names formulas))
+
+;;; WHAT WAS DEFINED, name -> ((AXIOM . FORMULA) ..): all the axioms of its definition (2026-12-16).
+;;; Written when every check has passed.  "The same definition given twice" is judged by it: an
+;;; asserted statement of the same text is not a definition, and one axiom of a recursion is not the
+;;; recursion.  And a definition whose statement is gone or overwritten is LOST: its constant is then
+;;; taken as impredicative (pi--via-head-offender, rcs--offender).
+(define *checked-definitions* (make-equal-hash-table))
+(define *functoid-registry* (make-equal-hash-table))      ; filled by def-functoid (structures.scm); the notations of the base ask it
+
+(define (grant-definition! names formulas)
+  (check-interpreted-definition! "definition" names formulas)
+  (for-each (lambda (ax) (license-mark! (car ax) 'definitional (cdr ax))) formulas)
+  (for-each (lambda (n) (table-set! *checked-definitions* n formulas)) names))
+
+(define (definition-axiom-stands? ax)
+  (let ((f (installed-statement (car ax))))
+    (and f (alpha-equiv? f (cdr ax)) (eq? (provenance-of (car ax)) 'definitional))))
+
+(define (same-definition? names formulas)
+  (and (pair? formulas)
+       (every (lambda (n)
+                (let ((old (hash-table-ref/default *checked-definitions* n #f)))
+                  (and old (= (length old) (length formulas))
+                       (every (lambda (ax) (let ((o (assq (car ax) old))) (and o (alpha-equiv? (cdr o) (cdr ax)))))
+                              formulas))))
+              names)
+       (every definition-axiom-stands? formulas)))
+
+;;; THE SAME TEXT GIVEN AGAIN after its statement was retracted (2026-12-16): every statement of the
+;;; definition that was checked under these names, up to bound names, and no other statement has taken
+;;; their place.  The constant keeps its meaning, so what was proved of it stays true.  All the checks
+;;; of a new definition are made again except "the name is in use".
+(define (returning-definition? names formulas)
+  (and (pair? formulas)
+       (every (lambda (n)
+                (let ((old (hash-table-ref/default *checked-definitions* n #f)))
+                  (and old (= (length old) (length formulas))
+                       (every (lambda (ax) (let ((o (assq (car ax) old))) (and o (alpha-equiv? (cdr o) (cdr ax)))))
+                              formulas))))
+              names)
+       (every (lambda (ax) (or (not (installed-statement (car ax))) (definition-axiom-stands? ax))) formulas)))
+
+;;; Set by extend-band.scm while it loads a file again: a procedure that frees a name whose definition
+;;; has changed, when nothing mentions the name any more.  Whatever it does, the test "is in use"
+;;; below is made after it.
+(define *definition-release-hook* #f)
+
+(define (lost-definition? h)
+  (let ((old (hash-table-ref/default *checked-definitions* h #f)))
+    (and old (not (hash-table-ref/default *functoid-registry* h #f))
+         (not (every definition-axiom-stands? old)))))
+
+(define (check-definition--ask! who names formulas new-known recursive?)
+  (define (installed ax) (installed-statement (car ax)))
+  (if (not (or (eq? recursive? 'checked)
+               (same-definition? names formulas)))
+      (begin
+        (if (and *definition-release-hook* (not (returning-definition? names formulas)))
+            (for-each (lambda (n) (if (symbol-in-use n) (*definition-release-hook* n))) names))
+        (for-each (lambda (ax)           ; a string or a bare symbol is no formula (macetes.scm)
+                    (let ((why (and (or (not (string=? who "def-functoid"))   ; its body may be a formula
+                                        (statement-fault (equation->iff (cdr ax)) names))
+                                    (statement-fault (cdr ax) names))))
+                      (if why (error (string-append who ": " (statement-fault-message (car ax) why))))
+                      (let ((b (and (not (string=? who "def-functoid"))     ; it asks for itself
+                                    (bound-name-fault (cdr ax) (append names new-known)))))
+                        (if b (error (string-append who ": `" (write-to-string (car ax)) "' is refused.  " b))))))
+                  formulas)
+        (for-each (lambda (n)
+                    (let ((used (and (not (returning-definition? names formulas)) (symbol-in-use n))))
+                      (if used
+                          (definition-fault! who n
+                            (string-append "is already in use, by `" (write-to-string used)
+                                           "'; a definition needs a new name")))))
+                  names)
+        (for-each
+         (lambda (ax)
+           (let loop ((f (cdr ax)) (seen '()))
+             (if (and (pair? f) (eq? (car f) 'FORALL) (= (length f) 3))
+                 (if (memq (cadr f) seen)
+                     (definition-fault! who (car names)
+                       (string-append "has the parameter `" (write-to-string (cadr f)) "' twice"))
+                     (loop (caddr f) (cons (cadr f) seen)))))
+           (if (and (installed ax) (not (memq (car ax) names)))
+               (definition-fault! who (car ax) "already names another installed statement"))
+           (for-each (lambda (v)
+                       (if (not (or (memq v names) (memq v new-known) (constant-symbol? v)))
+                           (definition-fault! who (car names)
+                             (string-append "is defined with the free variable `" (write-to-string v) "'"))))
+                     (free-vars (cdr ax)))
+           (let ((body (definition-body (cdr ax))))
+             (if (and body
+                      (or (not recursive?)
+                          (and (eq? recursive? 'class-axiom) (eq? ax (car formulas)))))
+                 (for-each (lambda (n)
+                             (if (formula-mentions? n body)
+                                 (definition-fault! who n "occurs in its own definition")))
+                           names))))
+         formulas))))
+
+;;; Does E apply the symbol S, free, at the head of a compound term?
+(define (applied-free? s e)
+  (let walk ((e e))
+    (cond
+      ((functoid? e)
+       (or (any (lambda (b) (walk (cdr b))) (functoid-bindings e))
+           (and (not (assq s (functoid-bindings e))) (walk (functoid-body e)))))
+      ((not (pair? e)) #f)
+      (else
+       (case (and (symbol? (car e)) (binder-shape (car e)))
+         ((simple) (and (not (eq? s (cadr e))) (walk (caddr e))))
+         ((domain) (or (walk (caddr e)) (and (not (eq? s (cadr e))) (walk (cadddr e)))))
+         ((lambda) (or (walk (caddr e))
+                       (and (not (memq s (vnb-lambda-bvars (cadr e)))) (walk (cadddr e)))))
+         (else (or (eq? s (car e)) (any walk e))))))))
 
 ;;; Registering a head that some INSTALLED formula already uses as a bound
 ;;; variable is the case-fold collision seen from the other side, and it is the
@@ -417,23 +882,135 @@
 ;;; consult it, they do not consult a scope), so the collision is real; only the
 ;;; REPORTING was late.
 ;;;
-;;; Warn-only, and deliberately: the fatal sweep still runs at the end and is the
-;;; gate.  This one exists so that the first thing printed names the constant,
-;;; the formula that already binds the name, and the file being loaded.
+;;; REFUSED since 2026-12-15 (the user's decision; warn-only before): the end-of-load
+;;; sweep never ran on a definition typed in a session, and the collision is unsound.
+;;; The definitional commands ask `refuse-bound-name!' before they write anything, so a
+;;; refusal leaves every table as it was.
+(define (refuse-bound-name! sym)
+  (let ((m (open-proof-fault sym))) (if m (error m)))
+  (if (and (symbol? sym) (not (hash-table-ref/default *constant-registry* sym #f)))
+      (let ((owner (hash-table-ref/default *installed-binder-names* sym #f)))
+        (if owner
+            (definition-fault! "register-constant!" sym (string-append
+                    "is the name of a bound variable in the installed `" (write-to-string owner) "'.  "
+                    *bound-name-reason* ".  Where the statement applies that variable, as in "
+                    (string-upcase (symbol->string sym)) "(x), the program would read the new constant.  Choose another name"
+                    " for the constant, or rename the bound variable in `" (write-to-string owner) "'."))))))
+
+;;; What a person reads whose formula E binds the constant V.  The name proposed is free,
+;;; occurs nowhere in E and passes the gate itself.
+(define (bound-constant-message v e)
+  (define (occurs? s e)
+    (cond ((symbol? e) (eq? s e))
+          ((functoid? e) (or (any (lambda (b) (or (eq? s (car b)) (occurs? s (cdr b)))) (functoid-bindings e))
+                             (occurs? s (functoid-body e))))
+          ((pair? e) (or (occurs? s (car e)) (occurs? s (cdr e))))
+          (else #f)))
+  (define (applied? e)                    ; V at the head of an application, bound or not
+    (cond ((functoid? e) (or (any (lambda (b) (applied? (cdr b))) (functoid-bindings e)) (applied? (functoid-body e))))
+          ((pair? e) (or (eq? (car e) v) (any applied? e)))
+          (else #f)))
+  (let loop ((n 1))
+    (let ((c (symbol-append v '_ (string->symbol (number->string n)))))
+      (if (or (constant-symbol? c) (occurs? c e))
+          (loop (+ n 1))
+          (string-append
+           "The bound variable " (string-upcase (symbol->string v)) " has the name of a constant.  "
+           *bound-name-reason*
+           (if (applied? e)
+               (string-append ": the formula may not say what you meant, and the program would read "
+                              (string-upcase (symbol->string v)) "(x) as the constant")
+               ", and the formula may not say what you meant")
+           ".  Choose another name, for example "
+           (symbol->string c) ".")))))
+
+(define *bound-name-reason*
+  (string-append "This is not a logical error: a bound variable may have any name.  It is refused to prevent "
+                 "confusion, since upper and lower case are the same here"))
+
+;;; WHERE A FORMULA ENTERS (2026-12-15).  The readers of a head (`free-vars', `subst-free',
+;;; `alpha-equiv?', `formula-hash', `formula-canon') take a registered constant for that
+;;; constant, whatever binds its name.  They are right because no formula that binds a
+;;; constant gets in.  This is the test at the entries: a message, or #f.  Besides a binder
+;;; named like a constant it finds the REVERSE order: a formula that would make a constant of
+;;; a name bound in it or in an installed statement, as a name it defines (NAMES) or as a free
+;;; name, which no `register-constant!' sees.
+(define (bound-name-fault formula names)
+  (let ((hits (wff-constant-binders formula))
+        (own (map car (formula-binder-names formula))))
+    (define (why-free s where)
+      (string-append "The name " (string-upcase (symbol->string s)) " is free in the formula, so it would become a constant, and "
+                     where ".  " *bound-name-reason* ".  Choose another name for one of them."))
+    (define (first-of f xs)                  ; the first message; `any' here returns #t, not the value
+      (cond ((null? xs) #f) ((f (car xs)) => (lambda (m) m)) (else (first-of f (cdr xs)))))
+    (or (and (pair? hits) (bound-constant-message (cadr (car hits)) formula))
+        (first-of (lambda (s) (and (memq s own) (why-free s "the same formula binds a variable of that name"))) names)
+        (first-of (lambda (s)
+               (and (not (constant-symbol? s)) (not (memq s names))
+                    (if (memq s own)
+                        (why-free s "the same formula binds a variable of that name")
+                        (let ((b (hash-table-ref/default *installed-binder-names* s #f)))
+                          (and b (why-free s (string-append "the installed `" (write-to-string b)
+                                                            "' binds a variable of that name")))))))
+             (free-vars formula))
+        (first-of (lambda (s) (and (not (memq s names)) (open-proof-fault s))) (free-vars formula)))))
+
+;;; THE OPEN PROOF (2026-12-16).  A name that is free in any sequent of the current proof, or is one
+;;; of its eigenvariables, or is bound in its statement, may not become a constant of any kind before
+;;; that proof is installed or dropped.
+;;; interactive.scm, which holds the current proof, sets the procedure: a name -> the statement
+;;; being proved, as a string, or #f.  Soundness does not rest on it: every proof, the current one
+;;; or one set aside, is stopped by dg-recheck-eigenvariables! at its next inference and at its qed.
+(define *open-proof-statement-using* (lambda (sym) #f))
+
+(define (open-proof-fault sym)            ; -> a message, or #f
+  (let ((goal (and (symbol? sym) (not (constant-symbol? sym)) (*open-proof-statement-using* sym))))
+    (and goal
+         (string-append "`" (symbol->string sym) "' cannot become a constant now: it is a variable of the proof that is open, of  "
+                        goal "  A definition is an implicit assumption of every sequent, so the variable would become free in the"
+                        " context.  Choose another name for the constant, or drop the proof with (drop-proof)."))))
+
+;;; THE KIND OF A CONSTANT (2026-12-16).  The kernel reads one thing off the kind: a term headed by
+;;; an `accessor' is NTH of its argument, hence a set or nothing.  So an accessor stays one, nothing
+;;; else becomes one, and the same for a functoid.  Between the other kinds (a predicate is registered
+;;; as operator and as defined symbol) the first stays; none of them claims anything.
+;;; The reader and the operator table fold case: names that differ only in case are one name, so
+;;; a constant is registered in lower case, or not at all.
+;;; The base names SIZE, MATMUL, .. as operators before def-functoid defines them.  Nothing was
+;;; proved of such a name while no statement mentions it; an open proof that does is stopped by its
+;;; own recheck, for the name then counts as a new constant.
+(define (unused-operator? sym old kind)
+  (and (memq old '(operator primitive)) (eq? kind 'functoid)       ; `primitive': notation! came first
+       (not (hash-table-ref/default *mentioned-symbols* sym #f))))
+
+(define (refuse-constant-kind! sym kind)
+  (if (symbol? sym)
+      (let ((old (hash-table-ref/default *constant-registry* sym #f))
+            (low (string->symbol (string-downcase (symbol->string sym)))))
+        (if (not (eq? sym low))
+            (error (string-append "The constant `" (write-to-string sym) "' is not written in lower case.  The prover reads"
+                                  " names without regard to case, so it would be confused with `"
+                                  (symbol->string low) "'.  Choose a name in lower case.")))
+        (if (and old (not (eq? old kind))
+                 (or (memq old '(accessor functoid)) (memq kind '(accessor functoid)))
+                 (not (unused-operator? sym old kind)))
+            (error (string-append "`" (symbol->string sym) "' is already a constant of the kind `" (symbol->string old)
+                                  "' and cannot become one of the kind `" (write-to-string kind)
+                                  "': what was proved of it was proved of that kind.  Choose another name."))))))
+
 (define (register-constant! sym kind)
+  (refuse-bound-name! sym)
+  (refuse-constant-kind! sym kind)
+  (refuse-theorem-name! sym)
   (when (symbol? sym)
-    (let ((owner (hash-table-ref/default *installed-binder-names* sym #f)))
-      (when (and owner (not (hash-table-ref/default *constant-registry* sym #f)))
-        (display ";VNB warning: register-constant!: ") (display sym)
-        (display " is already a BOUND VARIABLE of ") (display owner) (newline)
-        (display ";              -- the head registry is scope-blind, so every applied `")
-        (display sym) (display "'\n;              inside that formula now reads as this constant.")
-        (newline)
-        (display ";              Rename the binder (constant-binder-audit will fail at the")
-        (newline)
-        (display ";              end of this load if you do not).") (newline)))
-    (hash-table-set! *constant-registry* sym kind))
+    (if (not (hash-table-ref/default *constant-registry* sym #f))
+        (note-new-constant! sym))
+    (if (and (eq? kind 'functoid) (memq (hash-table-ref/default *constant-registry* sym #f) '(operator primitive)))
+        (begin (note-new-constant! sym) (table-set! *constant-registry* sym 'functoid)))
+    (if (not (hash-table-ref/default *constant-registry* sym #f))     ; the first kind stays
+        (table-set! *constant-registry* sym kind)))
   sym)
+(set! register-constant! (atomic register-constant!))
 
 ;;; Returns the kind of sym if it is a registered constant head, else #f.
 (define (constant-head? sym)
@@ -504,7 +1081,7 @@
                   (fresh-map (filter (lambda (x) x)
                                (map (lambda (bv)
                                       (and (member bv repl-fvs)
-                                           (cons bv (fresh-var bv (functoid-body expr) replacement))))
+                                           (cons bv (fresh-var bv (functoid-body expr) replacement (cons 'LIST bvars)))))
                                     bvars)))
                   ;; Rename captures in body
                   (body* (fold-left (lambda (b pair)
@@ -594,7 +1171,8 @@
             (else
              (let* ((repl-fvs  (free-vars replacement))
                     (clashing  (filter (lambda (bv) (member bv repl-fvs)) bvars))
-                    (rename    (map (lambda (bv) (cons bv (fresh-var bv body replacement)))
+                    ;; ... and differ from the other names of the binder (2026-12-16)
+                    (rename    (map (lambda (bv) (cons bv (fresh-var bv body replacement (cons 'LIST bvars))))
                                     clashing))
                     (body*     (fold-left (lambda (b pair)
                                             (subst-free (car pair) (cdr pair) b))
@@ -685,7 +1263,7 @@
 ;;; to some non-conflicting and more mellifluous name."
 ;;;
 ;;; So: try the bare hint first.  It is refused if it is free in anything we
-;;; were told to avoid, or if it is a REGISTERED CONSTANT -- a binder named like
+;;; were told to avoid, or if it is a CONSTANT (`constant-symbol?') -- a binder named like
 ;;; an accessor reads as the constant in head position, scope-blind, which is
 ;;; what `constant-binder-audit' exists to make a hard load failure.  Falling
 ;;; back to `fresh-var' then gives the old numbered form, so this can only
@@ -694,7 +1272,7 @@
   (let ((forbidden (apply append (map free-vars avoid-exprs))))
     (if (and (symbol? hint)
              (not (member hint forbidden))
-             (not (constant-head? hint)))
+             (not (constant-symbol? hint)))
         hint
         (apply fresh-var hint avoid-exprs))))
 
@@ -705,7 +1283,7 @@
       (let ((candidate (string->symbol
                         (string-append (symbol->string hint) "_"
                                        (number->string n)))))
-        (if (member candidate forbidden)
+        (if (or (member candidate forbidden) (constant-symbol? candidate))
             (loop (+ n 1))
             (begin (set! *fresh-log* (cons candidate *fresh-log*))
                    candidate))))))
@@ -738,6 +1316,22 @@
       (error "alpha-equiv?: expects raw formulas, not <wff> records -- use wff-equiv?, or unwrap with wff-formula"
              e1 e2)
       (alpha-equiv-under? e1 e2 '())))
+
+;;; THE HEAD OF AN APPLICATION (2026-12-15, the user's decision).  A symbol head is a fixed
+;;; operator when it is a registered constant or reserved, whatever binds its name; then the
+;;; two heads must be the same symbol.  Any other symbol head is an occurrence of a variable
+;;; and is compared like one, through ENV.  Until this date two heads of one spelling were
+;;; taken to agree without looking at ENV, so  forsome g. g(0) = 1  and  forsome h. g(0) = 1
+;;; were the same formula, and FALSITY followed.
+;;; `free-vars', `subst-free', `formula-hash' and `formula-canon' draw the same line:
+;;; alpha-equivalent formulas have the same free variables and the same hash.
+(define (fixed-head? h)
+  (and (or (constant-head? h) (memq h *reserved-symbols*)) #t))
+
+(define (alpha-equiv-heads? h1 h2 env)
+  (if (and (symbol? h1) (symbol? h2) (or (fixed-head? h1) (fixed-head? h2)))
+      (eq? h1 h2)
+      (alpha-equiv-under? h1 h2 env)))
 
 (define (alpha-equiv-under? e1 e2 env)
   (cond
@@ -851,7 +1445,11 @@
        (else
         ;; apply-functoid and general compound: pairwise alpha-equiv args
         ;; For apply-functoid, cadr is a <functoid>; handled by functoid? branch above
-        (and (= (length e1) (length e2))
+        ;; a symbol that no binder binds is the same; a compound head, even one list object on
+        ;; both sides, may hold a variable that is bound on one side only
+        (and (or (and (symbol? (car e1)) (not (assq (car e1) env)) (not (rassq (car e1) env)))
+                 (alpha-equiv-heads? (car e1) (car e2) env))
+             (= (length e1) (length e2))
              (let loop ((a1 (cdr e1)) (a2 (cdr e2)))
                (or (null? a1)
                    (and (alpha-equiv-under? (car a1) (car a2) env)
@@ -859,7 +1457,7 @@
     ;; Compound (non-symbol) head: e.g. ((MUL m) x y) — eq? on (car) fails
     ;; for separately-allocated pairs, so handle recursively here.
     ((and (pair? e1) (pair? e2))
-     (and (alpha-equiv-under? (car e1) (car e2) env)
+     (and (alpha-equiv-heads? (car e1) (car e2) env)
           (= (length e1) (length e2))
           (let loop ((a1 (cdr e1)) (a2 (cdr e2)))
             (or (null? a1)
@@ -967,6 +1565,10 @@
           ((eq? (car l) v) i)
           (else (loop (cdr l) (+ i 1))))))
 
+;;; Is the head of E a fixed operator that some binder of ENV spells?
+(define (%fixed-bound-head? e env)
+  (and (pair? env) (symbol? (car e)) (memq (car e) env) (fixed-head? (car e))))
+
 (define (%fh e env)
   (cond
     ((symbol? e)
@@ -1007,11 +1609,17 @@
                             (%fh (caddr e) env))
                    (%fh (cadddr e) (append bv env)))))
        (else
-        ;; General compound.  The head is walked like any other position, which
+        ;; General compound.  A FIXED head is hashed by name even under a binder that
+        ;; spells it (2026-12-15, with alpha-equiv-heads?); any other head is walked
+        ;; like any other position, which
         ;; is what makes ((MUL m) x y) and a bound function variable -- (FORALL f
         ;; (f x)) against (FORALL g (g x)) -- come out right; alpha-equiv-under?
         ;; reaches the same answer by its compound-head branch.
-        (let loop ((l e) (h 1000039) (n 0))
+        (let loop ((l (if (%fixed-bound-head? e env) (cdr e) e))
+                   (h (if (%fixed-bound-head? e env)
+                          (%fh-mix 1000039 (%fh (car e) '()))
+                          1000039))
+                   (n (if (%fixed-bound-head? e env) 1 0)))
           (if (pair? l)
               (loop (cdr l) (%fh-mix h (%fh (car l) env)) (+ n 1))
               (%fh-mix h n))))))
@@ -1086,7 +1694,9 @@
                             (list %canon-binder (length bv)))
                 (%canon (caddr e) env)
                 (%canon (cadddr e) (append bv env)))))
-       (else (map (lambda (x) (%canon x env)) e))))
+       (else (if (%fixed-bound-head? e env)
+                 (cons (car e) (map (lambda (x) (%canon x env)) (cdr e)))
+                 (map (lambda (x) (%canon x env)) e)))))
     (else e)))
 
 (define (formula-canon e)

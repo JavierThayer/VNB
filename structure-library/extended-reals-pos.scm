@@ -36,11 +36,15 @@
 ;;;
 ;;; x in RR-POS-STAR iff x is a nonnegative real, or x = POS-INF.
 
-(add-axiom! *library* 'rr-pos-star-membership
-  '(FORALL x
-      (IFF (IN x RR-POS-STAR)
-           (OR (AND (IN x RR) (<= 0 x))
-               (= x POS-INF)))))
+;;; The defining command since 2026-12-16 (FACTS-107): a class given by separation, so nothing is
+;;; owed.  `rr-pos-star-membership', the statement that stood here, is proven from it in
+;;; theorem-library/analysis-projections.scm.
+(register-constant! 'RR-POS-STAR 'operator)                  ; before def-operator asks
+(declare-named-only! 'rr-pos-star-def "a definition is unfolded by name")
+(def-operator 'rr-pos-star-def
+  '(== RR-POS-STAR
+      (SEP x SET (OR (AND (IN x RR) (<= 0 x))
+                     (= x POS-INF)))))
 
 ;;; RR-POS-STAR sits inside RR-STAR (nonneg reals are reals; POS-INF is in RR-STAR).
 ;;; rr-pos-star-subset-rr-star RETIRED 2026-09-18 (rake batch 5c): proven in theorem-library/rake-rr-pos-star.scm
@@ -162,8 +166,8 @@
 ;;; numeric-instances.scm): the equation rr-pos-star-add-monoid-def keeps its name and its
 ;;; statement, becomes `definitional', and the slot macetes @CARR / @OPR / @IDEN exist.  It
 ;;; was a bare `add-axiom!' carrying a `well-known' warrant, and sat on three bills.
-(declare-instance! 'RR-POS-STAR-ADD-MONOID 'COMM-MONOID 'rr-pos-star-add-monoid-def
-  '(RR-POS-STAR eplus 0))
+;;; MOVED 2026-12-15 to structure-library/rr-pos-star-monoid.scm: the definition needs the proof that the triple
+;;; denotes, and that cites rr-pos-star-is-set and eplus-in-fun.
 
 ;;; rr-pos-star-is-comm-monoid RETIRED 2026-09-19 (rake batch 6): proven modulo 0 in theorem-library/rake-rr-pos-star-monoid.scm
 

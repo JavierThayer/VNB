@@ -64,6 +64,14 @@
 (def-constant 'RM-TWO
   (list 'rm-two-def '(== RM-TWO (PAIR 0 1))))
 
+;;; WITNESS (2026-12-15): a constant denotes, so its right side must.  Proved before the definition, without the constant.
+(sp (make-wff (let ((t '(SUBSPACE-MS RR-MS RM-TWO))) (list '= t t))))
+(fact 'nn-zero-in)
+(fact 'nn-one-in)
+(dk-have! '(IN RM-TWO SET) (lambda () (subst (dk-cite! 'rm-two-def)) (dk-sethood! '(PAIR 0 1))))
+(rfl)
+(qed 'rm-two-ms-denotes)
+(definition-witness! 'RM-TWO-MS 'rm-two-ms-denotes)
 (def-constant 'RM-TWO-MS
   (list 'rm-two-ms-def '(== RM-TWO-MS (SUBSPACE-MS RR-MS RM-TWO))))
 

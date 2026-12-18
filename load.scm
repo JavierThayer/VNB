@@ -195,6 +195,9 @@
     ;; R/I is the setoid quotient with ring operations descended.  Needs ring +
     ;; setoid (the view target, wired in a later increment).
     "structure-library/ringoid"
+    ;; CARD: MOVED here 2026-12-15 (one definition, on registered heads only): TOTALLY-BOUNDED,
+    ;; IS-COMPACT and IS-COMPACT-T mention it, and a definition may not mention a name defined later.
+    "structure-library/cardinality"
     "structure-library/metric-topology"
     "structure-library/ring-simplify"
     ;; Commutative-ring identity decision procedure (multiset monomials);
@@ -253,11 +256,6 @@
     ;; from it in theorem-library/parity.
     "structure-library/zz-arith"
     "structure-library/order-predicates"
-    ;; NN-MINUS (monus), an explicit definition over number-systems.  HOISTED here
-    ;; 2026-09-20 (batch 12-A) out of theorem-library/finsum-additive (~459), which is
-    ;; BELOW structure-library/mat-equiv (~412) -- a file that states its recursion with
-    ;; the head.  Definition only.
-    "structure-library/nn-minus"
     ;; The finite order calculus of RR (chaining, adding inequalities, scaling,
     ;; abs bounds) -- workhorse PSS layer over the number-systems order axioms.
     "structure-library/order-lemmas"
@@ -341,6 +339,10 @@
     ;; bridge: d(u,v) = ||u . v^-1||).  Needs NORMED-AG + METRIC-SPACE; lets
     ;; "grp is complete" be stated as IS-COMPLETE(NAG-METRIC-SPACE grp).
     "structure-library/normed-ag-metric"
+    ;; complex and numeric-instances MOVED above normed-vector-space (2026-12-15):
+    ;; a law of NORMED-VECTOR-SPACE names RR-NORMED-FIELD, which numeric-instances defines.
+    "structure-library/complex"
+    "structure-library/numeric-instances"
     ;; Real normed vector space (vocabulary): IS-NORMED-VECTOR-SPACE (module over
     ;; RR + a homogeneous norm VNRM), view-as to MODULE and NORMED-AG.  Loads
     ;; after module + normed-ag (it views into both).
@@ -354,12 +356,6 @@
     ;; (vocabulary): IS-LINEAR-FUNCTIONAL, IS-BOUNDED-LINEAR-FUNCTIONAL,
     ;; DUAL-NORM (IOTA least-upper-bound).  Loads after normed-vector-space.
     "structure-library/linear-functional"
-    "structure-library/complex"
-    ;; REDUCE + FAM-OF-LIST: kiddie n-ary <-> adult finite-fold bridge.
-    ;; Consumed by numeric-instances (nary-plus-N-list axioms) and by
-    ;; sequences (sum-ag-as-reduce); kernel-only deps (LIST/NTH/LENGTH/NN).
-    "structure-library/reduce"
-    "structure-library/numeric-instances"
     ;; THE DUAL as an OBJECT: DUAL-VEC(m) (the bounded functionals) and the
     ;; NORMED-VECTOR-SPACE 7-tuple DUAL(m) over it, with DUAL-NORM in the norm
     ;; slot.  Vocabulary only; reuses linear-functional.scm's predicates rather
@@ -445,7 +441,6 @@
     ;; monoid-power + that view + commutative-ring.
     "structure-library/ring-power"
     "structure-library/bijection"
-    "structure-library/cardinality"
     "structure-library/injection"
     ;; RAN (range) + the mindless nested-application typing lemmas
     ;; (compose-type-2..5); needs IMAGE (injection) and DOM (theory).
@@ -496,9 +491,6 @@
     ;; Elementary matrices: matrix units + the column-shift lemma (ch.3 Def 3.2-3.7,
     ;; Lemma 3.3), foundation of the elementary-operation theory over a comm. ring.
     "structure-library/elementary-matrix"
-    ;; The matrix equivalence relation ~ (Def 3.33 / Remark 3.35): C ~ D iff
-    ;; D = U.C.V for invertible U,V.  Basis of the Smith normal-form theory.
-    "structure-library/mat-equiv"
     ;; Determinant by recursive cofactor expansion (the pedestrian definition):
     ;; MINOR + DET's two definitional recursion axioms + the first theorem menu
     ;; (computational checks det-1x1/2x2, det-identity, alternating, product).
@@ -517,11 +509,8 @@
     ;; Phase C: a matrix of scalars acting on a matrix (column sequence) of
     ;; module elements -- MATACT, the book's A . u_col (eq. 82).
     "structure-library/mod-seq"
-    ;; LA-Z2 (2026-10-23): IS-PRINCIPAL-SEQUENCE (3.48).
-    "structure-library/la-z2-vocab"
-    ;; LA-Z3 / LA-Z4 (2026-10-24): quotient module, direct sums, Smith; free modules, Z^n, Schanuel.
+    ;; LA-Z3 (2026-10-24): quotient module, direct sums, Smith.  (LA-Z2 and LA-Z4 load after nn-minus, below.)
     "structure-library/la-z3-vocab"
-    "structure-library/la-z4-vocab"
     "structure-library/la-z5-vocab"
     ;; User-added structures (auto-managed by Build Structure button)
     "structure-library/user-additions"
@@ -570,7 +559,6 @@
     ;; ADD-MONOID.  Every RR-POS-STAR-valued f is summable; value is +inf unless the
     ;; partial sums are bounded by a real.  Needs finsum-comm-monoid + RR-POS-STAR.
     ;; MOVED to structure-library/ 2026-09-20 (batch 12-A): vocabulary only -- no proof in it.
-    "structure-library/extended-sum"
     ;; ---- the measure-theory arc (Lebesgue via Caratheodory) ----
     ;; The rest of the [0,+inf] arithmetic and order vocabulary: etimes (with
     ;; the 0 * inf = 0 convention), EINF, ETAIL, ELIMINF/ELIMSUP and
@@ -584,7 +572,6 @@
     ;; theorem and the elementary properties of a measure as warranted
     ;; supports.  Needs sigma-algebra (IS-SIGMA-ALGEBRA), extended-arith
     ;; (EINF), extended-sum (ESUM) and prod-of-sums (DIFFERENCE).
-    "structure-library/measure"
     ;; MEASURABLE-SPACE (the pair (X,A), notes Def. 1.7) and MEASURE-SPACE (the
     ;; triple (X,A,mu), Def. 1.16) as declared STRUCTURES, per the standing rule
     ;; that a mathematical structure must be a structure in VNB rather than the
@@ -593,17 +580,13 @@
     ;; is a literal conjunct and every definition and support in measure.scm
     ;; applies verbatim at (PTS m, SIGMA m, MEAS m) with nothing to rewrite.
     ;; Needs measure (IS-MEASURE) and sigma-algebra (IS-SIGMA-ALGEBRA) above.
-    "structure-library/measurable-space"
     ;; Measurable and simple functions, the [0,+inf]-valued INTEGRAL
     ;; characterised by Thayer's Thm. 2.7, and monotone convergence / Fatou /
     ;; dominated convergence.  Needs measure + extended-arith + cardinality
     ;; (CARD) + injection (IMAGE).
-    "structure-library/integral"
-    "structure-library/simple-integral"  ; SIMPLE-INTEGRAL (a FINSUM over the finite range), INTEGRAL DEFINED as the ESUP over the simple functions below f (M-2, 2026-10-04; decision 4)
     ;; Unconditional summability of a normed-AG-valued function (SUMS-TO,
     ;; IS-SUMMABLE, sums-to-unique).  Needs FINSUM + the NORMED-AG view.
     ;; MOVED to structure-library/ 2026-09-20 (batch 12-A): vocabulary only -- no proof in it.
-    "structure-library/summability"
     ;; Real power series  Sum coef(n) x^n  (PS-PARTIAL-SUM via SUM-AG over
     ;; RR's additive group; PS-CONVERGES-(TO-)AT via CONVERGES on RR-MS).
     ;; Needs sequences (SUM-AG), views (NORMED-FIELD-ADDITIVE-AG), numeric-
@@ -699,10 +682,25 @@
     ;; before the first contained proof file: its position is the boundary before
     ;; which an extension refuses to reload anything.
     "extend-band"
-    "theorem-library/fun-ext-from-graph"    ; FUN-EXT-THM 2026-12-08: fun-domain-extensionality-from-graph (fun-no-junk + class-extensionality)
+    "theorem-library/fun-ext-from-graph"    ; fun-domain-extensionality, a THEOREM since 2026-12-15 (fun-no-junk + class-extensionality); BEFORE every citer
+    ;; an application that denotes, denotes a set (cited by the theorems that say that a recursion gives sets)
+    "theorem-library/app-in-set"
+    ;; NN-MINUS (monus), an explicit definition over number-systems.
+    ;; NN-MINUS needs a witness theorem, so it loads after the proof commands, and the three vocabulary
+    ;; files that use it, or MAT-EQUIV's file, follow it in their old order.
+    "structure-library/nn-minus"
+    ;; REDUCE + FAM-OF-LIST: kiddie n-ary <-> adult finite-fold bridge (rake-asm-b5, sum-ag-as-reduce).
+    ;; RED-SEQ is a def-by-nn-recursion (ordinals); also needs nn-minus.
+    "structure-library/reduce"
+    ;; The matrix equivalence relation ~ (Def 3.33 / Remark 3.35): C ~ D iff
+    ;; D = U.C.V for invertible U,V.  Basis of the Smith normal-form theory.
+    "structure-library/mat-equiv"
+    ;; LA-Z2 (2026-10-23): IS-PRINCIPAL-SEQUENCE (3.48).
+    "structure-library/la-z2-vocab"
+    ;; LA-Z4 (2026-10-24): free modules, Z^n, Schanuel.
+    "structure-library/la-z4-vocab"
     "structure-library/basw-vocab"    ; WAVE 2026-11-09/10: basw-1109/basw-vocab.scm
     "structure-library/hilbert-onb-vocab"    ; WAVE 2026-11-09/10: baonb-1109/hilbert-onb-vocab.scm
-    "structure-library/l2-families-vocab"    ; WAVE 2026-11-09/10: baonb2-1109/bo2-l2-vocab.scm
     "theorem-library/sep-congruence"    ; WAVE 2026-11-09/10: cnvs2-1109/cnvs2-sep.scm
     "structure-library/ccr4c-subnf-vocab"    ; WAVE 2026-11-09/10: ccr1109c4/ccr4c-subnf-vocab.scm
     "structure-library/ccr4d-ext-vocab"    ; WAVE 2026-11-09/10: ccr1109c5/ccr4d-ext-vocab.scm
@@ -749,6 +747,10 @@
     ;; no inference, no recording; the what-now lane `counterexample' flags a dead path.
     "counterexample"
     "zero-it"
+    ;; FACTS-107 2026-12-16: the commands that read a law off a definition, and the membership laws
+    ;; that were axioms under a `definitional' mark.  Before every citer.
+    "law-projection"
+    "theorem-library/set-class-laws"
     ;; The well-ordering of ORD, PROVEN from the transfinite-induction axiom and
     ;; nothing else (modulo 0).  It was asserted in ordinals.scm with a `proof'
     ;; warrant that named no file.  Needs interactive + driver-kit + proof-debt,
@@ -761,9 +763,6 @@
     ;; the curried form of the primitive `equality-transitivity', which `fact'
     ;; needs because it will not split an AND antecedent.  Was in order-lemmas.
     "theorem-library/equality-basics"
-    ;; 2026-09-24 (batch 27-A follow-on): factorial-in-nn PROVEN by nn-induction (the axiom in injection.scm
-    ;; retired); needs driver-kit for the induction helper, nothing cites it.
-    "theorem-library/factorial-in-nn"
     ;; subseq-apply -- (SUBSEQ f phi)(k) == f(phi k) at a typed index, the VALUE equation that replaces
     ;; "unfold SUBSEQ under a binder, then lam-b" (CLAUDE.md).  One home since 2026-09-19 (it had been proven
     ;; three times, late).  SUBSEQ is defined in cauchy-subsequence, below the driver kit: this is the earliest slot.
@@ -829,6 +828,11 @@
     ;; def-by-nn-recursion with a CHOICE step), then dc-on-nn from it.  Window [after fun-apply-type-proof,
     ;; diagonalization).
     "theorem-library/rake-dc-on-nn"
+    ;; FACTORIAL is defined by two properties, so it needs a witness: factorial-exists (from dc-on-nn-pred),
+    ;; then the definition, then its typing.
+    "theorem-library/factorial-exists"
+    "structure-library/factorial"
+    "theorem-library/factorial-in-nn"
     ;; compose-apply -- (COMPOSE f g)(x) = f(g(x)), PROVEN modulo 0.  Was a
     ;; `support' in structure-library/compose.scm claiming the `proof' warrant
     ;; tier with the derivation written out in its warrant TEXT and never run,
@@ -855,6 +859,13 @@
     ;; 2026-10-25) from finsum-fiber, monalg-is-ring, strand-messages-laws and
     ;; strand-space-laws.  Cites pair-in-cartesian (pair-tuple-sethood, just above).
     "theorem-library/pair-laws"
+    ;; FACTS-107 2026-12-16: the laws of rings, modules, inner product spaces, ..., PROVEN from the
+    ;; definitions (they were add-axiom! forms in structure-library).  After fun-apply-type-c and
+    ;; pair-in-cartesian; each ring and module law is handed to the views declared so far.
+    "theorem-library/algebra-projections"
+    "theorem-library/module-projections"
+    "theorem-library/analysis-projections"
+    "theorem-library/rr-cases-exist"
     ;; D8 2026-11-15: the view typing obligations of every generic view declared so far,
     ;; PROVEN by the kit's generic driver (dk-view-typing!), then the hook that proves a
     ;; later view's at its declaration.  Before the first citer (dual-space-readoffs).
@@ -875,6 +886,8 @@
     ;; nn-le-succ and is the earliest citation of anything in the block.
     "theorem-library/nn-order-ord"
     "theorem-library/nn-not-le-succ-le"
+    ;; FACTS-107 2026-12-16: nn-add-succ PROVEN from the ordinal axioms; before its first citer, nn-order-basics.
+    "theorem-library/nn-add-succ-by-order"
     ;; nn-order-basics -- nn-le-refl, nn-le-add-right (m <= m+n by induction on
     ;; n) and nn-pair-upper-bound, PROVEN.  The first and third were supports in
     ;; order-lemmas claiming the `proof' warrant tier with no machine proof.
@@ -1113,6 +1126,18 @@
     "theorem-library/rr-star-order-thms"    ; WAVE 2026-10-26/27: extorder/rr-star-order-thms.scm
     "theorem-library/rake-rr-pos-star"
     "theorem-library/rake-eplus-defined"
+    ;; 2026-12-15: RR-POS-STAR-ADD-MONOID is defined here, where its definiens is known to denote; the
+    ;; seven files below are the vocabulary that mentions it, directly or not (they stood at their old comments).
+    "structure-library/rr-pos-star-monoid"
+    "structure-library/extended-sum"
+    "structure-library/measure"
+    ;; FACTS-107 2026-12-16: the members of the two classes just defined, PROVEN.
+    "theorem-library/measure-class-laws"
+    "structure-library/measurable-space"
+    "structure-library/integral"
+    "structure-library/simple-integral"  ; SIMPLE-INTEGRAL (a FINSUM over the finite range), INTEGRAL DEFINED as the ESUP over the simple functions below f (M-2, 2026-10-04; decision 4)
+    "structure-library/summability"
+    "structure-library/l2-families-vocab"    ; WAVE 2026-11-09/10: baonb2-1109/bo2-l2-vocab.scm
     "theorem-library/rake-etimes-defined"
     "theorem-library/rr-sup-approx"
     "theorem-library/nn-unbounded-in-rr"
@@ -1269,6 +1294,9 @@
     "theorem-library/zz-parity-proof"
     ;; nn-pos-is-succ -- PROVEN (wave 6).  Needs nn-not-le-zero-pos, just above.
     "theorem-library/nn-pos-is-succ"
+    ;; reduce-one, reduce-succ, fam-of-list-apply from their definitions (structure-library/reduce);
+    ;; needs nn-minus-succ-1 (rake-intervals) and nn-pos-is-succ.  First citer: rake-asm-2.
+    "theorem-library/reduce-equations"
     ;; <= versus + on NN: a <= 0 => a = 0, a <= a+b, and additive monotonicity.
     ;; order-lemmas.scm relates <= to succ and never to +; the pairing is what
     ;; exposed the gap.  Own file, not the pairing file, so the next user can
@@ -1290,9 +1318,6 @@
     ;; rake batch 6 (2026-09-19): ZZ-ACT DEFINED (zz-action.scm); its two equations, the five billed laws,
     ;; mpow-one, mpow-add and four abelian-group inverse laws proven.  Window [rake-monoid-laws, rake-finsum-core).
     "theorem-library/rake-zz-act"
-    ;; rake batch 5b (2026-09-18): the ringoid additive group; ringoid-neg-diff, ringoid-diff-telescope.
-    ;; Window [pair-tuple-sethood, ringoid-setoid-proof): the setoid proof cites the two.
-    "theorem-library/rake-ringoid-additive"
     ;; rake-finsum-typing -- finsum-comm-monoid-type, prod-ring-type, ring-power-type,
     ;; submodule-finsum-closed, funcomp-succ-type (guarded q in NN): PROVEN 2026-09-17
     ;; (rake batch G).  Window (nn-order-proof, spans-transport-proof).
@@ -1325,6 +1350,10 @@
     ;; D8 2026-11-15: the deferred field view typings (normed field as integral domain,
     ;; field as Euclidean ring, the multiplicative group of a field, rebuilt: F1)
     "theorem-library/view-typing-proofs"
+    ;; rake batch 5b (2026-09-18): the ringoid additive group; ringoid-neg-diff, ringoid-diff-telescope.
+    ;; Window [view-typing-proofs, ringoid-setoid-proof): it cites ring laws through RINGOID-AS-RING,
+    ;; whose typing is proved in view-typing-proofs (2026-12-16); the setoid proof cites the two.
+    "theorem-library/rake-ringoid-additive"
     "theorem-library/extinf-semigroups"    ; WAVE 2026-10-26/27: extinf/extinf-semigroups.scm
     ;; SYLVESTER-GALLAI PORT, batch A (2026-12-06; scratchpad/sylvester/MAP.md 1), library geometry.
     ;; ORDERED-GEOMETRY = [PTS, BTW], BTW a ternary relation with the eleven betweenness laws, and its
@@ -1366,8 +1395,11 @@
     ;; concluded `card(_) <= 0' or `make-set(_) = EMPTY-SET'.  Needs
     ;; structure-library/cardinality (card-empty), loaded far above.
     "theorem-library/empty-cardinality"
-    ;; List induction, DERIVED from the generation axioms of
-    ;; structure-library/list-recursion by induction on the length -- so the
+    ;; FACTS-107 2026-12-16: the laws of CONS, tuple-length-zero, tuple-cons-decompose, PROVEN from the two
+    ;; axioms of lists and the definition of CONS; before their first citer, tuples-induction.
+    "theorem-library/list-laws"
+    ;; List induction, DERIVED from the generation laws of
+    ;; theorem-library/list-laws by induction on the length -- so the
     ;; tree gets list induction without an asserted induction schema.  Class
     ;; form, like nn-induction and finite-set-induction.  Placed after
     ;; makeset-basics because it is what retires that file's per-arity ladder.
@@ -1394,6 +1426,8 @@
     ;; rake batch 6 (2026-09-19): border-entry-11/-1j/-i1, succ-nn-minus-1.  Window [after rake-border-entry, border-mult-proof).
     "theorem-library/rake-border-siblings"
     "theorem-library/matof-in-mat"
+    ;; FACTS-107 2026-12-16: makeset-cons PROVEN; after nn-parity-proof, before its one citer.
+    "theorem-library/makeset-cons"
     ;; A tuple of length n has at most n distinct entries:
     ;; CARD(MAKE-SET(l)) <= LENGTH(l), by the same length-induction as
     ;; tuples-induction, strengthened to carry sethood and finiteness of the
@@ -1435,10 +1469,13 @@
     "theorem-library/rake-finsum-fubini-c"
     "theorem-library/mat-typing-bundle"
     ;; rake-mat-typing -- block/snoc-col/snoc-row/matadd/matscale/matneg-type, mat-is-set,
-    ;; submat-type, border-type, minor-type, det-in-carrier: PROVEN 2026-09-17 (rake batch
+    ;; submat-type, border-type, minor-type, rmm-carr: PROVEN 2026-09-17 (rake batch
     ;; E).  Window [239, 328): mat-typing-bundle (mat-colcount-transfer) above,
     ;; mat-ring-proof below.
     "theorem-library/rake-mat-typing"
+    ;; det-zero, det-cofactor from the definition of DET, then det-in-carrier; needs minor-type,
+    ;; mat-is-set and rmm-carr (rake-mat-typing).  First citer: rake-det-small.
+    "theorem-library/det-equations"
     ;; rake batch 5b (2026-09-18): interval-1-1, det-1x1/2x2/identity, mat-ring-one; window ends at mat-ring-proof
     "theorem-library/rake-det-small"
     ;; rake batch 6 (2026-09-19): the seven remaining MAT-RING read-offs.  Window [rake-mat-typing, mat-ring-proof).
@@ -1830,7 +1867,7 @@
     ;; into "p has a nonzero coefficient", which is the hypothesis every
     ;; pointwise statement about polynomials consumes -- and which
     ;; poly-degree-laws could not state until this file existed.  The backward
-    ;; direction cites `fun-domain-extensionality' (library.scm, primitive)
+    ;; direction cites `fun-domain-extensionality' (theorem-library/fun-ext-from-graph)
     ;; directly; no per-operator congruence lemma is added.  Needs polynomial
     ;; (MONALG-ZERO/POLY), poly-membership, sqn, ring (ring-zero-in),
     ;; equality-basics and numeric-instances -- all above.  Must precede
@@ -3879,6 +3916,9 @@
     "structure-library/ba-cx-vocab"    ; WAVE 2026-11-09/10: ba1-1109/ba-cx-vocab.scm
     "structure-library/ba-neumann-vocab"    ; WAVE 2026-11-09/10: ba1-1109/ba-neumann-vocab.scm
     "theorem-library/ba-laws"    ; WAVE 2026-11-09/10: ba1-1109/ba-laws.scm
+    ;; the typings of the views on a normed group, before ba-elem cites a companion (2026-12-16)
+    "theorem-library/cc-magnitude-i"    ; WAVE 2026-11-09/10: 
+    "theorem-library/cna-normed-ag-typing"
     "theorem-library/ba-elem"    ; WAVE 2026-11-09/10: ba1-1109/ba-elem.scm
     "theorem-library/ba-unitization"    ; WAVE 2026-11-09/10: ba1c-1109/ba-unitization.scm
     "structure-library/ba-quotient-vocab"    ; WAVE 2026-11-09/10: ba1c-1109/ba-quotient-vocab.scm
@@ -4108,6 +4148,7 @@
     ;; 3.20, 3.22, 3.23, 3.26.
     "structure-library/calc3-vocab"
     "structure-library/ba-unbdd-vocab"    ; WAVE 2026-11-09/10: bag1-1109/ba-unbdd-vocab.scm
+    "structure-library/ba-abs-graph-vocab"    ; B29 2026-12-14: |T|, Definition 3.25
     "theorem-library/mb4-polish-open"    ; WAVE 2026-10-26/27: mb4/mb4-polish-open.scm
     "structure-library/mb35-vocab"    ; WAVE 2026-10-26/27: mb35/mb35-vocab.scm
     "structure-library/mb35-souslin-vocab"    ; WAVE 2026-10-26/27: mb35/mb35-souslin-vocab.scm
@@ -4272,11 +4313,11 @@
     ;; the upper-half-plane generator of the kernel divided by 2i (IOTA-bodied def-constant; existence and uniqueness
     ;; proven first); Lemma 2.18 (cc-exp-one-iff), the injectivity half of Prop 2.19 (cc-exp-injective-strip),
     ;; exp(i pi) = -1, cos(pi/2) = 0, sin(pi/2) = 1, the tail bound cc-series-ratio-tail.
-    "structure-library/cc-pi"
+    ;; 2026-12-15: PI is defined in cc-exp-kernel, after its existence and uniqueness; the three files that use it follow.
+    "theorem-library/cc-exp-kernel"
     "structure-library/ca-angle-vocab"    ; WAVE-2 2026-10-30: ch3e/ch3e-angle.scm
     "structure-library/mvp-vocab"    ; WAVE-2 2026-10-30: calint2/mvp-vocab.scm
     "structure-library/analytic-log"
-    "theorem-library/cc-exp-kernel"
     "theorem-library/cc-exp-surjective"
     "theorem-library/analytic-log-laws"
     "theorem-library/cc-log-holomorphic"
@@ -4292,7 +4333,6 @@
     "theorem-library/ch4a-termwise"    ; WAVE-2 2026-10-30: ch4a/ch4a-termwise.scm
     "theorem-library/ch4a-outer"    ; WAVE-2 2026-10-30: ch4a/ch4a-outer.scm
     "theorem-library/cauchy-integral-formula" ; cauchy-disc-except, winding-circle-inside, the Cauchy integral formula on a disc, Theorem 3.35, holomorphic-deriv-holomorphic (CA-3, 2026-10-04)
-    "theorem-library/cc-magnitude-i"    ; WAVE 2026-11-09/10: 
     "theorem-library/cnvs-a"    ; WAVE 2026-11-09/10: cnvs-1109/cnvs-a.scm
     "theorem-library/cnvs-b"    ; WAVE 2026-11-09/10: cnvs-1109/cnvs-b.scm
     "theorem-library/cnvs-c"    ; WAVE 2026-11-09/10: cnvs-1109/cnvs-c.scm
@@ -4326,6 +4366,8 @@
     "structure-library/gamma-continuation-vocab"    ; WAVE-2 2026-10-30: ch3g/ch3g-gamma.scm
     "theorem-library/gamma-function"         ; the improper integral, convergence of Gamma on the right half-plane, the truncations holomorphic, GAMMA holomorphic (3.9), Gamma(z+1) = z Gamma(z), Gamma(n+1) = n! (CA-6, 2026-10-04)
     "structure-library/ca5-function-spaces"  ; CC-EXHAUST, CC-CONT-FNS, CC-HOL-FNS, CC-FN-MODULE, CC-EXHAUST-SEMINORMS, CC-HOL-BOUNDED (CA-5, 2026-10-14; confirmed by the user 2026-10-14)
+    "structure-library/ba-trace-norm-vocab"    ; B18 2026-12-13: trace norm, L(H), K(H), T(H), L*(H) as normed spaces
+    "structure-library/ba-hs-seminorm-vocab"    ; B19 2026-12-13: the seminorms |<A T | S>_HS| and ||A T||_HS on L(H)
     "structure-library/infinite-products-vocab"    ; WAVE-2 2026-10-30: ch6/ch6-prod.scm
     "structure-library/ca-ac-vocab"          ; UNIF-ON-COMPACTA, ZEROS-ACCUMULATE-AT (CA-AC, 2026-10-14)
     "theorem-library/cc-exhaust-radius-decrease"    ; WAVE-2 2026-10-30: lemmas moved out of theorem-library/ca5-function-spaces
@@ -4424,7 +4466,6 @@
     "theorem-library/ca-lft-cayley"
     ;; D8 2026-11-15: the deferred typings of CNA-AS-NORMED-AG and UBA-AS-NORMED-AG
     ;; (cc-magnitude-one is in ca-lft-cayley); before functoriality, which cites them
-    "theorem-library/cna-normed-ag-typing"
     "theorem-library/ba-characters"    ; WAVE 2026-11-09/10: ba1g-1109/ba-characters.scm
     "theorem-library/cc-im-i-mul"    ; WAVE 2026-11-09/10: 
     "theorem-library/cc-real-bound"    ; WAVE 2026-11-09/10: ba2-1109/cc-real-bound.scm
@@ -4468,6 +4509,7 @@
     "theorem-library/ccr4-chars"    ; WAVE 2026-10-26/27: ccr4/ccr4-chars.scm
     "structure-library/ca57-vocab"    ; INTEG-1210 ELLTH-R0 (CA-5-7, 5.10-5.14, 5.27)
     "structure-library/ca57b-vocab"    ; INTEG-1210 ELLTH-R0 (LATTICE, ZZ-WALK, CANTOR-WALK, LATTICE-ENUM)
+    "structure-library/ca7-weierstrass-vocab"    ; B21 2026-12-13: LATTICE-PARALLELOGRAM, WEIERSTRASS-P-FN, WEIERSTRASS-P-FN-DERIV, LATTICE-SUM
     "theorem-library/ca57-equicont"    ; INTEG-1210 ELLTH-R0
     "theorem-library/ca57-ascoli"    ; INTEG-1210 ELLTH-R0
     "theorem-library/ca57-mero"    ; INTEG-1210 ELLTH-R0 (R0b's driver patch in cc-partial-sum-holomorphic)
@@ -4519,7 +4561,23 @@
     "theorem-library/ca8-elliptic-degree-sum-any"    ; INTEG-1210 ELLTH-R0
     "theorem-library/finsum-partial-sum"    ; INTEG-1210 ELLTH-R0
     "theorem-library/ca8-elliptic-quotient"    ; INTEG-1210 ELLTH-R0 (three inductions repaired: dk-ni-fixed!)
+    "theorem-library/ca8-theta-translate"    ; B33 2026-12-14: complex-analysis 8.4, 8.7, the quotient of functions with one automorphy factor; the translated theta function
     "theorem-library/partial-b8-lattice"    ; PARTIAL-B8 2026-12-13 (7.5, 7.7, 7.15, 7.16)
+    "theorem-library/ca7-residue-pullback"    ; B37 2026-12-14: for 7.6: the residue under z = a w + m, under restriction and under multiplication by a constant
+    "theorem-library/ca7-elliptic-residue-sum"    ; B37 2026-12-14: complex-analysis 7.6, the residues of an elliptic function in a parallelogram sum to 0
+    "theorem-library/ca7-elliptic-roots"    ; B21 2026-12-13: complex-analysis 7.8, 7.9; lattice parallelograms
+    "theorem-library/ca7-weierstrass-p"    ; B21 2026-12-13: complex-analysis ch. 7, the p-function, its derivative, the lattice sums
+    "theorem-library/ca7-weierstrass-p-values"    ; B21 2026-12-13: complex-analysis 7.10, 7.11, 7.14
+    "theorem-library/ca7-weierstrass-expansion"    ; B22 2026-12-13: complex-analysis (210), the expansion of the p-function at 0
+    "theorem-library/ca7-weierstrass-equation"    ; B22 2026-12-13: complex-analysis 7.17
+    "theorem-library/ca7-weierstrass-cubic"    ; B22 2026-12-13: complex-analysis 7.18, 7.19
+    "theorem-library/ca7-elliptic-even-polynomial"    ; B22 2026-12-13: complex-analysis 7.12, the case of poles on the lattice only
+    "theorem-library/ca7-elliptic-pole-cancellation"    ; B26 2026-12-13: complex-analysis 7.12, polynomials in p that cancel the poles off the lattice
+    "theorem-library/ca7-elliptic-pole-extension"    ; B26 2026-12-13: complex-analysis 7.12, the extension across the cancelled poles
+    "theorem-library/ca7-elliptic-rational"    ; B26 2026-12-13: complex-analysis 7.12, 7.13
+    "theorem-library/ca7-elliptic-root-sum"    ; B31 2026-12-14: complex-analysis 7.21, the third point on a line
+    "theorem-library/ca7-weierstrass-addition"    ; B31 2026-12-14: complex-analysis (227), (228), the addition and duplication formulas
+    "theorem-library/ca7-weierstrass-sigma"    ; B31 2026-12-14: complex-analysis 6.26, the Weierstrass sigma product
     "theorem-library/ccr1109a6-chars"    ; WAVE 2026-11-09/10: ccr1109a6/ccr1109a6-chars.scm
     "structure-library/padic-vocab"    ; WAVE 2026-10-26/27: padic/padic-vocab.scm
     "structure-library/qp-vocab"    ; WAVE-2 2026-10-30: ccrqp/qp-vocab.scm
@@ -4547,6 +4605,8 @@
     "theorem-library/ccr6-h"    ; WAVE 2026-11-09/10: ccr1109e2/ccr6-h.scm
     "theorem-library/partial-b3-bichar"    ; PARTIAL-B3
     "theorem-library/pruefer-laws"    ; WAVE-2 2026-10-30: ccrpr/pruefer-laws.scm
+    "theorem-library/partial-b17c-subgroup-characters"    ; PARTIAL-B17c 2026-12-13
+    "theorem-library/partial-b17c-local-character"    ; PARTIAL-B17c 2026-12-13
     "theorem-library/ca-lft-group"
     "theorem-library/ca-lft-matrix"
     "theorem-library/ca-lft-sl2"
@@ -4690,6 +4750,16 @@
     "theorem-library/ccr4f-poly"    ; WAVE 2026-11-11: ccr1111b/ccr4f-poly.scm
     "theorem-library/ccr4g-coords"    ; WAVE 2026-11-11: ccr1111c/ccr4g-coords.scm
     "theorem-library/ccr4g-residue"    ; WAVE 2026-11-11: ccr1111c/ccr4g-residue.scm
+    "theorem-library/partial-b40-row-combinations"    ; B40 2026-12-14: for ccr 4.24
+    "theorem-library/partial-b40-approximate-bases"    ; B40 2026-12-14: for ccr 4.24
+    "theorem-library/partial-b40-finite-over-base"    ; B40 2026-12-14: ccr 4.24, finiteness
+    "theorem-library/partial-b41-common-digits"    ; B41 2026-12-14: for ccr 4.26, 4.27
+    "theorem-library/partial-b41-base-field-char-0"    ; B41 2026-12-14: ccr 4.27
+    "theorem-library/partial-b41-characteristic-p"    ; B41 2026-12-14: for ccr 4.26
+    "theorem-library/partial-b41-base-field-char-p"    ; B41 2026-12-14: ccr 4.26
+    "theorem-library/partial-b43-unit-ball-nets"    ; B43 2026-12-14: for ccr 4.24
+    "theorem-library/partial-b43-approximate-basis-count"    ; B43 2026-12-14: for ccr 4.24
+    "theorem-library/partial-b43-local-field-degree"    ; B43 2026-12-14: ccr 4.24
     "theorem-library/kv-a"    ; WAVE 2026-11-25: ba1125b/kv-a.scm
     "theorem-library/kv-b"    ; WAVE 2026-11-25: ba1125b/kv-b.scm
     "theorem-library/kv-c"    ; WAVE 2026-11-25: ba1125b/kv-c.scm
@@ -4878,6 +4948,7 @@
     "theorem-library/gf1-gen"    ; FT3 2026-12-07: GF-1, scratchpad/ft/gf1/gf1-gen.scm
     "theorem-library/fp2-part2"    ; FT3 2026-12-07: FT-PART2, scratchpad/ft/part2/fp2-part2.scm
     "structure-library/do1-vocab"    ; FT3 2026-12-07: DO-1, scratchpad/ft/do1/do1-vocab.scm
+    "structure-library/diff-ops-vocab"    ; B39 2026-12-14: DIFF-OPS, the differential operators of order at most k
     "theorem-library/do1-diffop"    ; FT3 2026-12-07: DO-1, scratchpad/ft/do1/do1-diffop.scm
     "theorem-library/partial-b12-lfpu"    ; PARTIAL-B12 2026-12-13
     "theorem-library/d1b-diffop"    ; FT3 2026-12-07: DO-1B, scratchpad/ft/do1b/d1b-diffop.scm
@@ -4898,6 +4969,7 @@
     "theorem-library/partial-b2b-diffop"    ; PARTIAL-B2b 2026-12-12
     "structure-library/ccm-vocab"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-vocab.scm
     "theorem-library/ccm-graph"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-graph.scm
+    "theorem-library/partial-b17a-esssa"    ; B17a 2026-12-13
     "theorem-library/ccm-spec"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-spec.scm
     "theorem-library/ccm-uspec"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-uspec.scm
     "theorem-library/ccm-meas"    ; FT3 2026-12-07: CC-MULT, scratchpad/ft/ccmult/ccm-meas.scm
@@ -5026,7 +5098,16 @@
     "theorem-library/partial-b2a-tvsa16"    ; PARTIAL-B2a 2026-12-12
     "theorem-library/loc1-diffop"    ; INTEG-1211 LOC-1
     "theorem-library/partial-b12-diffop"    ; PARTIAL-B12 2026-12-13
+    "structure-library/pb16-vocab"    ; PARTIAL-B16 2026-12-13
+    "theorem-library/partial-b16-riemann-surfaces"    ; PARTIAL-B16 2026-12-13
     "theorem-library/sch-cont"    ; INTEG-1211 SCH-CONT
+    "theorem-library/ca8-normal-series-integral"    ; B33 2026-12-14: for 8.17: integration of a normally convergent complex series
+    "theorem-library/ca8-fourier-telescoping"    ; B33 2026-12-14: for 8.17: Fourier transform of (exp(i rho x) - 1) q(x) summed over the lattice
+    "theorem-library/ca8-lattice-step-function"    ; B33 2026-12-14: for 8.17: the step function of a sequence on lattice cells and its integrals
+    "theorem-library/ca8-lattice-cells"    ; B35 2026-12-14: for 8.17: the sine on lattice cells, one step function for all frequencies
+    "theorem-library/ca8-schwartz-lattice"    ; B35 2026-12-14: for 8.17: decay of a Schwartz function on the line and its distance from the lattice step function
+    "theorem-library/ca8-poisson-summation"    ; B35 2026-12-14: complex-analysis 8.17, the Poisson summation formula
+    "theorem-library/ca8-theta-functional-equation"    ; B37 2026-12-14: complex-analysis 8.14, the functional equation of theta
     "structure-library/pb15-vocab"    ; PARTIAL-B15 2026-12-13
     "theorem-library/partial-b15-ckspaces"    ; PARTIAL-B15 2026-12-13
     "theorem-library/th8-ops"    ; INTEG-1211 SC-OPS
@@ -5036,9 +5117,22 @@
     "theorem-library/sc2m-scales"    ; INTEG-1211 SC-2M
     "theorem-library/sc2m-midpoint"    ; INTEG-1211 SC-2M
     "theorem-library/sc2m-interp"    ; INTEG-1211 SC-2M-B + SC-2M-C (sc-2m-c/assembled)
+    "theorem-library/partial-b17b-gram-unitary"    ; B17b 2026-12-13: banach-algebras 4.13
+    "theorem-library/partial-b17b-gns-uniqueness"    ; B17b 2026-12-13: banach-algebras 4.13
+    "theorem-library/partial-b17b-polar-decomposition"    ; B17b 2026-12-13: banach-algebras 5.24
+    "theorem-library/partial-b17b-bounded-functionals"    ; B17b 2026-12-13: banach-algebras 5.24
+    "theorem-library/partial-b17b-ultraweak-topology"    ; B17b 2026-12-13: banach-algebras 5.24
+    "theorem-library/partial-b17b-ultraweak-dual"    ; B17b 2026-12-13: banach-algebras 5.24
+    "theorem-library/partial-b17b-trace-functionals"    ; B17b 2026-12-13: banach-algebras 5.24, 5.32
+    "theorem-library/partial-b18-trace-norm"    ; B18 2026-12-13: banach-algebras 5.27, tools
+    "theorem-library/partial-b18-spaces"    ; B18 2026-12-13: banach-algebras 5.27, 5.28
+    "theorem-library/partial-b18-compact-dual"    ; B18 2026-12-13: banach-algebras 5.29, 5.30
+    "theorem-library/partial-b18-predual"    ; B18 2026-12-13: banach-algebras 5.22, 5.23, 5.31
     "structure-library/sob1a-vocab"    ; INTEG-1211 SOB-1A
     "theorem-library/sob1a-sobolev"    ; INTEG-1211 SOB-1A
     "theorem-library/sob1b-glue"    ; INTEG-1211 SOB-1B (SOB-1D converted copy)
+    "structure-library/partial-b17a-vocab"    ; B17a 2026-12-13
+    "theorem-library/partial-b17a-carleman"    ; B17a 2026-12-13
     "theorem-library/partial-b12-mollify"    ; PARTIAL-B12 2026-12-13
     "theorem-library/sob1b-density"    ; INTEG-1211 SOB-1B (SOB-1D converted copy)
     "theorem-library/partial-b2b-fderiv"    ; PARTIAL-B2b 2026-12-12
@@ -5072,19 +5166,84 @@
     "theorem-library/sob-4b-sobolev"    ; SOB-4B: th-main Ex 8.6 (a)-(g)
     "theorem-library/cg-pw3"    ; 2026-12-12 CG-PW3: Peter-Weyl density (2.7, perp form) + Cor 2.8; scratchpad/cg-pw3/tree/theorem-library/cg-pw3.scm
     "theorem-library/cg-pw4"    ; 2026-12-12 CG-PW4: Peter-Weyl 2.7 in full
+    "theorem-library/partial-b20-functionals-below"    ; B20 2026-12-13: banach-algebras 4.18
+    "theorem-library/partial-b20-irreducible-representations"    ; B20 2026-12-13: banach-algebras 4.20, 4.23
+    "theorem-library/partial-b20-positive-extension"    ; B20 2026-12-13: banach-algebras 4.37
+    "theorem-library/partial-b20-norming-states"    ; B20 2026-12-13: banach-algebras 4.39, 4.41
+    "theorem-library/partial-b20-gelfand-naimark"    ; B20 2026-12-13: banach-algebras 4.42
+    "theorem-library/partial-b20-subalgebra-extension"    ; B20 2026-12-13: banach-algebras 4.34
+    "theorem-library/partial-b20-radical"    ; B20 2026-12-13: banach-algebras 4.29
+    "theorem-library/partial-b27-representation-extension"    ; B27 2026-12-13: banach-algebras 4.36
+    "theorem-library/partial-b27-state-space-embedding"    ; B27 2026-12-13: banach-algebras 4.43
     "theorem-library/cg-pw5"    ; 2026-12-12 CG-PW5: 2.7 as a Hilbert sum family, 3.1, 3.4
     "theorem-library/cg-char"    ; 2026-12-12 CG-CHAR: Schur 3.15, 3.17, orthogonality, characters 3.14, 3.16
     "theorem-library/partial-b11-hplus"    ; PARTIAL-B11 2026-12-13
     "theorem-library/partial-b11-weighted"    ; PARTIAL-B11 2026-12-13
+    "structure-library/cg-dual-vocab"    ; B24 2026-12-13: CHARACTER-FUNCTIONS, DUAL-OBJECT
+    "theorem-library/partial-b24-finite-dim-traces"    ; B24 2026-12-13: compact-groups 3.7 (1), (4), (5)
+    "theorem-library/partial-b24-hs-product-representations"    ; B24 2026-12-13: compact-groups 3.7 (2), (3)
+    "theorem-library/partial-b24-character-functions"    ; B24 2026-12-13: compact-groups 3.7, 3.8, 3.13
+    "theorem-library/partial-b24-irreducibility-by-character"    ; B24 2026-12-13: compact-groups 3.39
+    "structure-library/cg-character-vocab"    ; B25 2026-12-13: IS-CONTINUOUS-CHARACTER, CONTINUOUS-CHARACTERS
+    "theorem-library/partial-b25-hilbert-sum-traces"    ; B25 2026-12-13: compact-groups 3.34, the trace on a Hilbert sum
+    "theorem-library/partial-b25-character-multiplicities"    ; B25 2026-12-13: compact-groups 3.34
+    "theorem-library/partial-b25-equal-characters"    ; B25 2026-12-13: compact-groups 3.35
+    "theorem-library/partial-b25-subrepresentations-of-multiples"    ; B25 2026-12-13: compact-groups 3.36
+    "theorem-library/partial-b25-abelian-group-characters"    ; B25 2026-12-13: compact-groups 3.21, 3.22
+    "theorem-library/partial-b25-separating-characters"    ; B25 2026-12-13: compact-groups 3.23
+    "structure-library/cg-primary-vocab"    ; B28 2026-12-14: IRREDUCIBLE-SUBSPACES, PRIMARY-COMPONENT
+    "theorem-library/partial-b28-primary-decomposition"    ; B28 2026-12-14: compact-groups 3.38
+    "structure-library/cg-class-function-vocab"    ; B30 2026-12-14: L2-CLASS-FUNCTIONS
+    "theorem-library/partial-b30-class-function-operators"    ; B30 2026-12-14: for compact-groups 3.42
+    "theorem-library/partial-b30-class-function-coefficients"    ; B30 2026-12-14: for compact-groups 3.42
+    "theorem-library/partial-b30-characters-span-class-functions"    ; B30 2026-12-14: compact-groups 3.42
+    "structure-library/cg-product-vocab"    ; B32 2026-12-14: METRIC-GROUP-PROD, UREP-OUTER-TENSOR
+    "theorem-library/partial-b32-product-metric-groups"    ; B32 2026-12-14: for compact-groups 3.40, 3.41
+    "theorem-library/partial-b32-representations-of-product-groups"    ; B32 2026-12-14: for compact-groups 3.40, 3.41
+    "theorem-library/partial-b32-haar-integral-of-product-groups"    ; B32 2026-12-14: for compact-groups 3.40
+    "theorem-library/partial-b32-outer-tensor-products"    ; B32 2026-12-14: compact-groups 3.40, 3.41
+    "structure-library/cg-duality-vocab"    ; B34 2026-12-14: DUAL-GROUP, EVALUATION-MAP, DUAL-HOM
+    "theorem-library/partial-b34-character-groups"    ; B34 2026-12-14: for compact-groups 3.26, 3.31
+    "theorem-library/partial-b34-dual-group-topology"    ; B34 2026-12-14: for compact-groups 3.26, 3.31
+    "theorem-library/partial-b34-discrete-group-duality"    ; B34 2026-12-14: compact-groups 3.26
+    "theorem-library/partial-b34-compact-group-characters"    ; B34 2026-12-14: for compact-groups 3.31
+    "theorem-library/partial-b34-double-dual-naturality"    ; B34 2026-12-14: compact-groups 3.31
+    "theorem-library/partial-b36-closed-subgroups-and-characters"    ; B36 2026-12-14: for compact-groups 3.29
+    "theorem-library/partial-b36-compact-abelian-group-duality"    ; B36 2026-12-14: compact-groups 3.29
+    "structure-library/cg-unitary-vocab"    ; B36 2026-12-14: UNITARY-METRIC-GROUP
+    "theorem-library/partial-b36-unitary-metric-group"    ; B36 2026-12-14: towards compact-groups 2.9
     "theorem-library/cg-partial"    ; 2026-12-12 CG-PARTIAL: TOP-CLOSURE laws, CG 1.13, CG 5.7, FA 8.36
     "theorem-library/partial-b13-weak"    ; PARTIAL-B13 2026-12-13
+    "theorem-library/partial-b19-seminorm-topologies"    ; B19 2026-12-13: banach-algebras 5.8, tools
+    "theorem-library/partial-b19-ultrastrong"    ; B19 2026-12-13: the ultrastrong seminorms
+    "theorem-library/partial-b19-ultrastrong-dual"    ; B19 2026-12-13: banach-algebras 5.14, 5.16, 5.18, 5.19
+    "theorem-library/partial-b19-hs-seminorms"    ; B19 2026-12-13: banach-algebras 5.34, 5.35
+    "theorem-library/partial-b19-bounded-sets"    ; B19 2026-12-13: banach-algebras 5.20
     "structure-library/partial-b13-vocab"    ; PARTIAL-B13 2026-12-13
     "theorem-library/partial-b13-nets"    ; PARTIAL-B13 2026-12-13
     "theorem-library/partial-b13-ascoli"    ; PARTIAL-B13 2026-12-13
     "structure-library/pb14-vocab"    ; PARTIAL-B14 2026-12-13
     "theorem-library/partial-b14-fspaces"    ; PARTIAL-B14 2026-12-13
+    "theorem-library/diff-ops-commutator"    ; B39 2026-12-14: th-main Lemma 6.9, PQ = QP + R
+    "theorem-library/sing-support-smooth-shift"    ; B39 2026-12-14: th-main Ex 6.3 (c)
+    "theorem-library/unitary-test-extension"    ; B39 2026-12-14: th-main Ex 6.4 (a)
+    "theorem-library/power-of-coordinate-smooth"    ; B42 2026-12-14: a s^al is smooth for s = +-t > 0 (towards th-main Ex 6.3 (b))
+    "theorem-library/abs-power-integrable"    ; B44 2026-12-14: abs(t)^al, al > -1, is locally integrable (th-main Ex 6.3 (b))
+    "theorem-library/sing-support-abs-power"    ; B44 2026-12-14: th-main Exercicio 6.3 (b)
+    "structure-library/cg-seq-product-vocab"    ; B38 2026-12-14: METRIC-GROUP-SEQ-PROD, the countable product
+    "theorem-library/partial-b38-finite-dimensional-norm-continuity"    ; B38 2026-12-14: for compact-groups 2.9
+    "theorem-library/partial-b38-product-of-metric-groups"    ; B38 2026-12-14: for compact-groups 2.9
+    "theorem-library/partial-b38-separating-subspaces"    ; B38 2026-12-14: for compact-groups 2.9
+    "theorem-library/partial-b38-compact-group-embedding"    ; B38 2026-12-14: compact-groups 2.9
+    "theorem-library/partial-b23-resolvent-approximation"    ; B23 2026-12-13: the contractions 2 S (I + S* S)^-1
+    "theorem-library/partial-b23-strong-approximation"    ; B23 2026-12-13: approximation on finite sets of vectors
+    "theorem-library/partial-b23-kaplansky"    ; B23 2026-12-13: banach-algebras 6.3, 6.6, 6.7
+    "theorem-library/partial-b29-bounded-transform"    ; B29 2026-12-14: banach-algebras 3.26, 3.28
+    "theorem-library/partial-b29-abs-graph"    ; B29 2026-12-14: banach-algebras 3.26, 3.28
     "theorem-library/integ-1213-segment"    ; INTEG-1213: CG 5.36 in the notes' form
     "theorem-library/integ-1213-norming"    ; INTEG-1213: FA 1.76, real and complex
+    "structure-library/pb15b-vocab"    ; PARTIAL-B15b 2026-12-13
+    "theorem-library/partial-b15b-h2-loc"    ; PARTIAL-B15b 2026-12-13
     ;; page-audit -- the gate on the PRINTED PAGE.  Reads *proof-script-table*
     ;; and emits each proof through `script--write-block', so it must come after
     ;; every proof file, after `interactive' (the emitter) and after
@@ -6311,6 +6470,16 @@
   ;; above).  HARD gate, with a deliberately loud report -- accessors carry
   ;; distinctive names (CARR/PTS/DIST/IDEN/MUL/VEC/...) precisely so this never
   ;; happens; a hit means someone reused one as a bound variable.
+  (listed-mark? #f #f #f)                             ; 2026-12-16 (library.scm): the fixed list
+  (recursion-exceptions-report)                       ; 2026-12-15 (library.scm): seven names, fixed
+  (let ((bad (interpreted-definitions-audit)))        ; 2026-12-16 (expressions.scm, *interpreted-definitions*)
+    (if (null? bad)
+        (display ";; interpreted-definitions-audit: ok (the checkers know the library's definitions of the heads they read)\n")
+        (error "interpreted-definitions-audit: *interpreted-definitions* (expressions.scm) is not the list of this library:" bad)))
+  (let ((bad (interpreted-heads-audit)))              ; 2026-12-15 (rule-checkers-oracle)
+    (if (null? bad)
+        (display ";; interpreted-heads-audit: ok (every head a checker interprets is a constant)\n")
+        (error "interpreted-heads-audit: a checker interprets head(s) that are no constants:" bad)))
   (let ((bad (constant-binder-audit)))
     (if (null? bad)
         (display ";; constant-binder-audit: ok (no binder is named like a registered constant)\n")
@@ -6434,6 +6603,14 @@
                     steps)
           (if (not *vnb-keep-going?*)
               (error "after-qed gate: commands ran on a proof qed had already closed (a statement closed one paren short?)")))))
+
+  ;;; the functions that abs, max and min name on RR exist (2026-12-16)
+  (let ((bad (notation-existence-gate)))
+    (if (null? bad)
+        (begin (display ";; notation gate: ok (the existence theorems of abs, max, min are proven)") (newline))
+        (begin (display ";; notation gate: no existence theorem for ") (write bad) (newline)
+               (if (not *vnb-keep-going?*)
+                   (error "notation gate: abs, max or min is defined by cases and the existence theorem is not proven" bad)))))
 
   ;;; guarded-definition gate (GUARDDEF item 2, 2026-10-24; FATAL in a strict load).  A head
   ;;; whose defining equations carry guards denotes nothing off them (the user's decision

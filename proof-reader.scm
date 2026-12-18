@@ -1669,9 +1669,11 @@
       (lambda (b syms)
         (let lp ((ss (reverse syms)) (i 1))
           (when (pair? ss)
-            (hash-table-set! m (car ss)
-              (string->symbol (if (= i 1) b (string-append b (number->string i)))))
-            (lp (cdr ss) (+ i 1))))))
+            (let ((c (string->symbol (if (= i 1) b (string-append b (number->string i))))))
+              (if (constant-symbol? c)                ; a reader would take it for the constant
+                  (lp ss (+ i 1))
+                  (begin (hash-table-set! m (car ss) c)
+                         (lp (cdr ss) (+ i 1)))))))))
     m))
 (define (proof-reader--subst-syms x m)
   (cond ((symbol? x) (or (hash-table-ref/default m x #f) x))
@@ -1935,9 +1937,9 @@
                (*proof-reader-cur* #f)
                (*proof-reader-setup-hi* (if (pair? setup) (apply max (map ir-idx setup)) 0)))
     (apply string-append
-     "\\begin{proposition*}[" (proof-tex--escape-tt (symbol->string name)) "]\n"
+     (proof-reader--stmt-open name) "\n"
      (proof-reader--statement claim)
-     "\n\\end{proposition*}\n\n"
+     "\n" (proof-reader--stmt-close name) "\n\n"
      (if *proof-reader-with-types* (implied-types-tex claim) "")
      (proof-reader--outline claims indexed)
      "\\begin{proof}\n"
@@ -3092,6 +3094,34 @@
 ;; render one proof, or a LIST of proofs into a single document (each its own
 ;; numbered proposition + proof), sharing one preamble.  A single symbol renders
 ;; exactly as before.
+;;; LABELS-2 (2026-12-13): the head of the statement.  A theorem with an entry in
+;;; theorem-properties.sexp is headed by its type and its first alternate name that is not a notes
+;;; citation, then its name: "Theorem (Haar's theorem; haar-measure-exists)", "Lemma (name)".
+;;; Without an entry the head is what it was: "Proposition (name)".
+(define (proof-reader--escape-prose s)
+  (apply string-append
+         (map (lambda (c)
+                (cond ((char=? c #\\) "\\textbackslash{}") ((char=? c #\{) "\\{") ((char=? c #\}) "\\}")
+                      ((char=? c #\_) "\\_") ((char=? c #\^) "\\textasciicircum{}")
+                      ((char=? c #\~) "\\textasciitilde{}") ((char=? c #\%) "\\%") ((char=? c #\&) "\\&")
+                      ((char=? c #\#) "\\#") ((char=? c #\$) "\\$")
+                      (#t (string c))))
+              (string->list s))))
+(define (proof-reader--stmt-env name)
+  (let ((ty (theorem-type name)))
+    (if (and ty (member ty '("theorem" "proposition" "lemma" "corollary" "observation")))
+        (string-append ty "*")
+        "proposition*")))
+(define (proof-reader--stmt-open name)
+  (let ((nm (proof-tex--escape-tt (symbol->string name))))
+    (if (theorem-heading-word name)
+        (let ((d (theorem-display-name name)))
+          (string-append "\\begin{" (proof-reader--stmt-env name) "}[{"
+                         (if d (string-append (proof-reader--escape-prose d) "; ") "") nm "}]"))
+        (string-append "\\begin{proposition*}[" nm "]"))))
+(define (proof-reader--stmt-close name)
+  (string-append "\\end{" (proof-reader--stmt-env name) "}"))
+
 (define (proof-reader name-or-names)
   (string-append
    (proof-reader--preamble)
@@ -3129,6 +3159,9 @@
                                  ;; READER-SURVEY class 8: under OT1 a text-mode "<" in a name prints as an
                                  ;; inverted "!" ("Definition 8 (<)" read "(!)"); T1 prints it
                                  "\\usepackage[T1]{fontenc}\\usepackage{lmodern}\n"
+                                 ;; LABELS-2: the unnumbered heads of a theorem with an entry in theorem-properties.sexp
+                                 "\\newtheorem*{theorem*}{Theorem}\\newtheorem*{lemma*}{Lemma}"
+                                 "\\newtheorem*{corollary*}{Corollary}\\newtheorem*{observation*}{Observation}\n"
                                  proof-reader--fit-preamble
                                  (substring p0 k (string-length p0)))))))
      (if *proof-reader-with-defs*
@@ -3742,16 +3775,16 @@
 
 ;; a member's body, as display-proof prints it, under the paper's Theorem head
 (define (display-proofs--theorem-body name body)
-  (let* ((head (string-append "\\begin{proposition*}[" (proof-tex--escape-tt (symbol->string name)) "]"))
+  (let* ((head (proof-reader--stmt-open name))
          (n (string-length head)))
     (if (not (and (>= (string-length body) n) (string=? (substring body 0 n) head)))
         (error "display-proofs: the printout of" name "does not open with its statement"))
     (let* ((rest (substring body n (string-length body)))
-           (e (string-search-forward "\\end{proposition*}" rest 0)))
+           (e (string-search-forward (proof-reader--stmt-close name) rest 0)))
       (string-append "\\begin{vnbtheorem}[" (proof-tex--escape-tt (symbol->string name)) "]"
                      "\\label{" (proof-reader--ref-key name) "}"
                      (substring rest 0 e) "\\end{vnbtheorem}"
-                     (substring rest (+ e (string-length "\\end{proposition*}")) (string-length rest))))))
+                     (substring rest (+ e (string-length (proof-reader--stmt-close name))) (string-length rest))))))
 
 ;; the citation links: a member's reads "Theorem j", a preamble result's "Pi", a
 ;; Remark's (an instance theorem printed after a definition) "Remark k"
