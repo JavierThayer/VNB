@@ -62,7 +62,7 @@
 (def-functoid 'SCALE-SET '(s2o_ s2a_ s2m_ s2w_ s2s_)
   '(CL2D-SET s2o_ s2a_ (SCALE-MEASURE s2o_ s2a_ s2m_ s2w_ s2s_)))
 (notation! 'SCALE-SET 'kind 'functoid 'arity 5
-           'english "the functions square-integrable for $4^$5 $3 on $1" 'tex "H^{$5}")
+           'english "the functions square-integrable for $4^$5 $3 on $1" 'tex "\\mathcal{H}^{$5}")
 
 (def-functoid 'SCALE-CLASS '(s2o_ s2a_ s2m_ s2w_ s2s_ s2f_)
   '(CL2D-CLASS s2o_ s2a_ (SCALE-MEASURE s2o_ s2a_ s2m_ s2w_ s2s_) s2f_))

@@ -53,4 +53,4 @@
 (notation! 'SQN 'kind 'functoid 'arity 1
            'english "the sequences in $1"
            'noun "sequence in $1"
-           'tex "$1^{\\mathbb{N}}")
+           'tex "{$1}^{\\mathbb{N}}")

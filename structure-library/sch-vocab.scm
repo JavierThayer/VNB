@@ -47,7 +47,7 @@
               (IN (SCHWARTZ-SEMINORM n scha_ schb_ schf_) RR))))))))
 (notation! 'SCHWARTZ 'kind 'functoid 'arity 1
            'english "the Schwartz space of R^$1"
-           'tex "S(\\mathbb{R}^{$1})")   ; FNSPACE-2 (the user, 12-10 "bold S"): the carrier, plain
+           'tex "\\mathbf{S}(\\mathbb{R}^{$1})")   ; BOLDSPACE: the set; SCHWARTZ-SPACE prints alike
 
 (def-functoid 'SCHWARTZ-SPACE '(n)
   '(CC-FN-MODULE (FUN (INTERVAL 1 n) RR) (SCHWARTZ n)))

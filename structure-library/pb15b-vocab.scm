@@ -49,7 +49,8 @@
        (FORALL e8k_ (IMPLIES (IN e8k_ (INTERVAL 1 n))
          (HOLOMORPHIC-ON CC (CN-SLICE n e8f_ e8z_ e8k_))))))))
 (notation! 'CN-ENTIRE-FNS 'kind 'functoid 'arity 1
-           'english "the entire functions on C^$1 (continuous, holomorphic in each variable)")
+           'english "the entire functions on C^$1 (continuous, holomorphic in each variable)"
+           'tex "\\mathbf{H}(\\mathbb{C}^{$1})")
 
 (def-functoid 'CN-POLYDISK '(n r)
   '(SEP e8z_ (FUN (INTERVAL 1 n) CC)
@@ -67,7 +68,8 @@
 (def-functoid 'CN-ENTIRE-MODULE '(n)
   '(CC-FN-MODULE (FUN (INTERVAL 1 n) CC) (CN-ENTIRE-FNS n)))
 (notation! 'CN-ENTIRE-MODULE 'kind 'functoid 'arity 1
-           'english "the complex vector space of the entire functions on C^$1")
+           'english "the complex vector space of the entire functions on C^$1"
+           'tex "\\mathbf{H}(\\mathbb{C}^{$1})")
 
 (def-functoid 'H2-NORMS '(n)
   '(VNB-LAMBDA e8r_ (SEP e8s_ RR (< 0 e8s_)) (VNB-LAMBDA e8f_ (CN-ENTIRE-FNS n) (H2-NORM n e8r_ e8f_))))
@@ -83,4 +85,4 @@
   '(SEMINORM-TOP (CN-ENTIRE-MODULE n) (SEP e8s_ RR (< 0 e8s_)) (H2-NORMS n)))
 (notation! 'H2-LOC 'kind 'functoid 'arity 1
            'english "the entire functions on C^$1 with the topology of the L^2 norms over polydisks"
-           'tex "H^2_{\\mathrm{loc}}(\\mathbb{C}^{$1})")
+           'tex "\\mathbf{H}^2_{\\mathrm{loc}}(\\mathbb{C}^{$1})")

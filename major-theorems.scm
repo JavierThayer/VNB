@@ -170,7 +170,9 @@
     ("construction-of-measures" . "Construction of measures (Thayer, notes)")
     ("functional-analysis" . "Functional analysis (Thayer, Analise Funcional e Teoria Espectral; Riesz-Markov from notes-63)")
     ("topological-vector-spaces" . "Topological vector spaces (Thayer, notes)")
-    ("banach-algebras" . "Banach algebras and applications (Thayer, notes), chapters 1-6")))
+    ("banach-algebras" . "Banach algebras and applications (Thayer, notes), chapters 1-6")
+    ("rkhs" . "Reproducing kernel Hilbert spaces (Thayer, notes)")
+    ("finite-fields" . "Finite fields (Thayer, notes), chapter 2")))
 
 (define (mt--doc-title doc)
   (let ((hit (assoc doc *mt-doc-titles*)))

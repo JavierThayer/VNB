@@ -80,7 +80,7 @@
 (notation! 'GEN-FUNCTIONS 'kind 'functoid 'arity 2
            'english "the generalized functions on the open set $2 of R^$1"
            'noun "E($2)"
-           'tex "E($2)")   ; FNSPACE-2: the carrier; GEN-MODULE is \mathbf{E}
+           'tex "\\mathbf{E}($2)")   ; BOLDSPACE: the set; GEN-MODULE, the structure, prints alike
 
 (def-functoid 'GEN-MODULE '(n u)
   '(CC-FN-MODULE (TEST-FNS n u) (GEN-FUNCTIONS n u)))

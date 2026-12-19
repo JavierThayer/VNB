@@ -18,4 +18,4 @@
 (notation! 'TEST-FNS-RN 'kind 'functoid 'arity 2
            'english "the test functions on the open set $2 of R^$1, extended by zero to R^$1"
            'noun "C_0^infty($2)"
-           'tex "\\widetilde{C}_{c}^{\\infty}($2)")   ; FNSPACE-2: TEST-FNS's letter, the tilde of extension by zero
+           'tex "\\widetilde{\\mathbf{C}}_{c}^{\\infty}($2)")   ; FNSPACE-2: TEST-FNS's letter, the tilde of extension by zero

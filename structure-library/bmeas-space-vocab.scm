@@ -11,7 +11,7 @@
 ;;;                            f |-> sup |f|.  A COMPLEX-BANACH-SPACE when ca is a sigma-algebra on omega
 ;;;                            (bmeas-space-is-banach).  Its carrier VEC is BMEAS(omega, ca).
 ;;;
-;;; NOTATION (FNSPACE): the structure prints \mathbf{M}^b(X), its carrier BMEAS(X, A) plain M^b(X); the
+;;; NOTATION (FNSPACE): the structure and its set BMEAS(X, A) both print \mathbf{M}^b(X) (BOLDSPACE, 2026-12-15); the
 ;;; sigma-algebra stays hidden in print.  MEAS-ALGEBRA(omega, ca) (ba-spec-vocab.scm), the C*-algebra
 ;;; 10-tuple on the same carrier, also prints \mathbf{M}^b(X): the two are one object of the notes seen
 ;;; as a Banach space and as a C*-algebra; no stored statement names both.

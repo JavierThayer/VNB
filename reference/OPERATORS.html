@@ -77,7 +77,7 @@
 <p>The VNB universe has SETS (the elements of <code>SET</code>), CLASSES, and further entities about which VNB makes no commitment.  A term-forming operator is classified by WHAT IT DENOTES:</p>
 <ul><li>A <strong>function</strong> denotes an element of a set: specifically a set-function, an element of some <code>FUN(A, B)</code> with <code>A</code>,<code>B</code> sets.  This class is DERIVED, not listed: a head appears here exactly when some installed formula states <code>head in FUN(...)</code>, and the entry names that statement.  Being <em>applicable</em> is not the criterion and never was — <a class="x" href="THEOREMS.html#t-app-graph"><code>app-graph</code></a> makes <code>f(x)</code> a well-formed term for any <code>f</code> at all, defined or not.  <code>vnb-lambda</code> is the binder that constructs a set-function.</li><li>A <strong>syntax</strong> head forms terms and denotes NOTHING itself.  <code>+</code> is not an object of the theory: there is no <code>+ in SET</code> to be had, and <code>x + y + z</code> is the flat node <code>(+ x y z)</code>, so the head is not even of fixed arity (<a class="x" href="THEOREMS.html#t-plus-3-notation"><code>plus-3-notation</code></a> to <a class="x" href="THEOREMS.html#t-plus-5-notation"><code>plus-5-notation</code></a> group the 3-, 4- and 5-ary forms).  When a binary addition must be NAMED as an object, that object is <code>binplus</code>, tied to the syntax by <code>x + y == binplus(x, y)</code>.  The theory characterizes the APPLICATIONS of these heads by axiom and says nothing about the heads.</li><li>A <strong>functoid</strong> denotes something that is not required to be an element of <code>SET</code>.  This is a large, somewhat amorphous category: the kernel set- and tuple-builders (<code>union</code>, <code>sep</code>, <code>power</code>, <code>fun</code>, <code>image</code>, …) whose arguments range over a proper class; every library constructor (<a class="x" href="DEFINITIONS.html#d-matmul"><code>matmul</code></a>, <a class="x" href="DEFINITIONS.html#d-mat-ring"><code>mat-ring</code></a>, the structure accessors, …); and the recursively-defined ones.  Some functoids can be regarded as functions, but a functoid is not required to be one.  <code>lambdoid</code> is the binder that constructs a functoid — the class-domain sibling of <code>vnb-lambda</code>.  Application is implicit: writing <code>f(args)</code> denotes <code>apply-functoid(f, args)</code> when <code>f</code> is a functoid and <code>apply-function(f, args)</code> when <code>f</code> is a function — these two application operators are never written by hand.  Whether an operator is a kernel primitive or a library definition is a matter of ORIGIN, recorded as metadata; it is not a VNB distinction and carries no semantic weight.  A kernel set-former is a functoid exactly as a library constructor is.</li><li>A <strong>predicate</strong> is an operator whose application to argument terms is a proposition — an entity whose value is either true or false.  The proposition and its truth value are two separate things in the mathematical universe: a predicate applied to terms always denotes a proposition, but the truth value of that proposition may not be known.</li></ul>
 <p>Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An <strong>undeclared</strong> head is a defect.</p>
-<p>2713 operators: 3 functions, 11 syntax, 1650 functoids, 1044 predicates, 5 undeclared.</p>
+<p>2797 operators: 3 functions, 11 syntax, 1710 functoids, 1068 predicates, 5 undeclared.</p>
 <p>&gt; <strong>⚠ Undeclared heads (mushrooms):</strong> <code>^</code> <code>cos</code> <code>delete-at</code> <code>exp</code> <code>sin</code> — registered and usable but backed by no def or axiom.</p>
 <h3 id="OPERATORS__functions-3">Functions  (3)</h3>
 <p>A head is listed here exactly when the theory STATES that it is an element of a <code>FUN</code> set; the statement is named.  Nothing is claimed on a head&#x27;s behalf: this section was a hand-typed list until 2026-08-31, and every one of the fifteen heads on it (<code>+ - * recip abs exp sin cos sqrt</code> …) turned out to have no such statement anywhere in the theory.</p>
@@ -95,7 +95,7 @@
 <h4 id="OPERATORS__recip-syntax-the-head-denotes-nothing"><code>recip</code>  — syntax: the head denotes nothing</h4>
 <h4 id="OPERATORS__rpow-syntax-the-head-denotes-nothing"><code>rpow</code>  — syntax: the head denotes nothing</h4>
 <h4 id="OPERATORS__succ-syntax-the-head-denotes-nothing"><code>succ</code>  — syntax: the head denotes nothing</h4>
-<h3 id="OPERATORS__functoids-1650">Functoids  (1650)</h3>
+<h3 id="OPERATORS__functoids-1710">Functoids  (1710)</h3>
 <p>Term-valued operators that do NOT denote an element of <code>SET</code> — the big amorphous category.  Sub-labelled by how each is declared (<code>kernel term-former</code>; <code>def-functoid</code> body; <code>def-by-nn-recursion</code>; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  <code>def-functor</code> bridges live in <code>STRUCTURE-INDEX.md</code>; <code>lambdoid</code> (the functoid binder) is a parser-level form, not a registered head.</p>
 <h4 id="OPERATORS__/-characterized-by-axiom-s"><code>/</code>  — characterized by axiom(s)</h4>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-amgm-2-sqrt"><code>amgm-2-sqrt</code></a> <a class="x" href="THEOREMS.html#t-basel-sum"><code>basel-sum</code></a> <a class="x" href="THEOREMS.html#t-basel-sum-laurent"><code>basel-sum-laurent</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-le-arg"><code>bdd-fn-le-arg</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-lt-one"><code>bdd-fn-lt-one</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-mono"><code>bdd-fn-mono</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-nonneg"><code>bdd-fn-nonneg</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-subadd"><code>bdd-fn-subadd</code></a></p>
@@ -714,6 +714,9 @@
 <h4 id="OPERATORS__ck-fns-recursively-defined-def-by-nn-recursion"><a class="x" href="DEFINITIONS.html#d-ck-fns"><code>ck-fns</code></a>  — recursively defined (def-by-nn-recursion)</h4>
 <p>&gt; _Reads as:_  ck-fns()</p>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-ck-fns-zero"><code>ck-fns-zero</code></a> <a class="x" href="THEOREMS.html#t-ck-fns-succ"><code>ck-fns-succ</code></a></p>
+<h4 id="OPERATORS__ck-loc-seminorms-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-ck-loc-seminorms"><code>ck-loc-seminorms</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the seminorms q_f(g) = ||f g|| of C^p(u), f a test function on u, the norm that of the derivatives up to order p on R^n</p>
+<pre>ck-loc-seminorms(n, u, p) := vnb-lambda(clsf_, test-fns(n, u), vnb-lambda(clsg_, ck-fns(n, u, p), cbk-norm(n, p, fn-mul-ext(n, u, clsf_, clsg_))))</pre>
 <h4 id="OPERATORS__ck-norm-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-ck-norm"><code>ck-norm</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the supremum norm of ckf_ on cks_</p>
 <pre>ck-norm(cks_, ckf_) := esup(image(vnb-lambda(ckp_, pts(cks_), abs(ckf_(ckp_))), pts(cks_)))</pre>
@@ -795,6 +798,21 @@
 <p>Declared by: <a class="x" href="THEOREMS.html#t-closed-intervals-def"><code>closed-intervals-def</code></a></p>
 <h4 id="OPERATORS__closure-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-closure"><code>closure</code></a>  — def-functoid · set-valued</h4>
 <pre>closure(s, a) := {x in pts(s): forall([u], u in power(pts(s)) and is-open(s, u) and x in u implies forsome([y in u], y in a))}</pre>
+<h4 id="OPERATORS__clp-class-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-clp-class"><code>clp-class</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the class of lpvf_ in complex L^lpvp_ of mu</p>
+<pre>clp-class(omega, ca, mu, lpvp_, lpvf_) := lp-class(omega, ca, mu, lpvp_, cc-normed-field, lpvf_)</pre>
+<h4 id="OPERATORS__clp-functions-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-clp-functions"><code>clp-functions</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the measurable complex functions on omega with finite L^lpvp_ norm with respect to mu</p>
+<pre>clp-functions(omega, ca, mu, lpvp_) := lp-functions(omega, ca, mu, lpvp_, cc-normed-field)</pre>
+<h4 id="OPERATORS__clp-quotient-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-clp-quotient"><code>clp-quotient</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the classes modulo equality almost everywhere of the complex functions on omega with finite L^lpvp_ norm</p>
+<pre>clp-quotient(omega, ca, mu, lpvp_) := lp-quotient(omega, ca, mu, lpvp_, cc-normed-field)</pre>
+<h4 id="OPERATORS__clp-seminormed-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-clp-seminormed"><code>clp-seminormed</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the seminormed space of the measurable complex functions on omega with finite L^lpvp_ norm with respect to mu</p>
+<pre>clp-seminormed(omega, ca, mu, lpvp_) := lp-seminormed(omega, ca, mu, lpvp_, cc-normed-field)</pre>
+<h4 id="OPERATORS__clp-space-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-clp-space"><code>clp-space</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the complex Banach space L^lpvp_ of mu on omega</p>
+<pre>clp-space(omega, ca, mu, lpvp_) := lp-space(omega, ca, mu, lpvp_, cc-normed-field)</pre>
 <h4 id="OPERATORS__clt-characterized-by-axioms-def-constant"><a class="x" href="DEFINITIONS.html#d-clt"><code>clt</code></a>  — characterized by axioms (def-constant)</h4>
 <p>&gt; _Reads as:_  the locally closed well-formed terms</p>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-clt-def"><code>clt-def</code></a></p>
@@ -1211,6 +1229,9 @@
 <p>&gt; _Reads as:_  the distance function of s</p>
 <h4 id="OPERATORS__dist-seq-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-dist-seq"><code>dist-seq</code></a>  — def-functoid · function-valued</h4>
 <pre>dist-seq(m, f, g) := vnb-lambda(n, nn, (dist(m))(f(n), g(n)))</pre>
+<h4 id="OPERATORS__distributions-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-distributions"><code>distributions</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the distributions on the open set u of R^n: the generalized functions w such that f w is in some H^s(R^n), for every test function f on u</p>
+<pre>distributions(n, u) := {edsw_ in gen-functions(n, u): forall([edsf_ in test-fns(n, u)], forsome([edss_ in rr], gen-mul-ext(n, u, edsf_, edsw_) in sobolev-h(n, edss_)))}</pre>
 <h4 id="OPERATORS__dists-structure-accessor-element-slot-value"><code>dists</code>  — structure accessor · element (slot value)</h4>
 <p>&gt; _Reads as:_  the pseudometric family of s</p>
 <h4 id="OPERATORS__div-deg-recursively-defined-def-by-nn-recursion"><a class="x" href="DEFINITIONS.html#d-div-deg"><code>div-deg</code></a>  — recursively defined (def-by-nn-recursion)</h4>
@@ -1621,6 +1642,9 @@
 <h4 id="OPERATORS__fin-subsets-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-fin-subsets"><code>fin-subsets</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the finite subsets of a_</p>
 <pre>fin-subsets(a_) := {t_ in power(a_): card(t_) in nn}</pre>
+<h4 id="OPERATORS__finite-measure-sets-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-finite-measure-sets"><code>finite-measure-sets</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the sets of ca of finite measure mu</p>
+<pre>finite-measure-sets(omega, ca, mu) := {fme_ in ca: mu(fme_) in rr}</pre>
 <h4 id="OPERATORS__finite-rank-ops-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-finite-rank-ops"><code>finite-rank-ops</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the finite-rank operators from kqv_ to kqw_</p>
 <pre>finite-rank-ops(kqv_, kqw_) := {kqt_ in bounded-ops(kqv_, kqw_): is-finite-rank-op(kqv_, kqw_, kqt_)}</pre>
@@ -1641,6 +1665,9 @@
 <h4 id="OPERATORS__flat-exp-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-flat-exp"><code>flat-exp</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the flat function t |-&gt; t^(-j) exp(-1/t) (0 for t &lt;= 0)</p>
 <pre>flat-exp(j) := vnb-lambda(fbut_, rr, if(0 &lt; fbut_, recip-star(fbut_) ^ j * r-exp(-recip-star(fbut_)), 0))</pre>
+<h4 id="OPERATORS__fn-mul-ext-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-fn-mul-ext"><code>fn-mul-ext</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the extension by zero of the product f g from u to R^n</p>
+<pre>fn-mul-ext(n, u, f, g) := zero-extend(u, fun(interval(1, n), rr), vnb-lambda(cply_, u, f(cply_) * g(cply_)))</pre>
 <h4 id="OPERATORS__fn-of-d-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-fn-of-d"><code>fn-of-d</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the operator f(D) on L^2(R^n), conjugate of M(f) by the Fourier-Plancherel unitary r</p>
 <pre>fn-of-d(n, r, f) := unitary-conj-graph(l2-omega(n, fun(interval(1, n), rr)), r, mult-graph(fun(interval(1, n), rr), borel-sets(rn-ms(n)), leb-on(n, fun(interval(1, n), rr)), f))</pre>
@@ -1730,6 +1757,15 @@
 <h4 id="OPERATORS__fv-stage-recursively-defined-def-by-nn-recursion"><a class="x" href="DEFINITIONS.html#d-fv-stage"><code>fv-stage</code></a>  — recursively defined (def-by-nn-recursion)</h4>
 <p>&gt; _Reads as:_  fv-stage()</p>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-fv-stage-zero"><code>fv-stage-zero</code></a> <a class="x" href="THEOREMS.html#t-fv-stage-succ"><code>fv-stage-succ</code></a></p>
+<h4 id="OPERATORS__galois-auts-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-galois-auts"><code>galois-auts</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the set of automorphisms of e that fix every element of s</p>
+<pre>galois-auts(e, s) := {f_ in fun(carr(e), carr(e)): is-iso-ring(e, e, f_) and forall([x_ in s], f_(x_) = x_)}</pre>
+<h4 id="OPERATORS__galois-group-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-galois-group"><code>galois-group</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the group of automorphisms of e that fix every element of s</p>
+<pre>galois-group(e, s) := [galois-auts(e, s), vnb-lambda([f_, g_], cartesian(galois-auts(e, s), galois-auts(e, s)), vnb-lambda(x_, carr(e), f_(g_(x_)))), vnb-lambda(x_, carr(e), x_), vnb-lambda(f_, galois-auts(e, s), inverse-bij(f_, carr(e), carr(e)))]</pre>
+<h4 id="OPERATORS__galois-orbit-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-galois-orbit"><code>galois-orbit</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the orbit of a under the automorphisms of e that fix every element of s</p>
+<pre>galois-orbit(e, s, a) := {y_ in carr(e): forsome([f_ in galois-auts(e, s)], y_ = f_(a))}</pre>
 <h4 id="OPERATORS__gamma-ext-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-gamma-ext"><code>gamma-ext</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the analytic continuation of the Gamma function at gez_</p>
 <pre>gamma-ext(gez_) := gamma-function(gez_ + choice({gek_ in nn: 0 &lt; real-part(gez_) + gek_})) * recip(poch(gez_, choice({gek_ in nn: 0 &lt; real-part(gez_) + gek_})))</pre>
@@ -1794,6 +1830,9 @@
 <h4 id="OPERATORS__gen-mul-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-gen-mul"><code>gen-mul</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the product of the smooth function smva_ and the generalized function smvw_ on smvu_ in R^smvn_</p>
 <pre>gen-mul(smvn_, smvu_, smva_, smvw_) := vnb-lambda(smvp_, test-fns(smvn_, smvu_), smvw_(vnb-lambda(smvy_, smvu_, conjugate(smva_(smvy_)) * smvp_(smvy_))))</pre>
+<h4 id="OPERATORS__gen-mul-ext-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-gen-mul-ext"><code>gen-mul-ext</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the extension by zero of f w from u to R^n</p>
+<pre>gen-mul-ext(n, u, f, w) := vnb-lambda(slvp_, test-fns(n, fun(interval(1, n), rr)), w(vnb-lambda(slvy_, u, conjugate(f(slvy_)) * slvp_(slvy_))))</pre>
 <h4 id="OPERATORS__gen-restrict-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-gen-restrict"><code>gen-restrict</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the restriction of the generalized function w on u to the open set u1</p>
 <pre>gen-restrict(n, u, u1, w) := vnb-lambda(gfgp_, test-fns(n, u1), w(zero-extend(u1, u, gfgp_)))</pre>
@@ -1854,6 +1893,9 @@
 <h4 id="OPERATORS__graph-adjoint-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-graph-adjoint"><code>graph-adjoint</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the adjoint of the graph ubg_</p>
 <pre>graph-adjoint(ubv_, ubg_) := {ubp_ in cartesian(vec(ubv_), vec(ubv_)): forall([ubq_ in ubg_], (ip(ubv_))(nth(1, ubq_), nth(2, ubp_)) = (ip(ubv_))(nth(2, ubq_), nth(1, ubp_)))}</pre>
+<h4 id="OPERATORS__graph-bound-set-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-graph-bound-set"><code>graph-bound-set</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the set of relative bounds of krb_ with respect to krg_</p>
+<pre>graph-bound-set(krv_, krg_, krb_) := {kral_ in rr: forsome([krbe_], is-graph-bound(krv_, krg_, krb_, kral_, krbe_))}</pre>
 <h4 id="OPERATORS__graph-closure-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-graph-closure"><code>graph-closure</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the closure of the graph ubg_</p>
 <pre>graph-closure(ubv_, ubg_) := closure(ip-metric-space(hsum(ubv_, ubv_)), ubg_)</pre>
@@ -1878,12 +1920,18 @@
 <h4 id="OPERATORS__graph-of-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-graph-of"><code>graph-of</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the graph of gff_ from gfx_ to gfy_</p>
 <pre>graph-of(gfx_, gfy_, gff_) := {grp_ in cartesian(gfx_, gfy_): gff_(nth(1, grp_)) = nth(2, grp_)}</pre>
+<h4 id="OPERATORS__graph-plus-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-graph-plus"><code>graph-plus</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the graph of krg_ + krb_</p>
+<pre>graph-plus(krv_, krg_, krb_) := {krp_ in cartesian(vec(krv_), vec(krv_)): forsome([krz_ in vec(krv_)], [nth(1, krp_), krz_] in krg_ and nth(2, krp_) = (vadd(krv_))(krz_, krb_(nth(1, krp_))))}</pre>
 <h4 id="OPERATORS__graph-ran-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-graph-ran"><code>graph-ran</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the range of the graph ubg_</p>
 <pre>graph-ran(ubv_, ubg_) := {uby_ in vec(ubv_): forsome([ubx_ in vec(ubv_)], [ubx_, uby_] in ubg_)}</pre>
 <h4 id="OPERATORS__graph-ran-shift-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-graph-ran-shift"><code>graph-ran-shift</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the range of the graph zdg_ plus zdl_</p>
 <pre>graph-ran-shift(zdv_, zdg_, zdl_) := {zdy_ in vec(zdv_): forsome([zda_ in vec(zdv_), zdb_ in vec(zdv_)], [zda_, zdb_] in zdg_ and zdy_ = (vadd(zdv_))(zdb_, (act(zdv_))(zdl_, zda_)))}</pre>
+<h4 id="OPERATORS__graph-rel-bound-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-graph-rel-bound"><code>graph-rel-bound</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the relative bound of krb_ with respect to krg_</p>
+<pre>graph-rel-bound(krv_, krg_, krb_) := inf(graph-bound-set(krv_, krg_, krb_))</pre>
 <h4 id="OPERATORS__graph-resolvent-set-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-graph-resolvent-set"><code>graph-resolvent-set</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the resolvent set of the graph g</p>
 <pre>graph-resolvent-set(v, g) := {cqml_ in cc: forsome([cqms_ in bounded-ops(v, v)], forall([cqmx_ in vec(v)], [cqms_(cqmx_), (vadd(v))(cqmx_, (act(v))(cqml_, cqms_(cqmx_)))] in g) and forall([cqmq_ in g], cqms_((vadd(v))(nth(2, cqmq_), (vneg(v))((act(v))(cqml_, nth(1, cqmq_))))) = nth(1, cqmq_)))}</pre>
@@ -2374,6 +2422,12 @@
 <h4 id="OPERATORS__ip-normed-ag-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-ip-normed-ag"><code>ip-normed-ag</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  the additive group of v under the induced norm</p>
 <pre>ip-normed-ag(v) := [vec(v), vadd(v), vzero(v), vneg(v), vnb-lambda(x_, vec(v), ip-norm(v, x_))]</pre>
+<h4 id="OPERATORS__irreducible-count-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-irreducible-count"><code>irreducible-count</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the number of monic irreducible polynomials of degree d over k</p>
+<pre>irreducible-count(k, d) := card(irreducible-polys(k, d))</pre>
+<h4 id="OPERATORS__irreducible-polys-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-irreducible-polys"><code>irreducible-polys</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the set of monic irreducible polynomials of degree d over k</p>
+<pre>irreducible-polys(k, d) := {u_ in carr(poly(k)): is-monic(k, u_) and is-prime-element(poly(k), u_) and deg(k, u_) = d}</pre>
 <h4 id="OPERATORS__irreducible-subspaces-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-irreducible-subspaces"><code>irreducible-subspaces</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the irreducible invariant subspaces for cgrp_ with character cgrf_</p>
 <pre>irreducible-subspaces(cgrg_, cgrv_, cgrp_, cgrf_) := {cgrk_ in power(vec(cgrv_)): urep-invariant(cgrg_, cgrv_, cgrp_, cgrk_) and not(vec(sub-cips(cgrv_, cgrk_)) = {vzero(sub-cips(cgrv_, cgrk_))}) and forall([cgrj_ in power(vec(sub-cips(cgrv_, cgrk_)))], urep-invariant(cgrg_, sub-cips(cgrv_, cgrk_), urep-restrict(cgrg_, cgrv_, cgrp_, cgrk_), cgrj_) implies cgrj_ = {vzero(sub-cips(cgrv_, cgrk_))} or cgrj_ = vec(sub-cips(cgrv_, cgrk_))) and urep-char(cgrg_, sub-cips(cgrv_, cgrk_), urep-restrict(cgrg_, cgrv_, cgrp_, cgrk_)) = cgrf_}</pre>
@@ -2470,6 +2524,9 @@
 <h4 id="OPERATORS__l2-ip-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-l2-ip"><code>l2-ip</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the inner product of l2(ix)</p>
 <pre>l2-ip(ix) := vnb-lambda([l2a_, l2b_], cartesian(l2-families(ix), l2-families(ix)), cc-family-sum(vnb-lambda(l2k_, ix, l2a_(l2k_) * conjugate(l2b_(l2k_)))))</pre>
+<h4 id="OPERATORS__l2-linf-fns-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-l2-linf-fns"><code>l2-linf-fns</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the sums of a square-integrable and an essentially bounded function on slo_ with respect to slm_</p>
+<pre>l2-linf-fns(slo_, sla_, slm_) := {slf_ in fun(slo_, cc): forsome([slg_ in cl2d-set(slo_, sla_, slm_), slh_ in linf-fns(slo_, sla_, slm_)], forall([slx_ in slo_], slf_(slx_) = slg_(slx_) + slh_(slx_)))}</pre>
 <h4 id="OPERATORS__l2-omega-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-l2-omega"><code>l2-omega</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the complex Hilbert space L^2 of the open set u of R^n</p>
 <pre>l2-omega(n, u) := cl2d-hilbert(fun(interval(1, n), rr), borel-sets(rn-ms(n)), leb-on(n, u))</pre>
@@ -2658,6 +2715,9 @@
 <h4 id="OPERATORS__line-through-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-line-through"><code>line-through</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the line through a and b in g</p>
 <pre>line-through(g, a, b) := {ltx_ in pts(g): ltx_ = a or ltx_ = b or is-collinear(g, a, b, ltx_)}</pre>
+<h4 id="OPERATORS__linf-fns-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-linf-fns"><code>linf-fns</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the essentially bounded measurable complex functions on slo_ with respect to slm_</p>
+<pre>linf-fns(slo_, sla_, slm_) := {slh_ in fun(slo_, cc): is-complex-measurable-fn(slo_, sla_, slh_) and forsome([slk_ in rr], 0 &lt;= slk_ and is-null-set(slo_, sla_, slm_, {slx_ in slo_: slk_ &lt; magnitude(slh_(slx_))}))}</pre>
 <h4 id="OPERATORS__linf-norm-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-linf-norm"><code>linf-norm</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the essential supremum norm of f over omega with respect to mu</p>
 <pre>linf-norm(omega, ca, mu, f) := einf({lim_ in rr-pos-star: mu({lix_ in omega: lim_ &lt; abs(f(lix_))}) = 0})</pre>
@@ -2668,15 +2728,42 @@
 <h4 id="OPERATORS__log-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-log"><code>log</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the logarithm of x_</p>
 <pre>log(x_) := c-int-or(vnb-lambda(z_, rr, recip-star(z_)), 1, x_)</pre>
+<h4 id="OPERATORS__lp-ae-setoid-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-lp-ae-setoid"><code>lp-ae-setoid</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the functions of finite L^lpvp_ norm from omega to lpvk_ under equality almost everywhere with respect to mu</p>
+<pre>lp-ae-setoid(omega, ca, mu, lpvp_, lpvk_) := ae-setoid(omega, ca, mu, lp-functions(omega, ca, mu, lpvp_, lpvk_))</pre>
+<h4 id="OPERATORS__lp-class-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-lp-class"><code>lp-class</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the class of lpvf_ in L^lpvp_ of mu with values in lpvk_</p>
+<pre>lp-class(omega, ca, mu, lpvp_, lpvk_, lpvf_) := class(lp-ae-setoid(omega, ca, mu, lpvp_, lpvk_), lpvf_)</pre>
 <h4 id="OPERATORS__lp-fns-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-lp-fns"><code>lp-fns</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the complex functions of finite p-norm on the open set u of R^n</p>
 <pre>lp-fns(n, u, p) := {dovf_ in fun(u, cc): is-complex-measurable-fn(fun(interval(1, n), rr), borel-sets(rn-ms(n)), zero-extend(u, fun(interval(1, n), rr), dovf_)) and ep-norm(fun(interval(1, n), rr), borel-sets(rn-ms(n)), leb(n), p, vnb-lambda(dovx_, fun(interval(1, n), rr), magnitude(if(dovx_ in u, dovf_(dovx_), 0)))) in rr}</pre>
+<h4 id="OPERATORS__lp-functions-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-lp-functions"><code>lp-functions</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the measurable functions from omega to lpvk_ with finite L^lpvp_ norm with respect to mu</p>
+<pre>lp-functions(omega, ca, mu, lpvp_, lpvk_) := {lpvf_ in fun(omega, carr(lpvk_)): is-complex-measurable-fn(omega, ca, lpvf_) and lp-mag-norm(omega, ca, mu, lpvp_, lpvf_) in rr}</pre>
 <h4 id="OPERATORS__lp-loc-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-lp-loc"><code>lp-loc</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the locally p-integrable complex functions on the open set u of R^n</p>
 <pre>lp-loc(n, u, p) := {gfgf_ in fun(u, cc): is-complex-measurable-fn(fun(interval(1, n), rr), borel-sets(rn-ms(n)), zero-extend(u, fun(interval(1, n), rr), gfgf_)) and forall([gfgk_ in power(u)], is-compact(subspace-ms(nvs-metric-space(rn(n)), gfgk_)) implies ep-norm(fun(interval(1, n), rr), borel-sets(rn-ms(n)), leb(n), p, vnb-lambda(gfgx_, fun(interval(1, n), rr), magnitude(if(gfgx_ in gfgk_, gfgf_(gfgx_), 0)))) in rr)}</pre>
+<h4 id="OPERATORS__lp-mag-norm-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-lp-mag-norm"><code>lp-mag-norm</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the L^lpvp_ norm of lpvf_ over omega with respect to mu</p>
+<pre>lp-mag-norm(omega, ca, mu, lpvp_, lpvf_) := if(lpvp_ = pos-inf, linf-norm(omega, ca, mu, vnb-lambda(lpvx_, omega, magnitude(lpvf_(lpvx_)))), ep-norm(omega, ca, mu, lpvp_, vnb-lambda(lpvx_, omega, magnitude(lpvf_(lpvx_)))))</pre>
+<h4 id="OPERATORS__lp-module-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-lp-module"><code>lp-module</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the vector space of the measurable functions from omega to lpvk_ with finite L^lpvp_ norm</p>
+<pre>lp-module(omega, ca, mu, lpvp_, lpvk_) := [normed-field-as-commutative-ring(lpvk_), lp-functions(omega, ca, mu, lpvp_, lpvk_), vnb-lambda([lpvf_, lpvg_], cartesian(lp-functions(omega, ca, mu, lpvp_, lpvk_), lp-functions(omega, ca, mu, lpvp_, lpvk_)), vnb-lambda(lpvx_, omega, lpvf_(lpvx_) + lpvg_(lpvx_))), vnb-lambda(lpvx_, omega, 0), vnb-lambda(lpvf_, lp-functions(omega, ca, mu, lpvp_, lpvk_), vnb-lambda(lpvx_, omega, -lpvf_(lpvx_))), vnb-lambda([lpvc_, lpvf_], cartesian(carr(lpvk_), lp-functions(omega, ca, mu, lpvp_, lpvk_)), vnb-lambda(lpvx_, omega, lpvc_ * lpvf_(lpvx_)))]</pre>
 <h4 id="OPERATORS__lp-norm-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-lp-norm"><code>lp-norm</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the L^lpp_ seminorm of lpf_ over omega with respect to mu</p>
 <pre>lp-norm(omega, ca, mu, lpp_, lpf_) := ep-norm(omega, ca, mu, lpp_, abs-fn(omega, lpf_))</pre>
+<h4 id="OPERATORS__lp-quotient-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-lp-quotient"><code>lp-quotient</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the classes modulo equality almost everywhere of the functions from omega to lpvk_ with finite L^lpvp_ norm</p>
+<pre>lp-quotient(omega, ca, mu, lpvp_, lpvk_) := quotient(lp-ae-setoid(omega, ca, mu, lpvp_, lpvk_))</pre>
+<h4 id="OPERATORS__lp-seminorm-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-lp-seminorm"><code>lp-seminorm</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the L^lpvp_ seminorm on the functions from omega to lpvk_ with respect to mu</p>
+<pre>lp-seminorm(omega, ca, mu, lpvp_, lpvk_) := vnb-lambda(lpvf_, lp-functions(omega, ca, mu, lpvp_, lpvk_), lp-mag-norm(omega, ca, mu, lpvp_, lpvf_))</pre>
+<h4 id="OPERATORS__lp-seminormed-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-lp-seminormed"><code>lp-seminormed</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the seminormed space of the measurable functions from omega to lpvk_ with finite L^lpvp_ norm with respect to mu</p>
+<pre>lp-seminormed(omega, ca, mu, lpvp_, lpvk_) := module-with-norm(lp-module(omega, ca, mu, lpvp_, lpvk_), lp-seminorm(omega, ca, mu, lpvp_, lpvk_))</pre>
+<h4 id="OPERATORS__lp-space-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-lp-space"><code>lp-space</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the Banach space L^lpvp_ of mu on omega with values in lpvk_</p>
+<pre>lp-space(omega, ca, mu, lpvp_, lpvk_) := seminorm-quotient(lp-module(omega, ca, mu, lpvp_, lpvk_), lp-seminorm(omega, ca, mu, lpvp_, lpvk_))</pre>
 <h4 id="OPERATORS__lst-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-lst"><code>lst</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  the list message of sml_</p>
 <pre>lst(sml_) := [1, sml_]</pre>
@@ -2774,6 +2861,9 @@
 <h4 id="OPERATORS__meas-vzero-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-meas-vzero"><code>meas-vzero</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the zero function on omega</p>
 <pre>meas-vzero(omega) := vnb-lambda(smp_, omega, 0)</pre>
+<h4 id="OPERATORS__measure-algebra-ms-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-measure-algebra-ms"><code>measure-algebra-ms</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the metric space of the sets of ca of finite measure modulo null sets, with the distance mu of the symmetric difference</p>
+<pre>measure-algebra-ms(omega, ca, mu) := metric-identification(sym-difference-pms(omega, ca, mu))</pre>
 <h4 id="OPERATORS__method-i-outer-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-method-i-outer"><code>method-i-outer</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the method I outer measure on omega of the pre-measure pm on cls</p>
 <pre>method-i-outer(omega, cls, pm) := vnb-lambda(cve_, power(omega), einf(cover-sums(omega, cls, pm, cve_)))</pre>
@@ -2798,6 +2888,9 @@
 <h4 id="OPERATORS__metric-group-seq-prod-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-metric-group-seq-prod"><code>metric-group-seq-prod</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the product of the sequence cgms_ of metric groups</p>
 <pre>metric-group-seq-prod(cgms_) := make-metric-group(product-metric(metric-group-ms-seq(cgms_)), group-seq-prod(cgms_))</pre>
+<h4 id="OPERATORS__metric-identification-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-metric-identification"><code>metric-identification</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the metric space of the classes of points of mip_ at distance 0</p>
+<pre>metric-identification(mip_) := [quotient(null-distance-setoid(mip_)), descend2(null-distance-setoid(mip_), dist(mip_))]</pre>
 <h4 id="OPERATORS__metric-top-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-metric-top"><code>metric-top</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  the metric topology of md</p>
 <pre>metric-top(md) := [pts(md), {u in power(pts(md)): is-open(md, u)}]</pre>
@@ -2871,6 +2964,9 @@
 <h4 id="OPERATORS__module-with-form-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-module-with-form"><code>module-with-form</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  ipfm_ with the inner product ipff_</p>
 <pre>module-with-form(ipfm_, ipff_) := [scal(ipfm_), vec(ipfm_), vadd(ipfm_), vzero(ipfm_), vneg(ipfm_), act(ipfm_), ipff_]</pre>
+<h4 id="OPERATORS__module-with-norm-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-module-with-norm"><code>module-with-norm</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  nsqm_ with the norm nsqf_</p>
+<pre>module-with-norm(nsqm_, nsqf_) := [scal(nsqm_), vec(nsqm_), vadd(nsqm_), vzero(nsqm_), vneg(nsqm_), act(nsqm_), nsqf_]</pre>
 <h4 id="OPERATORS__monalg-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-monalg"><code>monalg</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  the monoid algebra a[m]</p>
 <pre>monalg(a, m) := [finsupp(a, m), vnb-lambda([f, g], cartesian(finsupp(a, m), finsupp(a, m)), monalg-add(a, m, f, g)), vnb-lambda([f, g], cartesian(finsupp(a, m), finsupp(a, m)), monalg-mul(a, m, f, g)), vnb-lambda(f, finsupp(a, m), monalg-neg(a, m, f)), monalg-zero(a, m), monalg-one(a, m)]</pre>
@@ -2921,6 +3017,9 @@
 <pre>mu-pinf(prp_) := {mpz_ in cc: forsome([mpk_ in nn], mpz_ ^ prp_ ^ mpk_ = 1)}</pre>
 <h4 id="OPERATORS__mul-structure-accessor-element-slot-value"><code>mul</code>  — structure accessor · element (slot value)</h4>
 <p>&gt; _Reads as:_  the multiplication of s</p>
+<h4 id="OPERATORS__mul-group-on-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-mul-group-on"><code>mul-group-on</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the group t under the multiplication of r</p>
+<pre>mul-group-on(r, t) := [t, vnb-lambda([x_, y_], cartesian(t, t), (mul(r))(x_, y_)), one(r), vnb-lambda(x_, t, choice({y_ in t: (mul(r))(x_, y_) = one(r)}))]</pre>
 <h4 id="OPERATORS__mul-inv-structure-accessor-element-slot-value"><code>mul-inv</code>  — structure accessor · element (slot value)</h4>
 <p>&gt; _Reads as:_  the multiplicative inverse of s</p>
 <h4 id="OPERATORS__mult-graph-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-mult-graph"><code>mult-graph</code></a>  — def-functoid · set-valued</h4>
@@ -2932,6 +3031,9 @@
 <h4 id="OPERATORS__mult-op-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-mult-op"><code>mult-op</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  multiplication by x4xi_ in x4f_</p>
 <pre>mult-op(x4f_, x4xi_) := vnb-lambda(x4p_, carr(x4f_), (mul(x4f_))(x4xi_, x4p_))</pre>
+<h4 id="OPERATORS__mult-op-on-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-mult-op-on"><code>mult-op-on</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the operator of multiplication by slb_ on the domain sld_, in L^2 of slm_</p>
+<pre>mult-op-on(slo_, sla_, slm_, sld_, slb_) := vnb-lambda(slz_, sld_, cl2d-class(slo_, sla_, slm_, vnb-lambda(cqmx_, slo_, slb_(cqmx_) * (choice(slz_))(cqmx_))))</pre>
 <h4 id="OPERATORS__multi-index-monoid-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-multi-index-monoid"><code>multi-index-monoid</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  the additive monoid of multi-indices on x</p>
 <pre>multi-index-monoid(x) := [fun(x, nn), vnb-lambda([miu_, miv_], cartesian(fun(x, nn), fun(x, nn)), mi-add(x, miu_, miv_)), mi-zero(x)]</pre>
@@ -2947,6 +3049,12 @@
 <h4 id="OPERATORS__neg-lap-test-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-neg-lap-test"><code>neg-lap-test</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  minus the Laplacian of the test function sbla_ on R^sbln_</p>
 <pre>neg-lap-test(sbln_, sbla_) := vnb-lambda(sblb_, fun(interval(1, sbln_), rr), finsum(normed-ag-as-abelian-group(cc-nag), vnb-lambda(sblj_, interval(1, sbln_), -1 * (partial-d(sbln_, fun(interval(1, sbln_), rr), sblj_, partial-d(sbln_, fun(interval(1, sbln_), rr), sblj_, sbla_)))(sblb_)), interval(1, sbln_)))</pre>
+<h4 id="OPERATORS__neg-laplacian-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-neg-laplacian"><code>neg-laplacian</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the closure in L^2(R^n) of minus the Laplacian on the test functions</p>
+<pre>neg-laplacian(n) := graph-closure(cl2d-hilbert(fun(interval(1, n), rr), borel-sets(rn-ms(n)), leb(n)), neg-laplacian-test(n))</pre>
+<h4 id="OPERATORS__neg-laplacian-test-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-neg-laplacian-test"><code>neg-laplacian-test</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the graph of minus the Laplacian on the test functions of R^n</p>
+<pre>neg-laplacian-test(n) := test-graph(n, fun(interval(1, n), rr), vnb-lambda(c1cp_, test-fns(n, fun(interval(1, n), rr)), vnb-lambda(c1cy_, fun(interval(1, n), rr), finsum(normed-ag-as-abelian-group(cc-nag), vnb-lambda(fb3w_, interval(1, n), -1 * (partial-d(n, fun(interval(1, n), rr), fb3w_, partial-d(n, fun(interval(1, n), rr), fb3w_, c1cp_)))(c1cy_)), interval(1, n)))))</pre>
 <h4 id="OPERATORS__neg-part-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-neg-part"><code>neg-part</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the negative part of f on omega</p>
 <pre>neg-part(omega, f) := vnb-lambda(npx_, omega, if(0 &lt;= f(npx_), 0, -f(npx_)))</pre>
@@ -3024,6 +3132,9 @@
 <p>Declared by: <a class="x" href="THEOREMS.html#t-nth-deriv-on-zero"><code>nth-deriv-on-zero</code></a> <a class="x" href="THEOREMS.html#t-nth-deriv-on-succ"><code>nth-deriv-on-succ</code></a></p>
 <h4 id="OPERATORS__nth-deriv-v-recursively-defined-def-by-nn-recursion"><a class="x" href="DEFINITIONS.html#d-nth-deriv-v"><code>nth-deriv-v</code></a>  — recursively defined (def-by-nn-recursion)</h4>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-nth-deriv-v-zero"><code>nth-deriv-v-zero</code></a> <a class="x" href="THEOREMS.html#t-nth-deriv-v-succ"><code>nth-deriv-v-succ</code></a></p>
+<h4 id="OPERATORS__null-distance-setoid-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-null-distance-setoid"><code>null-distance-setoid</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the points of mip_, two points at distance 0 being equivalent</p>
+<pre>null-distance-setoid(mip_) := [pts(mip_), {miq_ in cartesian(pts(mip_), pts(mip_)): (dist(mip_))(nth(1, miq_), nth(2, miq_)) = 0}]</pre>
 <h4 id="OPERATORS__nv-ball-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-nv-ball"><code>nv-ball</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the elements of cwa_ of absolute value at most cwr_</p>
 <pre>nv-ball(cwk_, cwa_, cwr_) := {cwx_ in cwa_: (fnrm(cwk_))(cwx_) &lt;= cwr_}</pre>
@@ -3183,6 +3294,9 @@
 <h4 id="OPERATORS__ops-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-ops"><code>ops</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the operators p(gos-t_), p a polynomial</p>
 <pre>ops(gos-md_, gos-t_) := {gosf_ in fun(vec(gos-md_), vec(gos-md_)): forsome([gosp_ in carr(poly(scal(gos-md_)))], gosf_ = op-of(gos-md_, gos-t_, gosp_))}</pre>
+<h4 id="OPERATORS__orbit-polynomial-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-orbit-polynomial"><code>orbit-polynomial</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the product of the polynomials x - y over the orbit of a under the automorphisms of e that fix every element of s</p>
+<pre>orbit-polynomial(e, s, a) := prod-ring(poly(e), vnb-lambda(y_, carr(e), x-minus(e, y_)), galois-orbit(e, s, a))</pre>
 <h4 id="OPERATORS__ord-le-unknown-registry-kind"><code>ord-le</code>  — unknown registry kind</h4>
 <h4 id="OPERATORS__ord-segment-characterized-by-axiom-s"><code>ord-segment</code>  — characterized by axiom(s)</h4>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-finsum-ord-segment-partial-sum"><code>finsum-ord-segment-partial-sum</code></a> <a class="x" href="THEOREMS.html#t-ord-segment-insert"><code>ord-segment-insert</code></a> <a class="x" href="THEOREMS.html#t-ord-segment-is-set"><code>ord-segment-is-set</code></a> <a class="x" href="THEOREMS.html#t-ord-segment-membership"><code>ord-segment-membership</code></a> <a class="x" href="THEOREMS.html#t-ord-segment-nn-succ"><code>ord-segment-nn-succ</code></a> <a class="x" href="THEOREMS.html#t-ord-segment-pigeonhole-guarded"><code>ord-segment-pigeonhole-guarded</code></a> <a class="x" href="THEOREMS.html#t-ord-segment-self"><code>ord-segment-self</code></a> <a class="x" href="THEOREMS.html#t-ord-segment-succ"><code>ord-segment-succ</code></a></p>
@@ -3242,6 +3356,18 @@
 <h4 id="OPERATORS__poly-le-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-poly-le"><code>poly-le</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the polynomials over a of degree at most m</p>
 <pre>poly-le(a, m) := {gpl_ in carr(poly(a)): deg-bound(a, gpl_, m)}</pre>
+<h4 id="OPERATORS__poly-map-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-poly-map"><code>poly-map</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the polynomial p with h applied to its coefficients</p>
+<pre>poly-map(h, p) := vnb-lambda(k_, nn, h(p(k_)))</pre>
+<h4 id="OPERATORS__poly-mod-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-poly-mod"><code>poly-mod</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the quotient of the polynomial ring over k by the ideal generated by f</p>
+<pre>poly-mod(k, f) := ringoid-quotient-ring(poly-mod-ringoid(k, f))</pre>
+<h4 id="OPERATORS__poly-mod-class-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-poly-mod-class"><code>poly-mod-class</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the class of p in the quotient of the polynomial ring over k by the ideal generated by f</p>
+<pre>poly-mod-class(k, f, p) := class(ringoid-setoid(poly-mod-ringoid(k, f)), p)</pre>
+<h4 id="OPERATORS__poly-mod-ringoid-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-poly-mod-ringoid"><code>poly-mod-ringoid</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the polynomial ring over k with the ideal generated by f</p>
+<pre>poly-mod-ringoid(k, f) := [carr(poly(k)), add(poly(k)), mul(poly(k)), neg(poly(k)), zero(poly(k)), one(poly(k)), principal-ideal(poly(k), f)]</pre>
 <h4 id="OPERATORS__poly-op-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-poly-op"><code>poly-op</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  gpo-p_(gpo-t_) applied to gpo-w_</p>
 <pre>poly-op(gpo-md_, gpo-t_, gpo-p_, gpo-w_) := sum-ag(module-vector-ag(gpo-md_), vnb-lambda(gpok_, nn, (act(gpo-md_))(gpo-p_(gpok_), op-iter(gpo-md_, gpo-t_, gpo-w_, gpok_))), succ(deg(scal(gpo-md_), gpo-p_)))</pre>
@@ -3338,9 +3464,18 @@
 <pre>product2-top(s, t) := [cartesian(pts(s), pts(t)), {p4u_ in power(cartesian(pts(s), pts(t))): forall([p4p_ in p4u_], forsome([p4v_ in opens(s)], nth(1, p4p_) in p4v_ and forsome([p4w_ in opens(t)], nth(2, p4p_) in p4w_ and cartesian(p4v_, p4w_) subset p4u_)))}]</pre>
 <h4 id="OPERATORS__proj-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-proj"><code>proj</code></a>  — def-functoid · function-valued</h4>
 <pre>proj(s) := vnb-lambda(a, pts(s), class(s, a))</pre>
+<h4 id="OPERATORS__proj-dist-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-proj-dist"><code>proj-dist</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the projective distance of wgp_ and wgq_ in wgv_</p>
+<pre>proj-dist(wgv_, wgp_, wgq_) := sqrt(2 - 2 * proj-overlap(wgv_, wgp_, wgq_))</pre>
 <h4 id="OPERATORS__proj-op-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-proj-op"><code>proj-op</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the orthogonal projection onto bok_</p>
 <pre>proj-op(bov_, bok_) := iota(bop_, is-orthogonal-projection(bov_, bok_, bop_))</pre>
+<h4 id="OPERATORS__proj-overlap-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-proj-overlap"><code>proj-overlap</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the overlap of wgp_ and wgq_ in wgv_</p>
+<pre>proj-overlap(wgv_, wgp_, wgq_) := magnitude((ip(wgv_))(choice(wgp_), choice(wgq_)))</pre>
+<h4 id="OPERATORS__proj-space-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-proj-space"><code>proj-space</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the projective space of wgv_</p>
+<pre>proj-space(wgv_) := {wgp_ in power(vec(wgv_)): forsome([wgx_ in unit-sphere(wgv_)], wgp_ = ray(wgv_, wgx_))}</pre>
 <h4 id="OPERATORS__proper-bk-metric-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-proper-bk-metric"><code>proper-bk-metric</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  the proper left-invariant metric of opg_ built from opm_, opq_ and opa_</p>
 <pre>proper-bk-metric(opm_, opg_, opq_, opa_) := [pts(opm_), vnb-lambda([opx_, opy_], cartesian(pts(opm_), pts(opm_)), (dist(opm_))(opx_, opy_) + (subadd-reg(grp-monoid(opg_), proper-gauge(opm_, opg_, opq_, opa_), (opr(opg_))((inv(opg_))(opy_), opx_)) + subadd-reg(grp-monoid(opg_), proper-gauge(opm_, opg_, opq_, opa_), (opr(opg_))((inv(opg_))(opx_), opy_))))]</pre>
@@ -3544,6 +3679,9 @@
 <h4 id="OPERATORS__rank-one-op-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-rank-one-op"><code>rank-one-op</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the rank-one operator x |-&gt; &lt;x | kqa_&gt; kqb_</p>
 <pre>rank-one-op(kqv_, kqw_, kqa_, kqb_) := vnb-lambda(kqx_, vec(kqv_), (act(kqw_))((ip(kqv_))(kqx_, kqa_), kqb_))</pre>
+<h4 id="OPERATORS__ray-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-ray"><code>ray</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the ray of wgx_ in wgv_</p>
+<pre>ray(wgv_, wgx_) := {wgy_ in unit-sphere(wgv_): phase-eq(wgv_, wgy_, wgx_)}</pre>
 <h4 id="OPERATORS__rcont-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-rcont"><code>rcont</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the continuous real functions on rct_</p>
 <pre>rcont(rct_) := {rcf_ in fun(pts(rct_), rr): is-hom-top-space(rct_, metric-top(rr-ms), rcf_)}</pre>
@@ -3651,6 +3789,9 @@
 <h4 id="OPERATORS__ring-as-module-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-ring-as-module"><code>ring-as-module</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  r as a module over itself</p>
 <pre>ring-as-module(r) := [r, carr(r), add(r), zero(r), neg(r), mul(r)]</pre>
+<h4 id="OPERATORS__ring-aut-group-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-ring-aut-group"><code>ring-aut-group</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the group of automorphisms of e</p>
+<pre>ring-aut-group(e) := galois-group(e, empty-set)</pre>
 <h4 id="OPERATORS__ring-pow-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-ring-pow"><code>ring-pow</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the free module r^n</p>
 <pre>ring-pow(r, n) := direct-sum(r, n, vnb-lambda(rqpi_, interval(1, n), ring-as-module(r)))</pre>
@@ -3790,6 +3931,9 @@
 <h4 id="OPERATORS__road-length-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-road-length"><code>road-length</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the length of the road with derivative rld_ on [rla_, rlb_]</p>
 <pre>road-length(rld_, rla_, rlb_) := pw-int(vnb-lambda(rlt_, ccint(rla_, rlb_), magnitude(rld_(rlt_))), rla_, rlb_)</pre>
+<h4 id="OPERATORS__roots-of-unity-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-roots-of-unity"><code>roots-of-unity</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the set of n-th roots of unity in r</p>
+<pre>roots-of-unity(r, n) := {x_ in carr(r): ring-power(r, x_, n) = one(r)}</pre>
 <h4 id="OPERATORS__rpow-star-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-rpow-star"><code>rpow-star</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  x_ to the power s_</p>
 <pre>rpow-star(x_, s_) := if(0 &lt; x_, r-exp(s_ * log(x_)), if(0 &lt; s_, 0, 1))</pre>
@@ -3897,6 +4041,15 @@
 <h4 id="OPERATORS__seminorm-ext-set-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-seminorm-ext-set"><code>seminorm-ext-set</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the values p(v) + q(w) over the splittings y = v + w with v in s</p>
 <pre>seminorm-ext-set(m, s, p, q, y) := {sxt_ in rr: forsome([sev_ in s, sew_ in vec(m)], y = (vadd(m))(sev_, sew_) and sxt_ = p(sev_) + q(sew_))}</pre>
+<h4 id="OPERATORS__seminorm-nulls-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-seminorm-nulls"><code>seminorm-nulls</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the null vectors of the seminorm nsqp_ on nsqm_</p>
+<pre>seminorm-nulls(nsqm_, nsqp_) := {nsqx_ in vec(nsqm_): nsqp_(nsqx_) = 0}</pre>
+<h4 id="OPERATORS__seminorm-qnorm-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-seminorm-qnorm"><code>seminorm-qnorm</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the norm induced by nsqp_ on the classes modulo its null vectors</p>
+<pre>seminorm-qnorm(nsqm_, nsqp_) := descend(qmod-setoid(nsqm_, seminorm-nulls(nsqm_, nsqp_)), nsqp_)</pre>
+<h4 id="OPERATORS__seminorm-quotient-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-seminorm-quotient"><code>seminorm-quotient</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the quotient of nsqm_ by the null vectors of nsqp_, with the induced norm</p>
+<pre>seminorm-quotient(nsqm_, nsqp_) := [scal(nsqm_), quotient(qmod-setoid(nsqm_, seminorm-nulls(nsqm_, nsqp_))), qmod-vadd(nsqm_, seminorm-nulls(nsqm_, nsqp_)), class(qmod-setoid(nsqm_, seminorm-nulls(nsqm_, nsqp_)), vzero(nsqm_)), qmod-vneg(nsqm_, seminorm-nulls(nsqm_, nsqp_)), qmod-act(nsqm_, seminorm-nulls(nsqm_, nsqp_)), seminorm-qnorm(nsqm_, nsqp_)]</pre>
 <h4 id="OPERATORS__seminorm-top-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-seminorm-top"><code>seminorm-top</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  the vector space m with the topology defined by the family of seminorms pf</p>
 <pre>seminorm-top(m, ix, pf) := [vec(m), {snu_ in power(vec(m)): is-sn-open(m, ix, pf, snu_)}]</pre>
@@ -4092,6 +4245,9 @@
 <h4 id="OPERATORS__sobolev-h-inf-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-sobolev-h-inf"><code>sobolev-h-inf</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the union of the Sobolev spaces on R^sbvn_</p>
 <pre>sobolev-h-inf(sbvn_) := {sbvu_ in gen-functions(sbvn_, fun(interval(1, sbvn_), rr)): forsome([sbvs_ in rr], sbvu_ in sobolev-h(sbvn_, sbvs_))}</pre>
+<h4 id="OPERATORS__sobolev-h-loc-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-sobolev-h-loc"><code>sobolev-h-loc</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the generalized functions on u that are locally in H^s</p>
+<pre>sobolev-h-loc(n, u, s) := {slvw_ in gen-functions(n, u): forall([slvf_ in test-fns(n, u)], gen-mul-ext(n, u, slvf_, slvw_) in sobolev-h(n, s))}</pre>
 <h4 id="OPERATORS__sobolev-h-space-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-sobolev-h-space"><code>sobolev-h-space</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the Sobolev Hilbert space of order sbws_ on R^sbwn_</p>
 <pre>sobolev-h-space(sbwn_, sbws_) := module-with-form(cc-fn-module(test-fns(sbwn_, fun(interval(1, sbwn_), rr)), sobolev-h(sbwn_, sbws_)), sobolev-ip(sbwn_, sbws_))</pre>
@@ -4104,9 +4260,18 @@
 <h4 id="OPERATORS__sobolev-ip-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-sobolev-ip"><code>sobolev-ip</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the inner product of H^sbws_(R^sbwn_)</p>
 <pre>sobolev-ip(sbwn_, sbws_) := vnb-lambda([sbwu_, sbwv_], cartesian(sobolev-h(sbwn_, sbws_), sobolev-h(sbwn_, sbws_)), (ip(sob-l2(sbwn_, sbws_)))((sobolev-fourier(sbwn_, sbws_))(sbwu_), (sobolev-fourier(sbwn_, sbws_))(sbwv_)))</pre>
+<h4 id="OPERATORS__sobolev-loc-seminorms-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-sobolev-loc-seminorms"><code>sobolev-loc-seminorms</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the seminorms p_f(w) = ||f w|| of order s on H_loc(u), f a test function</p>
+<pre>sobolev-loc-seminorms(n, u, s) := vnb-lambda(slvf_, test-fns(n, u), vnb-lambda(slvw_, sobolev-h-loc(n, u, s), sobolev-norm(n, s, gen-mul-ext(n, u, slvf_, slvw_))))</pre>
 <h4 id="OPERATORS__sobolev-norm-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-sobolev-norm"><code>sobolev-norm</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the H^sbws_ norm of sbwu_ on R^sbwn_</p>
 <pre>sobolev-norm(sbwn_, sbws_, sbwu_) := ip-norm(sobolev-h-space(sbwn_, sbws_), sbwu_)</pre>
+<h4 id="OPERATORS__sobolev-ops-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-sobolev-ops"><code>sobolev-ops</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the differential operators on the test functions of R^sbon_ that are, together with their commutators with the partial derivatives, of order at most sbok_ for the Sobolev norms</p>
+<pre>sobolev-ops(sbon_, sbok_) := {sboq_ in fun(test-fns(sbon_, fun(interval(1, sbon_), rr)), test-fns(sbon_, fun(interval(1, sbon_), rr))): is-diff-op-min(sbon_, fun(interval(1, sbon_), rr), sboq_) and is-sobolev-bounded(sbon_, sboq_, sbok_) and forall([sboi_ in interval(1, sbon_), sbor_ in fun(test-fns(sbon_, fun(interval(1, sbon_), rr)), test-fns(sbon_, fun(interval(1, sbon_), rr)))], forall([sbof_ in test-fns(sbon_, fun(interval(1, sbon_), rr)), sboy_ in fun(interval(1, sbon_), rr)], (sbor_(sbof_))(sboy_) = (partial-d(sbon_, fun(interval(1, sbon_), rr), sboi_, sboq_(sbof_)))(sboy_) - (sboq_(partial-d(sbon_, fun(interval(1, sbon_), rr), sboi_, sbof_)))(sboy_)) implies is-sobolev-bounded(sbon_, sbor_, sbok_))}</pre>
+<h4 id="OPERATORS__sobolev-pairing-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-sobolev-pairing"><code>sobolev-pairing</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the pairing of v in H^-1(R^n) with u in H^1(R^n), linear in v and antilinear in u</p>
+<pre>sobolev-pairing(n, v, u) := (ip(sobolev-h-space(n, num(-1))))(v, (gen-id-lap(n))(u))</pre>
 <h4 id="OPERATORS__sobolev-w-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-sobolev-w"><code>sobolev-w</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the Sobolev space of order m modelled on L^p of the open set u of R^n</p>
 <pre>sobolev-w(n, u, m, p) := {dovf_ in lp-fns(n, u, p): forall([dova_ in mi-ball(n, m)], forsome([dovg_ in lp-fns(n, u, p)], is-weak-deriv(n, u, dova_, dovf_, dovg_)))}</pre>
@@ -4190,6 +4355,9 @@
 <h4 id="OPERATORS__subadd-reg-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-subadd-reg"><code>subadd-reg</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the infimum of the sums of srg_ over the factorisations of srx_ in srm_</p>
 <pre>subadd-reg(srm_, srg_, srx_) := einf(fact-sums(srm_, srg_, srx_))</pre>
+<h4 id="OPERATORS__subfield-ring-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-subfield-ring"><code>subfield-ring</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the subfield s of k as a field</p>
+<pre>subfield-ring(k, s) := [s, vnb-lambda([x_, y_], cartesian(s, s), (add(k))(x_, y_)), vnb-lambda([x_, y_], cartesian(s, s), (mul(k))(x_, y_)), vnb-lambda(x_, s, (neg(k))(x_)), zero(k), one(k)]</pre>
 <h4 id="OPERATORS__submat-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-submat"><code>submat</code></a>  — def-functoid · element/number-valued</h4>
 <pre>submat(s, p, q) := matof(p, q, vnb-lambda([i, j], cartesian(interval(1, p), interval(1, q)), entry(s, succ(i), succ(j))))</pre>
 <h4 id="OPERATORS__submatrix-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-submatrix"><code>submatrix</code></a>  — def-functoid · element/number-valued</h4>
@@ -4254,6 +4422,9 @@
 <h4 id="OPERATORS__sym-difference-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-sym-difference"><code>sym-difference</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the symmetric difference of sda_ and sdb_</p>
 <pre>sym-difference(sda_, sdb_) := union(complement-in(sda_, sdb_), complement-in(sdb_, sda_))</pre>
+<h4 id="OPERATORS__sym-difference-pms-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-sym-difference-pms"><code>sym-difference-pms</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the sets of ca of finite measure, with the distance mu of the symmetric difference</p>
+<pre>sym-difference-pms(omega, ca, mu) := [finite-measure-sets(omega, ca, mu), vnb-lambda([fme_, fmf_], cartesian(finite-measure-sets(omega, ca, mu), finite-measure-sets(omega, ca, mu)), mu(sym-difference(fme_, fmf_)))]</pre>
 <h4 id="OPERATORS__tau-op-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-tau-op"><code>tau-op</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the trace functional of tds_ on the bounded operators on tdv_</p>
 <pre>tau-op(tdv_, tds_) := vnb-lambda(tda_, bounded-ops(tdv_, tdv_), op-trace(tdv_, bop-comp(tdv_, tda_, tds_)))</pre>
@@ -4422,6 +4593,12 @@
 <h4 id="OPERATORS__ultraweak-dual-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-ultraweak-dual"><code>ultraweak-dual</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the ultraweakly continuous linear functionals on the bounded operators on otv_</p>
 <pre>ultraweak-dual(otv_) := op-dual(otv_, uwt(otv_))</pre>
+<h4 id="OPERATORS__underlying-module-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-underlying-module"><code>underlying-module</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the vector space underlying nsqv_</p>
+<pre>underlying-module(nsqv_) := [scal(nsqv_), vec(nsqv_), vadd(nsqv_), vzero(nsqv_), vneg(nsqv_), act(nsqv_)]</pre>
+<h4 id="OPERATORS__underlying-nag-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-underlying-nag"><code>underlying-nag</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the normed additive group underlying nsqv_</p>
+<pre>underlying-nag(nsqv_) := [vec(nsqv_), vadd(nsqv_), vzero(nsqv_), vneg(nsqv_), vnrm(nsqv_)]</pre>
 <h4 id="OPERATORS__unif-ms-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-unif-ms"><code>unif-ms</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  the functions from ums_ to umt_ with the metric of uniform convergence</p>
 <pre>unif-ms(ums_, umt_) := [fun(pts(ums_), pts(umt_)), vnb-lambda([umu_, umv_], cartesian(fun(pts(ums_), pts(umt_)), fun(pts(ums_), pts(umt_))), sup-dist(ums_, umt_, umu_, umv_))]</pre>
@@ -4439,6 +4616,9 @@
 <h4 id="OPERATORS__unit-max-vnrm-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-unit-max-vnrm"><code>unit-max-vnrm</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the norm (l, x) |-&gt; max(|l|, ||l uce_ + x||) on the unitization of uca_</p>
 <pre>unit-max-vnrm(uca_, uce_) := vnb-lambda(ucp_, unit-vec(uca_), max(magnitude(nth(1, ucp_)), (vnrm(uca_))((vadd(uca_))((act(uca_))(nth(1, ucp_), uce_), nth(2, ucp_)))))</pre>
+<h4 id="OPERATORS__unit-sphere-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-unit-sphere"><code>unit-sphere</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the unit sphere of wgv_</p>
+<pre>unit-sphere(wgv_) := {wgx_ in vec(wgv_): (ip(wgv_))(wgx_, wgx_) = 1}</pre>
 <h4 id="OPERATORS__unit-sphere-cr-characterized-by-axioms-def-constant"><a class="x" href="DEFINITIONS.html#d-unit-sphere-cr"><code>unit-sphere-cr</code></a>  — characterized by axioms (def-constant)</h4>
 <p>&gt; _Reads as:_  the unit sphere S^2 of C x R</p>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-unit-sphere-cr-def"><code>unit-sphere-cr-def</code></a></p>
@@ -4700,7 +4880,7 @@
 <h4 id="OPERATORS__zz-walk-recursively-defined-def-by-nn-recursion"><a class="x" href="DEFINITIONS.html#d-zz-walk"><code>zz-walk</code></a>  — recursively defined (def-by-nn-recursion)</h4>
 <p>&gt; _Reads as:_  zz-walk()</p>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-zz-walk-zero"><code>zz-walk-zero</code></a> <a class="x" href="THEOREMS.html#t-zz-walk-succ"><code>zz-walk-succ</code></a></p>
-<h3 id="OPERATORS__predicates-1044">Predicates  (1044)</h3>
+<h3 id="OPERATORS__predicates-1068">Predicates  (1068)</h3>
 <p>Proposition-valued operators.  Their defining axiom is an <code>iff</code> on the applied head.  Full definitions in <code>DEFINITIONS.md</code>.</p>
 <h4 id="OPERATORS__&lt;-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-&lt;"><code>&lt;</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  x is less than y</p>
@@ -5150,6 +5330,8 @@
 <p>&gt; _Reads as:_  phi is antiderivable on the interval [a, b]</p>
 <h4 id="OPERATORS__is-antiderivative-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-is-antiderivative"><code>is-antiderivative</code></a>  — def-predicate · proposition (arity 4)</h4>
 <p>&gt; _Reads as:_  f is an antiderivative of phi on the interval [a, b]</p>
+<h4 id="OPERATORS__is-antilinear-op-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-antilinear-op"><code>is-antilinear-op</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  wgt_ is an antilinear operator from wgv_ to wgw_</p>
 <h4 id="OPERATORS__is-antisymmetric-op-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-antisymmetric-op"><code>is-antisymmetric-op</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  jo is antisymmetric on v</p>
 <h4 id="OPERATORS__is-associative-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-associative"><code>is-associative</code></a>  — def-predicate · proposition (arity 2)</h4>
@@ -5160,6 +5342,8 @@
 <p>&gt; _Reads as:_  afa_ is an automorphy factor of aff_ with respect to afw_</p>
 <h4 id="OPERATORS__is-baire-continuous-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-baire-continuous"><code>is-baire-continuous</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  f is a continuous map from N^N to s</p>
+<h4 id="OPERATORS__is-banach-space-over-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-banach-space-over"><code>is-banach-space-over</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  nsqv_ is a Banach space over nsqk_</p>
 <h4 id="OPERATORS__is-between-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-is-between"><code>is-between</code></a>  — def-predicate · proposition (arity 4)</h4>
 <p>&gt; _Reads as:_  b lies between a and c in g</p>
 <h4 id="OPERATORS__is-bicharacter-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-bicharacter"><code>is-bicharacter</code></a>  — def-predicate · proposition (arity 2)</h4>
@@ -5242,6 +5426,8 @@
 <p>&gt; _Reads as:_  trnt_ is an isometric isomorphism from trnx_ onto trny_</p>
 <h4 id="OPERATORS__is-cnvs-linear-op-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-cnvs-linear-op"><code>is-cnvs-linear-op</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  cbt_ is a complex-linear map from cbv_ to cbw_</p>
+<h4 id="OPERATORS__is-coercive-op-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-coercive-op"><code>is-coercive-op</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  p is a coercive operator from H^1(R^n) to H^-1(R^n): Re &lt;p u | u&gt; &gt;= c1 ||u||_1^2 - c0 ||u||_0^2 for some c1, c0 &gt; 0</p>
 <h4 id="OPERATORS__is-cofinal-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-cofinal"><code>is-cofinal</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  g4rv_ is cofinal in g4rm_ for the order of the cone g4rc_</p>
 <h4 id="OPERATORS__is-cofinal-monotone-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-cofinal-monotone"><code>is-cofinal-monotone</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -5416,6 +5602,8 @@
 <p>&gt; _Reads as:_  e is an elementary column n-by-n matrix over r</p>
 <h4 id="OPERATORS__is-elliptic-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-elliptic"><code>is-elliptic</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  elf_ is an elliptic function on elu_ with respect to elw_</p>
+<h4 id="OPERATORS__is-elliptic-on-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-elliptic-on"><code>is-elliptic-on</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  p is an elliptic differential operator of order 2 on the open set u of R^n: the matrix of its leading coefficients is real and symmetric and, at every point x of u, &gt;= g I for some g &gt; 0 that may depend on x</p>
 <h4 id="OPERATORS__is-encrypt-trace-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-encrypt-trace"><code>is-encrypt-trace</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  sas_ is an encryption trace in the strand space sasp_</p>
 <h4 id="OPERATORS__is-entry-point-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-entry-point"><code>is-entry-point</code></a>  — def-predicate · proposition (arity 3)</h4>
@@ -5502,6 +5690,10 @@
 <p>&gt; _Reads as:_  pof_ is a generating family of pov_ indexed by poi_</p>
 <h4 id="OPERATORS__is-generator-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-generator"><code>is-generator</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  x generates the group g</p>
+<h4 id="OPERATORS__is-graph-bound-def-predicate-proposition-arity-5"><a class="x" href="THEOREMS.html#t-is-graph-bound"><code>is-graph-bound</code></a>  — def-predicate · proposition (arity 5)</h4>
+<p>&gt; _Reads as:_  krb_ is bounded relative to krg_ with the constants kral_ and krbe_</p>
+<h4 id="OPERATORS__is-graph-bounded-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-graph-bounded"><code>is-graph-bounded</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  krb_ is bounded relative to krg_</p>
 <h4 id="OPERATORS__is-group-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-group"><code>is-group</code></a>  — def-predicate · proposition (arity 1)</h4>
 <p>&gt; _Reads as:_  s is a group</p>
 <h4 id="OPERATORS__is-group-metric-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-group-metric"><code>is-group-metric</code></a>  — def-predicate · proposition (arity 2)</h4>
@@ -5742,8 +5934,12 @@
 <p>&gt; _Reads as:_  ubg_ is a linear graph in ubv_ x ubv_</p>
 <h4 id="OPERATORS__is-linear-map-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-linear-map"><code>is-linear-map</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  tt is a linear map from m1 to m2</p>
+<h4 id="OPERATORS__is-linear-on-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-linear-on"><code>is-linear-on</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  krb_ is a linear operator from krd_ into krv_</p>
 <h4 id="OPERATORS__is-linear-op-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-linear-op"><code>is-linear-op</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  bot_ is a linear operator from bov_ to bow_</p>
+<h4 id="OPERATORS__is-linear-or-antilinear-isometry-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-linear-or-antilinear-isometry"><code>is-linear-or-antilinear-isometry</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  wgu_ is a linear or antilinear isometry of wgv_</p>
 <h4 id="OPERATORS__is-lipschitz-arrow-def-predicate-proposition-arity-3"><code>is-lipschitz-arrow</code>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  f is a Lipschitz map from a to b</p>
 <h4 id="OPERATORS__is-loc-finite-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-is-loc-finite"><code>is-loc-finite</code></a>  — def-predicate · proposition (arity 4)</h4>
@@ -5832,6 +6028,8 @@
 <p>&gt; _Reads as:_  mc is a monotone class of subsets of omega</p>
 <h4 id="OPERATORS__is-ms-sequence-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-ms-sequence"><code>is-ms-sequence</code></a>  — def-predicate · proposition (arity 1)</h4>
 <p>&gt; _Reads as:_  ms is a sequence of metric spaces</p>
+<h4 id="OPERATORS__is-mul-subgroup-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-mul-subgroup"><code>is-mul-subgroup</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  t is a set of elements of r that contains 1 and is closed under products and inverses</p>
 <h4 id="OPERATORS__is-mult-identity-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-mult-identity"><code>is-mult-identity</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  uce_ is a multiplicative identity of uca_</p>
 <h4 id="OPERATORS__is-multiplicative-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-multiplicative"><code>is-multiplicative</code></a>  — def-predicate · proposition (arity 1)</h4>
@@ -5870,6 +6068,8 @@
 <p>&gt; _Reads as:_  s is a normed ag</p>
 <h4 id="OPERATORS__is-normed-field-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-normed-field"><code>is-normed-field</code></a>  — def-predicate · proposition (arity 1)</h4>
 <p>&gt; _Reads as:_  s is a normed field</p>
+<h4 id="OPERATORS__is-normed-space-over-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-normed-space-over"><code>is-normed-space-over</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  nsqv_ is a normed vector space over nsqk_</p>
 <h4 id="OPERATORS__is-normed-vector-space-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-normed-vector-space"><code>is-normed-vector-space</code></a>  — def-predicate · proposition (arity 1)</h4>
 <p>&gt; _Reads as:_  s is a normed vector space</p>
 <h4 id="OPERATORS__is-nowhere-dense-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-nowhere-dense"><code>is-nowhere-dense</code></a>  — def-predicate · proposition (arity 2)</h4>
@@ -5908,6 +6108,8 @@
 <p>&gt; _Reads as:_  rpr_ is a representative set for rpa_ modulo its maximal ideal in rpk_</p>
 <h4 id="OPERATORS__is-nv-valuation-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-nv-valuation"><code>is-nv-valuation</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  x4nu_ is a non-archimedean valuation of the field x4f_</p>
+<h4 id="OPERATORS__is-one-near-support-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-is-one-near-support"><code>is-one-near-support</code></a>  — def-predicate · proposition (arity 4)</h4>
+<p>&gt; _Reads as:_  f and g are test functions on u in R^n, g &gt;= 0, and g is 1 on an open neighbourhood of the support of f</p>
 <h4 id="OPERATORS__is-one-parameter-group-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-one-parameter-group"><code>is-one-parameter-group</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  opp_ is a one-parameter group of opg_ on ops_</p>
 <h4 id="OPERATORS__is-open-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-open"><code>is-open</code></a>  — def-predicate · proposition (arity 2)</h4>
@@ -5962,6 +6164,8 @@
 <p>&gt; _Reads as:_  pgam is a path on the interval [a, b]</p>
 <h4 id="OPERATORS__is-path-connected-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-path-connected"><code>is-path-connected</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  pca_ is path-connected in the metric space pcs_</p>
+<h4 id="OPERATORS__is-phase-automorphism-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-phase-automorphism"><code>is-phase-automorphism</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  wgt_ is a phase automorphism of wgv_</p>
 <h4 id="OPERATORS__is-pi-system-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-pi-system"><code>is-pi-system</code></a>  — def-predicate · proposition (arity 1)</h4>
 <p>&gt; _Reads as:_  pp is closed under binary intersection</p>
 <h4 id="OPERATORS__is-pid-def-predicate-proposition-arity-1"><code>is-pid</code>  — def-predicate · proposition (arity 1)</h4>
@@ -6020,6 +6224,10 @@
 <p>&gt; _Reads as:_  gqp_(1), ..., gqp_(gqn_) are primes of gqs_</p>
 <h4 id="OPERATORS__is-primitive-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-is-primitive"><code>is-primitive</code></a>  — def-predicate · proposition (arity 4)</h4>
 <p>&gt; _Reads as:_  rpg_ is a primitive of rpf_ on the interval [rpa_, rpb_]</p>
+<h4 id="OPERATORS__is-primitive-polynomial-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-primitive-polynomial"><code>is-primitive-polynomial</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  f is a primitive polynomial over k</p>
+<h4 id="OPERATORS__is-primitive-root-of-unity-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-primitive-root-of-unity"><code>is-primitive-root-of-unity</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  x is a primitive n-th root of unity in r</p>
 <h4 id="OPERATORS__is-principal-sequence-def-predicate-proposition-arity-5"><a class="x" href="THEOREMS.html#t-is-principal-sequence"><code>is-principal-sequence</code></a>  — def-predicate · proposition (arity 5)</h4>
 <p>&gt; _Reads as:_  the diagonal of dm is a principal sequence for sm corresponding to the basis es of md</p>
 <h4 id="OPERATORS__is-projection-el-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-projection-el"><code>is-projection-el</code></a>  — def-predicate · proposition (arity 2)</h4>
@@ -6054,10 +6262,14 @@
 <p>&gt; _Reads as:_  qtx_ = sum over k &gt;= qtn_ of qta_(k) qsp_^k in Q_qsp_</p>
 <h4 id="OPERATORS__is-quadratic-form-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-quadratic-form"><code>is-quadratic-form</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  ubf_ is a quadratic form on ubv_ with domain ubd_</p>
+<h4 id="OPERATORS__is-quantum-automorphism-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-quantum-automorphism"><code>is-quantum-automorphism</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  wga_ is a quantum automorphism of wgv_</p>
 <h4 id="OPERATORS__is-r-net-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-is-r-net"><code>is-r-net</code></a>  — def-predicate · proposition (arity 4)</h4>
 <p>&gt; _Reads as:_  f is an r-net for a in s</p>
 <h4 id="OPERATORS__is-radon-functional-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-radon-functional"><code>is-radon-functional</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  lam is a Radon functional (Radon measure, Def 6.13) on s</p>
+<h4 id="OPERATORS__is-rc-field-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-rc-field"><code>is-rc-field</code></a>  — def-predicate · proposition (arity 1)</h4>
+<p>&gt; _Reads as:_  nsqk_ is the real or the complex normed field</p>
 <h4 id="OPERATORS__is-rcont-subalgebra-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-rcont-subalgebra"><code>is-rcont-subalgebra</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  rsa_ is a unital subalgebra of the continuous real functions on rst_</p>
 <h4 id="OPERATORS__is-real-hilbert-space-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-real-hilbert-space"><code>is-real-hilbert-space</code></a>  — def-predicate · proposition (arity 1)</h4>
@@ -6118,6 +6330,10 @@
 <p>&gt; _Reads as:_  s2w_ is a measurable weight &gt;= 1 on s2o_</p>
 <h4 id="OPERATORS__is-second-countable-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-second-countable"><code>is-second-countable</code></a>  — def-predicate · proposition (arity 1)</h4>
 <p>&gt; _Reads as:_  rss_ is second countable</p>
+<h4 id="OPERATORS__is-second-order-op-def-predicate-proposition-arity-5"><a class="x" href="THEOREMS.html#t-is-second-order-op"><code>is-second-order-op</code></a>  — def-predicate · proposition (arity 5)</h4>
+<p>&gt; _Reads as:_  p is the differential operator sum_ij eoa__ij D_i D_j + sum_i eob__i D_i + eoc_ on the test functions of R^n, D_i = -i d/dx_i, with smooth coefficients bounded with all their derivatives</p>
+<h4 id="OPERATORS__is-second-order-op-on-def-predicate-proposition-arity-6"><a class="x" href="THEOREMS.html#t-is-second-order-op-on"><code>is-second-order-op-on</code></a>  — def-predicate · proposition (arity 6)</h4>
+<p>&gt; _Reads as:_  p is the differential operator sum_ij eoa__ij D_i D_j + sum_i eob__i D_i + eoc_ on the test functions on the open set u of R^n, D_i = -i d/dx_i, with smooth coefficients</p>
 <h4 id="OPERATORS__is-self-adjoint-el-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-self-adjoint-el"><code>is-self-adjoint-el</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  bax_ is self-adjoint in baa_</p>
 <h4 id="OPERATORS__is-self-adjoint-functional-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-self-adjoint-functional"><code>is-self-adjoint-functional</code></a>  — def-predicate · proposition (arity 2)</h4>
@@ -6144,6 +6360,8 @@
 <p>&gt; _Reads as:_  the node ssn_ of ssp_ is sent</p>
 <h4 id="OPERATORS__is-separable-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-separable"><code>is-separable</code></a>  — def-predicate · proposition (arity 1)</h4>
 <p>&gt; _Reads as:_  s is separable</p>
+<h4 id="OPERATORS__is-separable-measure-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-separable-measure"><code>is-separable-measure</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  the measure space (omega, ca, mu) is separable</p>
 <h4 id="OPERATORS__is-separate-trace-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-separate-trace"><code>is-separate-trace</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  sas_ is a separation trace in the strand space sasp_</p>
 <h4 id="OPERATORS__is-separating-character-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-separating-character"><code>is-separating-character</code></a>  — def-predicate · proposition (arity 2)</h4>
@@ -6182,6 +6400,8 @@
 <p>&gt; _Reads as:_  f is of class C^infinity on the open set u of R^n</p>
 <h4 id="OPERATORS__is-sn-open-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-is-sn-open"><code>is-sn-open</code></a>  — def-predicate · proposition (arity 4)</h4>
 <p>&gt; _Reads as:_  u is open in the topology defined by the seminorms pf</p>
+<h4 id="OPERATORS__is-sobolev-bounded-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-sobolev-bounded"><code>is-sobolev-bounded</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  sboq_ maps the test functions of R^sbon_ continuously from the norm of order s to the norm of order s - sbok_, for every real s</p>
 <h4 id="OPERATORS__is-souslin-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-souslin"><code>is-souslin</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  e is a Souslin subset of s</p>
 <h4 id="OPERATORS__is-spectral-homomorphism-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-is-spectral-homomorphism"><code>is-spectral-homomorphism</code></a>  — def-predicate · proposition (arity 4)</h4>
@@ -6204,6 +6424,8 @@
 <p>&gt; _Reads as:_  s is a strand space</p>
 <h4 id="OPERATORS__is-strictly-below-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-strictly-below"><code>is-strictly-below</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  x is strictly below y under porel</p>
+<h4 id="OPERATORS__is-strictly-elliptic-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-strictly-elliptic"><code>is-strictly-elliptic</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  p is a strictly elliptic differential operator of order 2 on R^n: the matrix of its leading coefficients is real, symmetric and &gt;= g I at every point, for one g &gt; 0</p>
 <h4 id="OPERATORS__is-strictly-increasing-on-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-strictly-increasing-on"><code>is-strictly-increasing-on</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  f is strictly increasing on s</p>
 <h4 id="OPERATORS__is-subfield-of-cc-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-subfield-of-cc"><code>is-subfield-of-cc</code></a>  — def-predicate · proposition (arity 1)</h4>
@@ -6232,6 +6454,8 @@
 <p>&gt; _Reads as:_  ubg_ is a symmetric graph</p>
 <h4 id="OPERATORS__is-symmetric-mat-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-symmetric-mat"><code>is-symmetric-mat</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  a is a real symmetric n x n matrix</p>
+<h4 id="OPERATORS__is-symmetric-on-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-symmetric-on"><code>is-symmetric-on</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  krb_ is symmetric on krd_ in krv_</p>
 <h4 id="OPERATORS__is-symmetric-subset-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-symmetric-subset"><code>is-symmetric-subset</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  cs is a symmetric subset of m</p>
 <h4 id="OPERATORS__is-taylor-family-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-is-taylor-family"><code>is-taylor-family</code></a>  — def-predicate · proposition (arity 4)</h4>
@@ -6376,6 +6600,8 @@
 <p>&gt; _Reads as:_  cpr_ is a cpp_-adic fractional part of cpx_</p>
 <h4 id="OPERATORS__padic-rel-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-padic-rel"><code>padic-rel</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  cpv_ is the cpp_-adic absolute value of cpx_</p>
+<h4 id="OPERATORS__phase-eq-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-phase-eq"><code>phase-eq</code></a>  — def-predicate · proposition (arity 3)</h4>
+<p>&gt; _Reads as:_  wgx_ equals wgy_ up to a phase in wgv_</p>
 <h4 id="OPERATORS__pointwise-bounded-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-pointwise-bounded"><code>pointwise-bounded</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  fam is pointwise bounded on s</p>
 <h4 id="OPERATORS__pos-rr-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-pos-rr"><code>pos-rr</code></a>  — def-predicate · proposition (arity 1)</h4>
@@ -6730,6 +6956,8 @@
 <p>&gt; _Reads as:_  seq converges to lim for the seminorms pf over ix on m</p>
 <h4 id="OPERATORS__spans-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-spans"><code>spans</code></a>  — def-predicate · proposition (arity 4)</h4>
 <p>&gt; _Reads as:_  the n vectors u span sm in md</p>
+<h4 id="OPERATORS__splits-over-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-splits-over"><code>splits-over</code></a>  — def-predicate · proposition (arity 2)</h4>
+<p>&gt; _Reads as:_  p is a constant times a product of factors x - a with a in k</p>
 <h4 id="OPERATORS__strict-atom-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-strict-atom"><code>strict-atom</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  the atom md7af_ certifies the term md7at_</p>
 <h4 id="OPERATORS__strict-closed-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-strict-closed"><code>strict-closed</code></a>  — def-predicate · proposition (arity 1)</h4>

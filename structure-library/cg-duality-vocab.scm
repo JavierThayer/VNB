@@ -66,7 +66,7 @@
 (notation! 'IS-DUAL-WEIGHT 'kind 'predicate 'arity 2 'english "$2 is a dual weight of the metric space $1")
 (notation! 'DUAL-WEIGHT 'kind 'functoid 'arity 1 'english "the chosen dual weight of $1")
 (notation! 'WEIGHTED-CHARACTER-MS 'kind 'functoid 'arity 2 'english "the continuous characters of $1 with the $2-weighted uniform distance")
-(notation! 'DUAL-GROUP 'kind 'functoid 'arity 1 'english "the dual group of $1" 'tex "$1^{\\wedge}")
+(notation! 'DUAL-GROUP 'kind 'functoid 'arity 1 'english "the dual group of $1" 'tex "{$1}^{\\wedge}")
 (notation! 'EVALUATION-MAP 'kind 'functoid 'arity 1 'english "the evaluation map of $1 into its bidual")
 (notation! 'DUAL-HOM 'kind 'functoid 'arity 3 'english "the dual of the homomorphism $3 from $1 to $2")
 (notation! 'IS-METRIC-GROUP-ISOMORPHISM 'kind 'predicate 'arity 3 'english "$3 is an isomorphism of $1 onto $2 and a homeomorphism")

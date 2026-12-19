@@ -44,4 +44,4 @@
 
 (notation! 'NTH-DERIV-ON 'kind 'functoid 'arity 4
            'english "the $4-th derivative of $3 on $2"
-           'tex "$3^{($4)}")
+           'tex "{$3}^{($4)}")

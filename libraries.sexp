@@ -598,6 +598,7 @@
     "theorem-library/unif-cauchy-limit"
     "theorem-library/ascoli-bridge"
     "structure-library/seminorm-hahn-banach"
+    "structure-library/nsq-vocab"    ; B9A 2026-12-15
     "structure-library/baire-category"
     "theorem-library/metric-closure-laws"
     "theorem-library/rake-baire"
@@ -959,11 +960,20 @@
     "theorem-library/phi-growth"   ; wave 2026-10-26/27
     "theorem-library/group-orders"   ; wave 2026-10-26/27
     "theorem-library/partial-b3-galois"   ; PARTIAL-B3
+    "structure-library/finite-fields-vocab"    ; B47 2026-12-15: roots of unity, multiplicative groups in a field
+    "theorem-library/finite-field-units"    ; B47 2026-12-15: finite-fields ch. 2 section 1, 2.10
+    "structure-library/splitting-field-vocab"    ; B47b 2026-12-15: POLY-MAP, SPLITS-OVER, SUBFIELD-RING
+    "theorem-library/splitting-fields"    ; B47b 2026-12-15: finite-fields 2.23, 2.11
+    "structure-library/galois-group-vocab"    ; B47c 2026-12-15: GALOIS-AUTS, GALOIS-GROUP, RING-AUT-GROUP
+    "theorem-library/finite-field-extensions"    ; B47c 2026-12-15: finite-fields 2.11, 2.13, 2.16 to 2.24
+    "structure-library/finite-field-polynomials-vocab"    ; B47d 2026-12-15: GALOIS-ORBIT, ORBIT-POLYNOMIAL, IRREDUCIBLE-POLYS, IRREDUCIBLE-COUNT, POLY-MOD, IS-PRIMITIVE-POLYNOMIAL
+    "theorem-library/finite-field-polynomials"    ; B47d 2026-12-15: finite-fields 2.26, 2.28, 2.29, 2.31, 2.33
     "structure-library/ccr1-vocab"   ; wave 2026-10-26/27
     "theorem-library/ccr1-ultrametric"   ; wave 2026-10-26/27
     "structure-library/ccr2-vocab"   ; wave 2026-10-26/27
     "structure-library/ccr3-vocab"   ; wave 2026-10-26/27
     "theorem-library/ccr2-nv"   ; wave 2026-10-26/27
+    "theorem-library/nsq"    ; B9A 2026-12-15
     
     "theorem-library/regulated-on-glue"   ; wave-2 2026-10-30
     "theorem-library/rps-lt-le-trans"   ; wave-2 2026-10-30
@@ -1429,6 +1439,7 @@
     "theorem-library/product-measure"
     "theorem-library/esup-product"
     "structure-library/sip-l2-vocab"
+    "structure-library/lp-vocab"    ; B9A 2026-12-15
     "theorem-library/sip-c"
     "structure-library/push-forward"
     "theorem-library/push-forward"
@@ -1441,6 +1452,7 @@
     "theorem-library/hausdorff-dimension"   ; wave 2026-10-26/27
     "theorem-library/hausdorff-restrict"   ; wave 2026-10-26/27
     "structure-library/mb-vocab"   ; wave 2026-10-26/27
+    "structure-library/measure-algebra-vocab"    ; B9A2 2026-12-15
     "theorem-library/mb-conull"   ; wave 2026-10-26/27
     "theorem-library/mb-complete"   ; wave 2026-10-26/27
     "theorem-library/mb-completion"   ; wave 2026-10-26/27
@@ -1844,6 +1856,8 @@
     "theorem-library/partial-b17a-esssa"   ; B17a 2026-12-13
     "theorem-library/ccm-spec"   ; FT3 2026-12-07 CC-MULT
     "theorem-library/ccm-meas"   ; FT3 2026-12-07 CC-MULT
+    "theorem-library/lp-a"    ; B9A 2026-12-15
+    "theorem-library/lp-b"    ; B9A 2026-12-15
     "theorem-library/fd4-fl"   ; FT3 2026-12-07 FT-DENSE4
     "structure-library/fd5-vocab"   ; FT3 2026-12-07 FT-DENSE5
     "structure-library/fga-vocab"   ; FT3 2026-12-07 FT-GAUSS1
@@ -1865,6 +1879,7 @@
     "theorem-library/cg-haar"   ; WIRE-1129 2026-11-29 CG-1
     "structure-library/cl2-direct-vocab"   ; WIRE-1130 2026-11-30 CL2-DIRECT (HAAR-L2D is stated with HAAR-MEASURE)
     "theorem-library/cl2-direct"   ; WIRE-1130 2026-11-30 CL2-DIRECT (cites cg-haar: haar-l2-unfold, haar-measure-finite)
+    "theorem-library/lp-d"    ; B9A 2026-12-15
     "structure-library/cg-orth-vocab"   ; WIRE-1130 2026-11-30 CG-ORTH
     "theorem-library/cg-orth"   ; WIRE-1130 2026-11-30 CG-ORTH
     "theorem-library/cg-orth2"   ; WIRE-1130 2026-11-30 CG-ORTH
@@ -2066,6 +2081,13 @@
     "theorem-library/partial-b25-hilbert-sum-traces"    ; B25 2026-12-13: compact-groups 3.34, the trace on a Hilbert sum
     "theorem-library/partial-b25-character-multiplicities"    ; B25 2026-12-13: compact-groups 3.34
     "theorem-library/partial-b25-equal-characters"    ; B25 2026-12-13: compact-groups 3.35
+    "structure-library/wigner-vocab"    ; B46 2026-12-15: rays, P(H), quantum and phase automorphisms
+    "theorem-library/wigner-real-parts-dichotomy"    ; B46 2026-12-15: maps preserving real parts and moduli of inner products
+    "theorem-library/projective-space-rays"    ; B46 2026-12-15: rays, P(H), the overlap of two points
+    "theorem-library/wigner-hyperplane-map"    ; B46 2026-12-15: Wigner: the map on the hyperplane
+    "theorem-library/wigner-hyperplane-extension"    ; B46 2026-12-15: Wigner: the extension to the whole space
+    "theorem-library/linear-or-antilinear-isometries"    ; B46 2026-12-15: linear or antilinear isometries, uniqueness up to a phase
+    "theorem-library/wigner-theorem"    ; B46 2026-12-15: RKHS 5.33 5.37-5.39, Operadores 9.26
     "theorem-library/partial-b25-subrepresentations-of-multiples"    ; B25 2026-12-13: compact-groups 3.36
     "theorem-library/partial-b25-abelian-group-characters"    ; B25 2026-12-13: compact-groups 3.21, 3.22
     "theorem-library/partial-b25-separating-characters"    ; B25 2026-12-13: compact-groups 3.23
@@ -2097,19 +2119,62 @@
     "theorem-library/partial-b19-ultrastrong-dual"   ; B19 2026-12-13
     "theorem-library/partial-b19-hs-seminorms"   ; B19 2026-12-13
     "theorem-library/partial-b19-bounded-sets"   ; B19 2026-12-13
+    "theorem-library/complex-measure-convergence"    ; B45 2026-12-15: dominated and bounded convergence for complex measures
+    "theorem-library/spectral-wot-convergence"    ; B45 2026-12-15: banach-algebras 5.12
     "structure-library/partial-b13-vocab"   ; PARTIAL-B13 2026-12-13
     "theorem-library/partial-b13-nets"   ; PARTIAL-B13 2026-12-13
     "theorem-library/partial-b13-ascoli"   ; PARTIAL-B13 2026-12-13
     "structure-library/pb15b-vocab"   ; PARTIAL-B15b 2026-12-13
     "theorem-library/partial-b15b-h2-loc"   ; PARTIAL-B15b 2026-12-13
+    "theorem-library/coulomb-potential"    ; B48d 2026-12-15: Operadores 9.31
     "structure-library/pb14-vocab"   ; PARTIAL-B14 2026-12-13
     "theorem-library/partial-b14-fspaces"   ; PARTIAL-B14 2026-12-13
+    "theorem-library/real-wigner-theorem"    ; B48 2026-12-15: RKHS 5.40, Wigner's theorem over R
+    "structure-library/kato-rellich-vocab"    ; B48 2026-12-15: GRAPH-PLUS, IS-GRAPH-BOUND, linear and symmetric operators on a domain
+    "theorem-library/kato-rellich"    ; B48 2026-12-15: Operadores 9.27 (i), Kato-Rellich
+    "structure-library/relative-bound-vocab"    ; B48b 2026-12-15: the relative bound N_A(B)
+    "theorem-library/kato-rellich-ess"    ; B48b 2026-12-15: Operadores 9.27, Kato-Rellich
+    "theorem-library/scale-relative-bound"    ; B48b 2026-12-15: Operadores 9.28 for a multiplication operator
+    "structure-library/l2-linf-vocab"    ; B48c 2026-12-15: the functions of L^2 + L^inf
+    "structure-library/schroedinger-vocab"    ; B48c 2026-12-15: - Laplacian on L^2(R^n), M(b) on a domain
+    "theorem-library/l2-linf-multiplication"    ; B48c 2026-12-15: multiplication by a function of L^2 + L^inf
+    "theorem-library/sobolev-l2-linf-multiplication"    ; B48c 2026-12-15: Operadores 9.30
+    "theorem-library/schroedinger-operator"    ; B48c 2026-12-15: Operadores 9.29
+    "structure-library/sobolev-loc-vocab"    ; B48d 2026-12-15: H^s_loc(u) and its seminorms
+    "theorem-library/sobolev-loc"    ; B48d 2026-12-15: steps of Operadores 8.39
+    "theorem-library/sobolev-loc-frechet"    ; B48e 2026-12-15: Operadores 8.39
+    "structure-library/ck-loc-vocab"    ; B48f 2026-12-15: the seminorms of C^p(u)
+    "theorem-library/ck-loc-frechet"    ; B48f 2026-12-15: Operadores 8.40, 8.41
+    "theorem-library/sobolev-loc-embedding"    ; B48f 2026-12-15: Operadores 8.42
     "theorem-library/diff-ops-commutator"    ; B39 2026-12-14: th-main Lemma 6.9, PQ = QP + R
+    "structure-library/elliptic-vocab"    ; B49 2026-12-15: operators of order k on the Sobolev spaces
+    "theorem-library/test-op-algebra"    ; B49 2026-12-15: finite sums and commutators of operators on test functions
+    "theorem-library/sobolev-order-ops"    ; B49 2026-12-15: preparation of Operadores sec. 9.1
+    "structure-library/elliptic-op-vocab"    ; B49b 2026-12-15: strictly elliptic and coercive operators
+    "theorem-library/sobolev-pairing"    ; B49b 2026-12-15: the pairing of H^-1 with H^1
+    "theorem-library/coercive-operators"    ; B49b 2026-12-15: Operadores 9.6
+    "theorem-library/elliptic-garding"    ; B49b 2026-12-15: Operadores 9.4
+    "theorem-library/lax-milgram"   ; B49c 2026-12-15
+    "theorem-library/elliptic-shift-estimates"   ; B49c 2026-12-15
+    "theorem-library/elliptic-regularity"   ; B49c 2026-12-15
+    "structure-library/elliptic-local-vocab"   ; B50 2026-12-15
+    "theorem-library/second-order-commutator"   ; B50 2026-12-15
+    "theorem-library/elliptic-cutoff-regularity"   ; B50 2026-12-15
+    "theorem-library/elliptic-compact-bound"   ; B50b 2026-12-15
+    "theorem-library/elliptic-cutoff-operator"   ; B50b 2026-12-15
+    "theorem-library/elliptic-local-regularity"   ; B50b 2026-12-15
+    "theorem-library/elliptic-formal-adjoint"   ; ADJ 2026-12-18
     "theorem-library/sing-support-smooth-shift"    ; B39 2026-12-14: th-main Ex 6.3 (c)
     "theorem-library/unitary-test-extension"    ; B39 2026-12-14: th-main Ex 6.4 (a)
     "theorem-library/power-of-coordinate-smooth"    ; B42 2026-12-14
     "theorem-library/abs-power-integrable"    ; B44 2026-12-14: abs(t)^al, al > -1, is locally integrable (th-main Ex 6.3 (b))
     "theorem-library/sing-support-abs-power"    ; B44 2026-12-14: th-main Exercicio 6.3 (b)
+    "theorem-library/simple-dense-l2"    ; B9A 2026-12-15
+    "theorem-library/cc-dense-l2"    ; B9A2 2026-12-15
+    "theorem-library/measure-algebra"    ; B9A2 2026-12-15
+    "theorem-library/l2-separable"    ; B9A2 2026-12-15
+    "theorem-library/pd-kernel-states"    ; B9A3 2026-12-15
+    "theorem-library/l2-pd-kernel-positive"    ; B9A3 2026-12-15
     "structure-library/cg-seq-product-vocab"    ; B38 2026-12-14: METRIC-GROUP-SEQ-PROD, the countable product
     "theorem-library/partial-b38-finite-dimensional-norm-continuity"    ; B38 2026-12-14: for compact-groups 2.9
     "theorem-library/partial-b38-product-of-metric-groups"    ; B38 2026-12-14: for compact-groups 2.9

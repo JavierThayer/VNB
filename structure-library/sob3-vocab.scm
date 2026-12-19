@@ -25,7 +25,7 @@
              (<= (magnitude ((ITER-PARTIAL cbkn_ (FUN (INTERVAL 1 cbkn_) RR) cbkw_ cbkf_ cbkk_) cbkx_)) cbkm_)))))))))))) 
 (notation! 'CBK-FNS 'kind 'functoid 'arity 2
            'english "the functions of class C^$2 on R^$1 with bounded partial derivatives up to order $2"
-           'tex "C^{$2}_b(\\mathbb{R}^{$1})")
+           'tex "\\mathbf{C}^{$2}_b(\\mathbb{R}^{$1})")
 
 (def-functoid 'CBK-NORM '(cbkn_ cbkp_ cbkf_)
   '(ESUP (SEP cbkr_ RR
@@ -34,7 +34,7 @@
          (FORSOME cbkx_ (AND (IN cbkx_ (FUN (INTERVAL 1 cbkn_) RR))
            (= cbkr_ (magnitude ((ITER-PARTIAL cbkn_ (FUN (INTERVAL 1 cbkn_) RR) cbkw_ cbkf_ cbkk_) cbkx_))))))))))))) 
 (notation! 'CBK-NORM 'kind 'functoid 'arity 3
-           'english "the C^$2 norm of $3 on R^$1" 'tex "\\lVert $3 \\rVert_{C^{$2}}")
+           'english "the C^$2 norm of $3 on R^$1" 'tex "\\lVert $3 \\rVert_{\\mathbf{C}^{$2}}")
 
 (def-functoid 'CBK-SPACE '(cbkn_ cbkp_)
   '(CMOD-CNVS (CC-FN-MODULE (FUN (INTERVAL 1 cbkn_) RR) (CBK-FNS cbkn_ cbkp_))

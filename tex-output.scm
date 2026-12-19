@@ -433,7 +433,7 @@
                  (rest (cdr take))
                  (names (tex--string-join (map expr->tex vars) ", ")))
             (loop rest
-                  (cons (cons (if dom (string-append names " \\in " (expr->tex dom)) names)
+                  (cons (cons (if dom (string-append names " \\in " (tex--set->tex dom)) names)
                               (and dom #t))
                         acc)))))))
 
@@ -503,6 +503,9 @@
   (cond
    ((eq? *tex-measure-shown?* 'unset)
     (fluid-let ((*tex-measure-shown?* (tex--measure-clash? e0))) (expr->tex e0)))
+   ;; which space terms keep a distinguishing form, decided once per printed term (BOLDSPACE)
+   ((eq? *tex-space-explicit* 'unset)
+    (tex--with-space-forms e0 (lambda () (expr->tex e0))))
    ;; a matrix position (MATNOT, 2026-12-10; the tables are beside the MAT special): a
    ;; matrix written out prints as a pmatrix, and the position ends here either way
    (*tex-matrix-position?*
@@ -670,11 +673,13 @@
 (define *tex-rn-set-slots*
   '((l2-omega 2) (lp-fns 2) (l1-loc 2) (lp-loc 2) (sobolev-w 2)
     (test-fns 2) (test-fns-rn 2) (ck-fns 2)))
-;; X = FUN(INTERVAL(1, n), RR) -> "\\mathbb{R}^{n}", any other X -> #f
+;; X = FUN(INTERVAL(1, n), RR) -> "\\mathbb{R}^{n}", FUN(INTERVAL(1, n), CC) -> "\\mathbb{C}^{n}", any
+;; other X -> #f.  Since BOLDSPACE (2026-12-15, the user) the FUN special prints every such set so.
 (define (tex--rn-set->tex x)
-  (and (list? x) (= (length x) 3) (eq? (car x) 'fun) (eq? (caddr x) 'rr)
+  (and (list? x) (= (length x) 3) (eq? (car x) 'fun) (memq (caddr x) '(rr cc))
        (list? (cadr x)) (= (length (cadr x)) 3) (eq? (car (cadr x)) 'interval) (eqv? (cadr (cadr x)) 1)
-       (string-append "\\mathbb{R}^{" (expr->tex (caddr (cadr x))) "}")))
+       (string-append "\\mathbb{" (if (eq? (caddr x) 'rr) "R" "C") "}^{"
+                      (tex--app-arg->tex (caddr (cadr x))) "}")))
 ;; A notation template ("\\operatorname{magnitude}($1)") filled with the rendered
 ;; arguments.  A slot that the template itself brackets -- "(" or "," before it, ")"
 ;; or "," after -- takes the argument without parentheses of its own, as an
@@ -695,7 +700,9 @@
                (after (let fwd ((j (+ i 2))) (cond ((>= j n) #f) ((char=? (string-ref tmpl j) #\space) (fwd (+ j 1)))
                                                   ((and *tex-arith-flat?* (char=? (string-ref tmpl j) #\})) (fwd (+ j 1)))
                                                   (else (string-ref tmpl j)))))
-               (bare? (and (memv before '(#\( #\,)) (memv after '(#\) #\,))))
+               (bare? (or (and (memv before '(#\( #\,)) (memv after '(#\) #\,)))
+                          ;; the n of a template's own \mathbb{R}^{$1}, as in tex--rn-set->tex
+                          (and (>= i 11) (member (substring tmpl (- i 11) i) '("\\mathbb{R}^{" "\\mathbb{C}^{")))))
                (a (and (>= k 0) (< k (length args)) (list-ref args k))))
           (loop (+ i 2) (cons (cond ((not a) "?")
                                     ((and (= (+ k 1) rn-slot) (tex--rn-set->tex a)) => (lambda (s) s))
@@ -744,13 +751,15 @@
      (string-append "(\\lambda o\\, "
                     (tex--string-join
                      (map (lambda (b) (string-append (expr->tex (car b)) " \\in "
-                                                     (expr->tex (cdr b))))
+                                                     (tex--set->tex (cdr b))))
                           (functoid-bindings e))
                      ", ")
                     ".\\; " (expr->tex (functoid-body e)) ")"))
     ((pair? e)
      (let ((op (car e)) (args (cdr e)))
        (cond
+         ;; a space term whose plain print would not be told from another's (BOLDSPACE)
+         ((and (pair? *tex-space-explicit*) (tex--space-form e)) => (lambda (s) s))
          ;; quantifiers: a maximal run of one kind on one prefix
          ((tex--quant-run e)
           => (lambda (run)
@@ -795,9 +804,12 @@
                             (if (or (car pos) (cadr pos))
                                 (list (tex--in-matrix-position (car pos) (lambda () (expr->tex (car args))))
                                       (tex--in-matrix-position (cadr pos) (lambda () (expr->tex (cadr args)))))
-                                (if (and *tex-arith-flat?* (memq op *tex-relation-ops*))
-                                    (map tex--side->tex args)
-                                    (map expr->tex args)))
+                                (let ((side (if (and *tex-arith-flat?* (memq op *tex-relation-ops*))
+                                                tex--side->tex expr->tex)))
+                                  ;; the set side of IN and SUBSET (BOLDSPACE)
+                                  (if (and (memq op '(in subset)) (= (length args) 2))
+                                      (list (side (car args)) (tex--set->tex (cadr args)))
+                                      (map side args))))
                             sep)
                            ")")))
          ;; specially-rendered operators (NOT, CARD, PAIR, FUN, ...)
@@ -1006,74 +1018,225 @@
                        (tex--app-arg->tex (car args)) ")"))))
 
 ;;; --- FUNCTION SPACES (FNSPACE, the user, 2026-12-10) ---------------------------
-;;; A bold letter names the STRUCTURE, a plain letter its CARRIER (the rule of L^p and of
-;;; MATNOT).  The carriers print by their `notation!' templates (C(X), M^b(X), C_c(U),
-;;; C^k(U), H(U), ...) and the named structures by theirs (\mathbf{C}(X), \mathbf{M}^b(X)).
+;;; BOLDSPACE (2026-12-15) replaces the first rule (bold structure, plain carrier):
+;;;   \mathbf   every space of functions or of generalized functions: C(X), M^b(X), C^k(U),
+;;;             C_c^\infty(U), S(R^n), H(U), E(U), H^s(R^n), L^p(X), ...  The structure and its set
+;;;             of elements print the SAME bold name.  Bold asserts no topology, no completeness.
+;;;   \mathcal  functions before they are identified almost everywhere: \mathcal{L}^p(X),
+;;;             \mathcal{W}^{m,p}(U), \mathcal{H}^s (SCALE-SET), the set and the structure alike.  (The
+;;;             notes' script K for the H^s elements supported in K is kept.)
+;;; Where the two meet so that the reader could not tell them apart, see SET AND STRUCTURE below.
 ;;; A structure built ON a carrier given as an argument -- CC-FN-MODULE(u, v), the module of
-;;; the functions v on u with the pointwise operations -- prints as the bold form of that
-;;; carrier when the carrier prints as a plain capital letter followed by ( ^ or _ :
-;;; CC-FN-MODULE(u, C(u)) is \mathbf{C}(u), CC-FN-MODULE(u, H(u)) is \mathbf{H}(u).
+;;; the functions v on u with the pointwise operations -- prints as that carrier does when
+;;; the carrier's head is in *tex-space-sets*: CC-FN-MODULE(u, C(u)) is \mathbf{C}(u).
 ;;; Any other carrier (a variable, a head with no template) prints as an application.
 ;;; head -> the argument (1-based) that is the carrier
 ;; FNSPACE-2 (2026-12-11): RR-FN-SPACE(v), the real vector space of the functions v, the same way.
 (define *tex-bold-carrier-slots* '((cc-fn-module . 2) (rr-fn-space . 1)))
-
-(define (tex--plain-space-letter? s)
-  (and (>= (string-length s) 2)
-       (char-upper-case? (string-ref s 0))
-       (memv (string-ref s 1) '(#\( #\^ #\_))
-       #t))
 
 (for-each
   (lambda (e)
     (let ((head (car e)) (k (cdr e)))
       (tex--register-special! head
         (lambda (args)
-          (let ((s (and (>= (length args) k) (expr->tex (list-ref args (- k 1))))))
-            (cond ((and s (tex--plain-space-letter? s))
-                   (string-append "\\mathbf{" (string-head s 1) "}" (string-tail s 1)))
-                  ;; FNSPACE-2: a script letter (\mathcal{L}^2(X)) is bold script
-                  ((and s (tex--script-space-letter? s))
-                   (string-append "\\boldsymbol{" (string-head s 11) "}" (string-tail s 11)))
-                  (else (tex--default-app head args))))))))
+          (if (tex--space-module? (cons head args))
+              (expr->tex (list-ref args (- k 1)))
+              (tex--default-app head args))))))
   *tex-bold-carrier-slots*)
 
-;; "\mathcal{X}" followed by ( ^ or _ (11 characters, then the rest)
-(define (tex--script-space-letter? s)
-  (and (>= (string-length s) 12)
-       (string=? (string-head s 9) "\\mathcal{")
-       (char-upper-case? (string-ref s 9))
-       (char=? (string-ref s 10) #\})
-       (memv (string-ref s 11) '(#\( #\^ #\_))
-       #t))
+;;; --- SET AND STRUCTURE (BOLDSPACE, 2026-12-15) ------------------------------------
+;;; A space and its set of elements print alike, so VEC(S) -- the set of a structure S that
+;;; prints as a space -- is the bare name where a set is read as a set: the right side of
+;;; IN and of SUBSET, the set of a binder, the two sides of A -> B (`tex--set->tex').  Elsewhere VEC(S) keeps its VEC.
+;;; R^n is treated the same way: RN(n) and RN-MS(n) print \mathbb{R}^{n} as FUN(INTERVAL(1, n), RR) does.
+;;;
+;;; No formula may read "X = X" or "f in X iff f in X" because of it.  Once per printed
+;;; formula `tex--space-forms' lists the terms that keep a distinguishing form:
+;;;   VEC(S)            when a different set term of the formula prints as S does:  vec(S), in every position
+;;;   CC-FN-MODULE(u,v) when a different structure of the formula prints alike:   an application
+;;;   RN-MS(n)          as a whole side of an equation that has R^n on the other side:  rn-ms(n)
+;;;   a set X           in an equation whose other side is a structure printed as X is:
+;;;                     "the underlying set of X" (FUN(INTERVAL(1, n), RR) prints in full),
+;;;                     except as the set of a binder or of IN
+;;;   LP-FNS(n, u, 2)   when a CL2D-SET of the formula prints as it does (two definitions of one set of
+;;;                     functions): \mathcal{L}^{2}_{\|\cdot\|_{2} < \infty}(u), the functions with finite 2-norm
+;;; A new space head is added to ONE of these two tables, beside its template.
+(define *tex-space-sets*
+  '(bmeas ccont rcont cont-fns cont-cpt-fns ck-fns test-fns test-fns-rn cc-cont-fns cc-hol-fns
+    ms-cc-cont-fns cc-fns c-omega-fns cb-smooth cbk-fns schwartz gen-functions sobolev-h sobolev-h-inf
+    sobolev-h-supp sobolev-h-loc cn-entire-fns l2-class-functions
+    cl2d-set l1-set l2-set linf-fns l2-linf-fns lp-fns l1-loc lp-loc sobolev-w scale-set
+    lp-functions clp-functions lp-quotient clp-quotient))
+(define *tex-space-structures*
+  '(bmeas-space meas-algebra ccont-algebra ck-nvs cbk-space schwartz-space gen-module
+    sobolev-h-space sobolev-h-supp-space h2-loc cn-entire-module
+    cl2d-hilbert cl2-hilbert haar-l2 haar-l2d l2-omega sob-l2 scale-hs
+    cl2d-module l2-space cl2-space
+    lp-space clp-space lp-seminormed clp-seminormed
+    rn rn-ms cn-ms))
+;; the accessors that give the set of a structure
+(define *tex-set-accessors* '(vec pts carr))
+
+;; CC-FN-MODULE(u, v), RR-FN-SPACE(v) on a carrier that prints as a space
+(define (tex--space-module? e)
+  (let ((r (and (pair? e) (list? e) (assq (car e) *tex-bold-carrier-slots*))))
+    (and r (> (length e) (cdr r))
+         (let ((v (list-ref e (cdr r)))) (and (pair? v) (memq (car v) *tex-space-sets*) #t)))))
+(define (tex--space-structure? e)
+  (and (pair? e) (or (and (memq (car e) *tex-space-structures*) #t) (tex--space-module? e))))
+(define (tex--space-set? e)
+  (and (pair? e) (or (and (memq (car e) *tex-space-sets*) #t) (and (tex--rn-set->tex e) #t))))
+;; (VEC S) with S a structure that prints as a space
+(define (tex--space-carrier? e)
+  (and (pair? e) (memq (car e) *tex-set-accessors*) (pair? (cdr e)) (null? (cddr e))
+       (tex--space-structure? (cadr e))))
+
+(define *tex-space-explicit* 'unset)     ; the terms that keep a distinguishing form, or 'unset
+(define *tex-space-words?* #t)           ; #f while the set of a binder or of IN is printed
+
+;; a set in a set position: the term to print there, and its print
+(define (tex--set-term e)
+  (if (and (tex--space-carrier? e)
+           (not (and (pair? *tex-space-explicit*) (member e *tex-space-explicit*))))
+      (cadr e)
+      e))
+(define (tex--set->tex e)
+  (fluid-let ((*tex-space-words?* #f)) (expr->tex (tex--set-term e))))
+;; the same for a printer of rows, given as a procedure of the term
+(define (tex--set-rows e rows)
+  (fluid-let ((*tex-space-words?* #f)) (rows (tex--set-term e))))
+
+;; the distinguishing form of E, or #f when E prints as usual
+;; LP-FNS beside a CL2D-SET that prints alike: the entry is (LP-MARK term), since a term alone means the forms above
+(define (tex--lp-marked? e)
+  (and (eq? (car e) 'lp-fns) (list? e) (= (length e) 4) (member (list 'lp-mark e) *tex-space-explicit*) #t))
+(define (tex--lp-marked->tex e)
+  (let ((p (expr->tex (cadddr e))))
+    (string-append "\\mathcal{L}^{" p "}_{\\|\\cdot\\|_{" p "} < \\infty}(" (tex--measure-space-x (caddr e)) ")")))
+(define (tex--lp-marks e)
+  (let ((head? (lambda (h) (lambda (x) (eq? (car x) h)))))
+    (if (and (tex--some-subterm? (head? 'lp-fns) e) (tex--some-subterm? (head? 'cl2d-set) e))
+        (fluid-let ((*tex-space-explicit* '()) (*tex-space-words?* #f))
+          (let ((squares (map expr->tex (tex--subterms (head? 'cl2d-set) e))))
+            (map (lambda (x) (list 'lp-mark x))
+                 (filter (lambda (x) (member (expr->tex x) squares)) (tex--subterms (head? 'lp-fns) e)))))
+        '())))
+(define (tex--space-form e)
+  (if (and (symbol? (car e)) (tex--lp-marked? e))
+      (tex--lp-marked->tex e)
+      (tex--space-form-1 e)))
+(define (tex--space-form-1 e)
+  (and (symbol? (car e))
+       (or (tex--space-set? e) (assq (car e) *tex-bold-carrier-slots*) (memq (car e) '(rn-ms cn-ms)))
+       (member e *tex-space-explicit*)
+       (cond ((not (tex--space-set? e)) (tex--default-app (car e) (cdr e)))
+             ((not *tex-space-words?*) #f)
+             ((eq? (car e) 'fun)
+              (string-append "(" (tex--default-app 'interval (cdr (cadr e))) " \\to " (expr->tex (caddr e)) ")"))
+             (else
+              (string-append "\\text{the underlying set of }"
+                             (fluid-let ((*tex-space-words?* #f)) (expr->tex e)))))))
+
+(define (tex--with-space-forms e thunk)
+  (if (eq? *tex-space-explicit* 'unset)
+      (fluid-let ((*tex-space-explicit* (tex--space-forms e))) (thunk))
+      (thunk)))
+
+(define (tex--space-forms e)
+  (append (tex--lp-marks e)
+          (let ((f (and *tex-fold?* (tex--some-subterm? (lambda (x) (eq? (car x) 'lp-fns)) e) (tex--fold e))))
+            (if (or (not f) (equal? f e)) '() (tex--lp-marks f)))
+          (tex--space-forms-0 e)))
+(define (tex--space-forms-0 e)
+  (if (not (tex--some-subterm? tex--space-structure? e))
+      '()
+      (let ((f (and *tex-fold?* (tex--fold e))))       ; the specials see folded arguments
+        (let ((a (tex--space-forms-1 e)))
+          (if (or (not f) (equal? f e)) a (append a (tex--space-forms-1 f)))))))
+(define (tex--some-subterm? p e)
+  (and (pair? e)
+       (or (p e)
+           (let loop ((xs e)) (and (pair? xs) (or (tex--some-subterm? p (car xs)) (loop (cdr xs))))))))
+;; the distinct subterms of E with property P
+(define (tex--subterms p e)
+  (let ((acc '()))
+    (let walk ((e e))
+      (if (pair? e)
+          (begin
+            (if (and (p e) (not (member e acc))) (set! acc (cons e acc)))
+            (let loop ((xs e)) (if (pair? xs) (begin (walk (car xs)) (loop (cdr xs))))))))
+    acc))
+(define (tex--space-forms-1 e)
+  (fluid-let ((*tex-space-explicit* '()) (*tex-space-words?* #f))
+    (let* ((printed (lambda (ts) (map (lambda (t) (cons t (expr->tex t))) ts)))
+           (sets (printed (tex--subterms tex--space-set? e)))
+           (structures (printed (tex--subterms tex--space-structure? e)))
+           (out '())
+           (keep! (lambda (t) (if (not (member t out)) (set! out (cons t out)))))
+           (alike? (lambda (s table)           ; another term of TABLE printed as S is
+                     (any (lambda (r) (and (string=? (cdr r) (cdr s)) (not (equal? (car r) (car s))))) table))))
+      (for-each (lambda (s)
+                  (if (and (assq (car (car s)) *tex-bold-carrier-slots*) (alike? s structures))
+                      (keep! (car s))))
+                structures)
+      (for-each (lambda (c)
+                  (let ((s (assoc (cadr c) structures)))
+                    (if (and s (alike? s sets)) (keep! c))))
+                (tex--subterms tex--space-carrier? e))
+      ;; an equation with a structure on one side
+      (for-each
+       (lambda (q)
+         (for-each
+          (lambda (side other)
+            (let ((s (assoc side structures)))
+              (if (and s (memq (car side) '(rn-ms cn-ms))
+                       (tex--some-subterm? (lambda (x) (or (assoc x structures) (assoc x sets))) other))
+                  (keep! side))
+              (if s
+                  (for-each (lambda (u)
+                              (let ((r (assoc u sets))) (if (and r (string=? (cdr r) (cdr s))) (keep! u))))
+                            (tex--subterms tex--space-set? other)))))
+          (cdr q) (reverse (cdr q))))
+       (tex--subterms (lambda (x) (and (memq (car x) '(= ==)) (list? x) (= (length x) 3))) e))
+      out)))
+
+;;; RN(n), the normed space, and RN-MS(n), its metric space (the sup norm): \mathbb{R}^{n}.
+(for-each
+  (lambda (head)
+    (tex--register-special! head
+      (lambda (args)
+        (if (= (length args) 1)
+            (string-append "\\mathbb{R}^{" (tex--app-arg->tex (car args)) "}")
+            (tex--default-app head args)))))
+  '(rn rn-ms))
 
 ;;; --- L^p-TYPE SPACES OF A MEASURE SPACE (FNSPACE-2, the user, 2026-12-11) -----------
 ;;; Each head below takes (X, A, mu, ...).  The rule of BMEAS: the sigma-algebra A never prints;
 ;;; X always prints; mu prints only in a statement where two of these terms have the same X
 ;;; and different measures (then every one of them in that statement shows its mu), decided
 ;;; once per printed term (*tex-measure-shown?*, bound by expr->tex / expr->tex-display).
-;;; Bold names the STRUCTURE, plain its CARRIER; script is the level of functions (equality
-;;; a.e. as a setoid), roman the classes.  Complex is the default; a real space carries
+;;; Script is the level of functions (equality a.e. as a setoid), bold the classes; the set
+;;; and the structure print alike (BOLDSPACE, 2026-12-15).  Complex is the default; a real space carries
 ;;; \mathbb{R} as its last parameter (the user's L^p(X, A, mu, E), 2026-12-09), and a
 ;;; complexification of a real one the subscript \mathbb{C}.
 ;;;   CL2D-SET      \mathcal{L}^2(X)                        the square-integrable complex functions
-;;;   CL2D-MODULE   \boldsymbol{\mathcal{L}}^2(X)            the same with the pointwise operations
+;;;   CL2D-MODULE   \mathcal{L}^2(X)                        the same with the pointwise operations
 ;;;   CL2D-HILBERT  \mathbf{L}^2(X)                         the classes (FORM-QUOTIENT): L^2
 ;;;   L1-SET        \mathcal{L}^1(X, \mathbb{R})             the integrable real functions
 ;;;   L2-SET        \mathcal{L}^2(X, \mathbb{R})             the square-integrable real functions
-;;;   L2-SPACE      \boldsymbol{\mathcal{L}}^2(X, \mathbb{R}) the real semi-inner-product space on them
-;;;   CL2-SPACE     \boldsymbol{\mathcal{L}}^2(X, \mathbb{R})_{\mathbb{C}}  COMPLEXIFY(L2-SPACE)
+;;;   L2-SPACE      \mathcal{L}^2(X, \mathbb{R})             the real semi-inner-product space on them
+;;;   CL2-SPACE     \mathcal{L}^2(X, \mathbb{R})_{\mathbb{C}}  COMPLEXIFY(L2-SPACE)
 ;;;   CL2-HILBERT   \mathbf{L}^2(X, \mathbb{R})_{\mathbb{C}}  the complexified classes (l2c-vocab)
 ;;; X = FUN(INTERVAL(1, n), RR) prints \mathbb{R}^n here.
 ;;; head -> (letter exponent real? complexified?)
 (define *tex-measure-spaces*
   '((cl2d-set     "\\mathcal{L}" "2" #f #f)
-    (cl2d-module  "\\boldsymbol{\\mathcal{L}}" "2" #f #f)
+    (cl2d-module  "\\mathcal{L}" "2" #f #f)
     (cl2d-hilbert "\\mathbf{L}" "2" #f #f)
     (l1-set       "\\mathcal{L}" "1" #t #f)
     (l2-set       "\\mathcal{L}" "2" #t #f)
-    (l2-space     "\\boldsymbol{\\mathcal{L}}" "2" #t #f)
-    (cl2-space    "\\boldsymbol{\\mathcal{L}}" "2" #t #t)
+    (l2-space     "\\mathcal{L}" "2" #t #f)
+    (cl2-space    "\\mathcal{L}" "2" #t #t)
     (cl2-hilbert  "\\mathbf{L}" "2" #t #t)))
 
 (define (tex--measure-term? e)
@@ -1225,9 +1388,10 @@
 (tex--register-special! 'fun
   (lambda (args)
     (cond
+      ((tex--rn-set->tex (cons 'fun args)) => (lambda (s) s))
       ((= (length args) 2)
-       (string-append "(" (expr->tex (car args)) " \\to "
-                      (expr->tex (cadr args)) ")"))
+       (string-append "(" (tex--set->tex (car args)) " \\to "
+                      (tex--set->tex (cadr args)) ")"))
       (else
        (string-append "\\mathrm{Fun}("
                       (tex--string-join (map expr->tex args) ", ")
@@ -1246,7 +1410,7 @@
 
 (tex--register-special! 'inverse-bij
   (lambda (args)
-    (string-append (expr->tex (car args)) "^{-1}")))
+    (string-append "{" (expr->tex (car args)) "}^{-1}")))
 
 (tex--register-special! 'succ
   (lambda (args)
@@ -1270,7 +1434,7 @@
   ;; of the rendering: \lambda v \in A.\; body.
   (lambda (args)
     (string-append "(\\lambda " (expr->tex (car args))
-                   " \\in " (expr->tex (cadr args)) ".\\; "
+                   " \\in " (tex--set->tex (cadr args)) ".\\; "
                    (expr->tex (caddr args)) ")")))
 
 (tex--register-special! 'sep
@@ -1279,7 +1443,7 @@
     (cond
       ((= (length args) 3)
        (string-append "\\{" (expr->tex (car args)) " \\in "
-                      (expr->tex (cadr args)) " : "
+                      (tex--set->tex (cadr args)) " : "
                       (expr->tex (caddr args)) "\\}"))
       (else
        (string-append "\\mathrm{Sep}("
@@ -1599,18 +1763,21 @@
            (append (tex--in-matrix-position (car pos) (lambda () (tex--lines (cadr e) ind)))
                    (tex--in-matrix-position (cadr pos)
                      (lambda ()
-                       (tex--rel-rows (string-trim (cdr (assq (car e) *tex-binop-table*)))
-                                      (caddr e) ind)))))))
+                       (let ((rows (lambda (s)
+                                     (tex--rel-rows (string-trim (cdr (assq (car e) *tex-binop-table*))) s ind))))
+                         (if (memq (car e) '(in subset))
+                             (tex--set-rows (caddr e) rows)
+                             (rows (caddr e))))))))))
       ;; long lambda: "(\lambda v.\;" on this row, body indented, ')' trailing.
       ((and (pair? e) (eq? (car e) 'vnb-lambda) (= (length e) 4)
             (tex--over? e ind))
        (if (and *tex-break-wide?* (tex--over? (caddr e) (+ ind 2)))
            ;; book mode: a domain too wide for the row gets rows of its own
            (append (list (string-append (tex--ind ind) "(\\lambda " (expr->tex (cadr e)) " \\in"))
-                   (tex--suffix-last (tex--lines (caddr e) (+ ind 2)) ".\\;")
+                   (tex--suffix-last (tex--set-rows (caddr e) (lambda (s) (tex--lines s (+ ind 2)))) ".\\;")
                    (tex--suffix-last (tex--lines (cadddr e) (+ ind 1)) ")"))
            (cons (string-append (tex--ind ind) "(\\lambda " (expr->tex (cadr e))
-                                " \\in " (expr->tex (caddr e)) ".\\;")
+                                " \\in " (tex--set->tex (caddr e)) ".\\;")
                  (tex--suffix-last (tex--lines (cadddr e) (+ ind 1)) ")"))))
       ;; long application: "head(" merged onto the first argument row (so a short
       ;; leading arg like sum(r, ... stays with the head), remaining args packed.
@@ -1801,8 +1968,9 @@
           ;; A \times B \times C, A \to B (the specials cartesian and fun)
           ((and (eq? op 'cartesian) (>= (length args) 2))
            (tex--chain-rows "\\times" args ind))
-          ((and (eq? op 'fun) (= (length args) 2))
-           (tex--chain-rows "\\to" args ind))
+          ((and (eq? op 'fun) (= (length args) 2) (not (tex--rn-set->tex e)))
+           (fluid-let ((*tex-space-words?* #f))
+             (tex--chain-rows "\\to" (map tex--set-term args) ind)))
           ;; A \cup B, A \cap B (the specials of the two-argument forms)
           ((and (memq op '(union intersection)) (= (length args) 2))
            (tex--chain-rows (if (eq? op 'union) "\\cup" "\\cap") args ind))
@@ -1815,7 +1983,7 @@
           ;; {x \in A : body}, the body indented under it
           ((and (eq? op 'sep) (= (length args) 3))
            (cons (string-append (tex--ind ind) "\\{" (expr->tex (car args)) " \\in "
-                                (expr->tex (cadr args)) " :")
+                                (tex--set->tex (cadr args)) " :")
                  (tex--suffix-last (tex--lines (caddr args) (+ ind 1)) "\\}")))
           ;; (if C then A else B), each part on its own row(s)
           ((and (eq? op 'if) (= (length args) 3))
@@ -1925,7 +2093,7 @@
 
 (define (expr->tex-display e)
   (fluid-let ((*tex-measure-shown?* (if (eq? *tex-measure-shown?* 'unset) (tex--measure-clash? e) *tex-measure-shown?*)))
-    (expr->tex-display-1 e)))
+    (tex--with-space-forms e (lambda () (expr->tex-display-1 e)))))
 (define (expr->tex-display-1 e)
   (let ((lines (tex--lines e 0)))
     (if (null? (cdr lines))
@@ -1955,7 +2123,7 @@
                                                            *tex-measure-shown?*)))
                        (map (lambda (cols)
                               (fluid-let ((*tex-break-wide?* #t) (tex--wide-cols cols))
-                                (expr->tex-display-1 e)))
+                                (tex--with-space-forms e (lambda () (expr->tex-display-1 e)))))
                             tex--fit-budgets)))
                (chain (let loop ((as alts) (acc (list first)))
                         (cond ((null? as) (reverse acc))

@@ -30,7 +30,7 @@
                        ((SOBOLEV-IP s4vn_ s4vs_) s4va_ s4vb_))))
 (notation! 'SOBOLEV-H-SUPP-SPACE 'kind 'functoid 'arity 3
            'english "the space of elements of H^$2(R^$1) vanishing off $3, with the H^$2 norm" 'noun "bold K_$2($3)"
-           'tex "\\boldsymbol{\\mathcal{K}}^{$2}_{$3}")
+           'tex "\\mathcal{K}^{$2}_{$3}")
 
 (def-functoid 'SOB-SUPP-INC '(s4vn_ s4vs_ s4vk_)
   '(VNB-LAMBDA s4vz_ (SOBOLEV-H-SUPP s4vn_ s4vs_ s4vk_) s4vz_))

@@ -25,7 +25,7 @@
 (notation! 'CB-SMOOTH 'kind 'functoid 'arity 1
            'english "the smooth complex functions on R^$1 with all derivatives bounded"
            'noun "C_b^inf(R^$1)"
-           'tex "C_{b}^{\\infty}(\\mathbb{R}^{$1})")
+           'tex "\\mathbf{C}_{b}^{\\infty}(\\mathbb{R}^{$1})")
 
 (def-functoid 'GEN-MUL '(smvn_ smvu_ smva_ smvw_)
   '(VNB-LAMBDA smvp_ (TEST-FNS smvn_ smvu_)

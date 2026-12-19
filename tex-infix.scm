@@ -706,7 +706,10 @@
        (or (tex-infix--node (cadr e)) (tex-infix--node (caddr e)))
        (let ((s (string-append (tex-infix--child (cadr e) 0 #f)
                                (cdr (assq (car e) *tex-binop-table*))
-                               (tex-infix--child (caddr e) 0 #f))))
+                               ;; the set side of IN (BOLDSPACE): the bare name of a space
+                               (if (eq? (car e) 'in)
+                                   (tex--set-rows (caddr e) (lambda (s) (tex-infix--child s 0 #f)))
+                                   (tex-infix--child (caddr e) 0 #f)))))
          (if bare s (string-append "(" s ")")))))
 
 (define (tex-infix--render e0 plain)

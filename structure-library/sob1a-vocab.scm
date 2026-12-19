@@ -9,7 +9,7 @@
 ;;; THE USER'S DECISION D2 (2026-12-11, "inside E"): H^s(R^n) is defined for EVERY real s concretely INSIDE
 ;;; GEN-FUNCTIONS(n, R^n), one carrier for all s: u is in H^s iff u(phi) = int w conj(F phi) dx for some w in
 ;;; L^2_{nu_s}, nu_s = (1 + |x|^2)^s dx.  The notes' Def 8.13 (H^s of minus the Laplacian) is a THEOREM later
-;;; (bundle SC-2G); both are kept.  Notation: bold = structure, plain = carrier.
+;;; (bundle SC-2G); both are kept.  Notation: bold, the set and the structure alike.
 ;;;
 ;;; A point of R^n is an element of FUN(INTERVAL(1, n), RR); L^2(R^n) is CL2D-HILBERT(R^n, Borel, LEB(n)) (the
 ;;; Fourier road's L^2).  Generalized functions are antilinear: GEN-LAMBDA(f)(phi) = int f conj(phi).
@@ -87,10 +87,10 @@
        (FORALL sbvp_ (IMPLIES (IN sbvp_ (TEST-FNS sbvn_ (FUN (INTERVAL 1 sbvn_) RR)))
          (= (sbvu_ sbvp_) (SOB-PAIR sbvn_ sbvg_ sbvp_))))))))
 (notation! 'SOBOLEV-H 'kind 'functoid 'arity 2
-           'english "the Sobolev space of order $2 on R^$1" 'noun "H^$2(R^$1)" 'tex "H^{$2}(\\mathbb{R}^{$1})")
+           'english "the Sobolev space of order $2 on R^$1" 'noun "H^$2(R^$1)" 'tex "\\mathbf{H}^{$2}(\\mathbb{R}^{$1})")
 
 (def-functoid 'SOBOLEV-H-INF '(sbvn_)
   '(SEP sbvu_ (GEN-FUNCTIONS sbvn_ (FUN (INTERVAL 1 sbvn_) RR))
      (FORSOME sbvs_ (AND (IN sbvs_ RR) (IN sbvu_ (SOBOLEV-H sbvn_ sbvs_))))))
 (notation! 'SOBOLEV-H-INF 'kind 'functoid 'arity 1
-           'english "the union of the Sobolev spaces on R^$1" 'noun "H^-inf(R^$1)" 'tex "H^{-\\infty}(\\mathbb{R}^{$1})")
+           'english "the union of the Sobolev spaces on R^$1" 'noun "H^-inf(R^$1)" 'tex "\\mathbf{H}^{-\\infty}(\\mathbb{R}^{$1})")

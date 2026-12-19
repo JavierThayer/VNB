@@ -1366,7 +1366,7 @@
   (cond
     ((tex--typed-forall-parts e)
      => (lambda (vsb)
-          (list 'mem (string-append (expr->tex (car vsb)) " \\in " (expr->tex (cadr vsb)))
+          (list 'mem (string-append (expr->tex (car vsb)) " \\in " (tex--set->tex (cadr vsb)))
                 (caddr vsb))))
     ((and (pair? e) (eq? (car e) 'forall) (= (length e) 3)
           (pair? (caddr e)) (eq? (car (caddr e)) 'implies) (= (length (caddr e)) 3))
@@ -1455,7 +1455,7 @@
   (cond
     ((tex--typed-exists-parts e)
      => (lambda (vsb)
-          (list (string-append (expr->tex (car vsb)) " \\in " (expr->tex (cadr vsb)))
+          (list (string-append (expr->tex (car vsb)) " \\in " (tex--set->tex (cadr vsb)))
                 (caddr vsb))))
     ((and (pair? e) (eq? (car e) 'forsome) (= (length e) 3))
      (list (expr->tex (cadr e)) (caddr e)))
@@ -2254,7 +2254,7 @@
          (app (lambda () (string-append "$" (expr->tex (list nm 's)) "$"))))
     (case kind
       ((carrier)  (string-append (app) ", the underlying set"))
-      ((op)       (string-append (app) "$ : " (expr->tex (car extra)) " \\to " (expr->tex (cadr extra)) "$"))
+      ((op)       (string-append (app) "$ : " (tex--set->tex (car extra)) " \\to " (tex--set->tex (cadr extra)) "$"))
       ((constant) (string-append (app) "$ \\in " (expr->tex (car extra)) "$, a distinguished element"))
       ((substructure) (string-append (app) ", a " (string-downcase (symbol->string (car extra)))))
       ((family)   (string-append (app) ", a family of subsets of $" (expr->tex (list (car extra) 's)) "$"))
@@ -2502,8 +2502,11 @@
          ;; one-line \fit of CARD's IOTA body still ran off the page)
          (fluid-let ((*tex-variable-names*
                       (proof-reader--own-variable-names (list (cons h (cadr def)) (caddr def)))))
-           (string-append "$" (expr->tex (cons h (cadr def))) " :=$"
-                          (proof-reader--display (caddr def))))
+           ;; both sides of the := print as the two sides of one equation (BOLDSPACE)
+           (tex--with-space-forms (list '= (cons h (cadr def)) (caddr def))
+             (lambda ()
+               (string-append "$" (expr->tex (cons h (cadr def))) " :=$"
+                              (proof-reader--display (caddr def))))))
          ;; the defining axiom(s), read as a statement is
          ;; one defining axiom per line (reduce has several: notes-64)
          ;; notes-71 (1): each defining axiom under the display renaming the citation
@@ -2575,6 +2578,7 @@
     (let ((defs (car parts)) (props (cadr parts)))
           (let ((pnote (string-append (proof-reader--primitive-note (list source defs))
                               (proof-reader--types-note (list source defs))
+                              (proof-reader--rn-note (list source defs))
                               (proof-reader--measure-note
                                (proof-reader--note-items (lookup-theorem name)
                                                          (if (pair? *proof-reader-note-forms*)
@@ -2866,6 +2870,24 @@
               "."))
          "\n\n"))))
 
+;; R^n (the user, 2026-12-15): the set FUN(INTERVAL(1, n), RR), the normed space RN(n) and the
+;; metric space RN-MS(n) all print \mathbb{R}^{n}; a printout that has one of them says so once.
+(define (proof-reader--rn-note forms)
+  (let* ((find? (lambda (p) (tex--some-subterm? p forms)))
+         (set? (lambda (k) (lambda (e) (and (eq? (car e) 'fun) (pair? (cdr e)) (pair? (cddr e))
+                                            (eq? (caddr e) k) (tex--rn-set->tex e) #t))))
+         (space? (lambda (hs) (lambda (e) (and (memq (car e) hs) (pair? (cdr e)) (null? (cddr e))))))
+         (rspace? (find? (space? '(rn rn-ms)))) (cspace? (find? (space? '(cn-ms))))
+         (r? (or rspace? (find? (set? 'rr)))) (c? (or cspace? (find? (set? 'cc))))
+         (one (lambda (l) (string-append "$\\mathbb{" l "}^{n}$ is the set of functions from $\\{1, \\dots, n\\}$ to $\\mathbb{"
+                                         l "}$; $x(i)$ is the $i$-th coordinate. "))))
+    (if (not (or r? c?))
+        ""
+        (string-append "\\noindent\\emph{Notation.} "
+                       (if r? (one "R") "") (if c? (one "C") "")
+                       (if (or rspace? cspace?) "The same letter is the space with the sup norm. " "")
+                       "\n\n"))))
+
 ;; MEASURE SPACES (LP-NOTE, the user, 2026-12-11: "if in the readout it is made clear that X
 ;; is implicitly referring to (X, A, mu) then that is acceptable").  The function spaces of a
 ;; measure space print with the set alone (tex-output.scm, *tex-measure-space-readings*: the
@@ -3003,8 +3025,17 @@
   (proof-reader--any (lambda (c) (not (string=? (proof-reader--cite-noun c) "axiom"))) props))
 
 ;; the preamble additions the numbered block needs: links and the counter
-(define proof-reader--ref-preamble
-  "\\usepackage[colorlinks,linkcolor=blue]{hyperref}\n\\newcounter{vnbref}\n")
+(define proof-reader--link-preamble "\\usepackage[colorlinks,linkcolor=blue]{hyperref}\n")
+(define proof-reader--ref-preamble (string-append proof-reader--link-preamble "\\newcounter{vnbref}\n"))
+;; PRE with the link package when BODY links to its claims (\hyperlink, \hypertarget) and PRE does not load it:
+;; a printout without the definitions block has such links too (2026-12-15: undefined \hypertarget under pdflatex)
+(define (proof-reader--with-links pre body)
+  (if (and (>= (string-length body) 13)      ; MIT's search is an error on a string shorter than the pattern
+           (or (string-search-forward "\\hypertarget{" body 0) (string-search-forward "\\hyperlink{" body 0))
+           (not (string-search-forward "{hyperref}" pre 0)))
+      (let ((k (string-search-forward "\\begin{document}" pre 0)))
+        (string-append (substring pre 0 k) proof-reader--link-preamble (substring pre k (string-length pre))))
+      pre))
 
 ;;; THE PAPERS (the user, 2026-12-08).  What display-proof and display-proofs write
 ;;; carries a title the caller may give ('title TEXT), a footnote on the first page
@@ -3123,14 +3154,12 @@
   (string-append "\\end{" (proof-reader--stmt-env name) "}"))
 
 (define (proof-reader name-or-names)
-  (string-append
-   (proof-reader--preamble)
-   (if (pair? name-or-names)
-       (apply string-append
-              (map (lambda (n) (string-append (proof-reader--body* n) "\n\\bigskip\n\n"))
-                   name-or-names))
-       (proof-reader--body* name-or-names))
-   "\\end{document}\n"))
+  (let ((body (if (pair? name-or-names)
+                  (apply string-append
+                         (map (lambda (n) (string-append (proof-reader--body* n) "\n\\bigskip\n\n"))
+                              name-or-names))
+                  (proof-reader--body* name-or-names))))
+    (string-append (proof-reader--with-links (proof-reader--preamble) body) body "\\end{document}\n")))
 ;; the document preamble through \begin{document} (display-proofs writes it too)
 ;; TEX-WIDTH (2026-12-12): the macros the fitted displays and inline formulas are written
 ;; with (`expr->tex-display-fit', tex-output.scm; `proof-reader--inline').  \vnbtry{A}{B}
@@ -3731,6 +3760,7 @@
                                      (hash-table-ref/default idx b 1000000000)))))
          (pnote (string-append (proof-reader--primitive-note (list source defs))
                               (proof-reader--types-note (list source defs))
+                              (proof-reader--rn-note (list source defs))
                               ;; LP-NOTE: each item's recorded formulas (its statement when none)
                               (proof-reader--measure-note
                                (append

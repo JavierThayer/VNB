@@ -549,6 +549,7 @@ _(no membership witness installed)_
 *Member of:*
 
 - `is-normed-field` (via `cc-is-normed-field`)
+- `is-rc-field` (via `is-rc-field-cc`)
 - `is-nontrivially-valued` (via `cc-nontrivially-valued`)
 
 *Components* (mapped to inherited `normed-field` slots):
@@ -815,6 +816,9 @@ _(no membership witness installed)_
 - `commutative-ring-mul-comm` — forall([s], is-commutative-ring(s) implies forall([a in carr(s), b in carr(s)], (mul(s))(a, b) = (mul(s))(b, a)))
 - `commutative-ring-mul-comm-rev` — forall([s], is-commutative-ring(s) implies forall([a in carr(s), b in carr(s)], (mul(s))(b, a) = (mul(s))(a, b)))
 - `commutative-ring-multiplicative-cm-is-comm-monoid` — forall([r], is-commutative-ring(r) implies is-comm-monoid(commutative-ring-multiplicative-cm(r)))
+- `constant-polynomial-power` — forall([a], is-commutative-ring(a) implies forall([t in carr(a), n in nn], ring-power(poly(a), monomial(a, t, 0), n) = monomial(a, ring-power(a, t, n), 0)))
+- `constant-polynomial-power-rev` — forall([a], is-commutative-ring(a) implies forall([t in carr(a), n in nn], monomial(a, ring-power(a, t, n), 0) = ring-power(poly(a), monomial(a, t, 0), n)))
+- `constant-polynomials-hom` — forall([a], is-commutative-ring(a) implies is-hom-ring(a, poly(a), vnb-lambda(c_, carr(a), monomial(a, c_, 0))))
 - `cra-carr` — forall([r], is-commutative-ring(r) implies carr(commutative-ring-additive-ag(r)) = carr(r))
 - `cra-carr-rev` — forall([r], is-commutative-ring(r) implies carr(r) = carr(commutative-ring-additive-ag(r)))
 - `cra-op` — forall([r], is-commutative-ring(r) implies opr(commutative-ring-additive-ag(r)) = add(r))
@@ -893,6 +897,9 @@ _(no membership witness installed)_
 - `frobenius-additive` — forall([r], is-commutative-ring(r) implies forall([p], has-characteristic(r, p) implies forall([x in carr(r), y in carr(r)], ring-power(r, (add(r))(x, y), p) = (add(r))(ring-power(r, x, p), ring-power(r, y, p)))))
 - `frobenius-additive-rev` — forall([r], is-commutative-ring(r) implies forall([p], has-characteristic(r, p) implies forall([x in carr(r), y in carr(r)], (add(r))(ring-power(r, x, p), ring-power(r, y, p)) = ring-power(r, (add(r))(x, y), p))))
 - `hom-commutative-ring-id` — forall([a], is-commutative-ring(a) implies is-hom-commutative-ring(a, a, id-fun(carr(a))))
+- `integer-multiples-of-one-product` — forall([r], is-commutative-ring(r) implies forall([m, n], m in zz implies n in zz implies zz-act(ring-additive-ag(r), m * n, one(r)) = (mul(r))(zz-act(ring-additive-ag(r), m, one(r)), zz-act(ring-additive-ag(r), n, one(r)))))
+- `integer-multiples-of-one-product-rev` — forall([r], is-commutative-ring(r) implies forall([m, n], m in zz implies n in zz implies (mul(r))(zz-act(ring-additive-ag(r), m, one(r)), zz-act(ring-additive-ag(r), n, one(r))) = zz-act(ring-additive-ag(r), m * n, one(r))))
+- `integers-hom` — forall([r], is-commutative-ring(r) implies is-hom-ring(zz-ring, r, vnb-lambda(n_, zz, zz-act(ring-additive-ag(r), n_, one(r)))))
 - `is-commutative-ring-is-set` — forall([s], is-commutative-ring(s) implies s in set)
 - `ladet-ring-c1` — forall([r], is-commutative-ring(r) implies forall([lrs_, lrx_, lrd_], lrs_ in carr(r) implies lrx_ in carr(r) implies lrd_ in carr(r) implies (mul(r))(lrs_, (mul(r))(lrx_, lrd_)) = (mul(r))((mul(r))(lrs_, lrd_), lrx_)))
 - `ladet-ring-c1-rev` — forall([r], is-commutative-ring(r) implies forall([lrs_, lrx_, lrd_], lrs_ in carr(r) implies lrx_ in carr(r) implies lrd_ in carr(r) implies (mul(r))((mul(r))(lrs_, lrd_), lrx_) = (mul(r))(lrs_, (mul(r))(lrx_, lrd_))))
@@ -977,6 +984,7 @@ _(no membership witness installed)_
 - `poly-eval-x-minus-mul-rev` — forall([a_], is-commutative-ring(a_) implies forall([al_ in carr(a_), s_ in carr(poly(a_)), t_ in carr(a_)], (mul(a_))((add(a_))(t_, (neg(a_))(al_)), poly-eval(a_, s_, t_)) = poly-eval(a_, (mul(poly(a_)))(x-minus(a_, al_), s_), t_)))
 - `poly-eval-zero` — forall([a_], is-commutative-ring(a_) implies forall([t_ in carr(a_)], poly-eval(a_, zero(poly(a_)), t_) = zero(a_)))
 - `poly-eval-zero-rev` — forall([a_], is-commutative-ring(a_) implies forall([t_ in carr(a_)], zero(a_) = poly-eval(a_, zero(poly(a_)), t_)))
+- `poly-is-commutative-ring` — forall([a], is-commutative-ring(a) implies is-commutative-ring(poly(a)))
 - `poly-neg-deg-bound` — forall([a_], is-commutative-ring(a_) implies forall([f_ in carr(poly(a_)), n_ in nn], deg-bound(a_, f_, n_) implies deg-bound(a_, (neg(poly(a_)))(f_), n_)))
 - `poly-neg-monomial` — forall([fr], is-commutative-ring(fr) implies forall([c_ in carr(fr), e_ in nn], (neg(poly(fr)))(monomial(fr, c_, e_)) = monomial(fr, (neg(fr))(c_), e_)))
 - `poly-neg-monomial-rev` — forall([fr], is-commutative-ring(fr) implies forall([c_ in carr(fr), e_ in nn], monomial(fr, (neg(fr))(c_), e_) = (neg(poly(fr)))(monomial(fr, c_, e_))))
@@ -1003,6 +1011,7 @@ _(no membership witness installed)_
 - `prod-ring-type-subset` — forall([r], is-commutative-ring(r) implies forall([w in set], card(w) in nn implies forall([f], forall([z_ in w], f(z_) in carr(r)) implies forall([s_ in power(w)], prod-ring(r, f, s_) in carr(r)))))
 - `ring-geometric-partial-sum` — forall([r], is-commutative-ring(r) implies forall([cgz in carr(r), cgn in nn], (mul(r))((add(r))(one(r), (neg(r))(cgz)), sum-ag(ring-additive-ag(r), vnb-lambda(cgk, nn, ring-power(r, cgz, cgk)), cgn)) = (add(r))(one(r), (neg(r))(ring-power(r, cgz, cgn)))))
 - `ring-geometric-partial-sum-rev` — forall([r], is-commutative-ring(r) implies forall([cgz in carr(r), cgn in nn], (add(r))(one(r), (neg(r))(ring-power(r, cgz, cgn))) = (mul(r))((add(r))(one(r), (neg(r))(cgz)), sum-ag(ring-additive-ag(r), vnb-lambda(cgk, nn, ring-power(r, cgz, cgk)), cgn))))
+- `ring-identity-automorphism` — forall([e], is-commutative-ring(e) implies is-iso-ring(e, e, vnb-lambda(x_, carr(e), x_)))
 - `ring-mul-interchange` — forall([r], is-commutative-ring(r) implies forall([a in carr(r), b in carr(r), c in carr(r), d in carr(r)], (mul(r))((mul(r))(a, b), (mul(r))(c, d)) = (mul(r))((mul(r))(a, c), (mul(r))(b, d))))
 - `ring-mul-interchange-rev` — forall([r], is-commutative-ring(r) implies forall([a in carr(r), b in carr(r), c in carr(r), d in carr(r)], (mul(r))((mul(r))(a, c), (mul(r))(b, d)) = (mul(r))((mul(r))(a, b), (mul(r))(c, d))))
 - `ring-power-add` — forall([r], is-commutative-ring(r) implies forall([x in carr(r), j in nn, k in nn], ring-power(r, x, j + k) = (mul(r))(ring-power(r, x, j), ring-power(r, x, k))))
@@ -5757,6 +5766,7 @@ _(no membership witness installed)_
 - `finite-field-characteristic` — forall([c4r], is-field-ring(c4r) implies card(carr(c4r)) in nn implies forsome([c4p], has-characteristic(c4r, c4p)))
 - `finite-field-maps-are-polynomials` — forall([fk], is-field-ring(fk) implies forall([m_ in nn], card(carr(fk)) = succ(m_) implies vnb-lambda(gep_, poly-le(fk, m_), vnb-lambda(get_, carr(fk), poly-eval(fk, gep_, get_))) in bijection(poly-le(fk, m_), fun(carr(fk), carr(fk)))))
 - `finite-field-nontrivial-character` — forall([kq_], is-field-ring(kq_) implies card(carr(kq_)) in nn implies forsome([a6c], is-nontrivial-character(triv-nf(kq_), a6c)))
+- `finite-field-primitive-element` — forall([e], is-field-ring(e) implies card(carr(e)) in nn implies forsome([w in carr(e)], not(w = zero(e)) and forall([y in carr(e)], not(y = zero(e)) implies forsome([j in nn], y = ring-power(e, w, j))) and forall([j in nn], ring-power(e, w, j) = one(e) implies zz-divides(card(carr(e)) - 1, j))))
 - `frobenius-field-hom` — forall([r], is-field-ring(r) implies forall([p], has-characteristic(r, p) implies is-hom-field-ring(r, r, vnb-lambda(fbx_, carr(r), ring-power(r, fbx_, p))) and vnb-lambda(fbx_, carr(r), ring-power(r, fbx_, p)) in injection(carr(r), carr(r)) and (image(vnb-lambda(fbx_, carr(r), ring-power(r, fbx_, p)), carr(r)) subset carr(r) and zero(r) in image(vnb-lambda(fbx_, carr(r), ring-power(r, fbx_, p)), carr(r)) and one(r) in image(vnb-lambda(fbx_, carr(r), ring-power(r, fbx_, p)), carr(r)) and forall([y1 in image(vnb-lambda(fbx_, carr(r), ring-power(r, fbx_, p)), carr(r)), y2 in image(vnb-lambda(fbx_, carr(r), ring-power(r, fbx_, p)), carr(r))], (add(r))(y1, y2) in image(vnb-lambda(fbx_, carr(r), ring-power(r, fbx_, p)), carr(r)) and (mul(r))(y1, y2) in image(vnb-lambda(fbx_, carr(r), ring-power(r, fbx_, p)), carr(r))) and forall([y1 in image(vnb-lambda(fbx_, carr(r), ring-power(r, fbx_, p)), carr(r))], (neg(r))(y1) in image(vnb-lambda(fbx_, carr(r), ring-power(r, fbx_, p)), carr(r))) and forall([y1 in image(vnb-lambda(fbx_, carr(r), ring-power(r, fbx_, p)), carr(r))], not(y1 = zero(r)) implies forsome([y2 in image(vnb-lambda(fbx_, carr(r), ring-power(r, fbx_, p)), carr(r))], (mul(r))(y1, y2) = one(r)))) and (card(carr(r)) in nn implies vnb-lambda(fbx_, carr(r), ring-power(r, fbx_, p)) in bijection(carr(r), carr(r)))))
 - `hom-field-ring-id` — forall([a], is-field-ring(a) implies is-hom-field-ring(a, a, id-fun(carr(a))))
 - `is-field-ring-is-set` — forall([s], is-field-ring(s) implies s in set)
@@ -5804,6 +5814,8 @@ _(no membership witness installed)_
 - `lp-nontrivial` — forall([kq_], is-field-ring(kq_) implies forall([rq_ in rr], 0 < rq_ implies rq_ < 1 implies forall([a5c in fun(carr(kq_), unit-circle)], forall([chx_ in carr(kq_), chy_ in carr(kq_)], a5c((add(kq_))(chx_, chy_)) = a5c(chx_) * a5c(chy_)) implies forsome([chx_ in carr(kq_)], not(a5c(chx_) = 1)) implies is-nontrivial-character(laurent-nf(kq_, rq_), vnb-lambda(a5z_, carr(laurent-nf(kq_, rq_)), a5c((laurent-mul(kq_, laurent-one(kq_), a5z_))(0)))) and forsome([c5x in carr(laurent-nf(kq_, rq_)), c5y in carr(laurent-nf(kq_, rq_))], not((laurent-pairing(kq_, a5c))(c5x, c5y) = 1)))))
 - `lp-section-character` — forall([kq_], is-field-ring(kq_) implies forall([rq_ in rr], 0 < rq_ implies rq_ < 1 implies forall([a5c in fun(carr(kq_), unit-circle)], forall([chx_ in carr(kq_), chy_ in carr(kq_)], a5c((add(kq_))(chx_, chy_)) = a5c(chx_) * a5c(chy_)) implies forall([yq_ in laurent-set(kq_)], is-add-character(laurent-nf(kq_, rq_), vnb-lambda(a5z_, carr(laurent-nf(kq_, rq_)), a5c((laurent-mul(kq_, yq_, a5z_))(0))))))))
 - `lp-section-type` — forall([kq_], is-field-ring(kq_) implies forall([rq_ in rr], 0 < rq_ implies rq_ < 1 implies forall([a5c in fun(carr(kq_), unit-circle), yq_ in laurent-set(kq_)], vnb-lambda(a5z_, carr(laurent-nf(kq_, rq_)), a5c((laurent-mul(kq_, yq_, a5z_))(0))) in fun(carr(laurent-nf(kq_, rq_)), unit-circle))))
+- `nonzero-elements-card` — forall([r], is-field-ring(r) implies card(carr(r)) in nn implies card({w_ in carr(r): not(w_ = zero(r))}) in nn and 1 <= card({w_ in carr(r): not(w_ = zero(r))}) and card(carr(r)) = card({w_ in carr(r): not(w_ = zero(r))}) + 1)
+- `nonzero-elements-subgroup` — forall([r], is-field-ring(r) implies is-mul-subgroup(r, {w_ in carr(r): not(w_ = zero(r))}))
 - `pb3-col-clear` — forall([r], is-field-ring(r) implies forall([m, n, b, s, j], b in mat(m, n, carr(r)) implies s in interval(1, m) implies s in interval(1, n) implies j in interval(1, n) implies not(s = j) implies not(entry(b, s, s) = zero(r)) implies forsome([clc_ in carr(r)], entry(matmul(r, b, elem-g(r, n, clc_, s, j)), s, j) = zero(r) and forall([cx_ in interval(1, m), cy_ in interval(1, n)], not(cy_ = j) implies entry(matmul(r, b, elem-g(r, n, clc_, s, j)), cx_, cy_) = entry(b, cx_, cy_)) and forall([cx_ in interval(1, m)], entry(b, cx_, s) = zero(r) implies entry(matmul(r, b, elem-g(r, n, clc_, s, j)), cx_, j) = entry(b, cx_, j)))))
 - `pb3-col-swap` — forall([r], is-field-ring(r) implies forall([m, n, t, b, s, j], forall([fgb_ in t, fgk_ in interval(1, n), fgl_ in interval(1, n)], not(fgk_ = fgl_) implies matmul(r, fgb_, elem-f(r, n, fgk_, fgl_)) in t and forall([fgr_ in carr(r)], matmul(r, fgb_, elem-g(r, n, fgr_, fgk_, fgl_)) in t)) implies b in t implies b in mat(m, n, carr(r)) implies s in interval(1, n) implies j in interval(1, n) implies forsome([fgw_ in t], fgw_ in mat(m, n, carr(r)) and forall([cx_ in interval(1, m)], entry(fgw_, cx_, s) = entry(b, cx_, j)) and forall([cx_ in interval(1, m)], entry(fgw_, cx_, j) = entry(b, cx_, s)) and forall([cx_ in interval(1, m), cy_ in interval(1, n)], not(cy_ = s) implies not(cy_ = j) implies entry(fgw_, cx_, cy_) = entry(b, cx_, cy_)))))
 - `pb3-row-clear` — forall([r], is-field-ring(r) implies forall([m, n, b, s, j], b in mat(m, n, carr(r)) implies s in interval(1, m) implies s in interval(1, n) implies j in interval(1, m) implies not(s = j) implies not(entry(b, s, s) = zero(r)) implies forsome([clc_ in carr(r)], entry(matmul(r, elem-g(r, m, clc_, j, s), b), j, s) = zero(r) and forall([cx_ in interval(1, n), cy_ in interval(1, m)], not(cy_ = j) implies entry(matmul(r, elem-g(r, m, clc_, j, s), b), cy_, cx_) = entry(b, cy_, cx_)) and forall([cx_ in interval(1, n)], entry(b, s, cx_) = zero(r) implies entry(matmul(r, elem-g(r, m, clc_, j, s), b), j, cx_) = entry(b, j, cx_)))))
@@ -6563,6 +6575,7 @@ _(no membership witness installed)_
 - `compact-metric-locally-compact` — forall([s], is-metric-space(s) implies is-compact(s) implies is-locally-compact(s))
 - `compact-metric-relatively-compact` — forall([s], is-metric-space(s) implies is-compact(s) implies forall([a], a subset pts(s) implies is-relatively-compact(s, a)))
 - `compact-metric-sigma-compact` — forall([s], is-metric-space(s) implies is-compact(s) implies is-sigma-compact(s))
+- `compact-of-whole-subspace` — forall([s], is-metric-space(s) implies is-compact(subspace-ms(s, pts(s))) implies is-compact(s))
 - `compact-split-open-cover` — forall([s], is-metric-space(s) implies forall([k], k subset pts(s) implies is-compact(subspace-ms(s, k)) implies forall([u, v], is-open(s, u) implies is-open(s, v) implies k subset union(u, v) implies forsome([a, b], is-compact(subspace-ms(s, a)) and is-compact(subspace-ms(s, b)) and a subset u and b subset v and k = union(a, b)))))
 - `compact-subset-countable-subcover` — forall([s], is-metric-space(s) implies forall([k in compact-subsets(s), f in fun(nn, power(pts(s)))], forall([j in nn], is-open(s, f(j))) implies forall([x in k], forsome([n in nn], x in f(n))) implies forsome([m in nn], forall([x in k], forsome([n in nn], n < m and x in f(n))))))
 - `compact-subset-finite-net` — forall([s], is-metric-space(s) implies forall([kk], kk subset pts(s) implies is-compact(subspace-ms(s, kk)) implies forall([r], pos-rr(r) implies forsome([f in set], card(f) in nn and f subset kk and forall([p in kk], forsome([c in f], (dist(s))(c, p) < r))))))
@@ -9125,6 +9138,13 @@ _(no membership witness installed)_
 
 - `hom-pseudometric-space-id` — forall([a], is-pseudometric-space(a) implies is-hom-pseudometric-space(a, a, id-fun(pts(a))))
 - `is-pseudometric-space-is-set` — forall([s], is-pseudometric-space(s) implies s in set)
+- `metric-identification-is-metric-space` — forall([p], is-pseudometric-space(p) implies is-metric-space(metric-identification(p)))
+- `metric-identification-separable-iff` — forall([p], is-pseudometric-space(p) implies is-separable(metric-identification(p)) iff forsome([q in fun(nn, pts(p))], forall([x in pts(p), eps], pos-rr(eps) implies forsome([n in nn], (dist(p))(x, q(n)) < eps))))
+- `metric-identification-separable-iff-rev` — forall([p], is-pseudometric-space(p) implies forsome([q in fun(nn, pts(p))], forall([x in pts(p), eps], pos-rr(eps) implies forsome([n in nn], (dist(p))(x, q(n)) < eps))) iff is-separable(metric-identification(p)))
+- `metric-identification-slots` — forall([p], is-pseudometric-space(p) implies pts(metric-identification(p)) = quotient(null-distance-setoid(p)) and forall([u in pts(p), v in pts(p)], (dist(metric-identification(p)))(class(null-distance-setoid(p), u), class(null-distance-setoid(p), v)) = (dist(p))(u, v)))
+- `null-distance-equivalence` — forall([p], is-pseudometric-space(p) implies is-equivalence({miq_ in cartesian(pts(p), pts(p)): (dist(p))(nth(1, miq_), nth(2, miq_)) = 0}, pts(p)))
+- `null-distance-setoid-is-setoid` — forall([p], is-pseudometric-space(p) implies is-setoid(null-distance-setoid(p)))
+- `pseudometric-respects-null-distance` — forall([p], is-pseudometric-space(p) implies respects2(null-distance-setoid(p), dist(p)))
 
 ### qq-field
 <a id="qq-field"></a>
@@ -9911,6 +9931,7 @@ _(no membership witness installed)_
 
 - `is-normed-field` (via `rr-is-normed-field`)
 - `is-nontrivially-valued` (via `frm-rr-nontrivially-valued`)
+- `is-rc-field` (via `is-rc-field-rr`)
 
 *Components* (mapped to inherited `normed-field` slots):
 
@@ -11017,6 +11038,7 @@ _(no membership witness installed)_
 - `quotient-is-set` — forall([s], is-setoid(s) implies quotient(s) in set)
 - `quotient-member-choice` — forall([s], is-setoid(s) implies forall([cq_ in quotient(s)], choice(cq_) in cq_))
 - `quotient-rep` — forall([s], is-setoid(s) implies forall([x in quotient(s)], forsome([a in pts(s)], x = class(s, a))))
+- `quotient-seq-reps` — forall([s], is-setoid(s) implies forall([bigf in fun(nn, quotient(s))], forsome([rf in fun(nn, pts(s))], forall([p_ in nn], bigf(p_) = class(s, rf(p_))))))
 - `quotient-universal` — forall([s], is-setoid(s) implies forall([z, f], f in fun(pts(s), z) and respects(s, f) implies forsome([g in fun(quotient(s), z)], forall([a in pts(s)], g(class(s, a)) = f(a)) and forall([g_], g_ in fun(quotient(s), z) and forall([a in pts(s)], g_(class(s, a)) = f(a)) implies g_ = g))))
 - `rko2-refl` — forall([s], is-setoid(s) implies forall([a_ in pts(s)], related(s, a_, a_)))
 - `rko2-sym` — forall([s], is-setoid(s) implies forall([a_, b_], a_ in pts(s) implies b_ in pts(s) implies related(s, a_, b_) implies related(s, b_, a_)))

@@ -18,7 +18,7 @@
 (notation! 'CC-FNS 'kind 'functoid 'arity 1
            'english "the continuous real functions of compact support on $1"
            'noun "C_c($1)"
-           'tex "C_{c}({$1})")
+           'tex "\\mathbf{C}_{c}({$1})")
 
 (def-functoid 'CSUPP '(s f)
   '(CLOSURE s (SEP cczx_ (PTS s) (NOT (= (f cczx_) 0)))))

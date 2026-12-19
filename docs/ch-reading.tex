@@ -442,6 +442,37 @@ application: they equal $\mathbb{Q}_{p}$ by a theorem
 The Notation paragraph of a printout lists the tags it uses, each with
 one example, and says what $\mathbb{O}$ is when the ordinals occur.
 
+\paragraph{Spaces of functions.}  A bold letter names a space of
+functions or of generalized functions: $\mathbf{C}(X)$,
+$\mathbf{C}_{c}^{\infty}(U)$, $\mathbf{S}(\mathbb{R}^{n})$,
+$\mathbf{H}^{s}(\mathbb{R}^{n})$, $\mathbf{E}(U)$.  The space with its
+operations and the set of its elements print the same name, and bold
+says nothing about a topology or about completeness.  A script letter is
+used for functions before they are identified almost everywhere:
+$\mathcal{L}^{p}(X)$ beside $\mathbf{L}^{p}(X)$, the space of classes.
+
+In the graph the space and the set are different terms.  The set of a
+space $S$ is \texttt{VEC(S)}.  It prints as the bare name after $\in$,
+after $\subseteq$, as the set of a bound variable and on the two sides of
+$A \to B$, and as
+$\operatorname{vec}(\ldots)$ elsewhere.  In a formula that also has the
+set as a term of its own, $\operatorname{vec}$ is kept everywhere.  In
+the equation that defines a space, its set is written ``the underlying
+set of $\mathbf{S}(\mathbb{R}^{n})$''.
+
+For $\mathcal{L}^{2}$ of an open set of $\mathbb{R}^{n}$ there are two
+definitions, by the integral of $|f|^{2}$ and by the $2$-norm.  A formula
+that has both writes the second as
+$\mathcal{L}^{2}_{\|\cdot\|_{2} < \infty}(U)$.
+
+\paragraph{Tuples of numbers.}  $\mathbb{R}^{n}$ is the set of functions
+from $\{1, \dots, n\}$ to $\mathbb{R}$, and $x(i)$ is the $i$-th
+coordinate.  The normed space \texttt{RN(n)} and its metric space
+\texttt{RN-MS(n)}, both for the sup norm, print the same way.  An
+equation that defines the metric space names it
+$\operatorname{rn\text{-}ms}(n)$.  $\mathbb{C}^{n}$ is read likewise.  A
+printout that shows one of them says this in its Notation paragraph.
+
 \paragraph{Function spaces of a measure space.}  A space of functions
 on a measure space $(X, \mathcal{A}, \mu)$ is a term with all three
 arguments: \texttt{CL2D-HILBERT(X, A, mu)} is the Hilbert space of the
@@ -466,7 +497,7 @@ functions on an open set $U \subseteq \mathbb{R}^{n}$ that are
 measurable for the Borel sets of $\mathbb{R}^{n}$ once extended by~$0$,
 integrated against the Lebesgue measure.  \texttt{L1-LOC},
 \texttt{LP-LOC} and \texttt{SOBOLEV-W} are of the same kind.  The
-bounded measurable functions $M^{b}(X)$ have a measurable space
+bounded measurable functions $\mathbf{M}^{b}(X)$ have a measurable space
 $(X, \mathcal{A})$ and no measure.
 
 A printout that shows such a space has a Notation paragraph.  It

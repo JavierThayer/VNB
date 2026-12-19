@@ -20675,13 +20675,13 @@
            (string=? (expr->tex '(INTERSECTION a b)) "(a \\cap b)")
            (null? failed)))))
 
-;;; FNSPACE / FNSPACE-2 (the user, 2026-12-10/11): FUNCTION SPACES.  A bold letter names the STRUCTURE,
-;;; a plain letter its CARRIER; script is the level of functions (equality a.e. as a setoid), roman
+;;; FNSPACE / FNSPACE-2 (the user, 2026-12-10/11): FUNCTION SPACES.  BOLDSPACE (2026-12-15): bold names the space,
+;;; the structure and its set of elements alike; script is the level of functions (equality a.e. as a setoid), bold
 ;;; the classes; complex is the default, a real space carries \mathbb{R}, a complexification the
 ;;; subscript \mathbb{C}.  The sigma-algebra never prints; the measure prints only where two of the
 ;;; L^p-type terms in one statement share X and differ in the measure.  The expected TeX of every
 ;;; function-space head.
-(check-true "function spaces: bold structure, plain carrier (M^b, C, C_c, C^k, H, L^2, script L^2, S, E, ...)"
+(check-true "function spaces: bold, the set and the structure alike; script before equality a.e. (M^b, C, C_c, C^k, H, L^2, script L^2, S, E, ...)"
   (lambda ()
     (let* ((shown '())
            (t (lambda (e want)
@@ -20692,31 +20692,31 @@
                              (display ", wanted ") (write want) (newline) #f))))))
       (let ((ok (and
                  ;; FNSPACE
-                 (t '(bmeas omega ca) "M^{b}(\\omega)")
+                 (t '(bmeas omega ca) "\\mathbf{M}^{b}(\\omega)")
                  (t '(meas-algebra omega ca) "\\mathbf{M}^{b}(\\omega)")
                  (t '(bmeas-space omega ca) "\\mathbf{M}^{b}(\\omega)")
-                 (t '(ccont t) "C(t)")
+                 (t '(ccont t) "\\mathbf{C}(t)")
                  (t '(ccont-algebra t) "\\mathbf{C}(t)")
-                 (t '(cont-fns s) "C(s)")
-                 (t '(cont-cpt-fns n u) "C_{c}(u)")
-                 (t '(ck-fns n u k) "C^{k}(u)")
-                 (t '(test-fns n u) "C_{c}^{\\infty}(u)")
-                 (t '(cc-cont-fns u) "C(u)")
-                 (t '(cc-hol-fns u) "H(u)")
+                 (t '(cont-fns s) "\\mathbf{C}(s)")
+                 (t '(cont-cpt-fns n u) "\\mathbf{C}_{c}(u)")
+                 (t '(ck-fns n u k) "\\mathbf{C}^{k}(u)")
+                 (t '(test-fns n u) "\\mathbf{C}_{c}^{\\infty}(u)")
+                 (t '(cc-cont-fns u) "\\mathbf{C}(u)")
+                 (t '(cc-hol-fns u) "\\mathbf{H}(u)")
                  (t '(cc-fn-module u (cc-cont-fns u)) "\\mathbf{C}(u)")
                  (t '(cc-fn-module u (cc-hol-fns u)) "\\mathbf{H}(u)")
                  (t '(cc-fn-module u (test-fns n u)) "\\mathbf{C}_{c}^{\\infty}(u)")
                  (t '(cc-fn-module u v) "\\operatorname{cc\\text{-}fn\\text{-}module}(u, v)")
                  ;; FNSPACE-2: the L^p-type spaces of a measure space
                  (t '(cl2d-set omega ca mu) "\\mathcal{L}^{2}(\\omega)")
-                 (t '(cl2d-module omega ca mu) "\\boldsymbol{\\mathcal{L}}^{2}(\\omega)")
+                 (t '(cl2d-module omega ca mu) "\\mathcal{L}^{2}(\\omega)")
                  (t '(cl2d-hilbert omega ca mu) "\\mathbf{L}^{2}(\\omega)")
                  (t '(l1-set omega ca mu) "\\mathcal{L}^{1}(\\omega, \\mathbb{R})")
                  (t '(l2-set omega ca mu) "\\mathcal{L}^{2}(\\omega, \\mathbb{R})")
-                 (t '(l2-space omega ca mu) "\\boldsymbol{\\mathcal{L}}^{2}(\\omega, \\mathbb{R})")
-                 (t '(cl2-space omega ca mu) "\\boldsymbol{\\mathcal{L}}^{2}(\\omega, \\mathbb{R})_{\\mathbb{C}}")
+                 (t '(l2-space omega ca mu) "\\mathcal{L}^{2}(\\omega, \\mathbb{R})")
+                 (t '(cl2-space omega ca mu) "\\mathcal{L}^{2}(\\omega, \\mathbb{R})_{\\mathbb{C}}")
                  (t '(cl2-hilbert omega ca mu) "\\mathbf{L}^{2}(\\omega, \\mathbb{R})_{\\mathbb{C}}")
-                 (t '(cc-fn-module omega (cl2d-set omega ca mu)) "\\boldsymbol{\\mathcal{L}}^{2}(\\omega)")
+                 (t '(cc-fn-module omega (cl2d-set omega ca mu)) "\\mathcal{L}^{2}(\\omega)")
                  (t '(in f (cl2d-hilbert (fun (interval 1 n) rr) (borel-sets (rn-ms n)) (leb n)))
                     "f \\in \\mathbf{L}^{2}(\\mathbb{R}^{n})")
                  ;; the measure shows only where two measures on one X meet
@@ -20728,19 +20728,19 @@
                  (t '(lp-fns n u p) "\\mathcal{L}^{p}(u)")
                  (t '(l1-loc n u) "\\mathcal{L}^{1}_{\\mathrm{loc}}(u)")
                  (t '(lp-loc n u p) "\\mathcal{L}^{p}_{\\mathrm{loc}}(u)")
-                 (t '(sobolev-w n u m p) "W^{m,p}(u)")
+                 (t '(sobolev-w n u m p) "\\mathcal{W}^{m,p}(u)")
                  ;; continuous, test, Schwartz, generalized
-                 (t '(rcont-closure t aa) "\\overline{{\\mathit{aa}}}^{C_{\\mathbb{R}}(t)}")
+                 (t '(rcont-closure t aa) "\\overline{{\\mathit{aa}}}^{\\mathbf{C}_{\\mathbb{R}}(t)}")
                  (t '(ck-nvs s) "\\mathbf{C}(s)")
                  (t '(rr-fn-space (cont-fns s)) "\\mathbf{C}(s)")
                  (t '(rr-fn-space v) "\\operatorname{rr\\text{-}fn\\text{-}space}(v)")
-                 (t '(test-fns-rn n om) "\\widetilde{C}_{c}^{\\infty}(\\mathit{om})")
+                 (t '(test-fns-rn n om) "\\widetilde{\\mathbf{C}}_{c}^{\\infty}(\\mathit{om})")
                  (t '(= (test-fns n om) (test-fns-rn n om))
-                    "C_{c}^{\\infty}(\\mathit{om}) = \\widetilde{C}_{c}^{\\infty}(\\mathit{om})")
-                 (t '(schwartz n) "S(\\mathbb{R}^{n})")
+                    "\\mathbf{C}_{c}^{\\infty}(\\mathit{om}) = \\widetilde{\\mathbf{C}}_{c}^{\\infty}(\\mathit{om})")
+                 (t '(schwartz n) "\\mathbf{S}(\\mathbb{R}^{n})")
                  (t '(schwartz-space n) "\\mathbf{S}(\\mathbb{R}^{n})")
                  (t '(cc-fn-module (fun (interval 1 n) rr) (schwartz n)) "\\mathbf{S}(\\mathbb{R}^{n})")
-                 (t '(gen-functions n u) "E(u)")
+                 (t '(gen-functions n u) "\\mathbf{E}(u)")
                  (t '(gen-module n u) "\\mathbf{E}(u)")
                  (t '(cc-fn-module (test-fns n u) (gen-functions n u)) "\\mathbf{E}(u)")
                  ;; the display printer decides the measure for the whole statement
@@ -20749,6 +20749,94 @@
                  #t)))
         (for-each (lambda (s) (display ";; function spaces: ") (display s) (newline)) (reverse shown))
         ok))))
+
+;;; BOLDSPACE (2026-12-15): the set and the structure of a space print alike.  VEC(S) is the bare name
+;;; as the right side of IN and SUBSET and as the set of a binder, VEC(S) elsewhere; where the set and
+;;; the structure meet in one formula the accessor stays, a defining equation names the set in words,
+;;; and no formula reads X = X.  R^n: FUN(INTERVAL(1, n), RR), RN(n) and RN-MS(n) likewise.
+(check-true "space and set print alike: bare name in set positions, vec(S) / the underlying set of / rn-ms(n) where they meet, R^n"
+  (lambda ()
+    (let* ((rn '(fun (interval 1 n) rr))
+           (t (lambda (e want)
+                (let ((got (expr->tex-top e)))
+                  (or (string=? got want)
+                      (begin (display ";; set and structure: ") (write e) (display " gave ") (write got)
+                             (display ", wanted ") (write want) (newline) #f)))))
+           (distinct? (lambda (n)                  ; no relation of the stored statement N prints two unlike sides alike
+                        (let ((f (lookup-theorem n)))
+                          (tex--with-space-forms f
+                            (lambda ()
+                              (every (lambda (q) (not (string=? (expr->tex (cadr q)) (expr->tex (caddr q)))))
+                                     (tex--subterms (lambda (x) (and (memq (car x) '(= == iff implies subset)) (= (length x) 3))) f))))))))
+      (and
+       ;; set positions
+       (t '(in f (vec (cl2d-hilbert x ca mu))) "f \\in \\mathbf{L}^{2}(x)")
+       (t '(subset m (vec (schwartz-space n))) "m \\subseteq \\mathbf{S}(\\mathbb{R}^{n})")
+       (t '(forall f (implies (in f (vec (haar-l2d g))) (p f))) "\\forall f \\in \\mathbf{L}^{2}(g).\\; p(f)")
+       (t '(vnb-lambda f (vec (gen-module n u)) f) "(\\lambda f \\in \\mathbf{E}(u).\\; f)")
+       (t '(sep f (vec (cl2d-module x ca mu)) (p f)) "\\{f \\in \\mathcal{L}^{2}(x) : p(f)\\}")
+       ;; elsewhere the accessor prints; another structure keeps it everywhere
+       (t '(is-countable (vec (schwartz-space n))) "\\operatorname{is\\text{-}countable}(\\operatorname{vec}(\\mathbf{S}(\\mathbb{R}^{n})))")
+       (t '(in f (vec (bounded-sequences x))) "f \\in \\operatorname{vec}(\\operatorname{bounded\\text{-}sequences}(x))")
+       ;; the two sides of a function type; the sets of INTEG-1224
+       (t '(in h (fun (vec (cl2d-hilbert x ca mu)) (vec (cl2d-hilbert y cb nu)))) "h \\in (\\mathbf{L}^{2}(x) \\to \\mathbf{L}^{2}(y))")
+       (t '(in h (fun (vec (bounded-sequences x)) cc)) "h \\in (\\operatorname{vec}(\\operatorname{bounded\\text{-}sequences}(x)) \\to \\mathbb{C})")
+       (t '(cn-entire-fns n) "\\mathbf{H}(\\mathbb{C}^{n})")
+       (t '(in f (vec (cn-entire-module n))) "f \\in \\mathbf{H}(\\mathbb{C}^{n})")
+       (t '(sobolev-h-loc n u s) "\\mathbf{H}^{s}_{\\mathrm{loc}}({u})")
+       (t '(cc-fn-module (test-fns n u) (sobolev-h-loc n u s)) "\\mathbf{H}^{s}_{\\mathrm{loc}}({u})")
+       ;; LP-FNS and CL2D-SET, two definitions of one set
+       (t `(implies (in f (cl2d-set ,rn ca mu)) (in f (lp-fns n ,rn 2)))
+          "(f \\in \\mathcal{L}^{2}(\\mathbb{R}^{n})) \\Rightarrow (f \\in \\mathcal{L}^{2}_{\\|\\cdot\\|_{2} < \\infty}(\\mathbb{R}^{n}))")
+       (distinct? 'l2-in-lp-fns-two) (distinct? 'lp-fns-two-in-l2) (distinct? 'cn-entire-module-unfold)
+       ;; the two meet
+       (t '(= (vec (schwartz-space n)) (schwartz n)) "\\operatorname{vec}(\\mathbf{S}(\\mathbb{R}^{n})) = \\mathbf{S}(\\mathbb{R}^{n})")
+       (t '(implies (in f (vec (schwartz-space n))) (in f (schwartz n)))
+          "(f \\in \\operatorname{vec}(\\mathbf{S}(\\mathbb{R}^{n}))) \\Rightarrow (f \\in \\mathbf{S}(\\mathbb{R}^{n}))")
+       (t '(= (gen-module n u) (cc-fn-module (test-fns n u) (gen-functions n u)))
+          "\\mathbf{E}(u) = \\operatorname{cc\\text{-}fn\\text{-}module}(\\mathbf{C}_{c}^{\\infty}(u), \\text{the underlying set of }\\mathbf{E}(u))")
+       ;; R^n
+       (t '(fun (fun (interval 1 n) rr) cc) "(\\mathbb{R}^{n} \\to \\mathbb{C})")
+       (t '(fun (interval 1 (+ n 1)) cc) "\\mathbb{C}^{n + 1}")
+       (t '(fun (interval 2 n) rr) "(\\operatorname{interval}(2, n) \\to \\mathbb{R})")
+       (t '(is-compact (rn-ms n)) "\\operatorname{is\\text{-}compact}(\\mathbb{R}^{n})")
+       (t '(in x (vec (rn n))) "x \\in \\mathbb{R}^{n}")
+       (t `(== (vec (rn n)) ,rn) "(\\operatorname{vec}(\\mathbb{R}^{n}) \\simeq \\mathbb{R}^{n})")
+       (t '(= (rn-ms n) (nvs-metric-space (rn n)))
+          "\\operatorname{rn\\text{-}ms}(n) = \\operatorname{nvs\\text{-}metric\\text{-}space}(\\mathbb{R}^{n})")
+       (t `(= (rn n) (list ,rn)) "\\mathbb{R}^{n} = {[}(\\operatorname{interval}(1, n) \\to \\mathbb{R})]")
+       (distinct? 'rn-vec) (distinct? 'gen-module-unfold) (distinct? 'cl2d-module-unfold)
+       ;; the Notation sentence, once, and silence without R^n
+       (string=? (proof-reader--rn-note (list '(in x (rn n))))
+                 (string-append "\\noindent\\emph{Notation.} $\\mathbb{R}^{n}$ is the set of functions from $\\{1, \\dots, n\\}$ to "
+                                "$\\mathbb{R}$; $x(i)$ is the $i$-th coordinate. The same letter is the space with the sup norm. \n\n"))
+       (string=? (proof-reader--rn-note (list '(in x rr))) "")))))
+
+(check-true "the bidual prints without a double superscript; no template has a bare argument directly before ^ or _"
+  (lambda ()
+    (and (string=? (expr->tex-top '(dual-group (dual-group g))) "{{g}^{\\wedge}}^{\\wedge}")
+         (string=? (expr->tex-top '(sqn (sqn s))) "{{s}^{\\mathbb{N}}}^{\\mathbb{N}}")
+         (string=? (expr->tex-top '(inverse-bij (inverse-bij f))) "{{f}^{-1}}^{-1}")
+         (string-search-forward "}^{(" (expr->tex-top '(nth-deriv-on k u f n)) 0)
+         (null? (filter
+                 (lambda (h)
+                   (let* ((en (operator-ref h)) (s (and en (operator-tex en))) (n (if (string? s) (string-length s) 0)))
+                     (let loop ((i 0))
+                       (and (< (+ i 2) n)
+                            (or (and (char=? (string-ref s i) #\$) (char-numeric? (string-ref s (+ i 1)))
+                                     (memv (string-ref s (+ i 2)) '(#\^ #\_ #\')))
+                                (loop (+ i 1)))))))
+                 (hash-table-keys *operators*))))))
+
+(check-true "reader: the link package is loaded when the text links to its claims, once, and only then"
+  (lambda ()
+    (let* ((pre (fluid-let ((*proof-reader-with-defs* #f)) (proof-reader--preamble)))
+           (pre+ (fluid-let ((*proof-reader-with-defs* 1)) (proof-reader--preamble)))
+           (once? (lambda (s) (= (length (string-search-all "{hyperref}" s)) 1)))
+           (link "\\item \\hyperlink{vnb:c}{Claim 1}") (target "\\hypertarget{vnb:c}{\\textbf{Claim 1}}"))
+      (and (once? (proof-reader--with-links pre link)) (once? (proof-reader--with-links pre target))
+           (once? (proof-reader--with-links pre+ target))
+           (string=? (proof-reader--with-links pre "no claims") pre)))))
 
 ;;; LP-NOTE (the user, 2026-12-11): the X-only printing of the measure-space function spaces is
 ;;; acceptable ON THE CONDITION that the readout says X stands for (X, A, mu).  The reader's
@@ -20786,9 +20874,9 @@
        ;; fixed by the definition, compound terms printed as terms
        (want "lp-fns" (note '(in f (lp-fns n u p)))
              (string-append head "In $\\mathcal{L}^{p}(U)$ the letter $U$ stands for the measure space "
-                            "$(U, \\operatorname{borel\\text{-}sets}(\\operatorname{rn\\text{-}ms}(n)), \\operatorname{leb}(n))$ "
+                            "$(U, \\operatorname{borel\\text{-}sets}(\\mathbb{R}^{n}), \\operatorname{leb}(n))$ "
                             "fixed by the definition: the functions are defined on $U$, measurable for the $\\sigma$-algebra "
-                            "$\\operatorname{borel\\text{-}sets}(\\operatorname{rn\\text{-}ms}(n))$ once extended by $0$ to "
+                            "$\\operatorname{borel\\text{-}sets}(\\mathbb{R}^{n})$ once extended by $0$ to "
                             "$\\mathbb{R}^{n}$, and integrated against $\\operatorname{leb}(n)$.\n\n"))
        ;; silence
        (want "silent" (note '(forall x (implies (in x rr) (rr-leq x x)))) "")
@@ -20819,10 +20907,10 @@
        (t `(lp-fns n ,rn p)      "\\mathcal{L}^{p}(\\mathbb{R}^{n})")
        (t `(l1-loc n ,rn)        "\\mathcal{L}^{1}_{\\mathrm{loc}}(\\mathbb{R}^{n})")
        (t `(lp-loc n ,rn p)      "\\mathcal{L}^{p}_{\\mathrm{loc}}(\\mathbb{R}^{n})")
-       (t `(sobolev-w n ,rn m p) "W^{m,p}(\\mathbb{R}^{n})")
-       (t `(test-fns n ,rn)      "C_{c}^{\\infty}(\\mathbb{R}^{n})")
-       (t `(test-fns-rn n ,rn)   "\\widetilde{C}_{c}^{\\infty}(\\mathbb{R}^{n})")
-       (t `(ck-fns n ,rn k)      "C^{k}(\\mathbb{R}^{n})")
+       (t `(sobolev-w n ,rn m p) "\\mathcal{W}^{m,p}(\\mathbb{R}^{n})")
+       (t `(test-fns n ,rn)      "\\mathbf{C}_{c}^{\\infty}(\\mathbb{R}^{n})")
+       (t `(test-fns-rn n ,rn)   "\\widetilde{\\mathbf{C}}_{c}^{\\infty}(\\mathbb{R}^{n})")
+       (t `(ck-fns n ,rn k)      "\\mathbf{C}^{k}(\\mathbb{R}^{n})")
        ;; the exponent is the term's own: interval(1, 1) -> R is R^1, interval(1, k) -> R is R^k
        (t '(l2-omega n (fun (interval 1 k) rr)) "\\mathbf{L}^{2}(\\mathbb{R}^{k})")
        ;; not R^n: a letter, another codomain, another start
@@ -22812,7 +22900,10 @@
 (define cdt-gs2 (%make-structure-def (structure-def-name cdt-gs) cdt-slots2 (structure-def-axiom-names cdt-gs) #f))
 (cdt "structure, a slot's domain" cdt-g1 '() *declared-structures* 'group (vector 'class (vector-ref cdt-ge 1) cdt-gs2 (vector-ref cdt-ge 3)))
 (cdt "structure, gone" cdt-g1 '() *declared-structures* 'group #f)
-(define cdt-sub (find-first (lambda (n) (let ((e (cdt-of *declared-structures* n))) (and (eq? (vector-ref e 0) 'class) (vector-ref e 3)))) (hash-table-keys *declared-structures*)))
+;; the parent is set to ring below, so the structure picked must have another parent; sorted keys make the pick
+;; the same in every state (2026-12-19: hash order reached a structure whose parent was ring, and nothing changed)
+(define cdt-sub (find-first (lambda (n) (let ((e (cdt-of *declared-structures* n))) (and (eq? (vector-ref e 0) 'class) (vector-ref e 3) (not (eq? (vector-ref e 3) 'ring)))))
+                            (sort (hash-table-keys *declared-structures*) symbol<?)))
 (define cdt-se (cdt-of *declared-structures* cdt-sub)) (define cdt-g2 (list 'FORALL 's (list 'IMPLIES (list 'IN 's cdt-sub) '(= s s))))
 (cdt "structure, another parent" cdt-g2 '() *declared-structures* cdt-sub (vector 'class (vector-ref cdt-se 1) (vector-ref cdt-se 2) 'ring))
 (cdt "structure, its parent's slot" cdt-g2 '() *declared-structures* (vector-ref cdt-se 3) (let ((e (cdt-of *declared-structures* (vector-ref cdt-se 3)))) (vector 'class (vector-ref e 1) cdt-gs2 #f)))

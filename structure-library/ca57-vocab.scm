@@ -36,6 +36,6 @@
            'english "$2 is relatively compact in C($1) (uniform convergence on compact sets)")
 
 ;; Printed notation (ELLTH-R0, 2026-12-10): the notes' symbols; the english readings above are kept.
-(notation! 'MS-CC-CONT-FNS 'tex "C({$1})")
+(notation! 'MS-CC-CONT-FNS 'tex "\\mathbf{C}({$1})")
 (notation! 'MS-UNIF-ON-COMPACTA 'tex "{$3} \\to {$4} \\text{ uniformly on the compact subsets of } {$1}")
-(notation! 'IS-REL-COMPACT-CX 'tex "{$2} \\text{ is relatively compact in } C({$1})")
+(notation! 'IS-REL-COMPACT-CX 'tex "{$2} \\text{ is relatively compact in } \\mathbf{C}({$1})")

@@ -946,7 +946,7 @@
   (by claude))
 
 ;;; ===== operadores =====
-;; CHECK: exercise row proving a statement; status partial in the table
+;; CHECK: exercise row proving a statement
 ;; (by claude)
 (theorem cont-pd-kernel-positive-op
   (type "proposition")
@@ -2260,7 +2260,7 @@
   (lookup-keys "banach space" "absolutely summable" "summable family")
   (by claude))
 
-;; CHECK: status partial in the table; separability and density of C_0(X) separate (cl2d-cont-dense)
+;; CHECK: separability and density of C_0(X) separate (cl2d-cont-dense)
 ;; (by claude)
 (theorem cl2d-hilbert-is-hilbert-space
   (type "proposition")
@@ -2268,7 +2268,6 @@
   (lookup-keys "l2" "measure space" "hilbert space" "completeness")
   (by claude))
 
-;; CHECK: status partial in the table
 ;; (by claude)
 (theorem cl2d-cont-dense
   (type "proposition")
@@ -9665,4 +9664,659 @@
 (theorem integrable-of-bounded-truncations
   (type "lemma")
   (lookup-keys "Lebesgue integral" "monotone convergence" "truncation")
+  (by claude))
+
+;; (by claude)
+(theorem spectral-hom-bounded-convergence-wot
+  (type "proposition")
+  (alternate-names "BanachAlgebras Proposition 5.12" "bounded pointwise convergence gives weak operator convergence")
+  (lookup-keys "spectral homomorphism" "weak operator topology" "bounded convergence" "pointwise convergence")
+  (by claude))
+
+;; (by claude)
+(theorem complex-measure-dominated-convergence
+  (type "theorem")
+  (alternate-names "dominated convergence theorem for complex measures")
+  (lookup-keys "dominated convergence" "complex measure" "integral")
+  (by claude))
+
+;; (by claude)
+(theorem complex-measure-bounded-convergence
+  (type "theorem")
+  (alternate-names "bounded convergence theorem for complex measures")
+  (lookup-keys "bounded convergence" "dominated convergence" "complex measure" "bounded measurable function")
+  (by claude))
+
+;; (by claude)
+(theorem complex-integral-bounded-convergence
+  (type "lemma")
+  (alternate-names "bounded convergence theorem for a finite measure")
+  (lookup-keys "bounded convergence" "finite measure" "integral")
+  (by claude))
+
+;; (by claude)
+(theorem wot-converges-of-ip-converges
+  (type "lemma")
+  (alternate-names "BanachAlgebras Remark 5.5 (one half)")
+  (lookup-keys "weak operator topology" "convergence" "inner product")
+  (by claude))
+
+;; (by claude)
+(theorem top-converges-of-nn-net
+  (type "lemma")
+  (lookup-keys "net" "sequence" "convergence" "topological space")
+  (by claude))
+
+;; (by claude)
+(theorem cc-limit-four-combination
+  (type "lemma")
+  (lookup-keys "limit" "complex sequence" "linear combination")
+  (by claude))
+
+;; (by claude)
+(theorem simple-fns-dense-l2
+  (type "theorem")
+  (alternate-names "simple functions are dense in L^2" "th-main Lema 1.45")
+  (lookup-keys "simple function" "dense" "L^2" "square integrable")
+  (by claude))
+
+;; (by claude)
+(theorem cl2d-simple-approx
+  (type "lemma")
+  (alternate-names "approximation of an L^2 function by a simple function")
+  (lookup-keys "simple function" "approximation" "L^2 norm")
+  (by claude))
+
+;; (by claude)
+(theorem step-fn-near-lp
+  (type "lemma")
+  (lookup-keys "step function" "L^p" "approximation")
+  (by claude))
+
+;; (by claude)
+(theorem clp-space-is-banach
+  (type "theorem")
+  (alternate-names "L^p is a Banach space" "Riesz-Fischer theorem" "th-main Proposicao 1.49")
+  (lookup-keys "L^p space" "Banach space" "complete" "almost everywhere")
+  (by claude))
+
+;; (by claude)
+(theorem lp-space-is-banach
+  (type "theorem")
+  (alternate-names "L^p over R or C is a Banach space")
+  (lookup-keys "L^p space" "Banach space" "complete")
+  (by claude))
+
+;; (by claude)
+(theorem seminorm-quotient-is-banach
+  (type "theorem")
+  (alternate-names "the quotient by the kernel of a complete seminorm is a Banach space")
+  (lookup-keys "seminorm" "quotient" "Banach space")
+  (by claude))
+
+;; (by claude)
+(theorem l2-separable-iff-measure-separable
+  (type "theorem")
+  (alternate-names "L^2 is separable iff the measure space is separable" "th-main Prop. 1.44 (2)")
+  (lookup-keys "separable" "L^2" "measure algebra" "symmetric difference")
+  (by claude))
+
+;; (by claude)
+(theorem cc-fns-dense-l2
+  (type "theorem")
+  (alternate-names "continuous functions of compact support are dense in L^2" "th-main Prop. 1.44 (3)")
+  (lookup-keys "compact support" "dense" "L^2" "locally compact")
+  (by claude))
+
+;; (by claude)
+(theorem separable-of-separating-sequence
+  (type "lemma")
+  (alternate-names "a Hilbert space with a total sequence is separable")
+  (lookup-keys "total sequence" "separable" "Hilbert space")
+  (by claude))
+
+;; (by claude)
+(theorem metric-identification-is-metric-space
+  (type "theorem")
+  (alternate-names "metric space of a pseudometric space")
+  (lookup-keys "pseudometric" "quotient" "metric identification")
+  (by claude))
+
+;; (by claude)
+(theorem indicator-l2-distance
+  (type "lemma")
+  (lookup-keys "indicator" "L^2 norm" "symmetric difference")
+  (by claude))
+
+;; (by claude)
+(theorem l2-pd-kernel-positive-op
+  (type "theorem")
+  (alternate-names "a positive definite L^2 kernel gives a positive integral operator" "th-main Exercise 3.17")
+  (lookup-keys "positive definite kernel" "integral operator" "positive operator" "L^2")
+  (by claude))
+
+;; (by claude)
+(theorem l2-pd-kernel-eigenvalue-pos
+  (type "corollary")
+  (alternate-names "the nonzero eigenvalues of a positive definite L^2 kernel are positive")
+  (lookup-keys "positive definite kernel" "eigenvalue" "integral operator")
+  (by claude))
+
+;; (by claude)
+(theorem kernel-average-nonneg
+  (type "lemma")
+  (alternate-names "averaging a positive definite kernel over its points")
+  (lookup-keys "positive definite kernel" "double integral" "averaging")
+  (by claude))
+
+;; (by claude)
+(theorem wigner-theorem
+  (type "theorem")
+  (alternate-names "Wigner's theorem" "RKHS 5.39" "Operadores 9.26")
+  (lookup-keys "quantum automorphism" "projective space" "antilinear" "isometry" "ray")
+  (by claude))
+
+;; (by claude)
+(theorem wigner-existence
+  (type "theorem")
+  (alternate-names "Wigner's theorem, existence" "RKHS 5.37")
+  (lookup-keys "quantum automorphism" "projective space" "antilinear" "isometry")
+  (by claude))
+
+;; (by claude)
+(theorem phase-automorphism-isometry-unique
+  (type "proposition")
+  (alternate-names "RKHS 5.38" "RKHS 5.33 with uniqueness up to a phase")
+  (lookup-keys "phase automorphism" "isometry" "antilinear" "unique up to a phase")
+  (by claude))
+
+;; (by claude)
+(theorem isometry-unique-up-to-phase
+  (type "proposition")
+  (lookup-keys "isometry" "antilinear" "phase factor")
+  (by claude))
+
+;; (by claude)
+(theorem quantum-automorphism-iff-overlap
+  (type "lemma")
+  (alternate-names "preserving the distance of P(H) is preserving the transition probability")
+  (lookup-keys "projective space" "transition probability" "quantum automorphism")
+  (by claude))
+
+;; (by claude)
+(theorem wigner-theorem-over-reals
+  (type "theorem")
+  (alternate-names "Wigner's theorem over R" "RKHS 5.40")
+  (lookup-keys "real Hilbert space" "isometry" "up to sign" "inner product")
+  (by claude))
+
+;; (by claude)
+(theorem inner-product-preserving-map-is-real-linear
+  (type "lemma")
+  (lookup-keys "real Hilbert space" "isometry" "linear")
+  (by claude))
+
+;; (by claude)
+(theorem kato-rellich-self-adjoint-sum
+  (type "theorem")
+  (alternate-names "Kato-Rellich theorem, part (i)" "Operadores 9.27 (i)")
+  (lookup-keys "self-adjoint" "perturbation" "relatively bounded" "unbounded operator")
+  (by claude))
+
+;; (by claude)
+(theorem self-adjoint-of-symmetric-full-ranges
+  (type "proposition")
+  (alternate-names "a symmetric operator T with T + ik and T - ik onto is self-adjoint")
+  (lookup-keys "self-adjoint" "symmetric" "range" "unbounded operator")
+  (by claude))
+
+;; (by claude)
+(theorem one-minus-contraction-onto
+  (type "lemma")
+  (lookup-keys "Neumann series" "contraction" "onto")
+  (by claude))
+
+;; (by claude)
+(theorem roots-of-unity-cyclic
+  (type "proposition")
+  (alternate-names "the n-th roots of unity in a field form a cyclic group")
+  (lookup-keys "roots of unity" "cyclic group" "field")
+  (by claude))
+
+;; (by claude)
+(theorem primitive-roots-of-unity-count
+  (type "proposition")
+  (alternate-names "number of primitive roots of unity in a field")
+  (lookup-keys "primitive root of unity" "Euler totient")
+  (by claude))
+
+;; (by claude)
+(theorem finite-field-units-prime-power-decomposition
+  (type "proposition")
+  (alternate-names "the multiplicative group of a finite field is a product of cyclic groups of prime power order")
+  (lookup-keys "finite field" "multiplicative group" "cyclic group")
+  (by claude))
+
+;; (by claude)
+(theorem divides-product-count
+  (type "lemma")
+  (alternate-names "the number of m up to a with a dividing m n is gcd(n, a)")
+  (lookup-keys "greatest common divisor" "divisibility")
+  (by claude))
+
+;; (by claude)
+(theorem roots-of-unity-count
+  (type "proposition")
+  (alternate-names "a finite field with q elements has gcd(n, q - 1) n-th roots of unity")
+  (lookup-keys "finite field" "roots of unity" "greatest common divisor")
+  (by claude))
+
+;; (by claude)
+(theorem frobenius-automorphism-finite
+  (type "proposition")
+  (alternate-names "the Frobenius map of a finite field is an automorphism")
+  (lookup-keys "Frobenius" "finite field" "automorphism")
+  (by claude))
+
+;; (by claude)
+(theorem finite-field-power-card
+  (type "proposition")
+  (alternate-names "x^q = x in a field with q elements")
+  (lookup-keys "finite field" "Fermat's little theorem")
+  (by claude))
+
+;; (by claude)
+(theorem splitting-extension-exists
+  (type "proposition")
+  (alternate-names "every polynomial splits in an extension field" "existence of splitting fields")
+  (lookup-keys "splitting field" "field extension" "polynomial")
+  (by claude))
+
+;; (by claude)
+(theorem finite-field-of-prime-power-order-exists
+  (type "proposition")
+  (alternate-names "existence of a finite field with p^d elements")
+  (lookup-keys "finite field" "prime power")
+  (by claude))
+
+;; (by claude)
+(theorem finite-fields-of-equal-cardinality-isomorphic
+  (type "proposition")
+  (alternate-names "uniqueness of finite fields")
+  (lookup-keys "finite field" "isomorphism")
+  (by claude))
+
+;; (by claude)
+(theorem fields-of-prime-power-order-isomorphic
+  (type "proposition")
+  (alternate-names "uniqueness of the finite field with p^d elements")
+  (lookup-keys "finite field" "isomorphism")
+  (by claude))
+
+;; (by claude)
+(theorem finite-field-extension-card
+  (type "proposition")
+  (alternate-names "the order of a finite extension is a power of the order of the base field")
+  (lookup-keys "finite field" "field extension" "cardinality")
+  (by claude))
+
+;; (by claude)
+(theorem subfield-of-prime-power-order-unique
+  (type "proposition")
+  (alternate-names "subfields of a finite field")
+  (lookup-keys "finite field" "subfield")
+  (by claude))
+
+;; (by claude)
+(theorem automorphism-group-of-finite-field-cyclic
+  (type "proposition")
+  (alternate-names "the Frobenius automorphism generates the automorphism group")
+  (lookup-keys "finite field" "automorphism group" "Frobenius")
+  (by claude))
+
+;; (by claude)
+(theorem galois-group-over-subfield-cyclic
+  (type "proposition")
+  (alternate-names "Galois group of an extension of finite fields")
+  (lookup-keys "finite field" "Galois group")
+  (by claude))
+
+;; (by claude)
+(theorem galois-group-generator-from-automorphism-generator
+  (type "proposition")
+  (alternate-names "generator of the Galois group of an extension of finite fields")
+  (lookup-keys "finite field" "Galois group" "generator")
+  (by claude))
+
+;; (by claude)
+(theorem fixed-field-of-galois-group
+  (type "proposition")
+  (alternate-names "the fixed field of the Galois group of finite fields")
+  (lookup-keys "finite field" "Galois group" "fixed field")
+  (by claude))
+
+;; (by claude)
+(theorem irreducible-polynomial-is-orbit-polynomial
+  (type "proposition")
+  (alternate-names "every irreducible polynomial over a finite field is an orbit polynomial")
+  (lookup-keys "finite field" "irreducible polynomial" "splitting field")
+  (by claude))
+
+;; (by claude)
+(theorem orbit-polynomial-is-irreducible
+  (type "proposition")
+  (alternate-names "the orbit polynomial is irreducible")
+  (lookup-keys "finite field" "Galois group" "irreducible polynomial")
+  (by claude))
+
+;; (by claude)
+(theorem prime-field-x-power-minus-x-is-product-of-irreducibles
+  (type "proposition")
+  (alternate-names "factorization of x^q - x over the prime field")
+  (lookup-keys "finite field" "irreducible polynomial" "factorization")
+  (by claude))
+
+;; (by claude)
+(theorem irreducible-count-formula
+  (type "proposition")
+  (alternate-names "number of irreducible polynomials of degree d over a finite field")
+  (lookup-keys "finite field" "irreducible polynomial" "counting")
+  (by claude))
+
+;; (by claude)
+(theorem irreducible-count-prime-degree
+  (type "proposition")
+  (alternate-names "number of irreducible polynomials of prime degree")
+  (lookup-keys "finite field" "irreducible polynomial" "counting")
+  (by claude))
+
+;; (by claude)
+(theorem primitive-polynomial-criterion
+  (type "proposition")
+  (alternate-names "criterion for primitive polynomials")
+  (lookup-keys "finite field" "primitive polynomial" "root of unity")
+  (by claude))
+
+;; (by claude)
+(theorem kato-rellich
+  (type "theorem")
+  (alternate-names "Kato-Rellich theorem" "Operadores 9.27")
+  (lookup-keys "self-adjoint" "essentially self-adjoint" "perturbation" "relatively bounded" "unbounded operator")
+  (by claude))
+
+;; (by claude)
+(theorem graph-closure-transfer
+  (type "lemma")
+  (lookup-keys "closure of a graph" "essentially self-adjoint" "unbounded operator")
+  (by claude))
+
+;; (by claude)
+(theorem scale-bounded-operator-relative-bound-zero
+  (type "proposition")
+  (alternate-names "Operadores 9.28 for a multiplication operator")
+  (lookup-keys "relatively bounded" "relative bound" "scale of a multiplication operator" "perturbation")
+  (by claude))
+
+;; (by claude)
+(theorem schroedinger-operator-self-adjoint
+  (type "theorem")
+  (alternate-names "Operadores 9.29" "self-adjointness of Schroedinger operators")
+  (lookup-keys "self-adjoint" "essentially self-adjoint" "Laplacian" "potential" "Schroedinger operator" "Kato-Rellich")
+  (by claude))
+
+;; (by claude)
+(theorem neg-laplacian-domain-is-h2
+  (type "theorem")
+  (lookup-keys "Laplacian" "domain" "Sobolev space")
+  (by claude))
+
+;; (by claude)
+(theorem sobolev-l2-linf-multiplication
+  (type "theorem")
+  (alternate-names "Operadores 9.30")
+  (lookup-keys "multiplication operator" "Sobolev space" "bounded operator" "L^2 + L^inf")
+  (by claude))
+
+;; (by claude)
+(theorem coulomb-potential-in-l2-linf
+  (type "theorem")
+  (alternate-names "Operadores 9.31")
+  (lookup-keys "Coulomb potential" "L^2 + L^inf" "Schroedinger operator")
+  (by claude))
+
+;; (by claude)
+(theorem coulomb-hamiltonian-self-adjoint
+  (type "theorem")
+  (alternate-names "self-adjointness of the hydrogen Hamiltonian")
+  (lookup-keys "Coulomb potential" "self-adjoint" "essentially self-adjoint" "Laplacian" "Kato-Rellich")
+  (by claude))
+
+;; (by claude)
+(theorem sobolev-loc-domination
+  (type "theorem")
+  (alternate-names "step of Operadores 8.39")
+  (lookup-keys "local Sobolev space" "seminorm" "multiplication by a test function")
+  (by claude))
+
+;; (by claude)
+(theorem sobolev-loc-separation
+  (type "theorem")
+  (alternate-names "step of Operadores 8.39")
+  (lookup-keys "local Sobolev space" "generalized function" "separating family")
+  (by claude))
+
+;; (by claude)
+(theorem sobolev-loc-metrizable
+  (type "theorem")
+  (alternate-names "Operadores 8.39")
+  (lookup-keys "local Sobolev space" "metrizable" "seminorm")
+  (by claude))
+
+;; (by claude)
+(theorem sobolev-loc-frechet
+  (type "theorem")
+  (alternate-names "H^s_loc is a Frechet space")
+  (lookup-keys "local Sobolev space" "Frechet space" "complete" "seminorm")
+  (by claude))
+
+;; (by claude)
+(theorem seminorm-family-dominating-sequence
+  (type "theorem")
+  (alternate-names "countably many dominating seminorms define the topology")
+  (lookup-keys "seminorm" "metrizable" "Frechet space")
+  (by claude))
+
+;; (by claude)
+(theorem test-fns-absorbing-sequence
+  (type "theorem")
+  (alternate-names "cutoff sequence of an open set")
+  (lookup-keys "test function" "cutoff" "compact exhaustion")
+  (by claude))
+
+;; (by claude)
+(theorem sobolev-h-eval-bound
+  (type "theorem")
+  (alternate-names "duality bound between H^s and H^-s on test functions")
+  (lookup-keys "Sobolev space" "generalized function" "duality")
+  (by claude))
+
+;; (by claude)
+(theorem ck-loc-metrizable
+  (type "theorem")
+  (alternate-names "Operadores 8.41")
+  (lookup-keys "C^p functions" "metrizable" "seminorm" "test function")
+  (by claude))
+
+;; (by claude)
+(theorem ck-loc-frechet
+  (type "theorem")
+  (alternate-names "C^p(Omega) is a Frechet space")
+  (lookup-keys "C^p functions" "Frechet space" "complete" "seminorm")
+  (by claude))
+
+;; (by claude)
+(theorem ck-fns-iff-test-products
+  (type "theorem")
+  (alternate-names "Operadores 8.40" "C^p is a local property")
+  (lookup-keys "C^p functions" "test function" "extension by zero")
+  (by claude))
+
+;; (by claude)
+(theorem cbk-norm-product
+  (type "theorem")
+  (alternate-names "C^p_b(R^n) is an algebra")
+  (lookup-keys "C^p functions" "product" "Leibniz" "norm")
+  (by claude))
+
+;; (by claude)
+(theorem sobolev-loc-in-ck
+  (type "theorem")
+  (alternate-names "Operadores 8.42" "local Sobolev embedding")
+  (lookup-keys "local Sobolev space" "C^p functions" "embedding" "continuous")
+  (by claude))
+
+;; (by claude)
+(theorem gen-lambda-ck-injective
+  (type "theorem")
+  (alternate-names "a continuous function is determined by its generalized function")
+  (lookup-keys "generalized function" "continuous function" "uniqueness")
+  (by claude))
+
+;; (by claude)
+(theorem seminorm-lipschitz-continuous
+  (type "theorem")
+  (alternate-names "a Lipschitz bound in each seminorm gives continuity")
+  (lookup-keys "seminorm" "continuous" "topology")
+  (by claude))
+
+;; (by claude)
+(theorem test-op-sum-closed
+  (type "theorem")
+  (alternate-names "induction over finite sums of operators")
+  (lookup-keys "test function" "operator" "finite sum")
+  (by claude))
+
+;; (by claude)
+(theorem sobolev-bounded-lincomb
+  (type "theorem")
+  (alternate-names "operators of order k form a vector space")
+  (lookup-keys "Sobolev space" "order" "operator")
+  (by claude))
+
+;; (by claude)
+(theorem sobolev-bounded-compose
+  (type "theorem")
+  (alternate-names "orders add under composition")
+  (lookup-keys "Sobolev space" "order" "composition")
+  (by claude))
+
+;; (by claude)
+(theorem sobolev-bounded-mul
+  (type "theorem")
+  (alternate-names "multiplication by a smooth bounded function has order 0")
+  (lookup-keys "Sobolev space" "order" "multiplication operator")
+  (by claude))
+
+;; (by claude)
+(theorem sobolev-ops-finsum
+  (type "theorem")
+  (alternate-names "finite sums of operators of order k")
+  (lookup-keys "Sobolev space" "order" "finite sum")
+  (by claude))
+
+;; (by claude)
+(theorem id-lap-commutator-bounded
+  (type "theorem")
+  (alternate-names "commutator with I - Delta")
+  (lookup-keys "Sobolev space" "commutator" "Laplacian" "order")
+  (by claude))
+
+;; (by claude)
+(theorem id-lap-sobolev-unitary
+  (type "theorem")
+  (alternate-names "I - Delta is unitary from H^{t+2} onto H^t")
+  (lookup-keys "Sobolev space" "Laplacian" "unitary")
+  (by claude))
+
+;; (by claude)
+(theorem strictly-elliptic-op-coercive
+  (type "theorem")
+  (alternate-names "Garding's inequality")
+  (lookup-keys "elliptic operator" "coercive" "Sobolev space" "Garding")
+  (by claude))
+
+;; (by claude)
+(theorem coercive-perturbation
+  (type "theorem")
+  (alternate-names "perturbation of a coercive operator by a bounded operator into L^2")
+  (lookup-keys "coercive" "perturbation" "Sobolev space")
+  (by claude))
+;; (by claude)
+(theorem coercive-op-invertible
+  (type "theorem")
+  (alternate-names "Lax-Milgram theorem")
+  (lookup-keys "Hilbert space" "coercive" "Lax-Milgram" "bounded inverse")
+  (by claude))
+(theorem strictly-elliptic-op-shift-bijective
+  (type "theorem")
+  (alternate-names "P + a is bijective from H^s to H^(s-2) for a strictly elliptic P and large a")
+  (lookup-keys "elliptic operator" "Sobolev space" "bounded inverse")
+  (by claude))
+(theorem elliptic-regularity
+  (type "theorem")
+  (alternate-names "elliptic regularity theorem on R^n")
+  (lookup-keys "elliptic operator" "Sobolev space" "regularity")
+  (by claude))
+;; (by claude)
+(theorem second-order-function-commutator
+  (type "theorem")
+  (alternate-names "the commutator of a second-order operator with a test function has order 1")
+  (lookup-keys "commutator" "differential operator" "Sobolev space")
+  (by claude))
+(theorem elliptic-regularity-cutoff
+  (type "lemma")
+  (alternate-names "elliptic regularity with cutoff functions")
+  (lookup-keys "elliptic operator" "distribution" "cutoff function" "regularity")
+  (by claude))
+(theorem distribution-cutoff
+  (type "theorem")
+  (alternate-names "a distribution times a test function is a distribution on R^n")
+  (lookup-keys "distribution" "test function" "Sobolev space")
+  (by claude))
+;; (by claude)
+(theorem elliptic-local-regularity
+  (type "theorem")
+  (alternate-names "local elliptic regularity")
+  (lookup-keys "elliptic operator" "regularity" "local Sobolev space" "distribution")
+  (by claude))
+(theorem elliptic-cutoff-extension
+  (type "lemma")
+  (alternate-names "extension of an elliptic operator to a strictly elliptic operator on R^n")
+  (lookup-keys "elliptic operator" "cutoff function" "extension")
+  (by claude))
+(theorem elliptic-smooth-regularity
+  (type "theorem")
+  (alternate-names "distribution solutions of elliptic equations with smooth data are smooth")
+  (lookup-keys "elliptic operator" "regularity" "smooth function" "Weyl lemma")
+  (by claude))
+;; (by claude)
+(theorem second-order-op-on-formal-adjoint-exists
+  (type "theorem")
+  (alternate-names "a second-order operator on an open set has a formal adjoint")
+  (lookup-keys "formal adjoint" "differential operator" "open set" "test function")
+  (by claude))
+(theorem elliptic-on-formal-adjoint-exists
+  (type "theorem")
+  (alternate-names "an elliptic operator on an open set has a formal adjoint")
+  (lookup-keys "formal adjoint" "elliptic operator" "open set")
+  (by claude))
+(theorem elliptic-local-regularity-adjoint-exists
+  (type "theorem")
+  (alternate-names "local elliptic regularity, with the formal adjoint shown to exist")
+  (lookup-keys "elliptic operator" "regularity" "local Sobolev space" "distribution" "formal adjoint")
+  (by claude))
+(theorem elliptic-cutoff-extension-adjoint-exists
+  (type "lemma")
+  (alternate-names "extension of an elliptic operator to a strictly elliptic operator on R^n, with the formal adjoints shown to exist")
+  (lookup-keys "elliptic operator" "cutoff function" "extension" "formal adjoint")
   (by claude))

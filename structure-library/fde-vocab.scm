@@ -39,4 +39,4 @@
 (notation! 'CONT-CPT-FNS 'kind 'functoid 'arity 2
            'english "the continuous complex functions on R^$1 with compact support inside $2"
            'noun "C_c($2)"
-           'tex "C_{c}($2)")
+           'tex "\\mathbf{C}_{c}($2)")

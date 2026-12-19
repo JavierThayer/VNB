@@ -22,7 +22,7 @@
                (<= (MAGNITUDE (s4wf_ s4wx_)) s4we_))))))))))))
 (notation! 'C-OMEGA-FNS 'kind 'functoid 'arity 1
            'english "the continuous functions on $1 that vanish at infinity" 'noun "C_omega($1)"
-           'tex "\\boldsymbol{C}_{\\omega}($1)")
+           'tex "\\mathbf{C}_{\\omega}($1)")
 
 (def-functoid 'SOB-SUPP-DENSITY '(s4xn_ s4xs_ s4xk_ s4xv_)
   '(CHOICE (SEP s4xh_ (CL2D-SET (FUN (INTERVAL 1 s4xn_) RR) (BOREL-SETS (RN-MS s4xn_)) (LEB s4xn_))
