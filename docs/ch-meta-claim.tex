@@ -64,11 +64,12 @@ So no statement of the form ``VNB cannot prove \textsc{falsity}'' is made
 \textsc{falsity}, once found, is conclusive.  Finding none is evidence,
 never proof.
 
-\subsection{Version-X}
+\subsection{Version-X}\label{sec:meta-version-x-def}
 
 Every claim is relative to a fixed class theory, called
 \emph{version-X}\index{version-X}: NBG, with the axiom of foundation, and with global\index{NBG}
-choice (\DS{3}).
+choice (\DS{3}).  Section~\ref{sec:meta-version-x} compares version-X
+with the other theories it could have been.
 
 A VNB term may fail to have a value; such a term \emph{denotes
 nothing}\index{denote}.  For instance, $\mathrm{recip}(0)$ denotes nothing.  An atom
@@ -998,7 +999,8 @@ every definition or macete a checker read while accepting an inference
 
 The kernel hash covers the files that may call
 \texttt{dg-apply-rule!}, together with \texttt{deduction-graphs},
-\texttt{expressions}, \texttt{sequents} and the four checker files.  A
+\texttt{expressions}, \texttt{sequents}, \texttt{wff} and the four
+checker files.  A
 change to any of them invalidates every certificate.  The sliced exam
 (below) is the one run that still uses certificates written under the
 prior kernel.
@@ -1018,6 +1020,8 @@ the tree only after such an exam of a tree that contains it has passed
 (\DS{16}).
 
 %% =========================================================
+\input{sec-meta-version-x}
+
 \section{Predicativity: staying within NBG}\label{sec:meta-predicative}\index{predicative}
 
 NBG allows class comprehension only over conditions whose quantifiers

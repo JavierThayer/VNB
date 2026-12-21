@@ -222,3 +222,7 @@ differ, stop.
 VNB is released under the MIT License: see `LICENSE`.  MIT/GNU Scheme and GNU
 Emacs, which VNB runs on, are not bundled; each is licensed separately by its
 authors.  No third-party source code is included.
+
+VNB comes with absolutely no guarantee.  In particular, there is no guarantee
+that VNB is sound, or that a theorem it accepts is correct; see `LICENSE` and
+the Soundness part of the manual.

@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2797 operators: 3 functions, 11 syntax, 1710 functoids, 1068 predicates, 5 undeclared.
+2799 operators: 3 functions, 11 syntax, 1711 functoids, 1069 predicates, 5 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `^` `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -50,7 +50,7 @@ Heads that form terms and denote nothing themselves.  There is no `+ in SET` to 
 
 ### `succ`  — syntax: the head denotes nothing
 
-## Functoids  (1710)
+## Functoids  (1711)
 
 Term-valued operators that do NOT denote an element of `SET` — the big amorphous category.  Sub-labelled by how each is declared (`kernel term-former`; `def-functoid` body; `def-by-nn-recursion`; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  `def-functor` bridges live in `STRUCTURE-INDEX.md`; `lambdoid` (the functoid binder) is a parser-level form, not a registered head.
 
@@ -3919,6 +3919,12 @@ Declared by: `half-sq-maj-zero` `half-sq-maj-succ`
 > _Reads as:_  the kind of an application of the head mch_
 
     hd-res(mch_) := if(mch_ <= 10, 2, 1)
+
+### `heat-exp`  — def-functoid · element/number-valued
+
+> _Reads as:_  exp(-hst_ A) hsu0_, the value at hst_ of the solution of u' = -A u with u(0) = hsu0_, A with graph hsg_ in hsv_
+
+    heat-exp(hsv_, hsg_, hst_, hsu0_) := iota(hsx_, forsome([hsw_], is-heat-solution(hsv_, hsg_, hsu0_, hsw_) and hsw_(hst_) = hsx_))
 
 ### `hilbert-completion`  — def-functoid · element/number-valued
 
@@ -9620,7 +9626,7 @@ Declared by: `zz-ring-def`
 
 Declared by: `zz-walk-zero` `zz-walk-succ` 
 
-## Predicates  (1068)
+## Predicates  (1069)
 
 Proposition-valued operators.  Their defining axiom is an `iff` on the applied head.  Full definitions in `DEFINITIONS.md`.
 
@@ -11283,6 +11289,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-hausdorff-dim`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  mhs_ has Hausdorff dimension mhl_ in mhm_
+
+### `is-heat-solution`  — def-predicate · proposition (arity 4)
+
+> _Reads as:_  hsu_ solves the heat equation u' = -A u for the operator A with graph hsg_ in hsv_, with u(0) = hsu0_
 
 ### `is-hereditary`  — def-predicate · proposition (arity 2)
 

@@ -5283,6 +5283,10 @@
     "theorem-library/elliptic-cutoff-operator"    ; B50b 2026-12-15: a strictly elliptic operator that agrees with P near a compact set
     "theorem-library/elliptic-local-regularity"    ; B50b 2026-12-15: Operadores 9.11 and 9.9
     "theorem-library/elliptic-formal-adjoint"    ; ADJ 2026-12-18: the formal adjoint of a second-order operator on an open set; 9.9 and 9.11 without the hypothesis
+    "theorem-library/elliptic-weyl-lemma"    ; CH9 2026-12-19: -Delta on an open set is elliptic; Weyl's lemma
+    "theorem-library/elliptic-l2-regularity"    ; CH9 2026-12-19: L^2(Omega) functions are distributions; Operadores 9.13
+    "structure-library/heat-vocab"    ; HEAT 2026-12-19: IS-HEAT-SOLUTION, HEAT-EXP (Operadores sec. 9.3)
+    "theorem-library/heat-equation"    ; HEAT 2026-12-19: Operadores 9.16, 9.17
     "theorem-library/sing-support-smooth-shift"    ; B39 2026-12-14: th-main Ex 6.3 (c)
     "theorem-library/unitary-test-extension"    ; B39 2026-12-14: th-main Ex 6.4 (a)
     "theorem-library/power-of-coordinate-smooth"    ; B42 2026-12-14: a s^al is smooth for s = +-t > 0 (towards th-main Ex 6.3 (b))

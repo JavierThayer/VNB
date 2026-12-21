@@ -10320,3 +10320,58 @@
   (alternate-names "extension of an elliptic operator to a strictly elliptic operator on R^n, with the formal adjoints shown to exist")
   (lookup-keys "elliptic operator" "cutoff function" "extension" "formal adjoint")
   (by claude))
+(theorem neg-laplacian-on-elliptic
+  (type "proposition")
+  (alternate-names "the Laplacian is elliptic on an open set")
+  (lookup-keys "Laplacian" "elliptic operator" "open set")
+  (by claude))
+(theorem weyl-lemma
+  (type "theorem")
+  (alternate-names "Weyl's lemma" "harmonic distributions are smooth")
+  (lookup-keys "Weyl's lemma" "Laplacian" "harmonic" "distribution" "regularity")
+  (by claude))
+(theorem weyl-lemma-adjoint-exists
+  (type "theorem")
+  (alternate-names "Weyl's lemma, with the formal adjoint shown to exist")
+  (lookup-keys "Weyl's lemma" "Laplacian" "harmonic" "distribution" "formal adjoint")
+  (by claude))
+(theorem l2-omega-gen-lambda-distribution
+  (type "proposition")
+  (alternate-names "square-integrable functions are distributions")
+  (lookup-keys "distribution" "L^2" "open set")
+  (by claude))
+(theorem self-adjoint-extension-symmetric
+  (type "proposition")
+  (alternate-names "an operator with a self-adjoint extension is its own formal adjoint")
+  (lookup-keys "self-adjoint extension" "formal adjoint" "symmetric operator")
+  (by claude))
+(theorem self-adjoint-extension-smooth-regularity
+  (type "corollary")
+  (alternate-names "elliptic regularity for a self-adjoint extension")
+  (lookup-keys "self-adjoint extension" "elliptic operator" "regularity" "smooth")
+  (by claude))
+(theorem self-adjoint-extension-weyl-lemma
+  (type "corollary")
+  (alternate-names "Weyl's lemma for a self-adjoint extension of the Laplacian")
+  (lookup-keys "Weyl's lemma" "Laplacian" "self-adjoint extension" "smooth")
+  (by claude))
+(theorem heat-solution-exists
+  (type "proposition")
+  (alternate-names "existence for the heat equation of a positive self-adjoint operator")
+  (lookup-keys "heat equation" "self-adjoint operator" "positive operator" "Borel functional calculus")
+  (by claude))
+(theorem heat-solution-unique
+  (type "proposition")
+  (alternate-names "uniqueness for the heat equation of a positive self-adjoint operator")
+  (lookup-keys "heat equation" "uniqueness" "energy" "positive operator")
+  (by claude))
+(theorem heat-exp-value
+  (type "proposition")
+  (alternate-names "exp(-tA) u0 is the value at t of every solution of the heat equation")
+  (lookup-keys "heat equation" "heat semigroup" "exp(-tA)")
+  (by claude))
+(theorem heat-smooth-powers
+  (type "proposition")
+  (alternate-names "the solution of the heat equation lies in dom A^k for t > 0, smoothly")
+  (lookup-keys "heat equation" "smoothing" "domain of powers" "C-infinity")
+  (by claude))

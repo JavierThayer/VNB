@@ -1,0 +1,292 @@
+%% sec-meta-threat.tex -- the threat model (section of ch-meta-limits.tex).  Wired 2026-12-20
+%% from scratchpad/threat-1220/threat-model-draft.tex (v2, read and approved by the user).
+%% To change when GUARD-1220 is installed: the refusal sentence of sec:meta-threat-replay, and two
+%% rows of tab:threat-safeguards (the replay gate, the binding snapshot); VNB_NO_RULE_CHECK leaves
+%% sec:meta-threat-open.
+
+\section{The threat model}\label{sec:meta-threat}\index{threat model}
+
+VNB runs in one MIT Scheme image.  Proof files, tactics, the driver kit
+and the library are Scheme programs loaded into that image.  Code in the
+image can redefine any procedure, change any table and call any
+procedure, kernel procedures included.  No check inside one image can
+exclude this.
+
+This section states what is trusted and what is not, what the soundness
+claim assumes, and which safeguard stands against which kind of
+tampering.
+
+\subsection{Trusted and untrusted code}\label{sec:meta-threat-trusted}
+
+``Trusted'' is not praise; it marks a liability.  \emph{Trusted
+code}\index{trusted code} is code that nothing else checks: if it is
+wrong, VNB can accept a false theorem and no other part of the system
+notices.  It is the part that has to be relied on, and it is kept as
+small as possible.
+
+The one who trusts is whoever accepts ``VNB proved $T$'' as evidence
+that $T$ holds.  That reader relies on three things:
+\begin{enumerate}
+\item the trusted code;
+\item MIT Scheme, the operating system and the hardware
+  (Section~\ref{sec:meta-infrastructure});
+\item the axioms: NBG and the definitional axioms of the library.
+\end{enumerate}
+
+The trusted code is the code in sixteen files.  Their names form the
+list \texttt{*cert-kernel-files*}, a variable defined in
+\texttt{certificates.scm}.
+\begin{itemize}
+\item Eight of the files may call \texttt{dg-apply-rule!}, the procedure
+  that adds an inference to a proof: the inference rules
+  (\texttt{primitive-inferences}), the rewriter (\texttt{macetes}), two
+  macete closures in \texttt{library}, the arithmetic oracle
+  (\texttt{arith-eval}) and the four oracles of
+  \texttt{structure-library}.
+\item The other eight never call it, but the checker reads formulas and
+  sequents through them: \texttt{deduction-graphs},
+  \texttt{expressions}, \texttt{sequents}, \texttt{wff} and the four
+  checker files.
+\end{itemize}
+
+The \emph{checker}\index{checker} is \texttt{dg-apply-rule!} together
+with one checking procedure for each kernel operation, 64 in all, in the
+files \texttt{rule-checkers-logic}, \texttt{rule-checkers-schema},
+\texttt{rule-checkers-rewrite} and \texttt{rule-checkers-oracle}.  When
+a proof step is added, \texttt{dg-apply-rule!} runs the procedure for
+the step's operation; if the procedure refuses the step, nothing is
+added.
+
+The \emph{kernel hash}\index{kernel hash} is the MD5 digest of the
+source text of the sixteen files (Section~\ref{sec:meta-certified}).  It
+identifies the trusted code.  The file \texttt{certificates.scm} is not
+among the sixteen.  An edit of the list changes which files are hashed,
+so the kernel hash changes and no existing certificate matches.
+
+Everything else is \emph{untrusted}\index{untrusted code}: the library
+(\texttt{structure-library}, \texttt{theorem-library}), the proof
+scripts, the tactics and the driver kit, the certificate loader, the
+bill ledger, the core capture and the core replayer.  A defect in most
+untrusted code costs time, not truth: the worst it can do, while it
+leaves the trusted code alone, is to fail to find a proof or to offer a
+step that the checker refuses.
+
+Two untrusted parts are exceptions.  The bill ledger states what a
+theorem rests on, and the certificate loader installs theorems without
+running their proofs (Section~\ref{sec:meta-threat-certificates}).  A
+defect in the ledger can misstate what a theorem rests on; a defect in
+the loader can install a theorem whose proof never ran.
+
+Trust can be reduced by checking the work of the trusted code a second
+way, never removed.  The division into trusted and untrusted code helps
+only as long as untrusted code cannot change the trusted code or the
+data it reads.  In one image it can; the rest of this section is about
+where that boundary holds.
+
+\subsection{What the soundness claim assumes}\label{sec:meta-threat-assumed}
+
+The soundness claim is that a theorem VNB accepts is a theorem of NBG
+together with the definitional axioms of the library.  It holds only if
+the following are true.  Nothing in VNB checks them.  Whoever accepts a
+VNB result takes them on, as with the trusted code.
+\begin{enumerate}
+\item \label{asm:threat-com}%
+  \emph{The compiled code is the code of the source.}  The kernel hash
+  covers the source text (\texttt{.scm}) of the trusted files, but a
+  load runs the compiled file (\texttt{.com}) when it is not older than
+  the source.  It is assumed that each \texttt{.com} loaded was compiled
+  from exactly the hashed source, by a correct compiler.  Nothing
+  compares the two.
+\item \label{asm:threat-callees}%
+  \emph{The files the trusted code calls, outside the hash, are
+  correct.}  Each must do one thing:
+  \begin{itemize}
+  \item \texttt{make-wff} (in \texttt{contexts}) builds exactly the
+    formula it is given and refuses an ill-formed one;
+  \item \texttt{structures} answers the questions of the definedness
+    test about structures correctly;
+  \item \texttt{errors} stops the step when a check refuses it;
+  \item \texttt{equal-patch} and \texttt{strapp-patch}, which replace
+    \texttt{equal?} and \texttt{string-append} of the MIT runtime,
+    compare structure and concatenate.
+  \end{itemize}
+  The list of these files comes from a scan of the names the trusted
+  code calls; it may be incomplete.
+\item \label{asm:threat-tamper}%
+  \emph{Untrusted code does not tamper.}  Untrusted code loaded into the
+  image changes no kernel procedure, no kernel table and not the
+  checking switch.
+\end{enumerate}
+Assumption~\ref{asm:threat-tamper} is the one this section is about.
+The safeguards of Section~\ref{sec:meta-threat-safeguards} test it in
+part; none of them establishes it.
+
+\subsection{The tables the kernel reads}\label{sec:meta-threat-tables}
+
+A \emph{kernel operation}\index{kernel operation} is one of the
+inference rules of VNB (Section~\ref{sec:kernel-boundary}); the argument
+that each is sound is in Section~\ref{sec:meta-rules}.  Most kernel
+operations read only the goal they are applied to.  Three read data that
+untrusted code writes:
+\begin{itemize}
+\item \texttt{theorem-assumption} takes a theorem's statement, by name,
+  from the theorem table \texttt{*theorem-table*};
+\item the macete rule applies a procedure from the macete table
+  \texttt{*macete-table*}, and its checking procedure compares the
+  rewrite with the statement, functoid body or accessor that the
+  macete's name denotes, read from the theorem table, the functoid
+  registry, the accessor index and the projection names;
+\item the definedness test reads the structure registry.
+\end{itemize}
+These tables are filled while the library loads: by the definition
+commands, by \texttt{support} and \texttt{add-axiom!}, by \texttt{qed}
+and by the certificate loader.
+
+So a theorem is checked relative to the statements, definitions and
+structures present in the image when it is proved.  That they are the
+ones the library files declare is part of
+assumption~\ref{asm:threat-tamper}.
+
+\subsection{The certificates}\label{sec:meta-threat-certificates}
+
+A certificate record (Section~\ref{sec:proof-certificate}) is read as
+data.  It is not a proof: it holds hashes of the statement, of the
+definitions and macetes the proof used, the bill and the kernel hash.  A
+certified load evaluates the proof file form by form to obtain each
+statement, and installs the theorem when the record matches.  A record
+written by hand with matching hashes installs a theorem that was never
+proved.  This is counted among the kinds of tampering.
+
+\subsection{The core replay}\label{sec:meta-threat-replay}
+
+The exam (Section~\ref{sec:vnb-test}) is the full build of the library
+that runs every night.  During the exam, every proof is recorded as it
+runs.
+
+Untrusted code can change a proof only by calling one of 53 procedures
+of the trusted code.  These are the \emph{kernel entry
+points}\index{kernel entry point}.  The main one applies a kernel
+operation to a goal.
+
+The record of a proof is the list of the calls it made to the kernel
+entry points, with their arguments, in the order they were made.  It is
+written to a file as data.  That file is the proof's \emph{core
+page}\index{core page}.
+
+When the proof reaches \texttt{qed}, its core page is read back, and the
+calls on it are made again, one by one, on a new, empty proof.  This is
+the \emph{core replay}\index{core replay}.  The replay accepts the page
+if the rebuilt proof is complete, that is, if every goal in it is
+closed; otherwise it refuses the page.
+
+A core page is read as data.  Each call on it must name one of the 53
+entry points, and it is run through a fixed table.  Nothing on a page is
+run as Scheme code.
+
+The replay runs in the image of the exam, after the library files before
+the proof have loaded and after the proof itself has run.  It calls the
+kernel entry points as they are bound in that image, and it reads the
+same tables.  Its verdict therefore says that the image agrees with
+itself: the recorded calls, made again, complete the proof.  It does not
+say that the image is the one the trusted files describe.
+
+The replay also compares the kernel hash written on the page with the
+kernel hash of the image.  The \emph{kernel bill} is computed from the
+citations of the replayed inferences and compared with the bill of the
+ledger; both are computed in the same image.
+
+A refusal is listed in the exam report and does not fail the exam.
+Theorems installed from certificates of a carried file, and theorems
+with no \texttt{sp}/\texttt{qed} proof (companions, view
+specializations), are not replayed.
+
+\subsection{Safeguards against tampering}\label{sec:meta-threat-safeguards}
+
+\emph{Tampering}\index{tampering} is any change, by untrusted code, to
+the trusted code or to the data the trusted code reads, whether by
+accident or by design.  A \emph{safeguard} is a check that stands
+against a kind of tampering: a scan of source text, a guard that runs
+while the library loads, an audit of the callers of
+\texttt{dg-apply-rule!}, the checker, or the kernel hash.  The kernel
+operations of Section~\ref{sec:meta-threat-tables} are not safeguards.
+
+Table~\ref{tab:threat-safeguards} lists each kind of tampering that
+some safeguard stands against, the safeguard, and what the safeguard
+misses.
+
+{\small
+\begin{longtable}{@{}p{0.29\linewidth}p{0.33\linewidth}p{0.30\linewidth}@{}}
+\caption{Tampering and the safeguards against it}\label{tab:threat-safeguards}\\
+\toprule
+Tampering & Safeguard & What it misses\\
+\midrule
+\endfirsthead
+\toprule
+Tampering & Safeguard & What it misses\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+A core page (Section~\ref{sec:meta-threat-replay}) that contains code
+meant to run when the page is read.
+& The replay runs nothing from a page; a call outside the table of 53
+entry points is refused.
+& Nothing known.\\[4pt]
+A kernel procedure redefined, a kernel table changed, the checking
+switch turned off, or the kernel hash or the bill tables written by
+hand, by a file of \texttt{structure-library} or
+\texttt{theorem-library}.
+& \texttt{kernel-write-scan}, run by the suite, reads the source of
+these files and lists every top-level definition of a kernel name,
+every assignment to one, every table or list mutator on kernel data,
+every call of a procedure internal to the kernel and every use of
+\texttt{eval}, \texttt{load} or an environment operation.  A hit not on
+its list of accepted places fails the suite.
+& A change made through a name built at run time, through a local alias
+of a kernel table, or by a macro; any file outside the two
+directories.\\[4pt]
+A name bound to a procedure rebound to something that is not a
+procedure.
+& \texttt{clobber-guard} stops the load.
+& A procedure replaced by another procedure.\\[4pt]
+A call of \texttt{dg-apply-rule!} from a file outside the eight that
+may call it.
+& \texttt{kernel-callers-audit} reads the source of every loaded file
+and stops the load on a call, or a use as a value, outside the eight
+(Section~\ref{sec:meta-base}).
+& A call through a name built at run time (\texttt{eval},
+\texttt{environment-lookup}): the audit reads source text, not the
+running image.\\[4pt]
+An inference that the kernel operations do not allow, produced by any
+code through the entry points.
+& The checking procedure of its operation refuses it
+(Section~\ref{sec:meta-base}).
+& A defect of a checking procedure itself: a procedure that accepts an
+inference its operation does not allow.  Whether each procedure enforces
+exactly its rule is open (Section~\ref{sec:meta-k3}).\\[4pt]
+A trusted file changed.
+& The kernel hash changes, no certificate matches, and every proof runs
+again in the exam.
+& A change in a compiled file only (assumption~\ref{asm:threat-com}).\\
+\end{longtable}
+}
+
+\subsection{Tampering with no safeguard}\label{sec:meta-threat-open}
+
+Against the following kinds of tampering no safeguard stands today:
+\begin{enumerate}
+\item a change of a kernel procedure or table by a file outside the two
+  library directories: the tactics, the driver kit, the files of the
+  engine that are not trusted;
+\item a change of a kernel table through an alias or an environment
+  lookup;
+\item a compiled file whose code differs from its source;
+\item a change in a file the trusted code calls but the hash does not
+  cover;
+\item a change of the replay's own counters or report;
+\item a load with inference checking switched off by
+  \texttt{VNB\_NO\_RULE\_CHECK}, which is reported and does not stop the
+  load.
+\end{enumerate}
+These fall under the assumptions of
+Section~\ref{sec:meta-threat-assumed}.

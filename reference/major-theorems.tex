@@ -66340,6 +66340,410 @@ The proofs: the file that holds each, the lemmas it cites, its oracles and its b
 %
 \noindent\textbf{Deviation from the notes.} n $>$= 1. P and P1 act on generalized functions through formal adjoints Q of P on Omega and S of P1 on R\textasciicircum{}n; the identity is proven for all such Q and S. Both exist (elliptic-on-formal-adjoint-exists, strictly-elliptic-formal-adjoint-exists); the main form states their existence beside the identity. The conclusion also has f P w = f P1 g w, which the proof of 9.9 uses.
 %
+\renewcommand{\thethm}{9.13}
+\begin{cor}[{elliptic regularity for a self-adjoint extension: A self-adjoint extension A of an elliptic P on Omega: A u smooth on Omega gives u smooth on Omega}]\label{thm:self-adjoint-extension-smooth-regularity}
+%
+\leavevmode
+\vnbpart{\texttt{self-adjoint-extension-smooth-regularity}}
+\vnbstmtrows{\vnbrow{\forall n, u, p, t, f, g, h.}\vnbrow{\quad n \in \mathbb{N} \wedge}\vnbrow{\quad 1 \leq n \wedge}\vnbrow{\quad \operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u) \wedge}\vnbrow{\quad \operatorname{is\text{-}elliptic\text{-}on}(n, u, p) \wedge}\vnbrow{\quad t \subseteq (\operatorname{vec}(\mathbf{L}^{2}(u)) \times \operatorname{vec}(\mathbf{L}^{2}(u))) \wedge}\vnbrow{\quad \operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(\mathbf{L}^{2}(u), t) \wedge}\vnbrow{\quad \operatorname{test\text{-}graph}(n, u, p) \subseteq t \wedge}\vnbrow{\quad f \in \mathcal{L}^{2}(\mathbb{R}^{n}) \wedge}\vnbrow{\quad g \in \mathcal{L}^{2}(\mathbb{R}^{n}) \wedge}\vnbrow{\quad {[}[{f}], [{g}]] \in t \wedge}\vnbrow{\quad h \in (u \to \mathbb{C}) \wedge}\vnbrow{\quad \operatorname{is\text{-}smooth\text{-}on}(n, u, h) \wedge}\vnbrow{\quad \operatorname{gen\text{-}lambda}(n, u, g) = \operatorname{gen\text{-}lambda}(n, u, h) \Rightarrow}\vnbrow{\quad \quad \exists \varphi \in (u \to \mathbb{C}).}\vnbrow{\quad \quad \quad \operatorname{is\text{-}smooth\text{-}on}(n, u, \varphi) \wedge (\operatorname{gen\text{-}lambda}(n, u, f) = \operatorname{gen\text{-}lambda}(n, u, \varphi))}}
+\vnbpart{\texttt{self-adjoint-extension-weyl-lemma}}
+\vnbstmtrows{\vnbrow{\forall n, u, p, t, f, g, h.}\vnbrow{\quad n \in \mathbb{N} \wedge}\vnbrow{\quad 1 \leq n \wedge}\vnbrow{\quad \operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u) \wedge}\vnbrow{\quad p \in (\mathbf{C}_{c}^{\infty}(u) \to \mathbf{C}_{c}^{\infty}(u)) \wedge}\vnbrow{\quad \forall \mathit{wlf} \in \mathbf{C}_{c}^{\infty}(u), y \in u.}\vnbrow{\quad \quad p(\mathit{wlf})(y)}\vnbrow{\quad \quad =\; \operatorname{finsum}(\operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}),}\vnbrow{\quad \quad \quad (\lambda i \in \operatorname{interval}(1, n).\; -\operatorname{partial\text{-}d}(n, u, i, \operatorname{partial\text{-}d}(n, u, i, \mathit{wlf}))(y)),}\vnbrow{\quad \quad \quad \operatorname{interval}(1, n)) \wedge}\vnbrow{\quad t \subseteq (\operatorname{vec}(\mathbf{L}^{2}(u)) \times \operatorname{vec}(\mathbf{L}^{2}(u))) \wedge}\vnbrow{\quad \operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(\mathbf{L}^{2}(u), t) \wedge}\vnbrow{\quad \operatorname{test\text{-}graph}(n, u, p) \subseteq t \wedge}\vnbrow{\quad f \in \mathcal{L}^{2}(\mathbb{R}^{n}) \wedge}\vnbrow{\quad g \in \mathcal{L}^{2}(\mathbb{R}^{n}) \wedge}\vnbrow{\quad {[}[{f}], [{g}]] \in t \wedge}\vnbrow{\quad h \in (u \to \mathbb{C}) \wedge}\vnbrow{\quad \operatorname{is\text{-}smooth\text{-}on}(n, u, h) \wedge}\vnbrow{\quad \operatorname{gen\text{-}lambda}(n, u, g) = \operatorname{gen\text{-}lambda}(n, u, h) \Rightarrow}\vnbrow{\quad \quad \exists \varphi \in (u \to \mathbb{C}).}\vnbrow{\quad \quad \quad \operatorname{is\text{-}smooth\text{-}on}(n, u, \varphi) \wedge (\operatorname{gen\text{-}lambda}(n, u, f) = \operatorname{gen\text{-}lambda}(n, u, \varphi))}}
+\vnbpart{\texttt{self-adjoint-extension-symmetric}}
+\vnbstmtrows{\vnbrow{\forall n, u, q, t.}\vnbrow{\quad n \in \mathbb{N} \wedge}\vnbrow{\quad 1 \leq n \wedge}\vnbrow{\quad \operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u) \wedge}\vnbrow{\quad q \in (\mathbf{C}_{c}^{\infty}(u) \to \mathbf{C}_{c}^{\infty}(u)) \wedge}\vnbrow{\quad t \subseteq (\operatorname{vec}(\mathbf{L}^{2}(u)) \times \operatorname{vec}(\mathbf{L}^{2}(u))) \wedge}\vnbrow{\quad \operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(\mathbf{L}^{2}(u), t) \wedge}\vnbrow{\quad \operatorname{test\text{-}graph}(n, u, q) \subseteq t \Rightarrow}\vnbrow{\quad \quad \operatorname{is\text{-}formal\text{-}adjoint}(n, u, q, q)}}
+\vnbpart{\texttt{self-adjoint-extension-test-graph-symmetric}}
+\vnbstmtrows{\vnbrow{\forall n, u, q, t.}\vnbrow{\quad n \in \mathbb{N} \wedge}\vnbrow{\quad 1 \leq n \wedge}\vnbrow{\quad \operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u) \wedge}\vnbrow{\quad q \in (\mathbf{C}_{c}^{\infty}(u) \to \mathbf{C}_{c}^{\infty}(u)) \wedge}\vnbrow{\quad t \subseteq (\operatorname{vec}(\mathbf{L}^{2}(u)) \times \operatorname{vec}(\mathbf{L}^{2}(u))) \wedge}\vnbrow{\quad \operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(\mathbf{L}^{2}(u), t) \wedge}\vnbrow{\quad \operatorname{test\text{-}graph}(n, u, q) \subseteq t \Rightarrow}\vnbrow{\quad \quad \operatorname{is\text{-}symmetric\text{-}graph}(\mathbf{L}^{2}(u), \operatorname{test\text{-}graph}(n, u, q))}}
+\vnbpart{\texttt{l2-omega-gen-lambda-distribution}}
+\vnbstmtrows{\vnbrow{\forall n, u, f.}\vnbrow{\quad ((n \in \mathbb{N}) \wedge ((1 \leq n) \wedge (\operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u) \wedge (f \in \mathcal{L}^{2}(\mathbb{R}^{n}))))) \Rightarrow }\vnbrow{\quad \quad \operatorname{gen\text{-}lambda}(n, u, f) \in \mathbf{D}({u})}}
+\vnbpart{\texttt{l2-omega-gen-lambda-gen-functions}}
+\vnbstmtrows{\vnbrow{\forall n, u, f.}\vnbrow{\quad ((n \in \mathbb{N}) \wedge ((1 \leq n) \wedge (\operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u) \wedge (f \in \mathcal{L}^{2}(\mathbb{R}^{n}))))) \Rightarrow }\vnbrow{\quad \quad \operatorname{gen\text{-}lambda}(n, u, f) \in \mathbf{E}(u)}}
+\vnbpart{\texttt{l2-gen-lambda-in-h0}}
+\vnbstmt{\forall n, k.\; (((n \in \mathbb{N}) \wedge ((1 \leq n) \wedge (k \in \mathcal{L}^{2}(\mathbb{R}^{n})))) \Rightarrow (\operatorname{gen\text{-}lambda}(n, \mathbb{R}^{n}, k) \in \mathbf{H}^{0}(\mathbb{R}^{n})))}
+\vnbpart{\texttt{l2-omega-bounded-multiple}}
+\vnbstmtrows{\vnbrow{\forall n, u, f, z, k, c.}\vnbrow{\quad n \in \mathbb{N} \wedge}\vnbrow{\quad 1 \leq n \wedge}\vnbrow{\quad \operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u) \wedge}\vnbrow{\quad f \in \mathcal{L}^{2}(\mathbb{R}^{n}) \wedge}\vnbrow{\quad z \in (\mathbb{R}^{n} \to \mathbb{C}) \wedge}\vnbrow{\quad \operatorname{is\text{-}complex\text{-}measurable\text{-}fn}(\mathbb{R}^{n}, \operatorname{borel\text{-}sets}(\mathbb{R}^{n}), z) \wedge}\vnbrow{\quad c \in \mathbb{R} \wedge}\vnbrow{\quad \forall y \in \mathbb{R}^{n}.\; (\operatorname{magnitude}(z(y)) \leq c) \wedge}\vnbrow{\quad k \in (\mathbb{R}^{n} \to \mathbb{C}) \wedge}\vnbrow{\quad \forall y \in \mathbb{R}^{n}.\; (k(y) = (f(y) \cdot z(y))) \Rightarrow}\vnbrow{\quad \quad k \in \mathcal{L}^{2}(\mathbb{R}^{n})}}
+\vnbpart{\texttt{l2-omega-vanishing-in-l2}}
+\vnbstmtrows{\vnbrow{\forall n, u, k.}\vnbrow{\quad n \in \mathbb{N} \wedge}\vnbrow{\quad 1 \leq n \wedge}\vnbrow{\quad \operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u) \wedge}\vnbrow{\quad k \in \mathcal{L}^{2}(\mathbb{R}^{n}) \wedge}\vnbrow{\quad \forall y \in \mathbb{R}^{n}.\; (\neg (y \in u) \Rightarrow (k(y) = 0)) \Rightarrow}\vnbrow{\quad \quad k \in \mathcal{L}^{2}(\mathbb{R}^{n})}}
+\vnbpart{\texttt{elliptic-smooth-regularity}}
+\vnbstmtrows{\vnbrow{\forall n, u, p, q, w, h.}\vnbrow{\quad n \in \mathbb{N} \wedge}\vnbrow{\quad 1 \leq n \wedge}\vnbrow{\quad \operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u) \wedge}\vnbrow{\quad \operatorname{is\text{-}elliptic\text{-}on}(n, u, p) \wedge}\vnbrow{\quad \operatorname{is\text{-}formal\text{-}adjoint}(n, u, p, q) \wedge}\vnbrow{\quad w \in \mathbf{D}({u}) \wedge}\vnbrow{\quad h \in (u \to \mathbb{C}) \wedge}\vnbrow{\quad \operatorname{is\text{-}smooth\text{-}on}(n, u, h) \wedge}\vnbrow{\quad \operatorname{gen\text{-}transpose}(n, u, q, w) = \operatorname{gen\text{-}lambda}(n, u, h) \Rightarrow}\vnbrow{\quad \quad \exists f \in (u \to \mathbb{C}).\; (\operatorname{is\text{-}smooth\text{-}on}(n, u, f) \wedge (w = \operatorname{gen\text{-}lambda}(n, u, f)))}}
+\vnbpart{\texttt{distributions}}
+\vnbmissing{distributions}
+\vnbpart{\texttt{is-elliptic-on}}
+\vnbstmtrows{\vnbrow{\forall n, u, p.}\vnbrow{\quad \operatorname{is\text{-}elliptic\text{-}on}(n, u, p)}\vnbrow{\quad \Leftrightarrow\; \exists a, b, c.}\vnbrow{\quad \quad \operatorname{is\text{-}second\text{-}order\text{-}op\text{-}on}(n, u, a, b, c, p) \wedge}\vnbrow{\quad \quad \forall y \in u, i, j \in \operatorname{interval}(1, n).\; ((a(i)(j)(y) \in \mathbb{R}) \wedge (a(i)(j)(y) = a(j)(i)(y))) \wedge}\vnbrow{\quad \quad \forall y \in u. \exists g \in \mathbb{R}.}\vnbrow{\quad \quad \quad 0 < g \wedge}\vnbrow{\quad \quad \quad \forall x \in \mathbb{R}^{n}.}\vnbrow{\quad \quad \quad \quad (g \cdot}\vnbrow{\quad \quad \quad \quad \operatorname{finsum}(}\vnbrow{\quad \quad \quad \quad \quad \operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}), (\lambda i \in \operatorname{interval}(1, n).\; (x(i) \cdot x(i))),}\vnbrow{\quad \quad \quad \quad \quad \operatorname{interval}(1, n)))}\vnbrow{\quad \quad \quad \quad \leq\; \operatorname{finsum}(\operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}),}\vnbrow{\quad \quad \quad \quad \quad (\lambda i \in \operatorname{interval}(1, n).\;}\vnbrow{\quad \quad \quad \quad \quad \quad \operatorname{finsum}(\operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}),}\vnbrow{\quad \quad \quad \quad \quad \quad \quad (\lambda j \in \operatorname{interval}(1, n).\; (a(i)(j)(y) \cdot (x(i) \cdot x(j)))), \operatorname{interval}(1, n))),}\vnbrow{\quad \quad \quad \quad \quad \operatorname{interval}(1, n))}}
+\vnbpart{\texttt{test-graph}}
+\vnbmissing{test-graph}
+\vnbpart{\texttt{weak-max-graph}}
+\vnbmissing{weak-max-graph}
+\vnbpart{\texttt{is-self-adjoint-graph}}
+\vnbstmt{\forall v, g.\; (\operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(v, g) \Leftrightarrow ({g}^{*} = g))}
+%
+\end{cor}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{\vnbproofpart{\texttt{self-adjoint-extension-smooth-regularity}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}l2-\allowbreak{}regularity.scm} --- 199 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{leb-on-measure}, \texttt{cl2d-hilbert-is-cips}, \texttt{l2-omega-unfold}, \texttt{rn-is-set}, \texttt{rn-open-in-rn}, \texttt{rn-open-set-parts}, \texttt{cc-is-set}, \texttt{fun-set-iff}, \texttt{subset-def}, \texttt{fpt-test-fns-iff}, \texttt{subclass-of-set-is-set}, \texttt{elliptic-on-formal-adjoint-exists}, \texttt{self-adjoint-extension-symmetric}, \texttt{self-adjoint-extension-in-weak-max}, \texttt{subset-mem-fwd}, \texttt{cl2d-class-in}, \texttt{weak-max-graph-pair-iff}, \texttt{l2-omega-gen-lambda-distribution}, \texttt{l2-omega-gen-lambda-gen-functions}, \texttt{gen-functions-iff}, \texttt{gen-lambda-smooth-in}, \texttt{fun-apply-type-c}, \texttt{fun-codomain-iff}, \texttt{gen-transpose-lambda-value}, \texttt{l2-omega-pairing}, \texttt{fun-domain-extensionality}, \texttt{elliptic-smooth-regularity}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{self-adjoint-extension-weyl-lemma}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}l2-\allowbreak{}regularity.scm} --- 17 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{neg-laplacian-on-elliptic}, \texttt{self-adjoint-extension-smooth-regularity}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{self-adjoint-extension-symmetric}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}l2-\allowbreak{}regularity.scm} --- 131 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{leb-on-measure}, \texttt{cl2d-hilbert-is-cips}, \texttt{l2-omega-unfold}, \texttt{rn-is-set}, \texttt{rn-open-in-rn}, \texttt{rn-open-set-parts}, \texttt{cc-is-set}, \texttt{fun-set-iff}, \texttt{subset-def}, \texttt{fpt-test-fns-iff}, \texttt{subclass-of-set-is-set}, \texttt{self-adjoint-extension-test-graph-symmetric}, \texttt{test-graph-symmetric-iff}, \texttt{fun-apply-type-c}, \texttt{test-fn-l2-omega}, \texttt{cl2d-class-in}, \texttt{l2-omega-pairing}, \texttt{gen-lambda-zero-extend-test}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{self-adjoint-extension-test-graph-symmetric}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}l2-\allowbreak{}regularity.scm} --- 62 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{leb-on-measure}, \texttt{cl2d-hilbert-is-cips}, \texttt{l2-omega-unfold}, \texttt{rn-is-set}, \texttt{rn-open-in-rn}, \texttt{rn-open-set-parts}, \texttt{cc-is-set}, \texttt{fun-set-iff}, \texttt{subset-def}, \texttt{fpt-test-fns-iff}, \texttt{subclass-of-set-is-set}, \texttt{graph-adjoint-antitone}, \texttt{subset-trans}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{l2-omega-gen-lambda-distribution}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}l2-\allowbreak{}regularity.scm} --- 521 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{leb-on-measure}, \texttt{cl2d-hilbert-is-cips}, \texttt{l2-omega-unfold}, \texttt{rn-is-set}, \texttt{rn-open-in-rn}, \texttt{rn-open-set-parts}, \texttt{cc-is-set}, \texttt{fun-set-iff}, \texttt{subset-def}, \texttt{fpt-test-fns-iff}, \texttt{subclass-of-set-is-set}, \texttt{leb-is-measure}, \texttt{l2-omega-gen-lambda-gen-functions}, \texttt{gen-functions-iff}, \texttt{cl2d-out}, \texttt{zero-extend-in-fun}, \texttt{test-fn-zero-extend-measurable}, \texttt{test-fn-bounded}, \texttt{zero-extend-at-in}, \texttt{zero-extend-at-out}, \texttt{cc-magnitude-zero}, \texttt{fun-apply-type-c}, \texttt{cc-mul-closed}, \texttt{l2-omega-bounded-multiple}, \texttt{l2-omega-vanishing-in-l2}, \texttt{l2-gen-lambda-in-h0}, \texttt{leb-on-full}, \texttt{gen-mul-ext-fun}, \texttt{fun-codomain-iff}, \texttt{conj-test-times-test-on-open}, \texttt{gen-mul-ext-apply}, \texttt{cc-conjugate-closed}, \texttt{rr-subset-cc}, \texttt{cc-conjugate-mul}, \texttt{cc-conjugate-involution}, \texttt{fun-domain-extensionality}, \texttt{rr-zero-in}, \texttt{distributions-iff}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{arith}, \texttt{ineq}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{l2-omega-gen-lambda-gen-functions}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}l2-\allowbreak{}regularity.scm} --- 197 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{leb-on-measure}, \texttt{cl2d-hilbert-is-cips}, \texttt{l2-omega-unfold}, \texttt{rn-is-set}, \texttt{rn-open-in-rn}, \texttt{rn-open-set-parts}, \texttt{cc-is-set}, \texttt{fun-set-iff}, \texttt{subset-def}, \texttt{fpt-test-fns-iff}, \texttt{subclass-of-set-is-set}, \texttt{test-fn-l2-omega}, \texttt{cl2d-class-in}, \texttt{cips-ip-type}, \texttt{l2-omega-pairing}, \texttt{gen-test-comb}, \texttt{fun-apply-type-c}, \texttt{cc-mul-closed}, \texttt{cc-add-closed}, \texttt{test-graph-class-comb}, \texttt{cips-act-type}, \texttt{cips-ip-add-right}, \texttt{cips-ip-conj-homog-right}, \texttt{gen-functions-iff}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{l2-gen-lambda-in-h0}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}l2-\allowbreak{}regularity.scm} --- 87 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{leb-is-measure}, \texttt{rn-is-set}, \texttt{rn-open-in-rn}, \texttt{leb-on-full}, \texttt{l2-omega-gen-lambda-gen-functions}, \texttt{gen-functions-iff}, \texttt{nn-zero-in}, \texttt{mi-ball-membership}, \texttt{fpt-mi-abs-nn}, \texttt{nn-zero-le}, \texttt{rr-star-leq-antisymmetric-unguarded}, \texttt{mi-abs-zero-entries}, \texttt{fpt-test-fns-iff}, \texttt{mi-deriv-zero-index}, \texttt{rr-subset-cc}, \texttt{power-zero}, \texttt{fun-apply-type-c}, \texttt{sobolev-w-in-h}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{l2-omega-bounded-multiple}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}l2-\allowbreak{}regularity.scm} --- 122 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{leb-on-measure}, \texttt{cl2d-hilbert-is-cips}, \texttt{l2-omega-unfold}, \texttt{rn-is-set}, \texttt{rn-open-in-rn}, \texttt{rn-open-set-parts}, \texttt{cc-is-set}, \texttt{fun-set-iff}, \texttt{subset-def}, \texttt{fpt-test-fns-iff}, \texttt{subclass-of-set-is-set}, \texttt{leb-is-measure}, \texttt{cl2d-out}, \texttt{ccm-cmeas-mul}, \texttt{fun-apply-type-c}, \texttt{cc-magnitude-mul}, \texttt{cc-magnitude-closed}, \texttt{cc-magnitude-nonneg}, \texttt{rr-mul-in-rr}, \texttt{rr-square-mono}, \texttt{rr-zero-in}, \texttt{mmh-mul-le-left}, \texttt{ccm-cl2d-dominated}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{l2-omega-vanishing-in-l2}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}l2-\allowbreak{}regularity.scm} --- 151 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{leb-on-measure}, \texttt{cl2d-hilbert-is-cips}, \texttt{l2-omega-unfold}, \texttt{rn-is-set}, \texttt{rn-open-in-rn}, \texttt{rn-open-set-parts}, \texttt{cc-is-set}, \texttt{fun-set-iff}, \texttt{subset-def}, \texttt{fpt-test-fns-iff}, \texttt{subclass-of-set-is-set}, \texttt{leb-is-measure}, \texttt{open-rn-borel}, \texttt{leb-on-value}, \texttt{rmc-indicator-fun}, \texttt{cl2d-out}, \texttt{ccm-magsq-measurable}, \texttt{restrict-integrable-iff}, \texttt{fun-apply-type-c}, \texttt{cc-magnitude-closed}, \texttt{cc-magnitude-nonneg}, \texttt{rr-mul-in-rr}, \texttt{indicator-value-in}, \texttt{rr-subset-cc}, \texttt{indicator-value-out}, \texttt{cc-magnitude-zero}, \texttt{integrable-ptwise-eq}, \texttt{cl2d-in}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{ineq}, \texttt{arith}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{elliptic-smooth-regularity}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}local-\allowbreak{}regularity.scm} --- 47 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{rr-sub-in-rr}, \texttt{smooth-function-in-sobolev-h-loc}, \texttt{elliptic-local-regularity}, \texttt{every-order-sobolev-h-loc-smooth}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} n $>$= 1. A is given by its graph tt\_ in L\textasciicircum{}2(Omega) x L\textasciicircum{}2(Omega): IS-SELF-ADJOINT-GRAPH, and A extends P: TEST-GRAPH(n, u, p) is contained in tt\_. 'A u in C\textasciicircum{}inf(Omega)' reads: [class f, class g] in tt\_ with f, g in L\textasciicircum{}2(Omega) and Lambda\_g = Lambda\_h for some h smooth on Omega; the conclusion 'u in C\textasciicircum{}inf(Omega)' reads Lambda\_f = Lambda\_F for some F smooth on Omega. Both are equality as distributions on Omega, not almost everywhere. P is symmetric (IS-FORMAL-ADJOINT(n, u, p, p)) because it has a self-adjoint extension (self-adjoint-extension-symmetric); it is not an added hypothesis. Lambda\_f is a distribution for f in L\textasciicircum{}2(Omega) (l2-omega-gen-lambda-distribution). The route is the notes': A is contained in the weak maximal extension of P, then local regularity (9.9). self-adjoint-extension-weyl-lemma is the case P = -Delta that the notes call Weyl's lemma.
+%
+\renewcommand{\thethm}{unnumbered-weyl-lemma}
+\begin{thm}[{Weyl's lemma, with the formal adjoint shown to exist: Weyl's lemma: a distribution w on Omega with Delta w = 0 is a smooth function}]\label{thm:weyl-lemma-adjoint-exists}
+%
+\leavevmode
+\vnbpart{\texttt{weyl-lemma-adjoint-exists}}
+\vnbstmtrows{\vnbrow{\forall n, u, p.}\vnbrow{\quad n \in \mathbb{N} \wedge}\vnbrow{\quad 1 \leq n \wedge}\vnbrow{\quad \operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u) \wedge}\vnbrow{\quad p \in (\mathbf{C}_{c}^{\infty}(u) \to \mathbf{C}_{c}^{\infty}(u)) \wedge}\vnbrow{\quad \forall f \in \mathbf{C}_{c}^{\infty}(u), y \in u.}\vnbrow{\quad \quad p(f)(y)}\vnbrow{\quad \quad =\; \operatorname{finsum}(\operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}),}\vnbrow{\quad \quad \quad (\lambda i \in \operatorname{interval}(1, n).\; -\operatorname{partial\text{-}d}(n, u, i, \operatorname{partial\text{-}d}(n, u, i, f))(y)),}\vnbrow{\quad \quad \quad \operatorname{interval}(1, n)) \Rightarrow}\vnbrow{\quad \quad \exists q.}\vnbrow{\quad \quad \quad \operatorname{is\text{-}formal\text{-}adjoint}(n, u, p, q) \wedge}\vnbrow{\quad \quad \quad \forall w \in \mathbf{D}({u}).}\vnbrow{\quad \quad \quad \quad \forall t \in \mathbf{C}_{c}^{\infty}(u).\; (w(q(t)) = 0) \Rightarrow }\vnbrow{\quad \quad \quad \quad \quad \exists \varphi \in (u \to \mathbb{C}).\; (\operatorname{is\text{-}smooth\text{-}on}(n, u, \varphi) \wedge (w = \operatorname{gen\text{-}lambda}(n, u, \varphi)))}}
+\vnbpart{\texttt{weyl-lemma}}
+\vnbstmtrows{\vnbrow{\forall n, u, p, q, w.}\vnbrow{\quad n \in \mathbb{N} \wedge}\vnbrow{\quad 1 \leq n \wedge}\vnbrow{\quad \operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u) \wedge}\vnbrow{\quad p \in (\mathbf{C}_{c}^{\infty}(u) \to \mathbf{C}_{c}^{\infty}(u)) \wedge}\vnbrow{\quad \forall f \in \mathbf{C}_{c}^{\infty}(u), y \in u.}\vnbrow{\quad \quad p(f)(y)}\vnbrow{\quad \quad =\; \operatorname{finsum}(\operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}),}\vnbrow{\quad \quad \quad (\lambda i \in \operatorname{interval}(1, n).\; -\operatorname{partial\text{-}d}(n, u, i, \operatorname{partial\text{-}d}(n, u, i, f))(y)),}\vnbrow{\quad \quad \quad \operatorname{interval}(1, n)) \wedge}\vnbrow{\quad \operatorname{is\text{-}formal\text{-}adjoint}(n, u, p, q) \wedge}\vnbrow{\quad w \in \mathbf{D}({u}) \wedge}\vnbrow{\quad \forall t \in \mathbf{C}_{c}^{\infty}(u).\; (w(q(t)) = 0) \Rightarrow}\vnbrow{\quad \quad \exists \varphi \in (u \to \mathbb{C}).\; (\operatorname{is\text{-}smooth\text{-}on}(n, u, \varphi) \wedge (w = \operatorname{gen\text{-}lambda}(n, u, \varphi)))}}
+\vnbpart{\texttt{neg-laplacian-on-smooth-regularity}}
+\vnbstmtrows{\vnbrow{\forall n, u, p, q, w, h.}\vnbrow{\quad n \in \mathbb{N} \wedge}\vnbrow{\quad 1 \leq n \wedge}\vnbrow{\quad \operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u) \wedge}\vnbrow{\quad p \in (\mathbf{C}_{c}^{\infty}(u) \to \mathbf{C}_{c}^{\infty}(u)) \wedge}\vnbrow{\quad \forall f \in \mathbf{C}_{c}^{\infty}(u), y \in u.}\vnbrow{\quad \quad p(f)(y)}\vnbrow{\quad \quad =\; \operatorname{finsum}(\operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}),}\vnbrow{\quad \quad \quad (\lambda i \in \operatorname{interval}(1, n).\; -\operatorname{partial\text{-}d}(n, u, i, \operatorname{partial\text{-}d}(n, u, i, f))(y)),}\vnbrow{\quad \quad \quad \operatorname{interval}(1, n)) \wedge}\vnbrow{\quad \operatorname{is\text{-}formal\text{-}adjoint}(n, u, p, q) \wedge}\vnbrow{\quad w \in \mathbf{D}({u}) \wedge}\vnbrow{\quad h \in (u \to \mathbb{C}) \wedge}\vnbrow{\quad \operatorname{is\text{-}smooth\text{-}on}(n, u, h) \wedge}\vnbrow{\quad \operatorname{gen\text{-}transpose}(n, u, q, w) = \operatorname{gen\text{-}lambda}(n, u, h) \Rightarrow}\vnbrow{\quad \quad \exists \varphi \in (u \to \mathbb{C}).\; (\operatorname{is\text{-}smooth\text{-}on}(n, u, \varphi) \wedge (w = \operatorname{gen\text{-}lambda}(n, u, \varphi)))}}
+\vnbpart{\texttt{neg-laplacian-on-elliptic}}
+\vnbstmtrows{\vnbrow{\forall n, u, p.}\vnbrow{\quad n \in \mathbb{N} \wedge}\vnbrow{\quad 1 \leq n \wedge}\vnbrow{\quad \operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u) \wedge}\vnbrow{\quad p \in (\mathbf{C}_{c}^{\infty}(u) \to \mathbf{C}_{c}^{\infty}(u)) \wedge}\vnbrow{\quad \forall f \in \mathbf{C}_{c}^{\infty}(u), y \in u.}\vnbrow{\quad \quad p(f)(y)}\vnbrow{\quad \quad =\; \operatorname{finsum}(\operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}),}\vnbrow{\quad \quad \quad (\lambda i \in \operatorname{interval}(1, n).\; -\operatorname{partial\text{-}d}(n, u, i, \operatorname{partial\text{-}d}(n, u, i, f))(y)),}\vnbrow{\quad \quad \quad \operatorname{interval}(1, n)) \Rightarrow}\vnbrow{\quad \quad \operatorname{is\text{-}elliptic\text{-}on}(n, u, p)}}
+\vnbpart{\texttt{neg-laplacian-on-second-order}}
+\vnbstmtrows{\vnbrow{\forall n, u, p.}\vnbrow{\quad n \in \mathbb{N} \wedge}\vnbrow{\quad 1 \leq n \wedge}\vnbrow{\quad \operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u) \wedge}\vnbrow{\quad p \in (\mathbf{C}_{c}^{\infty}(u) \to \mathbf{C}_{c}^{\infty}(u)) \wedge}\vnbrow{\quad \forall f \in \mathbf{C}_{c}^{\infty}(u), y \in u.}\vnbrow{\quad \quad p(f)(y)}\vnbrow{\quad \quad =\; \operatorname{finsum}(\operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}),}\vnbrow{\quad \quad \quad (\lambda i \in \operatorname{interval}(1, n).\; -\operatorname{partial\text{-}d}(n, u, i, \operatorname{partial\text{-}d}(n, u, i, f))(y)),}\vnbrow{\quad \quad \quad \operatorname{interval}(1, n)) \Rightarrow}\vnbrow{\quad \quad \operatorname{is\text{-}second\text{-}order\text{-}op\text{-}on}(n, u,}\vnbrow{\quad \quad \quad (\lambda i \in \operatorname{interval}(1, n).\;}\vnbrow{\quad \quad \quad \quad (\lambda j \in \operatorname{interval}(1, n).\; (\lambda y \in u.\; \left(\text{if }(i = j)\text{ then }1\text{ else }0\right)))),}\vnbrow{\quad \quad \quad (\lambda i \in \operatorname{interval}(1, n).\; (\lambda y \in u.\; 0)), (\lambda y \in u.\; 0), p)}}
+\vnbpart{\texttt{neg-laplacian-on-exists}}
+\vnbstmtrows{\vnbrow{\forall n, u.}\vnbrow{\quad ((n \in \mathbb{N}) \wedge ((1 \leq n) \wedge \operatorname{is\text{-}open}(\operatorname{nvs\text{-}metric\text{-}space}(\mathbb{R}^{n}), u))) \Rightarrow }\vnbrow{\quad \quad \exists p \in (\mathbf{C}_{c}^{\infty}(u) \to \mathbf{C}_{c}^{\infty}(u)). \forall f \in \mathbf{C}_{c}^{\infty}(u), y \in u.}\vnbrow{\quad \quad \quad p(f)(y)}\vnbrow{\quad \quad \quad =\; \operatorname{finsum}(\operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}),}\vnbrow{\quad \quad \quad \quad (\lambda i \in \operatorname{interval}(1, n).\; -\operatorname{partial\text{-}d}(n, u, i, \operatorname{partial\text{-}d}(n, u, i, f))(y)),}\vnbrow{\quad \quad \quad \quad \operatorname{interval}(1, n))}}
+\vnbpart{\texttt{distributions}}
+\vnbmissing{distributions}
+\vnbpart{\texttt{is-elliptic-on}}
+\vnbstmtrows{\vnbrow{\forall n, u, p.}\vnbrow{\quad \operatorname{is\text{-}elliptic\text{-}on}(n, u, p)}\vnbrow{\quad \Leftrightarrow\; \exists a, b, c.}\vnbrow{\quad \quad \operatorname{is\text{-}second\text{-}order\text{-}op\text{-}on}(n, u, a, b, c, p) \wedge}\vnbrow{\quad \quad \forall y \in u, i, j \in \operatorname{interval}(1, n).\; ((a(i)(j)(y) \in \mathbb{R}) \wedge (a(i)(j)(y) = a(j)(i)(y))) \wedge}\vnbrow{\quad \quad \forall y \in u. \exists g \in \mathbb{R}.}\vnbrow{\quad \quad \quad 0 < g \wedge}\vnbrow{\quad \quad \quad \forall x \in \mathbb{R}^{n}.}\vnbrow{\quad \quad \quad \quad (g \cdot}\vnbrow{\quad \quad \quad \quad \operatorname{finsum}(}\vnbrow{\quad \quad \quad \quad \quad \operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}), (\lambda i \in \operatorname{interval}(1, n).\; (x(i) \cdot x(i))),}\vnbrow{\quad \quad \quad \quad \quad \operatorname{interval}(1, n)))}\vnbrow{\quad \quad \quad \quad \leq\; \operatorname{finsum}(\operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}),}\vnbrow{\quad \quad \quad \quad \quad (\lambda i \in \operatorname{interval}(1, n).\;}\vnbrow{\quad \quad \quad \quad \quad \quad \operatorname{finsum}(\operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}),}\vnbrow{\quad \quad \quad \quad \quad \quad \quad (\lambda j \in \operatorname{interval}(1, n).\; (a(i)(j)(y) \cdot (x(i) \cdot x(j)))), \operatorname{interval}(1, n))),}\vnbrow{\quad \quad \quad \quad \quad \operatorname{interval}(1, n))}}
+\vnbpart{\texttt{is-second-order-op-on}}
+\vnbstmtrows{\vnbrow{\forall n, u, a, b, c, p.}\vnbrow{\quad \operatorname{is\text{-}second\text{-}order\text{-}op\text{-}on}(n, u, a, b, c, p)}\vnbrow{\quad \Leftrightarrow\; a \in (\operatorname{interval}(1, n) \to (\operatorname{interval}(1, n) \to (u \to \mathbb{C}))) \wedge}\vnbrow{\quad \forall i, j \in \operatorname{interval}(1, n).\; \operatorname{is\text{-}smooth\text{-}on}(n, u, a(i)(j)) \wedge}\vnbrow{\quad b \in (\operatorname{interval}(1, n) \to (u \to \mathbb{C})) \wedge}\vnbrow{\quad \forall i \in \operatorname{interval}(1, n).\; \operatorname{is\text{-}smooth\text{-}on}(n, u, b(i)) \wedge}\vnbrow{\quad c \in (u \to \mathbb{C}) \wedge}\vnbrow{\quad \operatorname{is\text{-}smooth\text{-}on}(n, u, c) \wedge}\vnbrow{\quad p \in (\mathbf{C}_{c}^{\infty}(u) \to \mathbf{C}_{c}^{\infty}(u)) \wedge}\vnbrow{\quad \forall f \in \mathbf{C}_{c}^{\infty}(u), y \in u.}\vnbrow{\quad \quad p(f)(y)}\vnbrow{\quad \quad =\; (\operatorname{finsum}(\operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}),}\vnbrow{\quad \quad \quad (\lambda i \in \operatorname{interval}(1, n).\;}\vnbrow{\quad \quad \quad \quad \operatorname{finsum}(\operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}),}\vnbrow{\quad \quad \quad \quad \quad (\lambda j \in \operatorname{interval}(1, n).\;}\vnbrow{\quad \quad \quad \quad \quad \quad a(i)(j)(y) \cdot -\operatorname{partial\text{-}d}(n, u, i, \operatorname{partial\text{-}d}(n, u, j, f))(y)),}\vnbrow{\quad \quad \quad \quad \quad \operatorname{interval}(1, n))),}\vnbrow{\quad \quad \quad \operatorname{interval}(1, n)) +}\vnbrow{\quad \quad ((\operatorname{finsum}(\operatorname{normed\text{-}ag\text{-}as\text{-}abelian\text{-}group}(\mathbb{C}_{\mathrm{nag}}),}\vnbrow{\quad \quad \quad (\lambda i \in \operatorname{interval}(1, n).\; (b(i)(y) \cdot (-\mathrm{i} \cdot \operatorname{partial\text{-}d}(n, u, i, f)(y)))),}\vnbrow{\quad \quad \quad \operatorname{interval}(1, n)) +}\vnbrow{\quad \quad (c(y) \cdot f(y)))))}}
+%
+\end{thm}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{\vnbproofpart{\texttt{weyl-lemma-adjoint-exists}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}weyl-\allowbreak{}lemma.scm} --- 17 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{neg-laplacian-on-elliptic}, \texttt{elliptic-on-formal-adjoint-exists}, \texttt{weyl-lemma}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{weyl-lemma}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}weyl-\allowbreak{}lemma.scm} --- 146 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{rn-is-set}, \texttt{rn-open-in-rn}, \texttt{rn-open-set-parts}, \texttt{cc-is-set}, \texttt{fun-set-iff}, \texttt{subset-def}, \texttt{fpt-test-fns-iff}, \texttt{subclass-of-set-is-set}, \texttt{rr-zero-in}, \texttt{rr-one-in}, \texttt{nn-one-in}, \texttt{interval-in-set}, \texttt{interval-card-in-nn}, \texttt{cc-zero-in}, \texttt{fpt-smooth-const}, \texttt{gen-functions-iff}, \texttt{gen-lambda-smooth-in}, \texttt{gen-transpose-fun-on-open}, \texttt{fun-codomain-iff}, \texttt{fun-apply-type-c}, \texttt{gen-lambda-zero}, \texttt{fun-domain-extensionality}, \texttt{neg-laplacian-on-smooth-regularity}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{crs}, \texttt{ineq}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{neg-laplacian-on-smooth-regularity}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}weyl-\allowbreak{}lemma.scm} --- 13 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{neg-laplacian-on-elliptic}, \texttt{elliptic-smooth-regularity}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{neg-laplacian-on-elliptic}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}weyl-\allowbreak{}lemma.scm} --- 372 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{rn-is-set}, \texttt{rn-open-in-rn}, \texttt{rn-open-set-parts}, \texttt{cc-is-set}, \texttt{fun-set-iff}, \texttt{subset-def}, \texttt{fpt-test-fns-iff}, \texttt{subclass-of-set-is-set}, \texttt{rr-zero-in}, \texttt{rr-one-in}, \texttt{nn-one-in}, \texttt{interval-in-set}, \texttt{interval-card-in-nn}, \texttt{cc-zero-in}, \texttt{rr-subset-cc}, \texttt{neg-laplacian-on-second-order}, \texttt{eq-sym}, \texttt{fun-apply-type-c}, \texttt{rr-mul-in-rr}, \texttt{finsum-rr-cc}, \texttt{finsum-rr-in-rr}, \texttt{rn-dot-cc-finsum}, \texttt{diagonal-quadratic-form}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{neg-laplacian-on-second-order}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}weyl-\allowbreak{}lemma.scm} --- 669 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{rn-is-set}, \texttt{rn-open-in-rn}, \texttt{rn-open-set-parts}, \texttt{cc-is-set}, \texttt{fun-set-iff}, \texttt{subset-def}, \texttt{fpt-test-fns-iff}, \texttt{subclass-of-set-is-set}, \texttt{rr-zero-in}, \texttt{rr-one-in}, \texttt{nn-one-in}, \texttt{interval-in-set}, \texttt{interval-card-in-nn}, \texttt{cc-zero-in}, \texttt{rr-subset-cc}, \texttt{fpt-smooth-const}, \texttt{fun-apply-type-c}, \texttt{cc-nag-ag-is-abelian-group}, \texttt{cc-nag-ag-carr}, \texttt{fp4-test-partial}, \texttt{cc-neg-closed}, \texttt{finsum-type-ptwise}, \texttt{cc-nag-ag-iden}, \texttt{cc-mul-closed}, \texttt{eq-sym}, \texttt{finsum-single-support}, \texttt{finsum-congruence-q}, \texttt{nn-in-rr}, \texttt{finsum-cc-const}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{arith}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{neg-laplacian-on-exists}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/elliptic-\allowbreak{}weyl-\allowbreak{}lemma.scm} --- 203 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{rn-is-set}, \texttt{rn-open-in-rn}, \texttt{rn-open-set-parts}, \texttt{cc-is-set}, \texttt{fun-set-iff}, \texttt{subset-def}, \texttt{fpt-test-fns-iff}, \texttt{subclass-of-set-is-set}, \texttt{rr-zero-in}, \texttt{rr-one-in}, \texttt{nn-one-in}, \texttt{interval-in-set}, \texttt{interval-card-in-nn}, \texttt{rr-subset-cc}, \texttt{cc-zero-in}, \texttt{fpt-smooth-const}, \texttt{second-order-term-op-on}, \texttt{test-op-on-finsum}, \texttt{cc-nag-ag-is-abelian-group}, \texttt{cc-nag-ag-carr}, \texttt{fp4-test-partial}, \texttt{fun-apply-type-c}, \texttt{cc-neg-closed}, \texttt{finsum-type-ptwise}, \texttt{finsum-congruence-q}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{crs}, \texttt{arith}, \texttt{ineq}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} n $>$= 1. -Delta on Omega is an operator p on the test functions with (p f)(y) = sum\_i -(d\_i d\_i f)(y); it exists (neg-laplacian-on-exists), it is IS-SECOND-ORDER-OP-ON with a\_ij = 1 if i = j else 0, b = 0, c = 0, and it is elliptic on Omega (neg-laplacian-on-elliptic). As in 9.9, -Delta w is the weak extension phi |-$>$ w(q phi) for a formal adjoint q of -Delta; Delta w = 0 reads w(q phi) = 0 for every test function phi. The main form states the existence of q beside the lemma; weyl-lemma gives it for every formal adjoint q, and neg-laplacian-on-smooth-regularity gives -Delta w smooth =$>$ w smooth. The conclusion is w = Lambda\_F with F smooth on Omega. Proved from 9.9 (elliptic-smooth-regularity), as the notes say: the case P = -Delta of 9.13.
+%
+\renewcommand{\thethm}{9.16}
+\begin{prop}[{existence for the heat equation of a positive self-adjoint operator: The heat equation u' = -A u, u(0) = u0, for a positive self-adjoint A has exactly one solution; exp(-tA) u0}]\label{thm:heat-solution-exists}
+%
+\leavevmode
+\vnbpart{\texttt{heat-solution-exists}}
+\vnbstmtrows{\vnbrow{\forall v, g, a.}\vnbrow{\quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge}\vnbrow{\quad g \subseteq (\operatorname{vec}(v) \times \operatorname{vec}(v)) \wedge}\vnbrow{\quad \operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}functional\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}positive\text{-}graph}(v, g) \wedge}\vnbrow{\quad a \in \operatorname{vec}(v) \Rightarrow}\vnbrow{\quad \quad \exists u.\; {u}\ \text{solves}\ u' = -A_{g}u,\ u(0) = {a}}}
+\vnbpart{\texttt{heat-solution-unique}}
+\vnbstmtrows{\vnbrow{\forall v, g, a, b, c.\; \forall t \in \mathbb{R}.}\vnbrow{\quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge}\vnbrow{\quad g \subseteq (\operatorname{vec}(v) \times \operatorname{vec}(v)) \wedge}\vnbrow{\quad \operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}positive\text{-}graph}(v, g) \wedge}\vnbrow{\quad {b}\ \text{solves}\ u' = -A_{g}u,\ u(0) = {a} \wedge}\vnbrow{\quad {c}\ \text{solves}\ u' = -A_{g}u,\ u(0) = {a} \wedge}\vnbrow{\quad 0 \leq t \Rightarrow}\vnbrow{\quad \quad b(t) = c(t)}}
+\vnbpart{\texttt{heat-kill-p-fixed}}
+\vnbstmtrows{\vnbrow{\forall v, g, i.\; \forall y \in \operatorname{vec}(v).}\vnbrow{\quad \operatorname{is\text{-}positive\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}spectral\text{-}homomorphism}(\mathbb{R}, \operatorname{borel\text{-}sets}(\mathbb{R}_{\mathrm{ms}}), v, i) \wedge}\vnbrow{\quad \forall z \in \operatorname{vec}(v).}\vnbrow{\quad \quad {[}i((\lambda t \in \mathbb{R}.\; \operatorname{recip}(t - -\mathrm{i})))(z),}\vnbrow{\quad \quad \quad \operatorname{vadd}(v)(z, \operatorname{act}(v)(-\mathrm{i}, i((\lambda t \in \mathbb{R}.\; \operatorname{recip}(t - -\mathrm{i})))(z)))]}\vnbrow{\quad \quad \in\; g \Rightarrow}\vnbrow{\quad \quad i(\operatorname{indicator}(\mathbb{R}, \{r \in \mathbb{R} : (0 \leq r)\}))(y) = y}}
+\vnbpart{\texttt{heat-solution-of-spectral}}
+\vnbstmtrows{\vnbrow{\forall v, g, i, a.}\vnbrow{\quad \operatorname{is\text{-}positive\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}spectral\text{-}homomorphism}(\mathbb{R}, \operatorname{borel\text{-}sets}(\mathbb{R}_{\mathrm{ms}}), v, i) \wedge}\vnbrow{\quad \forall z \in \operatorname{vec}(v).}\vnbrow{\quad \quad {[}i((\lambda t \in \mathbb{R}.\; \operatorname{recip}(t - -\mathrm{i})))(z),}\vnbrow{\quad \quad \quad \operatorname{vadd}(v)(z, \operatorname{act}(v)(-\mathrm{i}, i((\lambda t \in \mathbb{R}.\; \operatorname{recip}(t - -\mathrm{i})))(z)))]}\vnbrow{\quad \quad \in\; g \wedge}\vnbrow{\quad a \in \operatorname{vec}(v) \Rightarrow}\vnbrow{\quad \quad {(\lambda \mathit{hut} \in \mathbb{R}.\; \left(\text{if }(0 < \mathit{hut})\text{ then }i((\lambda y \in \mathbb{R}.\; (\operatorname{power}(y, 0) \cdot (\operatorname{indicator}(\mathbb{R}, \{r \in \mathbb{R} : (0 \leq r)\})(y) \cdot \exp (-\mathit{hut} \cdot y)))))(a)\text{ else }a\right))}\ \text{solves}\ u' = -A_{g}u,\ u(0) = {a}}}
+\vnbpart{\texttt{heat-exp-spec}}
+\vnbstmtrows{\vnbrow{\forall v, g, a.\; \forall t \in \mathbb{R}.}\vnbrow{\quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge}\vnbrow{\quad g \subseteq (\operatorname{vec}(v) \times \operatorname{vec}(v)) \wedge}\vnbrow{\quad \operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}functional\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}positive\text{-}graph}(v, g) \wedge}\vnbrow{\quad a \in \operatorname{vec}(v) \wedge}\vnbrow{\quad 0 \leq t \Rightarrow}\vnbrow{\quad \quad \exists w.\; ({w}\ \text{solves}\ u' = -A_{g}u,\ u(0) = {a} \wedge (w(t) = \exp(-{t}A_{g})\,{a}))}}
+\vnbpart{\texttt{heat-exp-value}}
+\vnbstmtrows{\vnbrow{\forall v, g, a, u.\; \forall t \in \mathbb{R}.}\vnbrow{\quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge}\vnbrow{\quad g \subseteq (\operatorname{vec}(v) \times \operatorname{vec}(v)) \wedge}\vnbrow{\quad \operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}functional\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}positive\text{-}graph}(v, g) \wedge}\vnbrow{\quad a \in \operatorname{vec}(v) \wedge}\vnbrow{\quad {u}\ \text{solves}\ u' = -A_{g}u,\ u(0) = {a} \wedge}\vnbrow{\quad 0 \leq t \Rightarrow}\vnbrow{\quad \quad \exp(-{t}A_{g})\,{a} = u(t)}}
+\vnbpart{\texttt{heat-exp-in-vec}}
+\vnbstmtrows{\vnbrow{\forall v, g, a.\; \forall t \in \mathbb{R}.}\vnbrow{\quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge}\vnbrow{\quad g \subseteq (\operatorname{vec}(v) \times \operatorname{vec}(v)) \wedge}\vnbrow{\quad \operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}functional\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}positive\text{-}graph}(v, g) \wedge}\vnbrow{\quad a \in \operatorname{vec}(v) \wedge}\vnbrow{\quad 0 \leq t \Rightarrow}\vnbrow{\quad \quad \exp(-{t}A_{g})\,{a} \in \operatorname{vec}(v)}}
+\vnbpart{\texttt{heat-exp-zero}}
+\vnbstmtrows{\vnbrow{\forall v, g, a.}\vnbrow{\quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge}\vnbrow{\quad g \subseteq (\operatorname{vec}(v) \times \operatorname{vec}(v)) \wedge}\vnbrow{\quad \operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}functional\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}positive\text{-}graph}(v, g) \wedge}\vnbrow{\quad a \in \operatorname{vec}(v) \Rightarrow}\vnbrow{\quad \quad \exp(-{0}A_{g})\,{a} = a}}
+\vnbpart{\texttt{heat-exp-solution}}
+\vnbstmtrows{\vnbrow{\forall v, g, a.}\vnbrow{\quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge}\vnbrow{\quad g \subseteq (\operatorname{vec}(v) \times \operatorname{vec}(v)) \wedge}\vnbrow{\quad \operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}functional\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}positive\text{-}graph}(v, g) \wedge}\vnbrow{\quad a \in \operatorname{vec}(v) \Rightarrow}\vnbrow{\quad \quad \exists u.\; ({u}\ \text{solves}\ u' = -A_{g}u,\ u(0) = {a} \wedge \forall t \in \mathbb{R}.\; ((0 \leq t) \Rightarrow (u(t) = \exp(-{t}A_{g})\,{a})))}}
+\vnbpart{\texttt{is-heat-solution}}
+\vnbstmtrows{\vnbrow{\forall v, g, u_{0}, u.}\vnbrow{\quad {u}\ \text{solves}\ u' = -A_{g}u,\ u(0) = {u_{0}}}\vnbrow{\quad \Leftrightarrow\; u \in (\mathbb{R} \to \operatorname{vec}(v)) \wedge}\vnbrow{\quad u(0) = u_{0} \wedge}\vnbrow{\quad \forall t \in \mathbb{R}, e.}\vnbrow{\quad \quad ((0 \leq t) \wedge \operatorname{pos\text{-}rr}(e)) \Rightarrow }\vnbrow{\quad \quad \quad \exists d.}\vnbrow{\quad \quad \quad \quad \operatorname{pos\text{-}rr}(d) \wedge}\vnbrow{\quad \quad \quad \quad \forall s \in \mathbb{R}.}\vnbrow{\quad \quad \quad \quad \quad ((0 \leq s) \wedge (\lvert (s - t) \rvert < d)) \Rightarrow (\lVert \operatorname{vadd}(v)(u(s), \operatorname{vneg}(v)(u(t))) \rVert < e) \wedge}\vnbrow{\quad \forall t \in \mathbb{R}.}\vnbrow{\quad \quad (0 < t) \Rightarrow }\vnbrow{\quad \quad \quad \exists l.}\vnbrow{\quad \quad \quad \quad \operatorname{is\text{-}diff\text{-}at\text{-}v}(\operatorname{cnvs\text{-}as\text{-}nvs}(\operatorname{cips\text{-}cnvs}(v)), u, t, l) \wedge}\vnbrow{\quad \quad \quad \quad {[}u(t), \operatorname{vneg}(v)(l)] \in g}}
+\vnbpart{\texttt{heat-exp}}
+\vnbmissing{heat-exp}
+\vnbpart{\texttt{is-self-adjoint-graph}}
+\vnbstmt{\forall v, g.\; (\operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(v, g) \Leftrightarrow ({g}^{*} = g))}
+\vnbpart{\texttt{is-positive-graph}}
+\vnbstmtrows{\vnbrow{\forall v, g.}\vnbrow{\quad \operatorname{is\text{-}positive\text{-}graph}(v, g)}\vnbrow{\quad \Leftrightarrow\; \forall x, y \in \operatorname{vec}(v).\; (({[}x, y] \in g) \Rightarrow ((\langle\cdot,\cdot\rangle_{v}(x, y) \in \mathbb{R}) \wedge (0 \leq \langle\cdot,\cdot\rangle_{v}(x, y))))}}
+\vnbpart{\texttt{is-diff-at-v}}
+\vnbstmtrows{\vnbrow{\forall m, f, a, l.}\vnbrow{\quad \operatorname{is\text{-}diff\text{-}at\text{-}v}(m, f, a, l)}\vnbrow{\quad \Leftrightarrow\; \operatorname{is\text{-}normed\text{-}vector\text{-}space}(m) \wedge}\vnbrow{\quad f \in (\mathbb{R} \to \operatorname{vec}(m)) \wedge}\vnbrow{\quad a \in \mathbb{R} \wedge}\vnbrow{\quad l \in \operatorname{vec}(m) \wedge}\vnbrow{\quad \exists i \in (\mathbb{R} \to \operatorname{vec}(m)).}\vnbrow{\quad \quad \operatorname{is\text{-}continuous\text{-}at}(\mathbb{R}_{\mathrm{ms}}, \operatorname{nvs\text{-}metric\text{-}space}(m), i, a) \wedge}\vnbrow{\quad \quad i(a) = l \wedge}\vnbrow{\quad \quad \forall x \in \mathbb{R}.\; (\operatorname{vadd}(m)(f(x), \operatorname{vneg}(m)(f(a))) = \operatorname{act}(m)(x - a, i(x)))}}
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{\vnbproofpart{\texttt{heat-solution-exists}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 310 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{hilbert-space-is-cips}, \texttt{self-adjoint-borel-calculus-exists-unique}, \texttt{heat-solution-of-spectral}, \texttt{cips-vzero-in}, \texttt{graph-adjoint-linear}, \texttt{submodule-vzero-in}, \texttt{hsum-vzero-acc}, \texttt{rr-is-set}, \texttt{rr-pos-rr-of-lt}, \texttt{cips-vadd-vneg}, \texttt{ip-norm-zero}, \texttt{rr-pos-rr-in-rr}, \texttt{rr-lt-of-pos-rr}, \texttt{cips-vneg-type}, \texttt{heat-diff-of-quadratic-bound}, \texttt{fun-apply-type-c}, \texttt{rr-sub-in-rr}, \texttt{cips-vadd-type}, \texttt{rr-subset-cc}, \texttt{cips-act-type}, \texttt{rr-mul-closed}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{heat-solution-unique}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 724 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{hilbert-space-is-cips}, \texttt{rr-is-set}, \texttt{fun-apply-type-c}, \texttt{cips-vneg-type}, \texttt{cips-vadd-type}, \texttt{cips-ip-type}, \texttt{real-part-in-rr}, \texttt{heat-diff-v-carath}, \texttt{heat-energy-diff-of-two}, \texttt{heat-graph-energy-nonpos}, \texttt{heat-nonincreasing-of-deriv}, \texttt{cips-ipn-in-rr}, \texttt{cips-ipn-nonneg}, \texttt{rr-mul-closed}, \texttt{ip-norm-sq}, \texttt{cc-re-of-real}, \texttt{rr-sq-nonneg}, \texttt{rr-pos-rr-of-lt}, \texttt{common-positive-bound}, \texttt{rr-pos-rr-in-rr}, \texttt{rr-lt-of-pos-rr}, \texttt{rr-mul-pos}, \texttt{rr-sub-in-rr}, \texttt{rr-abs-closed}, \texttt{rr-abs-of-nonneg}, \texttt{cips-ip-add-left}, \texttt{cips-ip-add-right}, \texttt{cips-ip-neg-right}, \texttt{cips-ip-neg-left}, \texttt{cips-eq-of-dist-sq-zero}, \texttt{cips-minkowski}, \texttt{ip-norm-vneg}, \texttt{rr-mul-le-right}, \texttt{rr-lt-irrefl}, \texttt{rr-not-lt-ge}, \texttt{rr-leq-antisymmetric-via-star}, \texttt{cips-ip-zero-vector}, \texttt{cips-vzero-in}, \texttt{cips-ip-zero-left}, \texttt{cips-ip-zero-right}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{heat-kill-p-fixed}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 383 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{spectral-hom-spaces}, \texttt{hilbert-space-is-cips}, \texttt{spectral-hom-fun}, \texttt{rr-is-set}, \texttt{bsa-rr-subset-cc}, \texttt{cc-i-in}, \texttt{cc-neg-closed}, \texttt{cc-re-im-neg-i}, \texttt{rr-zero-in}, \texttt{rr-lt-irrefl}, \texttt{resolvent-on-line-bmeas}, \texttt{fex-ray-borel}, \texttt{sigma-algebra-complement-closed}, \texttt{indicator-in-bmeas}, \texttt{meas-vstar-in}, \texttt{meas-vadd-in}, \texttt{meas-act-in}, \texttt{meas-vmul-in}, \texttt{bmeas-fun}, \texttt{meas-vone-in}, \texttt{nn-is-set}, \texttt{heat-kill-u-fixed}, \texttt{heat-kill-u-bmeas}, \texttt{fun-apply-type-c}, \texttt{bop-fun}, \texttt{cips-ip-type}, \texttt{spectral-hom-measure}, \texttt{complex-measure-bounded-convergence}, \texttt{heat-kill-u-range}, \texttt{rr-magnitude-is-abs}, \texttt{rr-abs-of-nonneg}, \texttt{rr-subset-cc}, \texttt{fun-codomain-iff}, \texttt{fun-domain-extensionality}, \texttt{heat-kill-pow-converges}, \texttt{spectral-integral}, \texttt{cc-const-converges}, \texttt{cc-limit-unique}, \texttt{cips-vneg-type}, \texttt{cips-vadd-type}, \texttt{cips-ip-add-left}, \texttt{cips-ip-add-right}, \texttt{cips-ip-neg-right}, \texttt{cips-ip-neg-left}, \texttt{cips-eq-of-dist-sq-zero}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{heat-solution-of-spectral}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 370 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{spectral-hom-spaces}, \texttt{hilbert-space-is-cips}, \texttt{spectral-hom-fun}, \texttt{rr-is-set}, \texttt{bsa-rr-subset-cc}, \texttt{cc-i-in}, \texttt{cc-neg-closed}, \texttt{cc-re-im-neg-i}, \texttt{rr-zero-in}, \texttt{rr-lt-irrefl}, \texttt{resolvent-on-line-bmeas}, \texttt{fex-ray-borel}, \texttt{sigma-algebra-complement-closed}, \texttt{indicator-in-bmeas}, \texttt{meas-vstar-in}, \texttt{meas-vadd-in}, \texttt{meas-act-in}, \texttt{meas-vmul-in}, \texttt{bmeas-fun}, \texttt{heat-w-in-bmeas}, \texttt{fun-apply-type-c}, \texttt{bop-fun}, \texttt{rr-pos-rr-in-rr}, \texttt{rr-lt-of-pos-rr}, \texttt{heat-power-cont}, \texttt{rr-not-lt-ge}, \texttt{heat-cont-zero}, \texttt{rr-sub-in-rr}, \texttt{rr-abs-of-nonneg}, \texttt{rr-abs-closed}, \texttt{cips-vadd-vneg}, \texttt{ip-norm-zero}, \texttt{nn-succ-closed}, \texttt{cips-vneg-type}, \texttt{heat-power-deriv}, \texttt{heat-graph-step}, \texttt{hsd-cl-negneg}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{heat-exp-spec}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 49 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{hilbert-space-is-cips}, \texttt{heat-solution-exists}, \texttt{fun-apply-type-c}, \texttt{heat-solution-unique}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{heat-exp-value}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 19 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{hilbert-space-is-cips}, \texttt{heat-exp-spec}, \texttt{heat-solution-unique}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{heat-exp-in-vec}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 22 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{hilbert-space-is-cips}, \texttt{heat-exp-spec}, \texttt{fun-apply-type-c}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{heat-exp-zero}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 28 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{hilbert-space-is-cips}, \texttt{heat-exp-spec}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{heat-exp-solution}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 21 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{hilbert-space-is-cips}, \texttt{heat-solution-exists}, \texttt{heat-exp-value}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} A is given by its graph G in H x H: IS-SELF-ADJOINT-GRAPH, IS-FUNCTIONAL-GRAPH and IS-POSITIVE-GRAPH (A $>$= 0). A solution (IS-HEAT-SOLUTION(v, G, u0, u)) is u : RR -$>$ H with u(0) = u0, norm-continuous at every t $>$= 0 along s $>$= 0, and at every t $>$ 0 differentiable (IS-DIFF-AT-V in the real normed space underlying H) with derivative L and [u(t), -L] in G, i.e. u(t) in dom A and u'(t) = -A u(t). Uniqueness is stated on [0, inf) (u is a function on RR; its values at t $<$ 0 are not constrained). HEAT-EXP(v, G, t, u0), printed exp(-tA) u0, is the IOTA of the value at t of a solution; heat-exp-spec and heat-exp-value show it is well defined for t $>$= 0 and equals u(t) for every solution u. The route is the Borel functional calculus P of A (self-adjoint-borel-calculus-exists-unique) instead of the notes' multiplication form: u(t) = P(y |-$>$ 1\_[0,inf)(y) exp(-t y)) u0; the notes' lemma A $>$= 0 =$>$ P(1\_(-inf,0)) = 0 is heat-kill-p-fixed (P(1\_[0,inf)) y = y). Uniqueness is proved by the energy ||u1(t) - u2(t)||\textasciicircum{}2, nonincreasing on (0, inf) by the mean value theorem, not by the notes' argument in the multiplication form. Existence includes the zero space.
+%
+\renewcommand{\thethm}{9.17}
+\begin{prop}[{the solution of the heat equation lies in dom A\textasciicircum{}k for t $>$ 0, smoothly: For t $>$ 0 the solution of the heat equation lies in dom A\textasciicircum{}k for every k, smoothly in t}]\label{thm:heat-smooth-powers}
+%
+\leavevmode
+\vnbpart{\texttt{heat-smooth-powers}}
+\vnbstmtrows{\vnbrow{\forall v, g, a, u.}\vnbrow{\quad \operatorname{is\text{-}hilbert\text{-}space}(v) \wedge}\vnbrow{\quad g \subseteq (\operatorname{vec}(v) \times \operatorname{vec}(v)) \wedge}\vnbrow{\quad \operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}functional\text{-}graph}(v, g) \wedge}\vnbrow{\quad \operatorname{is\text{-}positive\text{-}graph}(v, g) \wedge}\vnbrow{\quad a \in \operatorname{vec}(v) \wedge}\vnbrow{\quad {u}\ \text{solves}\ u' = -A_{g}u,\ u(0) = {a} \Rightarrow}\vnbrow{\quad \quad \exists w \in (\mathbb{N} \to (\mathbb{R} \to \operatorname{vec}(v))).}\vnbrow{\quad \quad \quad \forall t \in \mathbb{R}.\; ((0 < t) \Rightarrow (w(0)(t) = u(t))) \wedge}\vnbrow{\quad \quad \quad \forall j \in \mathbb{N}, t \in \mathbb{R}.\; ((0 < t) \Rightarrow ({[}w(j)(t), w(j + 1)(t)] \in g)) \wedge}\vnbrow{\quad \quad \quad \forall j \in \mathbb{N}, t \in \mathbb{R}.}\vnbrow{\quad \quad \quad \quad (0 < t) \Rightarrow }\vnbrow{\quad \quad \quad \quad \quad \operatorname{is\text{-}diff\text{-}at\text{-}v}(\operatorname{cnvs\text{-}as\text{-}nvs}(\operatorname{cips\text{-}cnvs}(v)), w(j), t, \operatorname{vneg}(v)(w(j + 1)(t)))}}
+\vnbpart{\texttt{heat-powers-of-spectral}}
+\vnbstmtrows{\vnbrow{\forall v, g, i, a.}\vnbrow{\quad \operatorname{is\text{-}spectral\text{-}homomorphism}(\mathbb{R}, \operatorname{borel\text{-}sets}(\mathbb{R}_{\mathrm{ms}}), v, i) \wedge}\vnbrow{\quad \forall z \in \operatorname{vec}(v).}\vnbrow{\quad \quad {[}i((\lambda t \in \mathbb{R}.\; \operatorname{recip}(t - -\mathrm{i})))(z),}\vnbrow{\quad \quad \quad \operatorname{vadd}(v)(z, \operatorname{act}(v)(-\mathrm{i}, i((\lambda t \in \mathbb{R}.\; \operatorname{recip}(t - -\mathrm{i})))(z)))]}\vnbrow{\quad \quad \in\; g \wedge}\vnbrow{\quad a \in \operatorname{vec}(v) \Rightarrow}\vnbrow{\quad \quad \exists w \in (\mathbb{N} \to (\mathbb{R} \to \operatorname{vec}(v))).}\vnbrow{\quad \quad \quad \forall \mathit{hqt} \in \mathbb{R}.}\vnbrow{\quad \quad \quad \quad (0 < \mathit{hqt}) \Rightarrow }\vnbrow{\quad \quad \quad \quad \quad w(0)(\mathit{hqt})}\vnbrow{\quad \quad \quad \quad \quad =\; i((\lambda y \in \mathbb{R}.\;}\vnbrow{\quad \quad \quad \quad \quad \quad \quad \operatorname{power}(y, 0) \cdot (\operatorname{indicator}(\mathbb{R}, \{r \in \mathbb{R} : (0 \leq r)\})(y) \cdot \exp (-\mathit{hqt} \cdot y))))(a) \wedge}\vnbrow{\quad \quad \quad \forall j \in \mathbb{N}, \mathit{hqt} \in \mathbb{R}.\; ((0 < \mathit{hqt}) \Rightarrow ({[}w(j)(\mathit{hqt}), w(j + 1)(\mathit{hqt})] \in g)) \wedge}\vnbrow{\quad \quad \quad \forall j \in \mathbb{N}, \mathit{hqt} \in \mathbb{R}.}\vnbrow{\quad \quad \quad \quad (0 < \mathit{hqt}) \Rightarrow }\vnbrow{\quad \quad \quad \quad \quad \operatorname{is\text{-}diff\text{-}at\text{-}v}(}\vnbrow{\quad \quad \quad \quad \quad \quad \operatorname{cnvs\text{-}as\text{-}nvs}(\operatorname{cips\text{-}cnvs}(v)), w(j), \mathit{hqt}, \operatorname{vneg}(v)(w(j + 1)(\mathit{hqt})))}}
+\vnbpart{\texttt{heat-power-deriv}}
+\vnbstmtrows{\vnbrow{\forall v, i, j, t, a, f.}\vnbrow{\quad \operatorname{is\text{-}spectral\text{-}homomorphism}(\mathbb{R}, \operatorname{borel\text{-}sets}(\mathbb{R}_{\mathrm{ms}}), v, i) \wedge}\vnbrow{\quad j \in \mathbb{N} \wedge}\vnbrow{\quad t \in \mathbb{R} \wedge}\vnbrow{\quad 0 < t \wedge}\vnbrow{\quad a \in \operatorname{vec}(v) \wedge}\vnbrow{\quad f \in (\mathbb{R} \to \operatorname{vec}(v)) \wedge}\vnbrow{\quad \forall s \in \mathbb{R}.}\vnbrow{\quad \quad (0 < s) \Rightarrow }\vnbrow{\quad \quad \quad f(s)}\vnbrow{\quad \quad \quad =\; i((\lambda y \in \mathbb{R}.\; (\operatorname{power}(y, j) \cdot (\operatorname{indicator}(\mathbb{R}, \{r \in \mathbb{R} : (0 \leq r)\})(y) \cdot \exp (-s \cdot y)))))(}\vnbrow{\quad \quad \quad \quad a) \Rightarrow}\vnbrow{\quad \quad \operatorname{is\text{-}diff\text{-}at\text{-}v}(\operatorname{cnvs\text{-}as\text{-}nvs}(\operatorname{cips\text{-}cnvs}(v)), f, t,}\vnbrow{\quad \quad \quad \operatorname{vneg}(v)(i((\lambda y \in \mathbb{R}.\;}\vnbrow{\quad \quad \quad \quad \quad \quad \operatorname{power}(y, j + 1) \cdot (\operatorname{indicator}(\mathbb{R}, \{r \in \mathbb{R} : (0 \leq r)\})(y) \cdot \exp (-t \cdot y))))(a)))}}
+\vnbpart{\texttt{heat-power-cont}}
+\vnbstmtrows{\vnbrow{\forall v, i, j, t, a, f, e.}\vnbrow{\quad \operatorname{is\text{-}spectral\text{-}homomorphism}(\mathbb{R}, \operatorname{borel\text{-}sets}(\mathbb{R}_{\mathrm{ms}}), v, i) \wedge}\vnbrow{\quad j \in \mathbb{N} \wedge}\vnbrow{\quad t \in \mathbb{R} \wedge}\vnbrow{\quad 0 < t \wedge}\vnbrow{\quad a \in \operatorname{vec}(v) \wedge}\vnbrow{\quad f \in (\mathbb{R} \to \operatorname{vec}(v)) \wedge}\vnbrow{\quad \forall s \in \mathbb{R}.}\vnbrow{\quad \quad (0 < s) \Rightarrow }\vnbrow{\quad \quad \quad f(s)}\vnbrow{\quad \quad \quad =\; i((\lambda y \in \mathbb{R}.\; (\operatorname{power}(y, j) \cdot (\operatorname{indicator}(\mathbb{R}, \{r \in \mathbb{R} : (0 \leq r)\})(y) \cdot \exp (-s \cdot y)))))(}\vnbrow{\quad \quad \quad \quad a) \wedge}\vnbrow{\quad \operatorname{pos\text{-}rr}(e) \Rightarrow}\vnbrow{\quad \quad \exists d.}\vnbrow{\quad \quad \quad \operatorname{pos\text{-}rr}(d) \wedge}\vnbrow{\quad \quad \quad \forall s \in \mathbb{R}.\; ((\lvert (s - t) \rvert < d) \Rightarrow (\lVert \operatorname{vadd}(v)(f(s), \operatorname{vneg}(v)(f(t))) \rVert < e))}}
+\vnbpart{\texttt{heat-graph-step}}
+\vnbstmtrows{\vnbrow{\forall v, g, i, j, t, a.}\vnbrow{\quad \operatorname{is\text{-}spectral\text{-}homomorphism}(\mathbb{R}, \operatorname{borel\text{-}sets}(\mathbb{R}_{\mathrm{ms}}), v, i) \wedge}\vnbrow{\quad \forall z \in \operatorname{vec}(v).}\vnbrow{\quad \quad {[}i((\lambda \mathit{bst} \in \mathbb{R}.\; \operatorname{recip}(\mathit{bst} - -\mathrm{i})))(z),}\vnbrow{\quad \quad \quad \operatorname{vadd}(v)(z, \operatorname{act}(v)(-\mathrm{i}, i((\lambda \mathit{bst} \in \mathbb{R}.\; \operatorname{recip}(\mathit{bst} - -\mathrm{i})))(z)))]}\vnbrow{\quad \quad \in\; g \wedge}\vnbrow{\quad j \in \mathbb{N} \wedge}\vnbrow{\quad t \in \mathbb{R} \wedge}\vnbrow{\quad 0 < t \wedge}\vnbrow{\quad a \in \operatorname{vec}(v) \Rightarrow}\vnbrow{\quad \quad {[}i((\lambda y \in \mathbb{R}.\; (\operatorname{power}(y, j) \cdot (\operatorname{indicator}(\mathbb{R}, \{r \in \mathbb{R} : (0 \leq r)\})(y) \cdot \exp (-t \cdot y)))))(}\vnbrow{\quad \quad \quad \quad a),}\vnbrow{\quad \quad \quad i((\lambda y \in \mathbb{R}.\;}\vnbrow{\quad \quad \quad \quad \quad \operatorname{power}(y, j + 1) \cdot (\operatorname{indicator}(\mathbb{R}, \{r \in \mathbb{R} : (0 \leq r)\})(y) \cdot \exp (-t \cdot y))))(a)]}\vnbrow{\quad \quad \in\; g}}
+\vnbpart{\texttt{heat-zero-space-diff}}
+\vnbstmtrows{\vnbrow{\forall v, f, t.}\vnbrow{\quad \operatorname{is\text{-}complex\text{-}inner\text{-}product\text{-}space}(v) \wedge}\vnbrow{\quad \neg \exists x \in \operatorname{vec}(v).\; \neg (x = \operatorname{vzero}(v)) \wedge}\vnbrow{\quad f \in (\mathbb{R} \to \operatorname{vec}(v)) \wedge}\vnbrow{\quad t \in \mathbb{R} \Rightarrow}\vnbrow{\quad \quad \operatorname{is\text{-}diff\text{-}at\text{-}v}(\operatorname{cnvs\text{-}as\text{-}nvs}(\operatorname{cips\text{-}cnvs}(v)), f, t, \operatorname{vzero}(v))}}
+\vnbpart{\texttt{is-heat-solution}}
+\vnbstmtrows{\vnbrow{\forall v, g, u_{0}, u.}\vnbrow{\quad {u}\ \text{solves}\ u' = -A_{g}u,\ u(0) = {u_{0}}}\vnbrow{\quad \Leftrightarrow\; u \in (\mathbb{R} \to \operatorname{vec}(v)) \wedge}\vnbrow{\quad u(0) = u_{0} \wedge}\vnbrow{\quad \forall t \in \mathbb{R}, e.}\vnbrow{\quad \quad ((0 \leq t) \wedge \operatorname{pos\text{-}rr}(e)) \Rightarrow }\vnbrow{\quad \quad \quad \exists d.}\vnbrow{\quad \quad \quad \quad \operatorname{pos\text{-}rr}(d) \wedge}\vnbrow{\quad \quad \quad \quad \forall s \in \mathbb{R}.}\vnbrow{\quad \quad \quad \quad \quad ((0 \leq s) \wedge (\lvert (s - t) \rvert < d)) \Rightarrow (\lVert \operatorname{vadd}(v)(u(s), \operatorname{vneg}(v)(u(t))) \rVert < e) \wedge}\vnbrow{\quad \forall t \in \mathbb{R}.}\vnbrow{\quad \quad (0 < t) \Rightarrow }\vnbrow{\quad \quad \quad \exists l.}\vnbrow{\quad \quad \quad \quad \operatorname{is\text{-}diff\text{-}at\text{-}v}(\operatorname{cnvs\text{-}as\text{-}nvs}(\operatorname{cips\text{-}cnvs}(v)), u, t, l) \wedge}\vnbrow{\quad \quad \quad \quad {[}u(t), \operatorname{vneg}(v)(l)] \in g}}
+\vnbpart{\texttt{is-self-adjoint-graph}}
+\vnbstmt{\forall v, g.\; (\operatorname{is\text{-}self\text{-}adjoint\text{-}graph}(v, g) \Leftrightarrow ({g}^{*} = g))}
+\vnbpart{\texttt{is-positive-graph}}
+\vnbstmtrows{\vnbrow{\forall v, g.}\vnbrow{\quad \operatorname{is\text{-}positive\text{-}graph}(v, g)}\vnbrow{\quad \Leftrightarrow\; \forall x, y \in \operatorname{vec}(v).\; (({[}x, y] \in g) \Rightarrow ((\langle\cdot,\cdot\rangle_{v}(x, y) \in \mathbb{R}) \wedge (0 \leq \langle\cdot,\cdot\rangle_{v}(x, y))))}}
+\vnbpart{\texttt{is-diff-at-v}}
+\vnbstmtrows{\vnbrow{\forall m, f, a, l.}\vnbrow{\quad \operatorname{is\text{-}diff\text{-}at\text{-}v}(m, f, a, l)}\vnbrow{\quad \Leftrightarrow\; \operatorname{is\text{-}normed\text{-}vector\text{-}space}(m) \wedge}\vnbrow{\quad f \in (\mathbb{R} \to \operatorname{vec}(m)) \wedge}\vnbrow{\quad a \in \mathbb{R} \wedge}\vnbrow{\quad l \in \operatorname{vec}(m) \wedge}\vnbrow{\quad \exists i \in (\mathbb{R} \to \operatorname{vec}(m)).}\vnbrow{\quad \quad \operatorname{is\text{-}continuous\text{-}at}(\mathbb{R}_{\mathrm{ms}}, \operatorname{nvs\text{-}metric\text{-}space}(m), i, a) \wedge}\vnbrow{\quad \quad i(a) = l \wedge}\vnbrow{\quad \quad \forall x \in \mathbb{R}.\; (\operatorname{vadd}(m)(f(x), \operatorname{vneg}(m)(f(a))) = \operatorname{act}(m)(x - a, i(x)))}}
+%
+\end{prop}
+%
+\begin{proof}
+%
+The proofs: the file that holds each, the lemmas it cites, its oracles and its bill.
+%
+\vnbprf{\vnbproofpart{\texttt{heat-smooth-powers}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 346 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{hilbert-space-is-cips}, \texttt{rr-is-set}, \texttt{self-adjoint-borel-calculus-exists-unique}, \texttt{spectral-hom-spaces}, \texttt{spectral-hom-fun}, \texttt{bsa-rr-subset-cc}, \texttt{cc-i-in}, \texttt{cc-neg-closed}, \texttt{cc-re-im-neg-i}, \texttt{rr-lt-irrefl}, \texttt{resolvent-on-line-bmeas}, \texttt{heat-solution-of-spectral}, \texttt{heat-powers-of-spectral}, \texttt{heat-solution-unique}, \texttt{heat-w-in-bmeas}, \texttt{fun-apply-type-c}, \texttt{bop-fun}, \texttt{cips-vzero-in}, \texttt{graph-adjoint-linear}, \texttt{submodule-vzero-in}, \texttt{hsum-vzero-acc}, \texttt{nn-is-set}, \texttt{nn-succ-closed}, \texttt{cips-vneg-type}, \texttt{heat-zero-space-diff}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{heat-powers-of-spectral}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 476 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{spectral-hom-spaces}, \texttt{hilbert-space-is-cips}, \texttt{spectral-hom-fun}, \texttt{rr-is-set}, \texttt{bsa-rr-subset-cc}, \texttt{cc-i-in}, \texttt{cc-neg-closed}, \texttt{cc-re-im-neg-i}, \texttt{rr-zero-in}, \texttt{rr-lt-irrefl}, \texttt{resolvent-on-line-bmeas}, \texttt{fex-ray-borel}, \texttt{sigma-algebra-complement-closed}, \texttt{indicator-in-bmeas}, \texttt{meas-vstar-in}, \texttt{meas-vadd-in}, \texttt{meas-act-in}, \texttt{meas-vmul-in}, \texttt{bmeas-fun}, \texttt{heat-w-in-bmeas}, \texttt{fun-apply-type-c}, \texttt{bop-fun}, \texttt{nn-is-set}, \texttt{nn-succ-closed}, \texttt{heat-graph-step}, \texttt{heat-power-deriv}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{heat-power-deriv}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 617 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{spectral-hom-spaces}, \texttt{hilbert-space-is-cips}, \texttt{spectral-hom-fun}, \texttt{rr-is-set}, \texttt{bsa-rr-subset-cc}, \texttt{cc-i-in}, \texttt{cc-neg-closed}, \texttt{cc-re-im-neg-i}, \texttt{rr-zero-in}, \texttt{rr-lt-irrefl}, \texttt{resolvent-on-line-bmeas}, \texttt{nn-succ-closed}, \texttt{heat-quadratic-estimate}, \texttt{rr-mul-closed}, \texttt{rr-pos-rr-of-lt}, \texttt{cips-ipn-in-rr}, \texttt{cips-ipn-nonneg}, \texttt{rr-mul-le-right}, \texttt{heat-w-in-bmeas}, \texttt{fun-apply-type-c}, \texttt{bop-fun}, \texttt{cips-vneg-type}, \texttt{heat-diff-of-quadratic-bound}, \texttt{rr-sub-in-rr}, \texttt{rr-abs-closed}, \texttt{rr-abs-le-parts}, \texttt{rr-subset-cc}, \texttt{meas-act-in}, \texttt{meas-vadd-in}, \texttt{bmeas-fun}, \texttt{rr-sq-nonneg}, \texttt{meas-vadd-val}, \texttt{meas-act-val}, \texttt{rr-neg-closed}, \texttt{heat-w-value-nonneg}, \texttt{power-real-closed}, \texttt{r-exp-in-rr}, \texttt{rr-add-closed}, \texttt{rr-magnitude-is-abs}, \texttt{rr-not-le-lt}, \texttt{heat-w-value-neg}, \texttt{cc-magnitude-zero}, \texttt{spectral-hom-bound}, \texttt{spectral-hom-add}, \texttt{spectral-hom-act}, \texttt{cips-act-type}, \texttt{cips-vadd-type}, \texttt{bop-sum-apply}, \texttt{bop-scale-apply}, \texttt{cips-ip-add-left}, \texttt{cips-ip-add-right}, \texttt{cips-ip-neg-right}, \texttt{cips-ip-conj-homog-right}, \texttt{cips-ip-neg-left}, \texttt{cips-ip-homog-left}, \texttt{cc-conjugate-fixes-rr}, \texttt{cips-ip-type}, \texttt{cips-eq-of-dist-sq-zero}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{heat-power-cont}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 620 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{spectral-hom-spaces}, \texttt{hilbert-space-is-cips}, \texttt{spectral-hom-fun}, \texttt{rr-is-set}, \texttt{bsa-rr-subset-cc}, \texttt{cc-i-in}, \texttt{cc-neg-closed}, \texttt{cc-re-im-neg-i}, \texttt{rr-zero-in}, \texttt{rr-lt-irrefl}, \texttt{resolvent-on-line-bmeas}, \texttt{nn-succ-closed}, \texttt{heat-quadratic-estimate}, \texttt{rr-mul-closed}, \texttt{rr-pos-rr-of-lt}, \texttt{cips-ipn-in-rr}, \texttt{cips-ipn-nonneg}, \texttt{rr-mul-le-right}, \texttt{heat-w-in-bmeas}, \texttt{fun-apply-type-c}, \texttt{bop-fun}, \texttt{cips-vneg-type}, \texttt{heat-cont-of-quadratic-bound}, \texttt{rr-sub-in-rr}, \texttt{rr-abs-closed}, \texttt{rr-abs-le-parts}, \texttt{rr-subset-cc}, \texttt{meas-act-in}, \texttt{meas-vadd-in}, \texttt{bmeas-fun}, \texttt{rr-sq-nonneg}, \texttt{meas-vadd-val}, \texttt{meas-act-val}, \texttt{rr-neg-closed}, \texttt{heat-w-value-nonneg}, \texttt{power-real-closed}, \texttt{r-exp-in-rr}, \texttt{rr-add-closed}, \texttt{rr-magnitude-is-abs}, \texttt{rr-not-le-lt}, \texttt{heat-w-value-neg}, \texttt{cc-magnitude-zero}, \texttt{spectral-hom-bound}, \texttt{spectral-hom-add}, \texttt{spectral-hom-act}, \texttt{cips-act-type}, \texttt{cips-vadd-type}, \texttt{bop-sum-apply}, \texttt{bop-scale-apply}, \texttt{cips-ip-add-left}, \texttt{cips-ip-add-right}, \texttt{cips-ip-neg-right}, \texttt{cips-ip-conj-homog-right}, \texttt{cips-ip-neg-left}, \texttt{cips-ip-homog-left}, \texttt{cc-conjugate-fixes-rr}, \texttt{cips-ip-type}, \texttt{cips-eq-of-dist-sq-zero}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{arith}, \texttt{crs}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{heat-graph-step}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 311 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{spectral-hom-spaces}, \texttt{hilbert-space-is-cips}, \texttt{spectral-hom-fun}, \texttt{rr-is-set}, \texttt{bsa-rr-subset-cc}, \texttt{cc-i-in}, \texttt{cc-neg-closed}, \texttt{cc-re-im-neg-i}, \texttt{rr-zero-in}, \texttt{rr-lt-irrefl}, \texttt{resolvent-on-line-bmeas}, \texttt{nn-succ-closed}, \texttt{heat-w-in-bmeas}, \texttt{rmc-indicator-fun}, \texttt{meas-act-in}, \texttt{meas-vadd-in}, \texttt{meas-vmul-in}, \texttt{bmeas-fun}, \texttt{fun-codomain-iff}, \texttt{meas-vmul-val}, \texttt{meas-vadd-val}, \texttt{meas-act-val}, \texttt{fun-apply-type-c}, \texttt{rr-subset-cc}, \texttt{cc-mul-closed}, \texttt{cc-exp-converges}, \texttt{power-typing-nonneg}, \texttt{cc-sub-in-cc}, \texttt{power-succ}, \texttt{real-minus-nonreal-nonzero}, \texttt{cc-recip-inverse}, \texttt{cc-recip-closed}, \texttt{fun-domain-extensionality}, \texttt{bop-fun}, \texttt{spectral-hom-mul}, \texttt{spectral-hom-add}, \texttt{spectral-hom-act}, \texttt{bop-comp-apply}, \texttt{bop-sum-apply}, \texttt{bop-scale-apply}, \texttt{cips-act-type}, \texttt{cips-vadd-type}, \texttt{cips-vneg-type}, \texttt{cips-ip-add-left}, \texttt{cips-ip-add-right}, \texttt{cips-ip-conj-homog-right}, \texttt{cips-ip-neg-right}, \texttt{cips-ip-homog-left}, \texttt{cips-ip-neg-left}, \texttt{cc-conjugate-neg}, \texttt{cips-ip-type}, \texttt{cips-eq-of-dist-sq-zero}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{ineq}, \texttt{crs}, \texttt{arith}, \texttt{sos}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\vnbprf{\vnbproofpart{\texttt{heat-zero-space-diff}}}
+%
+\vnbprf{\textbf{Proof.} \texttt{theorem-\allowbreak{}library/heat-\allowbreak{}equation.scm} --- 102 recorded steps.}
+%
+\vnbprf{\textbf{Lemmas.} \texttt{cips-vzero-in}, \texttt{rr-pos-rr-of-lt}, \texttt{ip-norm-zero}, \texttt{heat-diff-of-quadratic-bound}, \texttt{fun-apply-type-c}, \texttt{rr-sub-in-rr}, \texttt{cips-vneg-type}, \texttt{cips-vadd-type}, \texttt{rr-subset-cc}, \texttt{cips-act-type}, \texttt{rr-mul-closed}.}
+%
+\vnbprf{\textbf{Oracles.} \texttt{arith}, \texttt{ineq}, \texttt{crs}.  \textbf{Bill:} \texttt{certified modulo 0}.}
+%
+\end{proof}
+%
+\noindent\textbf{Deviation from the notes.} Integer powers in place of H\textasciicircum{}s(A) (the user's decision 2026-12-19). For a solution u there is a family w : NN -$>$ (RR -$>$ H) with w\_0(t) = u(t), [w\_j(t), w\_\{j+1\}(t)] in G (so w\_j(t) = A\textasciicircum{}j u(t) and u(t) is in dom A\textasciicircum{}k for every k) and w\_j differentiable at every t $>$ 0 with derivative -w\_\{j+1\}(t), for t $>$ 0. So each A\textasciicircum{}j u is differentiable, hence continuous, with derivative -A\textasciicircum{}\{j+1\} u: t |-$>$ u(t) is C\textasciicircum{}infinity from (0, inf) into dom A\textasciicircum{}k with the graph norm, for every k. The family is w\_j(t) = P(y |-$>$ y\textasciicircum{}j 1\_[0,inf)(y) exp(-t y)) u0 for the Borel calculus P of A; the solution is identified with w\_0 by uniqueness (9.16).
+%
 \renewcommand{\thethm}{9.26}
 \begin{thm}[{Wigner's theorem}]\label{thm:wigner-theorem}
 %
@@ -68994,6 +69398,10 @@ Operadores & 8.45 & Distributions on an open set: the u in E(Omega) with f u in 
 Operadores & 9.10 & Regularity with cutoff functions: P strictly elliptic, f1 $<$ f, f P u in H\textasciicircum{}s give f1 u in H\textasciicircum{}(s+2) & \texttt{elliptic-\allowbreak{}regularity-\allowbreak{}cutoff}, \texttt{elliptic-\allowbreak{}cutoff-\allowbreak{}step}, \texttt{elliptic-\allowbreak{}cutoff-\allowbreak{}steps}, \texttt{second-\allowbreak{}order-\allowbreak{}function-\allowbreak{}commutator}, \texttt{commutator-\allowbreak{}formal-\allowbreak{}adjoint}, \texttt{one-\allowbreak{}near-\allowbreak{}support-\allowbreak{}between}, \texttt{strictly-\allowbreak{}elliptic-\allowbreak{}formal-\allowbreak{}adjoint-\allowbreak{}exists} & proven \\
 Operadores & 9.9 & Local regularity: P elliptic on Omega, u a distribution, P u in H\textasciicircum{}s\_loc(Omega) give u in H\textasciicircum{}(s+2)\_loc(Omega) & \texttt{elliptic-\allowbreak{}local-\allowbreak{}regularity-\allowbreak{}adjoint-\allowbreak{}exists}, \texttt{elliptic-\allowbreak{}local-\allowbreak{}regularity}, \texttt{elliptic-\allowbreak{}on-\allowbreak{}formal-\allowbreak{}adjoint-\allowbreak{}exists}, \texttt{second-\allowbreak{}order-\allowbreak{}op-\allowbreak{}on-\allowbreak{}formal-\allowbreak{}adjoint-\allowbreak{}exists}, \texttt{second-\allowbreak{}order-\allowbreak{}op-\allowbreak{}on-\allowbreak{}is-\allowbreak{}diff-\allowbreak{}op-\allowbreak{}min}, \texttt{one-\allowbreak{}near-\allowbreak{}support-\allowbreak{}exists}, \texttt{one-\allowbreak{}near-\allowbreak{}support-\allowbreak{}extend}, \texttt{gen-\allowbreak{}mul-\allowbreak{}ext-\allowbreak{}iterate} & proven \\
 Operadores & 9.11 & An elliptic operator agrees near a compact set with a strictly elliptic operator on R\textasciicircum{}n: f P g w = f P1 g w & \texttt{elliptic-\allowbreak{}cutoff-\allowbreak{}extension-\allowbreak{}adjoint-\allowbreak{}exists}, \texttt{elliptic-\allowbreak{}cutoff-\allowbreak{}extension}, \texttt{elliptic-\allowbreak{}cutoff-\allowbreak{}weak-\allowbreak{}extension}, \texttt{elliptic-\allowbreak{}cutoff-\allowbreak{}adjoint}, \texttt{elliptic-\allowbreak{}cutoff-\allowbreak{}agreement}, \texttt{elliptic-\allowbreak{}cutoff-\allowbreak{}operator}, \texttt{elliptic-\allowbreak{}bound-\allowbreak{}on-\allowbreak{}compact}, \texttt{second-\allowbreak{}order-\allowbreak{}op-\allowbreak{}locality} & proven \\
+Operadores & 9.13 & A self-adjoint extension A of an elliptic P on Omega: A u smooth on Omega gives u smooth on Omega & \texttt{self-\allowbreak{}adjoint-\allowbreak{}extension-\allowbreak{}smooth-\allowbreak{}regularity}, \texttt{self-\allowbreak{}adjoint-\allowbreak{}extension-\allowbreak{}weyl-\allowbreak{}lemma}, \texttt{self-\allowbreak{}adjoint-\allowbreak{}extension-\allowbreak{}symmetric}, \texttt{self-\allowbreak{}adjoint-\allowbreak{}extension-\allowbreak{}test-\allowbreak{}graph-\allowbreak{}symmetric}, \texttt{l2-\allowbreak{}omega-\allowbreak{}gen-\allowbreak{}lambda-\allowbreak{}distribution}, \texttt{l2-\allowbreak{}omega-\allowbreak{}gen-\allowbreak{}lambda-\allowbreak{}gen-\allowbreak{}functions}, \texttt{l2-\allowbreak{}gen-\allowbreak{}lambda-\allowbreak{}in-\allowbreak{}h0}, \texttt{l2-\allowbreak{}omega-\allowbreak{}bounded-\allowbreak{}multiple}, \texttt{l2-\allowbreak{}omega-\allowbreak{}vanishing-\allowbreak{}in-\allowbreak{}l2}, \texttt{elliptic-\allowbreak{}smooth-\allowbreak{}regularity} & proven \\
+Operadores & unnumbered-weyl-lemma & Weyl's lemma: a distribution w on Omega with Delta w = 0 is a smooth function & \texttt{weyl-\allowbreak{}lemma-\allowbreak{}adjoint-\allowbreak{}exists}, \texttt{weyl-\allowbreak{}lemma}, \texttt{neg-\allowbreak{}laplacian-\allowbreak{}on-\allowbreak{}smooth-\allowbreak{}regularity}, \texttt{neg-\allowbreak{}laplacian-\allowbreak{}on-\allowbreak{}elliptic}, \texttt{neg-\allowbreak{}laplacian-\allowbreak{}on-\allowbreak{}second-\allowbreak{}order}, \texttt{neg-\allowbreak{}laplacian-\allowbreak{}on-\allowbreak{}exists} & proven \\
+Operadores & 9.16 & The heat equation u' = -A u, u(0) = u0, for a positive self-adjoint A has exactly one solution; exp(-tA) u0 & \texttt{heat-\allowbreak{}solution-\allowbreak{}exists}, \texttt{heat-\allowbreak{}solution-\allowbreak{}unique}, \texttt{heat-\allowbreak{}kill-\allowbreak{}p-\allowbreak{}fixed}, \texttt{heat-\allowbreak{}solution-\allowbreak{}of-\allowbreak{}spectral}, \texttt{heat-\allowbreak{}exp-\allowbreak{}spec}, \texttt{heat-\allowbreak{}exp-\allowbreak{}value}, \texttt{heat-\allowbreak{}exp-\allowbreak{}in-\allowbreak{}vec}, \texttt{heat-\allowbreak{}exp-\allowbreak{}zero}, \texttt{heat-\allowbreak{}exp-\allowbreak{}solution} & proven \\
+Operadores & 9.17 & For t $>$ 0 the solution of the heat equation lies in dom A\textasciicircum{}k for every k, smoothly in t & \texttt{heat-\allowbreak{}smooth-\allowbreak{}powers}, \texttt{heat-\allowbreak{}powers-\allowbreak{}of-\allowbreak{}spectral}, \texttt{heat-\allowbreak{}power-\allowbreak{}deriv}, \texttt{heat-\allowbreak{}power-\allowbreak{}cont}, \texttt{heat-\allowbreak{}graph-\allowbreak{}step}, \texttt{heat-\allowbreak{}zero-\allowbreak{}space-\allowbreak{}diff} & proven \\
 Operadores & 9.26 & Wigner's theorem & \texttt{wigner-\allowbreak{}theorem}, \texttt{wigner-\allowbreak{}existence}, \texttt{quantum-\allowbreak{}automorphism-\allowbreak{}iff-\allowbreak{}overlap} & proven \\
 Operadores & 9.27 & Kato-Rellich theorem & \texttt{kato-\allowbreak{}rellich}, \texttt{kato-\allowbreak{}rellich-\allowbreak{}self-\allowbreak{}adjoint-\allowbreak{}sum}, \texttt{relative-\allowbreak{}bound-\allowbreak{}below-\allowbreak{}one}, \texttt{graph-\allowbreak{}restriction-\allowbreak{}dense-\allowbreak{}in-\allowbreak{}sum}, \texttt{graph-\allowbreak{}restriction-\allowbreak{}dense-\allowbreak{}of-\allowbreak{}sum}, \texttt{graph-\allowbreak{}closure-\allowbreak{}transfer} & proven \\
 Operadores & 9.28 & An operator bounded on H\textasciicircum{}s(A), s $<$ 2, has relative bound zero & \texttt{scale-\allowbreak{}bounded-\allowbreak{}operator-\allowbreak{}relative-\allowbreak{}bound-\allowbreak{}zero}, \texttt{scale-\allowbreak{}bounded-\allowbreak{}operator-\allowbreak{}graph-\allowbreak{}bound}, \texttt{scale-\allowbreak{}norm-\allowbreak{}relative-\allowbreak{}estimate}, \texttt{power-\allowbreak{}below-\allowbreak{}square-\allowbreak{}plus-\allowbreak{}constant}, \texttt{one-\allowbreak{}plus-\allowbreak{}abs-\allowbreak{}scale-\allowbreak{}weight} & partial \\
@@ -69048,7 +69456,7 @@ Compact groups & 44 & 43 & 0 & 0 & 0 & 1 \\
 Fourier integrals & 84 & 79 & 2 & 0 & 3 & 0 \\
 Ccr & 84 & 81 & 3 & 0 & 0 & 0 \\
 Banach algebras and applications (Thayer, notes), chapters 1-6 & 128 & 123 & 1 & 0 & 2 & 2 \\
-Operadores & 167 & 158 & 7 & 0 & 1 & 1 \\
+Operadores & 171 & 162 & 7 & 0 & 1 & 1 \\
 Reproducing kernel Hilbert spaces (Thayer, notes) & 5 & 4 & 1 & 0 & 0 & 0 \\
 Finite fields (Thayer, notes), chapter 2 & 21 & 21 & 0 & 0 & 0 & 0 \\
 \hline

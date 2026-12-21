@@ -182,6 +182,7 @@ the files at the root and the structure library by theory.
 - [hc-vocab.scm](structure-library/hc-vocab.scm)
 - [hc2-vocab.scm](structure-library/hc2-vocab.scm)
 - [hc3-vocab.scm](structure-library/hc3-vocab.scm)
+- [heat-vocab.scm](structure-library/heat-vocab.scm)
 - [hilbert-completion-vocab.scm](structure-library/hilbert-completion-vocab.scm)
 - [hilbert-onb-vocab.scm](structure-library/hilbert-onb-vocab.scm)
 - [hilbert-space.scm](structure-library/hilbert-space.scm)

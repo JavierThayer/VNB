@@ -1,0 +1,184 @@
+%% sec-meta-version-x.tex -- Part 2 (\ref{part:meta}), chapter 1: the choice of version-X.
+%% Input by ch-meta-claim.tex before sec:meta-predicative.
+%% New references: Kelley1955, Tarski1938, Trybulec1989, SGA4 (manual.tex bibliography).  MK's proof of Con(ZF)
+%% and the inaccessible-cardinal model are stated with their reasons, uncited.
+\providecommand{\DS}[1]{\hyperref[ds:#1]{DS-#1}}
+
+\section{The choice of version-X}\label{sec:meta-version-x}\index{version-X!choice of}
+
+Every claim of this part is relative to version-X
+(Section~\ref{sec:meta-version-x-def}): if version-X is consistent, then
+so is VNB.  The weaker version-X is, the stronger the claim.  This
+section sets version-X beside the other theories it could have been, and
+says what the choice costs.
+
+\subsection{Sets and classes}\label{sec:meta-vx-classes}
+
+ZF\index{ZF} speaks only of sets.  A collection such as ``all sets'' is
+too large to be a set.  In ZF such a collection is only a manner of
+speaking, a formula with one free variable; no variable ranges over
+such collections.
+
+NBG\index{NBG} and Morse-Kelley set theory\index{Morse-Kelley set theory}\index{MK|see{Morse-Kelley set theory}}
+(MK) make these collections objects, called \emph{classes}\index{class}.
+Their variables range over classes, and a set is a class that is a
+member of some class.  MK takes its name from the appendix on set theory
+in Kelley's \emph{General Topology}~\cite{Kelley1955}, which draws on an
+unpublished system of A.~P.~Morse.
+
+VNB needs classes as objects.  Its variables range over all classes
+(\DS{4}), and its terms include classes that are not sets, such as
+$\mathrm{SET}$, the class of all sets.  So ZF does not read VNB
+directly, and version-X is a class theory.
+
+\subsection{Predicative and impredicative comprehension}\label{sec:meta-vx-comprehension}
+
+NBG and MK both form classes by \emph{comprehension}\index{comprehension}:
+for a condition $\varphi(x)$ there is a class whose members are exactly
+the sets $x$ with $\varphi(x)$.  They differ in what $\varphi$ may say.
+\begin{itemize}
+\item In NBG every quantifier in $\varphi$ ranges over sets.  Such a
+  condition is \emph{predicative}\index{predicative}.
+\item In MK, $\varphi$ may also quantify over classes, as in ``there is
+  a class $u$ such that \dots''.  Such a condition is
+  \emph{impredicative}\index{impredicative}.
+\end{itemize}
+The word refers to the class being defined.  An impredicative condition
+defines it by quantifying over all classes, the class being defined
+among them.
+
+In VNB a quantifier ranges over sets when it is \emph{confined}, for
+instance when its variable is required to be a member of something, as
+in ``for some $u\in\mathrm{FUN}(\mathbb{R},H)$''.  Only sets are members of classes,
+so such a $u$ ranges over sets.  An unconfined ``for some $u$'' ranges
+over all classes, so a condition containing it is impredicative, even
+when the mathematics needs only sets.  A description $\iota x.\,B$
+counts as a quantifier over $x$: its candidates are all classes unless
+$B$ confines $x$.
+
+\subsection{What impredicative comprehension adds}\label{sec:meta-vx-strength}
+
+The classes of NBG are a convenience.  NBG with global choice proves
+exactly the statements about sets that ZFC proves
+(Felgner~\cite{Felgner1971}); its classes add no theorem about sets.
+
+The classes of MK are more than a convenience.  Using impredicative
+comprehension, MK proves that there is a class of pairs $(\varphi,s)$ such that the
+formula $\varphi$ of set theory is true when its free variables take the
+values $s$.  With that class MK proves, by induction on the length of a
+derivation, that every theorem of ZF is true.  \textsc{falsity} is not
+true, so no derivation in ZF ends in \textsc{falsity}: MK proves that ZF
+is consistent.
+
+That ZF is consistent is a statement about sets: it is a statement about
+natural numbers, and natural numbers are sets.  If ZF is consistent,
+ZFC does not prove it (G\"odel's second
+theorem~\cite{Godel1931}), and so, by Felgner's theorem, neither does
+NBG with global choice.
+So MK proves a statement about sets that NBG does not.  Impredicative
+comprehension raises the strength of the theory, not only its
+convenience.
+
+For the claim, this makes the consistency of MK a stronger assumption
+than the consistency of NBG.  MK contains NBG, so the claim relative to
+NBG implies the claim relative to MK.  The converse fails: no proof in
+ZFC derives MK's consistency from ZF's, unless MK is inconsistent.
+Such a proof would also be a proof in MK, and MK proves ZF consistent,
+so MK would prove its own consistency, which G\"odel's second theorem
+rules out.  Since NBG is consistent exactly when ZF is, the claim
+relative to NBG is the stronger claim (\DS{3}).
+
+\subsection{The candidates}\label{sec:meta-vx-candidates}
+
+Table~\ref{tab:version-x} lists the theories, weakest first.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.10\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}@{}}
+\toprule
+Theory & Classes & Comprehension & Strength \\
+\midrule
+ZF & none & --- & the base of comparison \\
+ZFC & none & --- & consistent exactly when ZF is (G\"odel~\cite{Godel1940}) \\
+NBG with foundation and global choice: version-X & objects & predicative & the theorems about sets of ZFC; consistent exactly when ZF is \\
+MK with global choice & objects & impredicative & proves that ZF is consistent \\
+ZFC with an inaccessible cardinal & none & --- & proves that MK is consistent \\
+TG: ZFC with Tarski's axiom & none & --- & proves that ZFC with an inaccessible cardinal is consistent \\
+\bottomrule
+\end{tabular}
+\caption{Candidates for version-X}\label{tab:version-x}
+\end{table}
+
+\paragraph{ZF and ZFC\@.}  They have no class variables, so they do not
+read VNB directly.  A theory weaker than ZF would not do either.  The
+kernel rule that a union $\bigcup x{\in}A.\,b$ of sets over a set $A$ is
+a set makes VNB prove instances of replacement, which Zermelo set
+theory, for instance, lacks.
+
+\paragraph{Version-X\@.}  NBG, with foundation and global choice.  Global
+choice gives $\mathrm{CHOICE}$ a value at every inhabited class
+(Section~\ref{sec:meta-version-x-def}).  Foundation lets the reading
+well-order all sets (Section~\ref{sec:meta-reading}).  Neither raises
+the strength: NBG with global choice is conservative over ZFC, and
+adding foundation keeps it consistent (Section~\ref{sec:meta-reading}).
+
+\paragraph{MK\@.}  Taking MK would let comprehension, separation, big
+unions and lambdas accept any condition, with no guards.  The price is
+the weaker claim of Section~\ref{sec:meta-vx-strength}.
+
+\paragraph{Stronger theories.}  ZFC with an inaccessible cardinal
+$\kappa$ proves that MK is consistent.  The sets of rank below
+$\kappa$, with every collection of them as a class, form a model of MK.
+VNB uses no such theory.
+
+\paragraph{Tarski-Grothendieck set theory.}\index{Tarski-Grothendieck set theory}\index{TG|see{Tarski-Grothendieck set theory}}
+TG is ZFC with Tarski's axiom~\cite{Tarski1938}: every set is a member
+of a \emph{universe}\index{universe (Grothendieck)}, a set that contains
+every subset of each of its members, the power set of each of its
+members, and every subset of itself of smaller cardinality than itself.
+Tarski's axiom gives inaccessible cardinals above every cardinal, so TG
+proves that ZFC with an inaccessible cardinal is consistent.  The Mizar
+system rests on TG~\cite{Trybulec1989}.
+
+Universes do in TG part of what classes do in VNB.  Grothendieck's
+seminar SGA~4 uses them, as set out in an appendix by
+N.~Bourbaki~\cite{SGA4}: a set is \emph{small} when it is a member of a
+fixed universe $U$.  The small sets then form a set, and so does every
+category built from them, functor categories included.
+
+In VNB the sets form a class, $\mathrm{SET}$.  But only sets are members
+of classes, so a collection of proper classes is not a class.  The
+functors between two categories whose objects form proper classes, for
+instance, form no class.  A universe would remove that limit, at the
+price of a claim relative to a stronger theory.
+
+\subsection{What staying within NBG costs}\label{sec:meta-vx-cost}
+
+The kernel accepts a comprehension, separation, big union or lambda only
+when its condition or body is predicative
+(Section~\ref{sec:meta-predicative}).  The test reads the form of the
+condition, looking through the definitions of the defined heads it
+uses.  It does not ask whether a quantifier could have been confined.
+
+So an unconfined quantifier makes a condition impredicative even when
+it is harmless, and the repair is a guard that confines it.  For
+example, define $e^{-tA}z$ as
+\[
+\iota x.\ \exists u.\ \bigl(u \text{ solves } u'=-Au,\ u(0)=z\bigr)
+  \wedge u(t)=x .
+\]
+This is impredicative twice: $u$ ranges over all classes, and so do the
+candidates $x$ of the description.  The predicative form confines both:
+\[
+\iota x.\ x\in H \wedge \exists u\in\mathrm{FUN}(\mathbb{R},H).\
+  \bigl(u \text{ solves } u'=-Au,\ u(0)=z\bigr) \wedge u(t)=x .
+\]
+The two say the same, since a solution is a member of
+$\mathrm{FUN}(\mathbb{R},H)$.
+
+A theorem may use a definition of the first form; its own quantifiers
+need not be confined.  Only inside a comprehension, separation, big
+union or lambda must a condition or body be predicative, and the test
+then looks through the definition.  So the first form cannot appear in
+the body of a lambda such as $\varphi\mapsto\langle e^{-tA}z,\varphi\rangle$;
+the second can.
