@@ -1490,7 +1490,8 @@ would pass the first and fail the second.
 
 \begin{remark}
 Checking is on by default.  Setting the environment variable
-\texttt{VNB\_NO\_RULE\_CHECK} turns it off.  Every inference of a load is
+\texttt{VNB\_NO\_RULE\_CHECK} turns it off, except in a load of the exam
+or a load that runs the core replay, which it stops.  Every inference of a load is
 verified, and the load summary reports how many were verified and how many
 refused; checking makes the load slower.
 \end{remark}

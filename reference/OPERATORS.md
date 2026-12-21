@@ -3924,7 +3924,7 @@ Declared by: `half-sq-maj-zero` `half-sq-maj-succ`
 
 > _Reads as:_  exp(-hst_ A) hsu0_, the value at hst_ of the solution of u' = -A u with u(0) = hsu0_, A with graph hsg_ in hsv_
 
-    heat-exp(hsv_, hsg_, hst_, hsu0_) := iota(hsx_, forsome([hsw_], is-heat-solution(hsv_, hsg_, hsu0_, hsw_) and hsw_(hst_) = hsx_))
+    heat-exp(hsv_, hsg_, hst_, hsu0_) := iota(hsx_, hsx_ in vec(hsv_) and forsome([hsw_ in fun(rr, vec(hsv_))], is-heat-solution(hsv_, hsg_, hsu0_, hsw_) and hsw_(hst_) = hsx_))
 
 ### `hilbert-completion`  — def-functoid · element/number-valued
 

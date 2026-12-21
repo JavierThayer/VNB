@@ -1,0 +1,467 @@
+#!/bin/bash
+# prover -- run the VNB proof checker
+#
+# Usage:
+#   prover              -- interactive REPL
+#   prover file.scm     -- load and run a proof script, then exit
+#   prover -i file.scm  -- load a proof script, then drop into REPL
+#   prover --build-band -- load the library once and save a heap image
+#   prover --extend-band [--dry-run] [--retire NAME ...]
+#                       -- update that image with what the tree changed (see below)
+#                          FOR DEVELOPMENT: such an image says so when it starts, and writes no certificate;
+#                          nothing in it counts as proved by a cold load.  A changed statement, definition or
+#                          bill loads again what rests on it.  The gates at the end are those of a full build.
+#   prover -b file.scm  -- run a script against that image (SECONDS, not minutes)
+#   prover -b           -- interactive REPL from that image
+
+# Resolve $0 through any symlinks FIRST.  `dirname "$0"' alone gives the
+# directory of the SYMLINK, not of the real tree, so a launcher symlinked into
+# a ~/bin or a curated run/ directory looked for emacs/vnb-launch.el beside the
+# symlink and died with "cannot find .../emacs/vnb-launch.el" (reported
+# 2026-08-13).  readlink -f is GNU/Linux; the loop is the portable fallback.
+VNB_SELF="$0"
+if command -v readlink >/dev/null 2>&1 && readlink -f "$VNB_SELF" >/dev/null 2>&1; then
+    VNB_SELF="$(readlink -f "$VNB_SELF")"
+else
+    while [ -L "$VNB_SELF" ]; do
+        VNB_LINK="$(ls -ld "$VNB_SELF" | sed "s/.*-> //")"
+        case "$VNB_LINK" in
+            /*) VNB_SELF="$VNB_LINK" ;;
+            *)  VNB_SELF="$(dirname "$VNB_SELF")/$VNB_LINK" ;;
+        esac
+    done
+fi
+PROVER_DIR="$(cd "$(dirname "$VNB_SELF")" && pwd)"
+# The tree root, for the SCHEME side.  `*prover-dir*' is computed in load.scm
+# from `current-load-pathname' and then FROZEN INTO THE BAND, so an image built
+# on one machine carries that machine's path everywhere it goes -- and the band
+# travels (the user's nquick-load.sh rsyncs it deliberately, for the 0.1 s
+# start).  On the receiving machine every reference writer then aimed at a
+# directory that does not exist there, silently.  load.scm re-reads this on
+# restore.  Exported, so an Emacs session started from here passes it down to
+# the prover it spawns.
+export VNB_PROVER_DIR="$PROVER_DIR/"
+
+LOAD="$PROVER_DIR/load.scm"
+BAND="$PROVER_DIR/vnb.band"
+
+# Heap size (in 1024-word blocks).  The library proofs run at load time;
+# the larger ones (sum-ag-splice-out, sum-ag-permutation-invariance) build
+# big derivation graphs and do not fit in MIT Scheme's default heap.
+# 50000 OOMs once enough proven-theorems are in flight; 120000 (~1 GB)
+# leaves headroom for the current library.  Bump again if the load aborts.
+HEAP=120000
+
+# BAND heap (2026-09-17).  A band start used to take MIT's DEFAULT heap, about
+# 135 MB, and the library alone nearly fills it, so a probe spent 54-72% of its
+# wall time in the stop-the-world copying GC (a full copy every 85-240 ms;
+# measured with perf on the workers, 2026-09-15).  Every `--band' start below
+# now passes --heap too.  Blocks are 1024 words = 8 KB.  Measured 2026-09-17 on
+# a t3.medium, one 10-theorem driver (product-is-metric-space, ~3700 log lines):
+#
+#     heap      wall    GC share   GCs   peak RSS
+#     default   64.1 s    60%      143     437 MB
+#     60000     37.1 s    28%       38     779 MB
+#     120000    31.2 s    17%       19    1248 MB
+#
+# 120000 is the default: a t3.medium has two vCPUs, and two probes at 120000
+# (2.5 GB peak, what `vnb-slot' sizes a probe slot for) beat three at 60000.
+# On a box under 3 GB (the t3.small primary) the default drops to 40000.
+# VNB_BAND_HEAP overrides: a block count, or `none' for the old behaviour (the
+# A/B control).  The lines that measured this are in ~/mailbox/metrics/runs.jsonl.
+BAND_HEAP=${VNB_BAND_HEAP:-auto}
+if [ "$BAND_HEAP" = auto ]; then
+  mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 4000)
+  if [ "$mb" -ge 3000 ]; then BAND_HEAP=120000; else BAND_HEAP=40000; fi
+fi
+if [ "$BAND_HEAP" = none ]; then BAND_HEAP_OPT=""; else BAND_HEAP_OPT="--heap $BAND_HEAP"; fi
+
+# METRICS (2026-09-17).  With VNB_METRICS set, a band batch run turns on MIT's
+# per-GC notification (one `;GC #n ... took: ...' line per collection, which
+# `vnb-metrics-run' sums) and ends by printing one `;;VNB-METRICS' line with the
+# library size and the CPU time.  Nothing else changes; the line is parsed by
+# vnb-metrics-run on the worker and lands in ~/mailbox/metrics/runs.jsonl.
+METRICS_EVAL="(begin (let ((e (the-environment))) (display \";;VNB-METRICS heap=$BAND_HEAP theorems=\") (display (if (environment-bound? e (quote *theorem-table*)) (length (hash-table-keys *theorem-table*)) -1)) (display \" inert=\") (display (if (environment-bound? e (quote *vnb-inert-count*)) *vnb-inert-count* -1)) (display \" cpu_s=\") (display (runtime)) (newline)) (exit))"
+if [ -n "${VNB_METRICS:-}" ]; then
+  METRICS_PRE=(--eval '(set-gc-notification! #t)'); METRICS_POST="$METRICS_EVAL"
+else
+  METRICS_PRE=(); METRICS_POST="(exit)"
+fi
+
+# THE BAND (added 2026-08-01).  `disk-save' writes the whole heap -- library,
+# tactics, theorem table and all -- to a file MIT can restart from with --band.
+# Measured on this box: the band is ~56 MB, a bare restart takes 0.06 s, and a
+# 13-step driver ran in 0.4 s against it, byte-identical to the ~10 minute load
+# it replaces (same eigenvariables: the counter is part of the saved image).
+#
+# It exists because writing a proof driver means asking the prover a great many
+# small questions -- what did that tactic land, what arity does this one take,
+# what shape is that hypothesis -- and paying a full library load per question
+# makes the answer cost ten minutes.  Nine of the first ten iterations of the
+# rr-complete driver went on exactly that.
+#
+# THE CAVEAT, and it is the whole risk: the band is a SNAPSHOT.  It freezes the
+# library as it was when saved, so a driver run against a stale band reasons
+# about stale theorems and nothing says so.  REBUILD AFTER ANY CHANGE TO THE
+# TREE.  The check below compares the band's mtime against every .scm and warns;
+# it does not refuse, because running against an older library is occasionally
+# what you want -- but you should be told.
+#
+# It is a build artifact: .gitignore'd, and excluded from the tarball.
+# Is any LIBRARY .scm newer than the band?  Prints the first one found, or
+# nothing.
+#
+# scratchpad/, scratch/ and prove-scripts/ are EXCLUDED, and that is the whole
+# point of having a function rather than an inline find: they hold throwaway
+# drivers (CLAUDE.md calls them exactly that) and hand-off drive scripts,
+# nothing in them is in load.scm, and nothing in them is in the band.  With
+# them counted, writing a single probe file -- which is what one does all day
+# -- marked the band stale and cost a 55 s reload on the next start, for a file
+# the band could not possibly have to reflect.  prove-scripts/ was added on
+# 2026-08-23: drive scripts handed to the user live there (scratchpad/ is
+# excluded from his rsync, so he cannot see files there), and each one dropped
+# in was marking the band stale for exactly the same non-reason.
+# The same argument excludes files that are NOT IN load.scm even though they sit
+# at the tree root, and on 2026-09-12 the omission cost the user a 20+ minute
+# wait and a demo: `test-suite.scm' was edited after the band was built, the
+# launcher called the band stale, and `--band-if-fresh' did a full library load
+# for a file THE BAND CANNOT CONTAIN -- the suite is a separate program, not
+# something load.scm loads (it is even on *vnb-no-compile-files*).
+#
+# The right question is not "is any .scm newer" but "is any .scm THE BAND
+# CONTAINS newer".  The eight below are the root files load.scm does not name:
+# the suite, its negative twin, and the six instruments (harvest, replay-audit,
+# ra-diverge, kernel-map-static, kernel-map-trace, mint-attribution,
+# page-audit-support).  Editing any of them could not make the band wrong, and
+# each would otherwise have cost the same full reload for the same non-reason.
+#
+# Excluded by FULL PATH, not by bare -name: a future theorem-library/harvest.scm
+# is a library file and must still count.
+#
+# A LIBRARY file (theorem-library/, structure-library/, calculus/) counts only
+# when load.scm names it (2026-10-24, the user's approval): an unwired proof
+# file written there by a proving agent is not in the band, and with it counted
+# the next start did a full certified load for a file the band cannot contain.
+# Nothing loads a library file except load.scm (checked 2026-10-24: no `(load'
+# in either library directory).
+band_newer_scm() { band_newer_scm_all | head -1; }
+# The same test, every file -- the stale-band notice counts them.
+band_newer_scm_all() {
+  band_newer_scm_raw | while IFS= read -r f; do
+    case "$f" in
+      "$PROVER_DIR"/theorem-library/*|"$PROVER_DIR"/structure-library/*|"$PROVER_DIR"/calculus/*)
+        rel="${f#"$PROVER_DIR"/}"
+        grep -qF "\"${rel%.scm}\"" "$PROVER_DIR/load.scm" && printf '%s\n' "$f" ;;
+      *) printf '%s\n' "$f" ;;
+    esac
+  done
+}
+band_newer_scm_raw() {
+  find "$PROVER_DIR" -name '*.scm' \
+       -not -path '*/scratchpad/*' -not -path '*/scratch/*' \
+       -not -path '*/prove-scripts/*' -not -path '*/.claude/*' \
+       -not -path "$PROVER_DIR/test-suite.scm" \
+       -not -path "$PROVER_DIR/test-suite-negative.scm" \
+       -not -path "$PROVER_DIR/harvest.scm" \
+       -not -path "$PROVER_DIR/replay-audit.scm" \
+       -not -path "$PROVER_DIR/ra-diverge.scm" \
+       -not -path "$PROVER_DIR/kernel-map-static.scm" \
+       -not -path "$PROVER_DIR/kernel-map-trace.scm" \
+       -not -path "$PROVER_DIR/mint-attribution.scm" \
+       -not -path "$PROVER_DIR/page-audit-support.scm" \
+       -newer "$BAND" -print "$@" 2>/dev/null
+}
+
+# The self-healing save of the two stale-band branches below.  It saves ONLY
+# when load.scm ran to its end (`*vnb-load-complete?*', defined by load.scm's
+# last form): a load that stopped on an error used to fall through to this
+# --eval and save the half-loaded image as the band, which every later start
+# then restored with no library in it (the user's laptop, 2026-10-15).
+SELF_HEAL_SAVE="(if (and (environment-bound? (the-environment) '*vnb-load-complete?*) *vnb-load-complete?*) (begin (disk-save \"$BAND.new\") (if (file-exists? \"$BAND.new\") (rename-file \"$BAND.new\" \"$BAND\"))) (begin (display \";VNB: the library load did NOT complete -- the band was NOT saved; read the first error above.\") (newline)))"
+case "$1" in
+  --build-band)
+    # THE EXAM (2026-09-24, certificates.scm): a band build runs EVERY proof and
+    # rewrites every certificate -- VNB_CERTIFIED=off unless the caller says
+    # otherwise (VNB_CERTIFIED=strict ./prover --build-band is the coverage gate:
+    # nothing proved, exit 4 when a theorem has no valid certificate).
+    export VNB_CERTIFIED="${VNB_CERTIFIED:-off}"
+    # BUILD THE BAND: one full library load (load.scm), saved as a heap image
+    # mit-scheme can --band restart from.  Routed through vnb-metrics-run
+    # (2026-09-24, job `build-band'), the same way --extend-band is below, so
+    # the row -- theorems, cpu_s, gc_s, and the run-load-end! block times
+    # (reference_s, gates_s, audit_s, read off *vnb-load-end-times*,
+    # load.scm) -- reaches ~/probes/runs.jsonl on the WORKER the way
+    # --extend-band's does, for `vnb-band --wait' to carry to the primary's
+    # ledger.  Before this the load ran under a bare `mit-scheme --eval
+    # disk-save', with no vnb-metrics-run at all: the `job=build-band' rows
+    # already in the ledger were from an ad hoc hand-typed command (CLAUDE.md,
+    # "Running it"), never from this branch.
+    #
+    # Same atomic-rename discipline as --extend-band: written to vnb.band.new,
+    # renamed over vnb.band only when the Scheme side exited 0 and said so.
+    if [ -f "$BAND" ]; then
+      BB_NEED=$(( $(wc -c < "$BAND") / 1024 * 11 / 10 ))
+      BB_AVAIL=$(df -Pk "$(dirname "$BAND")" | awk 'NR==2 {print $4}')
+      if [ -n "$BB_AVAIL" ] && [ "$BB_AVAIL" -lt "$BB_NEED" ]; then
+        echo "prover --build-band: ${BB_AVAIL} KB free, ${BB_NEED} KB needed for $BAND.new -- refused." >&2
+        exit 1
+      fi
+    fi
+    # 200000 for a BUILD (2026-09-24): a cold load at 120000 ran at 36% GC (4607 s), the
+    # 2026-09-23 loads at 200000 at 18%; the box runs the load alone (peak RSS ~2 GB).
+    BB_HEAP=${VNB_BUILD_HEAP:-200000}
+    BB_NEW="$BAND.new"
+    rm -f "$BB_NEW"
+    trap 'rm -f "$BB_NEW"' EXIT INT TERM
+    BB_LOG=${VNB_BUILD_LOG:-$HOME/probes/build-band-$(date -u +%Y%m%dT%H%M%SZ).log}
+    mkdir -p "$(dirname "$BB_LOG")"
+    # GC notification OFF before the save (it would otherwise be saved ON in
+    # the band); the saving process then reports and exits 0.  A restored band
+    # does not resume here (the same form as --extend-band's).
+    BB_OK="(begin (set-gc-notification! #f) (disk-save \"$BB_NEW\") (display \";;VNB-BUILD-SAVED\") (newline) (display \";;VNB-METRICS heap=$BB_HEAP theorems=\") (display (length (hash-table-keys *theorem-table*))) (display \" cpu_s=\") (display (runtime)) (for-each (lambda (kv) (display \" \") (display (car kv)) (display \"=\") (display (cdr kv))) *vnb-load-end-times*) (newline) (exit 0))"
+    BB_CMD=(mit-scheme --quiet --heap "$BB_HEAP"
+            --eval '(set-gc-notification! #t)'
+            --load "$LOAD"
+            --eval "$BB_OK")
+    echo "prover --build-band: log $BB_LOG"
+    "$PROVER_DIR/vnb-metrics-run" --host "${VNB_HOST:-$(hostname)}" --job build-band --name load.scm \
+        --heap "$BB_HEAP" --log "$BB_LOG" -- "${BB_CMD[@]}" > "$BB_LOG.runs"
+    BB_RC=$?
+    BB_ROW=$(grep '^;;RUNS ' "$BB_LOG.runs" | tail -1); rm -f "$BB_LOG.runs"
+    if [ "$BB_RC" = 0 ] && [ -s "$BB_NEW" ] && grep -q '^;;VNB-BUILD-SAVED' "$BB_LOG"; then
+      mv -f "$BB_NEW" "$BAND"; BB_OUT=ok
+    else
+      rm -f "$BB_NEW"; BB_OUT=failed; [ "$BB_RC" = 0 ] && BB_RC=1
+    fi
+    trap - EXIT INT TERM
+    BB_ROW="${BB_ROW#;;RUNS }"
+    python3 - "$BB_OUT" "$HOME/probes/runs.jsonl" "$BB_ROW" "${VNB_CERTIFIED:-off}" <<'PYEOF'
+import json, sys
+outcome, out, row, cert = sys.argv[1:5]
+try: r = json.loads(row)
+except Exception: r = {'job': 'build-band', 'outcome': 'error'}
+r['band_replaced'] = (outcome == 'ok')
+r['certified'] = cert                     # on = certified build, off = the exam
+if outcome != 'ok' and r.get('outcome') == 'ok': r['outcome'] = 'error'
+line = json.dumps(r, separators=(',', ':'))
+print(';;RUNS ' + line)
+with open(out, 'a') as f: f.write(line + '\n')
+PYEOF
+    if [ "$BB_OUT" = ok ]; then
+      echo "prover --build-band: $BAND replaced."
+    else
+      echo "prover --build-band: FAILED (status $BB_RC) -- $BAND untouched, $BB_NEW removed; see $BB_LOG" >&2
+      grep -E '^;.*error|;Unbound|qed failed' "$BB_LOG" | head -20 >&2
+    fi
+    exit "$BB_RC"
+    ;;
+  --extend-band)
+    # EXTEND THE BAND (2026-09-23; docs/extend-band-2026-09-23.md).  Restore the
+    # band, let `vnb-extend-band!' (extend-band.scm) retract and reload what the
+    # tree changed since the band was built, then save.  The image is written to
+    # vnb.band.new and renamed over vnb.band ONLY when the Scheme side exited 0
+    # and said so; on any other exit vnb.band.new is deleted, so a retry never
+    # renames a truncated file.  A refused plan (a change outside
+    # theorem-library/, a band that is not a strict build, ...) exits non-zero
+    # and leaves vnb.band untouched: run --build-band.
+    #
+    #   prover --extend-band [--dry-run] [--retire NAME ...]
+    #
+    # --dry-run prints the plan (reload set, retractions, refusals) and exits
+    # without loading or saving (status 3 when the plan is refused).  --retire
+    # names theorems the batch removed from the tree; the plan checks that their
+    # files changed and pulls in the files of their citers.
+    #
+    # The real run goes through vnb-metrics-run (job `extend-band'): the log is
+    # $VNB_EXTEND_LOG (default ~/probes/extend-band-<UTC stamp>.log), and the
+    # ledger row -- vnb-metrics-run's, with the reload-set size, the retraction
+    # count, the duplicate installs and the order violations merged in from the
+    # `;;VNB-EXTEND' line -- is printed as `;;RUNS {...}' and appended to
+    # ~/probes/runs.jsonl, where vnb-suite and vnb-probe keep theirs.
+    shift
+    XB_DRY=0; XB_RETIRE=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --dry-run) XB_DRY=1; shift ;;
+        --retire) shift
+                  while [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; do XB_RETIRE="$XB_RETIRE $1"; shift; done ;;
+        *) echo "prover --extend-band: unknown argument $1" >&2; exit 2 ;;
+      esac
+    done
+    if [ ! -f "$BAND" ]; then
+      echo "prover --extend-band: no band at $BAND -- run './prover --build-band' first." >&2
+      exit 1
+    fi
+    XB_EXPR="(quote ($XB_RETIRE))"
+    XB_HEAP=${VNB_EXTEND_HEAP:-$HEAP}
+    if [ "$XB_DRY" = 1 ]; then
+      exec mit-scheme --quiet --heap "$XB_HEAP" --band "$BAND" \
+           --eval "(let ((p (vnb-extend-band! $XB_EXPR #t))) (exit (if (xb-plan-refused? p) 3 0)))" < /dev/null
+    fi
+    XB_NEW="$BAND.new"
+    rm -f "$XB_NEW"
+    # Room for a second band beside the first (plus 10%), checked once.
+    XB_NEED=$(( $(wc -c < "$BAND") / 1024 * 11 / 10 ))
+    XB_AVAIL=$(df -Pk "$(dirname "$BAND")" | awk 'NR==2 {print $4}')
+    if [ -n "$XB_AVAIL" ] && [ "$XB_AVAIL" -lt "$XB_NEED" ]; then
+      echo "prover --extend-band: ${XB_AVAIL} KB free, ${XB_NEED} KB needed for $XB_NEW -- refused." >&2
+      exit 1
+    fi
+    trap 'rm -f "$XB_NEW"' EXIT INT TERM
+    XB_LOG=${VNB_EXTEND_LOG:-$HOME/probes/extend-band-$(date -u +%Y%m%dT%H%M%SZ).log}
+    mkdir -p "$(dirname "$XB_LOG")"
+    # GC notification OFF before the save (it would otherwise be saved ON in the
+    # band); the saving process then reports and exits 0.  A restored band does
+    # not resume here (the same form as --build-band's).  The block times
+    # (reference_s, gates_s, audit_s, ...) come off *vnb-load-end-times*
+    # (load.scm), which vnb-extend-band! filled by calling the same
+    # run-load-end! a cold load runs; vnb-metrics-run's scan() picks up every
+    # key=value pair on a `;;VNB-METRICS' line generically (2026-09-24).
+    XB_OK="(begin (set-gc-notification! #f) (disk-save \"$XB_NEW\") (display \";;VNB-EXTEND-SAVED\") (newline) (display \";;VNB-METRICS heap=$XB_HEAP theorems=\") (display (length (hash-table-keys *theorem-table*))) (display \" cpu_s=\") (display (runtime)) (for-each (lambda (kv) (display \" \") (display (car kv)) (display \"=\") (display (cdr kv))) *vnb-load-end-times*) (newline) (exit 0))"
+    XB_CMD=(mit-scheme --quiet --heap "$XB_HEAP" --band "$BAND"
+            --eval '(set-gc-notification! #t)'
+            --eval "(vnb-extend-band! $XB_EXPR #f)"
+            --eval "$XB_OK")
+    echo "prover --extend-band: log $XB_LOG"
+    "$PROVER_DIR/vnb-metrics-run" --host "${VNB_HOST:-$(hostname)}" --job extend-band --name extend-band \
+        --heap "$XB_HEAP" --log "$XB_LOG" -- "${XB_CMD[@]}" > "$XB_LOG.runs"
+    XB_RC=$?
+    XB_ROW=$(grep '^;;RUNS ' "$XB_LOG.runs" | tail -1); rm -f "$XB_LOG.runs"
+    if [ "$XB_RC" = 0 ] && [ -s "$XB_NEW" ] && grep -q '^;;VNB-EXTEND-SAVED' "$XB_LOG"; then
+      mv -f "$XB_NEW" "$BAND"; XB_OUT=ok
+    else
+      rm -f "$XB_NEW"; XB_OUT=failed; [ "$XB_RC" = 0 ] && XB_RC=1
+    fi
+    trap - EXIT INT TERM
+    # The ledger row: vnb-metrics-run's, with the extension's own counts merged.
+    XB_ROW="${XB_ROW#;;RUNS }"
+    python3 - "$XB_LOG" "$XB_OUT" "$HOME/probes/runs.jsonl" "$XB_ROW" <<'PYEOF'
+import json, re, sys
+log, outcome, out, row = sys.argv[1:5]
+try: r = json.loads(row)
+except Exception: r = {'job': 'extend-band', 'outcome': 'error'}
+for line in open(log, errors='replace'):
+    if line.startswith(';;VNB-EXTEND '):
+        for k, v in re.findall(r'(\w+)=(\S+)', line):
+            r[k] = int(v) if re.fullmatch(r'-?\d+', v) else v
+r['band_replaced'] = (outcome == 'ok')
+if outcome != 'ok' and r.get('outcome') == 'ok': r['outcome'] = 'error'
+line = json.dumps(r, separators=(',', ':'))
+print(';;RUNS ' + line)
+with open(out, 'a') as f: f.write(line + '\n')
+PYEOF
+    if [ "$XB_OUT" = ok ]; then
+      echo "prover --extend-band: $BAND replaced."
+    else
+      echo "prover --extend-band: FAILED (status $XB_RC) -- $BAND untouched, $XB_NEW removed; see $XB_LOG" >&2
+      grep -E 'REFUSED|^;.*error|;Unbound|qed failed|ORDER:' "$XB_LOG" | head -20 >&2
+    fi
+    exit "$XB_RC"
+    ;;
+  --band-if-fresh)
+    # What the EMACS launcher wants: the band's speed when it is trustworthy,
+    # and an ordinary load when it is not.  Never runs against a stale band --
+    # that is the one thing `-b' permits (with a warning) and this must not,
+    # because nobody reads a warning that scrolls past during startup.
+    #
+    # Fresh means: the band exists and NO .scm under the tree is newer than it.
+    # Same test as `-b' uses to warn; the difference is the consequence.
+    if [ -f "$BAND" ] && [ -z "$(band_newer_scm)" ]; then
+      exec env -u INSIDE_EMACS mit-scheme $BAND_HEAP_OPT --band "$BAND"
+    fi
+    # A STALE band, since 2026-09-25: the certified load below (VNB_CERTIFIED=on,
+    # exported by this branch) installs every theorem whose certificate is valid
+    # and re-proves only the rest, ~3 minutes for the whole tree, and saves the
+    # band on the way past.  The opt-in VNB_BAND_STALE_OK of 2026-09-24 (start
+    # from the stale band anyway) was retired the same day it became pointless.
+    # SELF-HEALING (2026-08-28).  Band absent or stale: do the full load ONCE
+    # and SAVE the image on the way past, so the NEXT start is 0.1 s rather than
+    # another full load.
+    #
+    # Before this, the branch discarded the image it had just spent the entire
+    # load building, so every start paid the load again until somebody ran
+    # `--build-band' by hand.  Nobody does, because nothing says to: the band
+    # goes stale on the first edit of any working day, and from then on the
+    # launcher silently runs the slow path forever.  That is what had a two-day
+    # -old band costing minutes per start.
+    #
+    # `disk-save' returns in the SAVING process as well as in the restarted one
+    # (like fork), so the REPL comes up straight after the write -- the user
+    # waits the load they were going to wait anyway, plus a few seconds of I/O,
+    # and never waits it again.
+    # ATOMIC since 2026-09-28: the image is written to vnb.band.new and renamed
+    # over vnb.band only once the write is complete.  Before, a self-healing
+    # start killed mid-write (the Emacs panel check on the primary, stopped at
+    # 03:08 UTC) left a 42 MB truncated vnb.band in place.  The rename runs in
+    # the SAVING process; in the restarted image vnb.band.new no longer exists
+    # and the guard skips it.
+    exec env -u INSIDE_EMACS mit-scheme --heap "$HEAP" --load "$LOAD" \
+         --eval "$SELF_HEAL_SAVE"
+    ;;
+  -b)
+    if [ ! -f "$BAND" ]; then
+      echo "prover -b: no band at $BAND -- run './prover --build-band' first." >&2
+      exit 1
+    fi
+    NEWER=$(band_newer_scm)
+    if [ -n "$NEWER" ]; then
+      echo "prover -b: WARNING -- the band is OLDER than $NEWER" >&2
+      echo "           it does not reflect that edit; './prover --build-band' refreshes it." >&2
+    fi
+    if [ -z "$2" ]; then
+      exec env -u INSIDE_EMACS mit-scheme $BAND_HEAP_OPT --band "$BAND"
+    else
+      exec mit-scheme --quiet $BAND_HEAP_OPT --band "$BAND" "${METRICS_PRE[@]}" --load "$2" --eval "$METRICS_POST"
+    fi
+    ;;
+  "")
+    # Interactive mode.  Unset INSIDE_EMACS so MIT Scheme runs its normal
+    # interactive REPL regardless of whether GNU Emacs or XEmacs launched us
+    # (GNU Emacs sets INSIDE_EMACS which causes MIT Scheme to disable its line
+    # editor in ways that break comint startup).
+    #
+    # BAND FIRST (2026-09-01).  This branch used to do a full load EVERY time
+    # and throw the image away -- the same defect `--band-if-fresh' had until
+    # 2026-08-28, left behind when that one was fixed.  So the Emacs launcher
+    # started in 0.1 s while a bare `./prover' at the shell paid three minutes,
+    # every time, with a perfectly fresh band sitting on disk unused.
+    #
+    # The band is used ONLY when provably fresh: `band_newer_scm' compares its
+    # mtime against every library .scm and prints the first newer one.  When it
+    # is stale we do the full load and SAVE on the way past, so the wait is paid
+    # once rather than once per start.
+    if [ -f "$BAND" ] && [ -z "$(band_newer_scm)" ]; then
+      exec env -u INSIDE_EMACS mit-scheme $BAND_HEAP_OPT --band "$BAND"
+    fi
+    # a stale band: a CERTIFIED load (certificates.scm), saved on the way past
+    export VNB_CERTIFIED="${VNB_CERTIFIED:-on}"
+    exec env -u INSIDE_EMACS mit-scheme --heap "$HEAP" --load "$LOAD" \
+         --eval "$SELF_HEAL_SAVE"
+    ;;
+  -i)
+    # Load script then interactive -- band first, on the same freshness test.
+    if [ -f "$BAND" ] && [ -z "$(band_newer_scm)" ]; then
+      exec env -u INSIDE_EMACS mit-scheme $BAND_HEAP_OPT --band "$BAND" --load "$2"
+    fi
+    exec env -u INSIDE_EMACS mit-scheme --heap "$HEAP" --load "$LOAD" --load "$2"
+    ;;
+  *)
+    # Batch: load script, print results, exit -- band first, same test.
+    #
+    # ONE CAVEAT, and it applies to `-b' equally: the eigenvariable counter is
+    # part of the saved image, so a band start is a FIXED starting point, not a
+    # fresh one.  A driver that hard-codes a generated name (`u_4') can read
+    # differently from a cold load.  Reading eigenvariables off the LANDING
+    # rather than off a guess is the standing rule for exactly this reason;
+    # a driver that follows it does not care.  Use `--no-band' to force the
+    # cold path when reproducing a cold-load run exactly.
+    if [ "$1" = "--no-band" ]; then
+      shift
+      exec mit-scheme --heap "$HEAP" --quiet --load "$LOAD" --load "$1" --eval "(exit)"
+    fi
+    if [ -f "$BAND" ] && [ -z "$(band_newer_scm)" ]; then
+      exec mit-scheme --quiet $BAND_HEAP_OPT --band "$BAND" "${METRICS_PRE[@]}" --load "$1" --eval "$METRICS_POST"
+    fi
+    exec mit-scheme --heap "$HEAP" --quiet --load "$LOAD" --load "$1" --eval "(exit)"
+    ;;
+esac

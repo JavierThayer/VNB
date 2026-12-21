@@ -1,11 +1,11 @@
 \begin{theindex}
 
   \item \texttt{+}
-    \subitem not a function or functoid, \hyperpage{182}
+    \subitem not a function or functoid, \hyperpage{184}
 
   \indexspace
 
-  \item accept (a tree), \hyperpage{75}, \hyperpage{268}
+  \item accept (a tree), \hyperpage{75}, \hyperpage{270}
   \item accepted on trust, \hyperpage{120}
   \item accessor, \hyperpage{87}
     \subitem shared between structures, \hyperpage{87}
@@ -14,7 +14,7 @@
   \item accessor constant, \hyperpage{85}
     \subitem is nth for every object, \hyperpage{85}
     \subitem not polymorphic, \hyperpage{87}
-  \item accessor macete, \hyperpage{249}
+  \item accessor macete, \hyperpage{251}
   \item \texttt{accessor-index-audit}, \hyperpage{87}, \hyperpage{122}
   \item \texttt{accessor-table}, \hyperpage{88}
   \item \texttt{accessor-type-audit}, \hyperpage{87}, \hyperpage{122}
@@ -22,11 +22,11 @@
     \subitem \texttt{-sw} (owed sequents), \hyperpage{148}
   \item \texttt{adm-forall-intro-k}, \hyperpage{142}
   \item \texttt{adm-theorem-assumption-k}, \hyperpage{142}
-  \item admissibility, \hyperxindexformat{\see{K2}}{317}
+  \item admissibility, \hyperxindexformat{\see{K2}}{319}
   \item admissible rule, \hyperpage{111}, \hyperpage{127}, 
 		\hyperpage{137}
-  \item \texttt{ai} (tactic), \hyperpage{223}
-  \item algebra (library area), \hyperpage{179}
+  \item \texttt{ai} (tactic), \hyperpage{225}
+  \item algebra (library area), \hyperpage{181}
   \item algebraic system, \hyperpage{85}
   \item \texttt  {and-elim} (kernel operation), \hyperpage{44}
   \item \texttt  {and-intro} (kernel operation), \hyperpage{44}
@@ -34,37 +34,37 @@
     \subitem uses the VNB pair, not the Kuratowski pair, 
 		\hyperpage{115}
   \item \texttt{apply-tupling-$n$}
-    \subitem none for $n=1$, \hyperpage{38}, \hyperpage{255}
-  \item argument builder, \hyperpage{220}
-  \item \texttt{arith} (tactic), \hyperpage{232}
+    \subitem none for $n=1$, \hyperpage{38}, \hyperpage{257}
+  \item argument builder, \hyperpage{222}
+  \item \texttt{arith} (tactic), \hyperpage{234}
   \item \texttt  {arith-forsome} (kernel operation), \hyperpage{46}
   \item \texttt  {arith-ground} (kernel operation), \hyperpage{46}
   \item \texttt  {arith-simplify} (kernel operation), \hyperpage{46}
   \item arity
     \subitem wrong, of a term head, \hyperpage{117}, \hyperpage{129}, 
-		\hyperpage{172}
-  \item arrow (of a category), \hyperpage{179}
-  \item \texttt{ass} (tactic), \hyperpage{223}
+		\hyperpage{174}
+  \item arrow (of a category), \hyperpage{181}
+  \item \texttt{ass} (tactic), \hyperpage{225}
   \item asserted fact, \hyperpage{19}
   \item assignment, \hyperpage{155}
   \item \texttt  {assumption} (kernel operation), \hyperpage{44}
-  \item assumption index, \hyperpage{219}
-    \subitem depends on order, \hyperpage{220}
+  \item assumption index, \hyperpage{221}
+    \subitem depends on order, \hyperpage{222}
   \item atom
     \subitem of a linear inequality, \hyperpage{61}
   \item auto-specialization, \hyperpage{104}
   \item axiom, \hyperpage{17}
-  \item axiom schema, \hyperpage{188}
+  \item axiom schema, \hyperpage{190}
 
   \indexspace
 
   \item \texttt  {backchain} (kernel operation), \hyperpage{44}
-  \item \texttt{backup-one} (tactic), \hyperpage{241}
+  \item \texttt{backup-one} (tactic), \hyperpage{243}
   \item band, \hyperpage{75}
-  \item band (saved image), \hyperpage{207}
-  \item \texttt{bc} (tactic), \hyperpage{238}
-  \item \texttt{bc*} (tactic), \hyperpage{238}
-  \item \texttt{beta} (tactic), \hyperpage{231}
+  \item band (saved image), \hyperpage{209}
+  \item \texttt{bc} (tactic), \hyperpage{240}
+  \item \texttt{bc*} (tactic), \hyperpage{240}
+  \item \texttt{beta} (tactic), \hyperpage{233}
   \item \texttt  {big-union-mem-elim} (kernel operation), 
 		\hyperpage{45}
   \item \texttt  {big-union-mem-intro} (kernel operation), 
@@ -80,24 +80,25 @@
     \subitem flat, \hyperpage{23}
     \subitem fully nested, \hyperpage{23}
     \subitem grouped, \hyperpage{22}
-  \item Borel functional calculus, \hyperpage{179}
-  \item bounded linear map, \hyperpage{180}
+  \item binding snapshot, \hyperpage{172}
+  \item Borel functional calculus, \hyperpage{181}
+  \item bounded linear map, \hyperpage{182}
   \item bridge, \hyperpage{111}, \hyperpage{138}, \hyperpage{140}, 
-		\hyperxindexformat{\seealso{tabulation bridge}}{317}
+		\hyperxindexformat{\seealso{tabulation bridge}}{319}
     \subitem definedness premise omitted, \hyperpage{141}
-  \item \texttt{bu-me} (tactic), \hyperpage{240}
-  \item \texttt{bu-mi} (tactic), \hyperpage{240}
-  \item \texttt{bu-set} (tactic), \hyperpage{240}
+  \item \texttt{bu-me} (tactic), \hyperpage{242}
+  \item \texttt{bu-mi} (tactic), \hyperpage{242}
+  \item \texttt{bu-set} (tactic), \hyperpage{242}
   \item builder (kernel), \hyperpage{66}, \hyperpage{120}
-  \item builder form (of a command), \hyperpage{219}
+  \item builder form (of a command), \hyperpage{221}
 
   \indexspace
 
-  \item \texttt{calc} (tactic), \hyperpage{236}
-  \item Cantor's theorem, \hyperpage{192}
+  \item \texttt{calc} (tactic), \hyperpage{238}
+  \item Cantor's theorem, \hyperpage{194}
   \item \texttt{card}
-    \subitem only on sets, \hyperpage{191}
-  \item carried file, \hyperpage{267}
+    \subitem only on sets, \hyperpage{193}
+  \item carried file, \hyperpage{269}
   \item carrier
     \subitem derived, \hyperpage{84}, \hyperpage{95}
   \item \texttt  {cartesian-decompose} (kernel operation), 
@@ -106,40 +107,40 @@
   \item \texttt  {cartesian-intro} (kernel operation), \hyperpage{45}
   \item \texttt{cartesian-set-iff}, \hyperpage{163}
     \subitem one direction only, \hyperpage{115}
-  \item case folding, \hyperpage{40}, \hyperpage{260}
+  \item case folding, \hyperpage{40}, \hyperpage{262}
   \item \texttt{case-fold-audit}, \hyperpage{40}
   \item catalog, \hyperpage{112}
-  \item \texttt{CATEGORIES.md}, \hyperpage{180}
+  \item \texttt{CATEGORIES.md}, \hyperpage{182}
   \item category
-    \subitem declared, \hyperpage{180}
+    \subitem declared, \hyperpage{182}
     \subitem default, \hyperpage{14}, \hyperpage{96}
     \subitem essentially small, \hyperpage{15}
-    \subitem in the library, \hyperpage{179}
-    \subitem inclusions between, \hyperpage{180}
-    \subitem laws, \hyperpage{179}
+    \subitem in the library, \hyperpage{181}
+    \subitem inclusions between, \hyperpage{182}
+    \subitem laws, \hyperpage{181}
     \subitem of models, \hyperpage{14}
-  \item \texttt{ce} (tactic), \hyperpage{225}
+  \item \texttt{ce} (tactic), \hyperpage{227}
   \item certificate, \hyperpage{69}
     \subitem atom (real), \hyperpage{70}
     \subitem definedness, \hyperpage{70}
     \subitem Farkas, \hyperpage{61}, \hyperpage{69}
     \subitem generator (ring), \hyperpage{70}
-    \subitem installing from, \hyperpage{207}
+    \subitem installing from, \hyperpage{209}
     \subitem meaning in Part 2, \hyperpage{109}
     \subitem proof, \hyperpage{73}
     \subitem sum of squares, \hyperpage{70}
     \subitem typing, \hyperpage{70}
     \subitem VNB test stamp, \hyperpage{75}
   \item certificate key, \hyperpage{123}
-  \item certified build, \hyperxindexformat{\see{certified load}}{317}
-  \item certified load, \hyperpage{123}, \hyperpage{267}
+  \item certified build, \hyperxindexformat{\see{certified load}}{319}
+  \item certified load, \hyperpage{123}, \hyperpage{269}
   \item certified position, \hyperpage{147}
   \item characteristic law, \hyperpage{83}
   \item checker, \hyperpage{47}, \hyperpage{66}, \hyperpage{168}
   \item \texttt{chk-elim-certified?}, \hyperpage{120}
   \item $\mathrm{CHOICE}$
     \subitem accepted only through the context, \hyperpage{110}
-  \item \texttt{ci} (tactic), \hyperpage{222}
+  \item \texttt{ci} (tactic), \hyperpage{224}
   \item circular proof, \hyperpage{20}
     \subitem citation of a definition, \hyperpage{20}
     \subitem self-citation by induction, \hyperpage{20}
@@ -151,18 +152,18 @@
     \subitem activation as a rewrite, \hyperpage{17}
     \subitem what justifies the statement, \hyperpage{17}
   \item $\mathrm{CLF}$, $\mathrm{CLT}$, \hyperpage{128}
-  \item closure axiom, \hyperpage{24}, \hyperpage{182}
+  \item closure axiom, \hyperpage{24}, \hyperpage{184}
   \item \texttt  {comm-ring-simplify} (kernel operation), 
 		\hyperpage{46}
-  \item command argument, \hyperpage{219}
-  \item \texttt{comp-me} (tactic), \hyperpage{240}
+  \item command argument, \hyperpage{221}
+  \item \texttt{comp-me} (tactic), \hyperpage{242}
   \item \texttt  {comp-mem-elim} (kernel operation), \hyperpage{45}
   \item \texttt  {comp-mem-intro} (kernel operation), \hyperpage{45}
-  \item \texttt{comp-mi} (tactic), \hyperpage{240}
+  \item \texttt{comp-mi} (tactic), \hyperpage{242}
   \item \texttt{comp-predicativity-audit}, \hyperpage{126}
   \item compiled file
-    \subitem versus interpreted, \hyperpage{208}
-  \item complex analysis (library area), \hyperpage{178}
+    \subitem versus interpreted, \hyperpage{210}
+  \item complex analysis (library area), \hyperpage{180}
   \item comprehension, \hyperpage{123}
   \item confined to sets, \hyperpage{157}
   \item \texttt{connective-arity-audit}, \hyperpage{122}
@@ -189,10 +190,10 @@
     \subitem PS (several positions), \hyperpage{138}
   \item $\mathrm{CR}\text{-}x$ (core rule predicate), \hyperpage{111}, 
 		\hyperpage{130}
-  \item \texttt{crs} (tactic), \hyperpage{232}
-  \item curried application, \hyperpage{37}, \hyperpage{255}
+  \item \texttt{crs} (tactic), \hyperpage{234}
+  \item curried application, \hyperpage{37}, \hyperpage{257}
   \item \texttt  {cut} (kernel operation), \hyperpage{44}
-  \item \texttt{cut} (tactic), \hyperpage{226}
+  \item \texttt{cut} (tactic), \hyperpage{228}
 
   \indexspace
 
@@ -214,17 +215,17 @@
   \item \texttt{def-strict-arg}, \hyperpage{135}
   \item \texttt{def-strict-pred}, \hyperpage{117}, \hyperpage{135}
   \item \texttt{def-total}, \hyperpage{135}
-  \item deferred result, \hyperpage{248}
+  \item deferred result, \hyperpage{250}
   \item defined constant, \hyperpage{79}
   \item defined predicate, \hyperpage{80}
   \item definedness, \hyperpage{24}, \hyperpage{47}
-    \subitem does not propagate backwards, \hyperpage{183}
+    \subitem does not propagate backwards, \hyperpage{185}
   \item definedness certificate, \hyperpage{25}, \hyperpage{47}, 
-		\hyperpage{183}, 
-		\hyperxindexformat{\seealso{definedness test}}{317}
+		\hyperpage{185}, 
+		\hyperxindexformat{\seealso{definedness test}}{319}
   \item definedness lemma, \hyperpage{118}, \hyperpage{148}
   \item definedness test, \hyperpage{110}, 
-		\hyperxindexformat{\seealso{definedness certificate}}{317}
+		\hyperxindexformat{\seealso{definedness certificate}}{319}
     \subitem not a decision procedure, \hyperpage{110}
     \subitem shared by builders and checkers, \hyperpage{120}
   \item definedness through the body, \hyperpage{152}
@@ -232,41 +233,41 @@
     \subitem written with := not =, \hyperpage{24}
   \item definition, \hyperpage{17}
     \subitem not a PSS member, yet fires, \hyperpage{18}
-  \item definitional biconditional, \hyperpage{250}
+  \item definitional biconditional, \hyperpage{252}
   \item denote, \hyperpage{24}, \hyperpage{110}, \hyperpage{155}
   \item $\mathrm{DERIVABLE}(T)$, \hyperpage{131}
   \item \texttt{derivable-}$x$ (closure law), \hyperpage{131}
   \item derivation template, \hyperpage{137}
   \item derived rule, \hyperpage{111}
   \item description, \hyperpage{157}
-  \item descriptive set theory (library area), \hyperpage{178}
+  \item descriptive set theory (library area), \hyperpage{180}
   \item design specification, \hyperpage{109}
   \item destructuring lambda, \hyperpage{144}
   \item \texttt  {detach} (kernel operation), \hyperpage{44}
-  \item \texttt{detach!} (tactic), \hyperpage{225}
+  \item \texttt{detach!} (tactic), \hyperpage{227}
   \item determinant
-    \subitem cofactor expansion, \hyperpage{202}
+    \subitem cofactor expansion, \hyperpage{204}
   \item \texttt{dg-apply-rule!}, \hyperpage{68}, \hyperpage{119}
-  \item \texttt{di} (tactic), \hyperpage{221}
-  \item \texttt{dial} (tactic), \hyperpage{242}
-  \item \texttt{dial-wff} (tactic), \hyperpage{242}
+  \item \texttt{di} (tactic), \hyperpage{223}
+  \item \texttt{dial} (tactic), \hyperpage{244}
+  \item \texttt{dial-wff} (tactic), \hyperpage{244}
   \item directories
-    \subitem \texttt{archive/}, \hyperpage{285}
-    \subitem \texttt{calculus/}, \hyperpage{285}
-    \subitem \texttt{certificates/}, \hyperpage{285}
-    \subitem \texttt{docs/}, \hyperpage{285}
-    \subitem \texttt{emacs/}, \hyperpage{285}
-    \subitem \texttt{libraries.sexp}, \hyperpage{285}
-    \subitem \texttt{notation/}, \hyperpage{285}
-    \subitem \texttt{preambles/}, \hyperpage{285}
-    \subitem \texttt{reference/}, \hyperpage{285}
-    \subitem root, \hyperpage{285}
-    \subitem \texttt{structure-library/}, \hyperpage{285}
-    \subitem \texttt{theorem-library/}, \hyperpage{285}
-  \item discharge (of a PSS member), \hyperpage{248}
-  \item display convention, \hyperpage{260}
-  \item \texttt{display-proof}, \hyperpage{271}
-  \item \texttt{display-proofs}, \hyperpage{275}
+    \subitem \texttt{archive/}, \hyperpage{287}
+    \subitem \texttt{calculus/}, \hyperpage{287}
+    \subitem \texttt{certificates/}, \hyperpage{287}
+    \subitem \texttt{docs/}, \hyperpage{287}
+    \subitem \texttt{emacs/}, \hyperpage{287}
+    \subitem \texttt{libraries.sexp}, \hyperpage{287}
+    \subitem \texttt{notation/}, \hyperpage{287}
+    \subitem \texttt{preambles/}, \hyperpage{287}
+    \subitem \texttt{reference/}, \hyperpage{287}
+    \subitem root, \hyperpage{287}
+    \subitem \texttt{structure-library/}, \hyperpage{287}
+    \subitem \texttt{theorem-library/}, \hyperpage{287}
+  \item discharge (of a PSS member), \hyperpage{250}
+  \item display convention, \hyperpage{262}
+  \item \texttt{display-proof}, \hyperpage{273}
+  \item \texttt{display-proofs}, \hyperpage{277}
   \item domain
     \subitem of a function, \hyperpage{33}
     \subitem of a lambda, \hyperpage{36}
@@ -277,7 +278,7 @@
   \item eigenvariable, \hyperpage{48}
     \subitem condition, \hyperpage{48}
   \item eliminable head, \hyperpage{151}, 
-		\hyperxindexformat{\seealso{functoid}}{317}
+		\hyperxindexformat{\seealso{functoid}}{319}
     \subitem not strict, \hyperpage{152}
   \item elimination lemma, \hyperpage{116}, \hyperpage{157}
   \item elimination map $E$, \hyperpage{151}
@@ -288,40 +289,40 @@
     \subitem stage, \hyperpage{128}
     \subitem tag, \hyperpage{128}
   \item \texttt  {eq-subst} (kernel operation), \hyperpage{44}
-  \item \texttt{ew} (tactic), \hyperpage{222}
-  \item \texttt{ew-poly} (tactic), \hyperpage{233}
-  \item exam, \hyperpage{73}, \hyperpage{76}, \hyperpage{267}
-    \subitem not the regression suite, \hyperpage{268}
+  \item \texttt{ew} (tactic), \hyperpage{224}
+  \item \texttt{ew-poly} (tactic), \hyperpage{235}
+  \item exam, \hyperpage{73}, \hyperpage{76}, \hyperpage{269}
+    \subitem not the regression suite, \hyperpage{270}
   \item existence theorem, \hyperpage{13}
-  \item \texttt{expand} (tactic), \hyperpage{234}
+  \item \texttt{expand} (tactic), \hyperpage{236}
   \item $\mathrm{EXPR}$, \hyperpage{128}
   \item extended reals
-    \subitem as an ordered carrier, \hyperpage{199}
-    \subitem no arithmetic, \hyperpage{199}
+    \subitem as an ordered carrier, \hyperpage{201}
+    \subitem no arithmetic, \hyperpage{201}
 
   \indexspace
 
-  \item \texttt{fact} (tactic), \hyperpage{225}
-  \item faithfulness, \hyperxindexformat{\see{K3}}{317}
+  \item \texttt{fact} (tactic), \hyperpage{227}
+  \item faithfulness, \hyperxindexformat{\see{K3}}{319}
   \item figure convention
     \subitem arity, \hyperpage{47}
     \subitem assumption, \hyperpage{47}
     \subitem contexts are sets, \hyperpage{47}
     \subitem matching, \hyperpage{47}
     \subitem weakening case, \hyperpage{48}
-  \item finite set, \hyperpage{192}
+  \item finite set, \hyperpage{194}
   \item firing, \hyperpage{17, 18}
-  \item flat node, \hyperpage{182}
-  \item \texttt{focus} (tactic), \hyperpage{241}
+  \item flat node, \hyperpage{184}
+  \item \texttt{focus} (tactic), \hyperpage{243}
   \item Focus Workspace
-    \subitem Focus on this, \hyperpage{210}
-    \subitem Graph, \hyperpage{209}
-    \subitem keys, \hyperpage{209}
-    \subitem Preamble, \hyperpage{209}
-    \subitem Undo, \hyperpage{209}
-    \subitem What is\ldots?, \hyperpage{209}
-    \subitem What now?, \hyperpage{209}
-  \item \texttt{focus-id} (tactic), \hyperpage{241}
+    \subitem Focus on this, \hyperpage{212}
+    \subitem Graph, \hyperpage{211}
+    \subitem keys, \hyperpage{211}
+    \subitem Preamble, \hyperpage{211}
+    \subitem Undo, \hyperpage{211}
+    \subitem What is\ldots?, \hyperpage{211}
+    \subitem What now?, \hyperpage{211}
+  \item \texttt{focus-id} (tactic), \hyperpage{243}
   \item \texttt  {forall-elim} (kernel operation), \hyperpage{44}
   \item \texttt{forall-elim}
     \subitem core rule, \hyperpage{132}
@@ -348,7 +349,7 @@
   \item function
     \subitem variadic, \hyperpage{32}, \hyperpage{39}
   \item function space, \hyperpage{13}
-  \item functional analysis (library area), \hyperpage{178}
+  \item functional analysis (library area), \hyperpage{180}
   \item functoid, \hyperpage{26}
     \subitem variadic, \hyperpage{32}
   \item functoid hypotheses H1--H6, \hyperpage{153}
@@ -363,7 +364,7 @@
 
   \indexspace
 
-  \item gate, \hyperpage{121}
+  \item gate, \hyperpage{122}
     \subitem after-\texttt{qed}, \hyperpage{122}
     \subitem category obligations, \hyperpage{122}
     \subitem guarded-definition, \hyperpage{122}
@@ -372,30 +373,30 @@
     \subitem \texttt{qed}-failure, \hyperpage{122}
     \subitem stopping every load, \hyperpage{122}
     \subitem view, \hyperpage{122}
-  \item general topology (library area), \hyperpage{177}
-  \item generation axiom, \hyperpage{191}
+  \item general topology (library area), \hyperpage{179}
+  \item generation axiom, \hyperpage{193}
   \item generator, \hyperpage{60}
-  \item \texttt{git clone}, \hyperpage{206}
+  \item \texttt{git clone}, \hyperpage{208}
   \item global choice, \hyperpage{110}
-  \item \texttt{gloss!}, \hyperpage{247}
+  \item \texttt{gloss!}, \hyperpage{249}
   \item glossary, \hyperpage{8}
   \item GNU Emacs
-    \subitem installing, \hyperpage{205}
-  \item \texttt{goal-status} (tactic), \hyperpage{243}
-  \item \texttt{grind} (tactic), \hyperpage{228}
-  \item \texttt{grind-and-mp} (tactic), \hyperpage{224}
+    \subitem installing, \hyperpage{207}
+  \item \texttt{goal-status} (tactic), \hyperpage{245}
+  \item \texttt{grind} (tactic), \hyperpage{230}
+  \item \texttt{grind-and-mp} (tactic), \hyperpage{226}
   \item grounded node, \hyperpage{43}
-  \item guard formula, \hyperpage{256}
+  \item guard formula, \hyperpage{258}
   \item guarded definition, \hyperpage{121}, \hyperpage{153}
   \item guarded universal, \hyperpage{144}
 
   \indexspace
 
-  \item \texttt{have!} (tactic), \hyperpage{237}
+  \item \texttt{have!} (tactic), \hyperpage{239}
   \item head, \hyperpage{113}
     \subitem compound term as, \hyperpage{39}
     \subitem eliminable, \hyperpage{151}, 
-		\hyperxindexformat{\see{eliminable head}}{317}
+		\hyperxindexformat{\see{eliminable head}}{319}
     \subitem fixed total (the twelve), \hyperpage{129}
     \subitem registered, \hyperpage{39}
     \subitem strict, \hyperpage{127}
@@ -404,51 +405,51 @@
 		\hyperpage{114}
   \item head code, \hyperpage{128}
   \item $\mathrm{HEAD\text{-}AR}$, \hyperpage{114}, \hyperpage{129}, 
-		\hyperpage{172}
-  \item Homebrew, \hyperpage{205}
+		\hyperpage{174}
+  \item Homebrew, \hyperpage{207}
   \item hypotheses (S1)--(S5), \hyperpage{164}
   \item $\mathrm{HYPS\text{-}IN}$, \hyperpage{137}
 
   \indexspace
 
-  \item \texttt{ie} (tactic), \hyperpage{226}
+  \item \texttt{ie} (tactic), \hyperpage{228}
   \item $\mathrm{IF}$
     \subitem not strict, \hyperpage{115}, \hyperpage{156}
   \item \texttt{if}
     \subitem binds no variable, \hyperpage{128}
   \item \texttt  {if-false} (kernel operation), \hyperpage{45}
-  \item \texttt{if-false} (tactic), \hyperpage{241}
+  \item \texttt{if-false} (tactic), \hyperpage{243}
   \item \texttt  {if-true} (kernel operation), \hyperpage{45}
-  \item \texttt{if-true} (tactic), \hyperpage{241}
+  \item \texttt{if-true} (tactic), \hyperpage{243}
   \item \texttt  {iff-elim} (kernel operation), \hyperpage{44}
   \item \texttt  {iff-intro} (kernel operation), \hyperpage{44}
-  \item \texttt{ii} (tactic), \hyperpage{223}
+  \item \texttt{ii} (tactic), \hyperpage{225}
   \item implementation languages, \hyperpage{16}
   \item \texttt  {implies-intro} (kernel operation), \hyperpage{44}
   \item impredicative, \hyperpage{123}
   \item indeterminate truth value, \hyperpage{13}
   \item indexing
-    \subitem 1-based, \hyperpage{37}, \hyperpage{200}
+    \subitem 1-based, \hyperpage{37}, \hyperpage{202}
   \item induction rule
     \subitem in K2, \hyperpage{137}
   \item \texttt  {ineq} (kernel operation), \hyperpage{46}
   \item \texttt{ineq}
     \subitem certificate, \hyperpage{69}
     \subitem uncertified atom dropped silently, \hyperpage{70}
-  \item \texttt{ineq} (tactic), \hyperpage{235}
+  \item \texttt{ineq} (tactic), \hyperpage{237}
   \item inference figure, \hyperpage{43}
     \subitem conclusion, \hyperpage{43}
     \subitem hypothesis, \hyperpage{43}
-  \item infix layer, \hyperpage{264}
+  \item infix layer, \hyperpage{266}
   \item infrastructure assumption, \hyperpage{168}
   \item inhabited class, \hyperpage{110}
-  \item \texttt{inst} (tactic), \hyperpage{223}
-  \item \texttt{inst+} (tactic), \hyperpage{224}
+  \item \texttt{inst} (tactic), \hyperpage{225}
+  \item \texttt{inst+} (tactic), \hyperpage{226}
   \item instance
     \subitem certified, \hyperpage{92, 93}
     \subitem of a schema, \hyperpage{127}
     \subitem of a structure, \hyperpage{85}, \hyperpage{92}
-  \item interactive short form, \hyperpage{219}
+  \item interactive short form, \hyperpage{221}
   \item internal layer, \hyperpage{21}, \hyperpage{23}
   \item $\mathrm{INTERSECTION}$
     \subitem at one argument, \hyperpage{156}
@@ -457,12 +458,12 @@
   \item \texttt  {intersection-intro} (kernel operation), 
 		\hyperpage{45}
   \item \texttt{iota-cr}, \hyperpage{136}
-  \item \texttt{iota-d} (tactic), \hyperpage{240}
+  \item \texttt{iota-d} (tactic), \hyperpage{242}
   \item \texttt  {iota-def} (kernel operation), \hyperpage{45}
   \item \texttt  {iota-in-elim} (kernel operation), \hyperpage{45}
   \item \texttt  {is-\textit  {name}}
     \subitem a name, not name-shaped, \hyperpage{88}
-  \item isometry, \hyperpage{180}
+  \item isometry, \hyperpage{182}
 
   \indexspace
 
@@ -475,25 +476,25 @@
   \item K2, \hyperpage{112}, \hyperpage{137}
     \subitem statement, \hyperpage{117}
   \item \texttt{K2-LEDGER.md}, \hyperpage{139}
-  \item K3, \hyperpage{112}, \hyperpage{172}
-  \item \texttt{keep} (tactic), \hyperpage{226}
+  \item K3, \hyperpage{112}, \hyperpage{173}
+  \item \texttt{keep} (tactic), \hyperpage{228}
   \item keep-going load, \hyperpage{121}
   \item kernel, \hyperpage{7}, \hyperpage{13}, \hyperpage{119}
   \item kernel entry point, \hyperpage{170}
   \item kernel hash, \hyperpage{74}, \hyperpage{169}
   \item kernel operation, \hyperpage{15}, \hyperpage{44}, 
 		\hyperpage{169}
-  \item kernel page, \hyperpage{281, 282}
-  \item kernel replay, \hyperpage{281, 282}
+  \item kernel page, \hyperpage{283, 284}
+  \item kernel replay, \hyperpage{283, 284}
   \item kernel rule, \hyperpage{110}
   \item \texttt{kernel-callers-audit}, \hyperpage{68}, \hyperpage{121}
   \item Kuratowski pair, \hyperpage{113}
 
   \indexspace
 
-  \item \texttt{lam-b} (tactic), \hyperpage{239}
-  \item \texttt{lam-b-h} (tactic), \hyperpage{239}
-  \item \texttt{lam-t} (tactic), \hyperpage{239}
+  \item \texttt{lam-b} (tactic), \hyperpage{241}
+  \item \texttt{lam-b-h} (tactic), \hyperpage{241}
+  \item \texttt{lam-t} (tactic), \hyperpage{241}
   \item \texttt  {lambda-beta} (kernel operation), \hyperpage{45}
   \item \texttt{lambda-beta-eq}, \hyperpage{117}, \hyperpage{135}
   \item \texttt  {lambda-beta-hyp} (kernel operation), \hyperpage{46}
@@ -503,17 +504,17 @@
     \subitem owed definedness, \hyperpage{143}
     \subitem soundness, \hyperpage{117}
   \item \texttt{lambdoid}, \hyperpage{36}
-  \item lane, \hyperpage{257}
-  \item language model, \hyperpage{281}
+  \item lane, \hyperpage{259}
+  \item language model, \hyperpage{283}
     \subitem authorship by, \hyperpage{11}
-    \subitem use of the PSS, \hyperpage{248}
+    \subitem use of the PSS, \hyperpage{250}
   \item lemma
-    \subitem reducing a theorem to, \hyperpage{248}
-  \item \texttt{len-r} (tactic), \hyperpage{231}
+    \subitem reducing a theorem to, \hyperpage{250}
+  \item \texttt{len-r} (tactic), \hyperpage{233}
   \item \texttt  {length-reduce} (kernel operation), \hyperpage{45}
   \item library, \hyperpage{15}
   \item licensed position, \hyperpage{57}
-  \item linear algebra (library area), \hyperpage{179}
+  \item linear algebra (library area), \hyperpage{181}
   \item link (of the chain to relative consistency)
     \subitem 1, admissibility (K2), \hyperpage{118}
     \subitem 2, faithfulness (K3), \hyperpage{118}
@@ -523,68 +524,68 @@
     \subitem 6, the META proofs, \hyperpage{119}
     \subitem 7, from a VNB theorem to a derivation, \hyperpage{119}
     \subitem numbers are not K numbers, \hyperpage{118}
-  \item Lipschitz map, \hyperpage{180}
+  \item Lipschitz map, \hyperpage{182}
   \item little theories, \hyperpage{13}
-  \item local context, \hyperpage{57}, \hyperpage{145}, \hyperpage{247}
+  \item local context, \hyperpage{57}, \hyperpage{145}, \hyperpage{249}
   \item locally closed, \hyperpage{128}
   \item locally nameless, \hyperpage{128}
   \item LUTINS, \hyperpage{70}
 
   \indexspace
 
-  \item \texttt{mac} (tactic), \hyperpage{226}
-  \item \texttt{mac-h} (tactic), \hyperpage{228}
-  \item \texttt{mac-h*} (tactic), \hyperpage{228}
-  \item macete, \hyperpage{18}, \hyperpage{57}, \hyperpage{246}
+  \item \texttt{mac} (tactic), \hyperpage{228}
+  \item \texttt{mac-h} (tactic), \hyperpage{230}
+  \item \texttt{mac-h*} (tactic), \hyperpage{230}
+  \item macete, \hyperpage{18}, \hyperpage{57}, \hyperpage{248}
     \subitem bound on instances, \hyperpage{154}
-    \subitem conditions silently dropped, \hyperpage{252}
-    \subitem not a logical inference, \hyperpage{253}
+    \subitem conditions silently dropped, \hyperpage{254}
+    \subitem not a logical inference, \hyperpage{255}
   \item \texttt  {macete} (kernel operation), \hyperpage{46}
   \item \texttt  {macete-hyp} (kernel operation), \hyperpage{46}
-  \item \texttt{macm} (tactic), \hyperpage{227}
-  \item \texttt{make check}, \hyperpage{207}
-  \item \texttt{make doctor}, \hyperpage{207}
-  \item \texttt{make exam}, \hyperpage{207}
-  \item \texttt{make setup}, \hyperpage{207}
+  \item \texttt{macm} (tactic), \hyperpage{229}
+  \item \texttt{make check}, \hyperpage{209}
+  \item \texttt{make doctor}, \hyperpage{209}
+  \item \texttt{make exam}, \hyperpage{209}
+  \item \texttt{make setup}, \hyperpage{209}
   \item $\mathrm{MAKE\text{-}SET}$
     \subitem total, empty off the lists, \hyperpage{156}
   \item manifest
-    \subitem of an accepted tree, \hyperpage{268}
+    \subitem of an accepted tree, \hyperpage{270}
     \subitem release, \hyperpage{77}
   \item matrix
-    \subitem multiplication total, \hyperpage{201}
-  \item measure theory (library area), \hyperpage{178}
+    \subitem multiplication total, \hyperpage{203}
+  \item measure theory (library area), \hyperpage{180}
   \item membership
     \subitem left argument a set, \hyperpage{30}
   \item META, \hyperpage{69}, \hyperpage{109}
     \subitem the claim, \hyperpage{117}
     \subitem theorems, \hyperpage{119}
       \subsubitem checked by the kernel they are about, \hyperpage{119}
-  \item metric spaces (library area), \hyperpage{178}
-  \item \texttt{minimize!} (tactic), \hyperpage{244}
-  \item missing hypothesis, \hyperpage{247}
+  \item metric spaces (library area), \hyperpage{180}
+  \item \texttt{minimize!} (tactic), \hyperpage{246}
+  \item missing hypothesis, \hyperpage{249}
   \item misspelled constant, \hyperpage{31}
   \item MIT License, \hyperpage{8}
   \item MIT Scheme, \hyperpage{16}
   \item MIT/GNU Scheme, \hyperpage{8}
-    \subitem installing, \hyperpage{205}
-    \subitem version required, \hyperpage{205}
+    \subitem installing, \hyperpage{207}
+    \subitem version required, \hyperpage{207}
   \item MK, \hyperxindexformat{\see{Morse-Kelley set theory}}{123}
   \item \texttt{modulo 0}, \hyperxindexformat{\see{bill, empty}}{19}
   \item morphism
     \subitem clause for each slot kind, \hyperpage{95}
   \item Morse-Kelley set theory, \hyperpage{123}
-  \item \texttt{mp} (tactic), \hyperpage{224}
+  \item \texttt{mp} (tactic), \hyperpage{226}
 
   \indexspace
 
-  \item n-ary constructor, \hyperpage{16}, \hyperpage{218}
+  \item n-ary constructor, \hyperpage{16}, \hyperpage{220}
   \item naive set theory, \hyperpage{11}
   \item NBG, \hyperpage{109}, \hyperpage{123}
     \subitem conservative over ZFC, \hyperpage{110}
   \item \texttt{*nbg-induction-fatal?*}, \hyperpage{126}
   \item $\mathrm{NBG\text{-}OK}$, \hyperpage{131}, \hyperpage{157}
-  \item \texttt{ni} (tactic), \hyperpage{223}
+  \item \texttt{ni} (tactic), \hyperpage{225}
   \item \texttt  {nn-induction} (kernel operation), \hyperpage{45}
   \item \texttt{nn-not-a-list}, \hyperpage{116}, \hyperpage{163}
   \item no-row clause, \hyperpage{148}
@@ -593,10 +594,10 @@
   \item \texttt  {not-elim} (kernel operation), \hyperpage{44}
   \item \texttt  {not-intro} (kernel operation), \hyperpage{44}
   \item notation
-    \subitem reading, \hyperpage{263}
-    \subitem structural part, \hyperpage{263}
-    \subitem template, \hyperpage{264}
-  \item \texttt{nth-r} (tactic), \hyperpage{231}
+    \subitem reading, \hyperpage{265}
+    \subitem structural part, \hyperpage{265}
+    \subitem template, \hyperpage{266}
+  \item \texttt{nth-r} (tactic), \hyperpage{233}
   \item \texttt  {nth-reduce} (kernel operation), \hyperpage{45}
   \item nullary head, \hyperpage{114}, \hyperpage{156}, \hyperpage{162}
     \subitem refused in VNB syntax, \hyperpage{31}, \hyperpage{114}
@@ -607,13 +608,13 @@
   \item obligation
     \subitem beta-reduction, \hyperpage{56}
     \subitem category laws, \hyperpage{14}, \hyperpage{96}
-  \item \texttt{obtain} (tactic), \hyperpage{244}
-  \item \texttt{oi-l} (tactic), \hyperpage{222}
-  \item \texttt{oi-r} (tactic), \hyperpage{222}
-  \item open case, \hyperpage{117}, \hyperpage{172}
+  \item \texttt{obtain} (tactic), \hyperpage{246}
+  \item \texttt{oi-l} (tactic), \hyperpage{224}
+  \item \texttt{oi-r} (tactic), \hyperpage{224}
+  \item open case, \hyperpage{117}, \hyperpage{173}
   \item open clause, \hyperpage{148}
   \item opening (a body), \hyperpage{128}
-  \item operator algebras (library area), \hyperpage{178}
+  \item operator algebras (library area), \hyperpage{180}
   \item \texttt  {or-elim} (kernel operation), \hyperpage{44}
   \item \texttt  {or-intro-left} (kernel operation), \hyperpage{44}
   \item \texttt  {or-intro-right} (kernel operation), \hyperpage{44}
@@ -625,72 +626,72 @@
   \item ordinal recursion
     \subitem base, successor and limit cases, \hyperpage{82}
   \item ordinary load, \hyperpage{121}
-  \item \texttt{orelse} (tactic), \hyperpage{243}
+  \item \texttt{orelse} (tactic), \hyperpage{245}
   \item owed premise, \hyperpage{57}, \hyperpage{118}, \hyperpage{143}
 
   \indexspace
 
-  \item $p$-adic numbers (library area), \hyperpage{179}
+  \item $p$-adic numbers (library area), \hyperpage{181}
   \item partial application, \hyperpage{13}
   \item pattern
-    \subitem blank, \hyperpage{262}
-  \item \texttt{pbc} (tactic), \hyperpage{222}
+    \subitem blank, \hyperpage{264}
+  \item \texttt{pbc} (tactic), \hyperpage{224}
   \item \texttt{pi-{}-defined?}, \hyperpage{110}
   \item position, \hyperpage{144}
   \item \texttt{power}
     \subitem unary and binary, \hyperpage{34}, \hyperpage{129}, 
-		\hyperpage{213}
-  \item \texttt{preamble} (tactic), \hyperpage{243}
+		\hyperpage{215}
+  \item \texttt{preamble} (tactic), \hyperpage{245}
   \item predicate atom
     \subitem read as a relation on classes, \hyperpage{115}
-  \item predicative, \hyperpage{123}, \hyperpage{125}, \hyperpage{127}
-  \item \texttt{prep} (tactic), \hyperpage{230}
+  \item predicative, \hyperpage{123}, \hyperpage{126, 127}
+  \item \texttt{prep} (tactic), \hyperpage{232}
   \item primitive constant, \hyperpage{12}
   \item primitive constructor, \hyperpage{12}
   \item primitive inference kernel, 
-		\hyperxindexformat{\see{kernel}}{317}
-  \item primitive operator symbol, \hyperpage{182}
-    \subitem function typing unsound, \hyperpage{184}
+		\hyperxindexformat{\see{kernel}}{319}
+  \item primitive operator symbol, \hyperpage{184}
+    \subitem function typing unsound, \hyperpage{186}
   \item primitive shelf, \hyperpage{121}
   \item proof
     \subitem complete, \hyperpage{43}
-  \item proof script, \hyperpage{281}
-    \subitem is the transcript, \hyperpage{219}
-  \item proof state, \hyperpage{43}, \hyperpage{215}
-    \subitem focus, \hyperpage{43}, \hyperpage{215}
+  \item proof script, \hyperpage{283}
+    \subitem is the transcript, \hyperpage{221}
+  \item proof state, \hyperpage{43}, \hyperpage{217}
+    \subitem focus, \hyperpage{43}, \hyperpage{217}
     \subitem root, \hyperpage{43}
   \item Proof Support Set (PSS), \hyperpage{17}
-    \subitem false member, \hyperpage{247}
-    \subitem three uses, \hyperpage{247}
-    \subitem use of, \hyperpage{247}
+    \subitem false member, \hyperpage{249}
+    \subitem three uses, \hyperpage{249}
+    \subitem use of, \hyperpage{249}
   \item \texttt  {proof-by-contradiction} (kernel operation), 
 		\hyperpage{44}
   \item \texttt{proof-cycle-check}, \hyperpage{20}, \hyperpage{122}
-  \item \texttt{PROOF-DEBT.md}, \hyperpage{248}
+  \item \texttt{PROOF-DEBT.md}, \hyperpage{250}
   \item \texttt{proof-rules}, \hyperpage{74}
-  \item \texttt{prop} (tactic), \hyperpage{231}
+  \item \texttt{prop} (tactic), \hyperpage{233}
   \item proper class, \hyperpage{26}, \hyperpage{113}
   \item properties (of a structure), \hyperpage{86}, \hyperpage{88}
   \item provenance, \hyperpage{73}
     \subitem of a copy, \hyperpage{12}
   \item PS exclusions, \hyperpage{147}
-  \item PSS, \hyperxindexformat{\see{Proof Support Set (PSS)}}{317}
-  \item \texttt{PSS.md}, \hyperpage{247}
+  \item PSS, \hyperxindexformat{\see{Proof Support Set (PSS)}}{319}
+  \item \texttt{PSS.md}, \hyperpage{249}
 
   \indexspace
 
-  \item \texttt{qed} (tactic), \hyperpage{221}
-  \item \texttt{qrfl} (tactic), \hyperpage{231}
+  \item \texttt{qed} (tactic), \hyperpage{223}
+  \item \texttt{qrfl} (tactic), \hyperpage{233}
   \item quantifier
     \subitem range over all classes, \hyperpage{22}
   \item quasi-constructor, \hyperpage{24}
   \item quasi-equality, \hyperpage{24}, \hyperpage{117}, 
 		\hyperpage{127}
     \subitem says nothing about definedness, \hyperpage{25}
-  \item quasi-equation, \hyperxindexformat{\see{quasi-equality}}{317}
+  \item quasi-equation, \hyperxindexformat{\see{quasi-equality}}{319}
     \subitem in the core, \hyperpage{136}
   \item \texttt  {quasi-reflexivity} (kernel operation), \hyperpage{45}
-  \item \texttt{quietly} (tactic), \hyperpage{243}
+  \item \texttt{quietly} (tactic), \hyperpage{245}
 
   \indexspace
 
@@ -709,7 +710,7 @@
     \subitem $\mathrm{succ}$, $\mathrm{succ\_ORD}$, \hyperpage{114}
     \subitem $\mathrm{UNION}$, $\mathrm{INTERSECTION}$, $\mathrm{CARTESIAN}$, $\mathrm{TUPLES}$, $\mathrm{FUN}$, 
 		\hyperpage{114}
-  \item real analysis (library area), \hyperpage{177}
+  \item real analysis (library area), \hyperpage{179}
   \item recursion
     \subitem predecessor form, \hyperpage{81}
   \item redex, \hyperpage{56}
@@ -728,116 +729,116 @@
   \item $\mathrm{REL\text{-}THEOREM\text{-}ASSUMPTION\text{-}K}$, 
 		\hyperpage{142}
   \item relative consistency, \hyperpage{118, 119}
-  \item \texttt{repeat} (tactic), \hyperpage{243}
-  \item \texttt{replay-proof} (tactic), \hyperpage{221}
+  \item \texttt{repeat} (tactic), \hyperpage{245}
+  \item \texttt{replay-proof} (tactic), \hyperpage{223}
   \item reserved name, \hyperpage{85}
   \item restriction, \hyperpage{33}
   \item rewrite tuple, \hyperpage{146}
   \item $\mathrm{REWRS}(J)$, \hyperpage{146}
-  \item \texttt{rfl} (tactic), \hyperpage{231}
+  \item \texttt{rfl} (tactic), \hyperpage{233}
   \item \texttt  {ring-simplify} (kernel operation), \hyperpage{46}
   \item row (of $\mathrm{DEF\text{-}RULE}$), \hyperpage{118}, 
 		\hyperpage{137}
   \item \texttt{rs}
-    \subitem goal forms, \hyperpage{216}
-  \item \texttt{rs} (tactic), \hyperpage{232}
+    \subitem goal forms, \hyperpage{218}
+  \item \texttt{rs} (tactic), \hyperpage{234}
   \item rule name, \hyperpage{119}
 
   \indexspace
 
   \item S-expression syntax, \hyperpage{22}
-  \item \texttt{save-proof} (tactic), \hyperpage{221}
+  \item \texttt{save-proof} (tactic), \hyperpage{223}
   \item schema, \hyperpage{127}
   \item schema variable
-    \subitem undetermined, \hyperpage{220}
-  \item Schr\"oder-Bernstein theorem, \hyperpage{192}
-  \item \texttt{scout} (tactic), \hyperpage{228}
-  \item \texttt{scout-run} (tactic), \hyperpage{229}
-  \item \texttt{scout-show} (tactic), \hyperpage{229}
+    \subitem undetermined, \hyperpage{222}
+  \item Schr\"oder-Bernstein theorem, \hyperpage{194}
+  \item \texttt{scout} (tactic), \hyperpage{230}
+  \item \texttt{scout-run} (tactic), \hyperpage{231}
+  \item \texttt{scout-show} (tactic), \hyperpage{231}
   \item selector
-    \subitem plural, \hyperpage{261}
+    \subitem plural, \hyperpage{263}
   \item self-verification, \hyperpage{12}, \hyperpage{69}, 
 		\hyperpage{109}
-  \item \texttt{sep-me} (tactic), \hyperpage{240}
+  \item \texttt{sep-me} (tactic), \hyperpage{242}
   \item \texttt  {sep-mem-elim} (kernel operation), \hyperpage{45}
   \item \texttt  {sep-mem-intro} (kernel operation), \hyperpage{45}
-  \item \texttt{sep-mi} (tactic), \hyperpage{239}
-  \item \texttt{sep-set} (tactic), \hyperpage{239}
+  \item \texttt{sep-mi} (tactic), \hyperpage{241}
+  \item \texttt{sep-set} (tactic), \hyperpage{241}
   \item \texttt  {sep-sethood} (kernel operation), \hyperpage{45}
   \item sequent, \hyperpage{43}, \hyperpage{110}, \hyperpage{130}
     \subitem assertion, \hyperpage{43}
     \subitem assumption, \hyperpage{43}
   \item set, \hyperpage{7}, \hyperpage{26}, \hyperpage{113}
   \item \texttt{set}, \hyperpage{30}
-  \item set theory (library area), \hyperpage{177}
+  \item set theory (library area), \hyperpage{179}
   \item set-function, \hyperpage{35}
   \item sethood, \hyperpage{31}
     \subitem counterexamples to the converses, \hyperpage{115}
   \item sethood-closure condition, \hyperpage{31}
   \item shape, \hyperpage{83}, \hyperpage{86}, \hyperpage{88}
-  \item \texttt{show} (tactic), \hyperpage{242}
-  \item \texttt{show-graph} (tactic), \hyperpage{242}
+  \item \texttt{show} (tactic), \hyperpage{244}
+  \item \texttt{show-graph} (tactic), \hyperpage{244}
   \item side data, \hyperpage{120}
   \item $\Sigma_1$-soundness, \hyperpage{119}
   \item signature declaration, \hyperpage{26}
   \item signed release, \hyperpage{77}
   \item signed tree, \hyperpage{12}, \hyperpage{75}
-  \item \texttt{simp} (tactic), \hyperpage{232}
+  \item \texttt{simp} (tactic), \hyperpage{234}
   \item sliced exam, \hyperpage{123}
   \item slot
     \subitem family, \hyperpage{14}
     \subitem function on a family, \hyperpage{14}
     \subitem numbering, \hyperpage{83}
     \subitem relation, \hyperpage{14}
-  \item \texttt{slot} (tactic), \hyperpage{227}
-  \item \texttt{slot-h} (tactic), \hyperpage{227}
-  \item slow file, \hyperpage{267}
+  \item \texttt{slot} (tactic), \hyperpage{229}
+  \item \texttt{slot-h} (tactic), \hyperpage{229}
+  \item slow file, \hyperpage{269}
   \item \texttt  {sos} (kernel operation), \hyperpage{46}
   \item \texttt{sos}
     \subitem certificate, \hyperpage{70}
-  \item \texttt{sos} (tactic), \hyperpage{236}
+  \item \texttt{sos} (tactic), \hyperpage{238}
   \item sound rule, \hyperpage{157, 158}
   \item soundness
     \subitem versus consistency, \hyperpage{109}, \hyperpage{119}, 
 		\hyperpage{167}
-  \item \texttt{sp} (tactic), \hyperpage{221}
+  \item \texttt{sp} (tactic), \hyperpage{223}
   \item species, \hyperpage{85}, \hyperpage{92}
     \subitem not a registered constant, \hyperpage{154}
     \subitem shares the structure's name, \hyperpage{85}
   \item stamp
-    \subitem definitional, \hyperpage{95}, \hyperpage{250}
-  \item strand spaces (library area), \hyperpage{179}
+    \subitem definitional, \hyperpage{95}, \hyperpage{252}
+  \item strand spaces (library area), \hyperpage{181}
   \item strict equality, \hyperpage{24}
     \subitem of an undefined term with itself, \hyperpage{24}
   \item strictness walk, \hyperpage{152}
   \item string syntax, \hyperpage{21}
   \item structure, \hyperpage{13}
     \subitem name, \hyperpage{85}
-  \item \texttt{subst} (tactic), \hyperpage{230}
+  \item \texttt{subst} (tactic), \hyperpage{232}
   \item substitution lemma, \hyperpage{116}, \hyperpage{157}
     \subitem for the elimination map $E$, \hyperpage{152}
   \item substructure
     \subitem theorems not transported, \hyperpage{93}
   \item $\mathrm{succ}$
     \subitem at a proper class, \hyperpage{115}
-  \item \texttt{supply} (tactic), \hyperpage{235}
-  \item \texttt{support}, \hyperpage{247}
-  \item surface string, \hyperpage{219}
-  \item surface structure, \hyperpage{262}
+  \item \texttt{supply} (tactic), \hyperpage{237}
+  \item \texttt{support}, \hyperpage{249}
+  \item surface string, \hyperpage{221}
+  \item surface structure, \hyperpage{264}
 
   \indexspace
 
-  \item \texttt{ta} (tactic), \hyperpage{238}
-  \item tabulation bridge, \hyperpage{199}
+  \item \texttt{ta} (tactic), \hyperpage{240}
+  \item tabulation bridge, \hyperpage{201}
   \item tactic, \hyperpage{46}
-    \subitem trust kind, \hyperpage{220}
+    \subitem trust kind, \hyperpage{222}
   \item tampering, \hyperpage{171}
   \item Tarski-Grothendieck set theory, \hyperpage{125}
   \item \texttt{tbind-cr}, \hyperpage{117}, \hyperpage{136}
-  \item \texttt{te} (tactic), \hyperpage{225}
+  \item \texttt{te} (tactic), \hyperpage{227}
   \item term constructor, \hyperpage{34}
   \item test suite
-    \subitem running, \hyperpage{207}
+    \subitem running, \hyperpage{209}
   \item TG, 
 		\hyperxindexformat{\see{Tarski-Grothendieck set theory}}{125}
   \item theorem, \hyperpage{17}
@@ -850,15 +851,15 @@
     \subitem as a structure declaration, \hyperpage{14}
   \item theory $T$, \hyperpage{130}
   \item threat model, \hyperpage{168}
-  \item \texttt{ti} (tactic), \hyperpage{222}
-  \item top-down proof, \hyperpage{248}
-  \item \texttt{topic!}, \hyperpage{247}
-  \item topological groups (library area), \hyperpage{177}
+  \item \texttt{ti} (tactic), \hyperpage{224}
+  \item top-down proof, \hyperpage{250}
+  \item \texttt{topic!}, \hyperpage{249}
+  \item topological groups (library area), \hyperpage{179}
   \item totality, \hyperpage{31}
   \item transcription, \hyperpage{111}
   \item transfinite induction
-    \subitem complete form, \hyperpage{187}
-    \subitem three cases, \hyperpage{187}
+    \subitem complete form, \hyperpage{189}
+    \subitem three cases, \hyperpage{189}
   \item \texttt  {transfinite-induction} (kernel operation), 
 		\hyperpage{45}
   \item \texttt  {transfinite-induction-3cases} (kernel operation), 
@@ -876,17 +877,17 @@
   \item \texttt  {tuples-intro} (kernel operation), \hyperpage{45}
   \item \texttt{tuples-intro}
     \subitem owed definedness, \hyperpage{143}
-  \item \texttt{type-term} (tactic), \hyperpage{233}
+  \item \texttt{type-term} (tactic), \hyperpage{235}
 
   \indexspace
 
-  \item \texttt{ue} (tactic), \hyperpage{226}
-  \item \texttt{ui} (tactic), \hyperpage{223}
-  \item undefined term, \hyperxindexformat{\see{denote}}{317}
-  \item underdetermined term, \hyperpage{24}, \hyperpage{182}
-  \item \texttt{undo} (tactic), \hyperpage{242}
+  \item \texttt{ue} (tactic), \hyperpage{228}
+  \item \texttt{ui} (tactic), \hyperpage{225}
+  \item undefined term, \hyperxindexformat{\see{denote}}{319}
+  \item underdetermined term, \hyperpage{24}, \hyperpage{184}
+  \item \texttt{undo} (tactic), \hyperpage{244}
   \item unfold (of a functoid), \hyperpage{152}
-  \item uniformly continuous map, \hyperpage{180}
+  \item uniformly continuous map, \hyperpage{182}
   \item $\mathrm{UNION}$
     \subitem at no argument and at one, \hyperpage{156}
   \item \texttt  {union-elim} (kernel operation), \hyperpage{45}
@@ -898,7 +899,7 @@
     \subitem false instance without the premise, \hyperpage{136}
   \item universe (Grothendieck), \hyperpage{125}
   \item untrusted code, \hyperpage{169}
-  \item updating VNB, \hyperpage{208}
+  \item updating VNB, \hyperpage{210}
 
   \indexspace
 
@@ -913,33 +914,33 @@
     \subitem same-shape inclusions are not views, \hyperpage{105}
     \subitem slot map, \hyperpage{104}
   \item view clause, \hyperpage{152}
-  \item \texttt{vlet} (tactic), \hyperpage{245}
+  \item \texttt{vlet} (tactic), \hyperpage{247}
   \item VNB menu
-    \subitem Browse Library, \hyperpage{209}
-    \subitem Browser Home, \hyperpage{209}
-    \subitem Build Structure, \hyperpage{209}
-    \subitem Calculator, \hyperpage{209}
-    \subitem Definitions, \hyperpage{209}
-    \subitem Describe Structure, \hyperpage{209}
-    \subitem Display, \hyperpage{210}
-      \subsubitem Reset to Defaults, \hyperpage{210}
-    \subitem Examples, \hyperpage{209}
-    \subitem Find Theorem, \hyperpage{209}
-    \subitem Fingerprint Index, \hyperpage{209}
-    \subitem Library (HTML), \hyperpage{209}
-    \subitem Load Proof Drive, \hyperpage{209}
-    \subitem Notes, \hyperpage{209}
-    \subitem Proof as PDF, \hyperpage{209}
-    \subitem Quit, \hyperpage{209}
-    \subitem Save Session, \hyperpage{209}
-    \subitem Scratch Workspace, \hyperpage{209}
-    \subitem Show PSS, \hyperpage{209}, \hyperpage{247}
-    \subitem Show Scratch Pad (advanced), \hyperpage{210}
-    \subitem Show Theorems, \hyperpage{209}
-    \subitem Start Proof, \hyperpage{209}
-    \subitem Structure Graph, \hyperpage{209}
-    \subitem Structure Manual, \hyperpage{209}
-    \subitem What Is\ldots?, \hyperpage{209}
+    \subitem Browse Library, \hyperpage{211}
+    \subitem Browser Home, \hyperpage{211}
+    \subitem Build Structure, \hyperpage{211}
+    \subitem Calculator, \hyperpage{211}
+    \subitem Definitions, \hyperpage{211}
+    \subitem Describe Structure, \hyperpage{211}
+    \subitem Display, \hyperpage{212}
+      \subsubitem Reset to Defaults, \hyperpage{212}
+    \subitem Examples, \hyperpage{211}
+    \subitem Find Theorem, \hyperpage{211}
+    \subitem Fingerprint Index, \hyperpage{211}
+    \subitem Library (HTML), \hyperpage{211}
+    \subitem Load Proof Drive, \hyperpage{211}
+    \subitem Notes, \hyperpage{211}
+    \subitem Proof as PDF, \hyperpage{211}
+    \subitem Quit, \hyperpage{211}
+    \subitem Save Session, \hyperpage{211}
+    \subitem Scratch Workspace, \hyperpage{211}
+    \subitem Show PSS, \hyperpage{211}, \hyperpage{249}
+    \subitem Show Scratch Pad (advanced), \hyperpage{212}
+    \subitem Show Theorems, \hyperpage{211}
+    \subitem Start Proof, \hyperpage{211}
+    \subitem Structure Graph, \hyperpage{211}
+    \subitem Structure Manual, \hyperpage{211}
+    \subitem What Is\ldots?, \hyperpage{211}
   \item \emph{VNB Proof Checker: Glossary}, \hyperpage{8}
   \item \texttt{vnb-lambda}
     \subitem versus \texttt{lambdoid}, \hyperpage{35}
@@ -953,24 +954,24 @@
   \item $W$-least member, \hyperpage{113}
   \item walk (of a rewriting checker), \hyperpage{144}
   \item warrant, \hyperpage{19}, \hyperpage{71}
-    \subitem attaching, \hyperpage{247}
-  \item \texttt{wbc} (tactic), \hyperpage{238}
+    \subitem attaching, \hyperpage{249}
+  \item \texttt{wbc} (tactic), \hyperpage{240}
   \item \texttt  {weakening} (kernel operation), \hyperpage{44}
-  \item wff, \hyperpage{263}
+  \item wff, \hyperpage{265}
   \item wff check
-    \subitem arity and bound-variable shape, \hyperpage{213}
-    \subitem bare symbol in a wff position, \hyperpage{213}
-    \subitem bound and free use of one name, \hyperpage{213}
-    \subitem free-symbol role conflict, \hyperpage{213}
-    \subitem number in a wff position, \hyperpage{212}
-    \subitem term-forming head in a wff position, \hyperpage{213}
-    \subitem wff-forming head in a term position, \hyperpage{213}
-    \subitem wff-position binder, \hyperpage{213}
-  \item \texttt{wk} (tactic), \hyperpage{226}
+    \subitem arity and bound-variable shape, \hyperpage{215}
+    \subitem bare symbol in a wff position, \hyperpage{215}
+    \subitem bound and free use of one name, \hyperpage{215}
+    \subitem free-symbol role conflict, \hyperpage{215}
+    \subitem number in a wff position, \hyperpage{214}
+    \subitem term-forming head in a wff position, \hyperpage{215}
+    \subitem wff-forming head in a term position, \hyperpage{215}
+    \subitem wff-position binder, \hyperpage{215}
+  \item \texttt{wk} (tactic), \hyperpage{228}
 
   \indexspace
 
-  \item \texttt{zero-it} (tactic), \hyperpage{234}
+  \item \texttt{zero-it} (tactic), \hyperpage{236}
   \item ZF, \hyperpage{123}
 
 \end{theindex}

@@ -10375,3 +10375,23 @@
   (alternate-names "the solution of the heat equation lies in dom A^k for t > 0, smoothly")
   (lookup-keys "heat equation" "smoothing" "domain of powers" "C-infinity")
   (by claude))
+(theorem heat-smooth-representative
+  (type "proposition")
+  (alternate-names "the heat flow of an elliptic operator has smooth representatives for t > 0")
+  (lookup-keys "heat equation" "elliptic regularity" "smoothing" "self-adjoint extension")
+  (by claude))
+(theorem self-adjoint-extension-chain-smooth
+  (type "lemma")
+  (alternate-names "a chain of a positive self-adjoint extension of an elliptic operator is smooth")
+  (lookup-keys "elliptic regularity" "self-adjoint extension" "Sobolev space")
+  (by claude))
+(theorem l2-omega-local-closed-graph-bound
+  (type "lemma")
+  (alternate-names "local Sobolev bound by the closed graph theorem")
+  (lookup-keys "closed graph theorem" "Sobolev space" "local estimate")
+  (by claude))
+(theorem heat-exp-local-ck-bound-rep
+  (type "proposition")
+  (alternate-names "local C^m estimate for the heat flow of an elliptic operator")
+  (lookup-keys "heat equation" "local estimate" "Sobolev embedding" "closed graph theorem")
+  (by claude))

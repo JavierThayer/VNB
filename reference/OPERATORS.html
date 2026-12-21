@@ -2032,7 +2032,7 @@
 <pre>hd-res(mch_) := if(mch_ &lt;= 10, 2, 1)</pre>
 <h4 id="OPERATORS__heat-exp-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-heat-exp"><code>heat-exp</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  exp(-hst_ A) hsu0_, the value at hst_ of the solution of u&#x27; = -A u with u(0) = hsu0_, A with graph hsg_ in hsv_</p>
-<pre>heat-exp(hsv_, hsg_, hst_, hsu0_) := iota(hsx_, forsome([hsw_], is-heat-solution(hsv_, hsg_, hsu0_, hsw_) and hsw_(hst_) = hsx_))</pre>
+<pre>heat-exp(hsv_, hsg_, hst_, hsu0_) := iota(hsx_, hsx_ in vec(hsv_) and forsome([hsw_ in fun(rr, vec(hsv_))], is-heat-solution(hsv_, hsg_, hsu0_, hsw_) and hsw_(hst_) = hsx_))</pre>
 <h4 id="OPERATORS__hilbert-completion-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-hilbert-completion"><code>hilbert-completion</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the Hilbert completion of the inner product space (md, fq)</p>
 <pre>hilbert-completion(md, fq) := form-quotient(cseq-module(md, fq), limit-form(md, fq))</pre>

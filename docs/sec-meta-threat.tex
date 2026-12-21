@@ -1,8 +1,10 @@
 %% sec-meta-threat.tex -- the threat model (section of ch-meta-limits.tex).  Wired 2026-12-20
 %% from scratchpad/threat-1220/threat-model-draft.tex (v2, read and approved by the user).
-%% To change when GUARD-1220 is installed: the refusal sentence of sec:meta-threat-replay, and two
-%% rows of tab:threat-safeguards (the replay gate, the binding snapshot); VNB_NO_RULE_CHECK leaves
-%% sec:meta-threat-open.
+%% GUARD-1220 (installed 2026-12-21, first exam passed 2026-12-21 14:54Z): the refusal sentence of
+%% sec:meta-threat-replay now says the exam fails; tab:threat-safeguards has rows for the replay
+%% gate, the binding snapshot (kernel-snapshot.scm) and VNB_NO_RULE_CHECK in an exam load;
+%% VNB_NO_RULE_CHECK left sec:meta-threat-open, and its item 1 was narrowed to what the snapshot
+%% misses.  Pre-GUARD text: scratchpad/threat-1221/sec-meta-threat.tex.
 
 \section{The threat model}\label{sec:meta-threat}\index{threat model}
 
@@ -66,7 +68,8 @@ so the kernel hash changes and no existing certificate matches.
 Everything else is \emph{untrusted}\index{untrusted code}: the library
 (\texttt{structure-library}, \texttt{theorem-library}), the proof
 scripts, the tactics and the driver kit, the certificate loader, the
-bill ledger, the core capture and the core replayer.  A defect in most
+bill ledger, the core capture, the core replayer and the binding
+snapshot.  A defect in most
 untrusted code costs time, not truth: the worst it can do, while it
 leaves the trusted code alone, is to fail to find a proof or to offer a
 step that the checker refuses.
@@ -195,7 +198,9 @@ kernel hash of the image.  The \emph{kernel bill} is computed from the
 citations of the replayed inferences and compared with the bill of the
 ledger; both are computed in the same image.
 
-A refusal is listed in the exam report and does not fail the exam.
+The exam fails when the replay refuses a page or raises an error on
+one, when a proof's page cannot be written or is not replayed, or when a
+kernel bill or a list of kernel oracles differs from the ledger's.
 Theorems installed from certificates of a carried file, and theorems
 with no \texttt{sp}/\texttt{qed} proof (companions, view
 specializations), are not replayed.
@@ -249,6 +254,38 @@ A name bound to a procedure rebound to something that is not a
 procedure.
 & \texttt{clobber-guard} stops the load.
 & A procedure replaced by another procedure.\\[4pt]
+A kernel procedure or kernel table replaced by another value, by any
+file that loads after the kernel file that defines it.
+& The \emph{binding snapshot}\index{binding snapshot}
+(\texttt{kernel-snapshot}) records, after each kernel file loads, the
+value of every procedure and table the file defines at top level.  After
+every later file, before every core replay and at the end of the load,
+it compares each recorded name's binding with the recorded value.  A
+name bound to anything else stops the load, unless the rebinding is on
+its closed list of sanctioned ones (the definition commands, the hooks
+the kernel offers, the wrappers of the core capture).
+& A write into a table that leaves the table in place; a name rebound
+and restored between two comparisons; the values it does not record
+(numbers, booleans, lists, strings, and the names a kernel file
+assigns itself);
+a change of the snapshot itself, which lives in the image it
+watches.\\[4pt]
+A proof whose graph was completed by something other than its recorded
+calls to the kernel entry points.
+& The core replay (Section~\ref{sec:meta-threat-replay}) makes the
+recorded calls again on a new proof; a refusal fails the exam.
+& A change of a kernel procedure or table in the image: the proof and
+its replay run in the same image.  The theorems the replay does not
+cover: those of a carried file and those with no
+\texttt{sp}/\texttt{qed} proof.\\[4pt]
+Inference checking switched off, by \texttt{VNB\_NO\_RULE\_CHECK} or by
+code that changes the checking switch.
+& In every load of the exam, and in any load that runs the core replay,
+\texttt{VNB\_NO\_RULE\_CHECK} stops the load, and so does the checking
+switch found off at the end of the load.
+& The switch turned off and on again during the load.  A load that is
+not part of the exam and does not run the core replay only reports
+\texttt{inference checking: OFF}.\\[4pt]
 A call of \texttt{dg-apply-rule!} from a file outside the eight that
 may call it.
 & \texttt{kernel-callers-audit} reads the source of every loaded file
@@ -275,18 +312,17 @@ again in the exam.
 
 Against the following kinds of tampering no safeguard stands today:
 \begin{enumerate}
-\item a change of a kernel procedure or table by a file outside the two
-  library directories: the tactics, the driver kit, the files of the
+\item a write into a kernel table, or a kernel name rebound and restored
+  between two comparisons of the binding snapshot, by a file outside the
+  two library directories: the tactics, the driver kit, the files of the
   engine that are not trusted;
 \item a change of a kernel table through an alias or an environment
   lookup;
 \item a compiled file whose code differs from its source;
 \item a change in a file the trusted code calls but the hash does not
   cover;
-\item a change of the replay's own counters or report;
-\item a load with inference checking switched off by
-  \texttt{VNB\_NO\_RULE\_CHECK}, which is reported and does not stop the
-  load.
+\item a change of the replay's own counters or report, or of the binding
+  snapshot's own records.
 \end{enumerate}
 These fall under the assumptions of
 Section~\ref{sec:meta-threat-assumed}.

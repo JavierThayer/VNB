@@ -154,7 +154,7 @@ else: print('Every proof file ran in this exam.')
 print()
 PY
     if [ -n "$CORE" ]; then
-      echo "Core replay (warn-only; merged core-pages/SUMMARY.txt):"
+      echo "Core replay (a gate since 2026-12-20: a refusal fails the exam; merged core-pages/SUMMARY.txt):"
       echo "$CORE" | grep -E '^;; (core-replay|kernel-bill|kernel-oracles):|^;;   (core-replay refused|core-replay raised|kernel-bill differs|kernel-oracles differ):' | head -60 | sed 's/^/  /'; echo
     fi
     echo "This run's log ($LOG):"; tail -n +"$((LOG0 + 1))" "$LOG" 2>/dev/null | sed 's/^/  /'
@@ -411,9 +411,12 @@ done
 for k in $(seq 1 $N); do
   if [ "${DONE[$k]}" != 0 ] || ! echo "${ROW[$k]}" | grep -q '"band_replaced":true'; then
     w=${W[$((k-1))]}
-    say "FAIL: slice $k/$N on $w did not complete (status ${DONE[$k]})"
-    capataz cat "$w" "/home/ubuntu/.capataz/jobs/${JOBS[$k]}/stderr" --user ubuntu 2>&1 | tail -10 | sed 's/^/  job stderr: /' >> "$LOG"
-    record failed "slice $k/$N"; exit 1
+    jerr=$(capataz cat "$w" "/home/ubuntu/.capataz/jobs/${JOBS[$k]}/stderr" --user ubuntu 2>&1 | tail -10)
+    # a gate that stopped the slice (core replay, inference checking) names itself on a ;VNB FATAL line
+    fatal=$(echo "$jerr" | grep -m1 '^;VNB FATAL' | sed 's/^;VNB FATAL //')
+    say "FAIL: slice $k/$N on $w did not complete (status ${DONE[$k]})${fatal:+: $fatal}"
+    echo "$jerr" | sed 's/^/  job stderr: /' >> "$LOG"
+    record failed "slice $k/$N${fatal:+: $fatal}"; exit 1
   fi
 done
 say "all $N slices passed: longest $WALL s, sum $SUMW s"
@@ -450,6 +453,34 @@ if ! python3 "$PROVER/exam-slice-merge.py" "${CARRYARGS[@]}" --dest "$DEST" --re
 fi
 sed 's/^/    /' "$RUN/merge.out" | tee -a "$LOG"
 CORE=$(cat "$DEST/core-pages/SUMMARY.txt" 2>/dev/null)
+# THE CORE-REPLAY GATE, merged (GUARD-1220, the user's decision 2026-12-20).  Each slice
+# already stops on its own refusals (core-replay-gate!, core-capture.scm); this reads the
+# merged summary and fails the night on any refusal, raise, unreplayed page or kernel-bill
+# / oracle difference, or when the replay line is missing although the replay was on.
+if [ "$NOCORE" = 0 ]; then
+  cgate=$(echo "$CORE" | python3 -c '
+import re, sys
+t = sys.stdin.read(); bad = []
+m = re.search(r"^;; core-replay: core-replayed (\d+) of (\d+) \((\d+) refused, (\d+) raised", t, re.M)
+if not m: bad.append("no core-replay line in the merged summary")
+else:
+    r, n, ref, rai = map(int, m.groups())
+    if ref: bad.append("%d page(s) refused" % ref)
+    if rai: bad.append("%d page(s) raised" % rai)
+    if r != n: bad.append("%d of %d page(s) replayed" % (r, n))
+m = re.search(r"^;; kernel-bill: \d+ agree, (\d+) differ", t, re.M)
+if not m: bad.append("no kernel-bill line")
+elif int(m.group(1)): bad.append("%s kernel bill(s) differ" % m.group(1))
+m = re.search(r"^;; kernel-oracles: (\d+) differ", t, re.M)
+if m and int(m.group(1)): bad.append("%s kernel oracle list(s) differ" % m.group(1))
+m = re.search(r"^;; core-lowering: \d+ page\(s\) lowered, (\d+) failed", t, re.M)
+if m and int(m.group(1)): bad.append("%s page(s) failed to lower" % m.group(1))
+print(", ".join(bad))')
+  if [ -n "$cgate" ]; then
+    say "FAIL: core-replay gate: $cgate"; record failed "core-replay gate: $cgate"; exit 1
+  fi
+  say "core-replay gate: passed"
+fi
 
 # ---- 5. strict certified build of the merged store, then the suite, on worker 1
 W1=${W[0]}

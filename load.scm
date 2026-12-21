@@ -123,6 +123,11 @@
     ;; strapp-fast.com, loaded into (runtime string); the self-test stops the load if the
     ;; patch is not in effect or differs from the original on its 29 cases.
     "strapp-patch"
+    ;; FOURTH: the kernel binding snapshot (GUARD-1220, 2026-12-20).  Defines procedures
+    ;; only; prover-load--file calls kernel-snapshot-after-file! after every file, which
+    ;; records the names each kernel file defines right after it loads and stops the load
+    ;; when a later file rebinds one.  Before the first kernel file, after the two patches.
+    "kernel-snapshot"
     ;; Core kernel
     "errors"
     "expressions"
@@ -5287,6 +5292,7 @@
     "theorem-library/elliptic-l2-regularity"    ; CH9 2026-12-19: L^2(Omega) functions are distributions; Operadores 9.13
     "structure-library/heat-vocab"    ; HEAT 2026-12-19: IS-HEAT-SOLUTION, HEAT-EXP (Operadores sec. 9.3)
     "theorem-library/heat-equation"    ; HEAT 2026-12-19: Operadores 9.16, 9.17
+    "theorem-library/heat-regularity"    ; HEAT2 2026-12-20: Operadores 9.19 and the estimate for 9.20
     "theorem-library/sing-support-smooth-shift"    ; B39 2026-12-14: th-main Ex 6.3 (c)
     "theorem-library/unitary-test-extension"    ; B39 2026-12-14: th-main Ex 6.4 (a)
     "theorem-library/power-of-coordinate-smooth"    ; B42 2026-12-14: a s^al is smooth for s = +-t > 0 (towards th-main Ex 6.3 (b))
@@ -5485,6 +5491,17 @@
 
 (define *rule-checker-untrusted* '())     ; heads of the groups that are absent
 
+;;; AN EXAM LOAD (GUARD-1220, the user's decision 2026-12-20): a slice of the sliced
+;;; exam (VNB_EXAM_SLICE), a load with the core replay (VNB_CORE_REPLAY=on: the exam,
+;;; single or sliced), or the strict build that closes the exam (VNB_CERTIFIED=strict).
+;;; In such a load inference checking OFF is FATAL: VNB_NO_RULE_CHECK set refuses the
+;;; load where the checkers are armed, and a switch found off at load end stops it.
+(define (vnb-exam-load?)
+  (let ((env (lambda (n) (let ((v (get-environment-variable n))) (and v (not (string-null? v)) v)))))
+    (or (and (env "VNB_EXAM_SLICE") #t)
+        (equal? (env "VNB_CORE_REPLAY") "on")
+        (equal? (env "VNB_CERTIFIED") "strict"))))
+
 (define (rule-checker-group-last)
   (car (list-ref *rule-checker-groups* (- (length *rule-checker-groups*) 1))))
 
@@ -5505,9 +5522,14 @@
     (if (and grp (string=? f (rule-checker-group-last)))
         (let ((off (get-environment-variable "VNB_NO_RULE_CHECK")))
           (if (and off (not (string=? off "")) (not (string=? off "0")))
-              (begin
-                (display ";VNB inference checking: OFF (VNB_NO_RULE_CHECK is set).")
-                (newline))
+              (if (vnb-exam-load?)
+                  (begin
+                    (display ";VNB FATAL inference checking: VNB_NO_RULE_CHECK is set in an exam load (VNB_EXAM_SLICE, VNB_CORE_REPLAY=on or VNB_CERTIFIED=strict); the exam runs with every inference checked.")
+                    (newline)
+                    (error "inference checking: VNB_NO_RULE_CHECK is set in an exam load -- refused"))
+                  (begin
+                    (display ";VNB inference checking: OFF (VNB_NO_RULE_CHECK is set).")
+                    (newline)))
               (dg-check-arm-with! *rule-checker-untrusted*))))))
 
 ;;; STALE-BINARY WARNING (2026-09-01).  A file whose .com is OLDER than its
@@ -5702,6 +5724,11 @@
     ;; No-op until clobber-guard.scm has taken its snapshot.  Contained files can
     ;; no longer trip it; it still guards the engine and structure-library.
     (clobber-guard-check! f)
+    ;; THE KERNEL BINDING SNAPSHOT (kernel-snapshot.scm, GUARD-1220): records a kernel
+    ;; file's names after it loads; stops the load when any file rebinds one.  Unbound
+    ;; for the three files that load before it.
+    (if (environment-bound? prover-load--env 'kernel-snapshot-after-file!)
+        (kernel-snapshot-after-file! f base))
     ;; THE READ-TIME CASE-FOLD LINT (clobber-guard.scm, 2026-09-20): two
     ;; top-level defines in ONE file whose names fold to the same symbol.  It
     ;; reads the SOURCE text because nothing in the image can see the collision
@@ -6271,6 +6298,13 @@
   ;; core replay (core-capture.scm): the kernel-bill line, the lowering counts, the
   ;; page corpus; removes the wrappers.  Nothing unless VNB_CORE_REPLAY=on.
   (core-capture-load-end!)
+  ;; THE KERNEL BINDING SNAPSHOT (kernel-snapshot.scm) and THE CORE-REPLAY GATE
+  ;; (core-capture.scm), GUARD-1220: a kernel name rebound during the load, or, under
+  ;; VNB_CORE_REPLAY=on, a refused, raised, unlowered or unreplayed page or a kernel bill
+  ;; or oracle list that differs from the ledger's, is FATAL.  Here, first: the summary is
+  ;; already printed and on disk, and nothing later can hide the failure.
+  (kernel-snapshot-gate!)
+  (core-replay-gate!)
   (if (not (null? *inert-macetes*))
       (begin
         (display ";; ")
@@ -6603,7 +6637,12 @@
   ;;; `quietly' swallows the raise, so the line at the site is the only evidence
   ;;; that a silently no-opped tactic leaves behind.)
   (if (not *dg-check-inferences?*)
-      (display ";; inference checking: OFF -- no inference of this load was verified\n")
+      (begin
+        (display ";; inference checking: OFF -- no inference of this load was verified\n")
+        (if (vnb-exam-load?)
+            (begin
+              (display ";VNB FATAL inference checking: OFF at the end of an exam load\n")
+              (error "inference checking: OFF at the end of an exam load -- the exam is not verified"))))
       (let ((n (dg-check-refusal-count)))
         (display ";; inference checking: ")
         (display *dg-checked-count*)

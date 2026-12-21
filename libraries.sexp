@@ -2168,6 +2168,7 @@
     "theorem-library/elliptic-l2-regularity"   ; CH9 2026-12-19
     "structure-library/heat-vocab"   ; HEAT 2026-12-19
     "theorem-library/heat-equation"   ; HEAT 2026-12-19
+    "theorem-library/heat-regularity"   ; HEAT2 2026-12-20
     "theorem-library/sing-support-smooth-shift"    ; B39 2026-12-14: th-main Ex 6.3 (c)
     "theorem-library/unitary-test-extension"    ; B39 2026-12-14: th-main Ex 6.4 (a)
     "theorem-library/power-of-coordinate-smooth"    ; B42 2026-12-14

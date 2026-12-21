@@ -723,6 +723,9 @@
     *cc-graph-mints* *cc-graph-records* *cc-kernel-bill* *cc-kernel-citations* *cc-kernel-oracles* *cert-def-memo*
     *cert-fhash-memo* *cert-hash-memo* *certified-theorems* *dk-owed-typing-cache* *inference-citations* *ps-closed-names* *started-proofs*
     *statement-names* *proof-mints-table* *proof-script-table* *proof-start-counter* *proof-live-trace* *certifications*
+    ;; the kernel binding snapshot (kernel-snapshot.scm), reached through qed's core replay hook: names -> the
+    ;; procedure objects and tables the kernel files bound; compared, never read by a rule
+    *ks-table* *ks-kernel-assigned*
     ;; display
     *notation-profiles*))
 ;;; Every table a kernel file names, or reaches through the procedures it calls, the procedures those call, and so on

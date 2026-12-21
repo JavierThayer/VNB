@@ -1008,6 +1008,9 @@
                    (min 10 (+ 1 (length *cc-replay-slowest*))))))
 
 (define (cc--replay-written! name path)
+  ;; the kernel binding snapshot (kernel-snapshot.scm, GUARD-1220): every kernel name
+  ;; still bound to what its kernel file defined; a mismatch is recorded for the gate
+  (kernel-snapshot-before-replay! name)
   (let ((t0 (current-jiffy)))
     (call-with-current-continuation
      (lambda (k)
@@ -1187,6 +1190,46 @@
             (lambda (e) (display ";; core-corpus: FAILED -- ")
                     (display (if (condition? e) (condition/report-string e) e)) (newline) (k #f))
             (lambda () (core-capture-write-corpus!))))))))
+
+;;; ---------------------------------------------------------------- the gate
+;;; THE CORE-REPLAY GATE (GUARD-1220, the user's decision 2026-12-20).  Under
+;;; VNB_CORE_REPLAY=on the replay's verdict is no longer warn-only: a load in which
+;;; a page was refused or raised, a page failed to lower, a lowered page was not
+;;; replayed, the kernel bill differs from the ledger's, or the kernel oracle list
+;;; differs, is an ERROR.  Called by run-load-end! (load.scm) after the summary has
+;;; been printed and written to core-pages/SUMMARY.txt, so the evidence is on disk
+;;; before the load stops.  Off (the daytime builds, the suite) it does nothing.
+(define (core-replay-gate-failures)
+  (if (not *cc-replay-at-qed?*)
+      '()
+      (let* ((nref (length *cc-replay-refused*))
+             (nrai (length *cc-replay-raised*))
+             (nfail (length *cc-pages-failed*))
+             (nbill (length *cc-bill-differ*))
+             (norc (length *cc-oracle-differ*))
+             (nmiss (- *cc-pages-lowered* *cc-replayed* nref nrai))
+             (item (lambda (n what) (if (> n 0) (list (string-append (number->string n) " " what)) '()))))
+        (append (item nref "page(s) refused")
+                (item nrai "page(s) raised")
+                (item nfail "page(s) failed to lower")
+                (item nmiss "lowered page(s) not replayed")
+                (item nbill "kernel bill(s) differ")
+                (item norc "kernel oracle list(s) differ")))))
+
+(define (core-replay-gate!)
+  (let ((f (core-replay-gate-failures)))
+    (if (pair? f)
+        (let ((msg (apply string-append
+                          "core-replay gate: "
+                          (let loop ((l f))
+                            (if (null? (cdr l)) (list (car l)) (cons (car l) (cons ", " (loop (cdr l)))))))))
+          (display ";VNB FATAL ") (display msg)
+          (display " (core-pages/SUMMARY.txt lists them)") (newline)
+          (error msg))
+        (if *cc-replay-at-qed?*
+            (begin (display ";; core-replay gate: passed (") (display *cc-replayed*)
+                   (display " of ") (display *cc-pages-lowered*) (display " page(s) replayed)")
+                   (newline))))))
 
 (define (core-capture-report)
   (list (list 'agree *cc-bill-agree*)

@@ -35,13 +35,13 @@ glossary reader's question.  At the REPL: `(glossary 'NAME)`, or
 
 a term-forming head
 
-[mentioned by 6394 result(s)](BY-OPERATOR.md#*)
+[mentioned by 6400 result(s)](BY-OPERATOR.md#*)
 
 ### `+`  *(operator)*
 
 a term-forming head
 
-[mentioned by 4272 result(s)](BY-OPERATOR.md#+)
+[mentioned by 4273 result(s)](BY-OPERATOR.md#+)
 
 ### `-`  *(operator)*
 
@@ -75,7 +75,7 @@ characterized by `<`  *(definitional)*:
 forall([x, y], x < y iff x <= y and not(x = y))
 ```
 
-[mentioned by 3383 result(s)](BY-OPERATOR.md#<)
+[mentioned by 3389 result(s)](BY-OPERATOR.md#<)
 
 ### `<=`  *(primitive)*
 
@@ -83,7 +83,7 @@ reads: $1 is at most $2
 
 a kernel relation
 
-[mentioned by 7604 result(s)](BY-OPERATOR.md#<=)
+[mentioned by 7620 result(s)](BY-OPERATOR.md#<=)
 
 ### `=`  *(primitive)*
 
@@ -222,7 +222,7 @@ act(rr-nvs) == vnb-lambda([r_, x_], cartesian(rr, rr), r_ * x_)
 
 also: `qq-line@act` `is-e-character` `is-e-bicharacter` `sipq-act-csip-as-sip` `ram-ro-act-uba-as-ring` `lzq-d-act-cna-as-module` `lzq-d-act-sip-as-module` `lzq-d-act-uba-as-module` ... (785 in all)
 
-[mentioned by 3968 result(s)](BY-OPERATOR.md#act)
+[mentioned by 3969 result(s)](BY-OPERATOR.md#act)
 
 ### `add(s)`  *(accessor)*
 
@@ -2125,7 +2125,7 @@ forall([m], borel-sets(m) == sigma-generated(pts(m), {mou_ in power(pts(m)): is-
 
 also: `borel-sets-product` `borel-sets-subspace` `top-borel-sets-metric` `borel-sets-lebesgue-measurable` `borel-sets-caratheodory-measurable` 
 
-[mentioned by 1357 result(s)](BY-OPERATOR.md#borel-sets)
+[mentioned by 1372 result(s)](BY-OPERATOR.md#borel-sets)
 
 ### `bounded-ops(bov_, bow_)`  *(functoid)*
 
@@ -2145,7 +2145,7 @@ forall([v, w], is-complex-inner-product-space(v) implies is-complex-inner-produc
 
 also: `bounded-ops-unfold` `bounded-ops-membership` `bounded-ops-operator-norm` `bounded-ops-functional-parts` `bounded-ops-functional-norm-le` 
 
-[mentioned by 859 result(s)](BY-OPERATOR.md#bounded-ops)
+[mentioned by 862 result(s)](BY-OPERATOR.md#bounded-ops)
 
 ### `box-volume`  *(functoid)*
 
@@ -2516,7 +2516,7 @@ forall([a, b], a in set and b in set implies cartesian(a, b) in set)
 
 also: `cartesian-nth` `card-cartesian` `cartesian-mono` `cartesian3-set` `cartesian4-set` `cartesian5-set` `esum-cartesian` `card-cartesian-nn` ... (24 in all)
 
-[mentioned by 2117 result(s)](BY-OPERATOR.md#cartesian)
+[mentioned by 2128 result(s)](BY-OPERATOR.md#cartesian)
 
 ### `cauchy-setoid(m)`  *(functoid)*
 
@@ -2650,7 +2650,7 @@ forall([n, p, f, mm], n in nn implies p in nn implies f in ck-fns(n, fun(interva
 
 also: `cbk-fns-parts` 
 
-[mentioned by 24 result(s)](BY-OPERATOR.md#cbk-fns)
+[mentioned by 26 result(s)](BY-OPERATOR.md#cbk-fns)
 
 ### `cbk-norm(cbkn_, cbkp_, cbkf_)`  *(functoid)*
 
@@ -2670,7 +2670,7 @@ forall([n, p, f, b], n in nn implies p in nn implies f in cbk-fns(n, p) implies 
 
 also: `cbk-norm-real` `cbk-norm-product` `cbk-norm-cmod-norm` `cbk-norm-homogeneous` 
 
-[mentioned by 16 result(s)](BY-OPERATOR.md#cbk-norm)
+[mentioned by 18 result(s)](BY-OPERATOR.md#cbk-norm)
 
 ### `cbk-space(cbkn_, cbkp_)`  *(functoid)*
 
@@ -4654,7 +4654,7 @@ forall([omega, ca, mu], is-measure(omega, ca, mu) implies forall([f in cl2d-set(
 
 also: `cl2d-class-unfold` `cl2d-class-of-ae-eq` `cl2d-class-eq-iff-ae` `cl2d-class-eq-of-vec` `cl2d-class-eq-of-sub-norm-zero` 
 
-[mentioned by 228 result(s)](BY-OPERATOR.md#cl2d-class)
+[mentioned by 242 result(s)](BY-OPERATOR.md#cl2d-class)
 
 ### `cl2d-comp-op(ucjom_, ucjca_, ucjmu_, ucjh_)`  *(functoid)*
 
@@ -4714,7 +4714,7 @@ forall([omega, ca, mu], is-measure(omega, ca, mu) implies vec(cl2d-hilbert(omega
 
 also: `cl2d-hilbert-unfold` `cl2d-hilbert-is-cips` `cl2d-hilbert-is-hilbert-space` 
 
-[mentioned by 250 result(s)](BY-OPERATOR.md#cl2d-hilbert)
+[mentioned by 257 result(s)](BY-OPERATOR.md#cl2d-hilbert)
 
 ### `cl2d-module(omega, ca, mu)`  *(functoid)*
 
@@ -4772,7 +4772,7 @@ forall([omega, ca, mu], is-measure(omega, ca, mu) implies cl2d-set(omega, ca, mu
 
 also: `cl2d-set-unfold` `cl2d-set-is-clp-two` `cl2d-set-subset-fun` 
 
-[mentioned by 287 result(s)](BY-OPERATOR.md#cl2d-set)
+[mentioned by 297 result(s)](BY-OPERATOR.md#cl2d-set)
 
 ### `cl2d-to-cl2(omega, ca, mu)`  *(functoid)*
 
@@ -6536,7 +6536,7 @@ forall([s, f, l], converges-to(s, f, l) iff is-metric-space(s) and f in fun(nn, 
 
 also: `prod-converges-to` `ps-converges-to-at` `series-converges-to` `cc-series-converges-to` `rr-converges-to-abs` `converges-to-transfer` `pullback-converges-to` `rr-const-converges-to` ... (18 in all)
 
-[mentioned by 387 result(s)](BY-OPERATOR.md#converges-to)
+[mentioned by 388 result(s)](BY-OPERATOR.md#converges-to)
 
 ### `converges-uniformly(s, seq, g)`  *(predicate)*
 
@@ -12367,7 +12367,7 @@ forall([n, u, f, a, b, c, h], n in nn implies 1 <= n implies is-open(nvs-metric-
 
 also: `fn-mul-ext-values` 
 
-[mentioned by 13 result(s)](BY-OPERATOR.md#fn-mul-ext)
+[mentioned by 14 result(s)](BY-OPERATOR.md#fn-mul-ext)
 
 ### `fn-of-d(n, r, f)`  *(functoid)*
 
@@ -12929,7 +12929,7 @@ forall([gfs_, gfn_], is-degree-function(gfs_, gfn_) iff is-integral-domain(gfs_)
 
 also: `is-radon-functional` `is-convex-functional` `is-linear-functional` `is-positive-functional` `is-cc-linear-functional` `is-linear-functional-on` `sip-act-fun-csip-as-sip` `sip-rip-fun-csip-as-sip` ... (661 in all)
 
-[mentioned by 8493 result(s)](BY-OPERATOR.md#fun)
+[mentioned by 8509 result(s)](BY-OPERATOR.md#fun)
 
 ### `fun-def(mcfh_, mcfn_, mcfb_)`  *(predicate)*
 
@@ -13424,9 +13424,9 @@ characterized by `gen-lambda-self`  *(certified)*:
 forall([n, f], n in nn implies 1 <= n implies f in test-fns(n, fun(interval(1, n), rr)) implies (gen-lambda(n, fun(interval(1, n), rr), f))(f) = sobolev-norm(n, 0, gen-lambda(n, fun(interval(1, n), rr), f)) * sobolev-norm(n, 0, gen-lambda(n, fun(interval(1, n), rr), f)))
 ```
 
-also: `gen-lambda-zero` `gen-lambda-scale` `gen-lambda-value` `ck0-gen-lambda-in` `gen-lambda-finsum` `gen-lambda-l2-rep` `gen-lambda-loc-in` `gen-lambda-mul-ext` ... (38 in all)
+also: `gen-lambda-zero` `gen-lambda-scale` `gen-lambda-value` `ck0-gen-lambda-in` `gen-lambda-finsum` `gen-lambda-l2-rep` `gen-lambda-loc-in` `gen-lambda-mul-ext` ... (39 in all)
 
-[mentioned by 244 result(s)](BY-OPERATOR.md#gen-lambda)
+[mentioned by 255 result(s)](BY-OPERATOR.md#gen-lambda)
 
 ### `gen-loc-eq(n, u, u1, v, w)`  *(predicate)*
 
@@ -13500,7 +13500,7 @@ forall([n, u, f, w], n in nn implies 1 <= n implies is-open(nvs-metric-space(rn(
 
 also: `gen-mul-ext-fun` `gen-mul-ext-apply` `gen-mul-ext-absorb` `gen-mul-ext-factor` `gen-mul-ext-linear` `gen-mul-ext-commute` `gen-mul-ext-iterate` `gen-mul-ext-operator-value` ... (9 in all)
 
-[mentioned by 36 result(s)](BY-OPERATOR.md#gen-mul-ext)
+[mentioned by 39 result(s)](BY-OPERATOR.md#gen-mul-ext)
 
 ### `gen-restrict(n, u, u1, w)`  *(functoid)*
 
@@ -13580,7 +13580,7 @@ forall([n, u, q, w, f], n in nn implies is-open(nvs-metric-space(rn(n)), u) impl
 
 also: `gen-transpose-in` `gen-transpose-fun` `gen-transpose-compose` `gen-transpose-linear-op` `gen-transpose-test-diff` `gen-transpose-fun-on-open` `gen-transpose-lambda-value` `gen-transpose-sobolev-extend` 
 
-[mentioned by 60 result(s)](BY-OPERATOR.md#gen-transpose)
+[mentioned by 62 result(s)](BY-OPERATOR.md#gen-transpose)
 
 ### `gen-vanishes-on(n, u, u1, w)`  *(predicate)*
 
@@ -15214,7 +15214,7 @@ reads: exp(-$3 A) $4, the value at $3 of the solution of u' = -A u with u(0) = $
 definition:
 
 ```
-iota(hsx_, forsome([hsw_], is-heat-solution(hsv_, hsg_, hsu0_, hsw_) and hsw_(hst_) = hsx_))
+iota(hsx_, hsx_ in vec(hsv_) and forsome([hsw_ in fun(rr, vec(hsv_))], is-heat-solution(hsv_, hsg_, hsu0_, hsw_) and hsw_(hst_) = hsx_))
 ```
 
 characterized by `heat-exp-spec`  *(certified)*:
@@ -15223,9 +15223,9 @@ characterized by `heat-exp-spec`  *(certified)*:
 forall([v, gg, u0], is-hilbert-space(v) implies gg subset cartesian(vec(v), vec(v)) implies is-self-adjoint-graph(v, gg) implies is-functional-graph(v, gg) implies is-positive-graph(v, gg) implies u0 in vec(v) implies forall([hqt_ in rr], 0 <= hqt_ implies forsome([hqw_], is-heat-solution(v, gg, u0, hqw_) and hqw_(hqt_) = heat-exp(v, gg, hqt_, u0))))
 ```
 
-also: `heat-exp-zero` `heat-exp-value` `heat-exp-in-vec` `heat-exp-solution` 
+also: `heat-exp-zero` `heat-exp-value` `heat-exp-in-vec` `heat-exp-solution` `heat-exp-bounded-op` `heat-exp-local-ck-bound` `heat-exp-distribution-h-loc` `heat-exp-local-ck-bound-rep` ... (9 in all)
 
-[mentioned by 7 result(s)](BY-OPERATOR.md#heat-exp)
+[mentioned by 13 result(s)](BY-OPERATOR.md#heat-exp)
 
 ### `hilbert-completion(md, fq)`  *(functoid)*
 
@@ -17386,9 +17386,9 @@ characterized by `fi-link`  *(definitional)*:
 forall([mrkcs_, mrkfs_, mrki_], fi-link(mrkcs_, mrkfs_, mrki_) iff forsome([mrkb_, mrky_], nth(mrki_, mrkfs_) = enc-all(mrkb_) and mrky_ in nn and not(mrky_ in union(ctx-fv(nth(mrki_, mrkcs_)), expr-fv(mrkb_))) and (nth(mrki_ + 1, mrkcs_) = nth(mrki_, mrkcs_) and nth(mrki_ + 1, mrkfs_) = expr-open(mrkb_, 0, efvar(mrky_)) or forsome([mrka_], expr-open(mrkb_, 0, efvar(mrky_)) = enc-imp(enc-in(efvar(mrky_), mrka_), nth(mrki_ + 1, mrkfs_)) and nth(mrki_ + 1, mrkcs_) = ctx-add(nth(mrki_, mrkcs_), enc-in(efvar(mrky_), mrka_))))))
 ```
 
-also: `hyps-in` `is-line` `is-ring` `is-chain` `is-lusin` `inst-step` `def-binder` `is-cofinal` ... (6800 in all)
+also: `hyps-in` `is-line` `is-ring` `is-chain` `is-lusin` `inst-step` `def-binder` `is-cofinal` ... (6806 in all)
 
-[mentioned by 32236 result(s)](BY-OPERATOR.md#in)
+[mentioned by 32254 result(s)](BY-OPERATOR.md#in)
 
 ### `index-of(ssn_)`  *(functoid)*
 
@@ -17666,7 +17666,7 @@ forall([a, b, i in interval(a, b)], i <= b)
 
 also: `interval-lo` `interval-1-1` `interval-card` `interval-widen` `interval-in-set` `interval-unfold` `one-in-interval` `pred-in-interval` ... (26 in all)
 
-[mentioned by 4164 result(s)](BY-OPERATOR.md#interval)
+[mentioned by 4179 result(s)](BY-OPERATOR.md#interval)
 
 ### `interval-length(s)`  *(functoid)*
 
@@ -17800,7 +17800,7 @@ forall([v, s_], is-hilbert-space(v) implies s_ in bounded-ops(v, v) implies fora
 
 also: `fr-g-ip-le` `gns-pre-ip` `hs-cips-ip` `hs-coef-ip` `ip-norm-sq` `l2-cips-ip` `bh-vstar-ip` `ccm-cl2d-ip` ... (209 in all)
 
-[mentioned by 1095 result(s)](BY-OPERATOR.md#ip)
+[mentioned by 1103 result(s)](BY-OPERATOR.md#ip)
 
 ### `ip-family-sum(hsuv_, hsuf_)`  *(functoid)*
 
@@ -17832,7 +17832,7 @@ forall([v], is-complex-inner-product-space(v) implies pts(ip-metric-space(v)) ==
 
 also: `ip-metric-space-dist` `ip-metric-space-unfold` `conj-cips-ip-metric-space` `ip-metric-space-is-metric-space` 
 
-[mentioned by 522 result(s)](BY-OPERATOR.md#ip-metric-space)
+[mentioned by 523 result(s)](BY-OPERATOR.md#ip-metric-space)
 
 ### `ip-norm(v, x)`  *(functoid)*
 
@@ -17852,7 +17852,7 @@ forall([v, x_], is-complex-inner-product-space(v) implies x_ in vec(v) implies i
 
 also: `ip-norm-act` `ip-norm-vneg` `ip-norm-zero` `ip-norm-in-rr` `ip-norm-nonneg` `ip-norm-unfold` `ip-norm-diff-sym` `ip-norm-le-of-ip` ... (12 in all)
 
-[mentioned by 304 result(s)](BY-OPERATOR.md#ip-norm)
+[mentioned by 308 result(s)](BY-OPERATOR.md#ip-norm)
 
 ### `ip-normed-ag(v)`  *(functoid)*
 
@@ -19308,7 +19308,7 @@ forall([s], is-complex-inner-product-space(s) iff length(s) = 7 and is-ring(scal
 
 also: `cphs-is-complex-inner-product-space` `is-complex-inner-product-space-is-set` 
 
-[mentioned by 1632 result(s)](BY-OPERATOR.md#is-complex-inner-product-space)
+[mentioned by 1633 result(s)](BY-OPERATOR.md#is-complex-inner-product-space)
 
 ### `is-complex-measurable-fn(omega, ca, u)`  *(predicate)*
 
@@ -20254,7 +20254,7 @@ characterized by `is-elliptic-on`  *(definitional)*:
 forall([n, u, p], is-elliptic-on(n, u, p) iff forsome([eoa_, eob_, eoc_], is-second-order-op-on(n, u, eoa_, eob_, eoc_, p) and forall([eoy_ in u, eoi_ in interval(1, n), eoj_ in interval(1, n)], ((eoa_(eoi_))(eoj_))(eoy_) in rr and ((eoa_(eoi_))(eoj_))(eoy_) = ((eoa_(eoj_))(eoi_))(eoy_)) and forall([eoy_ in u], forsome([eog_ in rr], 0 < eog_ and forall([eox_ in fun(interval(1, n), rr)], eog_ * finsum(normed-ag-as-abelian-group(cc-nag), vnb-lambda(eoi_, interval(1, n), eox_(eoi_) * eox_(eoi_)), interval(1, n)) <= finsum(normed-ag-as-abelian-group(cc-nag), vnb-lambda(eoi_, interval(1, n), finsum(normed-ag-as-abelian-group(cc-nag), vnb-lambda(eoj_, interval(1, n), ((eoa_(eoi_))(eoj_))(eoy_) * (eox_(eoi_) * eox_(eoj_))), interval(1, n))), interval(1, n)))))))
 ```
 
-[mentioned by 11 result(s)](BY-OPERATOR.md#is-elliptic-on)
+[mentioned by 19 result(s)](BY-OPERATOR.md#is-elliptic-on)
 
 ### `is-encrypt-trace(sasp_, sas_)`  *(predicate)*
 
@@ -20732,7 +20732,7 @@ characterized by `is-formal-adjoint`  *(definitional)*:
 forall([n, u, p, q], is-formal-adjoint(n, u, p, q) iff p in fun(test-fns(n, u), test-fns(n, u)) and q in fun(test-fns(n, u), test-fns(n, u)) and forall([dovp_ in test-fns(n, u), dovq_ in test-fns(n, u)], (gen-lambda(n, u, p(dovp_)))(dovq_) = (gen-lambda(n, u, dovp_))(q(dovq_))))
 ```
 
-[mentioned by 65 result(s)](BY-OPERATOR.md#is-formal-adjoint)
+[mentioned by 70 result(s)](BY-OPERATOR.md#is-formal-adjoint)
 
 ### `is-fr-bounded(m, fam, aa)`  *(predicate)*
 
@@ -20830,7 +20830,7 @@ characterized by `is-functional-graph`  *(definitional)*:
 forall([ubv_, ubg_], is-functional-graph(ubv_, ubg_) iff forall([ubx_ in vec(ubv_), uby_ in vec(ubv_), ubz_ in vec(ubv_)], [ubx_, uby_] in ubg_ implies [ubx_, ubz_] in ubg_ implies uby_ = ubz_))
 ```
 
-[mentioned by 71 result(s)](BY-OPERATOR.md#is-functional-graph)
+[mentioned by 77 result(s)](BY-OPERATOR.md#is-functional-graph)
 
 ### `is-gauge-countable(s)`  *(predicate)*
 
@@ -21118,7 +21118,7 @@ forall([v], is-hilbert-space(v) iff is-complex-inner-product-space(v) and is-com
 
 also: `l2-is-hilbert-space` `cl2-hilbert-is-hilbert-space` `cl2d-hilbert-is-hilbert-space` 
 
-[mentioned by 1275 result(s)](BY-OPERATOR.md#is-hilbert-space)
+[mentioned by 1276 result(s)](BY-OPERATOR.md#is-hilbert-space)
 
 ### `is-hilbert-sum-family(cfov_, cfoi_, cfok_)`  *(predicate)*
 
@@ -23940,7 +23940,7 @@ forall([s, u], is-open(s, u) iff is-metric-space(s) and u subset pts(s) and fora
 
 also: `is-open-cover` `ball-is-open` `empty-is-open` `carrier-is-open` `interior-is-open` `is-open-in-power` `is-open-same-metric` 
 
-[mentioned by 1264 result(s)](BY-OPERATOR.md#is-open)
+[mentioned by 1280 result(s)](BY-OPERATOR.md#is-open)
 
 ### `is-open-cover(s, c)`  *(predicate)*
 
@@ -24546,7 +24546,7 @@ characterized by `is-positive-graph`  *(definitional)*:
 forall([abgv_, abgg_], is-positive-graph(abgv_, abgg_) iff forall([abgx_ in vec(abgv_), abgy_ in vec(abgv_)], [abgx_, abgy_] in abgg_ implies (ip(abgv_))(abgx_, abgy_) in rr and 0 <= (ip(abgv_))(abgx_, abgy_)))
 ```
 
-[mentioned by 30 result(s)](BY-OPERATOR.md#is-positive-graph)
+[mentioned by 36 result(s)](BY-OPERATOR.md#is-positive-graph)
 
 ### `is-positive-lf(g4a_, g4f_)`  *(predicate)*
 
@@ -25568,7 +25568,7 @@ characterized by `is-self-adjoint-graph`  *(definitional)*:
 forall([ubv_, ubg_], is-self-adjoint-graph(ubv_, ubg_) iff graph-adjoint(ubv_, ubg_) = ubg_)
 ```
 
-[mentioned by 113 result(s)](BY-OPERATOR.md#is-self-adjoint-graph)
+[mentioned by 124 result(s)](BY-OPERATOR.md#is-self-adjoint-graph)
 
 ### `is-self-adjoint-op(kqv_, kqt_)`  *(predicate)*
 
@@ -25994,7 +25994,7 @@ forall([n, u, f], is-smooth-on(n, u, f) iff is-open(nvs-metric-space(rn(n)), u) 
 
 also: `gen-is-smooth-on` 
 
-[mentioned by 268 result(s)](BY-OPERATOR.md#is-smooth-on)
+[mentioned by 271 result(s)](BY-OPERATOR.md#is-smooth-on)
 
 ### `is-sn-open(m, ix, pf, u)`  *(predicate)*
 
@@ -27777,7 +27777,7 @@ forall([n in nn], 1 <= n implies l2-omega(n, fun(interval(1, n), rr)) == cl2d-hi
 
 also: `l2-omega-unfold` 
 
-[mentioned by 51 result(s)](BY-OPERATOR.md#l2-omega)
+[mentioned by 61 result(s)](BY-OPERATOR.md#l2-omega)
 
 ### `l2-rip(omega, ca, mu)`  *(functoid)*
 
@@ -28579,7 +28579,7 @@ forall([n in nn], 1 <= n implies leb-on(n, fun(interval(1, n), rr)) = leb(n))
 
 also: `leb-on-value` `leb-on-agrees` `leb-on-measure` `leb-on-sqnorm-restrict` 
 
-[mentioned by 65 result(s)](BY-OPERATOR.md#leb-on)
+[mentioned by 80 result(s)](BY-OPERATOR.md#leb-on)
 
 ### `left-coset(gcg_, gca_, gch_)`  *(functoid)*
 
@@ -29015,7 +29015,7 @@ forall([mdt_, mdhs_, mdc_], def-list(mdt_, mdhs_, mdc_) iff mdc_ in seq-set and 
 
 also: `cr-def-list` `def-nth-list` `der-list-hole` `nsl-list-source` `nso-list-source` `flat-list-source` `cx-strand-list-typed` `rb5-nary-plus-2-list-cc` ... (15 in all)
 
-[mentioned by 2747 result(s)](BY-OPERATOR.md#list)
+[mentioned by 2752 result(s)](BY-OPERATOR.md#list)
 
 ### `little-o-at(g, a)`  *(predicate)*
 
@@ -32439,7 +32439,7 @@ characterized by `cnvs-metric-space-nvs`  *(certified)*:
 forall([v], is-complex-normed-vector-space(v) implies cnvs-metric-space(v) == nvs-metric-space(cnvs-as-nvs(v)))
 ```
 
-[mentioned by 937 result(s)](BY-OPERATOR.md#nvs-metric-space)
+[mentioned by 953 result(s)](BY-OPERATOR.md#nvs-metric-space)
 
 ### `nvs-opnorm(nov_, now_, not_)`  *(functoid)*
 
@@ -38857,7 +38857,7 @@ forall([n in nn], vec(rn(n)) == fun(interval(1, n), rr))
 
 also: `rn-scal` `rn-is-tvs` `rn-act-add` `rn-act-mul` `rn-act-one` `rn-norm-le` `rn-act-vadd` `rn-bump-pos` ... (86 in all)
 
-[mentioned by 902 result(s)](BY-OPERATOR.md#rn)
+[mentioned by 918 result(s)](BY-OPERATOR.md#rn)
 
 ### `rn-affine(n, s, c)`  *(functoid)*
 
@@ -39149,7 +39149,7 @@ forall([n in nn], pts(rn-ms(n)) == fun(interval(1, n), rr))
 
 also: `rn-ms-unfold` `rn-ms-separable` `rn-ms-whole-open` `rn-ms-separable-succ` `rn-ms-is-metric-space` 
 
-[mentioned by 730 result(s)](BY-OPERATOR.md#rn-ms)
+[mentioned by 745 result(s)](BY-OPERATOR.md#rn-ms)
 
 ### `rn-plateau(n, u, c, q)`  *(functoid)*
 
@@ -41966,15 +41966,15 @@ definition:
 {slvw_ in gen-functions(n, u): forall([slvf_ in test-fns(n, u)], gen-mul-ext(n, u, slvf_, slvw_) in sobolev-h(n, s))}
 ```
 
-characterized by `sobolev-h-loc-zero`  *(certified)*:
+characterized by `sobolev-h-loc-mono`  *(certified)*:
 
 ```
-forall([n, u, s], n in nn implies 1 <= n implies is-open(nvs-metric-space(rn(n)), u) implies s in rr implies vnb-lambda(cfz_, test-fns(n, u), 0) in sobolev-h-loc(n, u, s))
+forall([n, u, s, sl, w], n in nn implies 1 <= n implies is-open(nvs-metric-space(rn(n)), u) implies s in rr implies sl in rr implies sl <= s implies w in sobolev-h-loc(n, u, s) implies w in sobolev-h-loc(n, u, sl))
 ```
 
-also: `sobolev-h-loc-closed` `sobolev-h-loc-module` `sobolev-h-loc-unfold` `sobolev-h-loc-in-distributions` `every-order-sobolev-h-loc-smooth` `smooth-function-in-sobolev-h-loc` 
+also: `sobolev-h-loc-zero` `sobolev-h-loc-closed` `sobolev-h-loc-module` `sobolev-h-loc-unfold` `sobolev-h-loc-in-distributions` `every-order-sobolev-h-loc-smooth` `smooth-function-in-sobolev-h-loc` 
 
-[mentioned by 19 result(s)](BY-OPERATOR.md#sobolev-h-loc)
+[mentioned by 25 result(s)](BY-OPERATOR.md#sobolev-h-loc)
 
 ### `sobolev-h-space(sbwn_, sbws_)`  *(functoid)*
 
@@ -42092,7 +42092,7 @@ forall([n, s, u, g], n in nn implies 1 <= n implies s in rr implies u in sobolev
 
 also: `sobolev-norm-laws` `sobolev-norm-mono` `sobolev-norm-sq-int` `sobolev-norm-sob-gen` `sobolev-norm-zero-int` `test-sobolev-norm-real` `test-sobolev-norm-lincomb` 
 
-[mentioned by 134 result(s)](BY-OPERATOR.md#sobolev-norm)
+[mentioned by 136 result(s)](BY-OPERATOR.md#sobolev-norm)
 
 ### `sobolev-ops(sbon_, sbok_)`  *(functoid)*
 
@@ -42930,7 +42930,7 @@ forall([v, cs], is-convex-subset(v, cs) iff cs subset vec(v) and forall([sxa_ in
 
 also: `is-complete-subset` `is-extremal-subset` `is-absorbing-subset` `is-symmetric-subset` `lfe-line-subset-cnvs-as-nvs` `rb2-dist-subset-cna-as-normed-ag` `rb2-dist-subset-uba-as-normed-ag` `rb2-dist-subset-cnvs-as-normed-ag` ... (158 in all)
 
-[mentioned by 2774 result(s)](BY-OPERATOR.md#subset)
+[mentioned by 2785 result(s)](BY-OPERATOR.md#subset)
 
 ### `subspace-ms(s, a)`  *(functoid)*
 
@@ -43050,7 +43050,7 @@ forall([r, f, n in nn], sum(r, f, succ(n)) == (add(r))(sum(r, f, n), f(n)))
 
 also: `cchs-succ` `gpow-succ` `ltch-succ` `ltop-succ` `mpow-succ` `poch-succ` `mprod-succ` `openl-succ` ... (201 in all)
 
-[mentioned by 1674 result(s)](BY-OPERATOR.md#succ)
+[mentioned by 1677 result(s)](BY-OPERATOR.md#succ)
 
 ### `succ_ord`  *(operator)*
 
@@ -43531,7 +43531,7 @@ forall([n, om, g], g in test-fns-rn(n, om) iff g in fun(fun(interval(1, n), rr),
 
 also: `fpt-test-fns-iff` `fpt-test-fns-module` `test-fns-nonzero-at` `diff-op-ibp-test-fns` `test-fns-in-schwartz` `test-fns-l2-dense-whole` `test-fns-absorbing-sequence` `test-fns-in-schwartz-of-partial-local` 
 
-[mentioned by 743 result(s)](BY-OPERATOR.md#test-fns)
+[mentioned by 753 result(s)](BY-OPERATOR.md#test-fns)
 
 ### `test-fns-rn(n, om)`  *(functoid)*
 
@@ -43571,7 +43571,7 @@ forall([n, u, q, x], n in nn implies 1 <= n implies is-open(nvs-metric-space(rn(
 
 also: `test-graph-linear` `test-graph-subset` `test-graph-unfold` `test-graph-pair-in` `test-graph-closable` `test-graph-pair-iff` `test-graph-dom-dense` `test-graph-dom-indep` ... (27 in all)
 
-[mentioned by 52 result(s)](BY-OPERATOR.md#test-graph)
+[mentioned by 62 result(s)](BY-OPERATOR.md#test-graph)
 
 ### `tf-closed(mitfa_, mitfb_, mitfs_)`  *(predicate)*
 
@@ -45617,7 +45617,7 @@ vadd(rr-nvs) == vnb-lambda([x_, y_], cartesian(rr, rr), x_ + y_)
 
 also: `qq-line@vadd` `sipq-vadd-csip-as-sip` `ram-ro-vadd-uba-as-ring` `lzq-d-vadd-cna-as-module` `lzq-d-vadd-sip-as-module` `lzq-d-vadd-uba-as-module` `sip-vadd-fun-csip-as-sip` `lzq-d-vadd-cnvs-as-module` ... (336 in all)
 
-[mentioned by 4568 result(s)](BY-OPERATOR.md#vadd)
+[mentioned by 4569 result(s)](BY-OPERATOR.md#vadd)
 
 ### `var-permute(r, n, s, p)`  *(functoid)*
 
@@ -45651,7 +45651,7 @@ vec(rr-nvs) == rr
 
 also: `qq-line@vec` `is-cyclic-vector` `is-cyclic-vector-rep` `sipq-vec-csip-as-sip` `is-normed-vector-space` `ram-ro-vec-uba-as-ring` `vec-is-set-cnvs-as-nvs` `sip-vec-set-csip-as-sip` ... (366 in all)
 
-[mentioned by 10890 result(s)](BY-OPERATOR.md#vec)
+[mentioned by 10904 result(s)](BY-OPERATOR.md#vec)
 
 ### `vec-functional(otv_, otx_, oty_)`  *(functoid)*
 
@@ -45727,7 +45727,7 @@ also: `bh-ro-vmul` `b1s-nv-vmul` `b1s-ro-vmul` `b1u-ro-vmul` `bcp-ro-vmul` `bcs-
 
 a term-forming head
 
-[mentioned by 6708 result(s)](BY-OPERATOR.md#vnb-lambda)
+[mentioned by 6716 result(s)](BY-OPERATOR.md#vnb-lambda)
 
 ### `vneg(s)`  *(accessor)*
 
@@ -46277,7 +46277,7 @@ forall([n, u, kk, k, f], n in nn implies is-open(nvs-metric-space(rn(n)), u) imp
 
 also: `zero-extend-test` `zero-extend-at-in` `zero-extend-at-out` `zero-extend-in-fun` `zero-extend-unfold` `zero-extend-support` `fp5-zero-extend-self` `zero-extend-restrict` ... (12 in all)
 
-[mentioned by 131 result(s)](BY-OPERATOR.md#zero-extend)
+[mentioned by 138 result(s)](BY-OPERATOR.md#zero-extend)
 
 ### `zero-it`  *(tactic)*
 

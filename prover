@@ -252,6 +252,9 @@ PYEOF
     else
       echo "prover --build-band: FAILED (status $BB_RC) -- $BAND untouched, $BB_NEW removed; see $BB_LOG" >&2
       grep -E '^;.*error|;Unbound|qed failed' "$BB_LOG" | head -20 >&2
+      # a gate that stops the exam says why on a ;VNB FATAL line (GUARD-1220); last, so a
+      # caller's `tail' of this stream shows it
+      grep '^;VNB FATAL' "$BB_LOG" | tail -3 >&2
     fi
     exit "$BB_RC"
     ;;

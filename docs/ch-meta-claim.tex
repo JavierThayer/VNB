@@ -857,7 +857,11 @@ one is adopted, it accepts no more than \texttt{pi-{}-defined?} does
 \item The switch \texttt{*dg-check-inferences?*} is set when the last of
   the four checker files has loaded, before any proof file; from then on
   every inference is checked.  \texttt{VNB\_NO\_RULE\_CHECK=1} leaves it
-  off, and the load then reports \texttt{inference checking: OFF}.
+  off, and the load then reports \texttt{inference checking: OFF}.  In a
+  load of the exam, and in any load that runs the core replay,
+  \texttt{VNB\_NO\_RULE\_CHECK} stops the load instead, and so does the
+  switch found off at the end of the load
+  (Section~\ref{sec:meta-threat-safeguards}).
 \item A refusal prints a line beginning \texttt{;VNB RULE CHECKER
   REFUSED}, even inside \texttt{quietly} (the form that suppresses a
   command's output and errors), and is added to a list of refusals.  The
