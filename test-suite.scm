@@ -16577,8 +16577,9 @@
            #t))))
 
 ;; --- declare-category! -------------------------------------------------------
+;; Six library categories; the sixth is MHB-UNITARY (structure-library/mhb-vocab.scm, Operadores 10.1).
 (check-true "the library's declared categories owe nothing (their laws are PROVEN)"
-  (lambda () (and (= 5 (length (known-categories)))
+  (lambda () (and (= 6 (length (known-categories)))
                   (null? (category-obligations-audit)))))
 
 (declare-category! 'TOY-CAT 'TOY-MS '(a b f) '(= (TSIG a) (TSIG a)))
@@ -23152,6 +23153,276 @@
 (load (string-append *prover-dir* "kernel-write-scan.scm") *driver-kit-env*)
 (check "no library file writes into kernel data, but for the accepted places"
   (lambda () (kernel-write-audit *prover-dir* (kws-library-files *prover-dir*))) '())
+
+;;; -----------------------------------------------------------------------
+;;; IXFIX (2026-12-21, the user's approval: "Fix the four defects now").  The what-now indexes against
+;;; the matcher they filter for, and against the library they index.  The survey is
+;;; scratchpad/index-survey-1221/REPORT.md.  A check marked CONTROL failed on the code before the fix
+;;; (run on the band of 2026-12-21; scratchpad/index-fix-1221/REPORT.md).
+(display "\n=== IXFIX: the index agrees with the matcher, and follows the library ===\n")
+
+;;; (PATTERN SCHEMA-VARS EXPR): the key must accept the pair exactly when match-expr does.
+(define ixfix-pairs
+  '(((FORSOME N (IN N NN)) () (FORSOME F (IN F NN)))
+    ((FORALL x (IMPLIES (IN x A) (IN x B))) (A B) (FORALL y (IMPLIES (IN y RR) (IN y CC))))
+    ((IOTA x (= x 0)) () (IOTA z (= z 0)))
+    ((FORSOME x (FORSOME y (ixfix-r x y))) () (FORSOME a (FORSOME b (ixfix-r a b))))
+    ((FORSOME x (FORSOME y (ixfix-r x y))) () (FORSOME a (FORSOME b (ixfix-r b a))))
+    ((FORSOME x (IN x c)) (c) (FORSOME y (IN NN y)))
+    ((SEP x A (ixfix-p x)) (A) (SEP y RR (ixfix-p y)))
+    ((SEP x A (ixfix-p x)) (A) (SEP x RR (ixfix-p x)))
+    ((power x (succ n)) (x n) (power a 2))
+    ((power x 0) (x) (power a 2))
+    ((power x 0) (x) (power a 0))
+    ((succ (succ n)) (n) 1)
+    ((succ (succ n)) (n) 2)
+    ((IN x (UNION (RESTVAR AS))) (x AS) (IN y (UNION a b)))
+    ((IN x (UNION a (RESTVAR AS))) (x a AS) (IN y (UNION b)))
+    ((IN x (UNION a (RESTVAR AS))) (x a AS) (IN y (INTERSECTION b c)))))
+
+(define (ixfix-agree? pr)
+  (let ((pat (car pr)) (vars (cadr pr)) (e (caddr pr)))
+    (eq? (and (fingerprint-subsumes? (fingerprint-expr pat *fingerprint-default-depth* vars)
+                                     (fingerprint-expr e *fingerprint-default-depth* '()))
+              #t)
+         (and (match-expr pat e vars) #t))))
+
+(check "IXFIX key: the fingerprint accepts a pair exactly when match-expr does (CONTROL: 9 of 16 disagreed)"
+  (lambda () (filter (lambda (p) (not (ixfix-agree? p))) ixfix-pairs))
+  '())
+
+(check-true "IXFIX key: `forsome N. N in NN' and `forsome F. F in NN' have one key (CONTROL)"
+  (lambda () (fingerprint-subsumes? (conclusion-fingerprint '(FORSOME N (IN N NN)))
+                                    (conclusion-fingerprint '(FORSOME F (IN F NN))))))
+
+;;; Every existence lemma of the library, its conclusion asked as a goal with another witness letter.
+(define (ixfix-existence-misses)
+  (let ((misses '()))
+    (for-each
+     (lambda (name)
+       (let ((stmt (hash-table-ref/default *theorem-table* name #f)))
+         (if (pair? stmt)
+             (call-with-values (lambda () (strip-foralls (prenex-positive stmt)))
+               (lambda (vars core)
+                 (let ((c (peel-implies core)))
+                   (if (and (pair? c) (eq? (car c) 'FORSOME) (symbol? (cadr c)) (not (memq (cadr c) vars)))
+                       (let ((goal (list 'FORSOME 'ixfix-w_ (subst-free (cadr c) 'ixfix-w_ (caddr c)))))
+                         (if (not (fingerprint-subsumes? (lemma-fingerprint name *fingerprint-default-depth*)
+                                                         (conclusion-fingerprint goal)))
+                             (set! misses (cons name misses)))))))))))
+     (hash-table-keys *theorem-table*))
+    misses))
+
+(check "IXFIX key: every existence lemma reaches its conclusion with the witness renamed (CONTROL)"
+  (lambda () (let ((m (ixfix-existence-misses))) (list-head m (min 5 (length m)))))
+  '())
+
+(check "IXFIX key: power-succ is a rewrite candidate on power(a, 2), power-zero is not (CONTROL)"
+  (lambda ()
+    (let ((c (map car (suggest-rewrite-candidates '(= (power a 2) (* a a))))))
+      (list (and (memq 'power-succ c) #t) (and (memq 'power-zero c) #t))))
+  '(#t #f))
+
+(check-true "IXFIX key: union-decompose (a RESTVAR tail) is a rewrite candidate on y in union(a, b) (CONTROL)"
+  (lambda () (and (assq 'union-decompose (suggest-rewrite-candidates '(IN y (UNION a b)))) #t)))
+
+;;; The witness keys: the lemma's schema variables are open positions, inner binders by position.
+(check "IXFIX witness keys: the lemma's parameters are schema positions (CONTROL)"
+  (lambda ()
+    (vnb--witness-keys '(FORSOME phi (AND (IN phi (FUN NN NN)) (<= (DIST s phi) eps))) '(s eps)))
+  '((in ?w (fun nn nn)) (<= (dist _ ?w) _)))
+
+;;; Existence lemmas of the PSS and the proven theorems whose conjuncts name a parameter, each asked
+;;; as a goal with its parameters and its witness renamed.  The first 25 by name.
+(define (ixfix-renamed-goal stmt)
+  (call-with-values (lambda () (strip-foralls (prenex-positive stmt)))
+    (lambda (vars core)
+      (let ((c (peel-implies core)))
+        (and (pair? c) (eq? (car c) 'FORSOME) (symbol? (cadr c)) (not (memq (cadr c) vars))
+             (pair? vars)
+             (let loop ((vs vars) (body (subst-free (cadr c) 'ixfix-w_ (caddr c))))
+               (if (null? vs)
+                   (and (not (equal? body (subst-free (cadr c) 'ixfix-w_ (caddr c))))
+                        (list 'FORSOME 'ixfix-w_ body))
+                   (loop (cdr vs) (subst-free (car vs) (symbol-append (car vs) '-ixg) body)))))))))
+
+(define (ixfix-witness-misses k)
+  (let loop ((ns (sort (filter (lambda (n) (let ((s (hash-table-ref/default *theorem-table* n #f)))
+                                             (and (pair? s) (ixfix-renamed-goal s))))
+                               (append *support-theorem-names* *proven-theorem-names*))
+                       symbol<?))
+             (k k) (misses '()))
+    (if (or (null? ns) (= k 0))
+        (reverse misses)
+        (let ((goal (ixfix-renamed-goal (lookup-theorem (car ns)))))
+          (loop (cdr ns) (- k 1)
+                (if (memq (car ns) (witness-producers goal)) misses (cons (car ns) misses)))))))
+
+(check "IXFIX witness lane: an existence lemma reaches a goal that names its parameters otherwise (CONTROL)"
+  (lambda () (ixfix-witness-misses 25))
+  '())
+
+;;; The witness lane prints the head of that ranking, as the backchain and forward lanes do.
+(check "IXFIX witness lane: what-now shows the first *what-now-limit* producers and counts the rest (CONTROL)"
+  (lambda ()
+    (quietly (lambda ()
+      (sp (make-wff '(FORALL s (FORALL eps (FORSOME phi (AND (IN phi (FUN NN NN)) (<= (DIST s phi) eps)))))))
+      (di)))
+    (let* ((forms #f)
+           (out (with-output-to-string (lambda () (set! forms (what-now--show-witness-producers))))))
+      (list (= (length forms) *what-now-limit*)
+            (and (string-search-forward " more -- " out 0) #t))))
+  '(#t #t))
+
+;;; THE CITE INDEX counts every proof the ledger knows, certified or run here, scripts or not.
+(check-true "IXFIX cite index: every proof in *proof-all-citations* is counted (CONTROL)"
+  (lambda ()
+    (>= (cite--ready!)
+        (length (filter (lambda (n) (pair? (hash-table-ref/default *theorem-table* n #f)))
+                        (hash-table-keys *proof-all-citations*))))))
+
+(check-true "IXFIX cite index: a proof with no script counts, and leaving it out removes it (CONTROL)"
+  (lambda ()
+    (cite--ready!)
+    (let* ((cands (filter (lambda (n) (pair? (hash-table-ref/default *proof-all-citations* n '())))
+                          (hash-table-keys *proof-all-citations*)))
+           (bare  (filter (lambda (n) (not (pair? (hash-table-ref/default *proof-script-table* n '())))) cands))
+           (name  (if (pair? bare) (car bare) (car cands)))
+           (c     (car (hash-table-ref/default *proof-all-citations* name '())))
+           (before (cite-uses c))
+           (after  (fluid-let ((*cite-exclude-script* name)) (cite-uses c))))
+      (and (>= before 1) (= after (- before 1))))))
+
+;;; THE LAZY TABLES FOLLOW THE LIBRARY: a theorem proved after they were built is in them at once.
+(check "IXFIX follow: a theorem proved after the tables were built is in them (CONTROL)"
+  (lambda ()
+    (let ((goal '(FORSOME z (AND (IN z NN) (= z ixfix-q))))
+          (n0 (cite--ready!)))
+      (what-now--head-index)
+      (what-now--membership-index)
+      (witness-producers goal)
+      (quietly (lambda ()
+        (sp (make-wff '(FORALL a (FORALL b (FORALL x (IFF (IN x (UNION a b)) (IN x (UNION a b))))))))
+        (di) (prop)
+        (qed 'ixfix-membership-law)
+        (sp (make-wff '(FORALL a (IMPLIES (IN a NN) (FORSOME w (AND (IN w NN) (= w a)))))))
+        (di) (ew 'a) (di) (ass) (rfl)
+        (qed 'ixfix-witness-law)))
+      (list (and (memq 'ixfix-membership-law (hash-table-ref/default (what-now--membership-index) 'union '())) #t)
+            (and (memq 'ixfix-membership-law (hash-table-ref/default (what-now--head-index) 'union '())) #t)
+            (and (memq 'ixfix-witness-law (witness-producers goal)) #t)
+            (> (cite--ready!) n0))))
+  '(#t #t #t #t))
+
+;;; Unchanged library, unchanged table: a second call does not build again.
+(check-true "IXFIX follow: with nothing installed between two calls, the table is the same object"
+  (lambda () (let ((t1 (what-now--membership-index))) (eq? t1 (what-now--membership-index)))))
+
+;;; -----------------------------------------------------------------------
+;;; WRANK (2026-12-22, the user's decision, option (a)).  The witness lane ranks its producers first by how
+;;; many of the goal's conjuncts they cover, most first, then by the summed specificity of their best keys.
+;;; Nothing is filtered.  A check marked CONTROL failed on the code before the change (the old suggest.scm on
+;;; the band of 2026-12-21; scratchpad/wrank-1222/REPORT.md).
+(display "\n=== WRANK: witness producers, the most conjuncts covered first ===\n")
+
+;;; (COVER . SCORE) of lemma NAME on GOAL: how many of the goal's conjuncts (its distinct conjunct keys) one of
+;;; the lemma's own witness keys subsumes, and the sum of the best such key's specificity.  Read off the
+;;; lemma's keys, not off the ranking.
+(define (wrank-cover+score name goal)
+  (let ((lks (vnb--lemma-witness-keys name)))
+    (let loop ((gks (vnb--witness-keys (what-now--conclusion goal))) (c 0) (s 0))
+      (if (null? gks)
+          (cons c s)
+          (let ((best (fold-left (lambda (m lk)
+                                   (if (fingerprint-subsumes? lk (car gks)) (max m (fingerprint-specificity lk)) m))
+                                 -1 lks)))
+            (if (< best 0) (loop (cdr gks) c s) (loop (cdr gks) (+ c 1) (+ s best))))))))
+(define (wrank-cover name goal) (car (wrank-cover+score name goal)))
+
+;;; Along GOAL's producers: (FIRST-COVER  COVERS-NONINCREASING?  (COVER SCORE)-NONINCREASING?).
+(define (wrank-order-profile goal)
+  (let ((cs (map (lambda (n) (wrank-cover+score n goal)) (witness-producers goal))))
+    (define (ok? l le?) (or (null? l) (null? (cdr l)) (and (le? (cadr l) (car l)) (ok? (cdr l) le?))))
+    (list (if (pair? cs) (car (car cs)) 'none)
+          (ok? cs (lambda (b a) (<= (car b) (car a))))
+          (ok? cs (lambda (b a) (or (< (car b) (car a)) (and (= (car b) (car a)) (<= (cdr b) (cdr a)))))))))
+
+;;; A goal of the library: the existential conclusion of theorem NAME, with its own parameters (so NAME itself
+;;; is filtered out as circular).
+(define (wrank-conclusion-goal name)
+  (call-with-values (lambda () (strip-foralls (prenex-positive (lookup-theorem name))))
+    (lambda (vars core) (peel-implies core))))
+(define (wrank-rank name l)
+  (let loop ((l l) (i 1)) (cond ((null? l) #f) ((eq? (car l) name) i) (else (loop (cdr l) (+ i 1))))))
+
+;;; THE REAL GOAL: cont-cpt-l2-dense-lebesgue's conclusion,
+;;;   exists g. g in CONT-CPT-FNS(n, om) and cl2-sqnorm(FUN(INTERVAL(1, n), RR), BOREL-SETS(RN-MS n), mu, f - g) <= eps.
+;;; l2-dense-general produces both conjuncts (a member of a class, the estimate); test-fns-l2-dense produces the
+;;; estimate only, with a more specific key (18 against 10).  Values: the goal's conjunct count, the two lemmas'
+;;; covers, l2-dense-general before test-fns-l2-dense, then the order profile.
+(check "WRANK real goal (cont-cpt-l2-dense-lebesgue): the producers of both conjuncts first, l2-dense-general before test-fns-l2-dense (CONTROL)"
+  (lambda ()
+    (let* ((goal (wrank-conclusion-goal 'cont-cpt-l2-dense-lebesgue))
+           (ps   (witness-producers goal))
+           (r1   (wrank-rank 'l2-dense-general ps))
+           (r2   (wrank-rank 'test-fns-l2-dense ps)))
+      (append (list (length (vnb--witness-keys (what-now--conclusion goal)))
+                    (wrank-cover 'l2-dense-general goal) (wrank-cover 'test-fns-l2-dense goal)
+                    (and r1 r2 (< r1 r2)))
+              (wrank-order-profile goal))))
+  '(2 2 1 #t 2 #t #t))
+
+;;; Equal scores: on IXFIX's goal every producer in front scores 5, and the order of first reach put the
+;;; one-conjunct producers (cauchy-rapid-subsequence, ...) before nf-open-limit-point and ms-closure-near.
+(check "WRANK: on `exists phi. phi in FUN(NN, NN) and dist(s, phi) <= eps', the producers of both conjuncts first (CONTROL)"
+  (lambda () (wrank-order-profile '(FORSOME phi (AND (IN phi (FUN NN NN)) (<= (DIST s phi) eps)))))
+  '(2 #t #t))
+
+;;; The lane prints that order, in its own format: `*what-now-limit*' (wbc 'name) lines, the first covering
+;;; both conjuncts, the covers non-increasing, and the "... N more" line.
+(check "WRANK lane: what-now's witness lane shows the producers of both conjuncts first, format unchanged (CONTROL)"
+  (lambda ()
+    (quietly (lambda ()
+      (sp (make-wff '(FORALL s (FORALL eps (FORSOME phi (AND (IN phi (FUN NN NN)) (<= (DIST s phi) eps)))))))
+      (di)))
+    (let* ((goal  (suggest--current-goal))
+           (forms #f)
+           (out   (with-output-to-string (lambda () (set! forms (what-now--show-witness-producers)))))
+           (cs    (map (lambda (f) (wrank-cover (cadr (cadr f)) goal)) forms)))
+      (list (= (length forms) *what-now-limit*)
+            (and (string-search-forward ";;   (wbc '" out 0) #t)
+            (and (string-search-forward " more -- " out 0) #t)
+            (car cs)
+            (apply >= cs))))
+  '(#t #t #t 2 #t))
+
+;;; Nothing is filtered: on the real goal, the producers are exactly the lemmas of the index (the PSS and the
+;;; proven theorems) whose keys reach one of its conjuncts, the circular one aside; one-conjunct ones included.
+(check "WRANK: nothing is filtered -- every lemma reaching a conjunct of the real goal is a producer"
+  (lambda ()
+    (let* ((goal (wrank-conclusion-goal 'cont-cpt-l2-dense-lebesgue))
+           (gc   (what-now--conclusion goal))
+           (ps   (witness-producers goal))
+           (seen (make-strong-eqv-hash-table))
+           (n 0) (in 0))
+      (for-each
+       (lambda (name)
+         (if (not (hash-table-ref/default seen name #f))
+             (let ((c (vnb-guard (lambda () (wrank-cover name goal)))))
+               (hash-table-set! seen name #t)
+               (if (and (number? c) (>= c 1)
+                        (not (let* ((stmt (lookup-theorem name))
+                                    (sc   (and stmt (vnb-guard (lambda () (what-now--conclusion stmt))))))
+                               (and (pair? sc) (alpha-equiv? sc gc)))))
+                   (begin (set! n (+ n 1)) (if (memq name ps) (set! in (+ in 1))))))))
+       (append *support-theorem-names* *proven-theorem-names*))
+      (list (= n (length ps)) (= in n) (and (memq 'test-fns-l2-dense ps) #t))))
+  '(#t #t #t))
+
+;;; Ties keep the order of first reach because MIT's `sort' is a merge sort, stable on equal elements.
+(check "WRANK: MIT's sort keeps equal elements in their order (the lane's tie order rests on it)"
+  (lambda () (sort '((1 . a) (0 . b) (1 . c) (0 . d) (1 . e) (2 . f)) (lambda (x y) (> (car x) (car y)))))
+  '((2 . f) (1 . a) (1 . c) (1 . e) (0 . b) (0 . d)))
 
 (display "=== SUMMARY: ")
 (display *pass-count*) (display " passed, ")

@@ -1866,6 +1866,11 @@
     "theorem-library/mce-riesz-markov-unique"   ; INTEG-1210 M67
     "theorem-library/rn-euclidean"   ; INTEG-1210 M67
     "structure-library/sc-hb-vocab"   ; INTEG-1211 SC-HB
+    "structure-library/mhb-vocab"   ; CH10 2026-12-21: Operadores 10.1, measurable Hilbert bundles
+    "theorem-library/hilbert-dim"   ; CH10-HD 2026-12-21: Operadores 10.1, Hilbert dimension
+    "theorem-library/mhb-basics"   ; CH10-B1 2026-12-21: Operadores 10.1, bundle basics
+    "theorem-library/mhb-sections"   ; CH10-B1 2026-12-21: Operadores 10.1, section algebra
+    "theorem-library/mhb-gram-schmidt"   ; CH10-B2 2026-12-21: Operadores 10.1, measurable Gram-Schmidt
     ))
 
 (library compact-groups
@@ -2169,6 +2174,8 @@
     "structure-library/heat-vocab"   ; HEAT 2026-12-19
     "theorem-library/heat-equation"   ; HEAT 2026-12-19
     "theorem-library/heat-regularity"   ; HEAT2 2026-12-20
+    "theorem-library/partial-local"   ; HEAT3 2026-12-21
+    "theorem-library/heat-joint"   ; HEAT3 2026-12-21
     "theorem-library/sing-support-smooth-shift"    ; B39 2026-12-14: th-main Ex 6.3 (c)
     "theorem-library/unitary-test-extension"    ; B39 2026-12-14: th-main Ex 6.4 (a)
     "theorem-library/power-of-coordinate-smooth"    ; B42 2026-12-14

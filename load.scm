@@ -4829,6 +4829,7 @@
     "theorem-library/cg-orth"    ; WIRE-1130 2026-11-30: CG-ORTH, scratchpad/cgorth/cg-orth.scm
     "theorem-library/cg-orth2"    ; WIRE-1130 2026-11-30: CG-ORTH, scratchpad/cgorth/cg-orth2.scm
     "structure-library/padded-onb-vocab"    ; WIRE-1130 2026-11-30: CHART, scratchpad/chart/final/padded-onb-vocab.scm
+    "structure-library/mhb-vocab"    ; CH10 2026-12-21: Operadores 10.1, measurable Hilbert bundles
     "theorem-library/padded-onb"    ; WIRE-1130 2026-11-30: CHART, scratchpad/chart/final/padded-onb.scm
     "theorem-library/partial-b9b-separable"    ; PARTIAL-B9b 2026-12-13
     "theorem-library/padded-onb2"    ; WIRE-1130 2026-11-30: CHART, scratchpad/chart/final/padded-onb2.scm
@@ -5293,6 +5294,8 @@
     "structure-library/heat-vocab"    ; HEAT 2026-12-19: IS-HEAT-SOLUTION, HEAT-EXP (Operadores sec. 9.3)
     "theorem-library/heat-equation"    ; HEAT 2026-12-19: Operadores 9.16, 9.17
     "theorem-library/heat-regularity"    ; HEAT2 2026-12-20: Operadores 9.19 and the estimate for 9.20
+    "theorem-library/partial-local"    ; HEAT3 2026-12-21: partial derivatives are local; iterated partials on an open set; RN-SPLICE slices; second-order operators on smooth functions
+    "theorem-library/heat-joint"    ; HEAT3 2026-12-21: Operadores 9.20, the joint statement
     "theorem-library/sing-support-smooth-shift"    ; B39 2026-12-14: th-main Ex 6.3 (c)
     "theorem-library/unitary-test-extension"    ; B39 2026-12-14: th-main Ex 6.4 (a)
     "theorem-library/power-of-coordinate-smooth"    ; B42 2026-12-14: a s^al is smooth for s = +-t > 0 (towards th-main Ex 6.3 (b))
@@ -5319,6 +5322,10 @@
     "structure-library/pb15b-vocab"    ; PARTIAL-B15b 2026-12-13
     "theorem-library/partial-b15b-h2-loc"    ; PARTIAL-B15b 2026-12-13
     "theorem-library/coulomb-potential"    ; B48d 2026-12-15: Operadores 9.31
+    "theorem-library/hilbert-dim"    ; CH10-HD 2026-12-21: Operadores 10.1, Hilbert dimension, l2(m), the coefficient map
+    "theorem-library/mhb-basics"    ; CH10-B1 2026-12-21: Operadores 10.1, bundle values, projections, sethood, read-offs
+    "theorem-library/mhb-sections"    ; CH10-B1 2026-12-21: Operadores 10.1, section algebra, Obs. 10.2, Ex. 10.5 homomorphisms
+    "theorem-library/mhb-gram-schmidt"    ; CH10-B2 2026-12-21: Operadores 10.1, measurable Gram-Schmidt, pre-orthoframes
     ;; page-audit -- the gate on the PRINTED PAGE.  Reads *proof-script-table*
     ;; and emits each proof through `script--write-block', so it must come after
     ;; every proof file, after `interactive' (the emitter) and after

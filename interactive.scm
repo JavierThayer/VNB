@@ -3771,15 +3771,15 @@
 ;;; CONCLUSION FINGERPRINT -- the depth-bounded structural key of a result's
 ;;; conclusion: head functor + immediate argument heads, recursively, to a
 ;;; fixed depth.  Schema variables (the leading universally-quantified vars)
-;;; and non-symbol leaves (numerals) collapse to the wildcard `_`; constant
-;;; operators (RR, CC, succ, ...) are kept verbatim.  Descends into ALL
+;;; and non-symbol, non-number leaves collapse to the wildcard `_`; numerals and
+;;; constant operators (RR, CC, succ, ...) are kept verbatim.  Descends into ALL
 ;;; arguments -- including BOTH sides of a top `=`/`IFF` -- so no operator in
 ;;; the conclusion leaks out of the key (unlike macete-redex-head, which keeps
 ;;; only the head, and macete-subject-head, which descends only into the LEFT
 ;;; operand of a relation).  This single rule subsumes both.
 ;;;
 ;;; Examples (depth 2):
-;;;   card-singleton  card({x})=succ(0)        -> (= (card _) (succ _))
+;;;   card-singleton  card({x})=succ(0)        -> (= (card _) (succ 0))
 ;;;   complete-...    converges(s,l)           -> (converges _ _)
 ;;;   finsum-fubini   ...=finsum(.,finsum(.).) -> (= ... (finsum _ (finsum _ _ _) _))
 ;;;
@@ -3796,23 +3796,96 @@
 (define *fingerprint-default-depth* 3)
 (define *fingerprint-wild* '_)   ; sentinel leaf, rendered as the dot below
 
+;;; THE KEY AGREES WITH THE MATCHER (2026-12-21, the user's approval of the four index defects).
+;;; The fingerprint is a FILTER in front of `match-expr' (macetes.scm).  A filter that separates a pair
+;;; the matcher joins hides a lemma from every lane that uses it.  The key used to do that in three ways:
+;;;
+;;; * BOUND NAMES.  The matcher is alpha-aware under FORALL, FORSOME, IOTA and COMP.  The key names a
+;;;   variable bound by one of these by its BINDING POSITION: the k-th such binder on the way down from
+;;;   the root of the key is `#k'.  So `forsome N. N in NN' and `forsome F. F in NN' have one key.  SEP,
+;;;   BIG-UNION and VNB-LAMBDA keep their names, because the matcher compares those binders by equality.
+;;;   A binder spelled like a schema variable makes its whole subterm `_'.  The matcher's reading of that
+;;;   case (it matches only the same name, then reads the name as the schema variable) is not keyed.
+;;; * NUMERALS.  A numeral is kept in the key; it used to be `_'.  `fingerprint-subsumes?' (suggest.scm)
+;;;   lets `(succ P)' cover a positive integer m when P covers m - 1, which is the matcher's numeral
+;;;   bridge.  So `power-succ' reaches `power(a, 2)', and `power(_, 0)' no longer covers every power.
+;;; * RESTVAR.  A final `(RESTVAR v)', v a schema variable, in an argument list that the matcher reads
+;;;   with `match-list-with-rest' keys as `*fingerprint-rest*', which covers any tail, the empty one too.
+;;;   The heads below have their arguments matched one by one; there a RESTVAR is an ordinary term.
+;;;
+;;; Both sides of a comparison are keyed by this one procedure, so the positions agree.  The suite pins
+;;; each case against `match-expr' (the IXFIX block of test-suite.scm).
+(define *fingerprint-alpha-binders* '(FORALL FORSOME IOTA COMP))
+(define *fingerprint-positional-heads*
+  '(NOT CHOICE MAKE-SET LENGTH AND OR IMPLIES IFF = == IN COMPLEMENT-IN
+    FORALL FORSOME IOTA COMP SEP BIG-UNION VNB-LAMBDA))
+(define *fingerprint-rest* (string->symbol "#rest"))
+
+(define (fingerprint--bound-key k)
+  (string->symbol (string-append "#" (number->string k))))
+
+;;; A leaf: a bound variable by its position, a schema variable as `_', a numeral as itself.
+(define (fingerprint--atom e vars env)
+  (cond ((symbol? e)
+         (let ((b (assq e env)))
+           (cond (b (cdr b))
+                 ((memq e vars) *fingerprint-wild*)
+                 (else e))))
+        ((number? e) e)
+        (else *fingerprint-wild*)))
+
+;;; Is A the matcher's RESTVAR pattern (macetes.scm, restvar-pattern?) for the schema variables VARS?
+(define (fingerprint--rest-pattern? a vars env)
+  (and (pair? a) (eq? (car a) 'RESTVAR) (pair? (cdr a)) (null? (cddr a))
+       (symbol? (cadr a)) (memq (cadr a) vars) (not (assq (cadr a) env)) #t))
+
 ;;; Fingerprint expression E to remaining DEPTH, with VARS the schema-var set.
-(define (fingerprint-expr e depth vars)
+;;; ENV, optional, maps names bound above E to their keys (a caller may bind a name itself: the
+;;; witness index keys the existential's variable as `?w').
+(define (fingerprint-expr e depth vars #!optional env)
+  (fingerprint--expr e depth vars (if (default-object? env) '() env)))
+
+(define (fingerprint--expr e depth vars env)
   (cond
-    ((not (pair? e))
-     (if (or (memq e vars) (not (symbol? e))) *fingerprint-wild* e))
+    ((not (pair? e)) (fingerprint--atom e vars env))
     ((<= depth 0) *fingerprint-wild*)            ; horizon: collapse subterm
+    ((and (memq (car e) *fingerprint-alpha-binders*) (pair? (cdr e)) (symbol? (cadr e)))
+     (let ((v (cadr e)))
+       (if (memq v vars)
+           *fingerprint-wild*
+           (let ((key (fingerprint--bound-key (+ 1 (length env)))))
+             (cons (car e)
+                   (cons key
+                         (map (lambda (a) (fingerprint--expr a (- depth 1) vars (cons (cons v key) env)))
+                              (cddr e))))))))
+    ;; (H v A body), the binder compared by EQUALITY in match-expr: v keyed as written, A outside its
+    ;; scope, and inside the body v names itself (it shadows an enclosing binder of the same name).
+    ((and (memq (car e) '(SEP BIG-UNION VNB-LAMBDA)) (= (length e) 4))
+     (let* ((v (cadr e))
+            (bound (filter (lambda (s) (not (memq s vars)))
+                           (let walk ((x v)) (cond ((symbol? x) (list x))
+                                                   ((pair? x) (append (walk (car x)) (walk (cdr x))))
+                                                   (else '())))))
+            (inner (append (map (lambda (s) (cons s s)) bound) env)))
+       (list (car e)
+             (if (symbol? v) v (fingerprint--expr v (- depth 1) '() '()))
+             (fingerprint--expr (caddr e) (- depth 1) vars env)
+             (fingerprint--expr (cadddr e) (- depth 1) vars inner))))
     (else
      (let* ((head (car e))
             (hkey (if (symbol? head)
-                      (if (memq head vars) *fingerprint-wild* head)
+                      (fingerprint--atom head vars env)
                       ;; compound head (rare, curried apply): use leftmost atom
                       (let ((a (leftmost-atom head)))
-                        (if (or (memq a vars) (not (symbol? a)))
-                            *fingerprint-wild* a)))))
+                        (if (symbol? a) (fingerprint--atom a vars env) *fingerprint-wild*))))
+            (rest-ok (not (and (symbol? head) (memq head *fingerprint-positional-heads*)))))
        (cons hkey
-             (map (lambda (a) (fingerprint-expr a (- depth 1) vars))
-                  (cdr e)))))))
+             (let loop ((as (cdr e)))
+               (cond ((not (pair? as)) '())
+                     ((and rest-ok (null? (cdr as)) (fingerprint--rest-pattern? (car as) vars env))
+                      (list *fingerprint-rest*))
+                     (else (cons (fingerprint--expr (car as) (- depth 1) vars env)
+                                 (loop (cdr as)))))))))))
 
 ;;; The conclusion fingerprint of a (possibly quantified, implicational)
 ;;; theorem FORMULA: strip leading FORALLs, peel the IMPLIES chain, fingerprint

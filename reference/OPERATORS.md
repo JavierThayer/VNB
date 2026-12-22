@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2799 operators: 3 functions, 11 syntax, 1711 functoids, 1069 predicates, 5 undeclared.
+2833 operators: 3 functions, 11 syntax, 1734 functoids, 1080 predicates, 5 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `^` `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -50,7 +50,7 @@ Heads that form terms and denote nothing themselves.  There is no `+ in SET` to 
 
 ### `succ`  — syntax: the head denotes nothing
 
-## Functoids  (1711)
+## Functoids  (1734)
 
 Term-valued operators that do NOT denote an element of `SET` — the big amorphous category.  Sub-labelled by how each is declared (`kernel term-former`; `def-functoid` body; `def-by-nn-recursion`; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  `def-functor` bridges live in `STRUCTURE-INDEX.md`; `lambdoid` (the functoid binder) is a parser-level form, not a registered head.
 
@@ -639,6 +639,24 @@ Declared by: `box-volume-zero` `box-volume-succ`
 > _Reads as:_  the complex scalar multiplication of v
 
     cact(v) := vnb-lambda([cxz_, cxx_], cartesian(cc, vec(v)), (vadd(v))((act(v))(real-part(cxz_), cxx_), (act(v))(imag-part(cxz_), (jop(v))(cxx_))))
+
+### `canon-bundle`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the canonical bundle of the dimension function mhdm_
+
+    canon-bundle(mhom_, mhca_, mhdm_) := [mhom_, mhca_, canon-family(mhom_, mhdm_), gen-sections(mhom_, mhca_, canon-family(mhom_, mhdm_), canon-frame(mhom_, mhdm_))]
+
+### `canon-family`  — def-functoid · function-valued
+
+> _Reads as:_  the canonical family of mhdm_
+
+    canon-family(mhom_, mhdm_) := vnb-lambda(mhbx_, mhom_, ell2(mhdm_(mhbx_)))
+
+### `canon-frame`  — def-functoid · function-valued
+
+> _Reads as:_  the canonical frame of mhdm_
+
+    canon-frame(mhom_, mhdm_) := vnb-lambda(mhbk_, nn, vnb-lambda(mhbx_, mhom_, ell2-unit(mhdm_(mhbx_), mhbk_)))
 
 ### `canon-onb`  — def-functoid · element/number-valued
 
@@ -2270,6 +2288,12 @@ Declared by: `det-fn-zero` `det-fn-succ`
 
     dilate-fn(n, s, f) := vnb-lambda(fdlx_, fun(interval(1, n), rr), f((rn-dilate(n, s))(fdlx_)))
 
+### `dim-index`  — def-functoid · set-valued
+
+> _Reads as:_  the naturals below mhm_
+
+    dim-index(mhm_) := {mhbj_ in nn: mhbj_ < mhm_}
+
 ### `dir-deriv`  — def-functoid · element/number-valued
 
     dir-deriv(m, f, a, eta) := deriv(seg-curve(m, f, a, eta), 0)
@@ -2547,6 +2571,18 @@ Declared by: `ell-one-def`
 > _Reads as:_  the square-summable complex sequences
 
 Declared by: `ell-two-def` 
+
+### `ell2`  — def-functoid · element/number-valued
+
+> _Reads as:_  l2(mhm_)
+
+    ell2(mhm_) := l2-cips(dim-index(mhm_))
+
+### `ell2-unit`  — def-functoid · function-valued
+
+> _Reads as:_  the canonical vector mhj_ of l2(mhm_)
+
+    ell2-unit(mhm_, mhj_) := vnb-lambda(mhuk_, dim-index(mhm_), if(mhuk_ = mhj_, 1, 0))
 
 ### `elower-bounds`  — def-functoid · set-valued
 
@@ -3116,6 +3152,12 @@ Declared by: `fam-of-list-def`
 
     family-combinations(pov_, poi_, pof_) := {pox_ in vec(pov_): forsome([pos_ in set], card(pos_) in nn and pos_ subset poi_ and forsome([poc_ in fun(pos_, cc)], pox_ = finsum(normed-ag-as-abelian-group(ip-normed-ag(pov_)), vnb-lambda(pok_, pos_, (act(pov_))(poc_(pok_), pof_(pok_))), pos_)))}
 
+### `family-sections`  — def-functoid · set-valued
+
+> _Reads as:_  the sections of the family mhhh_ over mhom_
+
+    family-sections(mhom_, mhhh_) := {mhbz_ in fun(mhom_, hsd-union(mhom_, mhhh_)): forall([mhbx_ in mhom_], mhbz_(mhbx_) in vec(mhhh_(mhbx_)))}
+
 ### `family-span`  — def-functoid · set-valued
 
 > _Reads as:_  the span of the family cfok_ in cfov_
@@ -3127,6 +3169,10 @@ Declared by: `fam-of-list-def`
 > _Reads as:_  the support of the family pof_ in pov_
 
     family-supp(pov_, poi_, pof_) := {pok_ in poi_: not(pof_(pok_) = vzero(pov_))}
+
+### `fibre`  — structure accessor · element (slot value)
+
+> _Reads as:_  the family of fibres of s
 
 ### `fin-enum`  — def-functoid · element/number-valued
 
@@ -3360,6 +3406,12 @@ Declared by: `fam-of-list-def`
 
     fr-metric-space(m, fam) := c-metric(fr-c-space(m, fam))
 
+### `frame-at`  — def-functoid · function-valued
+
+> _Reads as:_  the values of mhe_ at mhpt_
+
+    frame-at(mhe_, mhpt_) := vnb-lambda(mhbk_, nn, (mhe_(mhbk_))(mhpt_))
+
 ### `fun`  — kernel term-former
 
 ### `functional-star`  — def-functoid · function-valued
@@ -3531,6 +3583,12 @@ Declared by: `gamma-product-def`
 > _Reads as:_  the restriction of the generalized function w on u to the open set u1
 
     gen-restrict(n, u, u1, w) := vnb-lambda(gfgp_, test-fns(n, u1), w(zero-extend(u1, u, gfgp_)))
+
+### `gen-sections`  — def-functoid · set-valued
+
+> _Reads as:_  the sections of mhhh_ whose inner products with every term of mhd_ are measurable
+
+    gen-sections(mhom_, mhca_, mhhh_, mhd_) := {mhbz_ in family-sections(mhom_, mhhh_): forall([mhbk_ in nn], is-complex-measurable-fn(mhom_, mhca_, sect-ip(mhom_, mhhh_, mhbz_, mhd_(mhbk_))))}
 
 ### `gen-sing-support`  — def-functoid · set-valued
 
@@ -4112,6 +4170,12 @@ Declared by: `half-sq-maj-zero` `half-sq-maj-succ`
 
     hom-lipschitz(a, b) := {homf_ in fun(pts(a), pts(b)): is-lipschitz-arrow(a, b, homf_)}
 
+### `hom-measurable-hilbert-bundle`  — def-functoid · set-valued
+
+> _Reads as:_  the measurable hilbert bundle morphisms from a to b
+
+    hom-measurable-hilbert-bundle(a, b) := {homf_ in fun(msect(a), msect(b)): is-hom-measurable-hilbert-bundle(a, b, homf_)}
+
 ### `hom-measurable-space`  — def-functoid · set-valued
 
 > _Reads as:_  the measurable space morphisms from a to b
@@ -4141,6 +4205,12 @@ Declared by: `half-sq-maj-zero` `half-sq-maj-succ`
 > _Reads as:_  the metrizable top space morphisms from a to b
 
     hom-metrizable-top-space(a, b) := {homf_ in fun(pts(a), pts(b)): is-hom-metrizable-top-space(a, b, homf_)}
+
+### `hom-mhb-unitary`  — def-functoid · set-valued
+
+> _Reads as:_  the unitary maps of measurable Hilbert bundles from a to b
+
+    hom-mhb-unitary(a, b) := {homf_ in fun(msect(a), msect(b)): is-mhb-unitary-arrow(a, b, homf_)}
 
 ### `hom-module`  — def-functoid · set-valued
 
@@ -5654,6 +5724,24 @@ Declared by: `nn-max-closed` `rn-maxabs-succ` `rr-le-max-left` `rr-le-max-right`
 
     metric-top(md) := [pts(md), {u in power(pts(md)): is-open(md, u)}]
 
+### `mhb-dsum`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the direct sum of the bundles mhbs_
+
+    mhb-dsum(mhom_, mhca_, mhix_, mhbs_) := [mhom_, mhca_, mhb-dsum-family(mhom_, mhix_, mhbs_), {mhbz_ in family-sections(mhom_, mhb-dsum-family(mhom_, mhix_, mhbs_)): forall([mhbi_ in mhix_], vnb-lambda(mhbx_, mhom_, (mhbz_(mhbx_))(mhbi_)) in msect(mhbs_(mhbi_)))}]
+
+### `mhb-dsum-family`  — def-functoid · function-valued
+
+> _Reads as:_  the direct sums of the fibres of the bundles mhbs_
+
+    mhb-dsum-family(mhom_, mhix_, mhbs_) := vnb-lambda(mhbx_, mhom_, hilbert-dsum(mhix_, vnb-lambda(mhbi_, mhix_, (fibre(mhbs_(mhbi_)))(mhbx_))))
+
+### `mhb-restrict`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the restriction of mhh_ to mhy_
+
+    mhb-restrict(mhh_, mhy_) := [pts(mhh_), sigma(mhh_), vnb-lambda(mhbx_, pts(mhh_), if(mhbx_ in mhy_, (fibre(mhh_))(mhbx_), sub-cips((fibre(mhh_))(mhbx_), singleton(vzero((fibre(mhh_))(mhbx_)))))), {mhbz_ in msect(mhh_): forall([mhbx_ in pts(mhh_)], not(mhbx_ in mhy_) implies mhbz_(mhbx_) = vzero((fibre(mhh_))(mhbx_)))}]
+
 ### `mi-abs`  — def-functoid · element/number-valued
 
 > _Reads as:_  the order of the multi-index al on [1, n]
@@ -5872,6 +5960,10 @@ Declared by: `mprod-zero` `mprod-succ`
 
     ms-cc-cont-fns(mcs_) := {mcf_ in fun(pts(mcs_), cc): is-continuous(mcs_, cc-ms, mcf_)}
 
+### `msect`  — structure accessor · element (slot value)
+
+> _Reads as:_  the measurable sections of s
+
 ### `msg-rank`  — def-functoid · element/number-valued
 
 > _Reads as:_  the rank of the message smm_ over the tokens smt_ and the keys smk_
@@ -5909,6 +6001,12 @@ Declared by: `msg-stage-zero` `msg-stage-succ`
 ### `mul-inv`  — structure accessor · element (slot value)
 
 > _Reads as:_  the multiplicative inverse of s
+
+### `mult-family`  — def-functoid · function-valued
+
+> _Reads as:_  the multiplication by mhf_ on mhhh_
+
+    mult-family(mhom_, mhhh_, mhf_) := vnb-lambda(mhbx_, mhom_, vnb-lambda(mhbv_, vec(mhhh_(mhbx_)), (act(mhhh_(mhbx_)))(mhf_(mhbx_), mhbv_)))
 
 ### `mult-graph`  — def-functoid · set-valued
 
@@ -7914,6 +8012,42 @@ Declared by: `rw-univ-def`
 
     sdet(r, m, n, a, s) := {sdx_ in carr(r): forsome([sdp_, sdq_], sdp_ in injection(interval(1, s), interval(1, m)) and sdq_ in injection(interval(1, s), interval(1, n)) and sdx_ = det(r, s, submatrix(a, s, sdp_, sdq_)))}
 
+### `sect-add`  — def-functoid · function-valued
+
+> _Reads as:_  the sum of the sections mhxi_ and mhet_ of mhhh_
+
+    sect-add(mhom_, mhhh_, mhxi_, mhet_) := vnb-lambda(mhbx_, mhom_, (vadd(mhhh_(mhbx_)))(mhxi_(mhbx_), mhet_(mhbx_)))
+
+### `sect-apply`  — def-functoid · function-valued
+
+> _Reads as:_  the section mhxi_ transformed by mhtt_
+
+    sect-apply(mhom_, mhtt_, mhxi_) := vnb-lambda(mhbx_, mhom_, (mhtt_(mhbx_))(mhxi_(mhbx_)))
+
+### `sect-cscale`  — def-functoid · function-valued
+
+> _Reads as:_  the section mhxi_ of mhhh_ times the scalar mhc_
+
+    sect-cscale(mhom_, mhhh_, mhc_, mhxi_) := vnb-lambda(mhbx_, mhom_, (act(mhhh_(mhbx_)))(mhc_, mhxi_(mhbx_)))
+
+### `sect-ip`  — def-functoid · function-valued
+
+> _Reads as:_  the pointwise inner product of mhxi_ and mhet_ in mhhh_
+
+    sect-ip(mhom_, mhhh_, mhxi_, mhet_) := vnb-lambda(mhbx_, mhom_, (ip(mhhh_(mhbx_)))(mhxi_(mhbx_), mhet_(mhbx_)))
+
+### `sect-scale`  — def-functoid · function-valued
+
+> _Reads as:_  the section mhxi_ of mhhh_ times the function mhf_
+
+    sect-scale(mhom_, mhhh_, mhf_, mhxi_) := vnb-lambda(mhbx_, mhom_, (act(mhhh_(mhbx_)))(mhf_(mhbx_), mhxi_(mhbx_)))
+
+### `sect-zero`  — def-functoid · function-valued
+
+> _Reads as:_  the zero section of mhhh_
+
+    sect-zero(mhom_, mhhh_) := vnb-lambda(mhbx_, mhom_, vzero(mhhh_(mhbx_)))
+
 ### `seg-curve`  — def-functoid · function-valued
 
     seg-curve(m, f, a, eta) := vnb-lambda(u_, rr, f((vadd(m))(a, (act(m))(u_, eta))))
@@ -9626,7 +9760,7 @@ Declared by: `zz-ring-def`
 
 Declared by: `zz-walk-zero` `zz-walk-succ` 
 
-## Predicates  (1069)
+## Predicates  (1080)
 
 Proposition-valued operators.  Their defining axiom is an `iff` on the applied head.  Full definitions in `DEFINITIONS.md`.
 
@@ -10338,6 +10472,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  c has the finite intersection property in s
 
+### `has-hilbert-dim`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  mhv_ has Hilbert dimension mhm_
+
 ### `has-inverses`  — def-predicate · proposition (arity 4)
 
 > _Reads as:_  every element of crr has an inverse under op, given by invop, with unit unit
@@ -10998,6 +11136,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  ddb_ is a probability weight on ddx_ and dde_ enumerates ddx_ in ddq_ steps
 
+### `is-dimension-function`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  mhdm_ is a measurable function from mhom_ to the naturals and infinity
+
 ### `is-dir-diff-at`  — def-predicate · proposition (arity 5)
 
 > _Reads as:_  f has directional derivative dl at a in the direction eta, in m
@@ -11242,6 +11384,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  pof_ is a generating family of pov_ indexed by poi_
 
+### `is-generating-seq`  — def-predicate · proposition (arity 5)
+
+> _Reads as:_  the sequence mhd_ generates mhga_
+
 ### `is-generator`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  x generates the group g
@@ -11413,6 +11559,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-hom-integral-domain`  — def-predicate · proposition (arity 3)
 
 > _Reads as:_  f is a homomorphism from a to b
+
+### `is-hom-measurable-hilbert-bundle`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  rdmf_ is a homomorphism of measurable Hilbert bundles from rdma_ to rdmb_
 
 ### `is-hom-measurable-space`  — def-predicate · proposition (arity 3)
 
@@ -11850,6 +12000,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  f is a measurable [0,+inf]-valued function on omega with ca
 
+### `is-measurable-hilbert-bundle`  — def-predicate · proposition (arity 1)
+
+> _Reads as:_  s is a measurable Hilbert bundle
+
 ### `is-measurable-map`  — def-predicate · proposition (arity 5)
 
 > _Reads as:_  f is a measurable map from omega with ca to omega2 with cb
@@ -11901,6 +12055,18 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-metrizable-top-space`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  s is a metrizable topological space
+
+### `is-mhb-hom`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  mhtt_ is a homomorphism from mhh_ to mhk_
+
+### `is-mhb-unitary-arrow`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  rdmf_ is a unitary map of measurable Hilbert bundles from rdma_ to rdmb_
+
+### `is-mhb-unitary-hom`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  mhtt_ is a unitary homomorphism from mhh_ to mhk_
 
 ### `is-minimal-poly`  — def-predicate · proposition (arity 3)
 
@@ -12146,6 +12312,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  s is an ordered geometry
 
+### `is-orthoframe`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  mhe_ is an orthoframe of mhh_
+
 ### `is-orthogonal-mat`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  o is a real orthogonal n x n matrix
@@ -12293,6 +12463,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-pre-hilbert-space`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  s is a pre-Hilbert space
+
+### `is-pre-orthoframe`  — def-predicate · proposition (arity 2)
+
+> _Reads as:_  mhe_ is a pre-orthoframe of mhh_
 
 ### `is-prec-closed`  — def-predicate · proposition (arity 4)
 
@@ -12829,6 +13003,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-top-space`  — def-predicate · proposition (arity 1)
 
 > _Reads as:_  s is a topological space
+
+### `is-total-at`  — def-predicate · proposition (arity 3)
+
+> _Reads as:_  the values at mhpt_ of the sequence mhd_ are total in mhhh_(mhpt_)
 
 ### `is-totally-bounded-in`  — def-predicate · proposition (arity 2)
 

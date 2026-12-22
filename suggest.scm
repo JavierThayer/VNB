@@ -139,24 +139,38 @@
 ;;; `·' in P covers anything; a var-HEADED P (car `·', the *match-var-head*
 ;;; case) covers any head of equal arity; otherwise heads/arities must agree
 ;;; and arguments subsume pointwise.
+;;;
+;;; As `match-expr' does (2026-12-21; the key side is interactive.scm, beside
+;;; `fingerprint-expr'): `(succ P)' covers a positive integer m when P covers
+;;; m - 1; a numeral covers only an equal numeral; a final `*fingerprint-rest*'
+;;; (a RESTVAR tail) covers whatever arguments are left, none included.  Bound
+;;; variables are keyed by position on both sides, so `eq?' compares them.
 (define (fingerprint-subsumes? p t)
   (cond
     ((eq? p *fingerprint-wild*) #t)
+    ((and (pair? p) (eq? (car p) 'succ) (pair? (cdr p)) (null? (cddr p))
+          (integer? t) (positive? t))
+     (fingerprint-subsumes? (cadr p) (- t 1)))
     ((and (pair? p) (pair? t)
-          (= (length p) (length t))
           (or (eq? (car p) *fingerprint-wild*) (eq? (car p) (car t))))
      (let loop ((ps (cdr p)) (ts (cdr t)))
-       (or (null? ps)
-           (and (fingerprint-subsumes? (car ps) (car ts))
-                (loop (cdr ps) (cdr ts))))))
+       (cond ((and (pair? ps) (null? (cdr ps)) (eq? (car ps) *fingerprint-rest*)) #t)
+             ((null? ps) (null? ts))
+             ((null? ts) #f)
+             (else (and (fingerprint-subsumes? (car ps) (car ts))
+                        (loop (cdr ps) (cdr ts)))))))
     ((and (symbol? p) (symbol? t)) (eq? p t))
+    ((number? p) (and (number? t) (equal? p t)))
     (else #f)))
 
 ;;; Count of concrete (non-`·') nodes in a fingerprint -- a specificity score
 ;;; for ranking: more-specific lemmas matched fewer goals by luck, rank first.
+;;; A numeral is a concrete node; a RESTVAR tail is not.
 (define (fingerprint-specificity fp)
   (cond ((eq? fp *fingerprint-wild*) 0)
+        ((eq? fp *fingerprint-rest*) 0)
         ((symbol? fp) 1)
+        ((number? fp) 1)
         ((pair? fp) (apply + (map fingerprint-specificity fp)))
         (else 0)))
 
@@ -1115,8 +1129,99 @@
 (define *what-now-logic-heads*
   '(and or implies iff not forall forsome truth falsity))
 
-;;; head -> the theorem names whose statement mentions it.  Built once.
+;;; -----------------------------------------------------------------------
+;;; THE LAZY TABLES FOLLOW THE LIBRARY (2026-12-21, the user's approval of the four index defects).
+;;; The ABOUT head index, the membership index and the witness index are built on first use.  They were
+;;; built ONCE: only a retraction reset them (extend-band.scm, xb-reset-derived-caches!), so a theorem
+;;; proved in the session after the first (what-now) was invisible to them.
+;;;
+;;; Now each call compares the library's GENERATION with the generation the table was last brought up
+;;; to date at.  The generation is five values, each read in constant time:
+;;;   * the theorem table and its size;
+;;;   * the heads of *proven-theorem-names* and *support-theorem-names*;
+;;;   * the head of *session-log*, which every interactive qed replaces.  A second proof of a name
+;;;     changes no count.
+;;; When one of them differs, the table is brought up to date NAME BY NAME.  One walk goes over the
+;;; names.  Only a name that is new, whose statement object is not the one it was filed under, or that
+;;; is gone, is filed or unfiled again.  install-theorem! stores a fresh copy of every statement, so a
+;;; changed statement is a different object.  A first build files the names in the order the old
+;;; builders did, so it builds the tables they built.
+;;;
+;;; Not seen at once: a statement installed again, outside a qed, under a name already on these lists.
+;;; It changes no part of the generation.  The next change of any kind brings that name up to date too.
+
+(define (what-now--library-generation)
+  (vector *theorem-table* (hash-table-size *theorem-table*)
+          *proven-theorem-names* *support-theorem-names* *session-log*))
+
+(define (what-now--generation=? a b)
+  (and (vector? a) (vector? b) (= (vector-length a) (vector-length b))
+       (let loop ((i 0))
+         (or (= i (vector-length a))
+             (and (eqv? (vector-ref a i) (vector-ref b i)) (loop (+ i 1)))))))
+
+;;; A table that follows the library.  TBL: bucket -> entries, the newest first.  SEEN: name ->
+;;; #(statement filings mark), FILINGS the (bucket . entry) pairs the name was filed under.  GEN: the
+;;; generation TBL is up to date with, or #f.
+(define-record-type <wn-follow>
+  (wn-follow--make tbl seen gen)
+  wn-follow?
+  (tbl  wn-follow-tbl)
+  (seen wn-follow-seen)
+  (gen  wn-follow-gen set-wn-follow-gen!))
+
+(define (wn-follow--new) (wn-follow--make (make-strong-eqv-hash-table) (make-strong-eqv-hash-table) #f))
+
+(define (wn-follow--unfile! tbl filings)
+  (for-each
+   (lambda (f)
+     (let* ((b (car f))
+            (l (let loop ((l (hash-table-ref/default tbl b '())))   ; the first eq? entry only
+                 (cond ((null? l) '())
+                       ((eq? (car l) (cdr f)) (cdr l))
+                       (else (cons (car l) (loop (cdr l))))))))
+       (if (null? l) (hash-table-delete! tbl b) (hash-table-set! tbl b l))))
+   filings))
+
+;;; Bring F up to date over NAMES (in walk order; a repeated name is filed once).  FILINGS-OF takes a
+;;; name and its statement and returns the list of (bucket . entry) to file.
+(define (wn-follow-sync! f names filings-of)
+  (let ((tbl (wn-follow-tbl f)) (seen (wn-follow-seen f)) (mark (list 'mark)))
+    (for-each
+     (lambda (name)
+       (let ((stmt (hash-table-ref/default *theorem-table* name #f))
+             (old  (hash-table-ref/default seen name #f)))
+         (cond
+           ((and old (eq? (vector-ref old 0) stmt)) (vector-set! old 2 mark))
+           (else
+            (if old (wn-follow--unfile! tbl (vector-ref old 1)))
+            (let ((fs (if stmt (filings-of name stmt) '())))
+              (for-each (lambda (fl)
+                          (hash-table-set! tbl (car fl) (cons (cdr fl) (hash-table-ref/default tbl (car fl) '()))))
+                        fs)
+              (hash-table-set! seen name (vector stmt fs mark)))))))
+     names)
+    (let ((gone '()))
+      (hash-table-walk seen (lambda (name v) (if (not (eq? (vector-ref v 2) mark)) (set! gone (cons name gone)))))
+      (for-each (lambda (name)
+                  (wn-follow--unfile! tbl (vector-ref (hash-table-ref/default seen name #f) 1))
+                  (hash-table-delete! seen name))
+                gone))
+    f))
+
+;;; F if it still files into TABLE (the variable a caller keeps), else a fresh one; brought up to date
+;;; when the generation moved.  A caller that set its variable to #f (a retraction) gets a full build.
+(define (wn-follow-current f table names-thunk filings-of)
+  (let ((f (if (and f table (eq? (wn-follow-tbl f) table)) f (wn-follow--new)))
+        (g (what-now--library-generation)))
+    (if (not (what-now--generation=? g (wn-follow-gen f)))
+        (begin (wn-follow-sync! f (names-thunk) filings-of)
+               (set-wn-follow-gen! f g)))
+    f))
+
+;;; head -> the theorem names whose statement mentions it.  Built on first use, then kept up to date.
 (define *what-now-head-index* #f)
+(define *what-now-head-follow* #f)
 
 (define (what-now--mentions? head form)
   (cond ((eq? form head) #t)
@@ -1154,19 +1259,15 @@
     (reverse acc)))
 
 (define (what-now--head-index)
-  (or *what-now-head-index*
-      (let ((tbl (make-strong-eqv-hash-table)))
-        (for-each
-         (lambda (name)
-           (let ((stmt (vnb-guard (lambda () (lookup-theorem name)))))
-             (if (pair? stmt)
-                 (for-each
-                  (lambda (h)
-                    (hash-table-set! tbl h (cons name (hash-table-ref/default tbl h '()))))
-                  (what-now--heads-of stmt)))))
-         (hash-table-keys *theorem-table*))
-        (set! *what-now-head-index* tbl)
-        tbl)))
+  (let ((f (wn-follow-current *what-now-head-follow* *what-now-head-index*
+                              (lambda () (hash-table-keys *theorem-table*))
+                              (lambda (name stmt)
+                                (if (pair? stmt)
+                                    (map (lambda (h) (cons h name)) (what-now--heads-of stmt))
+                                    '())))))
+    (set! *what-now-head-follow* f)
+    (set! *what-now-head-index* (wn-follow-tbl f))
+    *what-now-head-index*))
 
 ;;; The topics of NAMES, as (topic . count), commonest first.
 (define (what-now--topic-histogram names)
@@ -1518,19 +1619,17 @@
                     (car (caddr l))))))
          (else (k #f)))))))
 
+;;; Built on first use, then kept up to date (`wn-follow-current', above the ABOUT lane).
+(define *what-now-membership-follow* #f)
 (define (what-now--membership-index)
-  (or *what-now-membership-index*
-      (let ((tbl (make-strong-eqv-hash-table)))
-        (for-each
-         (lambda (name)
-           (let* ((stmt (vnb-guard (lambda () (lookup-theorem name))))
-                  (head (and (pair? stmt) (what-now--membership-head stmt))))
-             (if head
-                 (hash-table-set! tbl head
-                                  (cons name (hash-table-ref/default tbl head '()))))))
-         (hash-table-keys *theorem-table*))
-        (set! *what-now-membership-index* tbl)
-        tbl)))
+  (let ((f (wn-follow-current *what-now-membership-follow* *what-now-membership-index*
+                              (lambda () (hash-table-keys *theorem-table*))
+                              (lambda (name stmt)
+                                (let ((head (and (pair? stmt) (what-now--membership-head stmt))))
+                                  (if head (list (cons head name)) '()))))))
+    (set! *what-now-membership-follow* f)
+    (set! *what-now-membership-index* (wn-follow-tbl f))
+    *what-now-membership-index*))
 
 ;;; The law names for the goal's constructor, most recently installed first.
 (define (what-now--membership-laws core)
@@ -6711,63 +6810,135 @@
 ;; whose conjunct is the PROPERTY `STRICTLY-MONO-NN phi' find a lemma whose body
 ;; leads with the TYPING `IN phi (FUN NN NN)' -- the two name one witness from
 ;; different angles, and bc* (whole-conclusion unify) misses the connection.
-(define (vnb--witness-keys concl)
-  (if (and (pair? concl) (eq? (car concl) 'FORSOME))
-      (let ((v (quantifier-var concl)) (bdy (quantifier-body concl)))
-        (vnb--dedup
-         (map (lambda (c) (subst-free v *witness-placeholder* c))
-              (vnb--flatten-and bdy))))
-      '()))
+;;
+;; THE KEYS ARE SCHEMA PATTERNS (2026-12-21, the user's approval of the four index defects).  A key was the
+;; conjunct itself with the binder written ?w, compared by `equal?'.  So it kept the lemma's parameter
+;; NAMES: `(<= (DIST s ?w) eps)' reached only a goal that also said `s' and `eps', and an inner binder's
+;; name had to agree too.  Now a key is the conjunct's `fingerprint-expr' at full depth: ?w for the
+;; existential's variable, the lemma's schema variables as `_', inner FORALL / FORSOME / IOTA / COMP
+;; binders by position, numerals kept.  A goal conjunct is keyed the same way with no schema variables,
+;; and a lemma conjunct reaches it when its key SUBSUMES the goal's (`fingerprint-subsumes?', the
+;; matcher's own compatibility, as bc* reads it).  The index files a key under its head, and a goal
+;; conjunct is compared with its head's entries and with the entries whose head is open.
+;; (vnb--witness-keys CONCL) keys a goal; (vnb--witness-keys CONCL VARS) keys a lemma with schema VARS.
+(define *witness-key-depth* 64)
+(define *witness-any-bucket* (string->symbol "#any"))
+
+(define (vnb--witness-keys concl #!optional vars)
+  (let ((vars (if (default-object? vars) '() vars)))
+    (if (and (pair? concl) (eq? (car concl) 'FORSOME) (pair? (cdr concl)) (symbol? (cadr concl))
+             (pair? (cddr concl)))
+        (let ((v (quantifier-var concl)) (bdy (quantifier-body concl)))
+          (vnb--dedup
+           (map (lambda (c)
+                  (fingerprint-expr c *witness-key-depth* vars (list (cons v *witness-placeholder*))))
+                (vnb--flatten-and bdy))))
+        '())))
+
+;; The bucket a key is filed under: its head symbol, or *witness-any-bucket* when the head is open.
+(define (vnb--witness-bucket key)
+  (cond ((and (pair? key) (symbol? (car key)) (not (eq? (car key) *fingerprint-wild*))) (car key))
+        ((and (symbol? key) (not (eq? key *fingerprint-wild*))) key)
+        (else *witness-any-bucket*)))
 
 ;; LEMMA name -> its witness-shape keys (via the normalised conclusion), or '().
 (define (vnb--lemma-witness-keys name)
-  (let ((stmt (lookup-theorem name)))
-    (if stmt (vnb--witness-keys (what-now--conclusion stmt)) '())))
+  (let ((stmt (hash-table-ref/default *theorem-table* name #f)))
+    (if stmt
+        (call-with-values (lambda () (strip-foralls (prenex-positive stmt)))
+          (lambda (vars core) (vnb--witness-keys (peel-implies core) vars)))
+        '())))
 
-;; The index: witness-key -> list of producer lemma names.  Cached (the PSS is
-;; fixed after load); (rebuild-witness-index!) forces a rebuild.
+;; The index: bucket -> list of (key . producer lemma name), over the PSS and the proven theorems.
+;; Built on first use, then kept up to date (`wn-follow-current', above the ABOUT lane): it used to say
+;; "the PSS is fixed after load", and an interactive qed adds to *proven-theorem-names*.
+;; (rebuild-witness-index!) forces a full rebuild.
 (define *witness-producer-index* #f)
-(define (rebuild-witness-index!)
-  (let ((tbl (make-equal-hash-table)))
-    (for-each
-     (lambda (name)
-       (let ((keys (vnb-guard (lambda () (vnb--lemma-witness-keys name)))))
-         (unless (vnb-error? keys)
-           (for-each (lambda (k)
-                       (hash-table-update!/default tbl k (lambda (l) (cons name l)) '()))
-                     keys))))
-     (vnb--dedup (append *support-theorem-names* *proven-theorem-names*)))
-    (set! *witness-producer-index* tbl)
-    tbl))
+(define *witness-producer-follow* #f)
+(define (vnb--witness-filings name stmt)
+  (let ((keys (vnb-guard (lambda () (vnb--lemma-witness-keys name)))))
+    (if (vnb-error? keys)
+        '()
+        (map (lambda (k) (cons (vnb--witness-bucket k) (cons k name))) keys))))
 (define (vnb--witness-producer-index)
-  (or *witness-producer-index* (rebuild-witness-index!)))
+  (let ((f (wn-follow-current *witness-producer-follow* *witness-producer-index*
+                              (lambda () (append *support-theorem-names* *proven-theorem-names*))
+                              vnb--witness-filings)))
+    (set! *witness-producer-follow* f)
+    (set! *witness-producer-index* (wn-follow-tbl f))
+    *witness-producer-index*))
+(define (rebuild-witness-index!)
+  (set! *witness-producer-index* #f)
+  (vnb--witness-producer-index))
 
-;; Producer-lemma names for GOAL's witness shape -- the union over the goal's
-;; conjunct keys, deduped, EXCLUDING any lemma whose CONCLUSION is alpha-equal to
+;; Producer-lemma names for GOAL's witness shape -- every lemma with a conjunct key that subsumes one of
+;; the goal's conjunct keys, EXCLUDING any lemma whose CONCLUSION is alpha-equal to
 ;; the goal's (citing a theorem that already concludes the goal to prove the goal
 ;; is circular -- the headline trap: tb-has-eps-cauchy-subseq et al. conclude the
 ;; very `exists phi. mono and Cauchy' we're after; `diagonalization' does not, it
 ;; concludes `exists phi. mono and tail-in-blocks', so it survives).  '() if the
 ;; goal isn't existential or nothing produces the shape.
+;; Order, two keys:
+;;   1. COVERAGE: how many of the goal's conjuncts (its distinct conjunct keys) the lemma reaches, most first;
+;;   2. SCORE: the sum, over those conjuncts, of the lemma's best key's specificity, largest first.
+;; So a lemma that produces both the typing `?w in A' and the property comes before every lemma that
+;; produces only one of them, however specific its one key; among lemmas of equal coverage, one that
+;; names the goal's own vocabulary comes before one whose conjunct is a bare `?w in A'.  Lemmas equal on
+;; both keys stay in the order they were first reached (goal conjunct by goal conjunct; within one, its
+;; head bucket before the open-head bucket): MIT's `sort' is a merge sort, which is stable.  No lemma is
+;; dropped for its coverage.  `wbc' with no name takes the first.
 (define (witness-producers goal)
-  (let* ((gc   (what-now--conclusion goal))
-         (idx  (vnb--witness-producer-index))
-         (keys (vnb--witness-keys gc)))
-    (vnb--dedup
+  (let* ((gc    (what-now--conclusion goal))
+         (idx   (vnb--witness-producer-index))
+         (keys  (vnb--witness-keys gc))
+         (score (make-strong-eqv-hash-table))
+         (cover (make-strong-eqv-hash-table))
+         (order '()))
+    (for-each
+     (lambda (gk)
+       (let ((best (make-strong-eqv-hash-table))
+             (b    (vnb--witness-bucket gk)))
+         (for-each
+          (lambda (e)
+            (if (fingerprint-subsumes? (car e) gk)
+                (let ((s (fingerprint-specificity (car e))) (n (cdr e)))
+                  (if (> s (hash-table-ref/default best n -1)) (hash-table-set! best n s))
+                  (if (not (hash-table-ref/default score n #f))
+                      (begin (set! order (cons n order)) (hash-table-set! score n 0))))))
+          (append (hash-table-ref/default idx b '())
+                  (if (eq? b *witness-any-bucket*) '() (hash-table-ref/default idx *witness-any-bucket* '()))))
+         (hash-table-walk best
+           (lambda (n s)
+             (hash-table-set! score n (+ s (hash-table-ref/default score n 0)))
+             (hash-table-set! cover n (+ 1 (hash-table-ref/default cover n 0)))))))
+     keys)
+    (sort
      (filter (lambda (name)
                (let* ((stmt (lookup-theorem name))
                       (sc   (and stmt (vnb-guard (lambda () (what-now--conclusion stmt))))))
                  (not (and (pair? sc) (alpha-equiv? sc gc)))))
-             (apply append
-                    (map (lambda (k) (hash-table-ref/default idx k '())) keys))))))
+             (reverse order))
+     (lambda (a b)
+       (let ((ca (hash-table-ref/default cover a 0)) (cb (hash-table-ref/default cover b 0)))
+         (or (> ca cb)
+             (and (= ca cb)
+                  (> (hash-table-ref/default score a 0) (hash-table-ref/default score b 0)))))))))
 
 ;; what-now lane: on an existential goal, name the PSS lemmas that MANUFACTURE a
 ;; witness of the goal's shape -- the diagonalization / block-family construction
 ;; the assembler (inst/ew) can't invent.  Returns (wbc 'name) forms; '() if none.
+;;
+;; THE LANE PRINTS THE FIRST `*what-now-limit*', as the backchain and forward lanes do.
+;; The keys are schema patterns, so a goal reaches every lemma the matcher lets produce one of its
+;; conjuncts, and a bare typing conjunct `?w in A' is produced by hundreds (187 on
+;; `exists phi. phi in FUN(NN, NN) and dist(s, phi) <= eps').  `witness-producers' ranks them, the
+;; lemmas that cover the most of the goal's conjuncts first, the most specific first among those;
+;; the lane shows the head of that ranking and says how many it left.
 (define (what-now--show-witness-producers)
   (let* ((goal  (and *ps* (suggest--current-goal)))
-         (prods (and goal (what-now--hint-filter (witness-producers goal)
-                                                 (lambda (n) n)))))
+         (all   (and goal (what-now--hint-filter (witness-producers goal)
+                                                 (lambda (n) n))))
+         (prods (and all (list-head all (min *what-now-limit* (length all))))))
     (if (or (not prods) (null? prods))
         '()
         (begin
@@ -6777,6 +6948,11 @@
           (newline)
           (for-each (lambda (n) (display ";;   (wbc '") (display n) (display ")") (newline))
                     prods)
+          (when (> (length all) *what-now-limit*)
+            (display ";;   ... ") (display (- (length all) *what-now-limit*))
+            (display " more -- (what-now \"word\") to filter, or")
+            (display " (set! *what-now-limit* 100) to see them all.")
+            (newline))
           (map (lambda (n) (list 'wbc (list 'quote n))) prods)))))
 
 ;; Single-variable first-order match: does PAT (which may contain the unknown V)

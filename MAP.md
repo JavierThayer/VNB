@@ -240,6 +240,7 @@ the files at the root and the structure library by theory.
 - [meta-syntax.scm](structure-library/meta-syntax.scm)
 - [metric-connected.scm](structure-library/metric-connected.scm)
 - [metric-outer-measure.scm](structure-library/metric-outer-measure.scm)
+- [mhb-vocab.scm](structure-library/mhb-vocab.scm)
 - [minkowski-functional.scm](structure-library/minkowski-functional.scm)
 - [mma-vocab.scm](structure-library/mma-vocab.scm)
 - [mmj-covering-vocab.scm](structure-library/mmj-covering-vocab.scm)
