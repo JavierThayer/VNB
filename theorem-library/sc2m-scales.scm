@@ -6,6 +6,10 @@
 ;;; scale-mul-norm, scale-density-value, scale-set-parts, scale-integrand-facts, scale-density-real,
 ;;; scale-norm-sq.
 ;;; ---- file-local kit, prefix s2m- ----
+;;;
+;;; MOVED OUT 2026-12-23 by agent E0 (bundle D-0 of Operadores 10.2), cut, proofs unchanged, a marker line at each
+;;; site: cl2d-mult-op-unfold to theorem-library/cl2d-mult-op.scm (operator-algebras).  The helper defines stay
+;;; here.
 (define (s2m-done?) (or (proof-done? *ps*) (sequent-node-grounded? (proof-state-focus *ps*))))
 (define (s2m-dump! tag)
   (display "\n;;DUMP ") (display tag)
@@ -126,10 +130,7 @@
 (di) (mac 'SCALE-NORM) (qrfl)
 (qed 'scale-norm-unfold) (topic! 'scale-norm-unfold 'analysis)
 
-(sp (make-wff '(FORALL om (FORALL ca (FORALL rho (FORALL h (== (CL2D-MULT-OP om ca rho h)
-    (VNB-LAMBDA s2z_ (VEC (CL2D-HILBERT om ca rho)) (CL2D-CLASS om ca rho (VNB-LAMBDA s2x_ om (* (h s2x_) ((CHOICE s2z_) s2x_))))))))))))
-(di) (mac 'CL2D-MULT-OP) (qrfl)
-(qed 'cl2d-mult-op-unfold) (topic! 'cl2d-mult-op-unfold 'analysis)
+;;; ---- cl2d-mult-op-unfold: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/cl2d-mult-op.scm
 
 (sp (make-wff '(FORALL om (FORALL ca (FORALL mu (FORALL w (FORALL s (FORALL r (== (SCALE-INC om ca mu w s r)
     (VNB-LAMBDA s2z_ (VEC (SCALE-HS om ca mu w s)) (SCALE-CLASS om ca mu w r (CHOICE s2z_))))))))))))
@@ -275,9 +276,9 @@
 
 ;;; ---- B. the measure mu_s, membership in H^s and the H^s norm through mu ----
 (define s2m-SM '(SCALE-MEASURE om ca mu w s))
-(define s2m-H '(VNB-LAMBDA c2dx_ om (* (magnitude (f c2dx_)) (magnitude (f c2dx_)))))
+(define s2m-fsq '(VNB-LAMBDA c2dx_ om (* (magnitude (f c2dx_)) (magnitude (f c2dx_)))))
 (define s2m-P '(VNB-LAMBDA s2x_ om (* (* (magnitude (f s2x_)) (magnitude (f s2x_))) (RPOW-STAR (w s2x_) s))))
-(define s2m-HD (list 'VNB-LAMBDA 'sx_ 'om (list '* (list s2m-H 'sx_) (list s2m-D 'sx_))))
+(define s2m-HD (list 'VNB-LAMBDA 'sx_ 'om (list '* (list s2m-fsq 'sx_) (list s2m-D 'sx_))))
 
 ;;; mu_s is a measure
 (sp (make-wff '(FORALL om (FORALL ca (FORALL mu (FORALL w (IMPLIES (IS-MEASURE om ca mu) (IMPLIES (IS-SCALE-WEIGHT om ca w)
@@ -611,7 +612,7 @@
 (dk-have! (list '= (list 'INTEGRAL 'om 'ca 'mu s2m-h1) 0)
   (lambda () (subst (list '= (list 'INTEGRAL 'om 'ca 'mu s2m-h1) (list (s2m-SMl 'r) s2m-A))) (s2m-ass!)))
 (s2m-cite! 'integral-zero-null 'om 'ca 'mu s2m-h1)
-(define s2m-mh (s2m-iff-r! (dk-cite! 'is-measurable-fn 'om 'ca s2m-h1)))
+(define s2m-meas-h1 (s2m-iff-r! (dk-cite! 'is-measurable-fn 'om 'ca s2m-h1)))
 (dk-cite! 'rr-zero-in)
 (dk-apply! (s2m-forall-with (list s2m-h1 'x_)) 0)
 (define s2m-Ds (list 'SCALE-DENSITY 'om 'w 's))
@@ -799,9 +800,9 @@
 (subst (list '== (list 'CL2D-CLASS 'om 'ca (s2m-SMl 's) 'f) (s2m-Cl 's 'f)))
 (subst (list '== (list 'CL2D-CLASS 'om 'ca (s2m-SMl 's) 'g) (s2m-Cl 's 'g)))
 (subst (list '= (s2m-Cl 's 'f) (s2m-Cl 's 'g)))
-(define s2m-Hs (list 'CL2D-HILBERT 'om 'ca (s2m-SMl 's)))
-(dk-rewrite-h! (list 'IN (s2m-Nf 's 'g) 'RR) (s2m-Nf 's 'g) (list 'IP-NORM s2m-Hs (list 'CL2D-CLASS 'om 'ca (s2m-SMl 's) 'g)))
-(dk-rewrite-h! (list 'IN (list 'IP-NORM s2m-Hs (list 'CL2D-CLASS 'om 'ca (s2m-SMl 's) 'g)) 'RR)
+(define s2m-hilb-s (list 'CL2D-HILBERT 'om 'ca (s2m-SMl 's)))
+(dk-rewrite-h! (list 'IN (s2m-Nf 's 'g) 'RR) (s2m-Nf 's 'g) (list 'IP-NORM s2m-hilb-s (list 'CL2D-CLASS 'om 'ca (s2m-SMl 's) 'g)))
+(dk-rewrite-h! (list 'IN (list 'IP-NORM s2m-hilb-s (list 'CL2D-CLASS 'om 'ca (s2m-SMl 's) 'g)) 'RR)
                (list 'CL2D-CLASS 'om 'ca (s2m-SMl 's) 'g) (s2m-Cl 's 'g))
 (if (not (s2m-done?)) (rfl))
 (qed 'scale-class-eq-norm) (topic! 'scale-class-eq-norm 'analysis)
@@ -1052,7 +1053,7 @@
 (qed 'scale-mult-op-norm) (topic! 'scale-mult-op-norm 'analysis)
 
 ;;; ---- M(w^e) in BOUNDED-OPS(H_r, H_r) ----
-(define (s2m-Mbody r e) (list 'VNB-LAMBDA 's2z_ (s2m-V r)
+(define (s2m-mult-body r e) (list 'VNB-LAMBDA 's2z_ (s2m-V r)
   (s2m-CC r (list 'VNB-LAMBDA 's2x_ 'om (list '* (list (list 'SCALE-DENSITY 'om 'w e) 's2x_) (list '(CHOICE s2z_) 's2x_))))))
 (sp (make-wff (s2m-all '(om ca mu w) (s2m-imps '((IS-MEASURE om ca mu) (IS-SCALE-WEIGHT om ca w))
   (s2m-in 'r 'RR (s2m-in 'e 'RR (s2m-imps '((<= e 0))
@@ -1066,7 +1067,7 @@
 (dk-cite! 'cl2d-mult-op-unfold 'om 'ca (s2m-SMl 'r) (list 'SCALE-DENSITY 'om 'w 'e))
 (dk-have! s2m-FT
   (lambda ()
-    (subst (list '== s2m-MM (s2m-Mbody 'r 'e)))
+    (subst (list '== s2m-MM (s2m-mult-body 'r 'e)))
     (dk-lam-type!
       (lambda ()
         (let ((z (dk-di-var!)))
@@ -1325,16 +1326,16 @@
   (lambda () (in-sep! (lambda () (subst (list '= (g-Cl s2m-sc1 's0 s2m-cz) (g-Cl s2m-sc1 's0 'f))) (s2m-ass!)))))
 (dk-have! (list 'FORSOME 'x (list 'IN 'x s2m-SP)) (lambda () (ew 'g) (s2m-ass!)))
 (s2m-cite! 'choice-axiom s2m-SP)
-(define s2m-G (list 'CHOICE s2m-SP))
-(dk-project! (list 'IN s2m-G (g-Set s2m-sc2 't)) (lambda () (sep-me (list 'IN s2m-G s2m-SP))))
-(dk-project! (list '= (list 'tt (g-Cl s2m-sc1 's0 s2m-cz)) (g-Cl s2m-sc2 't0 s2m-G)) (lambda () (sep-me (list 'IN s2m-G s2m-SP))))
-(g-down! s2m-sc2 't0 't s2m-G)
-(dk-have! (list '= (g-Cl s2m-sc2 't0 s2m-G) (g-Cl s2m-sc2 't0 'g))
+(define s2m-gchoice (list 'CHOICE s2m-SP))
+(dk-project! (list 'IN s2m-gchoice (g-Set s2m-sc2 't)) (lambda () (sep-me (list 'IN s2m-gchoice s2m-SP))))
+(dk-project! (list '= (list 'tt (g-Cl s2m-sc1 's0 s2m-cz)) (g-Cl s2m-sc2 't0 s2m-gchoice)) (lambda () (sep-me (list 'IN s2m-gchoice s2m-SP))))
+(g-down! s2m-sc2 't0 't s2m-gchoice)
+(dk-have! (list '= (g-Cl s2m-sc2 't0 s2m-gchoice) (g-Cl s2m-sc2 't0 'g))
   (lambda ()
-    (subst (list '= (g-Cl s2m-sc2 't0 s2m-G) (list 'tt (g-Cl s2m-sc1 's0 s2m-cz))))
+    (subst (list '= (g-Cl s2m-sc2 't0 s2m-gchoice) (list 'tt (g-Cl s2m-sc1 's0 s2m-cz))))
     (subst (list '= (g-Cl s2m-sc1 's0 s2m-cz) (g-Cl s2m-sc1 's0 'f)))
     (s2m-ass!)))
-(g-cite! 'scale-class-transfer s2m-sc2 't0 't s2m-G 'g)
+(g-cite! 'scale-class-transfer s2m-sc2 't0 't s2m-gchoice 'g)
 (dk-cite! 'scale-restrict-unfold 'o1 'a1 'm1 'w1 's0 's 'o2 'a2 'm2 'w2 't0 't 'tt)
 (subst (list '== s2m-R (list 'VNB-LAMBDA 's2z_ (list 'VEC (g-HS s2m-sc1 's))
         (g-Cl s2m-sc2 't (list 'CHOICE (s2m-sep-g 's2z_))))))
@@ -1500,17 +1501,17 @@
 (sp (make-wff (s2m-all '(o1 a1 m1 w1 o2 a2 m2 w2 s0 s t0 t tt c) (s2m-imps s2m-rhyps2
   (list 'IN s2m-R (list 'BOUNDED-OPS (g-HH s2m-sc1 's) (g-HH s2m-sc2 't)))))))
 (s2m-r-setup!)
-(define s2m-V1 (list 'VEC (g-HH s2m-sc1 's))) (define s2m-V2 (list 'VEC (g-HH s2m-sc2 't)))
+(define s2m-vec1 (list 'VEC (g-HH s2m-sc1 's))) (define s2m-vec2 (list 'VEC (g-HH s2m-sc2 't)))
 (g-cite! 'cl2d-hilbert-is-cips (list (car s2m-sc1) (cadr s2m-sc1)) (g-SM s2m-sc1 's))
 (s2m-cite! 'cips-vec-set (g-HH s2m-sc1 's))
 (g-cite! 'cl2d-hilbert-is-cips (list (car s2m-sc2) (cadr s2m-sc2)) (g-SM s2m-sc2 't))
 (s2m-cite! 'cips-vec-set (g-HH s2m-sc2 't))
 (define s2m-Rlam (list 'VNB-LAMBDA 's2z_ (list 'VEC (g-HS s2m-sc1 's)) (g-Cl s2m-sc2 't (list 'CHOICE (s2m-sep-g 's2z_)))))
-(define s2m-RlamH (list 'VNB-LAMBDA 's2z_ s2m-V1 (g-Cl s2m-sc2 't (list 'CHOICE (s2m-sep-g 's2z_)))))
+(define s2m-RlamH (list 'VNB-LAMBDA 's2z_ s2m-vec1 (g-Cl s2m-sc2 't (list 'CHOICE (s2m-sep-g 's2z_)))))
 (dk-cite! 'scale-restrict-unfold 'o1 'a1 'm1 'w1 's0 's 'o2 'a2 'm2 'w2 't0 't 'tt)
 (g-cite! 'scale-hs-unfold s2m-sc1 's)
 (define s2m-ruH (dk-rewrite-h! (list '== s2m-R s2m-Rlam) (g-HS s2m-sc1 's) (g-HH s2m-sc1 's)))
-(dk-have! (list 'IN s2m-R (list 'FUN s2m-V1 s2m-V2))
+(dk-have! (list 'IN s2m-R (list 'FUN s2m-vec1 s2m-vec2))
   (lambda ()
     (subst (list '== s2m-R s2m-RlamH))
     (dk-lam-type!
@@ -1584,19 +1585,19 @@
 (dk-peel!)
 (s2m-level! 's)
 (s2m-cite! 'cl2d-hilbert-is-cips 'om 'ca (s2m-SMl 's))
-(define s2m-cf (s2m-Cl 's 'f))
+(define s2m-cl-sf (s2m-Cl 's 'f))
 (g-cin! '(om ca mu w) 's 'f)
 (dk-cite! 'scale-class-norm 'om 'ca 'mu 'w 's 'f)
-(ew s2m-cf)
+(ew s2m-cl-sf)
 (dk-conj-close!
   (lambda ()
     (cond ((dk-asm? (dk-goal)) (ass))
           (#t (di)
               (s2m-cite! 'ip-norm-zero (s2m-HH 's))
-              (dk-have! (list '= (s2m-ipn 's s2m-cf) 0)
-                (lambda () (subst (list '= s2m-cf (list 'VZERO (s2m-HH 's)))) (s2m-ass!)))
+              (dk-have! (list '= (s2m-ipn 's s2m-cl-sf) 0)
+                (lambda () (subst (list '= s2m-cl-sf (list 'VZERO (s2m-HH 's)))) (s2m-ass!)))
               (dk-have! (list '= (s2m-Nf 's 'f) 0)
-                (lambda () (subst (list '== (s2m-Nf 's 'f) (s2m-ipn 's s2m-cf))) (s2m-ass!)))
+                (lambda () (subst (list '== (s2m-Nf 's 'f) (s2m-ipn 's s2m-cl-sf))) (s2m-ass!)))
               (ai (s2m-ctx (list 'NOT (list '= (s2m-Nf 's 'f) 0))))))))
 (qed 'scale-nontrivial-of-norm) (topic! 'scale-nontrivial-of-norm 'analysis)
 

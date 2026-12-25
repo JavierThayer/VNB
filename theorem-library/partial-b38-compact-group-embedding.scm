@@ -238,7 +238,7 @@
 (define pb38-ic #f)
 (define pb38-im #f)
 (define pb38-c-KD (lambda (f) (list 'CONV-OP-D 'g f)))
-(define pb38-E (pb38-EIG 'f 'c))
+(define pb38-eig-fc (pb38-EIG 'f 'c))
 (define pb38-PWD (list 'POWER (list 'VEC pb38-c-D)))
 (define pb38-SEPF (pb38-g-all 'cgma_ pb38-c-P (list 'IMPLIES '(NOT (= cgma_ (IDEN g))) (list 'FORSOME 'cgmn_ (list 'AND '(IN cgmn_ NN) (pb38-MOV '(cgmf_ cgmn_) 'cgma_))))))
 (define pb38-SEQ (list 'FORSOME 'cgmf_ (list 'AND (list 'IN 'cgmf_ (list 'FUN 'NN pb38-PWD)) (list 'AND (pb38-g-all 'cgmk_ 'NN (pb38-GOODE '(cgmf_ cgmk_))) pb38-SEPF))))
@@ -357,7 +357,7 @@
 (define (pb38-fp! a) (pb38-pcl! (pb38-fml a) (lambda (n) (pb38-psv! n a))))
 (define (pb38-fm! a) (pb38-fp! a) (pb38-c-have! (list '= (list pb38-FM a) (pb38-fml a)) (lambda () (dk-lam-b!) (pb38-c-ifopen rfl))) (pb38-c-have! (list 'IN (list pb38-FM a) pb38-PC) (lambda () (subst (list '= (list pb38-FM a) (pb38-fml a))) (pb38-g-close!))))
 (define (pb38-fmn! a n) (pb38-fm! a) (pb38-psv! n a) (pb38-c-have! (list '= (list (list pb38-FM a) n) (pb38-psn n a)) (lambda () (subst (list '= (list pb38-FM a) (pb38-fml a))) (subst (pb38-lam-app (pb38-fml a) n)) (pb38-c-ifopen rfl))))
-(define pb38-EH0 (append pb38-GC2 (list '(IN vs (FUN NN)) '(IN ps (FUN NN)) pb38-GSH pb38-VPH))) (define pb38-EH (append pb38-EH0 (list pb38-SPH)))
+(define pb38-EH0 (append pb38-GC2 (list '(IN vs (FUN NN)) '(IN ps (FUN NN)) pb38-GSH pb38-VPH))) (define pb38-emb-hyps (append pb38-EH0 (list pb38-SPH)))
 (define (pb38-eb!) (pb38-cgbase!) (pb38-hg!) (pb38-pmb!) (pb38-c-cite* 'nn-is-set) (dk-cite! 'metric-group-seq-prod-is-metric-group 'gs) (dk-split-all! (list (dk-cite! 'metric-group-seq-prod-parts 'gs))) (pb38-c-cite* 'metric-group-ms-is-metric-space pb38-KQ))
 (define pb38-QK (list 'OPR pb38-KQ)) 
 (pb38-g-sp '(g vs ps gs) pb38-EH0 (pb38-conj* (list (list 'IS-CONTINUOUS pb38-c-M2 pb38-MQK pb38-FM) (pb38-g-all 'cgrx_ pb38-c-P (pb38-g-all 'cgry_ pb38-c-P (list '= (list pb38-FM '((OPR g) cgrx_ cgry_)) (list pb38-QK (list pb38-FM 'cgrx_) (list pb38-FM 'cgry_))))))))
@@ -381,7 +381,7 @@
 (pb38-g-qed! 'representation-sequence-map)
 
 ;; the group as a closed subgroup of the product of the unitary groups
-(pb38-g-sp '(g vs ps gs) pb38-EH (pb38-conj* (list (list 'IS-METRIC-GROUP pb38-KQ) (pb38-EMB 'g pb38-KQ pb38-FM))))
+(pb38-g-sp '(g vs ps gs) pb38-emb-hyps (pb38-conj* (list (list 'IS-METRIC-GROUP pb38-KQ) (pb38-EMB 'g pb38-KQ pb38-FM))))
 (dk-peel!) (pb38-eb!) (dk-split-all! (list (dk-cite! 'representation-sequence-map 'g 'vs 'ps 'gs))) (dk-cite! 'mg-iden-in 'g)
 (pb38-all! '(x y) (list pb38-c-P pb38-c-P) (list 'IMPLIES (list '= (list pb38-FM 'x) (list pb38-FM 'y)) '(= x y)) (lambda (x pb38-y) (if (dk-head-is? (dk-goal) 'IMPLIES) (di)) (define ix (pb38-ing x)) (define z (pb38-opg ix pb38-y)) (pb38-gpt! z) (define zq (list '= z '(IDEN g)))
   (pb38-c-have! zq (lambda () (pb38-c-cases! zq (lambda () (pb38-c-ifopen pb38-g-close!)) (lambda () (define n (dk-skolem! (pb38-c-chain! (dk-apply! (pb38-c-pick (lambda (h) (equal? h pb38-SPH)) "sep") z)) #t)) (dk-split-all!) (pb38-un! n) (for-each (lambda (a) (pb38-fmn! a n)) (list x pb38-y))

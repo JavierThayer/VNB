@@ -2,6 +2,10 @@
 ;;; Prop 5.39 for bounded operators, the positive square root OP-SQRT (existence, uniqueness, defining property),
 ;;; the operator order laws, 1 + iK invertible, th-main Prop 8.11 and Cor 8.12.  Pieces A-I below, each with its
 ;;; own header.  Theorems about B(H) carry the guard "some vector of H is nonzero" (bh-algebra-unital-c-star needs it).
+;;;
+;;; MOVED OUT 2026-12-23 by agent E0 (bundle D-0 of Operadores 10.2), cut, proofs unchanged, a marker line at each
+;;; site: op-adjoint-ip-left to theorem-library/unitary-operators.scm (operator-algebras).  The helper defines stay
+;;; here.
 
 ;;; sco-a.scm -- SC-OPS piece A: th-main Prop 5.39 in a unital C*-algebra (positive iff spectrum in [0, inf)).
 ;;; Agent SC-OPS, 2026-12-11.  Helper prefix sco-.  Nothing asserted.  Library: operator-algebras.
@@ -1384,24 +1388,7 @@
 (define (sco-cgv y) (list sco-Ts (list 'ob_ (list 'ot_ y))))
 
 ;;; ---- <T* z | x> = <z | T x> ----
-(sp (make-wff '(FORALL v (FORALL w (IMPLIES (IS-HILBERT-SPACE v) (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE w)
-  (FORALL ot_ (IMPLIES (IN ot_ (BOUNDED-OPS v w)) (FORALL z_ (IMPLIES (IN z_ (VEC w)) (FORALL x_ (IMPLIES (IN x_ (VEC v))
-    (= ((IP v) ((OP-ADJOINT v w ot_) z_) x_) ((IP w) z_ (ot_ x_)))))))))))))))
-(dk-peel!)
-(sco-bh-setup!)
-(dk-cite! 'op-adjoint-bounded 'v 'w 'ot_)
-(sco-vt! 'v '((OP-ADJOINT v w ot_) z_))
-(sco-vt! 'w '(ot_ x_))
-(dk-cite! 'cips-ip-conj-sym 'v 'x_ '((OP-ADJOINT v w ot_) z_))
-(dk-cite! 'op-adjoint-ip 'v 'w 'ot_ 'x_ 'z_)
-(dk-cite! 'cips-ip-conj-sym 'w '(ot_ x_) 'z_)
-(subst '(= ((IP v) ((OP-ADJOINT v w ot_) z_) x_) (conjugate ((IP v) x_ ((OP-ADJOINT v w ot_) z_)))))
-(subst '(= ((IP v) x_ ((OP-ADJOINT v w ot_) z_)) ((IP w) (ot_ x_) z_)))
-(subst '(= ((IP w) z_ (ot_ x_)) (conjugate ((IP w) (ot_ x_) z_))))
-(sco-ct! '((IP w) (ot_ x_) z_))
-(dk-cite! 'cc-conjugate-closed '((IP w) (ot_ x_) z_))
-(sco-close!)
-(sco-qed! 'op-adjoint-ip-left)
+;;; ---- op-adjoint-ip-left: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
 ;;; ---- shared setup: v, w Hilbert, ob_ >= 0 on w, ot_ in L(v, w) ----
 (define sco-g-bsym #f) (define sco-g-bform #f)

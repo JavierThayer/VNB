@@ -111,7 +111,31 @@ VNB result takes them on, as with the trusted code.
   \item \texttt{errors} stops the step when a check refuses it;
   \item \texttt{equal-patch} and \texttt{strapp-patch}, which replace
     \texttt{equal?} and \texttt{string-append} of the MIT runtime,
-    compare structure and concatenate.
+    compare structure and concatenate;
+  \item \texttt{certificates}, through \texttt{*pi-provenance-of*}, which
+    it installs, reports each theorem's provenance correctly, and reports
+    a theorem installed from its certificate as proven (the definedness
+    test and its
+    checker take a defining statement as trusted by its provenance); and,
+    through \texttt{*in-trial?*}, which it installs, says whether the
+    current proof is a trial, its placeholder proof not being one;
+  \item \texttt{interactive}, through \texttt{*in-trial?*} and
+    \texttt{*open-proof-statement-using*}, which it installs, says whether
+    the current proof is a trial and which names are variables of the open
+    proof (every installing command refuses in a trial, and a definition
+    refuses to make such a variable a constant);
+  \item \texttt{proof-debt} records, through \texttt{*dg-citation-recorder*},
+    which it installs, every name each accepted inference cites, and its
+    \texttt{debt-of} computes each theorem's bill from those records (the
+    tests of a recursive definition accept a witness only when its bill is
+    empty);
+  \item \texttt{extend-band}, through \texttt{*definition-release-hook*},
+    which it sets only while it loads a file again, frees a name only when
+    no installed statement or definition mentions it any more, having
+    retracted, to be loaded again, each that did and each theorem whose
+    bill cites one (a definition command then accepts a new definition of
+    the name); and it sets \texttt{*image-refused*} when an extension stops
+    before its end (every installing command then refuses).
   \end{itemize}
   The list of these files comes from a scan of the names the trusted
   code calls; it may be incomplete.
@@ -267,7 +291,8 @@ the kernel offers, the wrappers of the core capture).
 & A write into a table that leaves the table in place; a name rebound
 and restored between two comparisons; the values it does not record
 (numbers, booleans, lists, strings, and the names a kernel file
-assigns itself);
+assigns itself, which include 30 of the 53 kernel entry points and the
+install procedures, since their own files rewrap them);
 a change of the snapshot itself, which lives in the image it
 watches.\\[4pt]
 A proof whose graph was completed by something other than its recorded

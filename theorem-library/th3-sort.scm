@@ -1268,17 +1268,17 @@
 ;;; finite and ORD-SEGMENT(CARD P) -> P, or P is infinite and NN -> P with f(ph n) -> 0.
 ;;; ---------------------------------------------------------------------------------------
 (define (srt-sl-pos s f) (list 'SEP 'x s (list '< 0 (list f 'x))))
-(define srt-sl-P (srt-sl-pos 'S 'f))
+(define srt-sl-pos-sym (srt-sl-pos 'S 'f))
 (define srt-sl-stmt
   (list 'FORALL 'S (list 'IMPLIES '(IN S SET) (list 'FORALL 'f (list 'IMPLIES '(IN f (FUN S RR))
     (list 'IMPLIES (list 'FORALL 'd (list 'IMPLIES '(POS-RR d) (list 'IN (list 'CARD (list 'SEP 'x 'S '(<= d (f x)))) 'NN)))
       (list 'OR
-        (list 'AND (list 'IN (list 'CARD srt-sl-P) 'NN)
-          (list 'FORSOME 'ph (list 'AND (list 'IN 'ph (list 'BIJECTION (list 'ORD-SEGMENT (list 'CARD srt-sl-P)) srt-sl-P))
-            (list 'FORALL 'n (list 'IMPLIES '(IN n NN) (list 'IMPLIES (list '< '(succ n) (list 'CARD srt-sl-P))
+        (list 'AND (list 'IN (list 'CARD srt-sl-pos-sym) 'NN)
+          (list 'FORSOME 'ph (list 'AND (list 'IN 'ph (list 'BIJECTION (list 'ORD-SEGMENT (list 'CARD srt-sl-pos-sym)) srt-sl-pos-sym))
+            (list 'FORALL 'n (list 'IMPLIES '(IN n NN) (list 'IMPLIES (list '< '(succ n) (list 'CARD srt-sl-pos-sym))
                                                           '(<= (f (ph (succ n))) (f (ph n)))))))))
-        (list 'AND (list 'NOT (list 'IN (list 'CARD srt-sl-P) 'NN))
-          (list 'FORSOME 'ph (list 'AND (list 'IN 'ph (list 'BIJECTION 'NN srt-sl-P))
+        (list 'AND (list 'NOT (list 'IN (list 'CARD srt-sl-pos-sym) 'NN))
+          (list 'FORSOME 'ph (list 'AND (list 'IN 'ph (list 'BIJECTION 'NN srt-sl-pos-sym))
             (list 'AND (srt-b2 'f 'ph) (srt-lim 'f 'ph))))))))))))
 (sp (make-wff srt-sl-stmt))
 (define srt-sl-landed (dk-peel!))

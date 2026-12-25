@@ -1910,8 +1910,16 @@
 (define (view-companion-table)            ; structures.scm defines it, after this file
   (pi--safe-ref (lambda () *view-specialized-source*)))
 
+;;; Names whose statement was retracted (retract-theorem!, extend-band.scm) and not installed again
+;;; (2026-12-19).  Such a name is no assertion: its provenance reads `retracted'.  Its debt is itself,
+;;; as for any name that is no proven statement, so a bill that cites it still names it.
+(define *retracted-theorem-names* (make-strong-eqv-hash-table))
 (define (provenance-of name)
-  (hash-table-ref/default *provenance* name 'asserted))
+  (or (hash-table-ref/default *provenance* name #f)
+      (if (and (hash-table-ref/default *retracted-theorem-names* name #f)
+               (not (hash-table-ref/default *theorem-table* name #f)))
+          'retracted
+          'asserted)))
 ;;; The definedness certificate reads a predicate's defining IFF from the theorem
 ;;; table only when its provenance is definitional, primitive or proven
 ;;; (primitive-inferences.scm, pi--pred-def-trusted?, 2026-09-20).
@@ -2052,6 +2060,13 @@
   (unless (install--variadic? name formula)
     (let ((b (bound-name-fault formula '())))
       (if b (error (string-append "install: `" (write-to-string name) "' is refused.  " b))))
+    ;; THE CLOSURE RULE (the user, 2026-12-17/19): a theorem or an axiom is installed only if its statement
+    ;; has no free variable.  Asked here, at the door every install goes through, never at an inference.
+    (let ((fv (closure-free-symbols formula)))
+      (if (pair? fv)
+          (error (string-append "install: `" (write-to-string name) "' is refused: its statement has the free variable"
+                                (if (pair? (cdr fv)) "s " " ") (write-to-string fv)
+                                ".  A theorem or an axiom is closed: bind it, or define the constant first."))))
     (note-installed-free-symbols! name formula))
   (note-installed-binders! name formula)
   (note-mentioned-symbols! name formula))
@@ -2157,6 +2172,13 @@
           (if (and old (memq (provenance-of name) '(definitional primitive)) (not (alpha-equiv? old formula)))
               (error (string-append "install: `" (write-to-string name) "' names a " (symbol->string (provenance-of name))
                                     " statement, and is not given to another one.  Choose a new name."))))
+        ;; nor any installed statement (2026-12-19, F2): the bills that cite NAME name the statement they used.
+        ;; The same statement again (alpha-equivalent) is accepted: a file loaded again.
+        (let ((old (hash-table-ref/default *theorem-table* name #f)))
+          (if (and old (not (memq name *install-intentional-redefinitions*)) (not (alpha-equiv? old formula)))
+              (error (string-append "install: `" (write-to-string name) "' is already installed with another statement ("
+                                    (write-to-string (provenance-of name)) ").  Retract it first, (retract-theorem! '"
+                                    (write-to-string name) "), or choose a new name."))))
         ;; The companion NAME-rev is written below.  A statement of that name which is not NAME's
         ;; companion stands in its own right, asserted or proved: it is not overwritten.
         (let ((rev (rev-name-of name)))
@@ -2174,6 +2196,7 @@
                 (install--warn-overwrite! rev flipped)))      ; a statement that was not NAME's companion
           (if (and old (not (alpha-equiv? old formula))) (orphan-companions! name)))
         (table-set! *provenance* name 'asserted)        ; until the mark is licensed, below
+        (table-delete! *retracted-theorem-names* name)  ; installed again (2026-12-19)
         (table-set! *theorem-table* name formula)
         (hash-table-delete! *lemma-fingerprint-memo* name)   ; stale on reinstall
         ;; NAME is being installed as a theorem in its own right, so it is not
@@ -2200,6 +2223,7 @@
             (let ((rev-name (string->symbol
                              (string-append (symbol->string name) "-rev"))))
               (table-set! *theorem-table* rev-name flipped)
+              (table-delete! *retracted-theorem-names* rev-name)
               (hash-table-delete! *lemma-fingerprint-memo* rev-name)
               ;; Record the parentage HERE, where the name is chosen, so the
               ;; ledger reads a companion's debt off its forward.

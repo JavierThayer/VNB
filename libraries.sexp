@@ -207,6 +207,7 @@
     "theorem-library/make-set-one"   ; WIRE-1130 2026-11-30 (copied from meta-core-laws for cg-orth)
     "theorem-library/app-in-set"
     "theorem-library/fun-ext-from-graph"   ; FUN-EXT-THM 2026-12-08
+    "theorem-library/first-occurrence"   ; CH10-W3D 2026-12-22: moved from mhb-dimension (md3-first-occurrence)
     ))
 
 (library algebra
@@ -1104,6 +1105,8 @@
     "theorem-library/mmj-ultrafilter"   ; INTEG-1210 M67
     "structure-library/mcb-cc-vocab"   ; INTEG-1210 M67
     "theorem-library/mcb-cc-fns"   ; INTEG-1210 M67
+    "theorem-library/onb-reindex"   ; CH10-W3D 2026-12-22: moved from mhb-dimension (md3-onb-reindex)
+    "theorem-library/cc-unif-cauchy-limit"   ; E0 2026-12-23 (D-0): moved from sc5-a (cc-unif-cauchy-limit)
     ))
 
 (library complex-analysis
@@ -1588,6 +1591,12 @@
     "theorem-library/mmq-limit-covering"   ; INTEG-1210 M67
     "structure-library/mmn-haar-vocab"   ; INTEG-1210 M67
     "theorem-library/mmn-haar-lc"   ; INTEG-1210 M67
+    "theorem-library/measurable-glue"   ; CH10-W3D 2026-12-22: moved from mhb-orthoframe (mo4-rm-glue, mo4-cm-glue)
+    "theorem-library/measurable-level-sets"   ; CH10-W3D 2026-12-22: moved from mhb-dimension (md3-meas-level-ni)
+    "theorem-library/real-measurable-cutoff"   ; E0 2026-12-23 (D-0): moved from partial-b15b-h2-loc (real-measurable-cutoff)
+    "theorem-library/l2-rapid-sums"   ; CH10-D1C 2026-12-23: the L^2 norm as SQRT(RINTEGRAL(f^2)); rapid L^2 increments
+    "theorem-library/esum-integrable-facts"   ; CH10-D4 2026-12-24: a term of an ESUM is below it; a nonnegative measurable function of finite integral is integrable
+    "theorem-library/complex-indicator-measure"   ; CH10-D3 2026-12-24: A |-> COMPLEX-INTEGRAL(1_A g) is a complex measure (the scalar lemma of Cor. 10.13)
     ))
 
 (library operator-algebras
@@ -1867,10 +1876,43 @@
     "theorem-library/rn-euclidean"   ; INTEG-1210 M67
     "structure-library/sc-hb-vocab"   ; INTEG-1211 SC-HB
     "structure-library/mhb-vocab"   ; CH10 2026-12-21: Operadores 10.1, measurable Hilbert bundles
+    "structure-library/hilbert-dim-vocab"   ; CH10-W3D 2026-12-22: Operadores 10.1, DIM(v), the Hilbert dimension as a term
+    "theorem-library/padded-onb-series"   ; CH10-W3D 2026-12-22: moved from mhb-dimension (md3-padded-ip-series, md3-padded-onb-separable)
+    "structure-library/mhb-module-vocab"   ; CH10-W3B 2026-12-22: Operadores 10.1, bundles as modules over M(X)
+    "structure-library/dint-vocab"   ; CH10-E1 2026-12-23: Operadores 10.2, direct integrals; SECT-ZERO-EXT
+    "structure-library/dint-maps-vocab"   ; CH10-D3 2026-12-24: Operadores Prop. 10.11, DINT-PARTITION-MAP
+    "structure-library/dint-maps-b-vocab"   ; CH10-D4 2026-12-24: Operadores 10.2, DINT-DENSITY-MAP (Prop. 10.14), DINT-DSUM-SPLIT / DINT-DSUM-MAP (Prop. 10.15)
     "theorem-library/hilbert-dim"   ; CH10-HD 2026-12-21: Operadores 10.1, Hilbert dimension
     "theorem-library/mhb-basics"   ; CH10-B1 2026-12-21: Operadores 10.1, bundle basics
     "theorem-library/mhb-sections"   ; CH10-B1 2026-12-21: Operadores 10.1, section algebra
     "theorem-library/mhb-gram-schmidt"   ; CH10-B2 2026-12-21: Operadores 10.1, measurable Gram-Schmidt
+    "theorem-library/mhb-dimension"   ; CH10-B3 2026-12-22: Operadores 10.1, Cor. 10.7, dimension of the fibres
+    "theorem-library/mhb-orthoframe"   ; CH10-B4 2026-12-22: Operadores 10.1, orthoframes, Prop. 10.6
+    "theorem-library/mhb-dim-fn"   ; CH10-W3D 2026-12-22: Operadores 10.1, DIM(H(x)), the dimension function, Cor. 10.7, Prop. 10.6
+    "theorem-library/mhb-constructor"   ; CH10-W3A 2026-12-22: Operadores 10.1, the generated bundle
+    "theorem-library/mhb-canonical"   ; CH10-W3A 2026-12-22: Operadores 10.1, canonical bundle, Cor. 10.8, remark (a)
+    "theorem-library/mhb-module"   ; CH10-W3B 2026-12-22: Operadores 10.1, the module formulation
+    "theorem-library/mhb-module-b"   ; CH10-W3B 2026-12-22: Operadores 10.1, arrows and operator families, measurable operator norm
+    "theorem-library/mhb-operations"   ; CH10-W3C 2026-12-22: Operadores 10.1, Ex. 10.5, the remark (b), (c)
+    "theorem-library/mhb-operations-b"   ; CH10-W3C 2026-12-22: Operadores 10.1, Ex. 10.5 direct sum, the example of the remark (c)
+    "theorem-library/mhb-zero-ext"   ; CH10-E1 2026-12-23: Operadores 10.2, the zero extension of a partial section
+    "theorem-library/dint-space"   ; CH10-D1A 2026-12-23: Operadores 10.2, L^2_mu(H(*)), the a.e. classes, the inner product space
+    "theorem-library/form-quotient-hilbert"   ; CH10-D1B 2026-12-23: the quotient of a complete PSD form is a Hilbert space
+    "theorem-library/dint-complete"   ; CH10-D1B 2026-12-23: Operadores 10.2, dominated convergence for sections
+    "theorem-library/dint-complete-b"   ; CH10-D1C 2026-12-23: Operadores 10.2, the Riesz-Fischer theorem for sections
+    "theorem-library/dint-ops"   ; CH10-D2 2026-12-23: Operadores 10.2, DINT-OP, M = DINT-MULT (Def. 10.9), Cor. 10.13 basic measure
+    "theorem-library/dint-hilbert"   ; CH10-D2 2026-12-23: Operadores 10.2, L^2_mu(H(*)) is a Hilbert space; M(f) adjoint; M a *-homomorphism
+    "theorem-library/dint-functor"   ; CH10-D2 2026-12-23: Operadores 10.2, Prop. 10.10, functoriality of DINT-OP, (10.3)
+    "theorem-library/dint-partition"   ; CH10-D3 2026-12-24: Operadores Cor. 10.13, the spectral-measure clause, M a spectral homomorphism; Prop. 10.11, the partition map
+    "theorem-library/dint-density"   ; CH10-D4 2026-12-24: Operadores 10.2, Prop. 10.14, change of measure by a Radon-Nikodym density
+    "theorem-library/dint-dsum"   ; CH10-D4 2026-12-24: Operadores 10.2, Prop. 10.15, L^2_mu of a countable direct sum of bundles is the direct sum of the L^2_mu; W unitary; the diagram (10.6)
+    "structure-library/unitary-ops-vocab"   ; E0 2026-12-23 (D-0): UNITARY-OPS, moved from cg-rep-vocab
+    "theorem-library/unitary-operators"   ; E0 2026-12-23 (D-0): unitary-operator laws, moved from cg-rep, cl2-direct, sob1c-glue, uconj, th8-ops, partial-b9b-linear-change
+    "structure-library/cl2-direct-vocab"   ; WIRE-1130 2026-11-30 CL2-DIRECT; REASSIGNED from compact-groups by E0 2026-12-23 (D-0): HAAR-L2D moved out to haar-l2d-vocab, CL2D-MULT-OP moved in from sc2m-vocab
+    "theorem-library/cl2-direct"   ; WIRE-1130 2026-11-30 CL2-DIRECT; REASSIGNED from compact-groups by E0 2026-12-23 (D-0): the Haar part moved out to haar-l2d, unitary-op-dist to unitary-operators
+    "theorem-library/cl2d-mult-op"   ; E0 2026-12-23 (D-0): cl2d-choice-rep (from uconj), cl2d-mult-op-unfold (from sc2m-scales)
+    "theorem-library/bmeas-space"   ; INTEG-1211 FNSPACE 2026-12-10; REASSIGNED from compact-groups by E0 2026-12-23 (D-0): its citations of cl2-direct and cc-unif-cauchy-limit are operator-algebras / analysis now
+    "structure-library/partial-b17a-vocab"   ; B17a 2026-12-13; REASSIGNED from compact-groups by E0 2026-12-23 (D-0): IS-WEAKLY-MEASURABLE, CARLEMAN-DOM, CARLEMAN-OP are general
     ))
 
 (library compact-groups
@@ -1882,8 +1924,8 @@
     "theorem-library/cg-rep"   ; WIRE-1129B 2026-11-29 CG-REP
     "structure-library/cg-haar-vocab"   ; WIRE-1129 2026-11-29 CG-1
     "theorem-library/cg-haar"   ; WIRE-1129 2026-11-29 CG-1
-    "structure-library/cl2-direct-vocab"   ; WIRE-1130 2026-11-30 CL2-DIRECT (HAAR-L2D is stated with HAAR-MEASURE)
-    "theorem-library/cl2-direct"   ; WIRE-1130 2026-11-30 CL2-DIRECT (cites cg-haar: haar-l2-unfold, haar-measure-finite)
+    "structure-library/haar-l2d-vocab"   ; E0 2026-12-23 (D-0): HAAR-L2D, moved from cl2-direct-vocab (now operator-algebras)
+    "theorem-library/haar-l2d"   ; E0 2026-12-23 (D-0): the Haar part of cl2-direct (cites cg-haar: haar-l2-unfold, haar-measure-finite)
     "theorem-library/lp-d"    ; B9A 2026-12-15
     "structure-library/cg-orth-vocab"   ; WIRE-1130 2026-11-30 CG-ORTH
     "theorem-library/cg-orth"   ; WIRE-1130 2026-11-30 CG-ORTH
@@ -1993,7 +2035,6 @@
     "theorem-library/c1e-cc"   ; FT3 2026-12-07 CC-1E
     "theorem-library/c1f-cc"   ; FT3 2026-12-07 CC-1F
     "theorem-library/sc5-a"   ; FT3 2026-12-07 SCH-5
-    "theorem-library/bmeas-space"   ; INTEG-1211 FNSPACE 2026-12-10 (cites cl2-direct, sc5-a)
     "theorem-library/fx2-a"   ; FT3 2026-12-07 FT-EX2
     "theorem-library/fx2-b"   ; FT3 2026-12-07 FT-EX2
     "theorem-library/fx3-mono"   ; FT3 2026-12-07 FT-EX3
@@ -2029,7 +2070,6 @@
     "structure-library/sob1a-vocab"   ; INTEG-1211 SOB-1A
     "theorem-library/sob1a-sobolev"   ; INTEG-1211 SOB-1A
     "theorem-library/sob1b-glue"   ; INTEG-1211 SOB-1B
-    "structure-library/partial-b17a-vocab"   ; B17a 2026-12-13
     "theorem-library/partial-b17a-carleman"   ; B17a 2026-12-13
     "theorem-library/partial-b12-mollify"   ; PARTIAL-B12 2026-12-13
     "theorem-library/sob1b-density"   ; INTEG-1211 SOB-1B

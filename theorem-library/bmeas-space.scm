@@ -21,10 +21,12 @@
 ;;;       and bmeas-space-is-banach: IS-SIGMA-ALGEBRA(omega, ca) => IS-COMPLEX-BANACH-SPACE(BMEAS-SPACE(omega, ca)).
 ;;;
 ;;; LOAD WINDOW: after structure-library/bmeas-space-vocab and every file it cites; the latest of them is
-;;; theorem-library/sc5-a (cc-unif-cauchy-limit; compact-groups), before it theorem-library/cl2-direct
+;;; theorem-library/cc-unif-cauchy-limit (cc-unif-cauchy-limit, analysis; moved there from sc5-a, 2026-12-23), before it
+;;; theorem-library/cl2-direct
 ;;; (cc-fn-module-is-module-on).  Also cited: ba-spec1 (bmeas-*, meas-sup-norm-*, meas-vnrm-type), ba-spec3,
 ;;; fde-l12, ccm-meas, cnvs-b / cnvs-d (cmod-cnvs-*, cnvdms-dist-norm, cnvd-ms-*), real-integral, sip-c,
-;;; mb12-seq (discrete-ms-*), kl-rsum (rr-abs-le-parts).  Library: compact-groups (for those two citations).
+;;; mb12-seq (discrete-ms-*), kl-rsum (rr-abs-le-parts).  Library: operator-algebras (REASSIGNED from compact-groups,
+;;; which those two citations had required, by agent E0, bundle D-0 of Operadores 10.2, 2026-12-23).
 
 ;;; ---- helpers (prefix mbs-) ------------------------------------------------------------------------------
 (define (mbs-done?) (sequent-node-grounded? (proof-state-focus *ps*)))

@@ -77,7 +77,7 @@
 <p>The VNB universe has SETS (the elements of <code>SET</code>), CLASSES, and further entities about which VNB makes no commitment.  A term-forming operator is classified by WHAT IT DENOTES:</p>
 <ul><li>A <strong>function</strong> denotes an element of a set: specifically a set-function, an element of some <code>FUN(A, B)</code> with <code>A</code>,<code>B</code> sets.  This class is DERIVED, not listed: a head appears here exactly when some installed formula states <code>head in FUN(...)</code>, and the entry names that statement.  Being <em>applicable</em> is not the criterion and never was — <a class="x" href="THEOREMS.html#t-app-graph"><code>app-graph</code></a> makes <code>f(x)</code> a well-formed term for any <code>f</code> at all, defined or not.  <code>vnb-lambda</code> is the binder that constructs a set-function.</li><li>A <strong>syntax</strong> head forms terms and denotes NOTHING itself.  <code>+</code> is not an object of the theory: there is no <code>+ in SET</code> to be had, and <code>x + y + z</code> is the flat node <code>(+ x y z)</code>, so the head is not even of fixed arity (<a class="x" href="THEOREMS.html#t-plus-3-notation"><code>plus-3-notation</code></a> to <a class="x" href="THEOREMS.html#t-plus-5-notation"><code>plus-5-notation</code></a> group the 3-, 4- and 5-ary forms).  When a binary addition must be NAMED as an object, that object is <code>binplus</code>, tied to the syntax by <code>x + y == binplus(x, y)</code>.  The theory characterizes the APPLICATIONS of these heads by axiom and says nothing about the heads.</li><li>A <strong>functoid</strong> denotes something that is not required to be an element of <code>SET</code>.  This is a large, somewhat amorphous category: the kernel set- and tuple-builders (<code>union</code>, <code>sep</code>, <code>power</code>, <code>fun</code>, <code>image</code>, …) whose arguments range over a proper class; every library constructor (<a class="x" href="DEFINITIONS.html#d-matmul"><code>matmul</code></a>, <a class="x" href="DEFINITIONS.html#d-mat-ring"><code>mat-ring</code></a>, the structure accessors, …); and the recursively-defined ones.  Some functoids can be regarded as functions, but a functoid is not required to be one.  <code>lambdoid</code> is the binder that constructs a functoid — the class-domain sibling of <code>vnb-lambda</code>.  Application is implicit: writing <code>f(args)</code> denotes <code>apply-functoid(f, args)</code> when <code>f</code> is a functoid and <code>apply-function(f, args)</code> when <code>f</code> is a function — these two application operators are never written by hand.  Whether an operator is a kernel primitive or a library definition is a matter of ORIGIN, recorded as metadata; it is not a VNB distinction and carries no semantic weight.  A kernel set-former is a functoid exactly as a library constructor is.</li><li>A <strong>predicate</strong> is an operator whose application to argument terms is a proposition — an entity whose value is either true or false.  The proposition and its truth value are two separate things in the mathematical universe: a predicate applied to terms always denotes a proposition, but the truth value of that proposition may not be known.</li></ul>
 <p>Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An <strong>undeclared</strong> head is a defect.</p>
-<p>2833 operators: 3 functions, 11 syntax, 1734 functoids, 1080 predicates, 5 undeclared.</p>
+<p>2861 operators: 3 functions, 11 syntax, 1759 functoids, 1083 predicates, 5 undeclared.</p>
 <p>&gt; <strong>⚠ Undeclared heads (mushrooms):</strong> <code>^</code> <code>cos</code> <code>delete-at</code> <code>exp</code> <code>sin</code> — registered and usable but backed by no def or axiom.</p>
 <h3 id="OPERATORS__functions-3">Functions  (3)</h3>
 <p>A head is listed here exactly when the theory STATES that it is an element of a <code>FUN</code> set; the statement is named.  Nothing is claimed on a head&#x27;s behalf: this section was a hand-typed list until 2026-08-31, and every one of the fifteen heads on it (<code>+ - * recip abs exp sin cos sqrt</code> …) turned out to have no such statement anywhere in the theory.</p>
@@ -95,7 +95,7 @@
 <h4 id="OPERATORS__recip-syntax-the-head-denotes-nothing"><code>recip</code>  — syntax: the head denotes nothing</h4>
 <h4 id="OPERATORS__rpow-syntax-the-head-denotes-nothing"><code>rpow</code>  — syntax: the head denotes nothing</h4>
 <h4 id="OPERATORS__succ-syntax-the-head-denotes-nothing"><code>succ</code>  — syntax: the head denotes nothing</h4>
-<h3 id="OPERATORS__functoids-1734">Functoids  (1734)</h3>
+<h3 id="OPERATORS__functoids-1759">Functoids  (1759)</h3>
 <p>Term-valued operators that do NOT denote an element of <code>SET</code> — the big amorphous category.  Sub-labelled by how each is declared (<code>kernel term-former</code>; <code>def-functoid</code> body; <code>def-by-nn-recursion</code>; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  <code>def-functor</code> bridges live in <code>STRUCTURE-INDEX.md</code>; <code>lambdoid</code> (the functoid binder) is a parser-level form, not a registered head.</p>
 <h4 id="OPERATORS__/-characterized-by-axiom-s"><code>/</code>  — characterized by axiom(s)</h4>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-amgm-2-sqrt"><code>amgm-2-sqrt</code></a> <a class="x" href="THEOREMS.html#t-basel-sum"><code>basel-sum</code></a> <a class="x" href="THEOREMS.html#t-basel-sum-laurent"><code>basel-sum-laurent</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-le-arg"><code>bdd-fn-le-arg</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-lt-one"><code>bdd-fn-lt-one</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-mono"><code>bdd-fn-mono</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-nonneg"><code>bdd-fn-nonneg</code></a> <a class="x" href="THEOREMS.html#t-bdd-fn-subadd"><code>bdd-fn-subadd</code></a></p>
@@ -1214,9 +1214,57 @@
 <h4 id="OPERATORS__dilate-fn-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-dilate-fn"><code>dilate-fn</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the dilate x |-&gt; f(s x) on R^n</p>
 <pre>dilate-fn(n, s, f) := vnb-lambda(fdlx_, fun(interval(1, n), rr), f((rn-dilate(n, s))(fdlx_)))</pre>
+<h4 id="OPERATORS__dim-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-dim"><code>dim</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the Hilbert dimension of dm7v_</p>
+<pre>dim(dm7v_) := iota(dm7bm_, dm7bm_ in union(nn, singleton(pos-inf)) and has-hilbert-dim(dm7v_, dm7bm_))</pre>
 <h4 id="OPERATORS__dim-index-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-dim-index"><code>dim-index</code></a>  — def-functoid · set-valued</h4>
 <p>&gt; _Reads as:_  the naturals below mhm_</p>
 <pre>dim-index(mhm_) := {mhbj_ in nn: mhbj_ &lt; mhm_}</pre>
+<h4 id="OPERATORS__dint-ae-setoid-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-dint-ae-setoid"><code>dint-ae-setoid</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the square-integrable measurable sections of dnvh_ under equality almost everywhere with respect to dnvm_</p>
+<pre>dint-ae-setoid(dnvh_, dnvm_) := ae-setoid(pts(dnvh_), sigma(dnvh_), dnvm_, dint-sect(dnvh_, dnvm_))</pre>
+<h4 id="OPERATORS__dint-class-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-dint-class"><code>dint-class</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the class of dnvs_ in the direct integral of dnvh_ with respect to dnvm_</p>
+<pre>dint-class(dnvh_, dnvm_, dnvs_) := class(dint-ae-setoid(dnvh_, dnvm_), dnvs_)</pre>
+<h4 id="OPERATORS__dint-classes-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-dint-classes"><code>dint-classes</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the classes modulo equality almost everywhere of the square-integrable measurable sections of dnvh_ with respect to dnvm_</p>
+<pre>dint-classes(dnvh_, dnvm_) := quotient(dint-ae-setoid(dnvh_, dnvm_))</pre>
+<h4 id="OPERATORS__dint-density-map-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-dint-density-map"><code>dint-density-map</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the map [psi] |-&gt; [sqrt(dq4vg_) psi] from the direct integral of dq4vh_ with respect to dq4vn_ to that of dq4vk_ with respect to dq4vm_</p>
+<pre>dint-density-map(dq4vh_, dq4vk_, dq4vn_, dq4vm_, dq4vg_) := descend(dint-ae-setoid(dq4vh_, dq4vn_), vnb-lambda(dq4vs_, dint-sect(dq4vh_, dq4vn_), dint-class(dq4vk_, dq4vm_, sect-scale(pts(dq4vh_), fibre(dq4vh_), vnb-lambda(dq4vx_, pts(dq4vh_), sqrt(dq4vg_(dq4vx_))), dq4vs_))))</pre>
+<h4 id="OPERATORS__dint-dsum-map-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-dint-dsum-map"><code>dint-dsum-map</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the canonical map W from the direct sum over dq4vi_ of the direct integrals of dq4vb_ to the direct integral of their direct sum, with respect to dq4vm_</p>
+<pre>dint-dsum-map(dq4vo_, dq4va_, dq4vi_, dq4vb_, dq4vm_) := inverse-bij(dint-dsum-split(dq4vo_, dq4va_, dq4vi_, dq4vb_, dq4vm_), vec(dint-hilbert(mhb-dsum(dq4vo_, dq4va_, dq4vi_, dq4vb_), dq4vm_)), vec(hilbert-dsum(dq4vi_, vnb-lambda(dq4vj_, dq4vi_, dint-hilbert(dq4vb_(dq4vj_), dq4vm_)))))</pre>
+<h4 id="OPERATORS__dint-dsum-split-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-dint-dsum-split"><code>dint-dsum-split</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the map sending the class of a square-integrable section of the direct sum of dq4vb_ over dq4vi_ to the family of the classes of its coordinates, with respect to dq4vm_</p>
+<pre>dint-dsum-split(dq4vo_, dq4va_, dq4vi_, dq4vb_, dq4vm_) := descend(dint-ae-setoid(mhb-dsum(dq4vo_, dq4va_, dq4vi_, dq4vb_), dq4vm_), vnb-lambda(dq4vs_, dint-sect(mhb-dsum(dq4vo_, dq4va_, dq4vi_, dq4vb_), dq4vm_), vnb-lambda(dq4vj_, dq4vi_, dint-class(dq4vb_(dq4vj_), dq4vm_, vnb-lambda(dq4vx_, dq4vo_, (dq4vs_(dq4vx_))(dq4vj_))))))</pre>
+<h4 id="OPERATORS__dint-form-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-dint-form"><code>dint-form</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the form (phi, psi) |-&gt; integral of &lt;phi(x)|psi(x)&gt; with respect to dnvm_ on the sections of dnvh_</p>
+<pre>dint-form(dnvh_, dnvm_) := vnb-lambda([dnvs_, dnvt_], cartesian(dint-sect(dnvh_, dnvm_), dint-sect(dnvh_, dnvm_)), complex-integral(pts(dnvh_), sigma(dnvh_), dnvm_, sect-ip(pts(dnvh_), fibre(dnvh_), dnvs_, dnvt_)))</pre>
+<h4 id="OPERATORS__dint-hilbert-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-dint-hilbert"><code>dint-hilbert</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the direct integral of dnvh_ with respect to dnvm_</p>
+<pre>dint-hilbert(dnvh_, dnvm_) := form-quotient(dint-module(dnvh_, dnvm_), dint-form(dnvh_, dnvm_))</pre>
+<h4 id="OPERATORS__dint-module-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-dint-module"><code>dint-module</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the vector space of the square-integrable measurable sections of dnvh_ with respect to dnvm_</p>
+<pre>dint-module(dnvh_, dnvm_) := [normed-field-as-commutative-ring(cc-normed-field), dint-sect(dnvh_, dnvm_), vnb-lambda([dnvs_, dnvt_], cartesian(dint-sect(dnvh_, dnvm_), dint-sect(dnvh_, dnvm_)), sect-add(pts(dnvh_), fibre(dnvh_), dnvs_, dnvt_)), sect-zero(pts(dnvh_), fibre(dnvh_)), vnb-lambda(dnvs_, dint-sect(dnvh_, dnvm_), sect-cscale(pts(dnvh_), fibre(dnvh_), -1, dnvs_)), vnb-lambda([dnvc_, dnvs_], cartesian(cc, dint-sect(dnvh_, dnvm_)), sect-cscale(pts(dnvh_), fibre(dnvh_), dnvc_, dnvs_))]</pre>
+<h4 id="OPERATORS__dint-mrep-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-dint-mrep"><code>dint-mrep</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the multiplication representation on the direct integral of dnvh_ with respect to dnvm_</p>
+<pre>dint-mrep(dnvh_, dnvm_) := vnb-lambda(dnvf_, bmeas(pts(dnvh_), sigma(dnvh_)), dint-mult(dnvh_, dnvm_, dnvf_))</pre>
+<h4 id="OPERATORS__dint-mult-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-dint-mult"><code>dint-mult</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the multiplication by dnvf_ on the direct integral of dnvh_ with respect to dnvm_</p>
+<pre>dint-mult(dnvh_, dnvm_, dnvf_) := dint-op(dnvh_, dnvh_, dnvm_, mult-family(pts(dnvh_), fibre(dnvh_), dnvf_))</pre>
+<h4 id="OPERATORS__dint-op-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-dint-op"><code>dint-op</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the operator induced by dnvtt_ from the direct integral of dnvh_ to that of dnvk_ with respect to dnvm_</p>
+<pre>dint-op(dnvh_, dnvk_, dnvm_, dnvtt_) := descend(dint-ae-setoid(dnvh_, dnvm_), vnb-lambda(dnvs_, dint-sect(dnvh_, dnvm_), dint-class(dnvk_, dnvm_, sect-apply(pts(dnvh_), dnvtt_, dnvs_))))</pre>
+<h4 id="OPERATORS__dint-partition-map-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-dint-partition-map"><code>dint-partition-map</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the map of the direct integral of dq3vh_ with respect to dq3vm_ to the family over dq3vi_ of the direct integrals of the restrictions of dq3vh_ to the sets dq3vy_</p>
+<pre>dint-partition-map(dq3vh_, dq3vm_, dq3vi_, dq3vy_) := descend(dint-ae-setoid(dq3vh_, dq3vm_), vnb-lambda(dq3vs_, dint-sect(dq3vh_, dq3vm_), vnb-lambda(dq3vj_, dq3vi_, dint-class(mhb-restrict(dq3vh_, dq3vy_(dq3vj_)), dq3vm_, sect-scale(pts(dq3vh_), fibre(dq3vh_), indicator(pts(dq3vh_), dq3vy_(dq3vj_)), dq3vs_)))))</pre>
+<h4 id="OPERATORS__dint-sect-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-dint-sect"><code>dint-sect</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the measurable sections of dnvh_ whose norm is square-integrable with respect to dnvm_</p>
+<pre>dint-sect(dnvh_, dnvm_) := {dnvs_ in msect(dnvh_): is-integrable(pts(dnvh_), sigma(dnvh_), dnvm_, sect-ip(pts(dnvh_), fibre(dnvh_), dnvs_, dnvs_))}</pre>
+<h4 id="OPERATORS__dint-sip-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-dint-sip"><code>dint-sip</code></a>  — def-functoid · element/number-valued</h4>
+<p>&gt; _Reads as:_  the semi-inner-product space of the square-integrable measurable sections of dnvh_ with respect to dnvm_</p>
+<pre>dint-sip(dnvh_, dnvm_) := module-with-form(dint-module(dnvh_, dnvm_), dint-form(dnvh_, dnvm_))</pre>
 <h4 id="OPERATORS__dir-deriv-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-dir-deriv"><code>dir-deriv</code></a>  — def-functoid · element/number-valued</h4>
 <pre>dir-deriv(m, f, a, eta) := deriv(seg-curve(m, f, a, eta), 0)</pre>
 <h4 id="OPERATORS__dir-of-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-dir-of"><code>dir-of</code></a>  — def-functoid · element/number-valued</h4>
@@ -1556,9 +1604,18 @@
 <h4 id="OPERATORS__euler-phi-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-euler-phi"><code>euler-phi</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  Euler&#x27;s totient of n</p>
 <pre>euler-phi(n) := card({ephk_ in interval(1, n): zz-coprime(ephk_, n)})</pre>
+<h4 id="OPERATORS__ev-image-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-ev-image"><code>ev-image</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the sections defined through hm6ev_ by the elements of hm6md_</p>
+<pre>ev-image(hm6om_, hm6hh_, hm6md_, hm6ev_) := {hm6bz_ in family-sections(hm6om_, hm6hh_): forsome([hm6be_ in vec(hm6md_)], hm6bz_ = ev-section(hm6om_, hm6ev_, hm6be_))}</pre>
+<h4 id="OPERATORS__ev-map-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-ev-map"><code>ev-map</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the map of hm6md_ to sections through hm6ev_</p>
+<pre>ev-map(hm6om_, hm6md_, hm6ev_) := vnb-lambda(hm6be_, vec(hm6md_), ev-section(hm6om_, hm6ev_, hm6be_))</pre>
 <h4 id="OPERATORS__ev-op-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-ev-op"><code>ev-op</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the evaluation p |-&gt; p(gev-t_)</p>
 <pre>ev-op(gev-md_, gev-t_) := vnb-lambda(gevp_, carr(poly(scal(gev-md_))), op-of(gev-md_, gev-t_, gevp_))</pre>
+<h4 id="OPERATORS__ev-section-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-ev-section"><code>ev-section</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the section defined by hm6e_ through hm6ev_</p>
+<pre>ev-section(hm6om_, hm6ev_, hm6e_) := vnb-lambda(hm6bx_, hm6om_, (hm6ev_(hm6bx_))(hm6e_))</pre>
 <h4 id="OPERATORS__eval-at-points-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-eval-at-points"><code>eval-at-points</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the evaluation at the points th(1), ..., th(m + 1)</p>
 <pre>eval-at-points(a, th, m) := vnb-lambda(gep_, poly-le(a, m), vnb-lambda(gei_, interval(1, succ(m)), poly-eval(a, gep_, th(gei_))))</pre>
@@ -2875,6 +2932,12 @@
 <h4 id="OPERATORS__meas-algebra-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-meas-algebra"><code>meas-algebra</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  the C*-algebra of bounded measurable complex functions on omega with ca</p>
 <pre>meas-algebra(omega, ca) := [normed-field-as-commutative-ring(cc-normed-field), bmeas(omega, ca), meas-vadd(omega, ca), meas-vzero(omega), meas-vneg(omega, ca), meas-act(omega, ca), meas-vnrm(omega, ca), meas-vmul(omega, ca), meas-vone(omega), meas-vstar(omega, ca)]</pre>
+<h4 id="OPERATORS__meas-fn-ring-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-meas-fn-ring"><code>meas-fn-ring</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the ring of complex measurable functions on hm6om_</p>
+<pre>meas-fn-ring(hm6om_, hm6ca_) := [meas-fns(hm6om_, hm6ca_), vnb-lambda([hm6bf_, hm6bg_], cartesian(meas-fns(hm6om_, hm6ca_), meas-fns(hm6om_, hm6ca_)), vnb-lambda(hm6bx_, hm6om_, hm6bf_(hm6bx_) + hm6bg_(hm6bx_))), vnb-lambda([hm6bf_, hm6bg_], cartesian(meas-fns(hm6om_, hm6ca_), meas-fns(hm6om_, hm6ca_)), vnb-lambda(hm6bx_, hm6om_, hm6bf_(hm6bx_) * hm6bg_(hm6bx_))), vnb-lambda(hm6bf_, meas-fns(hm6om_, hm6ca_), vnb-lambda(hm6bx_, hm6om_, -hm6bf_(hm6bx_))), vnb-lambda(hm6bx_, hm6om_, 0), vnb-lambda(hm6bx_, hm6om_, 1)]</pre>
+<h4 id="OPERATORS__meas-fns-def-functoid-set-valued"><a class="x" href="DEFINITIONS.html#d-meas-fns"><code>meas-fns</code></a>  — def-functoid · set-valued</h4>
+<p>&gt; _Reads as:_  the complex measurable functions on hm6om_</p>
+<pre>meas-fns(hm6om_, hm6ca_) := {hm6bf_ in fun(hm6om_, cc): is-complex-measurable-fn(hm6om_, hm6ca_, hm6bf_)}</pre>
 <h4 id="OPERATORS__meas-sup-norm-def-functoid-element/number-valued"><a class="x" href="DEFINITIONS.html#d-meas-sup-norm"><code>meas-sup-norm</code></a>  — def-functoid · element/number-valued</h4>
 <p>&gt; _Reads as:_  the supremum norm of smf_ on omega</p>
 <pre>meas-sup-norm(omega, smf_) := esup(image(vnb-lambda(smp_, omega, magnitude(smf_(smp_))), omega))</pre>
@@ -3008,6 +3071,9 @@
 <h4 id="OPERATORS__modulate-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-modulate"><code>modulate</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the modulation x |-&gt; exp(-i xi.x) f(x) on R^n</p>
 <pre>modulate(n, xi, f) := vnb-lambda(ftx_, fun(interval(1, n), rr), cc-exp(1i * (-1 * rn-dot(n, xi, ftx_))) * f(ftx_))</pre>
+<h4 id="OPERATORS__module-bundle-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-module-bundle"><code>module-bundle</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the measurable Hilbert bundle of the module hm6md_</p>
+<pre>module-bundle(hm6md_, hm6om_, hm6ca_, hm6hh_, hm6ev_) := [hm6om_, hm6ca_, hm6hh_, ev-image(hm6om_, hm6hh_, hm6md_, hm6ev_)]</pre>
 <h4 id="OPERATORS__module-with-form-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-module-with-form"><code>module-with-form</code></a>  — def-functoid · tuple/structure-valued</h4>
 <p>&gt; _Reads as:_  ipfm_ with the inner product ipff_</p>
 <pre>module-with-form(ipfm_, ipff_) := [scal(ipfm_), vec(ipfm_), vadd(ipfm_), vzero(ipfm_), vneg(ipfm_), act(ipfm_), ipff_]</pre>
@@ -4085,15 +4151,24 @@
 <h4 id="OPERATORS__sect-cscale-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-sect-cscale"><code>sect-cscale</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the section mhxi_ of mhhh_ times the scalar mhc_</p>
 <pre>sect-cscale(mhom_, mhhh_, mhc_, mhxi_) := vnb-lambda(mhbx_, mhom_, (act(mhhh_(mhbx_)))(mhc_, mhxi_(mhbx_)))</pre>
+<h4 id="OPERATORS__sect-eval-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-sect-eval"><code>sect-eval</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the evaluations of the sections of hm6h_</p>
+<pre>sect-eval(hm6h_) := vnb-lambda(hm6bx_, pts(hm6h_), vnb-lambda(hm6bs_, msect(hm6h_), hm6bs_(hm6bx_)))</pre>
 <h4 id="OPERATORS__sect-ip-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-sect-ip"><code>sect-ip</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the pointwise inner product of mhxi_ and mhet_ in mhhh_</p>
 <pre>sect-ip(mhom_, mhhh_, mhxi_, mhet_) := vnb-lambda(mhbx_, mhom_, (ip(mhhh_(mhbx_)))(mhxi_(mhbx_), mhet_(mhbx_)))</pre>
+<h4 id="OPERATORS__sect-module-def-functoid-tuple/structure-valued"><a class="x" href="DEFINITIONS.html#d-sect-module"><code>sect-module</code></a>  — def-functoid · tuple/structure-valued</h4>
+<p>&gt; _Reads as:_  the module of measurable sections of hm6h_</p>
+<pre>sect-module(hm6h_) := [meas-fn-ring(pts(hm6h_), sigma(hm6h_)), msect(hm6h_), vnb-lambda([hm6bs_, hm6bt_], cartesian(msect(hm6h_), msect(hm6h_)), sect-add(pts(hm6h_), fibre(hm6h_), hm6bs_, hm6bt_)), sect-zero(pts(hm6h_), fibre(hm6h_)), vnb-lambda(hm6bs_, msect(hm6h_), sect-cscale(pts(hm6h_), fibre(hm6h_), -1, hm6bs_)), vnb-lambda([hm6bf_, hm6bs_], cartesian(meas-fns(pts(hm6h_), sigma(hm6h_)), msect(hm6h_)), sect-scale(pts(hm6h_), fibre(hm6h_), hm6bf_, hm6bs_))]</pre>
 <h4 id="OPERATORS__sect-scale-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-sect-scale"><code>sect-scale</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the section mhxi_ of mhhh_ times the function mhf_</p>
 <pre>sect-scale(mhom_, mhhh_, mhf_, mhxi_) := vnb-lambda(mhbx_, mhom_, (act(mhhh_(mhbx_)))(mhf_(mhbx_), mhxi_(mhbx_)))</pre>
 <h4 id="OPERATORS__sect-zero-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-sect-zero"><code>sect-zero</code></a>  — def-functoid · function-valued</h4>
 <p>&gt; _Reads as:_  the zero section of mhhh_</p>
 <pre>sect-zero(mhom_, mhhh_) := vnb-lambda(mhbx_, mhom_, vzero(mhhh_(mhbx_)))</pre>
+<h4 id="OPERATORS__sect-zero-ext-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-sect-zero-ext"><code>sect-zero-ext</code></a>  — def-functoid · function-valued</h4>
+<p>&gt; _Reads as:_  the extension of the section dnvs_ of dnvhh_ on dnvy_ by zero to dnvo_</p>
+<pre>sect-zero-ext(dnvo_, dnvhh_, dnvy_, dnvs_) := vnb-lambda(dnvbx_, dnvo_, if(dnvbx_ in dnvy_, dnvs_(dnvbx_), vzero(dnvhh_(dnvbx_))))</pre>
 <h4 id="OPERATORS__seg-curve-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-seg-curve"><code>seg-curve</code></a>  — def-functoid · function-valued</h4>
 <pre>seg-curve(m, f, a, eta) := vnb-lambda(u_, rr, f((vadd(m))(a, (act(m))(u_, eta))))</pre>
 <h4 id="OPERATORS__seg-deriv-def-functoid-function-valued"><a class="x" href="DEFINITIONS.html#d-seg-deriv"><code>seg-deriv</code></a>  — def-functoid · function-valued</h4>
@@ -4950,7 +5025,7 @@
 <h4 id="OPERATORS__zz-walk-recursively-defined-def-by-nn-recursion"><a class="x" href="DEFINITIONS.html#d-zz-walk"><code>zz-walk</code></a>  — recursively defined (def-by-nn-recursion)</h4>
 <p>&gt; _Reads as:_  zz-walk()</p>
 <p>Declared by: <a class="x" href="THEOREMS.html#t-zz-walk-zero"><code>zz-walk-zero</code></a> <a class="x" href="THEOREMS.html#t-zz-walk-succ"><code>zz-walk-succ</code></a></p>
-<h3 id="OPERATORS__predicates-1080">Predicates  (1080)</h3>
+<h3 id="OPERATORS__predicates-1083">Predicates  (1083)</h3>
 <p>Proposition-valued operators.  Their defining axiom is an <code>iff</code> on the applied head.  Full definitions in <code>DEFINITIONS.md</code>.</p>
 <h4 id="OPERATORS__&lt;-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-&lt;"><code>&lt;</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  x is less than y</p>
@@ -5416,6 +5491,8 @@
 <p>&gt; _Reads as:_  f is a continuous map from N^N to s</p>
 <h4 id="OPERATORS__is-banach-space-over-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-banach-space-over"><code>is-banach-space-over</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  nsqv_ is a Banach space over nsqk_</p>
+<h4 id="OPERATORS__is-basic-measure-def-predicate-proposition-arity-5"><a class="x" href="THEOREMS.html#t-is-basic-measure"><code>is-basic-measure</code></a>  — def-predicate · proposition (arity 5)</h4>
+<p>&gt; _Reads as:_  dnvm_ is a basic measure for dnvp_</p>
 <h4 id="OPERATORS__is-between-def-predicate-proposition-arity-4"><a class="x" href="THEOREMS.html#t-is-between"><code>is-between</code></a>  — def-predicate · proposition (arity 4)</h4>
 <p>&gt; _Reads as:_  b lies between a and c in g</p>
 <h4 id="OPERATORS__is-bicharacter-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-bicharacter"><code>is-bicharacter</code></a>  — def-predicate · proposition (arity 2)</h4>
@@ -5794,6 +5871,10 @@
 <p>&gt; _Reads as:_  cb is a hereditary subset of ca</p>
 <h4 id="OPERATORS__is-hermitian-form-def-predicate-proposition-arity-2"><a class="x" href="THEOREMS.html#t-is-hermitian-form"><code>is-hermitian-form</code></a>  — def-predicate · proposition (arity 2)</h4>
 <p>&gt; _Reads as:_  ipff_ is a hermitian sesquilinear form on ipfm_</p>
+<h4 id="OPERATORS__is-hilbert-module-bundle-def-predicate-proposition-arity-5"><a class="x" href="THEOREMS.html#t-is-hilbert-module-bundle"><code>is-hilbert-module-bundle</code></a>  — def-predicate · proposition (arity 5)</h4>
+<p>&gt; _Reads as:_  hm6md_ with the evaluations hm6ev_ into hm6hh_ is a Hilbert measurable bundle over hm6om_</p>
+<h4 id="OPERATORS__is-hilbert-module-hom-def-predicate-proposition-arity-9"><a class="x" href="THEOREMS.html#t-is-hilbert-module-hom"><code>is-hilbert-module-hom</code></a>  — def-predicate · proposition (arity 9)</h4>
+<p>&gt; _Reads as:_  hm6ph_ is a homomorphism of Hilbert module bundles from hm6md_ to hm6mt_</p>
 <h4 id="OPERATORS__is-hilbert-schmidt-def-predicate-proposition-arity-3"><a class="x" href="THEOREMS.html#t-is-hilbert-schmidt"><code>is-hilbert-schmidt</code></a>  — def-predicate · proposition (arity 3)</h4>
 <p>&gt; _Reads as:_  kqt_ is a Hilbert-Schmidt operator from kqv_ to kqw_</p>
 <h4 id="OPERATORS__is-hilbert-space-def-predicate-proposition-arity-1"><a class="x" href="THEOREMS.html#t-is-hilbert-space"><code>is-hilbert-space</code></a>  — def-predicate · proposition (arity 1)</h4>

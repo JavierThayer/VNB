@@ -271,7 +271,7 @@
 
 ;;; ---- from ba-bh.scm parts 2-5 (prefix tqe-) -----------------------------------------------
 (define tqe-w 'w)
-(define (tqe-n u) (list 'IP-NORM tqe-v u))
+(define (tqe-ipnorm u) (list 'IP-NORM tqe-v u))
 (define (tqe-ipv a b) (list '(IP v) a b))
 (define (tqe-ipw a b) (list '(IP w) a b))
 (define (tqe-mul-in! u w2)

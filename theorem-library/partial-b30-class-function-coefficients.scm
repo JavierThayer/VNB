@@ -515,9 +515,9 @@
     (pb30-all! '(tqdz_) '(s) (list '= (list (pb30-val 'uf x) 'tqdz_) (list EV '(uf tqdz_))) (lambda (k) (pb30-ufb! k) (pb30-c-type! (list 'uf k) pb30-c-P 'CC x) (pb30-beta= (pb30-val 'uf x) k) (pb30-beta= EV (list 'uf k)) (subst (list '= (list EV (list 'uf k)) (list (list 'uf k) x))) (pb30-g-close!)))
     (pb30-homs! EV (pb30-val 'uf x)) (pb30-c-type! pb30-FS pb30-c-P 'CC x) (pb30-beta= EV pb30-FS) (pb30-beta= (pb30-tot 'uf) x)
     (subst (list '= (list (pb30-tot 'uf) x) (list 'FINSUM pb30-c-ACC (pb30-val 'uf x) 's))) (subst (pb30-c-rev (list '= (list EV pb30-FS) (list pb30-FS x)))) (pb30-c-ifopen pb30-g-close!))))
-(define pb30-dl (list 'VNB-LAMBDA 'cgok_ 's (pb30-dip '(uf cgok_) 'u)))
-(pb30-all! '(tqdz_) '(s) (list '= (list pb30-dl 'tqdz_) (list pb30-PS '(uf tqdz_))) (lambda (k) (pb30-ufb! k) (pb30-ct2! (list 'uf k)) (pb30-beta= pb30-dl k) (pb30-beta= pb30-PS (list 'uf k)) (subst (list '= (list pb30-PS (list 'uf k)) (pb30-dip (list 'uf k) 'u))) (pb30-g-close!)))
-(pb30-homs! pb30-PS pb30-dl) (pb30-ct2! pb30-FS) (pb30-beta= pb30-PS pb30-FS) (subst (list '= (pb30-tot 'uf) pb30-FS)) (subst (pb30-c-rev (list '= (list pb30-PS pb30-FS) (pb30-dip pb30-FS 'u)))) (pb30-c-ifopen pb30-g-close!)
+(define pb30-dl-s (list 'VNB-LAMBDA 'cgok_ 's (pb30-dip '(uf cgok_) 'u)))
+(pb30-all! '(tqdz_) '(s) (list '= (list pb30-dl-s 'tqdz_) (list pb30-PS '(uf tqdz_))) (lambda (k) (pb30-ufb! k) (pb30-ct2! (list 'uf k)) (pb30-beta= pb30-dl-s k) (pb30-beta= pb30-PS (list 'uf k)) (subst (list '= (list pb30-PS (list 'uf k)) (pb30-dip (list 'uf k) 'u))) (pb30-g-close!)))
+(pb30-homs! pb30-PS pb30-dl-s) (pb30-ct2! pb30-FS) (pb30-beta= pb30-PS pb30-FS) (subst (list '= (pb30-tot 'uf) pb30-FS)) (subst (pb30-c-rev (list '= (list pb30-PS pb30-FS) (pb30-dip pb30-FS 'u)))) (pb30-c-ifopen pb30-g-close!)
 (pb30-g-qed! 'haar-class-ip-finsum)
 
 (define pb30-DO '(DUAL-OBJECT g))

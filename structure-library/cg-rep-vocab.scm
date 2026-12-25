@@ -15,7 +15,8 @@
 ;;; and unitary equivalence are both defined.  Groups are compact METRIC groups (2026-11-28), but
 ;;; compactness is not part of IS-UREP: the statements that need it say so.
 ;;;
-;;;   UNITARY-OPS(v)          the unitary operators on v (bounded, IS-UNITARY-OP)
+;;;   UNITARY-OPS(v)          the unitary operators on v (bounded, IS-UNITARY-OP); MOVED 2026-12-23 (E0, D-0)
+;;;                           with its notation! line to structure-library/unitary-ops-vocab.scm (operator-algebras)
 ;;;   UG-OPR(v), UG-INV(v)    composition and adjoint, as functions on UNITARY-OPS(v)
 ;;;   UNITARY-GROUP(v)        U(v) = [UNITARY-OPS v, UG-OPR v, BOP-ID v, UG-INV v], a GROUP 4-tuple
 ;;;   IS-UREP(g, v, p)        p is a unitary strongly continuous representation of g on v: a group
@@ -39,8 +40,7 @@
 ;;; A group element is a point of PTS(METRIC-GROUP-MS g) (== CARR g, mg-ms-pts), as in the haar files.
 ;;; Binders cgr*_, used by no other file.
 
-(def-functoid 'UNITARY-OPS '(cgrv_)
-  '(SEP cgru_ (BOUNDED-OPS cgrv_ cgrv_) (IS-UNITARY-OP cgrv_ cgrv_ cgru_)))
+;;; ---- UNITARY-OPS: MOVED (cut) by E0 (D-0), 2026-12-23, to structure-library/unitary-ops-vocab.scm (with its notation! line)
 
 (def-functoid 'UG-OPR '(cgrv_)
   '(VNB-LAMBDA (LIST cgrs_ cgrt_) (CARTESIAN (UNITARY-OPS cgrv_) (UNITARY-OPS cgrv_))
@@ -118,7 +118,6 @@
   '(VNB-LAMBDA cgra_ (PTS (METRIC-GROUP-MS cgrg_)) (BOP-ID cgrv_)))
 
 ;;; Notation -- read by wff->english / the proof reader (operators.scm).
-(notation! 'UNITARY-OPS 'kind 'functoid 'arity 1 'english "the unitary operators on $1")
 (notation! 'UG-OPR 'kind 'functoid 'arity 1 'english "composition on the unitary operators of $1")
 (notation! 'UG-INV 'kind 'functoid 'arity 1 'english "the adjoint on the unitary operators of $1")
 (notation! 'UNITARY-GROUP 'kind 'functoid 'arity 1 'english "the unitary group of $1" 'tex "U({$1})")

@@ -570,6 +570,11 @@
 (def-predicate 'RR-BOUNDED-ABOVE '(S)
   '(FORSOME b (RR-UPPER-BOUND S b)))
 
+;;; SUP is registered BEFORE the axioms that pin it (2026-12-19): an axiom is installed only if
+;;; its statement has no free variable, and SUP is a constant only once it is registered.
+(notation! 'SUP              'kind 'functoid  'arity 1
+           'english "the least upper bound of $1")
+
 (add-axiom! *library* 'rr-sup-in
   (forall-guarded '(S)
     (list '(SUBSET S RR) '(FORSOME x (IN x S)) '(RR-BOUNDED-ABOVE S))
@@ -598,8 +603,6 @@
 ;;;   * "every predicate in the library has an English reading" holds that a
 ;;;     def-predicate carries a `notation!' beside its definition; a structure
 ;;;     gets its noun derived, a predicate cannot.
-(notation! 'SUP              'kind 'functoid  'arity 1
-           'english "the least upper bound of $1")
 (notation! 'RR-UPPER-BOUND   'kind 'predicate 'arity 2
            'english "$2 is an upper bound of $1")
 (notation! 'RR-BOUNDED-ABOVE 'kind 'predicate 'arity 1

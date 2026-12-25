@@ -163,9 +163,17 @@
 ;;;
 ;;; Whole-tree cost 4.9 s, against a cold load of several minutes.
 ;;;
-;;; WARN-ONLY, and it stays warn-only until the backlog is zero: five files
-;;; collide today and all five load.  `report-case-fold-defines' prints what
-;;; accumulated; the suite pins the procedure's behaviour on a scratch file.
+;;; FATAL IN A STRICT LOAD since 2026-12-24 (CASEFOLD), when the backlog reached
+;;; zero: 28 files with 57 colliding pairs, each pair resolved by renaming one
+;;; spelling (the file's helper prefix and a suffix that says what it holds).
+;;; "Strict" is decided as the other fatal gates of run-load-end! decide it: any
+;;; load not run under VNB_KEEP_GOING (the exam, VNB_CERTIFIED=strict, and the
+;;; daytime certified build alike); under keep-going the collisions are reported
+;;; only.  The per-file lines still print as the files load; the error is raised
+;;; at the end of the load by `report-case-fold-defines', after the roll-up, so
+;;; one load names every collision.  `case-fold-define-gate!' is the decision,
+;;; callable with an explicit FATAL? (the suite's controls).  The LOCAL lint
+;;; below stays warn-only (backlog 132 proof files on 2026-12-23).
 ;;;
 ;;; NOT the same check as `duplicate-define-audit' (audit.scm): that one reads
 ;;; 16 named ENGINE files with the FOLDING reader and counts a name defined
@@ -729,6 +737,30 @@
       (display ";              The later definition silently REPLACES the earlier one.\n"))
     (if (pair? cols) cols '())))
 
+;;; THE FATAL FORM (CASEFOLD, 2026-12-24).  FATAL? true and a collision recorded:
+;;; raise, naming the files.  Otherwise return the collisions (the old return value
+;;; of `report-case-fold-defines').  COLS defaults to what the load recorded.
+(define *case-fold-define-gate-fatal?* #t)
+
+(define (cfd--keep-going?)                 ; VNB_KEEP_GOING, as load.scm read it
+  (and (environment-bound? cfl--env '*vnb-keep-going?*)
+       (eval '*vnb-keep-going?* cfl--env)
+       #t))
+
+(define (case-fold-define-gate-fatal-now?)
+  (and *case-fold-define-gate-fatal?* (not (cfd--keep-going?))))
+
+(define (case-fold-define-gate! fatal? #!optional cols)
+  (let ((cols (if (default-object? cols) *case-fold-define-collisions* cols)))
+    (if (and fatal? (pair? cols))
+        (begin
+          (display ";VNB FATAL case-fold gate: ")
+          (display (length cols))
+          (display " file(s) define two top-level names that fold to ONE (listed above).\n")
+          (error "case-fold gate: two top-level defines in one file fold to one name; rename one spelling (the file's helper prefix):"
+                 (map car (reverse cols))))
+        cols)))
+
 (define (report-case-fold-defines)
   (if (null? *case-fold-define-collisions*)
       (display ";; case-fold lint: no file defines two names that fold together.\n")
@@ -762,4 +794,6 @@
         (display (length *recording-order-findings*))
         (display " proof file(s) evaluate two proof steps in an unspecified order\n")
         (display ";              (backlog; *recording-order-findings* lists them)\n")))
-  *case-fold-define-collisions*)
+  ;; CASEFOLD: the define collisions stop a strict load (the local and recording-order
+  ;; lints above stay warn-only)
+  (case-fold-define-gate! (case-fold-define-gate-fatal-now?)))

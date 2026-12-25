@@ -184,7 +184,7 @@
 (pb38-g-qed! 'hilbert-schmidt-orbit-of-identity)
 
 ;; the map p of a finite-dimensional unitary representation, into the unitary group with the operator-norm distance
-(define pb38-UM '(METRIC-GROUP-MS (UNITARY-METRIC-GROUP v))) (define pb38-Ho pb38-HO)
+(define pb38-UM '(METRIC-GROUP-MS (UNITARY-METRIC-GROUP v))) (define pb38-hsops-alias pb38-HO)
 (pb38-g-sp '(v s t) (append '((IS-FINITE-DIM-CIPS v)) (list (list 'IN 's pb38-BVV) (list 'IN 't pb38-BVV))) (list '<= (pb38-od 's 't) (list (list 'DIST pb38-PHH) 's 't)))
 (dk-peel!) (dk-cite! 'fd-cips-hilbert 'v) (pb38-c-cips! 'v) (pb38-odt! 's 't) (define pb38-nt '(BOP-NEG v v t)) (for-each pb38-hso! (list 's 't pb38-nt pb38-D0)) (dk-cite! 'hs-cips-is-cips 'v 'v) (dk-cite! 'hs-cips-vec 'v 'v)
 (define (pb38-hv! x) (pb38-c-have! (list 'IN x (list 'VEC pb38-HH)) (lambda () (subst (list '== (list 'VEC pb38-HH) pb38-HO)) (pb38-g-close!)))) (for-each pb38-hv! (list 's 't pb38-nt pb38-D0))

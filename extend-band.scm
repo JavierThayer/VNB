@@ -248,7 +248,25 @@
 ;;; batch, whose proof cites a removed name.  A caller that retracts a cited
 ;;; name orphans a bill: the extension re-proves those citers, and the public
 ;;; `retract-theorem!' reports them.
-(define (xb-retract-names! names mode)
+;;;
+;;; A RETRACTION THAT A LIVE THEOREM'S BILL NAMES IS REFUSED (2026-12-24, KRATTACK6 DD; the user: "fix
+;;; retract").  A bill names statements by their NAMES.  Once X is retracted, X can be installed again with
+;;; another statement, or defined, and a theorem whose bill or citation record names X would read "modulo
+;;; {X}" of a statement its proof never used.  So every door that retracts -- `retract-theorem!' in either
+;;; mode, an extension's retraction of its files and of a changed definition, the certified loader's
+;;; fallback -- refuses while a LIVE theorem (one in the theorem table) outside the batch names a member of
+;;; the batch in its bill, its citation graph, its list of every citation or its saved script.  Its citers
+;;; retracted in the same call do not count: (retract-theorem! '(X A B)).  ALSO names what the same
+;;; operation retracts in another call (an extension retracts its retired names and its reloaded ones apart).
+;;; An extension retracts the closure: the files of the citers are loaded again (`xb-retraction-closure').
+(define (xb-retract-names! names mode #!optional also)
+  (let ((blockers (xb-retraction-blockers names (if (default-object? also) '() also))))
+    (if (pair? blockers)
+        (error (string-append "retraction refused: " (number->string (length blockers))
+                              " live theorem(s) name a retracted name in their bill or citations"
+                              " (it could be given another statement under them); retract them in the same call,"
+                              " (retract-theorem! '(NAME CITER ...)):")
+               names (if (> (length blockers) 20) (append (list-head blockers 20) '(...)) blockers))))
   (let* ((full?   (eq? mode 'full))
          (removed '())
          (note!   (lambda (tbl n)
@@ -305,6 +323,9 @@
           (sort acc (lambda (a b) (string<? (symbol->string a) (symbol->string b))))))
       (for-each
        (lambda (n)
+         ;; its provenance reads `retracted' until it is installed again (macetes.scm, 2026-12-19)
+         (if (hash-table-ref/default *theorem-table* n #f)
+             (hash-table-set! *retracted-theorem-names* n #t))
          (del! '*theorem-table* *theorem-table* n)
          (del! '*macete-table* *macete-table* n)
          (del! '*theorem-source* *theorem-source* n)
@@ -382,6 +403,75 @@
       (xb-reset-derived-caches!)
       (cons (reverse (map (lambda (e) (cons (car e) (reverse (cdr e)))) removed))
             citers))))
+
+;;; The batch of a retraction of NAMES, as `xb-retract-names!' grows it (the names, their -rev companions,
+;;; the view companions minted from them, transitively); nothing is changed.
+(define (xb-retraction-batch names)
+  (let ((batch (make-strong-eqv-hash-table)))
+    (for-each (lambda (n) (hash-table-set! batch n #t)) names)
+    (let grow ()
+      (let ((added #f))
+        (for-each
+         (lambda (n)
+           (let ((rev (rev-name-of n)))
+             (if (and (eq? (rev-companion-source rev) n) (not (hash-table-ref/default batch rev #f)))
+                 (begin (hash-table-set! batch rev #t) (set! added #t)))))
+         (hash-table-keys batch))
+        (hash-table-walk *view-specialized-source*
+          (lambda (comp src)
+            (if (and (hash-table-ref/default batch src #f) (not (hash-table-ref/default batch comp #f)))
+                (begin (hash-table-set! batch comp #t) (set! added #t)))))
+        (if added (grow))))
+    batch))
+
+;;; name -> the LIVE theorems whose bill, citation graph, list of every citation or saved script names it.
+(define (xb-live-citer-index)
+  (let ((h (make-strong-eqv-hash-table)))
+    (define (live? t) (hash-table-ref/default *theorem-table* t #f))
+    (define (file! c t)
+      (if (and (symbol? c) (not (eq? c t)))
+          (hash-table-update!/default h c (lambda (l) (if (memq t l) l (cons t l))) '())))
+    (for-each (lambda (tbl)
+                (hash-table-walk tbl
+                  (lambda (t l) (if (and (live? t) (list? l)) (for-each (lambda (c) (file! c t)) l)))))
+              (list *proof-debt* *proof-citation-graph* *proof-all-citations*))
+    (for-each (lambda (t) (if (live? t) (for-each (lambda (c) (file! c t)) (xb-citations-of t))))
+              (hash-table-keys *proof-script-table*))
+    h))
+
+;;; The live theorems outside the batch of NAMES and ALSO that name a member of it, sorted.  INDEX: the
+;;; table `xb-live-citer-index' returns, or #f.
+(define (xb-retraction-blockers names #!optional also index)
+  (let ((batch (xb-retraction-batch (if (default-object? also) names (append names also))))
+        (index (if (or (default-object? index) (not index)) (xb-live-citer-index) index))
+        (acc '()))
+    (hash-table-walk batch
+      (lambda (n v)
+        (for-each (lambda (t)
+                    (if (and (not (hash-table-ref/default batch t #f)) (not (memq t acc))
+                             (hash-table-ref/default *theorem-table* t #f))
+                        (set! acc (cons t acc))))
+                  (hash-table-ref/default index n '()))))
+    (sort acc (lambda (a b) (string<? (symbol->string a) (symbol->string b))))))
+
+;;; THE CLOSURE OF AN EXTENSION'S RETRACTION.  NAMES (with ALSO) are about to be retracted; every live
+;;; theorem that names one of them goes with them, and so on.  (ADD-FILE! T) is called for each such citer:
+;;; it puts T's file among those loaded again and returns the names that file states, which join the
+;;; retraction (or it refuses).  Returns the names to retract besides NAMES.  The table of citers is read
+;;; once, before anything is retracted.
+(define (xb-retraction-closure names also add-file!)
+  (let ((index (xb-live-citer-index)))
+    (let loop ((extra '()))
+      (let ((bl (xb-retraction-blockers (append names extra) also index)))
+        (if (null? bl)
+            extra
+            (loop (append extra
+                          (append-map (lambda (t) (let ((more (add-file! t))) (if (memq t more) more (cons t more))))
+                                      bl))))))))
+
+;;; The file that states T: the band's record, else the theorem's source.
+(define (xb-citer-file t view)
+  (or (hash-table-ref/default (xb-view-files view) t #f) (xb-name-file t)))
 
 ;;; #(COMPANION SOURCE VIEW FILE) of the view companions a reload-mode retraction removed.
 (define *xb-dropped-companions* '())
@@ -519,6 +609,13 @@
     (let loop ((k 0))
       (let ((size (length d)))
         (if (and (pass) (< k 200)) (loop (+ k 1)))))
+    ;; a theorem whose bill or citations name a member of D or one of its defining statements is
+    ;; loaded again too (2026-12-24: the retraction below refuses while such a theorem is live)
+    (let ((axs (append-map (lambda (x) (map car (hash-table-ref/default *checked-definitions* x '()))) d)))
+      (for-each (lambda (t)
+                  (if (hash-table-ref/default *theorem-table* t #f)       ; not gone with an earlier one
+                      (reload! (xb-citer-file t view) (string-append "`" (symbol->string t) "', which cites it,"))))
+                (xb-retraction-blockers (append d axs))))
     (xb-forget-definitions! d)
     (display ";; extend-band: the definition of ") (display n) (display " changed; defined anew: ")
     (display (reverse d)) (newline)
@@ -682,14 +779,41 @@
 ;;; included, and returns the alist of what it removed, with an entry
 ;;; (citers ...) when installed proofs cite a removed name -- which it also
 ;;; PRINTS: retracting a cited name orphans their bills, and that must be seen.
+;;; Since 2026-12-24 NAME may be a list, retracted in one call, and a name that a live theorem's bill or
+;;; citation record names is REFUSED unless that theorem is in the list (`xb-retract-names!'); what is
+;;; still reported are the entries of names that are not installed.  It is refused too while the proof in
+;;; progress cites a name of the batch: the proof's citations carry the bill they had, and its qed would bill
+;;; the name of a statement that is gone.
+;;; 2026-12-24 (KRATTACK7): "in progress" is every proof state that `sp' started and no qed has installed,
+;;; with goals left OR NOT (GG: the goals closed, the name retracted and defined, the qed billed the
+;;; definition's name) -- *ps-closed-names* (interactive.scm) holds the states a qed installed.  qed itself
+;;; refuses a proof whose cited name has changed by any door (refuse-stale-citations!, proof-debt.scm).
+;;; And a name that is not installed is refused, in either mode: it used to return () and say nothing.
+;;; No caller relies on that: the extension and the certificate loader call `xb-retract-names!' directly.
 (define (retract-theorem! name #!optional mode)
-  (let* ((r (xb-retract-names! (list name) (if (default-object? mode) 'full mode)))
+  (let ((names (if (list? name) name (list name))))
+    (let ((absent (filter (lambda (n) (not (and (symbol? n) (hash-table-ref/default *theorem-table* n #f)))) names)))
+      (if (pair? absent)
+          (error "retract-theorem!: refused: not installed, so there is nothing to retract:" absent)))
+    (if (and (proof-state? *ps*) (not (hash-table-ref/default *ps-closed-names* *ps* #f)))
+        (let* ((batch (xb-retraction-batch names))
+               (in? (lambda (c) (and (symbol? c) (hash-table-ref/default batch c #f) #t))))
+          (if (or (any (lambda (e) (or (in? (vector-ref e 0)) (in? (vector-ref e 1))
+                                       (and (list? (vector-ref e 3)) (any in? (vector-ref e 3)))))
+                       (pd-graph-citations *ps*))
+                  (any in? (proof-citations (append *proof-script* (reverse *proof-hidden-citations*)))))
+              (error (string-append "retract-theorem!: refused: the proof in progress cites it, its goals closed or not"
+                                    " (install it with qed, drop it with (drop-proof), or start another proof, first):")
+                     name))))
+    (retract-theorem--run! name names (if (default-object? mode) 'full mode))))
+(define (retract-theorem--run! name names mode)
+  (let* ((r (xb-retract-names! names mode))
          (removed (car r)) (citers (cdr r)))
     (if (pair? citers)
         (begin
           (display ";VNB warning: retract-theorem!: ") (display name)
           (display " is cited by ") (display (length citers))
-          (display " installed proof(s), whose bills now name a retracted theorem: ")
+          (display " proof record(s) of names not installed, which now name a retracted theorem: ")
           (display citers) (newline)))
     (if (pair? citers)
         (append removed (list (cons 'citers citers)))
@@ -807,7 +931,9 @@
 ;;;   retire    the retired names (given ones plus those of removed files)
 ;;;   retract   (NAME . MODE) for every name retracted before the first load
 ;;;   upper     files that MAY be added during the run (the static fixpoint
-;;;             over every name of every reloaded file), beyond `reload'
+;;;             over every name of every reloaded file), beyond `reload'; since
+;;;             2026-12-24 the run retracts the closure over the live bills and
+;;;             citations first, and loads those files again (`xb-retraction-closure')
 (define (xb-plan old-files new-files old-hashes new-hashes retire strict view)
   (let* ((refusals '())
          (refuse!  (lambda (s) (set! refusals (cons s refusals))))
@@ -945,7 +1071,7 @@
       (display " name(s), ")
       (display (length (filter (lambda (e) (eq? (cdr e) 'full)) r)))
       (display " retired\n"))
-    (files "MAY be added during the run (a reloaded name changes statement, bill, oracles or provenance)" 'upper)
+    (files "loaded again as well when a theorem of theirs cites a retracted name (the closure of the retraction, since 2026-12-24)" 'upper)
     (let ((rs (xb-plan-ref plan 'refusals)))
       (if (null? rs)
           (display ";; extend-band: the plan is ACCEPTED\n")
@@ -1184,11 +1310,23 @@
            (set! *image-refused* #t)
            (set! *definition-release-hook* #f) (set! *xb-release-context* #f)
            (set! *vnb-loading* #f) (set! *reject-constant-binders?* #t)
+           ;; said plainly, before the error itself (2026-12-19)
+           (let ((gone 0))
+             (hash-table-walk *retracted-theorem-names*
+               (lambda (n v) (if (not (hash-table-ref/default *theorem-table* n #f)) (set! gone (+ gone 1)))))
+             (display ";VNB extend-band: REFUSED part-way.  This image is INCOMPLETE: ")
+             (display gone)
+             (display " statement(s) were retracted and are not installed again (their provenance reads `retracted').")
+             (newline)
+             (display ";VNB extend-band: nothing more can be installed in it, and it is not saved.  Start again from the band, or run a cold load.")
+             (newline))
            (raise e))))
    (lambda () (xb-execute--run! plan))))
 
 (define (xb-execute--run! plan)
   (let* ((new-files (car (xb-read-load-scm)))
+         (pos-index (xb-position-index new-files))
+         (pos       (lambda (g) (and g (hash-table-ref/default pos-index g #f))))
          (view      (xb-current-view))
          (snapshot  (let ((h (make-strong-eqv-hash-table)))
                       (hash-table-walk *theorem-table*
@@ -1196,18 +1334,41 @@
                       h))
          (pending   (make-equal-hash-table))
          (retracted-files (make-equal-hash-table))
+         (closure-files '())                    ; loaded again because a theorem of theirs cites a retracted name
          (n-retracted 0)
          (loaded    '())
          (t0        (get-universal-time))
          (defs      (xb-definition-table))
+         (cites-retracted! (lambda (t g)
+                             (display ";; extend-band:   pulls in ") (display g) (display ": `") (display t)
+                             (display "' cites a retracted name\n")))
+         (refuse-citer! (lambda (t g)
+                          (xb-refuse-now! (string-append "`" (symbol->string t) "' cites a retracted name, and "
+                                                         (if g (string-append "its file " g " cannot be loaded again after it")
+                                                             "it has no recorded file")))))
+         ;; F's names go now, and with them the closure (2026-12-24): a live theorem that names one of
+         ;; them in its bill or citations goes too, with the rest of its file, which must load after F
          (retract-file! (lambda (f)
-                          (let ((ns (xb-view-names-of-file view f)))
+                          (let* ((take! (lambda (g)
+                                          (hash-table-set! retracted-files g #t)
+                                          (set! *case-fold-define-collisions*
+                                                (filter (lambda (e) (not (equal? (car e) g)))
+                                                        *case-fold-define-collisions*))
+                                          (xb-view-names-of-file view g)))
+                                 (ns0 (take! f))
+                                 (ns (append ns0
+                                             (xb-retraction-closure ns0 '()
+                                               (lambda (t)
+                                                 (let ((g (xb-citer-file t view)))
+                                                   (cond ((and g (hash-table-ref/default retracted-files g #f)) '())
+                                                         ((and (xb-theorem-library? g) (pos g) (pos f) (> (pos g) (pos f)))
+                                                          (cites-retracted! t g)
+                                                          (hash-table-set! pending g #t)
+                                                          (set! closure-files (cons g closure-files))
+                                                          (take! g))
+                                                         (else (refuse-citer! t g)))))))))
                             (if (pair? ns) (xb-retract-names! ns 'reload))
-                            (set! n-retracted (+ n-retracted (length ns)))
-                            (hash-table-set! retracted-files f #t)
-                            (set! *case-fold-define-collisions*
-                                  (filter (lambda (e) (not (equal? (car e) f)))
-                                          *case-fold-define-collisions*)))))
+                            (set! n-retracted (+ n-retracted (length ns))))))
          (load-again! (lambda (g what)          ; a definition changed: G goes now and is loaded at its place
                         (if (not (hash-table-ref/default retracted-files g #f))
                             (begin (display ";; extend-band:   pulls in ") (display g) (display ": ") (display what)
@@ -1221,13 +1382,26 @@
     (set! *xb-alias-snapshot* '())
     (set! *xb-dropped-companions* '())
     ;; RETRACT FIRST, everything the plan names, before any file loads (a new
-    ;; proof must not find a support that was removed from a LATER file)
-    (let ((full   (map car (filter (lambda (e) (eq? (cdr e) 'full)) (xb-plan-ref plan 'retract))))
-          (reload (map car (filter (lambda (e) (eq? (cdr e) 'reload)) (xb-plan-ref plan 'retract)))))
-      (if (pair? full)   (xb-retract-names! full 'full))
+    ;; proof must not find a support that was removed from a LATER file).  With it the closure
+    ;; (2026-12-24): every live theorem that names a retracted name in its bill or citations goes too,
+    ;; with the rest of its file, which loads again at its place.
+    (let* ((full    (map car (filter (lambda (e) (eq? (cdr e) 'full)) (xb-plan-ref plan 'retract))))
+           (reload0 (map car (filter (lambda (e) (eq? (cdr e) 'reload)) (xb-plan-ref plan 'retract))))
+           (reload  (append reload0
+                            (xb-retraction-closure (append full reload0) '()
+                              (lambda (t)
+                                (let ((g (xb-citer-file t view)))
+                                  (cond ((and g (hash-table-ref/default pending g #f)) '())
+                                        ((and (xb-theorem-library? g) (pos g))
+                                         (cites-retracted! t g)
+                                         (hash-table-set! pending g #t)
+                                         (set! closure-files (cons g closure-files))
+                                         (xb-view-names-of-file view g))
+                                        (else (refuse-citer! t g)))))))))
+      (if (pair? full)   (xb-retract-names! full 'full reload))
       (if (pair? reload) (xb-retract-names! reload 'reload))
       (set! n-retracted (+ (length full) (length reload))))
-    (for-each (lambda (f) (hash-table-set! retracted-files f #t)) (xb-plan-ref plan 'reload))
+    (for-each (lambda (f) (hash-table-set! retracted-files f #t)) (append (xb-plan-ref plan 'reload) closure-files))
     (xb-reset-derived-caches!)
     (set! *case-fold-define-collisions*
           (filter (lambda (e) (and (member (car e) new-files)
@@ -1237,7 +1411,7 @@
     (set! *xb-order-violations* '())
     (set! *vnb-loading* #t)
     (set! *vnb-write-certs* #f)              ; only a cold load writes the store
-    (set! *vnb-band-extended* (append (or *vnb-band-extended* '()) (xb-plan-ref plan 'reload)))
+    (set! *vnb-band-extended* (append (or *vnb-band-extended* '()) (xb-plan-ref plan 'reload) (reverse closure-files)))
     (set! *reject-constant-binders?* #f)     ; as during a cold load (load.scm resets it)
     (xb-with-order-check new-files
       (lambda ()

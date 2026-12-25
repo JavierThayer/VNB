@@ -19,6 +19,10 @@
 ;;;
 ;;; Vocabulary: structure-library/pb15b-vocab.  Helper prefixes pb-, e8-, k8- and similar.  Nothing is asserted.
 ;;; ==========================================================================================
+;;;
+;;; MOVED OUT 2026-12-23 by agent E0 (bundle D-0 of Operadores 10.2), cut, proofs unchanged, a marker line at each
+;;; site: real-measurable-cutoff to theorem-library/real-measurable-cutoff.scm (measure).  The helper defines stay
+;;; here.
 (define (pb-done?) (sequent-node-grounded? (proof-state-focus *ps*)))
 (define (pb-ass!) (if (and (pair? (dk-open-leaves)) (not (pb-done?))) (dk-ass!)))
 (define (pb-qed! name) (qed name) (topic! name 'analysis))
@@ -1391,29 +1395,7 @@
 (define (k8-Fq! q) (k8-Fall!) (dk-apply! (list 'FORALL 'q_ (list 'IMPLIES (list 'IN 'q_ k8-XU) (list '= (list k8-F 'q_) '(IF (IN (NTH 1 q_) ee) (ph q_) 0)))) q))
 
 (define (k8-rm g) (list 'IS-REAL-MEASURABLE-FN 'omega 'ca g))
-(pb-sp '(omega ca aa g h) (list '(IS-SIGMA-ALGEBRA omega ca) '(IN aa ca) '(IN g (FUN omega RR)) '(IN h (FUN omega RR)) (k8-rm 'g)
-    '(FORALL q_ (IMPLIES (IN q_ omega) (= (h q_) (IF (IN q_ aa) (g q_) 0)))))
-  (k8-rm 'h))
-(dk-peel!) (pb-rr! 0) (pb-rr! 1)
-(pb-cite! 'indicator-real-measurable 'omega 'ca 'aa)
-(let* ((chi '(INDICATOR omega aa)) (prod (cadddr (pb-cite! 'real-measurable-mul 'omega 'ca chi 'g))))
-  (pb-pw! 'fjq_ 'omega (lambda (q) (list '= (list 'h q) (list prod q)))
-    (lambda (q)
-      (pb-at! 'g 'omega 'RR q) (pb-at! 'h 'omega 'RR q)
-      (let ((e (dk-apply! (dk-pick (lambda (f) (and (dk-head-is? f 'FORALL) (dk-contains? f 'IF))) "values") q)) (pv (list '* (list chi q) (list 'g q))))
-        (use-em (list 'IN q 'aa)
-          (lambda () (dk-cite! 'indicator-value-in 'omega 'aa q)
-            (dk-have! (list 'IN (list chi q) 'RR) (lambda () (subst (list '= (list chi q) 1)) (ass)))
-            (dk-have! (list '= (list prod q) pv) (lambda () (dk-lam-b!) (if (not (pb-done?)) (rfl))))
-            (subst (list '= (list prod q) pv)) (subst (list '= (list chi q) 1)) (subst e)
-            (dk-if-branch! #t (cadr (dk-goal)) #f (lambda () (crs))))
-          (lambda () (dk-cite! 'indicator-value-out 'omega 'aa q)
-            (dk-have! (list 'IN (list chi q) 'RR) (lambda () (subst (list '= (list chi q) 0)) (ass)))
-            (dk-have! (list '= (list prod q) pv) (lambda () (dk-lam-b!) (if (not (pb-done?)) (rfl))))
-            (subst (list '= (list prod q) pv)) (subst (list '= (list chi q) 0)) (subst e)
-            (dk-if-branch! #f (cadr (dk-goal)) #f (lambda () (crs))))))))
-  (pb-cite! 'fjm-real-measurable-transfer 'omega 'ca prod 'h) (pb-close!))
-(pb-qed! 'real-measurable-cutoff)
+;;; ---- real-measurable-cutoff: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/real-measurable-cutoff.scm
 ;; the value of the composite with a part, the function a variable
 (for-each
   (lambda (proj in-rr name)

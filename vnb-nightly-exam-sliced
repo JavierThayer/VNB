@@ -269,6 +269,20 @@ if [ -n "$RESUME" ]; then
     [ -f "$RUN/slice-$k.out" ] && grep -q '"band_replaced":true' "$RUN/slice-$k.out" \
       || { say "FAIL: resume: slice $k has no passing row in $RUN/slice-$k.out"; exit 2; }
   done
+  # THE RESUME GUARD (META M13-A2, 2026-12-23; the user: "fix resume").  A resume used to record as
+  # passed the tree as it is NOW, though the slices ran the tree of the start: a proof file installed
+  # in between was recorded as examined and never ran.  exam-resume-guard.py compares the tree with the
+  # snapshot this run took at its start (tree-sources.md5): any changed source file but the suite files
+  # REFUSES the resume (rerun the exam); a changed suite lets it go on, but under a tree name no later
+  # night can match, so the next night runs.  (META review: structure-library and kernel files refuse.)
+  GUARD_OUT=$(python3 "$PROVER/exam-resume-guard.py" check --tree "$PROVER" --run "$RUN" 2>&1); GUARD_RC=$?
+  echo "$GUARD_OUT" | sed 's/^/    /' >> "$LOG"
+  case $GUARD_RC in
+    0) say "resume guard: the tree is the one the slices ran" ;;
+    3) SLICE_TREE=$(cat "$RUN/tree.txt" 2>/dev/null); TREE="${SLICE_TREE:-unknown}~resumed-over-changes-$STAMP"
+       say "resume guard: only the suite (or, for a run without a snapshot, files outside the proof files) changed since the slices ran; recording tree $TREE -- not an examined tree, the next night runs" ;;
+    *) say "FAIL: resume guard refused (rerun the exam): $(echo "$GUARD_OUT" | head -1)"; exit 2 ;;
+  esac
   wake() { # wake WORKER -> 0 when its SSM agent is Online
     local w=$1 st i
     st=$(capataz list --json 2>/dev/null | python3 -c 'import json,sys; w=sys.argv[1]; print(next((r["state"] for r in json.load(sys.stdin) if r["name"]==w), "absent"))' "$w")
@@ -289,6 +303,10 @@ if [ -n "$RESUME" ]; then
 else
 # ---- 3 is below; 1. the plan
 mkdir -p "$RUN"
+# the tree the slices will run, for a later --resume (exam-resume-guard.py)
+echo "$TREE" > "$RUN/tree.txt"
+python3 "$PROVER/exam-resume-guard.py" snapshot --tree "$PROVER" --run "$RUN" >> "$LOG" 2>&1 \
+  || { say "FAIL: exam-resume-guard.py snapshot"; record failed "resume snapshot"; exit 2; }
 PLAN=$RUN/plan.tsv
 TIMES=$(ls -t "$ES"/times/*.tsv 2>/dev/null | head -$((4*N)) | tac | sed 's/^/--times /' | tr '\n' ' ')
 python3 "$PROVER/exam-slice-plan.py" --tree "$PROVER" --n "$N" --out "$PLAN" $TIMES --report \

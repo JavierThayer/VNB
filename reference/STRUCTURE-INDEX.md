@@ -94,7 +94,7 @@ Flat theorem listing in `THEOREMS.md`.
 
 Adjacency-list view of the view-as directed graph: each target structure with the source structures pointing into it.  Anchors link to per-structure detail sections.
 
-- [`abelian-group`](#abelian-group) ← `ring`, `normed-field`, `normed-ag`, `module`, `commutative-ring`, `field`
+- [`abelian-group`](#abelian-group) ← `ring`, `normed-field`, `normed-ag`, `commutative-ring`, `module`, `field`
 - [`comm-monoid`](#comm-monoid) ← `commutative-ring`
 - [`commutative-ring`](#commutative-ring) ← `normed-field`
 - [`complex-banach-algebra`](#complex-banach-algebra) ← `unital-banach-algebra`, `nu-involutive-banach-algebra`
@@ -102,7 +102,7 @@ Adjacency-list view of the view-as directed graph: each target structure with th
 - [`group`](#group) ← `field`
 - [`integral-domain`](#integral-domain) ← `field`, `normed-field`
 - [`measurable-space`](#measurable-space) ← `measure-space`, `measurable-hilbert-bundle`
-- [`module`](#module) ← `complex-normed-vector-space`, `complex-inner-product-space`, `semi-inner-product-space`, `complex-normed-algebra`, `unital-banach-algebra`, `normed-vector-space`
+- [`module`](#module) ← `complex-inner-product-space`, `complex-normed-vector-space`, `semi-inner-product-space`, `complex-normed-algebra`, `unital-banach-algebra`, `normed-vector-space`
 - [`monoid`](#monoid) ← `ring`, `abelian-group`
 - [`normed-ag`](#normed-ag) ← `complex-normed-vector-space`, `unital-banach-algebra`, `normed-vector-space`, `complex-normed-algebra`
 - [`normed-vector-space`](#normed-vector-space) ← `complex-normed-vector-space`
@@ -358,8 +358,8 @@ Adjacency-list view of the view-as directed graph: each target structure with th
 - `ring-additive-ag` — from `ring`: (carr add zero neg) ↦ (carr opr iden inv)
 - `normed-field-additive-ag` — from `normed-field`: (carr add zero neg) ↦ (carr opr iden inv)
 - `normed-ag-as-abelian-group` — from `normed-ag`: (carr opr iden inv) ↦ (carr opr iden inv)
-- `module-vector-ag` — from `module`: (vec vadd vzero vneg) ↦ (carr opr iden inv)
 - `commutative-ring-additive-ag` — from `commutative-ring`: (carr add zero neg) ↦ (carr opr iden inv)
+- `module-vector-ag` — from `module`: (vec vadd vzero vneg) ↦ (carr opr iden inv)
 - `field-additive-ag` — from `field`: (carr add zero neg) ↦ (carr opr iden inv)
 
 *Views from `abelian-group`.*
@@ -1441,6 +1441,7 @@ _(no membership witness installed)_
 - `cips-scal-carrier-rev` — forall([v], is-complex-inner-product-space(v) implies cc = carr(scal(v)))
 - `cips-scal-pin` — forall([w], is-complex-inner-product-space(w) implies scal(w) = normed-field-as-commutative-ring(cc-normed-field))
 - `cips-scal-pin-rev` — forall([w], is-complex-inner-product-space(w) implies normed-field-as-commutative-ring(cc-normed-field) = scal(w))
+- `cips-sub-sqnorm-le` — forall([dqbv_], is-complex-inner-product-space(dqbv_) implies forall([dqba_, dqbb_], dqba_ in vec(dqbv_) implies dqbb_ in vec(dqbv_) implies (ip(dqbv_))((vadd(dqbv_))(dqba_, (vneg(dqbv_))(dqbb_)), (vadd(dqbv_))(dqba_, (vneg(dqbv_))(dqbb_))) <= 2 * (ip(dqbv_))(dqba_, dqba_) + 2 * (ip(dqbv_))(dqbb_, dqbb_)))
 - `cips-submodule-module-view` — forall([v], is-complex-inner-product-space(v) implies forall([q], is-submodule(v, q) implies is-submodule(complex-inner-product-space-as-module(v), q)))
 - `cips-vadd-fun` — forall([w], is-complex-inner-product-space(w) implies vadd(w) in fun(cartesian(vec(w), vec(w)), vec(w)))
 - `cips-vadd-type` — forall([v], is-complex-inner-product-space(v) implies forall([x_ in vec(v), y_ in vec(v)], (vadd(v))(x_, y_) in vec(v)))
@@ -1642,6 +1643,9 @@ _(no membership witness installed)_
 - `positive-op-form-le-opnorm` — forall([v], is-complex-inner-product-space(v) implies forall([t_], is-positive-op(v, t_) implies forall([x_ in vec(v)], (ip(v))(t_(x_), x_) <= opnorm(v, v, t_) * (ip(v))(x_, x_))))
 - `positive-op-norm-bound-of-form` — forall([v], is-complex-inner-product-space(v) implies forall([t_], is-positive-op(v, t_) implies forall([m_ in rr], 0 <= m_ implies forall([y_ in vec(v)], (ip(v))(t_(y_), y_) <= m_ * (ip(v))(y_, y_)) implies forall([x_ in vec(v)], ip-norm(v, t_(x_)) <= m_ * ip-norm(v, x_)))))
 - `positive-sq-norm-le` — forall([v], is-complex-inner-product-space(v) implies forall([pa_], is-self-adjoint-op(v, pa_) implies forall([pc_], is-self-adjoint-op(v, pc_) implies bop-comp(v, pc_, pc_) = bop-comp(v, pa_, pa_) implies forall([y_ in vec(v)], ip-norm(v, pc_(y_)) <= ip-norm(v, pa_(y_))))))
+- `rd6-zero-closed-submodule` — forall([rd6v_], is-complex-inner-product-space(rd6v_) implies is-submodule(rd6v_, singleton(vzero(rd6v_))) and is-closed(ip-metric-space(rd6v_), singleton(vzero(rd6v_))))
+- `rd6-zero-perp` — forall([rd6v_], is-complex-inner-product-space(rd6v_) implies singleton(vzero(rd6v_)) = perp(rd6v_, vec(rd6v_)))
+- `rd6-zero-perp-rev` — forall([rd6v_], is-complex-inner-product-space(rd6v_) implies perp(rd6v_, vec(rd6v_)) = singleton(vzero(rd6v_)))
 - `rf-cauchy-net` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-family(v, ix, e) implies forall([c in fun(ix, cc)], esum(vnb-lambda(l2k_, ix, magnitude(c(l2k_)) * magnitude(c(l2k_)))) in rr implies forall([eps], pos-rr(eps) implies forsome([fin in set], card(fin) in nn and fin subset dom(vnb-lambda(rfk_, ix, (act(v))(c(rfk_), e(rfk_)))) and forall([cna_ in set], card(cna_) in nn implies fin subset cna_ implies cna_ subset dom(vnb-lambda(rfk_, ix, (act(v))(c(rfk_), e(rfk_)))) implies forall([cnb_ in set], card(cnb_) in nn implies fin subset cnb_ implies cnb_ subset dom(vnb-lambda(rfk_, ix, (act(v))(c(rfk_), e(rfk_)))) implies (dist(nag-metric-space(ip-normed-ag(v))))(finsum(normed-ag-as-abelian-group(ip-normed-ag(v)), vnb-lambda(rfk_, ix, (act(v))(c(rfk_), e(rfk_))), cna_), finsum(normed-ag-as-abelian-group(ip-normed-ag(v)), vnb-lambda(rfk_, ix, (act(v))(c(rfk_), e(rfk_))), cnb_)) < eps)))))))
 - `rf-coef-limit` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-family(v, ix, e) implies forall([c in fun(ix, cc), rfl_ in vec(v)], sums-to(ip-normed-ag(v), vnb-lambda(rfk_, ix, (act(v))(c(rfk_), e(rfk_))), rfl_) implies forall([rfp_ in ix], (ip(v))(rfl_, e(rfp_)) = c(rfp_)))))
 - `rf-coef-limit-rev` — forall([v], is-complex-inner-product-space(v) implies forall([ix, e], is-orthonormal-family(v, ix, e) implies forall([c in fun(ix, cc), rfl_ in vec(v)], sums-to(ip-normed-ag(v), vnb-lambda(rfk_, ix, (act(v))(c(rfk_), e(rfk_))), rfl_) implies forall([rfp_ in ix], c(rfp_) = (ip(v))(rfl_, e(rfp_))))))
@@ -6227,6 +6231,8 @@ _(no membership witness installed)_
 
 *Theorems quantifying over `is-measurable-hilbert-bundle`.*
 
+- `ev-image-sect-eval` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies ev-image(pts(hm6h_), fibre(hm6h_), sect-module(hm6h_), sect-eval(hm6h_)) = msect(hm6h_))
+- `ev-image-sect-eval-rev` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies msect(hm6h_) = ev-image(pts(hm6h_), fibre(hm6h_), sect-module(hm6h_), sect-eval(hm6h_)))
 - `hom-measurable-hilbert-bundle-id` — forall([rdhh_], is-measurable-hilbert-bundle(rdhh_) implies is-hom-measurable-hilbert-bundle(rdhh_, rdhh_, id-fun(msect(rdhh_))))
 - `hom-measurable-space-id-mhb-base` — forall([r], is-measurable-hilbert-bundle(r) implies is-hom-measurable-space(mhb-base(r), mhb-base(r), id-fun(pts(r))))
 - `hom-mhb-unitary-id` — forall([rdha_], is-measurable-hilbert-bundle(rdha_) implies is-mhb-unitary-arrow(rdha_, rdha_, id-fun(msect(rdha_))))
@@ -6235,20 +6241,49 @@ _(no membership witness installed)_
 - `mhb-base-is-measurable-space` — forall([r], is-measurable-hilbert-bundle(r) implies is-measurable-space(mhb-base(r)))
 - `mhb-base-pts` — forall([rdhh_], is-measurable-hilbert-bundle(rdhh_) implies pts(mhb-base(rdhh_)) == pts(rdhh_))
 - `mhb-base-pts-rev` — forall([rdhh_], is-measurable-hilbert-bundle(rdhh_) implies pts(rdhh_) == pts(mhb-base(rdhh_)))
+- `mhb-dim-dimension-function` — forall([dm7hb_], is-measurable-hilbert-bundle(dm7hb_) implies is-dimension-function(pts(dm7hb_), sigma(dm7hb_), vnb-lambda(dm7dx_, pts(dm7hb_), dim((fibre(dm7hb_))(dm7dx_)))))
+- `mhb-dim-level-measurable` — forall([dm7hb_], is-measurable-hilbert-bundle(dm7hb_) implies forall([dm7n_ in union(nn, singleton(pos-inf))], {dm7lx_ in pts(dm7hb_): dim((fibre(dm7hb_))(dm7lx_)) = dm7n_} in sigma(dm7hb_)))
+- `mhb-dim-level-sets` — forall([md3hb_], is-measurable-hilbert-bundle(md3hb_) implies forall([md3m_ in union(nn, singleton(pos-inf))], {md3lx_ in pts(md3hb_): has-hilbert-dim((fibre(md3hb_))(md3lx_), md3m_)} in sigma(md3hb_)))
+- `mhb-dimension-function-exists` — forall([md3hb_], is-measurable-hilbert-bundle(md3hb_) implies forsome([md3dm_], is-dimension-function(pts(md3hb_), sigma(md3hb_), md3dm_) and forall([md3x_ in pts(md3hb_)], has-hilbert-dim((fibre(md3hb_))(md3x_), md3dm_(md3x_)))))
 - `mhb-fibre-fun` — forall([mb1h_], is-measurable-hilbert-bundle(mb1h_) implies fibre(mb1h_) in fun(pts(mb1h_), set))
 - `mhb-fibre-hilbert` — forall([mb1h_], is-measurable-hilbert-bundle(mb1h_) implies forall([mb1x_ in pts(mb1h_)], is-hilbert-space((fibre(mb1h_))(mb1x_))))
+- `mhb-fibre-separable` — forall([md3hb_], is-measurable-hilbert-bundle(md3hb_) implies forall([md3x_ in pts(md3hb_)], is-separable(ip-metric-space((fibre(md3hb_))(md3x_)))))
 - `mhb-generating-seq-exists` — forall([mb1h_], is-measurable-hilbert-bundle(mb1h_) implies forsome([mb1d_ in fun(nn, msect(mb1h_))], is-generating-seq(pts(mb1h_), sigma(mb1h_), fibre(mb1h_), msect(mb1h_), mb1d_)))
 - `mhb-hom-id` — forall([mb1h_], is-measurable-hilbert-bundle(mb1h_) implies is-mhb-hom(mb1h_, mb1h_, vnb-lambda(mb1x_, pts(mb1h_), bop-id((fibre(mb1h_))(mb1x_)))))
 - `mhb-msect-ip-measurable` — forall([mb1h_], is-measurable-hilbert-bundle(mb1h_) implies forall([mb1a_ in msect(mb1h_), mb1b_ in msect(mb1h_)], is-complex-measurable-fn(pts(mb1h_), sigma(mb1h_), sect-ip(pts(mb1h_), fibre(mb1h_), mb1a_, mb1b_))))
 - `mhb-msect-power` — forall([mb1h_], is-measurable-hilbert-bundle(mb1h_) implies msect(mb1h_) in power(family-sections(pts(mb1h_), fibre(mb1h_))))
 - `mhb-msect-section` — forall([mb1h_], is-measurable-hilbert-bundle(mb1h_) implies forall([mb1z_ in msect(mb1h_)], mb1z_ in family-sections(pts(mb1h_), fibre(mb1h_))))
 - `mhb-msect-set` — forall([mb1h_], is-measurable-hilbert-bundle(mb1h_) implies msect(mb1h_) in set)
+- `mhb-orthoframe-exists` — forall([mo4hb_], is-measurable-hilbert-bundle(mo4hb_) implies forsome([mo4f_], is-orthoframe(mo4hb_, mo4f_)))
 - `mhb-pre-orthoframe-exists` — forall([mb2h_], is-measurable-hilbert-bundle(mb2h_) implies forsome([mb2e_], is-pre-orthoframe(mb2h_, mb2e_)))
 - `mhb-pts-set` — forall([mb1h_], is-measurable-hilbert-bundle(mb1h_) implies pts(mb1h_) in set)
+- `mhb-restrict-whole-base` — forall([rd6h_], is-measurable-hilbert-bundle(rd6h_) implies pts(mhb-restrict(rd6h_, pts(rd6h_))) = pts(rd6h_) and sigma(mhb-restrict(rd6h_, pts(rd6h_))) = sigma(rd6h_) and fibre(mhb-restrict(rd6h_, pts(rd6h_))) = fibre(rd6h_) and msect(mhb-restrict(rd6h_, pts(rd6h_))) = msect(rd6h_))
 - `mhb-sect-add-closed` — forall([mb1h_], is-measurable-hilbert-bundle(mb1h_) implies forall([mb1a_ in msect(mb1h_), mb1b_ in msect(mb1h_)], sect-add(pts(mb1h_), fibre(mb1h_), mb1a_, mb1b_) in msect(mb1h_)))
 - `mhb-sect-cscale-closed` — forall([mb1h_], is-measurable-hilbert-bundle(mb1h_) implies forall([mb1c_ in cc, mb1a_ in msect(mb1h_)], sect-cscale(pts(mb1h_), fibre(mb1h_), mb1c_, mb1a_) in msect(mb1h_)))
 - `mhb-sect-zero-in` — forall([mb1h_], is-measurable-hilbert-bundle(mb1h_) implies sect-zero(pts(mb1h_), fibre(mb1h_)) in msect(mb1h_))
 - `mhb-sigma-algebra` — forall([mb1h_], is-measurable-hilbert-bundle(mb1h_) implies is-sigma-algebra(pts(mb1h_), sigma(mb1h_)))
+- `sect-eval-fun` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies sect-eval(hm6h_) in fun(pts(hm6h_), set))
+- `sect-module-act` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies act(sect-module(hm6h_)) == vnb-lambda([hm6bf_, hm6bs_], cartesian(meas-fns(pts(hm6h_), sigma(hm6h_)), msect(hm6h_)), sect-scale(pts(hm6h_), fibre(hm6h_), hm6bf_, hm6bs_)))
+- `sect-module-act-lambda-type` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies vnb-lambda([hm6bf_, hm6bs_], cartesian(meas-fns(pts(hm6h_), sigma(hm6h_)), msect(hm6h_)), sect-scale(pts(hm6h_), fibre(hm6h_), hm6bf_, hm6bs_)) in fun(cartesian(meas-fns(pts(hm6h_), sigma(hm6h_)), msect(hm6h_)), msect(hm6h_)))
+- `sect-module-act-rev` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies vnb-lambda([hm6bf_, hm6bs_], cartesian(meas-fns(pts(hm6h_), sigma(hm6h_)), msect(hm6h_)), sect-scale(pts(hm6h_), fibre(hm6h_), hm6bf_, hm6bs_)) == act(sect-module(hm6h_)))
+- `sect-module-act-type` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies act(sect-module(hm6h_)) in fun(cartesian(meas-fns(pts(hm6h_), sigma(hm6h_)), msect(hm6h_)), msect(hm6h_)))
+- `sect-module-hilbert-module-bundle` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies is-hilbert-module-bundle(sect-module(hm6h_), pts(hm6h_), sigma(hm6h_), fibre(hm6h_), sect-eval(hm6h_)))
+- `sect-module-is-module` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies is-module(sect-module(hm6h_)))
+- `sect-module-scal` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies scal(sect-module(hm6h_)) == meas-fn-ring(pts(hm6h_), sigma(hm6h_)))
+- `sect-module-scal-rev` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies meas-fn-ring(pts(hm6h_), sigma(hm6h_)) == scal(sect-module(hm6h_)))
+- `sect-module-set` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies sect-module(hm6h_) in set)
+- `sect-module-vadd` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies vadd(sect-module(hm6h_)) == vnb-lambda([hm6bs_, hm6bt_], cartesian(msect(hm6h_), msect(hm6h_)), sect-add(pts(hm6h_), fibre(hm6h_), hm6bs_, hm6bt_)))
+- `sect-module-vadd-lambda-type` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies vnb-lambda([hm6bs_, hm6bt_], cartesian(msect(hm6h_), msect(hm6h_)), sect-add(pts(hm6h_), fibre(hm6h_), hm6bs_, hm6bt_)) in fun(cartesian(msect(hm6h_), msect(hm6h_)), msect(hm6h_)))
+- `sect-module-vadd-rev` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies vnb-lambda([hm6bs_, hm6bt_], cartesian(msect(hm6h_), msect(hm6h_)), sect-add(pts(hm6h_), fibre(hm6h_), hm6bs_, hm6bt_)) == vadd(sect-module(hm6h_)))
+- `sect-module-vadd-type` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies vadd(sect-module(hm6h_)) in fun(cartesian(msect(hm6h_), msect(hm6h_)), msect(hm6h_)))
+- `sect-module-vec` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies vec(sect-module(hm6h_)) == msect(hm6h_))
+- `sect-module-vec-rev` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies msect(hm6h_) == vec(sect-module(hm6h_)))
+- `sect-module-vneg` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies vneg(sect-module(hm6h_)) == vnb-lambda(hm6bs_, msect(hm6h_), sect-cscale(pts(hm6h_), fibre(hm6h_), -1, hm6bs_)))
+- `sect-module-vneg-lambda-type` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies vnb-lambda(hm6bs_, msect(hm6h_), sect-cscale(pts(hm6h_), fibre(hm6h_), -1, hm6bs_)) in fun(msect(hm6h_), msect(hm6h_)))
+- `sect-module-vneg-rev` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies vnb-lambda(hm6bs_, msect(hm6h_), sect-cscale(pts(hm6h_), fibre(hm6h_), -1, hm6bs_)) == vneg(sect-module(hm6h_)))
+- `sect-module-vneg-type` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies vneg(sect-module(hm6h_)) in fun(msect(hm6h_), msect(hm6h_)))
+- `sect-module-vzero` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies vzero(sect-module(hm6h_)) == sect-zero(pts(hm6h_), fibre(hm6h_)))
+- `sect-module-vzero-rev` — forall([hm6h_], is-measurable-hilbert-bundle(hm6h_) implies sect-zero(pts(hm6h_), fibre(hm6h_)) == vzero(sect-module(hm6h_)))
 
 *Views from `measurable-hilbert-bundle`.*
 

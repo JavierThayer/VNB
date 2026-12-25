@@ -196,6 +196,36 @@
                  ".  Nothing is installed; prove that step in another way."))))
    (pd-graph-citations ps)))
 
+;;; A CITED NAME STILL STATES WHAT THE PROOF USED, OR THE QED IS REFUSED (2026-12-24, KRATTACK7 GG).
+;;; Called by qed before anything is installed, beside refuse-circular-proof!.  Each citation entry
+;;; holds the statement its name had in *theorem-table* when it was cited (pd-citation-entry, the
+;;; table's own object).  A name retracted, restated or redefined since then, through any door, would
+;;; leave a bill that names another statement (GG: cite gg1x-rev, close the goals, retract gg1x,
+;;; def-predicate gg1x, qed: "proven modulo {gg1x}" with gg1x a definition).  The same statement
+;;; installed again (alpha-equivalent) is no change.  An entry that recorded no statement (an accessor,
+;;; a functoid, a functor projection, an unidentified theorem) is passed over.  Cost: one pass over the
+;;; graph's citation entries, a table lookup and an eq? test each (alpha-equiv? only when the object
+;;; changed) -- the pass record-proof-debt! makes anyway.
+(define (refuse-stale-citations! ps name)
+  (let ((stale
+         (pd-uniq
+          (filter-map
+           (lambda (e)
+             (let ((n (vector-ref e 0)) (then (vector-ref e 4)))
+               (and then (symbol? n)
+                    (let ((now (hash-table-ref/default *theorem-table* n #f)))
+                      (and (not (eq? now then))
+                           (not (and now (alpha-equiv? now then)))
+                           n)))))
+           (pd-graph-citations ps)))))
+    (if (pair? stale)
+        (error (string-append
+                "qed: the proof of `" (symbol->string name) "' cites "
+                (if (pair? (cdr stale)) "names that no longer state" "a name that no longer states")
+                " what the proof used (retracted, restated or redefined after it was cited).  Nothing is"
+                " installed; start the proof again:")
+               stale))))
+
 (define *proof-oracles* (make-equal-hash-table))   ; proven name -> (verb ...)
 
 ;;; The oracles of the proof in PS itself, read off its inferences (2026-12-16): a replayed proof has

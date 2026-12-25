@@ -23,23 +23,21 @@ after the elimination $E$ of its eliminable heads, defined there.
 
 \subsection{Models}
 
-Let $M$ be a model of version-X, NBG with foundation and global choice
-(\DS{3})~\cite{vonNeumann1925,Bernays1937,Godel1940}.  The objects of
+Let $M$ be a model of version-X, NBG without foundation and with the
+well-ordering $W$ (\DS{3})~\cite{vonNeumann1925,Bernays1937,Godel1940}.  The objects of
 $M$ are its classes; a set is a class that is a member of a class.  Fix
 in $M$ a well-ordering $W$ of the universe, that is, a class of ordered
 pairs of sets that orders all sets linearly so that every non-empty
-class of sets has a first element in that order.  NBG with global choice
-provides one: by foundation every set lies in some level $V_\alpha$ of
-the cumulative hierarchy; global choice well-orders each level, and the
-levels are placed one after another in the order of $\alpha$.  $W$ is used once, to give $\mathrm{CHOICE}$ a value
+class of sets has a first element in that order.  Version-X provides
+one (\DS{3}).  $W$ is used once, to give $\mathrm{CHOICE}$ a value
 (Section~\ref{sec:meta-terms}): $\mathrm{CHOICE}(A)$ is the first member
-of $A$ in the order $W$.  Adding foundation does not weaken the relative claim: if NBG with
-global choice is consistent, so is NBG with foundation and global
-choice, since the well-founded part of a model, with its classes and the
-choice function restricted to it, is a model of the latter
-(von Neumann, Bernays).
+of $A$ in the order $W$.
 
-Ordinals are von Neumann's throughout: each ordinal is the set of the
+No argument in this part uses the axiom of foundation; the model $M$
+may contain sets that are not well-founded.
+
+Ordinals are von Neumann's throughout: an ordinal is a transitive set
+that membership well-orders strictly.  Each ordinal is the set of the
 smaller ones, so $0=\emptyset$, $1=\{0\}$, $2=\{0,1\}$, and the
 successor of $\alpha$ is $\alpha\cup\{\alpha\}$.  The natural numbers
 are the finite ordinals.
@@ -441,6 +439,9 @@ axiom falls into one of the classes below.
 
 \subsection{NBG axioms and their direct consequences}
 
+Section~\ref{sec:meta-nbg} sets these axioms, and the rest of VNB's
+base, beside the axioms of NBG one by one.
+
 \begin{itemize}
 \item Extensionality: \texttt{class-extensionality},
   \texttt{extensionality}.
@@ -459,9 +460,9 @@ axiom falls into one of the classes below.
   $\varphi$ ranges over classes: a bare functoid is never an instance
   (\DS{33}).
 \item Infinity: \texttt{nn-is-set}.
-\item Global choice: \texttt{choice-axiom}, by the reading of
+\item The well-ordering $W$: \texttt{choice-axiom}, by the reading of
   $\mathrm{CHOICE}$ (\DS{52}).
-\item Theorems of NBG: \texttt{burali-forti}; \texttt{nn-induction} and
+\item Theorems of NBG without foundation: \texttt{burali-forti}; \texttt{nn-induction} and
   \texttt{transfinite-induction}, at every class $c$.  Every non-empty
   class of ordinals has a least member.
 \item Equality.  The axioms \texttt{equality-symmetry},
@@ -478,9 +479,21 @@ gate checks for every definitional or primitive membership equivalence
 (\DS{38}).  So the class it describes exists.
 \begin{itemize}
 \item Application and domain: \texttt{app-graph} (the reading of
-  $\mathrm{APPLY}$), \texttt{dom-membership}, \texttt{is-fun-def}, and
-  the definitional \texttt{apply-tupling-2} and \texttt{-3}, the
-  application of arity $n\geq2$.
+  $\mathrm{APPLY}$), \texttt{dom-membership} and \texttt{is-fun-def}.
+\item Notation lines (Section~\ref{sec:def-notation}).
+  \texttt{apply-tupling-2} to \texttt{apply-tupling-5} read the
+  application of arity 2 to 5 as application to the list of the
+  arguments.  \texttt{binary-minus-def} reads $a-b$ as $a+(-b)$;
+  \texttt{plus-3-notation} to \texttt{plus-5-notation} and
+  \texttt{times-3-notation} to \texttt{times-5-notation} read a sum or
+  product of 3 to 5 terms as the binary operation nested to the left.
+  \texttt{rr-abs-def}, \texttt{rr-max-def} and \texttt{rr-min-def}
+  define $\mathrm{abs}$, $\mathrm{max}$ and $\mathrm{min}$ on
+  $\mathtt{rr}$ by two cases that exclude each other and cover
+  $\mathtt{rr}$; the notation gate checks that their existence
+  theorems are proven.  \texttt{def-notation} accepts only these right
+  sides and refuses a form that an installed statement or a functoid
+  body already uses, so no earlier statement read the form otherwise.
 \item Functions: \texttt{fun-no-junk}, \texttt{fun-codomain-iff},
   \texttt{fun-domain-apply-def}.  These are the reading of
   $\mathrm{FUN}$.  At $x\notin A$ no pair $[x, v]$ is in $f$, so $f(x)$
@@ -519,6 +532,55 @@ gate checks for every definitional or primitive membership equivalence
   condition implies sethood and is predicative (the gate above).  The
   morphism and hom-set definitions are definitions of new heads.
 \end{itemize}
+
+\subsection{Recursions accepted by name}\label{sec:meta-recx}
+
+The recursion commands read a head defined by recursion on $\mathtt{nn}$ through
+the recursion theorem of NBG, which is about steps whose values are sets (\DS{3}).
+Each command demands a theorem that every step gives a set or nothing. Stage $0$
+may be a class when the step gives a set or nothing at every class. A list of
+named recursions, fixed by the text of their equations, is accepted without that
+theorem. At a proper-class parameter their stages may be classes, and their
+equations carry no hypothesis on the parameters. Each is read in $M$ by one of
+two facts.
+
+\emph{Codes.} Suppose every stage, at given parameters $p$, is a set, or nothing,
+or one of finitely many classes $C_1(p),\dots,C_m(p)$ defined by formulas in
+$p$. Code a stage by a set: $(0,x)$ for the set $x$, the number $0$ for
+nothing, and the number $i\geq1$ for $C_i$; no pair is a number.
+The coded step is a set-valued class function definable from $p$, so the
+recursion theorem gives the codes. $z$ is in the stage at $n$ if and only if the
+code is $(0,x)$ with $z\in x$, or the code is $i$ with $z\in C_i(p)$. This
+formula is predicative.
+
+\emph{Locality.} Suppose the step $S$ is monotone, and for every transitive set
+$a$, $S(V)\cap a = S(V\cap a)\cap a$. Let $h_a(0)=B\cap a$ and
+$h_a(i+1)=S(h_a(i))\cap a$, a recursion on sets. Then $z$ is in the stage at $n$
+if and only if $z\in h_{a}(n)$ with $a$ the transitive closure of $\{z\}$.
+Neither fact uses foundation.
+
+\begin{itemize}
+\item $\mathrm{NTH\text{-}DERIV\text{-}ON}$, $\mathrm{PARTIAL\text{-}ITER}$,
+  $\mathrm{ITER\text{-}PARTIAL}$, $\mathrm{CK\text{-}FNS}$: every stage after the
+  first is a set at every parameter. A derivative on $U$ is defined only for a
+  function in $\mathrm{FUN}(U,\cdot)$, whose domain is a set. A partial derivative
+  in $\mathrm{RN}(n)$ is taken at points of its vector set. $\mathrm{FUN}(u,\mathbb{C})$
+  is a set, empty when $u$ is a proper class. Codes apply with $m=1$, $C_1$ the
+  base.
+\item $\mathrm{MI\text{-}DERIV\text{-}UPTO}$: a stage is the function $f$ itself
+  while the entries of the multi-index are $0$, then a set. Codes with $m=1$.
+\item $\mathrm{IDEAL\text{-}STAGE}$: if the messages form a set, every stage after
+  the first is a separation of them. Otherwise no set ideal contains a non-empty
+  class, and the step gives the class $E$ of encryptions under the given keys, or
+  $\emptyset$. Codes with $m=2$.
+\item $\mathrm{MSG\text{-}STAGE}$: the step adds lists of members and encryptions
+  of members. A member of a step has its components in its transitive closure.
+  Locality applies.
+\end{itemize}
+
+In each case the class so defined satisfies the installed equations at every
+assignment, and it is the only class that does (by induction on $n$). These
+arguments are not checked by the kernel.
 
 \subsection{The two sethood axioms}\label{sec:meta-sethood}
 
@@ -572,18 +634,20 @@ These follow from the reading by a short argument.
   \texttt{tuple-members-are-sets}, \texttt{make-set-sethood}.  A list's
   entries are sets.  The lists over a set $A$ form a set: they are coded
   by finite sequences from $A$.
-\item List generation, primitive: \texttt{tuple-length-zero} and
-  \texttt{tuple-cons-decompose}.  Under the reading every list of length
-  $n+1$ is $\mathrm{CONS}$ of its first entry onto the list of the
-  others.
-\item List construction, definitional: \texttt{empty-in-tuples},
+\item List axioms, primitive: \texttt{tuple-tabulation} and
+  \texttt{tuple-equality}.  Under the reading a list of length $n$ with
+  entries $f(1),\ldots,f(n)$ is the Kuratowski pair $(n,s)$ with
+  $s=\{(i,f(i)) : 1\leq i\leq n\}$.  $s$ is a set by replacement on
+  $\{1,\ldots,n\}$, so \texttt{tuple-tabulation} holds, also when $A$ is
+  a proper class.
+\item Two lists of the same length with the same entries have the same
+  $s$, so they are equal by extensionality, whatever classes they are
+  typed in.  This is \texttt{tuple-equality}.
+\item Not axioms: \texttt{tuple-length-zero},
+  \texttt{tuple-cons-decompose}, \texttt{empty-in-tuples},
   \texttt{cons-in-tuples}, \texttt{length-cons}, \texttt{nth-cons-1},
-  \texttt{nth-cons-succ}, \texttt{makeset-cons}.  The equations of
-  \texttt{length-cons}, \texttt{nth-cons-1} and \texttt{makeset-cons}
-  carry the guards $x\in\mathrm{SET}$ and
-  $L\in\mathrm{TUPLES}(\mathrm{SET})$, under which both sides denote.
-  \texttt{nth-cons-succ} needs no guard on $L$: its antecedent
-  $i\leq\mathrm{LENGTH}(L)$ is false when $L$ is not a list.
+  \texttt{nth-cons-succ} and \texttt{makeset-cons} are proven from the
+  two list axioms.  $\mathrm{CONS}$ is a defined head.
 \item \texttt{nn-not-a-list} (\DS{49}).  Every list is a Kuratowski pair\index{nn-not-a-list@\texttt{nn-not-a-list}}
   $\{\{n\},\{n,s\}\}$, and no member of a Kuratowski pair is empty.
   $0$ is empty, and every natural $n\geq1$ has $0$ as a member.
@@ -629,6 +693,434 @@ $\max$, $\min$, conjugation and the powers are transported.  Then:
 \end{itemize}
 The recoding does not disturb the reading of lists: no axiom says
 whether a number other than a natural is a list.
+
+%% =========================================================
+\section{Correspondence with NBG}\label{sec:meta-nbg}\index{NBG!correspondence with VNB}
+
+This section sets the axioms and kernel rules of VNB beside the axioms
+of NBG, point by point, in one published presentation of NBG:
+G\"odel's~\cite{Godel1940}.  Section~\ref{sec:meta-nbg-to-vnb} goes
+from NBG to VNB: for each axiom of that presentation it names the VNB
+axioms and rules that state it, or says that VNB does not assume it.
+Section~\ref{sec:meta-vnb-to-nbg} goes back: for each rule group of
+Section~\ref{sec:meta-rules} and each class of axioms of
+Section~\ref{sec:meta-axioms}, it names the NBG axioms that the
+argument of this chapter uses.  Section~\ref{sec:meta-beyond-nbg} lists
+what VNB has that is not an axiom of NBG, and how this chapter accounts
+for it.
+
+\subsection{G\"odel's presentation}\label{sec:meta-nbg-godel}\index{NBG!axioms of}
+
+G\"odel's axioms fall into five groups: A, sets and classes (A1--A4);
+B, the existence of classes (B1--B8); C, the existence of sets
+(C1--C4); D, foundation; E, choice.  Capital letters are class
+variables and small letters set variables; by A1 every set is a class.
+
+The ordered pair is $\langle x,y\rangle=\{\{x\},\{x,y\}\}$, and the
+triple is $\langle x,y,z\rangle=\langle x,\langle y,z\rangle\rangle$.
+A class $A$ is \emph{single-valued}, $\mathrm{Un}(A)$, when for each
+$x$ at most one $y$ has $\langle y,x\rangle\in A$; that $y$ is the value
+of $A$ at $x$.  G\"odel writes the value first.
+
+The presentation has no axiom schema.  Each axiom is one formula, and
+an axiom about arbitrary classes, such as C4, quantifies over a class
+variable.  Comprehension is a theorem schema, G\"odel's \emph{general
+existence theorem} M1:\index{general existence theorem (M1)}\index{comprehension!schema}
+for every formula $\varphi(x_1,\ldots,x_n)$ whose bound variables are
+all set variables, with class variables as parameters, there is a class
+$A$ such that $\langle x_1,\ldots,x_n\rangle\in A\leftrightarrow\varphi$
+for all sets $x_1,\ldots,x_n$.
+
+M1 is proven from groups A and B, one theorem for each $\varphi$, by
+induction on $\varphi$: B1 and B5--B8 give the atoms, $x_i\in x_j$ and
+$x_i\in X$ for a class parameter $X$, with the variables in any places;
+B2 gives conjunction, B3 negation, B4 the existential quantifier.
+Conversely, each of B1--B8 is an instance of
+M1.\index{class existence axioms}  So groups A and C with M1 as an axiom
+schema prove the same theorems as groups A, B and C.
+
+Version-X (\DS{3}) is NBG without D, with the axiom $W$: a class $W$
+of pairs of sets orders all sets linearly so that every non-empty class
+has a first member.  D is not assumed, and neither is its negation.\index{foundation, axiom of}
+E follows from $W$: take the $W$-first member of each non-empty set.
+So version-X is groups A, B and C with $W$.  With D, E gives such a $W$
+(Section~\ref{sec:meta-version-x}); without D, version-X assumes $W$
+itself.\index{global choice}
+
+VNB has one kind of variable, which ranges over all classes (\DS{4}).
+A small-letter variable of G\"odel's becomes a quantifier confined to
+sets, $\forall x\,(x\in\mathrm{SET}\to\ldots)$.  A VNB pair $[x,y]$ is
+a list of length~2, coded in the reading by G\"odel's pairs
+(Section~\ref{sec:meta-terms}); G\"odel's $\langle x,y\rangle$ occurs
+only in the reading.  A VNB function is a class of pairs $[x,v]$ with
+the argument first (\texttt{app-graph}).  As in
+Section~\ref{sec:meta-core}, $\mathrm{CART}$ is $\mathrm{CARTESIAN}$.
+
+VNB's formulation differs from G\"odel's in five respects.
+\begin{itemize}
+\item \emph{Partial terms.}  In NBG every term denotes.  A VNB term may
+  denote nothing (Section~\ref{sec:meta-terms}).  The atoms are strict,
+  so $t=t$ says that $t$ denotes (\DS{18}), and forall-elim and
+  forsome-intro owe $t=t$ (\DS{19}).  At a denoting term the quantifier
+  rules are those of first-order logic.
+\item \emph{Strict and quasi-equality.}  NBG's $=$ is identity.  VNB's
+  $s=t$ is identity between denoting terms, and false when a side
+  denotes nothing; $s\equiv t$ holds also when neither side denotes
+  (\DS{18}).  Between denoting terms the two agree
+  (\texttt{quasi-eq-def}).
+\item \emph{Descriptions.}  NBG has no description operator; a
+  description abbreviates a formula, once unique existence is proven.
+  VNB's $\iota x.\,B$ is a term.  It denotes the unique class satisfying
+  $B$, and nothing when there is none or more than one.  A description
+  confined to sets becomes, in the elimination lemma, the confined
+  unique existence it abbreviates (Section~\ref{sec:meta-lemmas}).
+\item \emph{$\mathrm{CHOICE}$ and $W$.}  E gives a choice function on
+  the non-empty sets.  $\mathrm{CHOICE}(A)$ is a term at every class
+  $A$, and \texttt{choice-axiom} puts it in $A$ whenever $A$ is
+  inhabited, a proper class included; at an empty $A$ it denotes nothing
+  (\DS{52}).  The reading takes the $W$-first member
+  (Section~\ref{sec:meta-terms}).
+\item \emph{Schemas as rules.}  A formula variable cannot occur in a VNB
+  formula, so no schema is one axiom.  Comprehension and its forms over
+  a domain ($\mathrm{SEP}$, $\bigcup$, $\lambda$) are core rules with
+  the side condition $\mathrm{NBG\text{-}OK}$ (\DS{39}), and kernel
+  rules under the binder-predicativity gates (\DS{38}).  Where G\"odel
+  quantifies over a class variable, as in C4, the VNB axiom quantifies
+  over a class (\texttt{image-set}).
+\end{itemize}
+
+\subsection{From NBG to VNB}\label{sec:meta-nbg-to-vnb}
+
+Table~\ref{tab:meta-nbg-to-vnb} takes G\"odel's axioms in order, with
+M1 after group B and the axiom $W$ of version-X after E, and then three
+theorems of the presentation, and its logic, that VNB states directly.
+The second column gives the content of each axiom, not G\"odel's
+formula; two contents count as the same when each follows from the
+other with the rest of groups A--C.  A small letter ranges over sets.
+
+The third column names the axioms of the catalog
+(Section~\ref{sec:meta-axioms}), the core rules
+(Section~\ref{sec:meta-core}) and, where the name differs, the kernel
+rules (Section~\ref{sec:kernel-boundary}).  K2 proves each kernel rule
+that is not a core rule admissible over the core
+(Chapter~\ref{ch:meta-k2}), except in the open cases of
+Section~\ref{sec:meta-open}.
+
+VNB takes M1, not B1--B8.  Each of B1--B8 is an instance of
+comprehension.  The table gives the instance with VNB's pair $[x,y]$ in
+place of $\langle x,y\rangle$.  G\"odel's pair is the VNB term
+$\mathrm{PAIR}(\mathrm{PAIR}(x,x),\mathrm{PAIR}(x,y))$, and the same
+comprehension over that term gives each of B1--B8 as G\"odel states it.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.53\linewidth-4\tabcolsep\relax}@{}}
+\caption{G\"odel's axioms of NBG and where VNB has them}\label{tab:meta-nbg-to-vnb}\\
+\toprule
+Axiom & Content & In VNB\\
+\midrule
+\endfirsthead
+\toprule
+Axiom & Content & In VNB\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+A1 & Every set is a class.
+& No axiom.  VNB has one kind of variable, ranging over the classes
+(\DS{4}); a set is a class that is a member of a class
+(Section~\ref{sec:meta-reading}).\\[4pt]
+A2 & $X\in Y\to X$ is a set.
+& \texttt{membership-implies-sethood}; also \texttt{subset-set},
+$A\subseteq\mathrm{SET}$ for every class $A$.\\[4pt]
+A3 & $\forall u\,(u\in X\leftrightarrow u\in Y)\to X=Y$
+& \texttt{class-extensionality}; for sets, \texttt{extensionality}.
+$=$ is strict; an instance at a term owes $t=t$ (\DS{19}).\\[4pt]
+A4 & $\forall x\,\forall y\,\exists z\,\forall u\,(u\in z\leftrightarrow u=x\vee u=y)$
+& \texttt{pairing}, \texttt{pairing-membership}.  The set is the term
+$\mathrm{PAIR}(a,b)$; the axioms constrain it only at sets $a$,
+$b$.\\[4pt]
+B1 & $\exists A\,\forall x\,\forall y\,(\langle x,y\rangle\in A\leftrightarrow x\in y)$
+& No axiom.  The class
+$\mathrm{SEP}\,w{\in}\mathrm{CART}(\mathrm{SET},\mathrm{SET}).$
+$\mathrm{NTH}(1,w)\in\mathrm{NTH}(2,w)$,
+by the core rules sep-mem and def-binder.  Its condition has no
+quantifier.  Its members are VNB pairs, list codes.  G\"odel's own
+instance is the class $\mathrm{COMP}\,w.\,\exists x\,\exists y\,
+(x\in\mathrm{SET}\wedge y\in\mathrm{SET}\wedge
+w=\mathrm{PAIR}(\mathrm{PAIR}(x,x),\mathrm{PAIR}(x,y))\wedge x\in y)$,
+by comp-mem and def-comp.\\[4pt]
+B2 & $\forall A\,\forall B\,\exists C\,\forall u\,(u\in C\leftrightarrow u\in A\wedge u\in B)$
+& The head $\mathrm{INTERSECTION}$: \texttt{intersection-membership},
+\texttt{intersection-decompose}; the core rules intersection-mem and
+def-total; the kernel rules intersection-intro and
+intersection-elim.\\[4pt]
+B3 & $\forall A\,\exists B\,\forall u\,(u\in B\leftrightarrow u\notin A)$
+& $\mathrm{COMPLEMENT\text{-}IN}(\mathrm{SET},A)$, by
+\texttt{complement-in-membership}; or $\mathrm{COMP}\,x.\,\neg\,x\in A$,
+by the core rules comp-mem and def-comp.  With B2 it gives
+$\mathrm{UNION}$: \texttt{union-membership}, \texttt{union-decompose};
+the core rule union-mem; the kernel rules union-intro and
+union-elim.\\[4pt]
+B4 & $\forall A\,\exists B\,\forall x\,(x\in B\leftrightarrow\exists y\,\langle y,x\rangle\in A)$
+& No axiom.  The class
+$\mathrm{COMP}\,x.\,\exists y\,(y\in\mathrm{SET}\wedge[y,x]\in A)$, by
+comp-mem and def-comp.  The existential is confined to sets, as
+$\mathrm{NBG\text{-}OK}$ requires.  The head $\mathrm{DOM}$
+(\texttt{dom-membership}) is the domain, in VNB's order of entries, of
+the single-valued part of a class.\\[4pt]
+B5 & A product of $V$ with $A$: the pairs whose entry in one fixed
+place lies in $A$.
+& $\mathrm{CART}(\mathrm{SET},A)$, and $\mathrm{CART}(A,\mathrm{SET})$
+for the other place: the core rules cartesian-mem and def-total; the
+kernel rules cartesian-intro, cartesian-elim and
+cartesian-decompose.\\[4pt]
+B6 & $\forall A\,\exists B\,\forall x\,\forall y\,(\langle x,y\rangle\in B\leftrightarrow\langle y,x\rangle\in A)$
+& The class
+$\mathrm{SEP}\,w{\in}\mathrm{CART}(\mathrm{SET},\mathrm{SET}).$
+$[\mathrm{NTH}(2,w),\mathrm{NTH}(1,w)]\in A$,
+as for B1.\\[4pt]
+B7 & A cyclic permutation of the three entries of triples.  The two
+directions give the same classes, each being the other applied twice.
+& As for B6, over $\mathrm{CART}(\mathrm{SET},\mathrm{SET},\mathrm{SET})$.
+A VNB triple is a list of length~3, not a nested pair.\\[4pt]
+B8 & $\forall A\,\exists B\,\forall x\,\forall y\,\forall z\,(\langle x,y,z\rangle\in B\leftrightarrow\langle x,z,y\rangle\in A)$
+& As for B7.\\[4pt]
+M1 & For $\varphi$ whose bound variables are set variables, with class
+parameters:
+$\exists A\,\forall x_1\ldots\forall x_n\,(\langle x_1,\ldots,x_n\rangle\in A\leftrightarrow\varphi)$.
+A theorem schema, from groups A and B.
+& The schema, at $n=1$: the core rules comp-mem and def-comp, with the
+side condition $\mathrm{NBG\text{-}OK}$ (\DS{39}); the kernel rules
+comp-mem-intro and comp-mem-elim, under the binder-predicativity gates
+(\DS{38}).  The members are sets.  An $n$-ary relation is a class of
+lists of length $n$, its condition read at
+$\mathrm{NTH}(1,w),\ldots,\mathrm{NTH}(n,w)$.  Over a domain: sep-mem,
+big-union-mem, lambda-type and def-binder.  $\mathrm{NBG\text{-}OK}$
+reads through the definitions; the class parameters are the free names,
+the primitive classes and $W$ (Section~\ref{sec:meta-lemmas}).\\[4pt]
+C1 & $\exists a\,(a\neq\emptyset\wedge\forall x\,(x\in a\to\exists y\,(y\in a\wedge x\subsetneq y)))$
+& \texttt{nn-is-set}, with $\mathrm{NN}$ the von Neumann naturals
+(Section~\ref{sec:meta-reading}); \texttt{nn-zero-in},
+\texttt{nn-succ-closed}.  $\mathrm{NN}$ is such an $a$.\\[4pt]
+C2 & $\forall x\,\exists y\,\forall u\,\forall v\,(u\in v\wedge v\in x\to u\in y)$
+& The core rule big-union-sethood at the body $z$: $\bigcup z{\in}x.\,z$
+is a set when $x$ is, its second hypothesis given by
+\texttt{membership-implies-sethood}.  For two sets:
+\texttt{union-set-closure}.\\[4pt]
+C3 & $\forall x\,\exists y\,\forall u\,(u\subseteq x\to u\in y)$
+& \texttt{power-set}, \texttt{power-set-membership}.\\[4pt]
+C4 & $\forall x\,\forall A\,(\mathrm{Un}(A)\to\exists y\,\forall u\,(u\in y\leftrightarrow\exists v\,(v\in x\wedge\langle u,v\rangle\in A)))$
+& \texttt{image-set}: $\mathrm{IMAGE}(\varphi,S)$ is the class of the
+values of the single-valued part of $\varphi$ over $S$
+(\texttt{image-membership-iff}), and a set when $S$ is one.  It has no
+premise $\mathrm{Un}$: the single-valued part of $\varphi$ is a class
+by M1, and C4 applies to it.  $\varphi$ is a class, never a functoid
+(\DS{33}).  The arguments for the core rules big-union-sethood and
+lambda-type use it.\\[4pt]
+D & $\forall A\,(A\neq\emptyset\to\exists u\,(u\in A\wedge u\cap A=\emptyset))$
+& Not assumed, and its negation is not assumed (\DS{3}).  No argument
+of this chapter uses it (Section~\ref{sec:meta-reading}).  VNB's
+ordinals are well-ordered by $\in$ by definition, so induction on
+$\mathrm{NN}$ and on $\mathrm{ORD}$ does not need it.\\[4pt]
+E & $\exists A\,(\mathrm{Un}(A)\wedge\forall x\,(x\neq\emptyset\to\exists y\,(y\in x\wedge\langle y,x\rangle\in A)))$
+& \texttt{choice-axiom}: $\mathrm{CHOICE}(A)\in A$ for every inhabited
+class $A$, true by the reading through $W$ (\DS{52}).  It chooses from
+proper classes as well; E chooses from sets only.  With M1, the class
+of the pairs $[x,\mathrm{CHOICE}(x)]$, $x$ a non-empty set, is
+G\"odel's choice class, with the entries in VNB's order.\\[4pt]
+$W$ & (\DS{3}) A class $W$ of pairs of sets orders all sets linearly,
+and every non-empty class has a $W$-first member.
+& Not a VNB axiom.  $W$ gives $\mathrm{CHOICE}$ its value
+(Section~\ref{sec:meta-terms}) and is a class parameter of the
+elimination lemma.\\[4pt]
+\multicolumn{3}{@{}l}{\emph{Theorems and logic of the presentation}}\\[2pt]
+Sep & A subclass of a set is a set; from C4 and group B.
+& The core rule sep-sethood, with $\mathrm{NBG\text{-}OK}$;
+\texttt{intersection-set-closure},
+\texttt{complement-in-set-closure}.\\[4pt]
+$\emptyset$ & The empty class is a set.
+& \texttt{empty-set-is-set}, \texttt{empty-set-has-no-members}.\\[4pt]
+Logic & First-order logic with identity, the logic of the presentation.
+& The groups Logic (21 rules) and Equality (4 rules) of
+Section~\ref{sec:meta-rules}; \texttt{equality-symmetry},
+\texttt{equality-transitivity}, \texttt{eq-subst-membership}.  The
+quantifier rules owe definedness (\DS{19}).\\[4pt]
+Ordinals & The class of ordinals is not a set; induction on $\omega$
+and on the ordinals, at every class.
+& \texttt{burali-forti}; the axioms \texttt{nn-induction} and
+\texttt{transfinite-induction}, at every class $c$.  The kernel rules
+nn-induction, transfinite-induction and transfinite-induction-3cases
+are derived from these axioms and comp-mem, for a predicative body
+(Section~\ref{sec:meta-coverage}).\\
+\end{longtable}
+}
+
+\subsection{From VNB to NBG}\label{sec:meta-vnb-to-nbg}
+
+Table~\ref{tab:meta-vnb-to-nbg} takes the seven rule groups of
+Section~\ref{sec:meta-rules} and the five classes of axioms of
+Section~\ref{sec:meta-axioms}.  The second column says what the
+argument for each uses; the third names the NBG axioms that this
+requires, with G\"odel's labels.  Sep is separation, as in
+Table~\ref{tab:meta-nbg-to-vnb}.  ``None'' means that the argument uses
+only the reading and first-order logic.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.55\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.23\linewidth-4\tabcolsep\relax}@{}}
+\caption{What the soundness argument uses of NBG}\label{tab:meta-vnb-to-nbg}\\
+\toprule
+In VNB & The argument uses & NBG axioms\\
+\midrule
+\endfirsthead
+\toprule
+In VNB & The argument uses & NBG axioms\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Logic (21 rules)
+& The truth tables; for theorem-assumption, that $T$ is true in $M$;
+for the four quantifier rules, the substitution lemma, with the
+variables ranging over the classes of $M$.
+& None.\\[4pt]
+Equality (4 rules)
+& reflexivity: hypothesis~(S2); eq-subst and eq-subst-sym: the
+substitution lemma, with $=$ the identity of $M$; quasi-reflexivity:
+the definition of $\equiv$.
+& None.\\[4pt]
+Structural membership and tuples (7 rules)
+& The membership conditions of the reading.  The constructors denote
+classes, by comprehension over their predicative conditions.  A list of
+sets is a set; only sets are entries, so a list with a proper-class
+entry denotes nothing.  tuple-eq: the uniqueness of Kuratowski pairs.
+& M1; A2; A3; A4, C2, Sep for lists.\\[4pt]
+Conditional terms (2 rules)
+& The reading of $\mathrm{IF}$.
+& None.\\[4pt]
+Set formation, descriptions, functions (9 rules)
+& sep-mem, comp-mem, big-union-mem: the elimination lemma and
+comprehension.  sep-sethood: separation.  big-union-sethood:
+replacement, then union.  lambda-type: the elimination lemma, and
+replacement for the sethood of the $\lambda$-term.  lambda-beta-eq: a
+pair of sets denotes.  iota-def, iota-in-elim: the reading of $\iota$.
+& M1, Sep, C4, C2; A4 for pairs.\\[4pt]
+Definedness (9 rules)
+& def-total: comprehension for the class constructors, and the set
+$x\cup\{x\}$ for $\mathrm{succ}$ and $\mathrm{succ\_ORD}$.  def-binder,
+def-comp: the elimination lemma.  def-list: a list of sets is a set
+(\DS{24}).  The five strictness rules: the reading.
+& M1; A4, C2, Sep.\\[4pt]
+Congruence, functoids, tuples (4 rules)
+& iota-cr: the two bodies hold at the same classes.  tbind-cr: two
+classes with the same members are equal.  functoid-beta-eq:
+hypothesis~(S3) and the elimination.  tuple-eta: a list is the list of
+its own entries.
+& A3; A4 for lists.\\[4pt]
+NBG axioms and their direct consequences
+& Each is an axiom of the presentation, or a theorem of it that does
+not use D, as Table~\ref{tab:meta-nbg-to-vnb} shows.
+\texttt{choice-axiom}: the reading of $\mathrm{CHOICE}$ through $W$.
+\texttt{nn-is-set}: G\"odel's infinite set, with power set and
+replacement, gives the set of finite ordinals.
+& A2--A4, C1--C4, M1, Sep, $W$.\\[4pt]
+Definitional axioms
+& The meaning of each head is chosen so that its axiom holds.  A
+membership condition is predicative, so its class exists; a
+structure's class axiom is comprehension over a condition that implies
+sethood.  $\mathrm{RES}(f,b)$ is a set when $f$ is one.  The ordinal
+axioms are facts about von Neumann ordinals.
+& M1; Sep for $\mathrm{RES}$; A4, C2, Sep for the ordinals.\\[4pt]
+The two sethood axioms
+& \texttt{cartesian-set-iff}: replacement on the NBG product $A\times
+B$, a set.  \texttt{fun-set-iff}: $\mathrm{FUN}(A,B)$ is a subclass of
+$\mathrm{POWER}(\mathrm{CART}(A,B))$, a set.
+& C4 with A4, C2, C3, Sep (\texttt{cartesian-set-iff}); C3, Sep
+(\texttt{fun-set-iff}).\\[4pt]
+Consequences under the reading
+& Functions: a function on a set is a set;
+\texttt{partial-fun-binary-sethood} is a union over the subsets of $A$.
+Lists: a list is a Kuratowski pair $(n,s)$, $s$ a finite set of
+pairs, and the lists over a set are coded by finite sequences from it.
+\texttt{tuple-tabulation}: replacement on $\{1,\ldots,n\}$.
+\texttt{tuple-equality}: extensionality on the codes.
+\texttt{nn-not-a-list}: the definitions of pairs and of the naturals.
+& A3, A4, C1--C4, M1, Sep.\\[4pt]
+The number systems
+& $\mathbb{C}$ built in $M$ over the Dedekind reals, from
+$\mathrm{NN}$; the injection that recodes it; the fresh sets
+$\mathrm{NEG\text{-}INF}$, $\mathrm{POS\text{-}INF}$ and
+$\mathrm{CC\text{-}INF}$.
+& A4, C1--C4, M1, Sep.\\
+\end{longtable}
+}
+
+No row uses D.  $W$ enters only through the reading of
+$\mathrm{CHOICE}$: in \texttt{choice-axiom}, and as a class parameter
+of M1 when a condition contains a $\mathrm{CHOICE}$ term.
+
+\subsection{Beyond NBG}\label{sec:meta-beyond-nbg}
+
+VNB has the following, which are not axioms of NBG.
+\begin{itemize}
+\item \emph{Definitional extensions.}  A definition of the library
+  introduces a head that NBG does not have: a defined predicate,
+  constant or operator, a recursion, a structure.  The chapter reads the
+  head so that its definition holds (Section~\ref{sec:meta-axioms}).  A
+  membership condition is predicative, so the class it defines exists
+  by M1.  A guarded definition is read as a description (\DS{31};
+  Section~\ref{sec:meta-guarded}).  A head defined by
+  \texttt{def-by-nn-recursion} or \texttt{def-by-ord-recursion} is read
+  as the function given by the recursion theorem, a theorem of
+  version-X that uses neither D nor $W$.  The command refuses a
+  recursive call at an argument not known to be smaller, and requires
+  each step to be known to give a set or nothing.  Seven recursions of
+  the library are accepted without that requirement, by name and by the
+  text of their equations, and every load lists them; at a proper-class
+  parameter they may give a class; each is read by a separate argument
+  (Section~\ref{sec:meta-recx}).  The definitions are covered by their
+  general form, not one by one (Section~\ref{sec:meta-open}).  A
+  notation line reads one form as another (Section~\ref{sec:def-notation}).
+\item \emph{Terms that denote nothing.}  NBG has no such term.  VNB
+  reads them by strict atoms and quasi-equality (\DS{18}), and every
+  instantiation owes the definedness of the instance (\DS{19}).  The
+  elimination lemma (Section~\ref{sec:meta-lemmas}) replaces each atom
+  about a compound term by its defining condition, with the same truth
+  value when the term denotes nothing.  So a formula that satisfies
+  $\mathrm{NBG\text{-}OK}$ is equivalent in $M$ to a formula of NBG
+  with the primitive classes and $W$ as class parameters.
+\item \emph{The number systems and the primitive shelf.}  The constants
+  $\mathrm{NN}$, $\mathrm{ZZ}$, $\mathrm{QQ}$, $\mathrm{RR}$,
+  $\mathrm{CC}$, $\mathrm{RR\text{-}STAR}$, $\mathrm{NEG\text{-}INF}$,
+  $\mathrm{POS\text{-}INF}$ and $\mathrm{CC\text{-}INF}$,
+  the arithmetic heads, and the axioms of \texttt{number-systems.scm}
+  with the order and infinity primitives are not NBG axioms.  The
+  chapter reads them as a construction inside $M$, recoded so that the
+  inclusions are literal (Section~\ref{sec:meta-numbers}); the
+  construction can be carried out in every model of version-X.
+  \texttt{nn-not-a-list} (\DS{49}) holds under the same reading (Section~\ref{sec:meta-consequences}).  The
+  shelf grows only by an explicit foundational decision, one fact at a
+  time (\DS{15}).\index{primitive shelf}
+\item \emph{Functoids.}  A def-functoid head, a structure accessor and
+  an anonymous record are eliminated: a formula that contains one means
+  its elimination (\DS{7}; Chapter~\ref{ch:meta-functoids}).  The core
+  rule functoid-beta-eq is sound under hypothesis~(S3).  A functoid is
+  not an object: no quantifier instance or witness is one (\DS{33}).  So
+  a functoid adds no class, and no axiom about all classes,
+  \texttt{image-set} among them, is instantiated at one.
+\item \emph{Oracles.}\index{oracle}  The seven oracle rules
+  (Section~\ref{sec:oracles}) come from five decision procedures: the
+  arithmetic evaluator, which records arith-ground, arith-forsome and
+  arith-simplify, and ring-simplify, comm-ring-simplify, ineq and sos.
+  Each accepts a conclusion on the word of a computation, and none is
+  derived from an axiom.  Their correctness is assumed (\DS{5}): link~4
+  of Section~\ref{sec:meta-chain} assumes that each oracle inference is
+  admissible over the core.  The argument after
+  Proposition~\ref{prop:meta-sound} assumes link~4 for a theorem proven
+  with an oracle.
+\item \emph{Asserted supports.}  An asserted support is a member of $T$,
+  true in $M$ by assumption; the bill of each theorem that rests on it
+  names it (hypothesis~(S5), Section~\ref{sec:meta-sound-hyp}).
+\end{itemize}
 
 %% =========================================================
 \section{The hypotheses}\label{sec:meta-sound-hyp}\index{hypotheses (S1)--(S5)}

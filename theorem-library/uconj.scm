@@ -21,6 +21,10 @@
 ;;; Citations at the large Haar terms go through ucj-ci (cite bare, then instantiate) and the CIPS facts of the two
 ;;; spaces are landed before their IS-HILBERT-SPACE facts: hilbert-space-is-cips with both IS-HILBERT-SPACE facts in
 ;;; context loops in GC (CG-PW F3/F7, reproduced here).
+;;;
+;;; MOVED OUT 2026-12-23 by agent E0 (bundle D-0 of Operadores 10.2), cut, proofs unchanged, a marker line at each
+;;; site: unitary-conj-inverse-unitary to theorem-library/unitary-operators.scm (operator-algebras); cl2d-choice-rep
+;;; to theorem-library/cl2d-mult-op.scm (operator-algebras).  The helper defines stay here.
 
 
 ;;; ======================== PART H ========================
@@ -175,11 +179,7 @@
              (dk-rewrite-h! (list '= (list '(IP w) x (list 'u_ (list 'r_ y))) (list '(IP v) (list 'r_ x) (list 'r_ y)))
                             (list 'u_ (list 'r_ y)) y))
            (ucj-close!)))))
-(sp (ucj-st '(v w u_ r_) ucj-UH '(IS-UNITARY-OP w v r_)))
-(dk-peel!) (ucj-base!)
-(ucj-iff-l! (dk-cite! 'is-unitary-op 'w 'v 'r_) (lambda () (dk-conj-close! ucj-a2!)))
-(ucj-ass!)
-(ucj-done! 'unitary-conj-inverse-unitary)
+;;; ---- unitary-conj-inverse-unitary: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
 ;;; (A3) the conjugate is a map of VEC w
 (sp (ucj-st '(v w u_ r_ t_) (append ucj-UH (list ucj-TF)) (list 'IN (ucj-C 't_) '(FUN (VEC w) (VEC w)))))
@@ -883,35 +883,7 @@
         (dk-cite! 'cl2d-w-after-u 'om 'cA 'mu)
         (dk-cite! 'cl2d-u-after-w 'om 'cA 'mu))))
 
-;;; (D1) the CHOICE of a class is a representative of it
-(sp (ucj-st '(om cA mu z) (list '(IS-MEASURE om cA mu) (list 'IN 'z (list 'VEC ucj-D)))
-      (list 'AND (list 'IN '(CHOICE z) ucj-S) (list '= (ucj-dcl '(CHOICE z)) 'z))))
-(dk-peel!) (ucj-dbase!)
-(let* ((ex (dk-cite! 'cl2d-rep 'om 'cA 'mu 'z)) (w0 (dk-skolem! ex)))
-  (dk-cite! 'cl2d-class-unfold 'om 'cA 'mu w0)
-  (dk-have! (list 'IN w0 (list 'PTS ucj-QS))
-    (lambda () (subst (list '= (list 'PTS ucj-QS) (list 'VEC ucj-M))) (subst (list '= (list 'VEC ucj-M) ucj-S)) (ucj-ass!)))
-  (dk-cite! 'class-self ucj-QS w0)
-  (dk-have! '(FORSOME ucjx_ (IN ucjx_ z))
-    (lambda ()
-      (ew w0)
-      (subst (list '= 'z (ucj-dcl w0)))
-      (subst (list '= (ucj-dcl w0) (list 'CLASS ucj-QS w0)))
-      (ucj-ass!)))
-  (dk-cite! 'choice-axiom 'z)
-  (dk-have! (list 'IN 'z (list 'QUOTIENT ucj-QS))
-    (lambda () (subst (list '= (list 'QUOTIENT ucj-QS) (list 'VEC ucj-D))) (ucj-ass!)))
-  (dk-split! (dk-cite! 'class-of-member ucj-QS 'z '(CHOICE z)))
-  (dk-cite! 'cl2d-class-unfold 'om 'cA 'mu '(CHOICE z))
-  (dk-conj-close!
-    (lambda ()
-      (cond ((dk-head-is? (dk-goal) 'IN)
-             (subst (list '= ucj-S (list 'VEC ucj-M)))
-             (subst (list '= (list 'VEC ucj-M) (list 'PTS ucj-QS)))
-             (ucj-ass!))
-            (#t (subst (list '= (ucj-dcl '(CHOICE z)) (list 'CLASS ucj-QS '(CHOICE z)))) (ucj-ass!))))))
-(ucj-ass!)
-(ucj-done! 'cl2d-choice-rep)
+;;; ---- cl2d-choice-rep: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/cl2d-mult-op.scm
 
 ;;; (D2) g o h is in the direct L^2 with g
 (define (ucj-part-rr! prt t)

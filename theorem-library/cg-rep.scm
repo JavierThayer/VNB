@@ -23,6 +23,14 @@
 ;;;
 ;;; Theorem binders: cgr..._ / cgq..._ and the letters of the statements; helper-built binders cgra_,
 ;;; cgrr_, cgrk_, cgri_, cgqd_, cgqb_, cgqy_, cgqs_, cgqx_ (no predicate body uses them).
+;;;
+;;; MOVED OUT 2026-12-23 by agent E0 (bundle D-0 of Operadores 10.2), cut, proofs unchanged, a marker line at each
+;;; site: unitary-ops-unfold, unitary-ops-membership, unitary-op-norm, unitary-op-bounded,
+;;; unitary-adjoint-apply-left, unitary-adjoint-apply-right, unitary-adjoint-left, unitary-adjoint-right,
+;;; bop-id-unitary, unitary-adjoint-unitary, unitary-comp-unitary, unitary-ops-is-set, unitary-ops-intro,
+;;; unitary-map-adjoint-apply-left, unitary-map-adjoint-apply-right, unitary-map-adjoint-left,
+;;; unitary-map-adjoint-right, unitary-ops-subset to theorem-library/unitary-operators.scm (operator-algebras).  The
+;;; helper defines stay here.
 
 
 ;;; ---------------------------------------------------------------------------------------------
@@ -64,52 +72,16 @@
   (dk-split-all! (list (cgr-iff-r! (dk-cite! 'is-unitary-op v w u)))))
 
 ;;; ---- UNITARY-OPS ----
-(sp (cgr-st '(v) '() '(== (UNITARY-OPS v) (SEP cgru_ (BOUNDED-OPS v v) (IS-UNITARY-OP v v cgru_)))))
-(di) (mac 'UNITARY-OPS) (qrfl)
-(cgr-done! 'unitary-ops-unfold)
+;;; ---- unitary-ops-unfold: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
-(sp (cgr-st '(v u_) '() '(IFF (IN u_ (UNITARY-OPS v)) (AND (IN u_ (BOUNDED-OPS v v)) (IS-UNITARY-OP v v u_)))))
-(dk-peel!)
-(let ((u (dk-cite! 'unitary-ops-unfold 'v)))
-  (subst u)
-  (let ((sep (caddr u)))
-    (dk-iff! (lambda (g) (dk-head-is? g 'AND))
-      (lambda () (sep-me (list 'IN 'u_ sep)) (dk-split-all!) (dk-conj-close! dk-ass!))
-      (lambda () (dk-split-all!) (in-sep! dk-ass! (lambda () (ass)))))))
-(cgr-done! 'unitary-ops-membership)
+;;; ---- unitary-ops-membership: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
 ;;; ---- the three conjuncts of IS-UNITARY-OP (unitary-op-linear, unitary-op-ip, unitary-op-onto) and
 ;;; unitary-op-type: MOVED to theorem-library/unitary-op-laws.scm (operator-algebras) by WIRE-1130, 2026-11-30.
 
-;;; ||u x|| = ||x||
-(sp (cgr-st '(v w u_ x_) '((IS-COMPLEX-INNER-PRODUCT-SPACE v) (IS-UNITARY-OP v w u_) (IN x_ (VEC v)))
-      '(= (IP-NORM w (u_ x_)) (IP-NORM v x_))))
-(dk-peel!)
-(dk-cite! 'unitary-op-type 'v 'w 'u_ 'x_)
-(dk-cite! 'cips-ipn-in-rr 'v 'x_)
-(subst (cgr-eqn (dk-cite! 'ip-norm-unfold 'w '(u_ x_))))
-(subst (dk-cite! 'unitary-op-ip 'v 'w 'u_ 'x_ 'x_))
-(dk-cite! 'ip-norm-unfold 'v 'x_)
-(subst (list '= '(sqrt ((IP v) x_ x_)) '(IP-NORM v x_)))
-(cgr-close!)
-(cgr-done! 'unitary-op-norm)
+;;; ---- unitary-op-norm: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
-(sp (cgr-st '(v w u_) '((IS-COMPLEX-INNER-PRODUCT-SPACE v) (IS-COMPLEX-INNER-PRODUCT-SPACE w) (IS-UNITARY-OP v w u_))
-      '(IN u_ (BOUNDED-OPS v w))))
-(dk-peel!)
-(dk-cite! 'unitary-op-linear 'v 'w 'u_)
-(dk-have! '(IN 1 RR) (lambda () (arith)))
-(dk-have! '(<= 0 1) (lambda () (arith)))
-(dk-have! '(FORALL box_ (IMPLIES (IN box_ (VEC v)) (<= (IP-NORM w (u_ box_)) (* 1 (IP-NORM v box_)))))
-  (lambda ()
-    (let ((x (dk-di-var!)))
-      (dk-cite! 'cips-ipn-in-rr 'v x)
-      (subst (dk-cite! 'unitary-op-norm 'v 'w 'u_ x))
-      (dk-cite! 'cips-ipn-in-rr 'v x)
-      (dk-ineq! (list 'IN (list 'IP-NORM 'v x) 'RR)))))
-(dk-cite! 'bop-intro 'v 'w 'u_ 1)
-(cgr-ass!)
-(cgr-done! 'unitary-op-bounded)
+;;; ---- unitary-op-bounded: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
 ;;; ---------------------------------------------------------------------------------------------
 ;;; cgr-p2 -- CG-REP part 2: the adjoint of a unitary is its inverse; U(v) is a group.
@@ -123,26 +95,7 @@
   (dk-iff-fwd! (dk-cite! 'unitary-ops-membership 'v u))
   (dk-cite! 'bop-fun 'v 'v u))
 
-;;; U*(U x) = x
-(sp (cgr-st '(v u_ x_) (append cgr-HV '((IN u_ (UNITARY-OPS v)) (IN x_ (VEC v))))
-      '(= ((OP-ADJOINT v v u_) (u_ x_)) x_)))
-(dk-peel!)
-(dk-cite! 'hilbert-space-is-cips 'v)
-(cgr-uparts! 'u_)
-(dk-cite! 'unitary-op-type 'v 'v 'u_ 'x_)
-(dk-cite! 'op-adjoint-type 'v 'v 'u_ '(u_ x_))
-(dk-have! '(FORALL hrx_ (IMPLIES (IN hrx_ (VEC v)) (= ((IP v) hrx_ ((OP-ADJOINT v v u_) (u_ x_))) ((IP v) hrx_ x_))))
-  (lambda ()
-    (let ((y (dk-di-var!)))
-      (dk-cite! 'unitary-op-type 'v 'v 'u_ y)
-      (let* ((e1 (dk-cite! (quote op-adjoint-ip) (quote v) (quote v) (quote u_) y (quote (u_ x_))))
-            (e2 (dk-cite! 'unitary-op-ip 'v 'v 'u_ y 'x_)))
-        (subst (list '= (caddr e1) (cadr e1)))
-        (subst e2)
-        (cgr-close!)))))
-(dk-cite! 'cips-ip-separates 'v '((OP-ADJOINT v v u_) (u_ x_)) 'x_)
-(cgr-ass!)
-(cgr-done! 'unitary-adjoint-apply-left)
+;;; ---- unitary-adjoint-apply-left: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
 (define (cgr-preimage! u z)              ; z = u(x) for a skolem x; returns (x . the equation)
   (let* ((e (dk-cite! 'unitary-op-onto 'v 'v u z)))
@@ -152,58 +105,15 @@
                          (dk-asms))))
       (if (not q) (begin (cgr-show! "preimage") (error "cgr-preimage!: none for" z)))
       (cons (cadr (cadr q)) q))))
-;;; U(U* z) = z
-(sp (cgr-st '(v u_ z_) (append cgr-HV '((IN u_ (UNITARY-OPS v)) (IN z_ (VEC v))))
-      '(= (u_ ((OP-ADJOINT v v u_) z_)) z_)))
-(dk-peel!)
-(dk-cite! 'hilbert-space-is-cips 'v)
-(cgr-uparts! 'u_)
-(let* ((r (cgr-preimage! 'u_ 'z_)) (x (car r)) (eq (cdr r)))
-  (dk-cite! 'unitary-op-type 'v 'v 'u_ x)
-  (subst (list '= 'z_ (cadr eq)))
-  (subst (dk-cite! 'unitary-adjoint-apply-left 'v 'u_ x))
-  (cgr-close!))
-(cgr-done! 'unitary-adjoint-apply-right)
+;;; ---- unitary-adjoint-apply-right: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
 ;;; U* U = 1 and U U* = 1
 (define (cgr-comp-ext! lhs rhs pt!)
   (dk-cite! 'bop-fun 'v 'v lhs) (dk-cite! 'bop-fun 'v 'v rhs)
   (dk-fun-ext! lhs rhs '(VEC v) '(VEC v) #f #f pt!))
-(sp (cgr-st '(v u_) (append cgr-HV '((IN u_ (UNITARY-OPS v))))
-      '(= (BOP-COMP v (OP-ADJOINT v v u_) u_) (BOP-ID v))))
-(dk-peel!)
-(dk-cite! 'hilbert-space-is-cips 'v)
-(cgr-uparts! 'u_)
-(dk-cite! 'op-adjoint-bounded 'v 'v 'u_)
-(dk-cite! 'op-adjoint-fun 'v 'v 'u_)
-(dk-cite! 'bop-comp-bounded 'v '(OP-ADJOINT v v u_) 'u_)
-(dk-cite! 'bop-id-bounded 'v)
-(cgr-comp-ext! '(BOP-COMP v (OP-ADJOINT v v u_) u_) '(BOP-ID v)
-  (lambda (x)
-    (subst (dk-cite! 'bop-comp-apply 'v '(OP-ADJOINT v v u_) 'u_ x))
-    (subst (dk-cite! 'bop-id-apply 'v x))
-    (subst (dk-cite! 'unitary-adjoint-apply-left 'v 'u_ x))
-    (cgr-close!)))
-(cgr-ass!)
-(cgr-done! 'unitary-adjoint-left)
+;;; ---- unitary-adjoint-left: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
-(sp (cgr-st '(v u_) (append cgr-HV '((IN u_ (UNITARY-OPS v))))
-      '(= (BOP-COMP v u_ (OP-ADJOINT v v u_)) (BOP-ID v))))
-(dk-peel!)
-(dk-cite! 'hilbert-space-is-cips 'v)
-(cgr-uparts! 'u_)
-(dk-cite! 'op-adjoint-bounded 'v 'v 'u_)
-(dk-cite! 'op-adjoint-fun 'v 'v 'u_)
-(dk-cite! 'bop-comp-bounded 'v 'u_ '(OP-ADJOINT v v u_))
-(dk-cite! 'bop-id-bounded 'v)
-(cgr-comp-ext! '(BOP-COMP v u_ (OP-ADJOINT v v u_)) '(BOP-ID v)
-  (lambda (x)
-    (subst (dk-cite! 'bop-comp-apply 'v 'u_ '(OP-ADJOINT v v u_) x))
-    (subst (dk-cite! 'bop-id-apply 'v x))
-    (subst (dk-cite! 'unitary-adjoint-apply-right 'v 'u_ x))
-    (cgr-close!)))
-(cgr-ass!)
-(cgr-done! 'unitary-adjoint-right)
+;;; ---- unitary-adjoint-right: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
 ;;; the identity, the adjoint and composites of unitaries are unitary
 ;;; prove (IN T (UNITARY-OPS v)) with T bounded in context: ON-IP runs on the peeled inner-product
@@ -224,75 +134,14 @@
   (dk-iff-bwd! (dk-cite! 'unitary-ops-membership 'v t))
   (cgr-ass!))
 
-(sp (cgr-st '(v) '((IS-COMPLEX-INNER-PRODUCT-SPACE v)) '(IN (BOP-ID v) (UNITARY-OPS v))))
-(dk-peel!)
-(dk-cite! 'bop-id-bounded 'v)
-(cgr-unitary-close! '(BOP-ID v)
-  (lambda (x y) (subst (dk-cite! 'bop-id-apply 'v x)) (subst (dk-cite! 'bop-id-apply 'v y)) (cgr-close!))
-  (lambda (z) (ew z)
-    (dk-conj-close! (lambda () (if (dk-asm? (dk-goal)) (ass)
-                                   (begin (subst (dk-cite! 'bop-id-apply 'v z)) (cgr-close!)))))))
-(cgr-done! 'bop-id-unitary)
+;;; ---- bop-id-unitary: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
-(sp (cgr-st '(v u_) (append cgr-HV '((IN u_ (UNITARY-OPS v)))) '(IN (OP-ADJOINT v v u_) (UNITARY-OPS v))))
-(dk-peel!)
-(dk-cite! 'hilbert-space-is-cips 'v)
-(cgr-uparts! 'u_)
-(dk-cite! 'op-adjoint-bounded 'v 'v 'u_)
-(dk-cite! 'op-adjoint-fun 'v 'v 'u_)
-(cgr-unitary-close! '(OP-ADJOINT v v u_)
-  (lambda (x y)
-    (dk-cite! 'op-adjoint-type 'v 'v 'u_ x)
-    (dk-cite! 'op-adjoint-type 'v 'v 'u_ y)
-    (let* ((e1 (dk-cite! 'op-adjoint-ip 'v 'v 'u_ (list '(OP-ADJOINT v v u_) x) y)))
-      (subst (list '= (caddr e1) (cadr e1)))
-      (subst (dk-cite! 'unitary-adjoint-apply-right 'v 'u_ x))
-      (cgr-close!)))
-  (lambda (z)
-    (dk-cite! 'unitary-op-type 'v 'v 'u_ z)
-    (ew (list 'u_ z))
-    (dk-conj-close! (lambda () (if (dk-asm? (dk-goal)) (ass)
-                                   (begin (subst (dk-cite! 'unitary-adjoint-apply-left 'v 'u_ z))
-                                          (cgr-close!)))))))
-(cgr-done! 'unitary-adjoint-unitary)
+;;; ---- unitary-adjoint-unitary: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
-(sp (cgr-st '(v s_ t_) '((IS-COMPLEX-INNER-PRODUCT-SPACE v) (IN s_ (UNITARY-OPS v)) (IN t_ (UNITARY-OPS v)))
-      '(IN (BOP-COMP v s_ t_) (UNITARY-OPS v))))
-(dk-peel!)
-(cgr-uparts! 's_)
-(cgr-uparts! 't_)
-(dk-cite! 'bop-comp-bounded 'v 's_ 't_)
-(dk-cite! 'bop-fun 'v 'v '(BOP-COMP v s_ t_))
-(cgr-unitary-close! '(BOP-COMP v s_ t_)
-  (lambda (x y)
-    (subst (dk-cite! 'bop-comp-apply 'v 's_ 't_ x))
-    (subst (dk-cite! 'bop-comp-apply 'v 's_ 't_ y))
-    (dk-cite! 'unitary-op-type 'v 'v 't_ x)
-    (dk-cite! 'unitary-op-type 'v 'v 't_ y)
-    (subst (dk-cite! 'unitary-op-ip 'v 'v 's_ (list 't_ x) (list 't_ y)))
-    (subst (dk-cite! 'unitary-op-ip 'v 'v 't_ x y))
-    (cgr-close!))
-  (lambda (z)
-    (let* ((r1 (cgr-preimage! 's_ z)) (y (car r1)) (q1 (cdr r1))
-           (r2 (cgr-preimage! 't_ y)) (x (car r2)) (q2 (cdr r2)))
-      (ew x)
-      (dk-conj-close! (lambda () (if (dk-asm? (dk-goal)) (ass)
-                                     (begin (subst (dk-cite! 'bop-comp-apply 'v 's_ 't_ x))
-                                            (subst q2) (subst q1) (cgr-close!))))))))
-(cgr-done! 'unitary-comp-unitary)
+;;; ---- unitary-comp-unitary: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
 ;;; ---- U(v) ----
-(sp (cgr-st '(v) cgr-HV '(IN (UNITARY-OPS v) SET)))
-(dk-peel!)
-(dk-cite! 'hilbert-space-is-cips 'v)
-(dk-cite! 'bounded-ops-is-set 'v 'v)
-(dk-have! '(SUBSET (UNITARY-OPS v) (BOUNDED-OPS v v))
-  (lambda () (mac 'subset-def) (dk-peel!)
-    (let ((u (cadr (dk-goal))))
-      (dk-iff-fwd! (dk-cite! 'unitary-ops-membership 'v u)) (cgr-close!))))
-(dk-cite! 'subclass-of-set-is-set '(UNITARY-OPS v) '(BOUNDED-OPS v v))
-(cgr-close!)
-(cgr-done! 'unitary-ops-is-set)
+;;; ---- unitary-ops-is-set: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
 (define cgr-uo '(UNITARY-OPS v))
 (sp (cgr-st '(v) cgr-HV (list 'IN '(UG-OPR v) (list 'FUN (list 'CARTESIAN cgr-uo cgr-uo) cgr-uo))))
@@ -741,19 +590,7 @@
 (cgr-done! 'cont-dominated-2)
 
 ;;; ---- the unitary constructor ----
-(sp (cgr-st '(v t_) (list '(IS-COMPLEX-INNER-PRODUCT-SPACE v) '(IN t_ (BOUNDED-OPS v v))
-                          (forall-guarded '(cgrx_ cgry_) '((IN cgrx_ (VEC v)) (IN cgry_ (VEC v)))
-                            '(= ((IP v) (t_ cgrx_) (t_ cgry_)) ((IP v) cgrx_ cgry_)))
-                          (forall-guarded '(cgrz_) '((IN cgrz_ (VEC v)))
-                            '(FORSOME cgrx_ (AND (IN cgrx_ (VEC v)) (= (t_ cgrx_) cgrz_)))))
-      '(IN t_ (UNITARY-OPS v))))
-(dk-peel!)
-(define cgr-iph (cgr-find-asm (lambda (f) (and (dk-head-is? f 'FORALL) (dk-contains? f 'IP))) "ip"))
-(define cgr-onh (cgr-find-asm (lambda (f) (and (dk-head-is? f 'FORALL) (dk-contains? f 'FORSOME))) "onto"))
-(cgr-unitary-close! 't_
-  (lambda (x y) (dk-apply! cgr-iph x y) (cgr-ass!))
-  (lambda (z) (dk-apply! cgr-onh z) (cgr-ass!)))
-(cgr-done! 'unitary-ops-intro)
+;;; ---- unitary-ops-intro: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
 ;;; ---- UREP-INVARIANT ----
 (define (cgr-base!)                       ; IS-UREP(g, v, p) in context: metric group, Hilbert, CIPS
@@ -1402,70 +1239,13 @@
   (dk-cite! 'op-adjoint-bounded 'v 'w 'u_)
   (dk-cite! 'op-adjoint-fun 'v 'w 'u_))
 
-;;; U*(U x) = x
-(sp (cgr-st '(v w u_ x_) (append cgr-VW '((IN x_ (VEC v)))) (list '= (list cgr-UA '(u_ x_)) 'x_)))
-(dk-peel!)
-(cgr-vw-base!)
-(dk-cite! 'unitary-op-type 'v 'w 'u_ 'x_)
-(dk-cite! 'op-adjoint-type 'v 'w 'u_ '(u_ x_))
-(dk-have! (list 'FORALL 'hrx_ (list 'IMPLIES '(IN hrx_ (VEC v)) (list '= (list '(IP v) 'hrx_ (list cgr-UA '(u_ x_))) '((IP v) hrx_ x_))))
-  (lambda ()
-    (let ((y (dk-di-var!)))
-      (dk-cite! 'unitary-op-type 'v 'w 'u_ y)
-      (let* ((e1 (dk-cite! 'op-adjoint-ip 'v 'w 'u_ y '(u_ x_)))
-             (e2 (dk-cite! 'unitary-op-ip 'v 'w 'u_ y 'x_)))
-        (subst (list '= (caddr e1) (cadr e1)))
-        (subst e2)
-        (cgr-close!)))))
-(dk-cite! 'cips-ip-separates 'v (list cgr-UA '(u_ x_)) 'x_)
-(cgr-ass!)
-(cgr-done! 'unitary-map-adjoint-apply-left)
+;;; ---- unitary-map-adjoint-apply-left: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
-;;; U(U* z) = z
-(sp (cgr-st '(v w u_ z_) (append cgr-VW '((IN z_ (VEC w)))) (list '= (list 'u_ (list cgr-UA 'z_)) 'z_)))
-(dk-peel!)
-(cgr-vw-base!)
-(let* ((e (dk-cite! 'unitary-op-onto 'v 'w 'u_ 'z_)))
-  (dk-skolem! e #t)
-  (let* ((q (find-first (lambda (f) (and (dk-head-is? f '=) (equal? (caddr f) 'z_) (pair? (cadr f))
-                                         (eq? (car (cadr f)) 'u_) (symbol? (cadr (cadr f)))))
-                        (dk-asms)))
-         (x (cadr (cadr q))))
-    (dk-cite! 'unitary-op-type 'v 'w 'u_ x)
-    (subst (list '= 'z_ (cadr q)))
-    (subst (dk-cite! 'unitary-map-adjoint-apply-left 'v 'w 'u_ x))
-    (cgr-close!)))
-(cgr-done! 'unitary-map-adjoint-apply-right)
+;;; ---- unitary-map-adjoint-apply-right: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
-(sp (cgr-st '(v w u_) cgr-VW (list '= (list 'BOP-COMP 'v cgr-UA 'u_) '(BOP-ID v))))
-(dk-peel!)
-(cgr-vw-base!)
-(dk-cite! 'bop-comp-bounded-gen 'v 'w 'v cgr-UA 'u_)
-(dk-cite! 'bop-fun 'v 'v (list 'BOP-COMP 'v cgr-UA 'u_))
-(dk-cite! 'bop-id-bounded 'v) (dk-cite! 'bop-fun 'v 'v '(BOP-ID v))
-(dk-fun-ext! (list 'BOP-COMP 'v cgr-UA 'u_) '(BOP-ID v) '(VEC v) '(VEC v) #f #f
-  (lambda (x)
-    (subst (dk-cite! 'bop-comp-apply-gen 'v 'w 'v cgr-UA 'u_ x))
-    (subst (dk-cite! 'bop-id-apply 'v x))
-    (subst (dk-cite! 'unitary-map-adjoint-apply-left 'v 'w 'u_ x))
-    (cgr-close!)))
-(cgr-ass!)
-(cgr-done! 'unitary-map-adjoint-left)
+;;; ---- unitary-map-adjoint-left: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
-(sp (cgr-st '(v w u_) cgr-VW (list '= (list 'BOP-COMP 'w 'u_ cgr-UA) '(BOP-ID w))))
-(dk-peel!)
-(cgr-vw-base!)
-(dk-cite! 'bop-comp-bounded-gen 'w 'v 'w 'u_ cgr-UA)
-(dk-cite! 'bop-fun 'w 'w (list 'BOP-COMP 'w 'u_ cgr-UA))
-(dk-cite! 'bop-id-bounded 'w) (dk-cite! 'bop-fun 'w 'w '(BOP-ID w))
-(dk-fun-ext! (list 'BOP-COMP 'w 'u_ cgr-UA) '(BOP-ID w) '(VEC w) '(VEC w) #f #f
-  (lambda (z)
-    (subst (dk-cite! 'bop-comp-apply-gen 'w 'v 'w 'u_ cgr-UA z))
-    (subst (dk-cite! 'bop-id-apply 'w z))
-    (subst (dk-cite! 'unitary-map-adjoint-apply-right 'v 'w 'u_ z))
-    (cgr-close!)))
-(cgr-ass!)
-(cgr-done! 'unitary-map-adjoint-right)
+;;; ---- unitary-map-adjoint-right: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
 ;;; unitarily equivalent representations are equivalent
 (sp (cgr-st '(g v p w q) '((IS-UREP-UNITARILY-EQUIVALENT g v p w q)) '(IS-UREP-EQUIVALENT g v p w q)))
@@ -2245,15 +2025,7 @@
 ;;; ---------------------------------------------------------------------------------------------
 ;;; cgr-p13 -- CG-REP part 13: a representation is continuous into the strong operator topology.
 
-(sp (cgr-st '(v) cgr-HV '(SUBSET (UNITARY-OPS v) (BOUNDED-OPS v v))))
-(dk-peel!)
-(dk-cite! 'hilbert-space-is-cips 'v)
-(dk-cite! 'bounded-ops-is-set 'v 'v)
-(dk-cite! 'unitary-ops-is-set 'v)
-(mac 'subset-def) (dk-peel!)
-(let ((u (cadr (dk-goal))))
-  (dk-iff-fwd! (dk-cite! 'unitary-ops-membership 'v u)) (cgr-close!))
-(cgr-done! 'unitary-ops-subset)
+;;; ---- unitary-ops-subset: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
 (define cgr-BH '(BH-MODULE v))
 (define cgr-PF '(SOT-PF v))

@@ -67,8 +67,10 @@ never proof.
 \subsection{Version-X}\label{sec:meta-version-x-def}
 
 Every claim is relative to a fixed class theory, called
-\emph{version-X}\index{version-X}: NBG, with the axiom of foundation, and with global\index{NBG}
-choice (\DS{3}).  Section~\ref{sec:meta-version-x} compares version-X
+\emph{version-X}\index{version-X}: NBG without the axiom of foundation, with a\index{NBG}
+well-ordering $W$ of all sets in which every non-empty class has a first
+element (\DS{3}).  VNB assumes neither foundation nor its
+negation.\index{foundation, axiom of}  Section~\ref{sec:meta-version-x} compares version-X
 with the other theories it could have been.
 
 A VNB term may fail to have a value; such a term \emph{denotes
@@ -76,7 +78,7 @@ nothing}\index{denote}.  For instance, $\mathrm{recip}(0)$ denotes nothing.  An 
 with an argument that denotes nothing is false, so $t=t$ says exactly
 that $t$ denotes.
 
-Global choice is needed because \texttt{choice-axiom} gives\index{global choice}
+The well-ordering $W$ is needed because \texttt{choice-axiom} gives\index{global choice}
 $\mathrm{CHOICE}(A) \in A$ for every \emph{inhabited}\index{inhabited class} (non-empty)
 class $A$.  $\mathrm{CHOICE}(A)$ denotes exactly when $A$ is inhabited
 (\DS{52}).
@@ -112,10 +114,14 @@ $\Gamma$, never from the shape of the term.
 
 What VNB calls a class is read as a class of version-X (\DS{4}).
 
-NBG with global choice proves exactly the statements about sets that
-ZFC proves: it is a conservative extension of ZFC (Felgner~\cite{Felgner1971}).  And\index{NBG!conservative over ZFC}
-ZFC is consistent exactly when ZF is (G\"odel~\cite{Godel1940}).  So
-version-X is consistent exactly when ZF is.  This is the sense in which
+Version-X is part of NBG with foundation and global choice, which
+proves the well-ordering $W$ from the levels $V_\alpha$.  That theory
+proves exactly the statements about sets that ZFC proves: it is a
+conservative extension of ZFC (Felgner~\cite{Felgner1971}).  And\index{NBG!conservative over ZFC}
+ZFC is consistent exactly when ZF is (G\"odel~\cite{Godel1940}).
+Conversely, the well-founded sets of a model of version-X form a model
+of ZF.  So version-X is consistent exactly when ZF is, and every
+statement about sets that it proves is a theorem of ZFC.  This is the sense in which
 the claim makes VNB as safe as ordinary set theory: under the
 assumptions listed below, a derivation of \textsc{falsity} in VNB would
 give a contradiction in ZF.
@@ -230,8 +236,8 @@ in a given model; it is about what the kernel proves.
 ``True in every model of version-X'' has a precise sense in this part.
 A model $M$ of version-X interprets the language of NBG.  VNB's terms
 and formulas are read in $M$ by the reading of\index{reading}
-Chapter~\ref{ch:meta-soundness}, which fixes some further data: a
-well-ordering $W$ of the universe (the value of $\mathrm{CHOICE}$), a
+Chapter~\ref{ch:meta-soundness}, which fixes some further data: one of
+the well-orderings $W$ that version-X provides (the value of $\mathrm{CHOICE}$), a
 recoding of the number systems, and a value for each constructor at the
 arguments its axioms leave open.  ``True in $M$'' means true in $M$
 expanded by such data; ``true in every model'' means true in every
@@ -346,12 +352,14 @@ part (3) and checks 6 of the 56 rules, with the two lemmas of group E.
 Chapter~\ref{ch:meta-soundness} is the argument.
 
 The setting is that of Section~\ref{sec:meta-reading}.  $M$ is a model
-of version-X, that is, of NBG with foundation and global choice
-(\DS{3}).  The objects of $M$ are its classes; a \emph{set}\index{set} is a class
+of version-X, that is, of NBG without foundation and with the
+well-ordering $W$ (\DS{3}).  The objects of $M$ are its classes; a \emph{set}\index{set} is a class
 that is a member of some class, and a \emph{proper class}\index{proper class} is a class
 that is not a set.  Variables range over all classes of $M$.  A term
 denotes a class or denotes nothing; an atom with an argument that
-denotes nothing is false.  Ordinals are von Neumann's: $0=\emptyset$,
+denotes nothing is false.  Ordinals are von Neumann's: an ordinal is a
+transitive set that membership well-orders strictly.  Each ordinal is
+the set of the smaller ones, so $0=\emptyset$,
 $1=\{0\}$, $2=\{0,1\}$, and the successor of $\alpha$ is
 $\alpha\cup\{\alpha\}$.  The \emph{Kuratowski pair}\index{Kuratowski pair} of $a$ and $b$ is
 $(a,b)=\{\{a\},\{a,b\}\}$.  $W$ is a fixed well-ordering of the
@@ -515,20 +523,23 @@ that denotes nothing.
 \item The lists over a set $A$ form a set: they are coded by finite
   sequences from $A$ (\texttt{tuples-sethood}).\\
   \emph{Check} the argument.
-\item \texttt{length-cons}, \texttt{nth-cons-1} and
-  \texttt{makeset-cons} carry the guards $x\in\mathrm{SET}$ and
-  $L\in\mathrm{TUPLES}(\mathrm{SET})$, that is, $L$ is a list.  Under
-  them $\mathrm{CONS}(x,L)$ is a list of length $\mathrm{LENGTH}(L)+1$
-  with first entry $x$.\\
-  \emph{Check} that both sides of each equation denote
-  and agree.  \texttt{nth-cons-succ} has no guard on $L$: check that its
-  antecedent $i\leq\mathrm{LENGTH}(L)$ is false when $L$ is not a list.
+\item \texttt{tuple-tabulation} and \texttt{tuple-equality}, the two
+  list axioms.  Under the reading a list of length $n$ with entries
+  $f(1),\ldots,f(n)$ is the Kuratowski pair $(n,s)$ with
+  $s=\{(i,f(i)) : 1\leq i\leq n\}$.\\
+  \emph{Check} that $s$ is a set when the $f(i)$ are sets, also when
+  they lie in a proper class $A$; and that two lists with the same length
+  and the same entries have the same $s$.  The laws of
+  \texttt{cons} (\texttt{length-cons}, \texttt{nth-cons-1},
+  \texttt{nth-cons-succ}, \texttt{makeset-cons}) are theorems and need
+  no check here.
 \item \texttt{nn-not-a-list}: no natural number is a list.  The\index{nn-not-a-list@\texttt{nn-not-a-list}}
   argument: every list is $\{\{n\},\{n,s\}\}$, which is non-empty and has
   no empty member; $0$ is empty; every natural $n\geq1$ has $0$ as a
   member.  The same argument shows that no ordinal is a list.\\\index{ordinal!is not a list}
   \emph{Check} that each member of $\{\{n\},\{n,s\}\}$ is non-empty, and
-  that $\emptyset\in\alpha$ for every ordinal $\alpha\geq1$.
+  that $\emptyset\in\alpha$ for every ordinal $\alpha\geq1$.  (The least
+  member of a non-empty ordinal in the membership order is $\emptyset$.)
 \item \texttt{partial-fun-binary-sethood}: the union over the subsets
   $b$ of $A$ of the sets $\mathrm{FUN}(b,C)$.\\
   \emph{Check} that it is a set when

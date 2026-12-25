@@ -5401,10 +5401,26 @@
 ;;;                            filtered.  A hint matching nothing falls back to
 ;;;                            the unfiltered answer, after saying so.
 ;;; A non-string argument is still the fingerprint depth, as before.
+;;;
+;;; THE FRESH NAMES ARE LEFT AS THEY WERE.  The probes run real tactics on scratch
+;;; copies of the focus (`vnb--scratch-state': a new deduction graph each), and every
+;;; variable a tactic mints there advances `*fresh-counter*' and conses onto
+;;; `*fresh-log*' (expressions.scm), up to 152 names a call on ten library goals; the
+;;; names minted after a what-now then differed from those a replay of the same steps
+;;; mints.  Both are bound around the whole run by `fluid-let', the way the probes bind
+;;; *ps* and *replaying?*, so they come back on a normal return and on an escape (an
+;;; error, the command budget, a continuation).  Rolling the counter back is safe here
+;;; because no name minted inside survives the run: the scratch graphs are dropped, and
+;;; what-now writes nothing into the live proof.  On those ten goals its printed text named
+;;; such a variable once, where the forward lane previews a landing whose bound variable
+;;; was renamed to avoid capture (`forall([x_N], ...)'): bound there, it refers to nothing
+;;; outside, and two runs on one state now print the same text.  (The replays of
+;;; proof-tex, harvest and scout bind the counter the same way.)  Suite: the SNAPFIX checks.
 (define (what-now . args)
   (let ((hint  (what-now--args-hint args))
         (depth (what-now--args-depth args)))
-    (fluid-let ((*what-now-hint* hint) (*what-now-hint-hits* 0))
+    (fluid-let ((*fresh-counter* *fresh-counter*) (*fresh-log* *fresh-log*)
+                (*what-now-hint* hint) (*what-now-hint-hits* 0))
       (let ((moves (what-now--run depth)))
         (if (and hint (= *what-now-hint-hits* 0) (null? (what-now-moves moves)))
             (begin

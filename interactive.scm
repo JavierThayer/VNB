@@ -6079,6 +6079,7 @@
                   "); no `sp' ran since.  The statement of `" (symbol->string name)
                   "' was never started -- a form closed one paren short swallowed its sp?")))
       (refuse-circular-proof! *ps* name)        ; proof-debt.scm: before NAME is installed
+      (refuse-stale-citations! *ps* name)       ; proof-debt.scm (2026-12-24): every cited name still states what was used
       (cmd-qed *ps* name)
       (nbg-induction-census-name! name)         ; W1B: name this proof's NBG census records
       (save-proof name)

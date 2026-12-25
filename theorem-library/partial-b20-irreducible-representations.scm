@@ -322,7 +322,7 @@
 (define pbc-bb (pbc-cp pbc-b pbc-b)) (define pbc-dd (pbc-cp 'd 'd))
 (dk-split-all! (list (dk-cite! 'abs-op-spec 'v 'd)))
 (dk-cite! 'self-adjoint-op-adjoint 'v 'd)
-(define pbc-e (dk-rewrite-h! (list '= pbc-bb (pbc-cp '(OP-ADJOINT v v d) 'd)) '(OP-ADJOINT v v d) 'd))     ; |d| |d| = d d
+(define pbc-dd-eq (dk-rewrite-h! (list '= pbc-bb (pbc-cp '(OP-ADJOINT v v d) 'd)) '(OP-ADJOINT v v d) 'd))     ; |d| |d| = d d
 (pbc-cite-posop! pbc-b)
 (define (pbc-dval! z) (pbc-sv! 'd (pbc-sv! 'd z)) (dk-cite! 'bop-comp-apply 'v 'd 'd z))
 (dk-have! (pbc-com pbc-dd)
@@ -331,11 +331,11 @@
       (subst (pbc-dval! pz)) (subst (pbc-dval! z))
       (subst (gmf-hyp-at! (pbc-com 'd) x z)) (subst (gmf-hyp-at! (pbc-com 'd) x dz))
       (pbc-ev 'v 'p x ddz) (gmf-close!))))
-(dk-have! (pbc-com pbc-bb) (lambda () (subst pbc-e) (gmf-close!)))
+(dk-have! (pbc-com pbc-bb) (lambda () (subst pbc-dd-eq) (gmf-close!)))
 (dk-cite! 'commutes-of-square-commutes 'a 'v 'p pbc-b)
 ;; |d| d = d |d|
 (dk-cite! 'bop-comp-assoc 'v 'd 'd 'd) (dk-cite! 'bop-comp-bounded 'v 'd 'd) (dk-cite! 'bop-comp-bounded 'v pbc-dd 'd) (dk-cite! 'bop-comp-bounded 'v pbc-b 'd)
-(dk-have! (list '= (pbc-cp pbc-bb 'd) (pbc-cp 'd pbc-bb)) (lambda () (subst pbc-e) (gmf-close!)))
+(dk-have! (list '= (pbc-cp pbc-bb 'd) (pbc-cp 'd pbc-bb)) (lambda () (subst pbc-dd-eq) (gmf-close!)))
 (dk-have! (list '= (pbc-cp pbc-bb '(OP-ADJOINT v v d)) (pbc-cp '(OP-ADJOINT v v d) pbc-bb)) (lambda () (subst '(= (OP-ADJOINT v v d) d)) (gmf-close!)))
 (define pbc-ntu (dk-have! pbc-nt (lambda () (ew 'u) (dk-conj-close! gmf-close!))))
 (define pbc-bd (dk-cite! 'op-sqrt-commutes 'v pbc-b 'd))
@@ -374,7 +374,7 @@
                 (lambda ()
                   (subst (pbc-combv! pbc-b 1 'd w))
                   (for-each (lambda (t) (subst (dk-cite! 'bop-add 'v 'v t pbc-bu md)) (subst (dk-cite! 'bop-act 'v 'v t -1 pbc-du))) (list pbc-b 'd))
-                  (subst (pbc-rev bbu)) (subst pbc-e) (subst ddu) (subst (pbc-rev bdu)) (subst pbc-bd) (subst dbu)
+                  (subst (pbc-rev bbu)) (subst pbc-dd-eq) (subst ddu) (subst (pbc-rev bdu)) (subst pbc-bd) (subst dbu)
                   (dk-alg-norm! 'kal-cips 'v)))
               (gmf-hyp-at! pbc-kin w)
               (pbc-vn! (list '= (list '(VADD v) w pbc-du) pbc-bu))

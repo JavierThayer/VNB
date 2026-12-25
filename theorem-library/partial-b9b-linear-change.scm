@@ -13,6 +13,10 @@
 ;;;                               every U_M is unitary, U_(M N) = U_M U_N and U_I = I.
 ;;;
 ;;; Helpers: the pb6- kit, a copy of the sb5- kit of sob2b-sobolev.scm (file-local).
+;;;
+;;; MOVED OUT 2026-12-23 by agent E0 (bundle D-0 of Operadores 10.2), cut, proofs unchanged, a marker line at each
+;;; site: unitary-op-of-ip-onto to theorem-library/unitary-operators.scm (operator-algebras).  The helper defines
+;;; stay here.
 
 (define (pb6-done?) (sequent-node-grounded? (proof-state-focus *ps*)))
 (define (pb6-open?) (and (pair? (dk-open-leaves)) (not (pb6-done?))))
@@ -352,42 +356,7 @@
         (left (car y)))))
   (pb6-cite! 'cips-ip-separates 'w a b)
   (ass))
-(sp (pb6-stmt '(v w u) (list '(IS-COMPLEX-INNER-PRODUCT-SPACE v) '(IS-COMPLEX-INNER-PRODUCT-SPACE w) '(IN u (FUN (VEC v) (VEC w))) pb7-iph pb7-onh)
-  '(IS-UNITARY-OP v w u)))
-(dk-peel!)
-(pb6-have! '(FORALL box_ (IMPLIES (IN box_ (VEC v)) (FORALL boy_ (IMPLIES (IN boy_ (VEC v))
-              (= (u ((VADD v) box_ boy_)) ((VADD w) (u box_) (u boy_)))))))
-  (lambda ()
-    (dk-peel!)
-    (let* ((zs (cdr (cadr (cadr (dk-goal))))) (a (car zs)) (b (cadr zs)) (ab (list '(VADD v) a b)))
-      (pb6-cite! 'cips-vadd-type 'v a b) (for-each pb7-u! (list a b ab)) (pb6-cite! 'cips-vadd-type 'w (list 'u a) (list 'u b))
-      (pb7-sep! (list 'u ab) (list '(VADD w) (list 'u a) (list 'u b))
-        (lambda (y)
-          (subst (pb7-iph! y ab))
-          (subst (pb6-cite! 'cips-ip-add-right 'w (list 'u y) (list 'u a) (list 'u b)))
-          (subst (pb7-iph! y a)) (subst (pb7-iph! y b))
-          (subst (pb6-cite! 'cips-ip-add-right 'v y a b))
-          (pb6-cite! 'cips-ip-type 'v y a) (pb6-cite! 'cips-ip-type 'v y b)
-          (crs))))))
-(pb6-have! '(FORALL boc_ (IMPLIES (IN boc_ CC) (FORALL box_ (IMPLIES (IN box_ (VEC v))
-              (= (u ((ACT v) boc_ box_)) ((ACT w) boc_ (u box_)))))))
-  (lambda ()
-    (dk-peel!)
-    (let* ((zs (cdr (cadr (cadr (dk-goal))))) (a (car zs)) (b (cadr zs)) (ab (list '(ACT v) a b)))
-      (pb6-cite! 'cips-act-type 'v a b) (for-each pb7-u! (list b ab)) (pb6-cite! 'cips-act-type 'w a (list 'u b))
-      (pb6-c! (list 'conjugate a))
-      (pb7-sep! (list 'u ab) (list '(ACT w) a (list 'u b))
-        (lambda (y)
-          (subst (pb7-iph! y ab))
-          (subst (pb6-cite! 'cips-ip-conj-homog-right 'w a (list 'u y) (list 'u b)))
-          (subst (pb7-iph! y b))
-          (subst (pb6-cite! 'cips-ip-conj-homog-right 'v a y b))
-          (pb6-cite! 'cips-ip-type 'v y b)
-          (crs))))))
-(pb6-have! '(IS-LINEAR-OP v w u) (lambda () (mac 'is-linear-op) (dk-conj-close! pb6-close!)))
-(mac 'is-unitary-op)
-(dk-conj-close! pb6-close!)
-(pb6-qed! 'unitary-op-of-ip-onto)
+;;; ---- unitary-op-of-ip-onto: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
 (define pb7-opr (pb7-op 'c 'tm))
 (define (pb7-rep! z)                    ; z in VEC H: the g in L2 with z = [g], and U z = [c (g o T)]

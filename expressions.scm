@@ -266,10 +266,11 @@
 
 (define (free-vars expr)
   (cond
-    ((symbol? expr) (list expr))
-    ((number? expr) '())
+    ;; TRUTH and FALSITY are no variables (2026-12-19: the clauses below the symbol case were dead)
     ((eq? expr 'TRUTH)   '())
     ((eq? expr 'FALSITY) '())
+    ((symbol? expr) (list expr))
+    ((number? expr) '())
     ((functoid? expr)
      ;; Free in domains (outer scope) + free in body minus bound vars
      (let* ((bindings (functoid-bindings expr))
@@ -320,6 +321,13 @@
        ;; (primitive-inferences.scm) -- six sites, all of shape (HEAD var body).
        ((FORALL FORSOME IOTA COMP)
         (remove (cadr expr) (free-vars (caddr expr))))
+       ;; (SPLICE binop elt-var rest-var template), the macete engine's variadic template (macetes.scm):
+       ;; ELT-VAR is bound in TEMPLATE, REST-VAR is free, BINOP is a connective (2026-12-19).
+       ((SPLICE)
+        (if (and (list? expr) (= (length expr) 5) (symbol? (caddr expr)))
+            (union-vars (free-vars (cadddr expr))
+                        (remove (caddr expr) (free-vars (list-ref expr 4))))
+            (fold-vars (map free-vars (cdr expr)))))
        ((SEP)
         (union-vars (free-vars (caddr expr))
                     (remove (cadr expr) (free-vars (cadddr expr)))))
@@ -624,6 +632,17 @@
                  (not (and own (alpha-equiv? (cdr own) f)))))
         (error (string-append "`" (write-to-string s) "' is the name of an installed theorem and cannot become a constant."
                               "  Choose another name for the constant.")))))
+
+;;; THE CLOSURE RULE (the user, 2026-12-17; 2026-12-19: at the installing doors only).  The symbols free
+;;; in FORMULA that are no constant: a constant is TRUTH, FALSITY, a name with a checked definition, or
+;;; a constant of a kind other than `installed-constant' (registered, class name, reserved).  A symbol
+;;; that is a constant only because an earlier installed statement had it free counts as free.
+(define (closure-constant? s)
+  (or (memq s '(TRUTH FALSITY))
+      (and (hash-table-ref/default *checked-definitions* s #f) #t)
+      (let ((k (constant-symbol? s))) (and k (not (eq? k 'installed-constant))))))
+(define (closure-free-symbols formula)
+  (filter (lambda (s) (not (closure-constant? s))) (free-vars formula)))
 
 ;;; FORMULA is being installed as OWNER: its free symbols are constants from now on.
 (define (note-installed-free-symbols! owner formula)

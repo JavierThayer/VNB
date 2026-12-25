@@ -965,8 +965,9 @@ contribute nothing to any bill (Chapter~\ref{ch:classification}).
 
 \end{itemize}
 
-The same file states \texttt{apply-tupling-2} and \texttt{apply-tupling-3},
-stamped \texttt{definitional}: they give the $n$-ary application
+The notation lines \texttt{apply-tupling-2} to \texttt{apply-tupling-5}
+(\texttt{library.scm}, Section~\ref{sec:def-notation}) are
+definitions: they give the $n$-ary application
 $f(a_1, \ldots, a_n)$ its value as the unary application to the tuple
 $[a_1, \ldots, a_n]$ (Section~\ref{sec:apply-tupling}).
 
@@ -1044,32 +1045,34 @@ induction axiom \texttt{nn-induction}.
 \subsection*{List recursion and list induction}
 \label{sec:list-recursion}
 
-\texttt{structure-library/list-recursion.scm} adds the constructor
-\texttt{cons}$(x, L)$, the tuple with first entry $x$ followed by the
-entries of $L$.  Two typing axioms, \texttt{empty-in-tuples} and
-\texttt{cons-in-tuples}, place $[\,]$ and \texttt{cons}$(x, L)$ in
-$\mathtt{tuples}(A)$.  Four defining equations say what \texttt{cons}
-does:
+A list of length $n$ is a function on $\{1,\ldots,n\}$;
+$\mathtt{tuples}(A)$ is the class of the lists with entries in $A$.
+\texttt{structure-library/list-recursion.scm} states two axioms of
+lists, of provenance \texttt{primitive}.
+\texttt{tuple-tabulation}: for $n\in\mathtt{nn}$ and $f(i)\in A$ at
+$1\leq i\leq n$, there is a list over $A$ of length $n$ whose $i$-th
+entry is $f(i)$; $A$ may be a proper class.
+\texttt{tuple-equality}: two lists of the same length with the same
+entries are equal, whatever classes they are typed in.
+
+The constructor \texttt{cons}$(x, L)$, the list with first entry $x$
+followed by the entries of $L$, is defined, as the list of length
+$\texttt{length}(L)+1$ with those entries.  Everything else about lists
+is a theorem of \texttt{theorem-library/list-laws.scm}: the typings
+\texttt{empty-in-tuples} and \texttt{cons-in-tuples}; the equations
 \[
   \texttt{length}(\texttt{cons}(x,L)) = \texttt{succ}(\texttt{length}(L)),
   \qquad
   \texttt{nth}(1, \texttt{cons}(x,L)) = x,
 \]
-with \texttt{nth-cons-succ} shifting the remaining indices and
-\texttt{makeset-cons} relating \texttt{make-set} to a union with a
-singleton.  Each equation is guarded by $x \in \mathtt{set}$, and
-\texttt{length-cons}, \texttt{nth-cons-1} and \texttt{makeset-cons} also by
-$L \in \mathtt{tuples}(\mathtt{set})$.  The six axioms are stamped
-\texttt{definitional}: they constrain a new head and add no consequence
-about the old vocabulary.
-
-Alongside them are two \emph{generation}\index{generation axiom} axioms,
-which are claims about \texttt{tuples} rather than about \texttt{cons}:
-\texttt{tuple-length-zero} (a tuple of length $0$ is the empty tuple) and
-\texttt{tuple-cons-decompose} (a tuple of length $\texttt{succ}(n)$ is
-\texttt{cons}$(x, M)$ for a tuple $M$ of length $n$).  Together they say
-that a tuple is a finite sequence.  They carry provenance
-\texttt{primitive}, beside the ordinal axioms.
+\texttt{nth-cons-succ}, which shifts the remaining indices, and
+\texttt{makeset-cons}, which relates \texttt{make-set} to a union with a
+singleton, each under the hypotheses $x\in\mathtt{set}$ and
+$L\in\mathtt{tuples}(\mathtt{set})$; and \texttt{tuple-length-zero} (a
+list of length $0$ is the empty list) and \texttt{tuple-cons-decompose}
+(a list of length $\texttt{succ}(n)$ is \texttt{cons}$(x, M)$ for a list
+$M$ of length $n$).  Together the last two say that a list is a finite
+sequence.
 
 The induction principle is a \emph{theorem}:
 \texttt{theorem-library/tuples-induction.scm} proves

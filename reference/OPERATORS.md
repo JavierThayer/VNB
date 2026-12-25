@@ -12,7 +12,7 @@ The VNB universe has SETS (the elements of `SET`), CLASSES, and further entities
 
 Every operator must be declared (a def-form, a recursion, or a characterizing axiom).  An **undeclared** head is a defect.
 
-2833 operators: 3 functions, 11 syntax, 1734 functoids, 1080 predicates, 5 undeclared.
+2861 operators: 3 functions, 11 syntax, 1759 functoids, 1083 predicates, 5 undeclared.
 
 > **⚠ Undeclared heads (mushrooms):** `^` `cos` `delete-at` `exp` `sin` — registered and usable but backed by no def or axiom.
 
@@ -50,7 +50,7 @@ Heads that form terms and denote nothing themselves.  There is no `+ in SET` to 
 
 ### `succ`  — syntax: the head denotes nothing
 
-## Functoids  (1734)
+## Functoids  (1759)
 
 Term-valued operators that do NOT denote an element of `SET` — the big amorphous category.  Sub-labelled by how each is declared (`kernel term-former`; `def-functoid` body; `def-by-nn-recursion`; structure accessor; or a hand-written characterizing axiom) and, where known, by value type.  `def-functor` bridges live in `STRUCTURE-INDEX.md`; `lambdoid` (the functoid binder) is a parser-level form, not a registered head.
 
@@ -2288,11 +2288,107 @@ Declared by: `det-fn-zero` `det-fn-succ`
 
     dilate-fn(n, s, f) := vnb-lambda(fdlx_, fun(interval(1, n), rr), f((rn-dilate(n, s))(fdlx_)))
 
+### `dim`  — def-functoid · element/number-valued
+
+> _Reads as:_  the Hilbert dimension of dm7v_
+
+    dim(dm7v_) := iota(dm7bm_, dm7bm_ in union(nn, singleton(pos-inf)) and has-hilbert-dim(dm7v_, dm7bm_))
+
 ### `dim-index`  — def-functoid · set-valued
 
 > _Reads as:_  the naturals below mhm_
 
     dim-index(mhm_) := {mhbj_ in nn: mhbj_ < mhm_}
+
+### `dint-ae-setoid`  — def-functoid · element/number-valued
+
+> _Reads as:_  the square-integrable measurable sections of dnvh_ under equality almost everywhere with respect to dnvm_
+
+    dint-ae-setoid(dnvh_, dnvm_) := ae-setoid(pts(dnvh_), sigma(dnvh_), dnvm_, dint-sect(dnvh_, dnvm_))
+
+### `dint-class`  — def-functoid · element/number-valued
+
+> _Reads as:_  the class of dnvs_ in the direct integral of dnvh_ with respect to dnvm_
+
+    dint-class(dnvh_, dnvm_, dnvs_) := class(dint-ae-setoid(dnvh_, dnvm_), dnvs_)
+
+### `dint-classes`  — def-functoid · element/number-valued
+
+> _Reads as:_  the classes modulo equality almost everywhere of the square-integrable measurable sections of dnvh_ with respect to dnvm_
+
+    dint-classes(dnvh_, dnvm_) := quotient(dint-ae-setoid(dnvh_, dnvm_))
+
+### `dint-density-map`  — def-functoid · element/number-valued
+
+> _Reads as:_  the map [psi] |-> [sqrt(dq4vg_) psi] from the direct integral of dq4vh_ with respect to dq4vn_ to that of dq4vk_ with respect to dq4vm_
+
+    dint-density-map(dq4vh_, dq4vk_, dq4vn_, dq4vm_, dq4vg_) := descend(dint-ae-setoid(dq4vh_, dq4vn_), vnb-lambda(dq4vs_, dint-sect(dq4vh_, dq4vn_), dint-class(dq4vk_, dq4vm_, sect-scale(pts(dq4vh_), fibre(dq4vh_), vnb-lambda(dq4vx_, pts(dq4vh_), sqrt(dq4vg_(dq4vx_))), dq4vs_))))
+
+### `dint-dsum-map`  — def-functoid · element/number-valued
+
+> _Reads as:_  the canonical map W from the direct sum over dq4vi_ of the direct integrals of dq4vb_ to the direct integral of their direct sum, with respect to dq4vm_
+
+    dint-dsum-map(dq4vo_, dq4va_, dq4vi_, dq4vb_, dq4vm_) := inverse-bij(dint-dsum-split(dq4vo_, dq4va_, dq4vi_, dq4vb_, dq4vm_), vec(dint-hilbert(mhb-dsum(dq4vo_, dq4va_, dq4vi_, dq4vb_), dq4vm_)), vec(hilbert-dsum(dq4vi_, vnb-lambda(dq4vj_, dq4vi_, dint-hilbert(dq4vb_(dq4vj_), dq4vm_)))))
+
+### `dint-dsum-split`  — def-functoid · element/number-valued
+
+> _Reads as:_  the map sending the class of a square-integrable section of the direct sum of dq4vb_ over dq4vi_ to the family of the classes of its coordinates, with respect to dq4vm_
+
+    dint-dsum-split(dq4vo_, dq4va_, dq4vi_, dq4vb_, dq4vm_) := descend(dint-ae-setoid(mhb-dsum(dq4vo_, dq4va_, dq4vi_, dq4vb_), dq4vm_), vnb-lambda(dq4vs_, dint-sect(mhb-dsum(dq4vo_, dq4va_, dq4vi_, dq4vb_), dq4vm_), vnb-lambda(dq4vj_, dq4vi_, dint-class(dq4vb_(dq4vj_), dq4vm_, vnb-lambda(dq4vx_, dq4vo_, (dq4vs_(dq4vx_))(dq4vj_))))))
+
+### `dint-form`  — def-functoid · function-valued
+
+> _Reads as:_  the form (phi, psi) |-> integral of <phi(x)|psi(x)> with respect to dnvm_ on the sections of dnvh_
+
+    dint-form(dnvh_, dnvm_) := vnb-lambda([dnvs_, dnvt_], cartesian(dint-sect(dnvh_, dnvm_), dint-sect(dnvh_, dnvm_)), complex-integral(pts(dnvh_), sigma(dnvh_), dnvm_, sect-ip(pts(dnvh_), fibre(dnvh_), dnvs_, dnvt_)))
+
+### `dint-hilbert`  — def-functoid · element/number-valued
+
+> _Reads as:_  the direct integral of dnvh_ with respect to dnvm_
+
+    dint-hilbert(dnvh_, dnvm_) := form-quotient(dint-module(dnvh_, dnvm_), dint-form(dnvh_, dnvm_))
+
+### `dint-module`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the vector space of the square-integrable measurable sections of dnvh_ with respect to dnvm_
+
+    dint-module(dnvh_, dnvm_) := [normed-field-as-commutative-ring(cc-normed-field), dint-sect(dnvh_, dnvm_), vnb-lambda([dnvs_, dnvt_], cartesian(dint-sect(dnvh_, dnvm_), dint-sect(dnvh_, dnvm_)), sect-add(pts(dnvh_), fibre(dnvh_), dnvs_, dnvt_)), sect-zero(pts(dnvh_), fibre(dnvh_)), vnb-lambda(dnvs_, dint-sect(dnvh_, dnvm_), sect-cscale(pts(dnvh_), fibre(dnvh_), -1, dnvs_)), vnb-lambda([dnvc_, dnvs_], cartesian(cc, dint-sect(dnvh_, dnvm_)), sect-cscale(pts(dnvh_), fibre(dnvh_), dnvc_, dnvs_))]
+
+### `dint-mrep`  — def-functoid · function-valued
+
+> _Reads as:_  the multiplication representation on the direct integral of dnvh_ with respect to dnvm_
+
+    dint-mrep(dnvh_, dnvm_) := vnb-lambda(dnvf_, bmeas(pts(dnvh_), sigma(dnvh_)), dint-mult(dnvh_, dnvm_, dnvf_))
+
+### `dint-mult`  — def-functoid · element/number-valued
+
+> _Reads as:_  the multiplication by dnvf_ on the direct integral of dnvh_ with respect to dnvm_
+
+    dint-mult(dnvh_, dnvm_, dnvf_) := dint-op(dnvh_, dnvh_, dnvm_, mult-family(pts(dnvh_), fibre(dnvh_), dnvf_))
+
+### `dint-op`  — def-functoid · element/number-valued
+
+> _Reads as:_  the operator induced by dnvtt_ from the direct integral of dnvh_ to that of dnvk_ with respect to dnvm_
+
+    dint-op(dnvh_, dnvk_, dnvm_, dnvtt_) := descend(dint-ae-setoid(dnvh_, dnvm_), vnb-lambda(dnvs_, dint-sect(dnvh_, dnvm_), dint-class(dnvk_, dnvm_, sect-apply(pts(dnvh_), dnvtt_, dnvs_))))
+
+### `dint-partition-map`  — def-functoid · element/number-valued
+
+> _Reads as:_  the map of the direct integral of dq3vh_ with respect to dq3vm_ to the family over dq3vi_ of the direct integrals of the restrictions of dq3vh_ to the sets dq3vy_
+
+    dint-partition-map(dq3vh_, dq3vm_, dq3vi_, dq3vy_) := descend(dint-ae-setoid(dq3vh_, dq3vm_), vnb-lambda(dq3vs_, dint-sect(dq3vh_, dq3vm_), vnb-lambda(dq3vj_, dq3vi_, dint-class(mhb-restrict(dq3vh_, dq3vy_(dq3vj_)), dq3vm_, sect-scale(pts(dq3vh_), fibre(dq3vh_), indicator(pts(dq3vh_), dq3vy_(dq3vj_)), dq3vs_)))))
+
+### `dint-sect`  — def-functoid · set-valued
+
+> _Reads as:_  the measurable sections of dnvh_ whose norm is square-integrable with respect to dnvm_
+
+    dint-sect(dnvh_, dnvm_) := {dnvs_ in msect(dnvh_): is-integrable(pts(dnvh_), sigma(dnvh_), dnvm_, sect-ip(pts(dnvh_), fibre(dnvh_), dnvs_, dnvs_))}
+
+### `dint-sip`  — def-functoid · element/number-valued
+
+> _Reads as:_  the semi-inner-product space of the square-integrable measurable sections of dnvh_ with respect to dnvm_
+
+    dint-sip(dnvh_, dnvm_) := module-with-form(dint-module(dnvh_, dnvm_), dint-form(dnvh_, dnvm_))
 
 ### `dir-deriv`  — def-functoid · element/number-valued
 
@@ -2972,11 +3068,29 @@ Declared by: `euler-gamma-def`
 
     euler-phi(n) := card({ephk_ in interval(1, n): zz-coprime(ephk_, n)})
 
+### `ev-image`  — def-functoid · set-valued
+
+> _Reads as:_  the sections defined through hm6ev_ by the elements of hm6md_
+
+    ev-image(hm6om_, hm6hh_, hm6md_, hm6ev_) := {hm6bz_ in family-sections(hm6om_, hm6hh_): forsome([hm6be_ in vec(hm6md_)], hm6bz_ = ev-section(hm6om_, hm6ev_, hm6be_))}
+
+### `ev-map`  — def-functoid · function-valued
+
+> _Reads as:_  the map of hm6md_ to sections through hm6ev_
+
+    ev-map(hm6om_, hm6md_, hm6ev_) := vnb-lambda(hm6be_, vec(hm6md_), ev-section(hm6om_, hm6ev_, hm6be_))
+
 ### `ev-op`  — def-functoid · function-valued
 
 > _Reads as:_  the evaluation p |-> p(gev-t_)
 
     ev-op(gev-md_, gev-t_) := vnb-lambda(gevp_, carr(poly(scal(gev-md_))), op-of(gev-md_, gev-t_, gevp_))
+
+### `ev-section`  — def-functoid · function-valued
+
+> _Reads as:_  the section defined by hm6e_ through hm6ev_
+
+    ev-section(hm6om_, hm6ev_, hm6e_) := vnb-lambda(hm6bx_, hm6om_, (hm6ev_(hm6bx_))(hm6e_))
 
 ### `eval-at-points`  — def-functoid · function-valued
 
@@ -5610,6 +5724,18 @@ Declared by: `nn-max-closed` `rn-maxabs-succ` `rr-le-max-left` `rr-le-max-right`
 
     meas-algebra(omega, ca) := [normed-field-as-commutative-ring(cc-normed-field), bmeas(omega, ca), meas-vadd(omega, ca), meas-vzero(omega), meas-vneg(omega, ca), meas-act(omega, ca), meas-vnrm(omega, ca), meas-vmul(omega, ca), meas-vone(omega), meas-vstar(omega, ca)]
 
+### `meas-fn-ring`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the ring of complex measurable functions on hm6om_
+
+    meas-fn-ring(hm6om_, hm6ca_) := [meas-fns(hm6om_, hm6ca_), vnb-lambda([hm6bf_, hm6bg_], cartesian(meas-fns(hm6om_, hm6ca_), meas-fns(hm6om_, hm6ca_)), vnb-lambda(hm6bx_, hm6om_, hm6bf_(hm6bx_) + hm6bg_(hm6bx_))), vnb-lambda([hm6bf_, hm6bg_], cartesian(meas-fns(hm6om_, hm6ca_), meas-fns(hm6om_, hm6ca_)), vnb-lambda(hm6bx_, hm6om_, hm6bf_(hm6bx_) * hm6bg_(hm6bx_))), vnb-lambda(hm6bf_, meas-fns(hm6om_, hm6ca_), vnb-lambda(hm6bx_, hm6om_, -hm6bf_(hm6bx_))), vnb-lambda(hm6bx_, hm6om_, 0), vnb-lambda(hm6bx_, hm6om_, 1)]
+
+### `meas-fns`  — def-functoid · set-valued
+
+> _Reads as:_  the complex measurable functions on hm6om_
+
+    meas-fns(hm6om_, hm6ca_) := {hm6bf_ in fun(hm6om_, cc): is-complex-measurable-fn(hm6om_, hm6ca_, hm6bf_)}
+
 ### `meas-sup-norm`  — def-functoid · element/number-valued
 
 > _Reads as:_  the supremum norm of smf_ on omega
@@ -5875,6 +6001,12 @@ Declared by: `cc-fns-min-const` `nn-min-closed` `rr-le-min` `rr-lt-min` `rr-min-
 > _Reads as:_  the modulation x |-> exp(-i xi.x) f(x) on R^n
 
     modulate(n, xi, f) := vnb-lambda(ftx_, fun(interval(1, n), rr), cc-exp(1i * (-1 * rn-dot(n, xi, ftx_))) * f(ftx_))
+
+### `module-bundle`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the measurable Hilbert bundle of the module hm6md_
+
+    module-bundle(hm6md_, hm6om_, hm6ca_, hm6hh_, hm6ev_) := [hm6om_, hm6ca_, hm6hh_, ev-image(hm6om_, hm6hh_, hm6md_, hm6ev_)]
 
 ### `module-with-form`  — def-functoid · tuple/structure-valued
 
@@ -8030,11 +8162,23 @@ Declared by: `rw-univ-def`
 
     sect-cscale(mhom_, mhhh_, mhc_, mhxi_) := vnb-lambda(mhbx_, mhom_, (act(mhhh_(mhbx_)))(mhc_, mhxi_(mhbx_)))
 
+### `sect-eval`  — def-functoid · function-valued
+
+> _Reads as:_  the evaluations of the sections of hm6h_
+
+    sect-eval(hm6h_) := vnb-lambda(hm6bx_, pts(hm6h_), vnb-lambda(hm6bs_, msect(hm6h_), hm6bs_(hm6bx_)))
+
 ### `sect-ip`  — def-functoid · function-valued
 
 > _Reads as:_  the pointwise inner product of mhxi_ and mhet_ in mhhh_
 
     sect-ip(mhom_, mhhh_, mhxi_, mhet_) := vnb-lambda(mhbx_, mhom_, (ip(mhhh_(mhbx_)))(mhxi_(mhbx_), mhet_(mhbx_)))
+
+### `sect-module`  — def-functoid · tuple/structure-valued
+
+> _Reads as:_  the module of measurable sections of hm6h_
+
+    sect-module(hm6h_) := [meas-fn-ring(pts(hm6h_), sigma(hm6h_)), msect(hm6h_), vnb-lambda([hm6bs_, hm6bt_], cartesian(msect(hm6h_), msect(hm6h_)), sect-add(pts(hm6h_), fibre(hm6h_), hm6bs_, hm6bt_)), sect-zero(pts(hm6h_), fibre(hm6h_)), vnb-lambda(hm6bs_, msect(hm6h_), sect-cscale(pts(hm6h_), fibre(hm6h_), -1, hm6bs_)), vnb-lambda([hm6bf_, hm6bs_], cartesian(meas-fns(pts(hm6h_), sigma(hm6h_)), msect(hm6h_)), sect-scale(pts(hm6h_), fibre(hm6h_), hm6bf_, hm6bs_))]
 
 ### `sect-scale`  — def-functoid · function-valued
 
@@ -8047,6 +8191,12 @@ Declared by: `rw-univ-def`
 > _Reads as:_  the zero section of mhhh_
 
     sect-zero(mhom_, mhhh_) := vnb-lambda(mhbx_, mhom_, vzero(mhhh_(mhbx_)))
+
+### `sect-zero-ext`  — def-functoid · function-valued
+
+> _Reads as:_  the extension of the section dnvs_ of dnvhh_ on dnvy_ by zero to dnvo_
+
+    sect-zero-ext(dnvo_, dnvhh_, dnvy_, dnvs_) := vnb-lambda(dnvbx_, dnvo_, if(dnvbx_ in dnvy_, dnvs_(dnvbx_), vzero(dnvhh_(dnvbx_))))
 
 ### `seg-curve`  — def-functoid · function-valued
 
@@ -9760,7 +9910,7 @@ Declared by: `zz-ring-def`
 
 Declared by: `zz-walk-zero` `zz-walk-succ` 
 
-## Predicates  (1080)
+## Predicates  (1083)
 
 Proposition-valued operators.  Their defining axiom is an `iff` on the applied head.  Full definitions in `DEFINITIONS.md`.
 
@@ -10692,6 +10842,10 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 
 > _Reads as:_  nsqv_ is a Banach space over nsqk_
 
+### `is-basic-measure`  — def-predicate · proposition (arity 5)
+
+> _Reads as:_  dnvm_ is a basic measure for dnvp_
+
 ### `is-between`  — def-predicate · proposition (arity 4)
 
 > _Reads as:_  b lies between a and c in g
@@ -11447,6 +11601,14 @@ Proposition-valued operators.  Their defining axiom is an `iff` on the applied h
 ### `is-hermitian-form`  — def-predicate · proposition (arity 2)
 
 > _Reads as:_  ipff_ is a hermitian sesquilinear form on ipfm_
+
+### `is-hilbert-module-bundle`  — def-predicate · proposition (arity 5)
+
+> _Reads as:_  hm6md_ with the evaluations hm6ev_ into hm6hh_ is a Hilbert measurable bundle over hm6om_
+
+### `is-hilbert-module-hom`  — def-predicate · proposition (arity 9)
+
+> _Reads as:_  hm6ph_ is a homomorphism of Hilbert module bundles from hm6md_ to hm6mt_
 
 ### `is-hilbert-schmidt`  — def-predicate · proposition (arity 3)
 

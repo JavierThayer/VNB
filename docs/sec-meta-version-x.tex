@@ -58,8 +58,8 @@ $B$ confines $x$.
 
 \subsection{What impredicative comprehension adds}\label{sec:meta-vx-strength}
 
-The classes of NBG are a convenience.  NBG with global choice proves
-exactly the statements about sets that ZFC proves
+The classes of NBG are a convenience.  NBG with foundation and global
+choice proves exactly the statements about sets that ZFC proves
 (Felgner~\cite{Felgner1971}); its classes add no theorem about sets.
 
 The classes of MK are more than a convenience.  Using impredicative
@@ -74,7 +74,7 @@ That ZF is consistent is a statement about sets: it is a statement about
 natural numbers, and natural numbers are sets.  If ZF is consistent,
 ZFC does not prove it (G\"odel's second
 theorem~\cite{Godel1931}), and so, by Felgner's theorem, neither does
-NBG with global choice.
+NBG with foundation and global choice, nor version-X, which is part of it.
 So MK proves a statement about sets that NBG does not.  Impredicative
 comprehension raises the strength of the theory, not only its
 convenience.
@@ -100,7 +100,7 @@ Theory & Classes & Comprehension & Strength \\
 \midrule
 ZF & none & --- & the base of comparison \\
 ZFC & none & --- & consistent exactly when ZF is (G\"odel~\cite{Godel1940}) \\
-NBG with foundation and global choice: version-X & objects & predicative & the theorems about sets of ZFC; consistent exactly when ZF is \\
+NBG without foundation, with a well-ordering of all sets: version-X & objects & predicative & part of the theorems about sets of ZFC, not foundation; consistent exactly when ZF is \\
 MK with global choice & objects & impredicative & proves that ZF is consistent \\
 ZFC with an inaccessible cardinal & none & --- & proves that MK is consistent \\
 TG: ZFC with Tarski's axiom & none & --- & proves that ZFC with an inaccessible cardinal is consistent \\
@@ -115,12 +115,14 @@ kernel rule that a union $\bigcup x{\in}A.\,b$ of sets over a set $A$ is
 a set makes VNB prove instances of replacement, which Zermelo set
 theory, for instance, lacks.
 
-\paragraph{Version-X\@.}  NBG, with foundation and global choice.  Global
-choice gives $\mathrm{CHOICE}$ a value at every inhabited class
-(Section~\ref{sec:meta-version-x-def}).  Foundation lets the reading
-well-order all sets (Section~\ref{sec:meta-reading}).  Neither raises
-the strength: NBG with global choice is conservative over ZFC, and
-adding foundation keeps it consistent (Section~\ref{sec:meta-reading}).
+\paragraph{Version-X\@.}  NBG without foundation, with a class $W$
+that well-orders all sets so that every non-empty class has a first
+member.  $W$ gives $\mathrm{CHOICE}$ a value at every inhabited class
+(Section~\ref{sec:meta-version-x-def}).  Foundation is neither assumed
+nor denied.  With foundation, global choice already yields such a $W$
+(stack the levels $V_\alpha$), so version-X is part of NBG with
+foundation and global choice.  It is consistent exactly when ZF is
+(Section~\ref{sec:meta-version-x-def}).
 
 \paragraph{MK\@.}  Taking MK would let comprehension, separation, big
 unions and lambdas accept any condition, with no guards.  The price is

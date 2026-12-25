@@ -4799,6 +4799,8 @@
     "structure-library/cg-fd-vocab"    ; WIRE-1129 2026-11-29: CG-FD, scratchpad/cgfd/cg-fd-vocab.scm
     "theorem-library/cgfd-cips"    ; WIRE-1129 2026-11-29: CG-FD, scratchpad/cgfd/cgfd-final.scm
     "theorem-library/unitary-op-laws"    ; WIRE-1130 2026-11-30: unitary-op-ip/-linear/-onto/-type CUT from theorem-library/cg-rep.scm
+    "structure-library/unitary-ops-vocab"    ; E0 2026-12-23 (D-0 of Operadores 10.2): UNITARY-OPS, moved out of cg-rep-vocab (operator-algebras)
+    "theorem-library/unitary-operators"    ; E0 2026-12-23 (D-0): unitary-operator laws CUT from cg-rep, cl2-direct, sob1c-glue, uconj, th8-ops, partial-b9b-linear-change (operator-algebras)
     "structure-library/cg-rep-vocab"    ; WIRE-1129B 2026-11-29: CG-REP, scratchpad/cgrep/cg-rep-vocab.scm
     "theorem-library/cg-rep"    ; WIRE-1129B 2026-11-29: CG-REP, scratchpad/cgrep/cg-rep.scm
     "theorem-library/ba-spec-measure"    ; WAVE 2026-11-25: ba1125c/ba-spec-measure.scm
@@ -4821,7 +4823,10 @@
     "theorem-library/cont-dense-cl2"    ; WIRE-1129 2026-11-29: CG-1, scratchpad/cg1/final/cont-dense-cl2.scm
     "theorem-library/cg-haar"    ; WIRE-1129 2026-11-29: CG-1, scratchpad/cg1/final/cg-haar.scm
     "structure-library/cl2-direct-vocab"    ; WIRE-1130 2026-11-30: CL2-DIRECT, scratchpad/cl2d/final/cl2-direct-vocab.scm
+    "structure-library/haar-l2d-vocab"    ; E0 2026-12-23 (D-0): HAAR-L2D, moved out of cl2-direct-vocab (compact-groups)
     "theorem-library/cl2-direct"    ; WIRE-1130 2026-11-30: CL2-DIRECT, scratchpad/cl2d/final/cl2-direct.scm
+    "theorem-library/cl2d-mult-op"    ; E0 2026-12-23 (D-0): cl2d-choice-rep (from uconj) and cl2d-mult-op-unfold (from sc2m-scales) (operator-algebras)
+    "theorem-library/haar-l2d"    ; E0 2026-12-23 (D-0): the Haar part of cl2-direct (haar-l2d-unfold, -hilbert, -bridge-unitary, -cont-dense) (compact-groups)
     "theorem-library/ba-spec8"    ; WAVE 2026-11-25: ba1125c/ba-spec8.scm
     "theorem-library/ba-spec9"    ; WAVE 2026-11-25: ba1125c/ba-spec9.scm
     "theorem-library/ba-spec11"    ; WAVE 2026-11-25: ba1125c/ba-spec11.scm
@@ -4830,6 +4835,11 @@
     "theorem-library/cg-orth2"    ; WIRE-1130 2026-11-30: CG-ORTH, scratchpad/cgorth/cg-orth2.scm
     "structure-library/padded-onb-vocab"    ; WIRE-1130 2026-11-30: CHART, scratchpad/chart/final/padded-onb-vocab.scm
     "structure-library/mhb-vocab"    ; CH10 2026-12-21: Operadores 10.1, measurable Hilbert bundles
+    "structure-library/hilbert-dim-vocab"    ; CH10-W3D 2026-12-22: Operadores 10.1, DIM(v), the Hilbert dimension as a term
+    "structure-library/mhb-module-vocab"    ; CH10-W3B 2026-12-22: Operadores 10.1, bundles as modules over M(X)
+    "structure-library/dint-vocab"    ; CH10-E1 2026-12-23: Operadores 10.2, direct integrals (design for approval) and SECT-ZERO-EXT
+    "structure-library/dint-maps-vocab"    ; CH10-D3 2026-12-24: Operadores Prop. 10.11, DINT-PARTITION-MAP (definition only)
+    "structure-library/dint-maps-b-vocab"    ; CH10-D4 2026-12-24: Operadores 10.2, DINT-DENSITY-MAP (Prop. 10.14), DINT-DSUM-SPLIT / DINT-DSUM-MAP (Prop. 10.15)
     "theorem-library/padded-onb"    ; WIRE-1130 2026-11-30: CHART, scratchpad/chart/final/padded-onb.scm
     "theorem-library/partial-b9b-separable"    ; PARTIAL-B9b 2026-12-13
     "theorem-library/padded-onb2"    ; WIRE-1130 2026-11-30: CHART, scratchpad/chart/final/padded-onb2.scm
@@ -5047,6 +5057,7 @@
     "theorem-library/c1d-cc"    ; FT3 2026-12-07: CC-1D, scratchpad/ft/cc1d/c1d-cc.scm
     "theorem-library/c1e-cc"    ; FT3 2026-12-07: CC-1E, scratchpad/ft/cc1e/c1e-cc.scm
     "theorem-library/c1f-cc"    ; FT3 2026-12-07: CC-1F, scratchpad/ft/cc1f/c1f-cc.scm
+    "theorem-library/cc-unif-cauchy-limit"    ; E0 2026-12-23 (D-0): cc-unif-cauchy-limit, moved from sc5-a (analysis)
     "theorem-library/sc5-a"    ; FT3 2026-12-07: SCH-5, scratchpad/ft/sch5/sc5-all.scm
     "theorem-library/bmeas-space"    ; INTEG-1211 FNSPACE 2026-12-10: M^b(X) is a complex Banach space
     "theorem-library/fx2-a"    ; FT3 2026-12-07: FT-EX2, scratchpad/ft/ex2/fx2-kit.scm+fx2-a.scm+fx2-c.scm
@@ -5320,12 +5331,41 @@
     "theorem-library/integ-1213-segment"    ; INTEG-1213: CG 5.36 in the notes' form
     "theorem-library/integ-1213-norming"    ; INTEG-1213: FA 1.76, real and complex
     "structure-library/pb15b-vocab"    ; PARTIAL-B15b 2026-12-13
+    "theorem-library/real-measurable-cutoff"    ; E0 2026-12-23 (D-0): real-measurable-cutoff, moved from partial-b15b-h2-loc (measure)
     "theorem-library/partial-b15b-h2-loc"    ; PARTIAL-B15b 2026-12-13
     "theorem-library/coulomb-potential"    ; B48d 2026-12-15: Operadores 9.31
+    "theorem-library/first-occurrence"    ; CH10-W3D 2026-12-22: moved from mhb-dimension (core): first occurrences of a surjection from NN
+    "theorem-library/onb-reindex"    ; CH10-W3D 2026-12-22: moved from mhb-dimension (analysis): an orthonormal basis reindexed along a bijection
+    "theorem-library/measurable-glue"    ; CH10-W3D 2026-12-22: moved from mhb-orthoframe (measure): countable gluing of measurable functions
+    "theorem-library/measurable-level-sets"    ; CH10-W3D 2026-12-22: moved from mhb-dimension (measure): level sets at m in NN u {POS-INF}
+    "theorem-library/padded-onb-series"    ; CH10-W3D 2026-12-22: moved from mhb-dimension (operator-algebras): padded ONB, Parseval series, separability
     "theorem-library/hilbert-dim"    ; CH10-HD 2026-12-21: Operadores 10.1, Hilbert dimension, l2(m), the coefficient map
     "theorem-library/mhb-basics"    ; CH10-B1 2026-12-21: Operadores 10.1, bundle values, projections, sethood, read-offs
     "theorem-library/mhb-sections"    ; CH10-B1 2026-12-21: Operadores 10.1, section algebra, Obs. 10.2, Ex. 10.5 homomorphisms
     "theorem-library/mhb-gram-schmidt"    ; CH10-B2 2026-12-21: Operadores 10.1, measurable Gram-Schmidt, pre-orthoframes
+    "theorem-library/mhb-dimension"    ; CH10-B3 2026-12-22: Operadores 10.1, generated sections measurable, separable fibres, Cor. 10.7
+    "theorem-library/mhb-orthoframe"    ; CH10-B4 2026-12-22: Operadores 10.1, the counting reorder, orthoframes, Prop. 10.6
+    "theorem-library/mhb-dim-fn"    ; CH10-W3D 2026-12-22: Operadores 10.1, DIM(H(x)): the dimension function, Cor. 10.7, Prop. 10.6, level sets
+    "theorem-library/mhb-constructor"    ; CH10-W3A 2026-12-22: Operadores 10.1, the bundle generated by a total sequence of sections
+    "theorem-library/mhb-canonical"    ; CH10-W3A 2026-12-22: Operadores 10.1, the canonical bundle, Cor. 10.8, the remark of s.1 (a)
+    "theorem-library/mhb-module"    ; CH10-W3B 2026-12-22: Operadores 10.1, the module formulation, arrows as module maps
+    "theorem-library/mhb-module-b"    ; CH10-W3B 2026-12-22: Operadores 10.1, fibre vectors as section values, the correspondence of arrows and operator families, measurable operator norm
+    "theorem-library/mhb-operations"    ; CH10-W3C 2026-12-22: Operadores 10.1, Ex. 10.5 restriction, homomorphisms; the remark (b), (c)
+    "theorem-library/mhb-operations-b"    ; CH10-W3C 2026-12-22: Operadores 10.1, Ex. 10.5 direct sum; the example of the remark (c)
+    "theorem-library/mhb-zero-ext"    ; CH10-E1 2026-12-23: Operadores 10.2, the extension of a partial section by zero (measure-free)
+    "theorem-library/dint-space"    ; CH10-D1A 2026-12-23: Operadores 10.2, L^2_mu(H(*)): module, form, a.e. classes, the inner product space
+    "theorem-library/form-quotient-hilbert"    ; CH10-D1B 2026-12-23: the quotient of a complete PSD form is a Hilbert space
+    "theorem-library/dint-complete"    ; CH10-D1B 2026-12-23: Operadores 10.2, dominated convergence for sections, Riesz-Fischer steps
+    "theorem-library/l2-rapid-sums"    ; CH10-D1C 2026-12-23: LP-NORM(2, f) = SQRT(RINTEGRAL(f^2)); rapid L^2 increments, an integrable square bound a.e.
+    "theorem-library/dint-complete-b"    ; CH10-D1C 2026-12-23: Operadores 10.2, the Riesz-Fischer theorem for sections
+    "theorem-library/dint-ops"    ; CH10-D2 2026-12-23: Operadores 10.2, DINT-OP (block 10), M = DINT-MULT (Def. 10.9), Cor. 10.13 basic measure
+    "theorem-library/dint-hilbert"    ; CH10-D2 2026-12-23: Operadores 10.2, L^2_mu(H(*)) is a Hilbert space; M(f) adjoint; M a *-homomorphism
+    "theorem-library/dint-functor"    ; CH10-D2 2026-12-23: Operadores 10.2, Prop. 10.10 (DINT-OP of a unitary is unitary; functoriality; (10.3))
+    "theorem-library/complex-indicator-measure"    ; CH10-D3 2026-12-24: A |-> COMPLEX-INTEGRAL(1_A g) is a complex measure for g complex integrable (library measure)
+    "theorem-library/dint-partition"    ; CH10-D3 2026-12-24: Operadores Cor. 10.13, A |-> <M(1_A) xi|eta> a complex measure; M a spectral homomorphism; Prop. 10.11, DINT-PARTITION-MAP and its value
+    "theorem-library/dint-density"    ; CH10-D4 2026-12-24: Operadores 10.2, Prop. 10.14, change of measure by a Radon-Nikodym density
+    "theorem-library/esum-integrable-facts"    ; CH10-D4 2026-12-24: esum-term-le, integrable-of-nonneg-finite (library measure)
+    "theorem-library/dint-dsum"    ; CH10-D4 2026-12-24: Operadores 10.2, Prop. 10.15, the direct integral of a countable direct sum; W = DINT-DSUM-MAP unitary; (10.6)
     ;; page-audit -- the gate on the PRINTED PAGE.  Reads *proof-script-table*
     ;; and emits each proof through `script--write-block', so it must come after
     ;; every proof file, after `interactive' (the emitter) and after
@@ -5500,14 +5540,18 @@
 
 ;;; AN EXAM LOAD (GUARD-1220, the user's decision 2026-12-20): a slice of the sliced
 ;;; exam (VNB_EXAM_SLICE), a load with the core replay (VNB_CORE_REPLAY=on: the exam,
-;;; single or sliced), or the strict build that closes the exam (VNB_CERTIFIED=strict).
+;;; single or sliced), the strict build that closes the exam (VNB_CERTIFIED=strict), or
+;;; any load carrying the exam marker VNB_EXAM_LOAD (set and non-empty), which
+;;; `vnb-band --build --exam' exports in every exam mode, --no-core-replay included
+;;; (2026-12-24: without it that exam set VNB_CERTIFIED=off alone and was not counted).
 ;;; In such a load inference checking OFF is FATAL: VNB_NO_RULE_CHECK set refuses the
 ;;; load where the checkers are armed, and a switch found off at load end stops it.
 (define (vnb-exam-load?)
   (let ((env (lambda (n) (let ((v (get-environment-variable n))) (and v (not (string-null? v)) v)))))
     (or (and (env "VNB_EXAM_SLICE") #t)
         (equal? (env "VNB_CORE_REPLAY") "on")
-        (equal? (env "VNB_CERTIFIED") "strict"))))
+        (equal? (env "VNB_CERTIFIED") "strict")
+        (and (env "VNB_EXAM_LOAD") #t))))
 
 (define (rule-checker-group-last)
   (car (list-ref *rule-checker-groups* (- (length *rule-checker-groups*) 1))))
@@ -5531,7 +5575,7 @@
           (if (and off (not (string=? off "")) (not (string=? off "0")))
               (if (vnb-exam-load?)
                   (begin
-                    (display ";VNB FATAL inference checking: VNB_NO_RULE_CHECK is set in an exam load (VNB_EXAM_SLICE, VNB_CORE_REPLAY=on or VNB_CERTIFIED=strict); the exam runs with every inference checked.")
+                    (display ";VNB FATAL inference checking: VNB_NO_RULE_CHECK is set in an exam load (VNB_EXAM_SLICE, VNB_CORE_REPLAY=on, VNB_CERTIFIED=strict or VNB_EXAM_LOAD); the exam runs with every inference checked.")
                     (newline)
                     (error "inference checking: VNB_NO_RULE_CHECK is set in an exam load -- refused"))
                   (begin
@@ -6935,8 +6979,9 @@
           (for-each (lambda (n) (display ";;   ") (display n) (newline)) dups))))
 
   ;;; case-fold lint roll-up (2026-09-20, batch 12-C): the per-file loader runs
-  ;;; `case-fold-define-lint!' on every proof file; this prints the total.  Warn-only until a
-  ;;; cold load shows it at zero.
+  ;;; `case-fold-define-lint!' on every proof file; this prints the total.  FATAL since
+  ;;; 2026-12-24 (CASEFOLD, backlog zero): a recorded collision stops any load not run under
+  ;;; VNB_KEEP_GOING (`case-fold-define-gate!', clobber-guard.scm); keep-going lists it.
   (report-case-fold-defines)
 
   ;;; asserted-duplicate-audit (2026-09-19) -- an asserted statement alpha-equivalent to one

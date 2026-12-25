@@ -42,14 +42,11 @@
 ;;; dyadic value (0.1 -> 3602879701896397/36028797018963968).  The parser's
 ;;; reading is what a reader means; this one is the honest value of an object
 ;;; that is already a double, and it is a fallback, not the intended path.
+;;; 2026-12-19 (F1): an inexact leaf has no value here (#f, the term is not evaluated).  It used to be
+;;; converted to the double's binary value, so 10 * 0.1 = 1 was false to the oracle.
 (define (arith--exactify v)
   (cond ((exact? v) v)
-        ((and (real? v) (rational? v)) (inexact->exact v))
-        ;; Complex flonum: exactify both parts, or give up (inf/nan in either).
-        ((and (rational? (real-part v)) (rational? (imag-part v)))
-         (make-rectangular (inexact->exact (real-part v))
-                           (inexact->exact (imag-part v))))
-        (else #f)))                   ; +inf.0, -inf.0, nan -- no exact value
+        (else #f)))                   ; a flonum, +inf.0, -inf.0, nan: refused
 
 (define (arith-eval-term e)
   (let ((v (arith-eval-term--core e)))

@@ -2378,6 +2378,825 @@
   (lookup-keys "measurable hilbert bundle" "homomorphism" "measurable space" "base" "functor")
   (by claude))
 
+;; (by claude)
+(theorem gen-sections-ip-measurable
+  (type "theorem")
+  (alternate-names "Operadores 10.1, the inner product of two generated sections is measurable" "Def. 10.1 (i) for generated sections")
+  (lookup-keys "generated sections" "measurable hilbert bundle" "inner product" "measurable" "gram-schmidt")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-fibre-separable
+  (type "proposition")
+  (alternate-names "Operadores 10.1, every fibre of a measurable Hilbert bundle is separable")
+  (lookup-keys "measurable hilbert bundle" "fibre" "separable")
+  (by claude))
+
+;; (by claude)
+(theorem separable-hilbert-dim
+  (type "theorem")
+  (alternate-names "a separable Hilbert space has a Hilbert dimension in NN u {POS-INF}")
+  (lookup-keys "separable" "hilbert space" "hilbert dimension" "orthonormal basis")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-pre-orthoframe-dim
+  (type "corollary")
+  (alternate-names "Operadores Cor. 10.7, dim H(x) = sum_k <e_k(x)|e_k(x)> for a pre-orthoframe")
+  (lookup-keys "pre-orthoframe" "hilbert dimension" "measurable hilbert bundle" "fibre")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-dimension-function
+  (type "corollary")
+  (alternate-names "Operadores Cor. 10.7, x |-> dim H(x) is a dimension function, the level sets X_n are measurable")
+  (lookup-keys "dimension function" "hilbert dimension" "measurable hilbert bundle" "level sets")
+  (by claude))
+
+;; (by claude)
+(theorem orthoframe-of-pre-orthoframe
+  (type "proposition")
+  (alternate-names "Operadores 10.1, the counting reorder of a pre-orthoframe" "an orthoframe with the same generated sections")
+  (lookup-keys "orthoframe" "pre-orthoframe" "reorder" "zeros last" "generating sequence" "sections")
+  (by claude))
+
+;; (by claude)
+(theorem orthoframe-prop-10-6-ab
+  (type "proposition")
+  (alternate-names "Operadores Prop. 10.6 (a), (b), family level" "an orthoframe is an orthonormal basis of every fibre")
+  (lookup-keys "orthoframe" "orthonormal basis" "fibre" "dimension index" "zeros last")
+  (by claude))
+
+;; (by claude)
+(theorem orthoframe-prop-10-6-c
+  (type "proposition")
+  (alternate-names "Operadores Prop. 10.6 (c), family level" "measurable coefficients give a generated section")
+  (lookup-keys "orthoframe" "generated sections" "measurable coefficients" "sections")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-orthoframe-exists
+  (type "proposition")
+  (alternate-names "Operadores Prop. 10.6, every measurable Hilbert bundle has an orthoframe")
+  (lookup-keys "orthoframe" "measurable hilbert bundle" "existence" "orthonormal frame")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-orthoframe-onb
+  (type "proposition")
+  (alternate-names "Operadores Prop. 10.6 (a), (b)" "an orthoframe of a bundle is an orthonormal basis of every fibre")
+  (lookup-keys "orthoframe" "measurable hilbert bundle" "orthonormal basis" "fibre" "dimension index")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-orthoframe-sections
+  (type "proposition")
+  (alternate-names "Operadores Prop. 10.6 (c)" "a section with measurable coefficients in an orthoframe is measurable")
+  (lookup-keys "orthoframe" "measurable hilbert bundle" "measurable section" "coefficients")
+  (by claude))
+
+;; (by claude)
+(theorem dim-is-hilbert-dim
+  (type "proposition")
+  (alternate-names "dim v, the Hilbert dimension of a separable Hilbert space, is its Hilbert dimension")
+  (lookup-keys "hilbert dimension" "dim" "separable" "hilbert space" "orthonormal basis")
+  (by claude))
+
+;; (by claude)
+(theorem dim-of-hilbert-dim
+  (type "proposition")
+  (alternate-names "a Hilbert space of Hilbert dimension m has dim v = m")
+  (lookup-keys "hilbert dimension" "dim" "hilbert space" "uniqueness")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-dim-dimension-function
+  (type "corollary")
+  (alternate-names "Operadores 10.1, x |-> dim H(x) is a dimension function")
+  (lookup-keys "dimension function" "hilbert dimension" "dim" "measurable hilbert bundle" "fibre")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-dim-esum
+  (type "corollary")
+  (alternate-names "Operadores Cor. 10.7, dim H(x) = sum_k <e_k(x)|e_k(x)>")
+  (lookup-keys "pre-orthoframe" "hilbert dimension" "dim" "measurable hilbert bundle" "fibre")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-orthoframe-nonzero-dim
+  (type "proposition")
+  (alternate-names "Operadores Prop. 10.6 (a), (b), e_j(x) /= 0 iff j < dim H(x)")
+  (lookup-keys "orthoframe" "hilbert dimension" "dim" "measurable hilbert bundle" "zeros last")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-dim-level-measurable
+  (type "corollary")
+  (alternate-names "Operadores 10.1, the level sets { x : dim H(x) = n } are measurable")
+  (lookup-keys "level sets" "hilbert dimension" "dim" "measurable hilbert bundle" "measurable")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-of-generating-seq
+  (type "proposition")
+  (alternate-names "Operadores 10.1, the bundle generated by a sequence of sections" "a total sequence of sections with measurable Gram functions generates a measurable Hilbert bundle")
+  (lookup-keys "measurable hilbert bundle" "generating sequence" "generated sections" "total" "gram functions")
+  (by claude))
+
+;; (by claude)
+(theorem canon-bundle-is-mhb
+  (type "proposition")
+  (alternate-names "Operadores 10.1, the canonical bundle of a dimension function is a measurable Hilbert bundle")
+  (lookup-keys "canonical bundle" "dimension function" "measurable hilbert bundle" "l2")
+  (by claude))
+
+;; (by claude)
+(theorem canon-frame-orthoframe
+  (type "proposition")
+  (alternate-names "Operadores 10.1, the unit vectors are an orthoframe of the canonical bundle")
+  (lookup-keys "canonical bundle" "orthoframe" "unit vectors" "l2")
+  (by claude))
+
+;; (by claude)
+(theorem ell2-zero-singleton
+  (type "lemma")
+  (alternate-names "l2(0) = {0}")
+  (lookup-keys "l2" "zero space" "dimension index")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-trivialization-unitary
+  (type "corollary")
+  (alternate-names "Operadores Cor. 10.8" "a measurable Hilbert bundle is unitarily equivalent to the canonical bundle of its dimension function")
+  (lookup-keys "measurable hilbert bundle" "canonical bundle" "unitary homomorphism" "orthoframe" "dimension function" "riesz-fischer")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-trivialization-inverse-unitary
+  (type "corollary")
+  (alternate-names "Operadores Cor. 10.8, the inverse" "the synthesis maps give a unitary homomorphism from the canonical bundle")
+  (lookup-keys "measurable hilbert bundle" "canonical bundle" "unitary homomorphism" "synthesis" "orthoframe")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-structure-exists-iff
+  (type "observation")
+  (alternate-names "Operadores 10.1, the remark of s.1 (a)" "a family of separable Hilbert spaces carries a bundle structure iff its dimension level sets are measurable")
+  (lookup-keys "measurable hilbert bundle" "separable" "hilbert dimension" "level sets" "measurable structure")
+  (by claude))
+
+;; (by claude)
+(theorem meas-fn-ring-is-commutative-ring
+  (type "proposition")
+  (alternate-names "the complex measurable functions on a measurable space form a commutative ring" "M(X) is a commutative ring")
+  (lookup-keys "measurable functions" "commutative ring" "pointwise operations" "measurable space")
+  (by claude))
+
+;; (by claude)
+(theorem sect-module-is-module
+  (type "proposition")
+  (alternate-names "the measurable sections of a measurable Hilbert bundle form a module over M(X)")
+  (lookup-keys "measurable hilbert bundle" "measurable sections" "module" "measurable functions")
+  (by claude))
+
+;; (by claude)
+(theorem sect-module-hilbert-module-bundle
+  (type "proposition")
+  (alternate-names "a measurable Hilbert bundle is a Hilbert module bundle under evaluation")
+  (lookup-keys "measurable hilbert bundle" "module" "evaluation" "sections")
+  (by claude))
+
+;; (by claude)
+(theorem module-bundle-is-mhb
+  (type "proposition")
+  (alternate-names "the image of a Hilbert module bundle is a measurable Hilbert bundle (Operadores Def. 10.1)")
+  (lookup-keys "measurable hilbert bundle" "module" "evaluation" "image")
+  (by claude))
+
+;; (by claude)
+(theorem module-bundle-ev-map-iso
+  (type "theorem")
+  (alternate-names "a Hilbert module bundle is isomorphic to the module of measurable sections of its image")
+  (lookup-keys "measurable hilbert bundle" "module isomorphism" "evaluation" "sections")
+  (by claude))
+
+;; (by claude)
+(theorem module-bundles-same-image-isomorphic
+  (type "corollary")
+  (alternate-names "Def. 10.1 determines a Hilbert module bundle up to isomorphism")
+  (lookup-keys "measurable hilbert bundle" "module isomorphism" "uniqueness")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-hom-iff-module-hom
+  (type "theorem")
+  (alternate-names "the arrows of measurable Hilbert bundles are the bounded module homomorphisms of their section modules")
+  (lookup-keys "measurable hilbert bundle" "homomorphism" "module homomorphism" "measurable bound")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-hom-sect-apply-arrow
+  (type "proposition")
+  (alternate-names "a family of fibre operators with a measurable norm bound acts on sections as an arrow of bundles")
+  (lookup-keys "measurable hilbert bundle" "homomorphism" "fibre operators" "sections" "measurable bound")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-unitary-hom-sect-apply-arrow
+  (type "corollary")
+  (alternate-names "a unitary homomorphism of measurable Hilbert bundles acts on sections as an arrow of bundles")
+  (lookup-keys "measurable hilbert bundle" "unitary" "fibre operators" "sections")
+  (by claude))
+
+;; (by claude)
+(theorem orth01-coef-esum-finite
+  (type "lemma")
+  (alternate-names "Bessel's inequality for a family of orthogonal vectors of square norm 0 or 1")
+  (lookup-keys "inner product" "orthogonal family" "Bessel" "square-summable")
+  (by claude))
+
+;; (by claude)
+(theorem padded-onb-coef-vector
+  (type "lemma")
+  (alternate-names "Riesz-Fischer for a padded orthonormal basis over the naturals")
+  (lookup-keys "hilbert space" "orthonormal basis" "Riesz-Fischer" "square-summable")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-fibre-vector-section
+  (type "proposition")
+  (alternate-names "every vector of a fibre of a measurable Hilbert bundle is the value of a measurable section")
+  (lookup-keys "measurable hilbert bundle" "sections" "fibre" "orthoframe")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-arrow-value-local
+  (type "lemma")
+  (alternate-names "an arrow of measurable Hilbert bundles acts fibre by fibre")
+  (lookup-keys "measurable hilbert bundle" "homomorphism" "sections" "fibre")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-hom-family-unique
+  (type "proposition")
+  (alternate-names "the family of fibre operators of an arrow of measurable Hilbert bundles is unique")
+  (lookup-keys "measurable hilbert bundle" "homomorphism" "fibre operators" "uniqueness")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-arrow-is-sect-apply
+  (type "theorem")
+  (alternate-names "every arrow of measurable Hilbert bundles is given by a homomorphism, a family of fibre operators")
+  (lookup-keys "measurable hilbert bundle" "homomorphism" "fibre operators" "sections")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-unitary-hom-iff-arrow
+  (type "theorem")
+  (alternate-names "a homomorphism of measurable Hilbert bundles is unitary in every fibre iff its arrow is unitary")
+  (lookup-keys "measurable hilbert bundle" "unitary" "fibre operators" "sections")
+  (by claude))
+
+;; (by claude)
+(theorem hom-module-conjugate-iff
+  (type "lemma")
+  (alternate-names "conjugation by module isomorphisms preserves and reflects module homomorphisms")
+  (lookup-keys "module" "module isomorphism" "module homomorphism" "conjugation")
+  (by claude))
+
+;; (by claude)
+(theorem hilbert-module-hom-iff-bundle-arrow
+  (type "theorem")
+  (alternate-names "the homomorphisms of Hilbert module bundles are the arrows between their measurable Hilbert bundle images")
+  (lookup-keys "measurable hilbert bundle" "module" "module homomorphism" "evaluation" "image")
+  (by claude))
+
+;; (by claude)
+(theorem cips-norm-sub-triangle
+  (type "lemma")
+  (alternate-names "triangle inequality for differences in a complex inner product space")
+  (lookup-keys "inner product" "norm" "triangle inequality")
+  (by claude))
+
+;; (by claude)
+(theorem padded-onb-rational-span-dense
+  (type "lemma")
+  (alternate-names "finite combinations of a countable orthonormal basis with coefficients from a dense sequence of complex numbers are dense")
+  (lookup-keys "hilbert space" "orthonormal basis" "dense" "finite sums")
+  (by claude))
+
+;; (by claude)
+(theorem opnorm-rational-span-witness
+  (type "lemma")
+  (alternate-names "the operator norm is approached on finite combinations of a countable orthonormal basis")
+  (lookup-keys "bounded operator" "operator norm" "orthonormal basis" "dense")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-frame-rational-section
+  (type "lemma")
+  (alternate-names "finite combinations of a sequence of measurable sections with constant coefficients are measurable sections")
+  (lookup-keys "measurable hilbert bundle" "sections" "finite sums" "orthoframe")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-hom-norm-measurable
+  (type "theorem")
+  (alternate-names "the operator norm of a homomorphism of measurable Hilbert bundles is a measurable function of the point")
+  (lookup-keys "measurable hilbert bundle" "homomorphism" "operator norm" "measurable function")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-hom-sect-apply-is-arrow
+  (type "theorem")
+  (alternate-names "a homomorphism of measurable Hilbert bundles acts on sections as an arrow of bundles")
+  (lookup-keys "measurable hilbert bundle" "homomorphism" "fibre operators" "sections")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-unitary-hom-inverse
+  (type "proposition")
+  (alternate-names "Operadores Example 10.5, the inverse of a unitary homomorphism" "x |-> T(x)* is a unitary homomorphism")
+  (lookup-keys "measurable hilbert bundle" "homomorphism" "unitary" "inverse" "adjoint")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-unitary-hom-comp
+  (type "lemma")
+  (alternate-names "Operadores Example 10.5, the composite of unitary homomorphisms")
+  (lookup-keys "measurable hilbert bundle" "homomorphism" "unitary" "composition")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-structures-equal-iff
+  (type "proposition")
+  (alternate-names "Operadores 10.1, remark (b) 2" "two structures on one family are equal iff the change-of-frame coefficients are measurable")
+  (lookup-keys "measurable hilbert bundle" "orthoframe" "change of frame" "measurable function")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-frame-change-expansion
+  (type "lemma")
+  (alternate-names "Operadores 10.1, remark (b) 1, the expansion of one orthoframe in another")
+  (lookup-keys "measurable hilbert bundle" "orthoframe" "change of frame" "orthonormal basis")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-frame-change-unitary
+  (type "proposition")
+  (alternate-names "Operadores 10.1, remark (b) 1" "the change-of-frame matrix is unitary: orthonormal columns and rows")
+  (lookup-keys "measurable hilbert bundle" "orthoframe" "change of frame" "unitary matrix")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-unitary-image-eq-iff
+  (type "proposition")
+  (alternate-names "Operadores 10.1, remark (c)" "T . Gamma = Gamma iff T is a homomorphism of (H, Gamma) to itself")
+  (lookup-keys "measurable hilbert bundle" "unitary" "homomorphism" "measurable sections")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-unitary-image-is-mhb
+  (type "proposition")
+  (alternate-names "Operadores 10.1, remark (c), T . Gamma is a structure on the family H")
+  (lookup-keys "measurable hilbert bundle" "unitary" "measurable sections" "generating sequence")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-unitary-image-hom
+  (type "proposition")
+  (alternate-names "Operadores 10.1, remark (c), T is a unitary homomorphism of (H, Gamma) onto (H, T . Gamma)")
+  (lookup-keys "measurable hilbert bundle" "unitary" "homomorphism")
+  (by claude))
+
+;; (by claude)
+(theorem hsd-coord-vec-in
+  (type "lemma")
+  (alternate-names "the family with v in coordinate j and 0 elsewhere is a vector of the Hilbert sum")
+  (lookup-keys "hilbert sum" "coordinate vector")
+  (by claude))
+
+;; (by claude)
+(theorem hsd-coord-vec-ip-left
+  (type "lemma")
+  (alternate-names "the inner product of the coordinate-j vector of v with w is <v | w(j)>")
+  (lookup-keys "hilbert sum" "coordinate vector" "inner product")
+  (by claude))
+
+;; (by claude)
+(theorem hsd-coord-vec-ip-right
+  (type "lemma")
+  (alternate-names "the inner product of w with the coordinate-j vector of v is <w(j) | v>")
+  (lookup-keys "hilbert sum" "coordinate vector" "inner product")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-dsum-component-section
+  (type "lemma")
+  (alternate-names "Operadores 10.1, Ex. 10.5, the coordinate i of a section of the direct sum is a section of H_i")
+  (lookup-keys "measurable hilbert bundle" "direct sum" "sections")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-dsum-is-mhb
+  (type "proposition")
+  (alternate-names "Operadores 10.1, Ex. 10.5, the direct sum of a countable family of measurable Hilbert bundles is a measurable Hilbert bundle")
+  (lookup-keys "measurable hilbert bundle" "direct sum" "generating sequence")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-dsum-proj-hom
+  (type "proposition")
+  (alternate-names "Operadores 10.1, Ex. 10.5, the coordinate projections of the direct sum are homomorphisms")
+  (lookup-keys "measurable hilbert bundle" "direct sum" "projection" "homomorphism")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-dsum-incl-hom
+  (type "proposition")
+  (alternate-names "Operadores 10.1, Ex. 10.5, the coordinate inclusions into the direct sum are homomorphisms")
+  (lookup-keys "measurable hilbert bundle" "direct sum" "inclusion" "homomorphism")
+  (by claude))
+
+;; (by claude)
+(theorem sigma-algebra-trivial
+  (type "lemma")
+  (alternate-names "{0, X} is a sigma-algebra on X")
+  (lookup-keys "sigma-algebra" "trivial sigma-algebra")
+  (by claude))
+
+;; (by claude)
+(theorem bop-scale-unimodular-unitary
+  (type "lemma")
+  (alternate-names "multiplication by a scalar of modulus 1 is a unitary operator")
+  (lookup-keys "unitary" "scalar multiple" "modulus one")
+  (by claude))
+
+;; (by claude)
+(theorem cm-sign-fn-set-measurable
+  (type "lemma")
+  (alternate-names "the function 1 on A and -1 off A is measurable only if A is measurable")
+  (lookup-keys "measurable function" "sign function" "measurable set")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-line-bundle-is-mhb
+  (type "proposition")
+  (alternate-names "the constant line bundle C over (X, A) with the measurable functions as sections is a measurable Hilbert bundle")
+  (lookup-keys "measurable hilbert bundle" "line bundle" "ell2")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-line-bundle-twist-hom
+  (type "proposition")
+  (alternate-names "Operadores 10.1, remark (c), example: for g of modulus 1, g Gamma is a structure on the family C and multiplication by g a unitary homomorphism onto it")
+  (lookup-keys "measurable hilbert bundle" "unitary" "homomorphism" "line bundle")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-line-bundle-twist-differs
+  (type "proposition")
+  (alternate-names "Operadores 10.1, remark (c), example: for g of modulus 1 and not measurable, g Gamma is not Gamma")
+  (lookup-keys "measurable hilbert bundle" "unitary" "measurable sections" "line bundle")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-two-point-example
+  (type "proposition")
+  (alternate-names "Operadores 10.1, remark (c), example on two points: the structures Gamma and g Gamma on C over {p, q} with the trivial sigma-algebra are distinct and unitarily isomorphic")
+  (lookup-keys "measurable hilbert bundle" "example" "two-point space" "trivial sigma-algebra")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-zero-space-hilbert
+  (type "lemma")
+  (alternate-names "the zero subspace of a Hilbert space is a Hilbert space")
+  (lookup-keys "hilbert space" "zero subspace" "sub-cips")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-restrict-is-mhb
+  (type "proposition")
+  (alternate-names "Operadores Example 10.5, the restriction of a bundle to a measurable set is a bundle")
+  (lookup-keys "measurable hilbert bundle" "restriction" "generating sequence")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-hom-restrict
+  (type "proposition")
+  (alternate-names "Operadores Example 10.5, the restriction of a homomorphism to a measurable set")
+  (lookup-keys "measurable hilbert bundle" "homomorphism" "restriction")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-restrict-msect-scaled
+  (type "proposition")
+  (alternate-names "Operadores Example 10.5, the sections of the restriction are 1_Y xi")
+  (lookup-keys "measurable hilbert bundle" "restriction" "measurable sections" "indicator")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-restrict-disjoint-orthogonal
+  (type "proposition")
+  (alternate-names "Operadores Example 10.5, sections of restrictions to disjoint sets are orthogonal")
+  (lookup-keys "measurable hilbert bundle" "restriction" "orthogonal" "disjoint")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-restrict-whole-base
+  (type "proposition")
+  (alternate-names "Operadores Example 10.5, the restriction to the whole base is the bundle, slot by slot")
+  (lookup-keys "measurable hilbert bundle" "restriction")
+  (by claude))
+
+;; (by claude)
+(theorem mhb-restrict-gen-sections
+  (type "lemma")
+  (alternate-names "Operadores Example 10.5, 1_Y d generates the sections of the restriction")
+  (lookup-keys "measurable hilbert bundle" "restriction" "generating sequence")
+  (by claude))
+
+;; (by claude)
+(theorem dint-module-is-module
+  (type "proposition")
+  (alternate-names "Operadores 10.2, the square-integrable measurable sections form a complex module")
+  (lookup-keys "direct integral" "measurable hilbert bundle" "square-integrable sections" "module")
+  (by claude))
+
+;; (by claude)
+(theorem dint-form-is-psd
+  (type "proposition")
+  (alternate-names "Operadores (10.2), the integral of <phi(x)|psi(x)> is a positive semi-definite hermitian form")
+  (lookup-keys "direct integral" "semi-inner product" "hermitian form" "positive semi-definite")
+  (by claude))
+
+;; (by claude)
+(theorem dint-form-diff-self
+  (type "lemma")
+  (alternate-names "Operadores 10.2, the form at (s - t, s - t) is the integral of ||s(x) - t(x)||^2")
+  (lookup-keys "direct integral" "semi-inner product" "distance")
+  (by claude))
+
+;; (by claude)
+(theorem dint-diff-integral-zero-iff-ae
+  (type "proposition")
+  (alternate-names "Operadores 10.2, the integral of ||s(x) - t(x)||^2 vanishes iff s = t almost everywhere")
+  (lookup-keys "direct integral" "almost everywhere" "null set" "null vectors")
+  (by claude))
+
+;; (by claude)
+(theorem dint-ae-setoid-is-qmod-setoid
+  (type "proposition")
+  (alternate-names "Operadores 10.2, equality almost everywhere is the null-difference relation of the form")
+  (lookup-keys "direct integral" "almost everywhere" "quotient" "null space")
+  (by claude))
+
+;; (by claude)
+(theorem dint-hilbert-vec
+  (type "proposition")
+  (alternate-names "Operadores 10.2, the vectors of L^2_mu(H(*)) are the classes of sections modulo equality a.e.")
+  (lookup-keys "direct integral" "L2" "almost everywhere" "classes")
+  (by claude))
+
+;; (by claude)
+(theorem dint-hilbert-is-cips
+  (type "theorem")
+  (alternate-names "Operadores 10.2, L^2_mu(H(*)) is a complex inner product space")
+  (lookup-keys "direct integral" "L2" "inner product space" "measurable hilbert bundle")
+  (by claude))
+
+;; (by claude)
+(theorem dint-class-eq-iff-ae
+  (type "proposition")
+  (alternate-names "Operadores 10.2, [s] = [t] iff s = t almost everywhere")
+  (lookup-keys "direct integral" "almost everywhere" "classes")
+  (by claude))
+
+;; (by claude)
+(theorem dint-zero-ext-class-indep
+  (type "proposition")
+  (alternate-names "Operadores 10.2, the class of a section defined off a null set does not depend on the null set")
+  (lookup-keys "direct integral" "zero extension" "null set" "almost everywhere" "classes")
+  (by claude))
+
+;; (by claude)
+(theorem cips-ip-vadd-self-le
+  (type "lemma")
+  (alternate-names "||a + b||^2 <= 2 ||a||^2 + 2 ||b||^2 in an inner product space")
+  (lookup-keys "inner product space" "parallelogram law" "norm" "inequality")
+  (by claude))
+
+;; (by claude)
+(theorem cips-ip-magnitude-le-sum
+  (type "lemma")
+  (alternate-names "|<a|b>| <= ||a||^2 + ||b||^2 in an inner product space")
+  (lookup-keys "inner product space" "Cauchy-Schwarz" "inequality")
+  (by claude))
+
+;; (by claude)
+(theorem dint-op-value
+  (type "proposition")
+  (alternate-names "Operadores 10.2, L^2_mu(T(*))[s] = [T(*) s] for a bounded homomorphism of measurable Hilbert bundles")
+  (lookup-keys "direct integral" "measurable hilbert bundle" "bundle homomorphism" "induced operator")
+  (by claude))
+
+;; (by claude)
+(theorem dint-op-bounded
+  (type "proposition")
+  (alternate-names "Operadores 10.2, the operator induced by a bundle homomorphism with sup ||T(x)|| <= c is bounded by c")
+  (lookup-keys "direct integral" "bundle homomorphism" "bounded operator" "operator norm")
+  (by claude))
+
+;; (by claude)
+(theorem dint-mult-value
+  (type "proposition")
+  (alternate-names "Operadores Definition 10.9, M(f)[psi] = [f psi]")
+  (lookup-keys "direct integral" "multiplication operator" "multiplication representation" "bounded measurable function")
+  (by claude))
+
+;; (by claude)
+(theorem dint-mult-bounded
+  (type "proposition")
+  (alternate-names "Operadores 10.2, M(f) is a bounded operator on L^2_mu(H(*)) for f bounded measurable")
+  (lookup-keys "direct integral" "multiplication operator" "bounded operator")
+  (by claude))
+
+;; (by claude)
+(theorem dint-mult-mul
+  (type "proposition")
+  (alternate-names "Operadores 10.2, M(fg) = M(f) M(g)")
+  (lookup-keys "direct integral" "multiplication representation" "homomorphism")
+  (by claude))
+
+;; (by claude)
+(theorem dint-mult-adjoint-ip
+  (type "proposition")
+  (alternate-names "Operadores 10.2, <M(f) x | y> = <x | M(conj f) y>")
+  (lookup-keys "direct integral" "multiplication operator" "adjoint" "inner product")
+  (by claude))
+
+;; (by claude)
+(theorem dint-basic-measure-iff
+  (type "corollary")
+  (alternate-names "Operadores Corollary 10.13, mu is a basic measure of the multiplication representation iff H(x) /= {0} mu-a.e.")
+  (lookup-keys "direct integral" "basic measure" "multiplication representation" "spectral multiplicity")
+  (by claude))
+
+;; (by claude)
+(theorem dint-hilbert-is-hilbert
+  (type "theorem")
+  (alternate-names "Operadores 10.2, L^2_mu(H(*)) is a Hilbert space" "direct integral of Hilbert spaces")
+  (lookup-keys "direct integral" "L2" "Hilbert space" "measurable hilbert bundle" "completeness")
+  (by claude))
+
+;; (by claude)
+(theorem dint-mult-adjoint
+  (type "proposition")
+  (alternate-names "Operadores 10.2, M(f)^* = M(conj f)")
+  (lookup-keys "direct integral" "multiplication operator" "adjoint")
+  (by claude))
+
+;; (by claude)
+(theorem dint-mrep-is-star-hom
+  (type "proposition")
+  (alternate-names "Operadores Definition 10.9, the multiplication representation of M^b(X) on L^2_mu(H(*)) is a unital *-homomorphism")
+  (lookup-keys "direct integral" "multiplication representation" "*-homomorphism" "representation")
+  (by claude))
+
+;; (by claude)
+(theorem dint-op-unitary
+  (type "proposition")
+  (alternate-names "Operadores Proposition 10.10, a unitary isomorphism of measurable Hilbert bundles induces a unitary operator of the direct integrals")
+  (lookup-keys "direct integral" "measurable hilbert bundle" "unitary operator" "isomorphism of bundles")
+  (by claude))
+
+;; (by claude)
+(theorem dint-op-id
+  (type "proposition")
+  (alternate-names "Operadores Proposition 10.10, the identity of the bundle induces the identity of L^2_mu(H(*))")
+  (lookup-keys "direct integral" "functoriality" "identity")
+  (by claude))
+
+;; (by claude)
+(theorem dint-op-comp
+  (type "proposition")
+  (alternate-names "Operadores Proposition 10.10, the operator induced by a composite of bundle homomorphisms is the composite")
+  (lookup-keys "direct integral" "functoriality" "composition")
+  (by claude))
+
+;; (by claude)
+(theorem dint-op-mult-intertwine
+  (type "proposition")
+  (alternate-names "Operadores (10.3), L^2_mu(T(*)) M_h(f) = M_k(f) L^2_mu(T(*))")
+  (lookup-keys "direct integral" "intertwining operator" "multiplication representation" "equivalence of representations")
+  (by claude))
+
+;; (by claude)
+(theorem complex-integral-indicator-cc
+  (type "lemma")
+  (alternate-names "the integral of g 1_A of an integrable complex function g over a measurable set A is a complex number")
+  (lookup-keys "complex integral" "indicator function" "integrable function")
+  (by claude))
+
+;; (by claude)
+(theorem complex-measure-of-indicator-integrals
+  (type "proposition")
+  (alternate-names "a set function equal to the integral of g 1_A, g complex integrable, is a complex measure")
+  (lookup-keys "complex measure" "indefinite integral" "density" "integrable function")
+  (by claude))
+
+;; (by claude)
+(theorem complex-integral-indicator-measure
+  (type "proposition")
+  (alternate-names "the indefinite integral A |-> int_A g dmu of an integrable complex function is a complex measure")
+  (lookup-keys "complex measure" "indefinite integral" "density" "integrable function")
+  (by claude))
+
+;; (by claude)
+(theorem dint-spectral-measure-complex
+  (type "lemma")
+  (alternate-names "Operadores Corollary 10.13, A |-> <M(1_A) xi | eta> is a complex measure on the base of the bundle")
+  (lookup-keys "direct integral" "multiplication representation" "spectral measure" "complex measure")
+  (by claude))
+
+;; (by claude)
+(theorem dint-mrep-is-spectral-homomorphism
+  (type "corollary")
+  (alternate-names "Operadores Corollary 10.13, the multiplication representation M is a spectral homomorphism of M^b(X) on L^2_mu(H(*))")
+  (lookup-keys "direct integral" "multiplication representation" "spectral homomorphism")
+  (by claude))
+
+;; (by claude)
+(theorem dint-restrict-sect
+  (type "lemma")
+  (alternate-names "Operadores 10.2, 1_Y psi is a square-integrable measurable section of the restricted bundle 1_Y H(*)")
+  (lookup-keys "direct integral" "restriction of a bundle" "square-integrable sections")
+  (by claude))
+
+;; (by claude)
+(theorem dint-restrict-class-in-hilbert
+  (type "lemma")
+  (alternate-names "Operadores 10.2, the class of 1_Y psi is a vector of L^2_mu(1_Y H(*))")
+  (lookup-keys "direct integral" "restriction of a bundle")
+  (by claude))
+
+;; (by claude)
+(theorem dint-restrict-class-respects
+  (type "lemma")
+  (alternate-names "Operadores 10.2, [psi] = [phi] implies [1_Y psi] = [1_Y phi] in L^2_mu(1_Y H(*))")
+  (lookup-keys "direct integral" "restriction of a bundle" "almost everywhere")
+  (by claude))
+
+;; (by claude)
+(theorem dint-restrict-ip
+  (type "proposition")
+  (alternate-names "Operadores 10.2, <[1_Y psi] | [1_Y phi]> in L^2_mu(1_Y H(*)) is the integral over Y of <psi(x) | phi(x)>")
+  (lookup-keys "direct integral" "restriction of a bundle" "inner product" "indefinite integral")
+  (by claude))
+
+;; (by claude)
+(theorem dint-partition-map-unfold
+  (type "lemma")
+  (alternate-names "Operadores Proposition 10.11, the partition map as DESCEND of [psi] |-> ([1_{Y_i} psi])_i")
+  (lookup-keys "direct integral" "partition" "quotient map")
+  (by claude))
+
+;; (by claude)
+(theorem dint-partition-rep-map-type
+  (type "lemma")
+  (alternate-names "Operadores Proposition 10.11, the map on representatives psi |-> ([1_{Y_i} psi])_i is a function")
+  (lookup-keys "direct integral" "partition")
+  (by claude))
+
+;; (by claude)
+(theorem dint-partition-rep-map-respects
+  (type "lemma")
+  (alternate-names "Operadores Proposition 10.11, the map on representatives respects equality almost everywhere")
+  (lookup-keys "direct integral" "partition" "almost everywhere")
+  (by claude))
+
+;; (by claude)
+(theorem dint-partition-map-type
+  (type "proposition")
+  (alternate-names "Operadores Proposition 10.11, the partition map is a function on L^2_mu(H(*)) with values families of vectors of the L^2_mu(1_{Y_i} H(*))")
+  (lookup-keys "direct integral" "partition" "direct sum")
+  (by claude))
+
+;; (by claude)
+(theorem dint-partition-map-value
+  (type "proposition")
+  (alternate-names "Operadores Proposition 10.11, the partition map sends [psi] to ([1_{Y_i} psi])_i")
+  (lookup-keys "direct integral" "partition" "direct sum")
+  (by claude))
+
+;; (by claude)
+(theorem dint-partition-map-component
+  (type "lemma")
+  (alternate-names "Operadores Proposition 10.11, the i-th component of the image of [psi] under the partition map is [1_{Y_i} psi]")
+  (lookup-keys "direct integral" "partition" "direct sum")
+  (by claude))
+
 ;;; ===== functional-analysis =====
 ;; (by claude)
 (theorem cips-schwarz

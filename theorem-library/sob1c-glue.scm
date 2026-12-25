@@ -5,6 +5,10 @@
 ;;; Helper prefix: sb3- / g1- (file-local).  Every qed bills modulo 0.
 ;;; ==========================================================================================
 ;;; ---- sb3- kit (file-local helpers; SOB-1A's sb1- kit and SCH-1's sch- typing helpers, renamed sb3-) ----
+;;;
+;;; MOVED OUT 2026-12-23 by agent E0 (bundle D-0 of Operadores 10.2), cut, proofs unchanged, a marker line at each
+;;; site: unitary-op-injective to theorem-library/unitary-operators.scm (operator-algebras).  The helper defines
+;;; stay here.
 (define (sb3-done?) (sequent-node-grounded? (proof-state-focus *ps*)))
 (define (sb3-open?) (and (pair? (dk-open-leaves)) (not (sb3-done?))))
 (define *sb3-cut* 600)
@@ -249,28 +253,4 @@
   'cl2d-class-eq-of-sub-norm-zero)
 (topic! 'cl2d-class-eq-of-sub-norm-zero 'analysis)
 
-;;; unitary-op-injective: a unitary operator is injective
-(dk-sp-qed! (sb3-stmt '(v w u_ x_ y_) (list '(IS-COMPLEX-INNER-PRODUCT-SPACE v) '(IS-COMPLEX-INNER-PRODUCT-SPACE w) '(IS-UNITARY-OP v w u_)
-                             '(IN x_ (VEC v)) '(IN y_ (VEC v)) '(= (u_ x_) (u_ y_)))
-  '(= x_ y_))
-  (lambda ()
-(dk-peel!)
-(sb3-cite! 'ip-metric-space-is-metric-space 'v)
-(sb3-cite! 'ip-metric-space-is-metric-space 'w)
-(sb3-cite! 'ip-metric-space-pts 'v)
-(sb3-cite! 'ip-metric-space-pts 'w)
-(sb3-cite! 'unitary-op-type 'v 'w 'u_ 'y_)
-(define g1-dv '((DIST (IP-METRIC-SPACE v)) x_ y_))
-(define g1-dw '((DIST (IP-METRIC-SPACE w)) (u_ x_) (u_ y_)))
-(dk-split-all! (list (dk-apply! (sb3-cite! 'unitary-op-dist 'v 'w 'u_) 'x_ 'y_)))
-(sb3-have! '(IN (u_ y_) (PTS (IP-METRIC-SPACE w))) (lambda () (subst '(== (PTS (IP-METRIC-SPACE w)) (VEC w))) (sb3-close!)))
-(sb3-have! '(IN x_ (PTS (IP-METRIC-SPACE v))) (lambda () (subst '(== (PTS (IP-METRIC-SPACE v)) (VEC v))) (sb3-close!)))
-(sb3-have! '(IN y_ (PTS (IP-METRIC-SPACE v))) (lambda () (subst '(== (PTS (IP-METRIC-SPACE v)) (VEC v))) (sb3-close!)))
-(dk-apply! (sb3-cite! 'metric-self-zero '(IP-METRIC-SPACE w)) '(u_ y_))
-(sb3-have! (list '= g1-dv 0)
-  (lambda () (subst (list '= g1-dv g1-dw)) (subst '(= (u_ x_) (u_ y_))) (sb3-close!)))
-(sb3-detach-all! (dk-apply! (sb3-cite! 'metric-zero-eq '(IP-METRIC-SPACE v)) 'x_ 'y_))
-(sb3-close!)
-(sb3-check! 'unitary-op-injective))
-  'unitary-op-injective)
-(topic! 'unitary-op-injective 'analysis)
+;;; ---- unitary-op-injective: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm

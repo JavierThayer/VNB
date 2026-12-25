@@ -847,8 +847,8 @@
 ;;; 5. PROPOSITION 6.24, the entries: for basis vectors e, e' the map (y, x) |-> w_E(y e, x e') is a bilinear
 ;;;    bicharacter on K, so by 6.20 it is w_K(a y, x) for a unique a (the entry a_ij of (66)).
 
-(define (c6-wij e e2) `(VNB-LAMBDA (LIST c6s_ c6t_) (CARTESIAN (CARR kf) (CARR kf)) (w ((ACT md) c6s_ ,e) ((ACT md) c6t_ ,e2))))
-(define c6-Wij (c6-wij 'e 'e2))
+(define (c6-mk-wij e e2) `(VNB-LAMBDA (LIST c6s_ c6t_) (CARTESIAN (CARR kf) (CARR kf)) (w ((ACT md) c6s_ ,e) ((ACT md) c6t_ ,e2))))
+(define c6-Wij (c6-mk-wij 'e 'e2))
 (define (c6-e-line kf md w)
   `(FORALL c6vx_ (IMPLIES (IN c6vx_ (VEC ,md)) (FORALL c6vy_ (IMPLIES (IN c6vy_ (VEC ,md))
      (AND (IS-ADD-CHARACTER ,kf (VNB-LAMBDA c6va_ (CARR ,kf) (,w ((ACT ,md) c6va_ c6vx_) c6vy_)))

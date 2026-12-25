@@ -425,8 +425,17 @@
           (set! *chk-theorem-index-size* n))))
   *chk-theorem-index*)
 
+;;; 2026-12-19: the index is refreshed when its answer is no longer the table's.  It was rebuilt only
+;;; when the COUNT of the table changed, so a retraction followed by an install kept a stale entry:
+;;; the statement of a retracted name was still found under that name.  A hit is used only while the
+;;; table holds that very statement under that name; otherwise the index is rebuilt and asked again.
+(define (chk-index-hit f)
+  (let ((n (hash-table-ref/default (chk-theorem-index) f #f)))
+    (and n (eq? (hash-table-ref/default *theorem-table* n #f) f) n)))
 (define (chk-installed-theorem-name f)
-  (or (hash-table-ref/default (chk-theorem-index) f #f)
+  (or (chk-index-hit f)
+      (and (hash-table-ref/default (chk-theorem-index) f #f)        ; a stale entry: rebuild, ask again
+           (begin (set! *chk-theorem-index* #f) (chk-index-hit f)))
       (call-with-current-continuation
        (lambda (k)
          (hash-table-walk *theorem-table*

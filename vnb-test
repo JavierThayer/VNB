@@ -65,8 +65,9 @@ ROWS="$TMP/rows"; : > "$ROWS"
 # ---- Phase 1: the exam -- every proof of the load list runs ------------
 say "vnb-test: phase 1 -- the exam (VNB_CERTIFIED=off ./prover --build-band)"
 t0=$(date +%s)
-# harvest the qed lines from the build's log
-VNB_CERTIFIED=off VNB_BUILD_LOG="$TMP/load.out" "$PROVER" --build-band >/dev/null 2>&1 || true
+# harvest the qed lines from the build's log.  VNB_EXAM_LOAD=1 (2026-12-24): the exam marker
+# `vnb-exam-load?' (load.scm) reads, so the exam's fatal checks apply here too.
+VNB_CERTIFIED=off VNB_EXAM_LOAD=1 VNB_BUILD_LOG="$TMP/load.out" "$PROVER" --build-band >/dev/null 2>&1 || true
 t1=$(date +%s)
 if had_error "$TMP/load.out"; then
   say "  LOAD FAILED -- see report"; FAILS=$((FAILS+1))

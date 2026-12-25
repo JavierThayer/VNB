@@ -302,8 +302,17 @@
 ;;; a theorem's or a functoid's name hid), and without the entry for its own name, `N'.  So both hashes are
 ;;; computed here in the form it was written in, and the missing entry is accepted only when the name means
 ;;; nothing here besides the theorem.
+;;; THE FORM OF A RECORD (the user's ruling, 2026-12-24).  That reading is for a record in the RENEWAL FORM only;
+;;; a record of the prior kernel in the current form is read as a record of this tree.  The form is told from
+;;; the record itself, so no record is rewritten: since 12-17 every record lists its own name among its
+;;; declarations (`cert--decls' writes the entry always); the renewal-form records list the declarations without
+;;; it, and a record older than the list has none (and is refused).  The entry came with the other two forms, in
+;;; the same version of this file, so a record that has it was written with the current hashes throughout.
 (define *cert-read-as-prior?* #f)
-(define (cert--prior-record? rec) (and (cert-prior-kernel? (cert-rec-field1 rec 'kernel)) #t))
+(define (cert--current-form? rec)
+  (let ((e (assq 'decls (cdddr rec)))) (and e (assq (cert-rec-name rec) (cdr e)) #t)))
+(define (cert--prior-record? rec)              ; a record of the prior kernel, in the renewal form
+  (and (cert-prior-kernel? (cert-rec-field1 rec 'kernel)) (not (cert--current-form? rec))))
 (define (cert--read-as-written rec thunk)
   (with-mode (lambda () *cert-read-as-prior?*) (lambda (v) (set! *cert-read-as-prior?* v)) (cert--prior-record? rec) thunk))
 
@@ -554,10 +563,14 @@
   (let ((base (cert--def-hash-plain h)) (d (cert--declaration-parts h)))
     (if (null? d)
         base
-        (let ((m (cert--def-entry h)))
-          (if (not (vector-ref m 3))
-              (vector-set! m 3 (cert-md5 (cert-canon (cons h (map cert--part->datum d))))))
-          (string-append "S" (cert-md5 (string-append base (vector-ref m 3))))))))
+        ;; reading a prior record, D has the form it was written in: computed, the memo neither read nor written
+        (let ((s (if *cert-read-as-prior?*
+                     (cert-md5 (cert-canon (cons h (map cert--part->datum d))))
+                     (let ((m (cert--def-entry h)))
+                       (if (not (vector-ref m 3))
+                           (vector-set! m 3 (cert-md5 (cert-canon (cons h (map cert--part->datum d))))))
+                       (vector-ref m 3)))))
+          (string-append "S" (cert-md5 (string-append base s)))))))
 
 (define (cert--def-hash-plain h)
   (let ((e (cert--libdef-entry h)))
@@ -705,7 +718,9 @@
     *asserted-statements* *mark-licences* *definition-witnesses* *mentioned-symbols* *installed-binder-names*
     *installed-free-symbols* *rev-companion-source* *view-specialized-source* *theorem-source*
     *accessor-display* *books* *glosses* *pss-topics* *reference-anchors* *rests-on-graph* *theorem-aliases* *warrants*
-    *rules-applied* *def-audit-hits*))
+    *rules-applied* *def-audit-hits*
+    ;; names retracted and not installed again: provenance-of says `retracted' of a name no record can cite
+    *retracted-theorem-names*))
 ;;; The tables that the kernel files reach through procedures of OTHER files, and why no record names them.
 (define *cert-reached-tables*
   '(;; they choose which theorem or rewrite rule a command applies; the proof then uses it by name, and that name is
@@ -860,25 +875,53 @@
             (cert--ensure-dir! parent))
         (if (not (file-directory? dir)) (make-directory dir)))))
 
+;;; An inexact (floating) number anywhere in X.  No record written by a load holds one: a statement
+;;; with one is refused by validate-wff! (wff.scm, 2026-12-19), and 0.1 read back is not 1/10.
+(define (cert--inexact-in? x)
+  (cond ((number? x) (not (exact? x)))
+        ((pair? x) (or (cert--inexact-in? (car x)) (cert--inexact-in? (cdr x))))
+        ((vector? x) (any cert--inexact-in? (vector->list x)))
+        (else #f)))
+
 ;;; -> (header . records), or #f when the file has no certificate.
+;;; A store holding an inexact number is refused whole, and says so (2026-12-19).
 (define (cert-read-file f)
   (let ((p (cert-path f)))
     (and (file-exists? p)
-         (call-with-current-continuation
-          (lambda (k)
-            (with-exception-handler
-             (lambda (e) (k #f))                 ; an unreadable store is no store
-             (lambda ()
-               (call-with-input-file p
-                 (lambda (port)
-                   (let ((header (read port)))
-                     (if (not (and (pair? header) (eq? (car header) 'vnb-certificate-file)))
-                         #f
-                         (let loop ((acc '()))
-                           (let ((r (read port)))
-                             (if (eof-object? r)
-                                 (cons header (reverse acc))
-                                 (loop (cons r acc))))))))))))))))
+         (let ((r (call-with-current-continuation
+                   (lambda (k)
+                     (with-exception-handler
+                      (lambda (e) (k #f))                 ; an unreadable store is no store
+                      (lambda ()
+                        (call-with-input-file p
+                          (lambda (port)
+                            (let ((header (read port)))
+                              (if (not (and (pair? header) (eq? (car header) 'vnb-certificate-file)))
+                                  #f
+                                  (let loop ((acc '()))
+                                    (let ((r (read port)))
+                                      (if (eof-object? r)
+                                          (cons header (reverse acc))
+                                          (loop (cons r acc)))))))))))))))
+           (cond ((and r (cert--inexact-in? r))
+                  (display ";VNB certificates: the store of ") (display f)
+                  (display " holds an inexact (floating) number; it is not read.") (newline)
+                  #f)
+                 ((and r (any (lambda (rec) (and (pair? rec) (pair? (cdr rec)) (pair? (cddr rec))
+                                                 (cert--accessor-arity-fault (caddr rec))))
+                              (cdr r)))
+                  (display ";VNB certificates: the store of ") (display f)
+                  (display " states a structure accessor applied to other than one argument; it is not read.") (newline)
+                  #f)
+                 (else r))))))
+
+;;; A structure accessor applied to other than one argument, in the statement E of a record (2026-12-19;
+;;; validate-wff! refuses the same at every install).
+(define (cert--accessor-arity-fault e)
+  (and (pair? e)
+       (or (and (symbol? (car e)) (eq? (hash-table-ref/default *constant-registry* (car e) #f) 'accessor)
+                (not (and (list? e) (= (length e) 2))))
+           (and (list? e) (any cert--accessor-arity-fault e)))))
 
 (define (cert-write-file! f records)
   (let* ((p (cert-path f))

@@ -1,6 +1,7 @@
 ;;; partial-b17a-vocab.scm -- B17a (2026-12-13): the Carleman operators of CCR.pdf, section 10.4, Definition 10.29.
 ;;; DEFINITIONS ONLY: no proof, no support, no axiom.
-;;; DESTINATION: structure-library/partial-b17a-vocab.scm.  Library: compact-groups (CL2D-SET and CL2D-CLASS live there).
+;;; DESTINATION: structure-library/partial-b17a-vocab.scm.  Library: operator-algebras (REASSIGNED from compact-groups,
+;;; where CL2D-SET and CL2D-CLASS used to live, by agent E0, bundle D-0 of Operadores 10.2, 2026-12-23).
 ;;; Load window: just before theorem-library/partial-b17a-carleman (see load-insert.txt).
 ;;;
 ;;;   IS-WEAKLY-MEASURABLE(h, omega, cA, w)   w : omega -> H, and for every phi in H the function x |-> <phi | w(x)>

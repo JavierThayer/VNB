@@ -5,6 +5,7 @@
 ;;;
 ;;; Organised by feature area.  Each section is self-contained and
 ;;; serves as a worked example for the manual appendix.
+;;; A check's steps are never the arguments of one call: MIT Scheme evaluates arguments right to left; bind the steps in order with let*.
 
 ;;; From a BAND (`vnb-suite WORKER --band', 2026-09-23) the library is already in the
 ;;; image: load.scm binds *vnb-loading* (and leaves it #f once the load has finished),
@@ -6120,9 +6121,10 @@
 ;; itself -- nothing here sets that table by hand.
 (check-true "-rev companion: install-theorem! records the parentage at mint time"
   (lambda ()
-    (license-mark! 'bongo-sym-law 'proven '(= bongo-lhs bongo-rhs))
+    ;; KREPAIR-3R candidate: a closed statement of object terms (a registered constant is head-only, W2D-05)
+    (license-mark! 'bongo-sym-law 'proven '(= (+ 1 1) 2))
     (fluid-let ((*current-provenance* 'proven))
-      (install-theorem! 'bongo-sym-law '(= bongo-lhs bongo-rhs)))
+      (install-theorem! 'bongo-sym-law '(= (+ 1 1) 2)))
     (hash-table-set! *proof-debt* 'bongo-sym-law '(bongo-leaf))
     (hash-table-set! *proof-oracles* 'bongo-sym-law '(ineq))
     (hash-table-set! *proof-citation-graph* 'bongo-sym-law '(bongo-leaf))
@@ -12115,11 +12117,11 @@
 (fluid-let ((*current-provenance* 'definitional))
   (for-each (lambda (d)
               (license-mark! (cadr d) 'definitional (caddr d))
+              (register-constant! (car d) 'defined-fn)   ; KREPAIR-3: before the axiom, which the closure rule asks to be closed
               (add-axiom! *library* (cadr d) (caddr d))
               (set-library-definitions! *library*
                 (cons (list (car d) (cons (cadr d) (caddr d))) (library-definitions *library*)))
-              (pi-note-definition-change!)
-              (register-constant! (car d) 'defined-fn))
+              (pi-note-definition-change!))
             '((VGS-K vgs-k-def (== VGS-K (IOTA vgz_ (= vgz_ 0))))
               (VGS-KOK vgs-kok-def (== VGS-KOK (IOTA vgz_ (AND (IN vgz_ NN) (= vgz_ 0))))))))
 ;; a head with a predicative def-predicate AND a second, impredicative, definitional IFF
@@ -13369,6 +13371,7 @@
 (check "certificate: an ASSERTED IFF under a predicate's name is refused (2026-12-17), and certifies nothing"
   (lambda ()
     (let ((refused (call-with-current-continuation (lambda (k) (with-exception-handler (lambda (e) (k #t)) (lambda ()
+                     (register-constant! 'cert-bogus-pred 'operator)   ; KREPAIR-3R candidate: closed, so the 12-17 rule is the one tested
                      (quietly (lambda () (support 'cert-bogus-pred '(FORALL a (IFF (CERT-BOGUS-PRED a) (IN (recip 0) RR)))))) #f))))))
       (list refused (pi--defined? (list (make-wff '(CERT-BOGUS-PRED cert-a_))) '(recip 0) 0))))
   '(#t #f))
@@ -13516,7 +13519,7 @@
 ;;; -- the after-file rule: a RESTATED name pulls in its citers ------------------
 (quietly (lambda () (support 'xbt-rs '(FORALL xbt_a (IFF (IN xbt_a NN) (IN xbt_a NN))))))
 (define xbt-rs-fp (xbt-safe (lambda () (xb-fingerprint 'xbt-rs))))
-(quietly (lambda () (support 'xbt-rs '(FORALL xbt_a (IFF (IN xbt_a ZZ) (IN xbt_a ZZ))))))
+(quietly (lambda () (retract-theorem! 'xbt-rs) (support 'xbt-rs '(FORALL xbt_a (IFF (IN xbt_a ZZ) (IN xbt_a ZZ))))))   ; KREPAIR-3R candidate (F2)
 (check-true "extend-band: a same-name, new-statement reinstall reads as RESTATED, and pulls its citers' file in"
   (lambda ()
     (xbt-safe (lambda ()
@@ -13570,7 +13573,7 @@
 ;;; use with the theorem's source early passes.  The statement is unique to this
 ;;; block (a statement held under an EARLY name too is legitimately usable).
 (quietly (lambda ()
-  (install-theorem! 'xbt-late-iff '(FORALL xbt_a (IFF (IN xbt_a XBT-SET) (IN xbt_a XBT-SET2))))))
+  (install-theorem! 'xbt-late-iff '(FORALL xbt_a (IFF (IN xbt_a (POWER EMPTY-SET)) (IN xbt_a (POWER (POWER EMPTY-SET))))))))   ; KREPAIR-3R candidate: closed
 (define xbt-orig-macete-checker (rule-checker-for 'macete))
 (define xbt-orig-ta-checker (rule-checker-for 'theorem-assumption))
 (define (xbt-order-run source-file tactic)
@@ -13584,7 +13587,7 @@
                   (lambda ()
                     (set! *xb-order-position* 1)
                     (quietly (lambda ()
-                      (sp (make-wff '(IMPLIES (IN xbt-n XBT-SET2) (IN xbt-n XBT-SET))))
+                      (sp (make-wff '(IMPLIES (IN xbt-n (POWER (POWER EMPTY-SET))) (IN xbt-n (POWER EMPTY-SET)))))
                       (di)
                       (vnb-guard tactic)
                       (vnb-guard (lambda () (ass)))))
@@ -18392,9 +18395,9 @@
 ;; does not mention G, and T cites L, whose statement does not change with G's body.
 (def-functoid 'ckb-g '(ckb_p) '(+ ckb_p 1))
 (if (not (hash-table-ref/default *theorem-table* 'ckb-l #f))
-    (add-axiom! *library* 'ckb-l '(IN (ckb-g (LIST ckb-c1 ckb-c2)) RR)))
+    (add-axiom! *library* 'ckb-l '(FORALL ckb_u (FORALL ckb_v (IN (ckb-g (LIST ckb_u ckb_v)) RR)))))   ; KREPAIR-3R candidate: closed
 (ck2-retract!)
-(cfx-write! "fx/dft" "(sp (make-wff '(= (LIST ckb-c1 ckb-c2) (LIST ckb-c1 ckb-c2))))\n(fact 'ckb-l)\n(rfl)\n(qed 'cert-fx-dft)\n")
+(cfx-write! "fx/dft" "(sp (make-wff '(FORALL ckb_u (FORALL ckb_v (= (LIST ckb_u ckb_v) (LIST ckb_u ckb_v))))))\n(di)\n(fact 'ckb-l 'ckb_u 'ckb_v)\n(rfl)\n(qed 'cert-fx-dft)\n")
 (define ck2-r-df (ck-safe (lambda () (cfx-load! "fx/dft" 'off))))
 (check "cert-key-2: the definedness fixture proves (fact L, rfl)"
   (lambda () (if (number? (car ck2-r-df)) (ck-pc ck2-r-df) ck2-r-df))
@@ -18413,8 +18416,9 @@
                (lambda () (ck-safe (lambda ()
                  (quietly (lambda ()
                    (fluid-let ((*ps* #f))
-                     (sp (make-wff '(= (LIST ckb-c1 ckb-c2) (LIST ckb-c1 ckb-c2))))
-                     (fact 'ckb-l)
+                     (sp (make-wff '(FORALL ckb_u (FORALL ckb_v (= (LIST ckb_u ckb_v) (LIST ckb_u ckb_v))))))
+                     (di)
+                     (fact 'ckb-l 'ckb_u 'ckb_v)
                      (vnb-guard (lambda () (rfl)))
                      (and *ps* (proof-done? *ps*)))))))))))
 (ck2-retract!)
@@ -21688,8 +21692,8 @@
         (list (kr-renames (lambda () (kr-di-name x)) mk)
               (kr-renames (lambda () (cadr (subst-free x (list 'succ y) (list 'FORALL y (list '= x y))))) mk)
               (kr-renames (lambda () (fresh-var/bare h '(= 0 0))) mk)))
-      (list kr-by-registration kr-by-installation) '(kr-ra kr-rb) '(kr-rc kr-rd) '(succ card)))
-  (map (lambda (i) '(#t #t #t #t)) (iota 6)))      ; `make-list' builds a term here
+      (list kr-by-registration) '(kr-ra) '(kr-rc) '(succ)))   ; KREPAIR-3R candidate: no constant is made by installation now
+  (map (lambda (i) '(#t #t #t #t)) (iota 3)))      ; `make-list' builds a term here
 (check "KREPAIR the names a tactic chooses itself skip a constant: dk--fresh-binder, what-now"
   (lambda ()
     (register-constant! 'kr-cand1_ 'operator)
@@ -22299,7 +22303,6 @@
 (define (kr-op-doors k)                   ; (title . a procedure of the name that makes it a constant)
   (define (n s) (string->symbol (string-append "krop-" k "-" s)))
   (list (cons 'def-constant (lambda (c) (def-constant c (list (n "d") (list '= c 0)))))
-        (cons 'support (lambda (c) (support (n "s") (list '= c 0))))
         (cons 'register-constant! (lambda (c) (register-constant! c 'operator)))
         (cons 'def-functoid (lambda (c) (def-functoid c '(krop_z) '(+ krop_z 1))))
         (cons 'declare-structure (lambda (c) (eval (list 'declare-structure (n "st") (list 'carrier c) '(instance-var s) '(law "s = s"))
@@ -22320,7 +22323,7 @@
                         (r (kr-op-try to (lambda () ((cdr door) to)))))
                    (cons (car door) (append r (if (eq? state 'unrelated) (list (begin (ass) (proof-done? *ps*))) '())))))))
            (kr-op-doors (string-append k "n")))))))
-(define (kr-op-expect . r) (map (lambda (d) (cons d r)) '(def-constant support register-constant! def-functoid declare-structure)))
+(define (kr-op-expect . r) (map (lambda (d) (cons d r)) '(def-constant register-constant! def-functoid declare-structure)))   ; KREPAIR-3R candidate: no support door
 (check "KREPAIR open proof: its variable becomes a constant by no command" (lambda () (kr-op-all "a" 'current)) (kr-op-expect 'refused #f))
 (check "KREPAIR open proof: complete and not installed is open" (lambda () (kr-op-all "b" 'complete)) (kr-op-expect 'refused #f))
 (check "KREPAIR open proof: after (drop-proof) the name is free" (lambda () (kr-op-all "c" 'dropped)) (kr-op-expect 'accepted #t))
@@ -22349,7 +22352,8 @@
     (def-by-nn-recursion 'krz-a '() 0 '(n v) 'v)
     (list (kr-raises? (lambda () (def-by-nn-recursion 'krz-a '() 0 '(n v) 'v)))
           (kr-raises? (lambda () (def-constant 'krz-a (cadr (cdr (assq 'krz-a (library-definitions *library*)))))))
-          (begin (support 'krz-s '(= krz-t 0)) (kr-raises? (lambda () (def-constant 'krz-t '(krz-s (= krz-t 0))))))))
+          ;; KREPAIR-3R candidate: the support of that text is refused at its own install (the closure rule)
+          (kr-raises? (lambda () (support 'krz-s '(= krz-t 0))))))
   '(#f #t #t))
 (check "KREPAIR a definition is not overwritten by another statement"
   (lambda () (kr-def-ok? 'krz-o 0)
@@ -22380,10 +22384,10 @@
   '(#t #t #f))
 (check "KREPAIR a mark is given by the defining commands only"
   (lambda ()
-    (add-axiom! *library* 'krz-m '(= krz-n 0))
+    (add-axiom! *library* 'krz-m '(FORALL krz-n (= krz-n 0)))   ; KREPAIR-3R candidate: closed
     (list (kr-raises? (lambda () (register-provenance! 'krz-m 'definitional)))
           (kr-raises? (lambda () (register-provenance! 'krz-m 'primitive)))
-          (kr-raises? (lambda () (fluid-let ((*current-provenance* 'definitional)) (add-axiom! *library* 'krz-m2 '(= krz-n 1)))))
+          (kr-raises? (lambda () (fluid-let ((*current-provenance* 'definitional)) (add-axiom! *library* 'krz-m2 '(FORALL krz-n (= krz-n 1))))))
           (provenance-of 'krz-m) (provenance-of 'krz-o-def)))
   '(#t #t #t asserted definitional))
 
@@ -22495,6 +22499,7 @@
 (check "BILL 22: the -rev companion of a theorem that was restated is an assertion of its own"
   (lambda () (b16-run (lambda ()
     (add-axiom! 'b16-o '(FORALL x_ (IMPLIES (IN x_ NN) (= x_ (+ x_ 1)))))
+    (retract-theorem! 'b16-o)   ; KREPAIR-3R candidate (F2): a statement is changed by a retraction first
     (b16-prove! 'b16-o '(IN 1 NN) arith)
     (list (debt-of 'b16-o) (debt-of 'b16-o-rev)))))
   '(() (b16-o-rev)))
@@ -22660,7 +22665,8 @@
   '(#t none #f))
 ;;; ----- bills and certificates -----
 (check "qed: X does not write over an installed X-rev that is not its companion"
-  (lambda () (add-support! *library* 'crv-a-rev '(= (crv-g 0) 1))
+  (lambda () (register-constant! 'crv-g 'operator) (register-constant! 'crv-k 'operator)   ; KREPAIR-3R candidate: closed statements
+    (add-support! *library* 'crv-a-rev '(= (crv-g 0) 1))
     (list (kr-raises? (lambda () (quietly (lambda () (add-support! *library* 'crv-a '(FORALL x (FORALL y (= (crv-g x) (crv-k y)))))))))
           (hash-table-ref/default *theorem-table* 'crv-a 'none) (hash-table-ref/default *theorem-table* 'crv-a-rev 'none)))
   '(#t none (= (crv-g 0) 1)))
@@ -22779,6 +22785,7 @@
 (define aon-proof (quietly (lambda () (sp (make-wff '(IN 3 NN))) (arith) *ps*)))
 (define aon-ag (lambda () (def-functoid 'aon-f '(x_) '(LIST (CARR x_) (ADD x_) (ZERO x_) (NEG x_)))))
 (register-constant! 'aon-o 'operator)
+(register-constant! 'aon-h 'operator)   ; KREPAIR-3R candidate: the add-axiom and install-theorem statements are closed
 (quietly (lambda () (declare-structure aon-hs (carriers aon-hp) (op aon-ho (CARTESIAN aon-hp aon-hp) aon-hp) (property is-associative aon-ho aon-hp) (own-hom))))
 (define aon-commands
   (list
@@ -23065,6 +23072,39 @@
 (check "a record of this kernel without an entry for its own name stays refused, in a slice too"
   (lambda () (cpk-in cpk-h 'on #t (lambda () (string? (cpk-why (cpk-rec '(= 0 0) '() (cert-kernel-hash))))))) #t)
 
+;;; THE FORM OF A RECORD (the user's ruling, 2026-12-24).  The renewal reading is for a record in the renewal form,
+;;; told by the missing entry for its own name; a record of the prior kernel in the current form is read as written
+;;; now.  The fixture: a functoid whose name also has a checked definition, the case whose hash changed on 12-17 (the
+;;; renewal form hid the definition behind the functoid's name: an `F' hash for the current `S').
+(quietly (lambda () (def-functoid 'cpm-f '(cpm_a) '(LIST cpm_a cpm_a))))
+(define cpm-stmt '(FORALL cpm_x (= (cpm-f cpm_x) (cpm-f cpm_x))))
+(define (cpm-with-def axiom thunk) (cdt-with *checked-definitions* 'cpm-f (list (cons 'cpm-f-def axiom)) thunk))
+(define (cpm-rec-now stmt kernel)              ; the record as written since 12-17: its own name in its decls
+  (let ((r (cdt-rec stmt '())))
+    (list 'cdt-nothing (cert-statement-hash stmt) stmt '(cites)
+          (cons 'defs (map (lambda (n) (cons n (cert-def-hash n))) (cert--defs-closure stmt 'cdt-nothing)))
+          '(uses) (assq 'decls (cdddr r)) '(own-oracles) '(bill) '(oracles) (list 'kernel kernel))))
+(define (cpm-add-own r)                        ; the same record with an entry for its own name added
+  (map (lambda (x) (if (and (pair? x) (eq? (car x) 'decls))
+                       (cons 'decls (cons (cons 'cdt-nothing (cert-own-hash 'cdt-nothing)) (cdr x))) x)) r))
+(check "a record of the prior kernel in the CURRENT form (its own name declared) is read as written now; a change still refuses it"
+  (lambda ()
+    (cpm-with-def '(= 0 0) (lambda ()
+      (let ((r (cpm-rec-now cpm-stmt cpk-h)))
+        (let* ((now (cpk-in cpk-h 'on #t (lambda () (cpk-why r))))
+               (changed (cpm-with-def '(= 1 1) (lambda () (cpk-in cpk-h 'on #t (lambda () (cpk-why r))))))
+               (strict (cpk-in cpk-h 'strict #t (lambda () (cpk-why r)))))
+          (list now changed strict))))))
+  '(#f "definition of cpm-f changed" "kernel changed"))
+(check "a record of the prior kernel in the RENEWAL form (no entry for its own name) is read as it was written; given the entry, it is read as written now"
+  (lambda ()
+    (cpm-with-def '(= 0 0) (lambda ()
+      (let ((r (cpk-rec cpm-stmt '() cpk-h)))
+        (let* ((old (cpk-in cpk-h 'on #t (lambda () (cpk-why r))))
+               (as-now (cpk-in cpk-h 'on #t (lambda () (cpk-why (cpm-add-own r))))))
+          (list old as-now))))))
+  '(#f "definition of cpm-f changed"))
+
 ;;; ATTACK 5 (2026-12-17).  A trial works on a scratch copy of the focus: nothing is installed there.
 (check "qed, support, a new proof and undo do nothing in a trial; outside one they work"
   (lambda () (b16-run (lambda ()
@@ -23266,7 +23306,7 @@
 (check "IXFIX witness lane: what-now shows the first *what-now-limit* producers and counts the rest (CONTROL)"
   (lambda ()
     (quietly (lambda ()
-      (sp (make-wff '(FORALL s (FORALL eps (FORSOME phi (AND (IN phi (FUN NN NN)) (<= (DIST s phi) eps)))))))
+      (sp (make-wff '(FORALL s (FORALL eps (FORSOME phi (AND (IN phi (FUN NN NN)) (<= ((DIST s) phi) eps)))))))   ; KREPAIR-3R candidate (item 8)
       (di)))
     (let* ((forms #f)
            (out (with-output-to-string (lambda () (set! forms (what-now--show-witness-producers))))))
@@ -23383,7 +23423,7 @@
 (check "WRANK lane: what-now's witness lane shows the producers of both conjuncts first, format unchanged (CONTROL)"
   (lambda ()
     (quietly (lambda ()
-      (sp (make-wff '(FORALL s (FORALL eps (FORSOME phi (AND (IN phi (FUN NN NN)) (<= (DIST s phi) eps)))))))
+      (sp (make-wff '(FORALL s (FORALL eps (FORSOME phi (AND (IN phi (FUN NN NN)) (<= ((DIST s) phi) eps)))))))   ; KREPAIR-3R candidate (item 8)
       (di)))
     (let* ((goal  (suggest--current-goal))
            (forms #f)
@@ -23423,6 +23463,597 @@
 (check "WRANK: MIT's sort keeps equal elements in their order (the lane's tie order rests on it)"
   (lambda () (sort '((1 . a) (0 . b) (1 . c) (0 . d) (1 . e) (2 . f)) (lambda (x y) (> (car x) (car y)))))
   '((2 . f) (1 . a) (1 . c) (1 . e) (0 . b) (0 . d)))
+
+;;; KREPAIR-3 (2026-12-19): the kernel bundle of 12-19.  Each check fails on the kernel before it.
+;;; Items: F1 inexact numbers; F2 a name given another statement; the closure rule at the installing
+;;; doors; free-vars (SPLICE, TRUTH, FALSITY); a retracted name's provenance; the stale statement index.
+(define (kr19s-try thunk)                    ; -> refused | the value
+  (call-with-current-continuation
+   (lambda (k)
+     (with-exception-handler
+      (lambda (e) (if (and (condition? e) (not (condition/error? e))) (raise-continuable e) (k 'refused)))
+      (lambda () (let ((r (thunk))) (if (vnb-error? r) 'refused r)))))))
+(define (kr19s-thm n) (hash-table-ref/default *theorem-table* n #f))
+(check "KR19 F1: make-wff refuses an inexact number; the exact one is accepted"
+  (lambda () (list (vnb-error? (make-wff '(NOT (= (* 10 0.1) 1)))) (vnb-error? (make-wff '(NOT (= (* 10 1/10) 1))))))
+  '(#t #f))
+(check "KR19 F1: arith and the oracle checkers give no value to an inexact leaf"
+  (lambda () (list (arith-eval-term '(* 10 0.1)) (rco--ev '(* 10 0.1) '()) (arith-eval-term '(* 10 1/10))))
+  '(#f #f 1))
+(check "KR19 F1: support of a statement with an inexact number is refused"
+  (lambda () (list (kr19s-try (lambda () (support 'kr19s-flo '(= 0.5 1/2)))) (kr19s-thm 'kr19s-flo)))
+  '(refused #f))
+(check "KR19 F1: the certificate reader refuses a store holding an inexact number"
+  (lambda ()
+    (let ((w (lambda (f rec)
+               (call-with-output-file (string-append "/tmp/" f ".cert")
+                 (lambda (p) (write (list 'vnb-certificate-file f '(kernel "x") '(count 1)) p) (newline p) (write rec p) (newline p))))))
+      (w "kr19s-flo" '(kr19s-x "h" (= 0.1 1/10)))
+      (w "kr19s-exact" '(kr19s-x "h" (= 1/10 1/10)))
+      (fluid-let ((*cert-dir-override* "/tmp/"))
+        (list (cert-read-file "kr19s-flo") (pair? (cert-read-file "kr19s-exact"))))))
+  '(#f #t))
+(check "KR19 F2: another statement under an installed name is refused; the same one (alpha) is accepted; after a retraction, accepted"
+  (lambda ()
+    (let* ((a '(FORALL x (IMPLIES (IN x NN) (IMPLIES (IN x QQ) (IN x ZZ)))))
+           (a2 '(FORALL y (IMPLIES (IN y NN) (IMPLIES (IN y QQ) (IN y ZZ)))))
+           (b '(FORALL x (IMPLIES (IN x NN) (IMPLIES (IN x QQ) (IN x CC))))))
+      (support 'kr19s-f2 a)
+      ;; KREPAIR-3R candidate: in sequence (MIT evaluates the arguments of `list' right to left)
+      (let* ((r1 (kr19s-try (lambda () (support 'kr19s-f2 a2))))
+             (r2 (kr19s-try (lambda () (support 'kr19s-f2 b))))
+             (r3 (alpha-equiv? (kr19s-thm 'kr19s-f2) a))   ; an accepted alpha-variant is stored as given
+             (r4 (begin (retract-theorem! 'kr19s-f2) (kr19s-try (lambda () (support 'kr19s-f2 b)))))
+             (r5 (equal? (kr19s-thm 'kr19s-f2) b)))
+        (list r1 r2 r3 r4 r5))))
+  '(kr19s-f2 refused #t kr19s-f2 #t))
+(check "KR19 closure: support, add-theorem! and a -rev pair with a fresh free name are refused, the name stays no constant"
+  (lambda ()
+    (list (kr19s-try (lambda () (support 'kr19s-c1 '(= kr19zqa kr19zqa))))
+          (kr19s-try (lambda () (add-theorem! *library* 'kr19s-c2 '(IN kr19zqb SET))))
+          (kr19s-try (lambda () (support 'kr19s-c3 '(= kr19zqc kr19zqd))))
+          (map kr19s-thm '(kr19s-c1 kr19s-c2 kr19s-c3 kr19s-c3-rev))
+          (map constant-symbol? '(kr19zqa kr19zqb kr19zqc kr19zqd))))
+  '(refused refused refused (#f #f #f #f) (#f #f #f #f)))
+(check "KR19 closure: a closed statement, and constants (NN, a checked definition) are accepted"
+  (lambda () (kr19s-try (lambda () (support 'kr19s-c4 '(FORALL x (IMPLIES (IN x NN) (IMPLIES (IN x ZZ) (IN x NN))))))))
+  'kr19s-c4)
+(check "KR19 closure: closure-free-symbols reads constants and binders"
+  (lambda () (list (closure-free-symbols '(FORALL x (IN x NN))) (closure-free-symbols '(IN kr19zqe NN))
+                   (closure-free-symbols '(IMPLIES TRUTH FALSITY))))
+  '(() (kr19zqe) ()))
+(check "KR19 free-vars: TRUTH and FALSITY are no variables; SPLICE binds its element variable"
+  (lambda () (list (free-vars 'FALSITY) (free-vars 'TRUTH) (free-vars '(AND TRUTH (IN x FALSITY)))
+                   (free-vars '(SPLICE OR e AS (IN x e)))))
+  '(() () (x) (as x)))
+(check "KR19 retraction: a retracted name reads `retracted', not `asserted'; installed again, asserted"
+  (lambda ()
+    (let ((f '(FORALL x (IMPLIES (IN x NN) (IMPLIES (IN x ZZ) (IN x QQ))))))
+      (support 'kr19s-r1 f)
+      (retract-theorem! 'kr19s-r1)
+      (let ((p (provenance-of 'kr19s-r1)) (d (debt-of 'kr19s-r1)))
+        (support 'kr19s-r1 f)
+        (list p d (provenance-of 'kr19s-r1)))))
+  '(retracted (kr19s-r1) asserted))
+(check "KR19 index: a statement deleted from the table is not found under its old name after another install"
+  (lambda ()
+    (support 'kr19s-i1 '(FORALL x (IMPLIES (IN x QQ) (IMPLIES (IN x ZZ) (IMPLIES (IN x NN) (IN x RR))))))
+    (let* ((o (kr19s-thm 'kr19s-i1)) (before (chk-installed-theorem-name o)))
+      (hash-table-delete! *theorem-table* 'kr19s-i1)
+      (support 'kr19s-i2 '(FORALL x (IMPLIES (IN x ZZ) (IMPLIES (IN x QQ) (IMPLIES (IN x NN) (IN x CC))))))
+      (list before (chk-installed-theorem-name o))))
+  '(kr19s-i1 #f))
+
+(check "KR19 accessor arity: make-wff refuses (CARR x y), accepts (CARR x) and ((CARR x) y)"
+  (lambda () (map (lambda (f) (vnb-error? (make-wff f)))
+                  '((FORALL x (FORALL y (= (CARR x y) (NTH 1 x)))) (FORALL x (IN (CARR x) SET)) (FORALL x (FORALL y (= ((CARR x) y) y))))))
+  '(#t #f #f))
+(check "KR19 accessor arity: the certificate reader refuses a store stating (CARR x y)"
+  (lambda ()
+    (call-with-output-file "/tmp/kr19s-acc.cert"
+      (lambda (p) (write '(vnb-certificate-file "kr19s-acc" (kernel "x") (count 1)) p) (newline p)
+              (write '(kr19s-x "h" (FORALL x (FORALL y (= (CARR x y) (NTH 1 x))))) p) (newline p)))
+    (fluid-let ((*cert-dir-override* "/tmp/")) (cert-read-file "kr19s-acc")))
+  #f)
+
+;;; KREPAIR-3 amendments of 2026-12-24 (KRATTACK6).  A: a retraction is refused while a live theorem's bill
+;;; or citation record names the name (DD: retract and install again left a bill naming another statement).
+;;; B: an accessor used as a predicate with other than one argument is refused (EE).  Each check fails on
+;;; the code before, except the controls, which say so.  Every step that is new code runs inside a try, so
+;;; that the old code fails the check instead of stopping the suite.
+(check "KR24b A (DD's route): retracting a name that a live theorem's bill names is refused; the name keeps its statement"
+  (lambda () (b16-run (lambda ()
+    (support 'kr24b-x1 (b16-01))
+    (let* ((bill (b16-prove! 'kr24b-a1 (b16-01) (b16-cite 'kr24b-x1) ass))
+           (r (kr19s-try (lambda () (retract-theorem! 'kr24b-x1))))
+           (re (b16-triv! 'kr24b-x1)))
+      (list bill r re (equal? (installed-statement 'kr24b-x1) '(= 0 1)) (debt-of 'kr24b-a1))))))
+  '((kr24b-x1) refused err #t (kr24b-x1)))
+(check "KR24b A (the def-predicate route): the retraction is refused, so the name cannot become a definition under the bill"
+  (lambda () (b16-run (lambda ()
+    (support 'kr24b-x2 (b16-01))
+    (let* ((bill (b16-prove! 'kr24b-a2 (b16-01) (b16-cite 'kr24b-x2) ass))
+           (r (kr19s-try (lambda () (retract-theorem! 'kr24b-x2))))
+           (d (kr19s-try (lambda () (def-predicate 'kr24b-x2 '(x_) '(= x_ x_))))))
+      (list bill r (eq? d 'refused) (provenance-of 'kr24b-x2) (debt-of 'kr24b-a2))))))
+  '((kr24b-x2) refused #t asserted (kr24b-x2)))
+(check "KR24b A (the -rev route): retracting a -rev companion that a live theorem cites is refused, and so is retracting its source"
+  (lambda () (b16-run (lambda ()
+    (support 'kr24b-x3 '(FORALL x_ (IMPLIES (IN x_ NN) (= (+ x_ 0) (+ x_ 1)))))
+    (let* ((bill (b16-prove! 'kr24b-a3 '(FORALL x_ (IMPLIES (IN x_ NN) (= (+ x_ 1) (+ x_ 0)))) (b16-cite 'kr24b-x3-rev) ass))
+           (r1 (kr19s-try (lambda () (retract-theorem! 'kr24b-x3-rev))))
+           (r2 (kr19s-try (lambda () (retract-theorem! 'kr24b-x3))))
+           (re (kr19s-try (lambda () (support 'kr24b-x3-rev (b16-01))))))
+      (list bill r1 r2 re (rev-companion-source 'kr24b-x3-rev) (debt-of 'kr24b-a3))))))
+  '((kr24b-x3) refused refused refused kr24b-x3 (kr24b-x3)))
+(check "KR24b A (the reload-mode door): xb-retract-names! refuses a cited name in either mode; with the citer in ALSO it goes"
+  (lambda () (b16-run (lambda ()
+    (support 'kr24b-x6 (b16-01))
+    (let* ((bill (b16-prove! 'kr24b-a6 (b16-01) (b16-cite 'kr24b-x6) ass))
+           (r1 (kr19s-try (lambda () (xb-retract-names! '(kr24b-x6) 'reload))))
+           (r2 (kr19s-try (lambda () (retract-theorem! 'kr24b-x6 'reload))))
+           (bl (kr19s-try (lambda () (xb-retraction-blockers '(kr24b-x6)))))
+           (r3 (pair? (kr19s-try (lambda () (xb-retract-names! '(kr24b-x6) 'full '(kr24b-a6))))))
+           (r4 (pair? (kr19s-try (lambda () (xb-retract-names! '(kr24b-a6) 'full))))))
+      (list bill r1 r2 bl r3 r4 (map kr19s-thm '(kr24b-x6 kr24b-a6)))))))
+  '((kr24b-x6) refused refused (kr24b-a6) #t #t (#f #f)))
+(check "KR24b A (an open proof): retracting a name that the open proof cites is refused; the proof closes on the same statement"
+  (lambda () (b16-run (lambda ()
+    (support 'kr24b-x5 (b16-01))
+    (b16-try (lambda () (sp (make-wff (b16-01))) (fact 'kr24b-x5)))
+    (let* ((r (kr19s-try (lambda () (retract-theorem! 'kr24b-x5))))
+           (q (b16-try (lambda () (ass) (qed 'kr24b-a5)))))
+      (list r q (debt-of 'kr24b-a5))))))
+  '(refused kr24b-a5 (kr24b-x5)))
+(check "KR24b A (accepted): a name retracted together with its citers goes, and the name can then be proved anew"
+  (lambda () (b16-run (lambda ()
+    (support 'kr24b-x4 (b16-01))
+    (let* ((bill (b16-prove! 'kr24b-a4 (b16-01) (b16-cite 'kr24b-x4) ass))
+           (bill2 (b16-prove! 'kr24b-b4 (b16-01) (b16-cite 'kr24b-a4) ass))
+           (r1 (kr19s-try (lambda () (retract-theorem! '(kr24b-x4 kr24b-a4)))))   ; b4's bill names x4
+           (r2 (pair? (kr19s-try (lambda () (retract-theorem! '(kr24b-x4 kr24b-a4 kr24b-b4))))))
+           (re (b16-triv! 'kr24b-x4)))
+      (list bill bill2 r1 r2 re (map kr19s-thm '(kr24b-a4 kr24b-b4)) (provenance-of 'kr24b-x4))))))
+  '((kr24b-x4) (kr24b-x4) refused #t () (#f #f) proven))
+(check "KR24b A (an extension's closure): xb-retraction-closure takes in every live citer, through the bills, then the batch goes"
+  (lambda () (b16-run (lambda ()
+    (support 'kr24b-x7 (b16-01))
+    (let* ((b1 (b16-prove! 'kr24b-a7 (b16-01) (b16-cite 'kr24b-x7) ass))
+           (b2 (b16-prove! 'kr24b-b7 (b16-01) (b16-cite 'kr24b-a7) ass))
+           (seen '())
+           (extra (kr19s-try (lambda () (xb-retraction-closure '(kr24b-x7) '() (lambda (t) (set! seen (cons t seen)) (list t))))))
+           (r (pair? (kr19s-try (lambda () (retract-theorem! (cons 'kr24b-x7 extra)))))))
+      (list b1 b2 (sort seen (lambda (a b) (string<? (symbol->string a) (symbol->string b))))   ; visited in no fixed order
+            extra r (map kr19s-thm '(kr24b-x7 kr24b-a7 kr24b-b7)))))))
+  '((kr24b-x7) (kr24b-x7) (kr24b-a7 kr24b-b7) (kr24b-a7 kr24b-b7) #t (#f #f #f)))
+(check "KR24b B: make-wff refuses an accessor used as a predicate with 2 or 3 arguments, or so applied in a predicate's head; (CARR x) and ((CARR x) y) stand"
+  (lambda () (map (lambda (f) (vnb-error? (make-wff f)))
+                  '((FORALL x (FORALL y (CARR x y)))
+                    (FORALL x (FORALL y (FORALL z (IMPLIES (CARR x y z) (CARR x y z)))))
+                    (FORALL x (FORALL y (FORALL z ((CARR x y) z))))
+                    (FORALL x (CARR x))
+                    (FORALL x (FORALL y ((CARR x) y))))))
+  '(#t #t #t #f #f))
+(check "KR24b B: support and def-predicate refuse an accessor used as a predicate with two arguments; with one, def-predicate accepts it"
+  (lambda ()
+    (list (kr19s-try (lambda () (quietly (lambda () (support 'kr24b-e1 '(FORALL x (FORALL y (CARR x y))))))))
+          (kr19s-thm 'kr24b-e1)
+          (kr19s-try (lambda () (quietly (lambda () (def-predicate 'kr24b-ep2 '(x_ y_) '(CARR x_ y_))))))
+          (eq? 'refused (kr19s-try (lambda () (quietly (lambda () (def-predicate 'kr24b-ep1 '(x_) '(CARR x_)))))))))
+  '(refused #f refused #f))
+(check "KR24b B control (passes on the old code too): the certificate reader refuses a store stating (CARR x y) in wff position"
+  (lambda ()
+    (call-with-output-file "/tmp/kr24b-acc.cert"
+      (lambda (p) (write '(vnb-certificate-file "kr24b-acc" (kernel "x") (count 1)) p) (newline p)
+              (write '(kr24b-x "h" (FORALL x (FORALL y (CARR x y)))) p) (newline p)))
+    (fluid-let ((*cert-dir-override* "/tmp/")) (cert-read-file "kr24b-acc")))
+  #f)
+
+;;; KREPAIR-3 amendments of 2026-12-24, second round (KRATTACK7).  GG: the open-proof rule of retract-theorem!
+;;; held only while goals were open; it now holds for every proof state no qed has installed.  qed refuses a
+;;; proof whose cited name no longer states what was used, whichever door changed it.  retract-theorem! refuses
+;;; a name that is not installed (it returned () in silence).  Each check fails on the code before, except the
+;;; controls, which say so; every new-code step runs inside a try.
+(check "KR24c GG's route: the goals closed and no qed yet, retracting a name the proof cites is refused, and so is defining it; the qed bills the statement used"
+  (lambda () (b16-run (lambda ()
+    (support 'kr24c-x1 (b16-01))
+    (b16-try (lambda () (sp (make-wff '(= 1 0))) (fact 'kr24c-x1-rev) (ass)))
+    (let* ((done (b16-try (lambda () (null? (proof-open-goals *ps*)))))
+           (r (kr19s-try (lambda () (retract-theorem! 'kr24c-x1))))
+           (d (kr19s-try (lambda () (def-predicate 'kr24c-x1 '(y_) '(= y_ 0)))))
+           (q (kr19s-try (lambda () (qed 'kr24c-a1)))))
+      (list done r d q (debt-of 'kr24c-a1) (kr19s-thm 'kr24c-x1) (provenance-of 'kr24c-x1))))))
+  '(#t refused refused kr24c-a1 (kr24c-x1) (= 0 1) asserted))
+(check "KR24c GG's variant: the goals closed, retracting the cited name is refused, so it cannot be installed as (= 2 2) under the proof"
+  (lambda () (b16-run (lambda ()
+    (support 'kr24c-x2 (b16-01))
+    (b16-try (lambda () (sp (make-wff '(= 1 0))) (fact 'kr24c-x2-rev) (ass)))
+    (let* ((r (kr19s-try (lambda () (retract-theorem! 'kr24c-x2))))
+           (s (kr19s-try (lambda () (support 'kr24c-x2 '(= 2 2)))))
+           (q (kr19s-try (lambda () (qed 'kr24c-a2)))))
+      (list r s q (kr19s-thm 'kr24c-x2) (kr19s-thm 'kr24c-a2))))))
+  '(refused refused kr24c-a2 (= 0 1) (= 1 0)))
+(check "KR24c control (passes on the old code too): a finished proof dropped, or another proof started, no longer holds the name: the retraction goes"
+  (lambda () (b16-run (lambda ()
+    (support 'kr24c-x3 (b16-01))
+    (support 'kr24c-y3 (b16-01))
+    (b16-try (lambda () (sp (make-wff '(= 1 0))) (fact 'kr24c-x3-rev) (ass)))
+    (let* ((dr (kr19s-try (lambda () (drop-proof))))
+           (r1 (pair? (kr19s-try (lambda () (retract-theorem! 'kr24c-x3)))))
+           (st (b16-try (lambda () (sp (make-wff '(= 1 0))) (fact 'kr24c-y3-rev) (sp (make-wff '(= 5 5))) 'started)))
+           (r2 (pair? (kr19s-try (lambda () (retract-theorem! 'kr24c-y3))))))
+      (list dr r1 st r2 (map kr19s-thm '(kr24c-x3 kr24c-y3)))))))
+  '(dropped #t started #t (#f #f)))
+(check "KR24c qed: a cited name retracted by another door (xb-retract-names!) and installed again with another statement, or defined, or left out: the qed is refused"
+  (lambda () (b16-run (lambda ()
+    (define (route x a after!)
+      (support x (b16-01))
+      (b16-try (lambda () (sp (make-wff (b16-01))) (fact x)))
+      (let* ((r (pair? (kr19s-try (lambda () (xb-retract-names! (list x) 'full)))))
+             (s (kr19s-try after!))
+             (q (kr19s-try (lambda () (ass) (qed a)))))
+        (list r s q (kr19s-thm a))))
+    (list (route 'kr24c-x4 'kr24c-a4 (lambda () (support 'kr24c-x4 '(= 2 2))))
+          (route 'kr24c-x5 'kr24c-a5 (lambda () (def-predicate 'kr24c-x5 '(y_) '(= y_ 0))))
+          (route 'kr24c-x6 'kr24c-a6 (lambda () 'left-out))))))
+  '((#t kr24c-x4 refused #f) (#t kr24c-x5 refused #f) (#t left-out refused #f)))
+(check "KR24c control (passes on the old code too): the same statement installed again between the citation and the qed is no change; the qed goes"
+  (lambda () (b16-run (lambda ()
+    (support 'kr24c-x7 (b16-01))
+    (b16-try (lambda () (sp (make-wff (b16-01))) (fact 'kr24c-x7)))
+    (let* ((s (kr19s-try (lambda () (support 'kr24c-x7 (b16-01)))))
+           (q (kr19s-try (lambda () (ass) (qed 'kr24c-a7)))))
+      (list s q (debt-of 'kr24c-a7))))))
+  '(kr24c-x7 kr24c-a7 (kr24c-x7)))
+(check "KR24c retract-theorem! refuses a name that is not installed, in either mode and in a list; an installed name goes in reload mode"
+  (lambda () (b16-run (lambda ()
+    (support 'kr24c-x8 (b16-01))
+    (let* ((r1 (kr19s-try (lambda () (retract-theorem! 'kr24c-none 'reload))))
+           (r2 (kr19s-try (lambda () (retract-theorem! 'kr24c-none))))
+           (r3 (kr19s-try (lambda () (retract-theorem! '(kr24c-x8 kr24c-none)))))
+           (k (equal? (kr19s-thm 'kr24c-x8) (b16-01)))
+           (r4 (pair? (kr19s-try (lambda () (retract-theorem! 'kr24c-x8 'reload))))))
+      (list r1 r2 r3 k r4 (kr19s-thm 'kr24c-x8))))))
+  '(refused refused refused #t #t #f))
+
+;;; ---------------------------------------------------------------------------------------------------------
+;;; SNAPFIX (2026-12-23; META's M13 audit, the user's "Yes on both").
+;;; 1. The kernel binding snapshot (kernel-snapshot.scm) watches the names a kernel file assigns itself at
+;;;    LOAD time, with the value the assignment left: the entry points primitive-inferences.scm wraps with
+;;;    with-own-copies, the install and definition commands library.scm and macetes.scm wrap with atomic,
+;;;    register-constant!, `any' (sequents.scm; library.scm's `set! any' is of a local), the hooks.  A name a
+;;;    kernel file assigns at RUN time (a cache, a counter) is still not watched.  On the tree before, every name
+;;;    a kernel file set! anywhere was skipped: 24 of the 53 entry points the core capture wraps, and the rest.
+;;; 2. what-now binds *fresh-counter* and *fresh-log* around its run: after a return and after an escape they
+;;;    are what they were.  On the tree before, a what-now advanced both, by up to 152 names on ten library goals.
+;;; The checks marked CONTROL fail on the tree before.
+
+(define (snapfix--recorded? n) (and (hash-table-ref/default *ks-table* n #f) #t))
+(define *snapfix-watched*
+  '(install-theorem! add-theorem! add-axiom! add-support! add-definition! def-constant def-operator def-notation
+    declare-named-only! register-constant! register-provenance! any
+    *pi-provenance-of* *wff-head-only-hook* *dg-citation-recorder* *presentation-hook* *image-refused*
+    *structure-slot-names-hook*))
+;;; Rebind N in the library's top level for the time of THUNK (ks1's method: a procedure by a procedure that
+;;; delegates, anything else by a procedure); the old binding comes back however THUNK exits.
+(define (snapfix--with-rebound n thunk)
+  (let* ((orig (environment-lookup *ks-env* n))
+         (new  (if (procedure? orig) (lambda args (apply orig args)) (lambda args #f))))
+    (dynamic-wind (lambda () (environment-assign! *ks-env* n new))
+                  thunk
+                  (lambda () (environment-assign! *ks-env* n orig)))))
+
+(check "SNAPFIX snapshot: every entry point the core capture wraps is recorded (CONTROL)"
+  (lambda () (filter (lambda (n) (not (snapfix--recorded? n))) (core-capture-wrapped-names)))
+  '())
+
+(check "SNAPFIX snapshot: the install and definition commands, register-constant!, any and the kernel's hooks are recorded (CONTROL)"
+  (lambda () (filter (lambda (n) (not (snapfix--recorded? n))) *snapfix-watched*))
+  '())
+
+;;; Each rebinding is reported by name, and the name was not reported before it.
+(check "SNAPFIX snapshot: a rebinding of each entry point, install command and hook is reported (CONTROL)"
+  (lambda ()
+    (let ((before (kernel-snapshot-rebound)))
+      (filter (lambda (n)
+                (or (memq n before)
+                    (not (memq n (snapfix--with-rebound n kernel-snapshot-rebound)))))
+              (append (core-capture-wrapped-names) *snapfix-watched*))))
+  '())
+
+;;; And it stops the load: the check run after the next load-list file raises and names it.  dg-apply-rule!, a
+;;; name the snapshot watched before, is the comparison.  The failure list and the sanction log are bound, so
+;;; the probe leaves no trace in them; the FATAL line the check prints is captured.
+(check "SNAPFIX snapshot: a rebinding of pi-cut!, pi-instantiate!, install-theorem! or add-theorem! stops the load after the next file, as one of dg-apply-rule! does (CONTROL)"
+  (lambda ()
+    (map (lambda (n)
+           (fluid-let ((*ks-failures* '()) (*ks-sanction-log* *ks-sanction-log*))
+             (snapfix--with-rebound n
+               (lambda ()
+                 (let ((raised (call-with-current-continuation
+                                (lambda (k)
+                                  (with-exception-handler
+                                   (lambda (e) (k #t))
+                                   (lambda ()
+                                     (with-output-to-string
+                                       (lambda ()
+                                         (kernel-snapshot-after-file! "snapfix-probe-file"
+                                                                      "/nonexistent/snapfix-probe-file")))
+                                     #f))))))
+                   (list n raised (and (pair? *ks-failures*) (memq n (cdar *ks-failures*)) #t)))))))
+         '(pi-cut! pi-instantiate! install-theorem! add-theorem! dg-apply-rule!)))
+  '((pi-cut! #t #t) (pi-instantiate! #t #t) (install-theorem! #t #t) (add-theorem! #t #t) (dg-apply-rule! #t #t)))
+
+;;; what-now on an open proof whose probes mint names (the first element says they did, inside the run).
+(check "SNAPFIX what-now: *fresh-counter* and *fresh-log* are the same before and after a (what-now) (CONTROL)"
+  (lambda ()
+    (quietly (lambda () (sp (make-wff '(FORALL x (IMPLIES (IN x RR) (FORSOME y (AND (IN y RR) (< x y)))))))))
+    (let ((c0 *fresh-counter*) (l0 *fresh-log*) (inside #f) (run what-now--run))
+      (fluid-let ((what-now--run (lambda (d) (let ((r (run d))) (set! inside *fresh-counter*) r))))
+        (with-output-to-string (lambda () (what-now))))
+      (list (and inside (> inside c0)) (= *fresh-counter* c0) (eq? *fresh-log* l0))))
+  '(#t #t #t))
+
+;;; An escape from inside the run, after the probes and one more mint: both come back too.
+(check "SNAPFIX what-now: after an escape from inside what-now, *fresh-counter* and *fresh-log* are what they were (CONTROL)"
+  (lambda ()
+    (quietly (lambda () (sp (make-wff '(FORALL x (IMPLIES (IN x RR) (FORSOME y (AND (IN y RR) (< x y)))))))))
+    (let* ((c0 *fresh-counter*) (l0 *fresh-log*) (inside #f) (run what-now--run)
+           (r (call-with-current-continuation
+               (lambda (k)
+                 (fluid-let ((what-now--run (lambda (d)
+                                              (run d)
+                                              (fresh-var 'snapfix)
+                                              (set! inside *fresh-counter*)
+                                              (k 'escaped))))
+                   (with-output-to-string (lambda () (what-now))))
+                 'returned))))
+      (list r (and inside (> inside c0)) (= *fresh-counter* c0) (eq? *fresh-log* l0))))
+  '(escaped #t #t #t))
+
+;;; What it prints does not depend on a counter value it loses.  The forward lane previews what a citation
+;;; would land, and a preview can show a bound variable renamed by capture-avoiding substitution, minted inside
+;;; the run (on this goal: "lands x = x iff forall([x_N], x_N in x iff x_N in x)").  It is bound in the preview,
+;;; and nothing outside the run refers to it.  Two runs on one state now print the same text; on the tree
+;;; before, the second printed another N.  The first element says a name minted inside is in the text.
+(check "SNAPFIX what-now: two runs on one state print the same text, a name minted inside and printed included (CONTROL)"
+  (lambda ()
+    (quietly (lambda () (sp (make-wff (lookup-theorem 'dc-on-nn-pred))) (di)))
+    (let* ((l0 *fresh-log*) (minted '()) (run what-now--run)
+           (out1 (fluid-let ((what-now--run (lambda (d) (let ((r (run d))) (set! minted (fresh-log-since l0)) r))))
+                   (with-output-to-string (lambda () (what-now)))))
+           (out2 (with-output-to-string (lambda () (what-now)))))
+      (list (and (any (lambda (m) (string-search-forward (symbol->string m) out1 0)) minted) #t)
+            (string=? out1 out2))))
+  '(#t #t))
+
+;;; ---------------------------------------------------------------------------------------------------------
+;;; SNAPFIX-2 (2026-12-23; META's review of SNAPFIX).  *definition-release-hook* (expressions.scm), while set,
+;;; lets a definition command free a name that is defined again.  --extend-band sets it around each file it
+;;; loads again, so the snapshot does not record it.  In an EXAM load (vnb-exam-load?, load.scm: VNB_EXAM_SLICE
+;;; set, VNB_CORE_REPLAY=on or VNB_CERTIFIED=strict) the snapshot requires it to be #f after every file, before
+;;; every core replay and at load end; outside an exam load it does not test it.  vnb-exam-load? is recorded.
+;;; The checks set the three variables vnb-exam-load? reads and put them back; the "file" is one form evaluated
+;;; in the library's top level, as a file's form is, that sets the hook and leaves it set.  The failure list and
+;;; the sanction log are bound and the hook is put back.  The checks marked CONTROL fail on the tree before.
+;;; (INST-1224, 2026-12-24: vnb-exam-load? also reads the exam marker VNB_EXAM_LOAD; it is cleared with the
+;;; three and put back, so "no exam variable" stays true whatever the suite's own environment holds.)
+(define snapfix2--exam-vars '("VNB_EXAM_SLICE" "VNB_CORE_REPLAY" "VNB_CERTIFIED" "VNB_EXAM_LOAD"))
+(define snapfix2--exam-settings '(("VNB_EXAM_SLICE" . "1/4") ("VNB_CORE_REPLAY" . "on") ("VNB_CERTIFIED" . "strict")))
+;;; SETTING: (VARIABLE . VALUE), or #f for none of the three.
+(define (snapfix2--in-env setting thunk)
+  (let ((old (map get-environment-variable snapfix2--exam-vars)))
+    (dynamic-wind
+     (lambda ()
+       (for-each (lambda (v) (set-environment-variable! v #f)) snapfix2--exam-vars)
+       (if setting (set-environment-variable! (car setting) (cdr setting))))
+     thunk
+     (lambda () (for-each set-environment-variable! snapfix2--exam-vars old)))))
+(define (snapfix2--with-hook form thunk)
+  (let ((old (environment-lookup *ks-env* '*definition-release-hook*)))
+    (dynamic-wind (lambda () (eval form *ks-env*))
+                  thunk
+                  (lambda () (environment-assign! *ks-env* '*definition-release-hook* old)))))
+(define snapfix2--file-form '(set! *definition-release-hook* (lambda (name) name)))
+;;; -> (exam-load? raised? recorded?) for THUNK, its output captured.
+(define (snapfix2--run thunk)
+  (fluid-let ((*ks-failures* '()) (*ks-sanction-log* *ks-sanction-log*))
+    (let* ((exam (and (vnb-exam-load?) #t))
+           (raised (call-with-current-continuation
+                    (lambda (k)
+                      (with-exception-handler (lambda (e) (k #t))
+                        (lambda () (with-output-to-string thunk) #f))))))
+      (list exam raised
+            (and (pair? (filter (lambda (e) (memq '*definition-release-hook* (cdr e))) *ks-failures*)) #t)))))
+(define (snapfix2--after-file)
+  (kernel-snapshot-after-file! "snapfix-release-probe" "/nonexistent/snapfix-release-probe"))
+
+(check "SNAPFIX-2 exam load: a file that leaves *definition-release-hook* set stops the load at the check after it, under each of the three exam variables (CONTROL)"
+  (lambda ()
+    (map (lambda (s)
+           (snapfix2--in-env s (lambda () (snapfix2--with-hook snapfix2--file-form
+                                            (lambda () (snapfix2--run snapfix2--after-file))))))
+         snapfix2--exam-settings))
+  '((#t #t #t) (#t #t #t) (#t #t #t)))
+
+(check "SNAPFIX-2 not an exam load (no exam variable; VNB_CERTIFIED=on): the same file passes"
+  (lambda ()
+    (map (lambda (s)
+           (snapfix2--in-env s (lambda () (snapfix2--with-hook snapfix2--file-form
+                                            (lambda () (snapfix2--run snapfix2--after-file))))))
+         '(#f ("VNB_CERTIFIED" . "on"))))
+  '((#f #f #f) (#f #f #f)))
+
+;;; What --extend-band does around a file it loads again: the hook is xb-release! while the file loads and
+;;; the check after it runs.  Outside an exam load that passes; an exam load runs no extension and stops.
+(check "SNAPFIX-2 extend-band: the hook at xb-release! passes the check after a file outside an exam load, and stops it in one (CONTROL)"
+  (lambda ()
+    (map (lambda (s)
+           (snapfix2--in-env s (lambda () (snapfix2--with-hook '(set! *definition-release-hook* xb-release!)
+                                            (lambda () (snapfix2--run snapfix2--after-file))))))
+         '(#f ("VNB_CERTIFIED" . "strict"))))
+  '((#f #f #f) (#t #t #t)))
+
+(check "SNAPFIX-2 exam load: the hook at #f passes the check after a file"
+  (lambda ()
+    (snapfix2--in-env '("VNB_CERTIFIED" . "strict") (lambda () (snapfix2--run snapfix2--after-file))))
+  '(#t #f #f))
+
+;;; At load end the gate raises; before a core replay the check records and does not raise (the qed hook
+;;; must not), and the gate then stops the load.
+(check "SNAPFIX-2 exam load: the hook set fails the load-end gate and is recorded before a core replay; outside an exam load neither (CONTROL)"
+  (lambda ()
+    (append-map
+     (lambda (s)
+       (snapfix2--in-env s
+         (lambda ()
+           (snapfix2--with-hook snapfix2--file-form
+             (lambda ()
+               (list (snapfix2--run kernel-snapshot-gate!)
+                     (snapfix2--run (lambda () (kernel-snapshot-before-replay! 'snapfix-release-probe)))))))))
+     '(("VNB_CERTIFIED" . "strict") #f)))
+  '((#t #t #t) (#t #f #t) (#f #f #f) (#f #f #f)))
+
+(check "SNAPFIX-2 snapshot: vnb-exam-load? is recorded, and a rebinding of it is reported (CONTROL)"
+  (lambda ()
+    (list (snapfix--recorded? 'vnb-exam-load?)
+          (and (memq 'vnb-exam-load? (snapfix--with-rebound 'vnb-exam-load? kernel-snapshot-rebound)) #t)))
+  '(#t #t))
+
+;;; ---- CASEFOLD (2026-12-24): the top-level case-fold define lint is FATAL in a strict load ----
+;;; clobber-guard.scm: two top-level defines in ONE file whose names differ only by case are ONE
+;;; binding (the reader folds).  `case-fold-define-gate!' decides; `report-case-fold-defines', at
+;;; the end of run-load-end!, calls it with `case-fold-define-gate-fatal-now?': true unless the
+;;; load runs under VNB_KEEP_GOING, as the other fatal gates of run-load-end! decide it.  A fixture
+;;; file is linted and the END-OF-LOAD REPORT run over its record: in a strict image a collision
+;;; raises (refused), under keep-going it is reported and returned, and a clean fixture passes a
+;;; strict report (the control).  The backlog that made the gate possible: 28 files, 57 pairs,
+;;; one spelling of each renamed (scratchpad/casefold-1224/REPORT.md); the last check pins them.
+
+(define (cfg-write-fixture! name text)
+  (let ((path (string-append "/tmp/" name)))
+    (if (file-exists? path) (delete-file path))
+    (call-with-output-file path (lambda (port) (write-string text port)))
+    path))
+
+(define (cfg-raises? thunk)                ; 'raised when THE GATE raised, else the value or the other error
+  (call-with-current-continuation
+    (lambda (k) (with-exception-handler
+                  (lambda (e)
+                    (let ((msg (if (condition? e) (condition/report-string e) (write-to-string e))))
+                      (k (if (string-search-forward "case-fold gate:" msg 0) 'raised (list 'other-error msg)))))
+                  thunk))))
+
+;; the end-of-load report over the record of the fixture files PATHS, with VNB_KEEP_GOING read
+;; as KG; the load's own record and flag are restored by fluid-let, the output is swallowed
+(define (cfg-report-over paths kg)
+  (let ((out #f))
+    (fluid-let ((*case-fold-define-collisions* '())
+                (*vnb-keep-going?* kg))
+      (with-output-to-string
+        (lambda ()
+          (for-each (lambda (p) (case-fold-define-lint! "casefold-fixture" p)) paths)
+          (set! out (cfg-raises? report-case-fold-defines)))))
+    out))
+
+;; the c6-wij shape (ccr6-e.scm before the rename): a procedure, then a value under the same folded name
+(define cfg-collide
+  (cfg-write-fixture! "vnb-casefold-collide.scm"
+    "(define (cfg-wij e) (list 'W e))\n(define cfg-Wij (cfg-wij 'e))\n"))
+(define cfg-clean
+  (cfg-write-fixture! "vnb-casefold-clean.scm"
+    "(define (cfg-mk-wij e) (list 'W e))\n(define cfg-Wij (cfg-mk-wij 'e))\n"))
+
+(check "CASEFOLD gate (refused): a fixture with cfg-wij / cfg-Wij stops a strict load at the end-of-load report"
+  (lambda () (cfg-report-over (list cfg-collide) #f))
+  'raised)
+
+(check "CASEFOLD gate (keep-going): the same fixture is reported and returned, not raised"
+  (lambda () (cfg-report-over (list cfg-collide) #t))
+  '(("casefold-fixture" ("cfg-wij" "cfg-Wij" "cfg-wij"))))
+
+(check "CASEFOLD gate (accepted, the control): a clean fixture passes a strict end-of-load report"
+  (lambda () (cfg-report-over (list cfg-clean) #f))
+  '())
+
+(check "CASEFOLD gate: case-fold-define-gate! with FATAL? #t raises on a collision and returns () on none"
+  (lambda ()
+    (let ((r '()))
+      (with-output-to-string
+        (lambda ()
+          (set! r (list (cfg-raises? (lambda () (case-fold-define-gate! #t '(("f" ("a" "A" "a"))))))
+                        (cfg-raises? (lambda () (case-fold-define-gate! #t '())))
+                        (cfg-raises? (lambda () (case-fold-define-gate! #f '(("f" ("a" "A" "a"))))))))))
+      r))
+  '(raised () (("f" ("a" "A" "a")))))
+
+(check "CASEFOLD gate (wiring): this image is strict, keep-going is not, and the tree recorded no collision"
+  (lambda ()
+    (list (case-fold-define-gate-fatal-now?)
+          (fluid-let ((*vnb-keep-going?* #t)) (case-fold-define-gate-fatal-now?))
+          *case-fold-define-collisions*))
+  '(#t #f ()))
+
+(check "CASEFOLD: the 28 renamed files define no two top-level names that fold together"
+  (lambda ()
+    (let ((hits '()))
+      ;; a theorem-library label also runs the local and recording-order lints: their records too
+      (fluid-let ((*case-fold-define-collisions* '())
+                  (*case-fold-local-collisions* *case-fold-local-collisions*)
+                  (*recording-order-findings* *recording-order-findings*))
+        (with-output-to-string
+          (lambda ()
+            (for-each
+             (lambda (f)
+               (let ((cols (case-fold-define-lint! f (string-append *prover-dir* f ".scm"))))
+                 (if (pair? cols) (set! hits (cons (cons f cols) hits)))))
+             '("theorem-library/th3-sort" "theorem-library/th3a3-spectral" "theorem-library/th3a4-spectral"
+               "theorem-library/ccr6-e" "theorem-library/sc2m-scales" "theorem-library/sc2m-midpoint"
+               "theorem-library/partial-b18-compact-dual" "theorem-library/partial-b18-predual"
+               "theorem-library/sob3-sobolev" "theorem-library/partial-b20-functionals-below"
+               "theorem-library/partial-b20-irreducible-representations" "theorem-library/partial-b20-gelfand-naimark"
+               "theorem-library/partial-b27-representation-extension" "theorem-library/partial-b27-state-space-embedding"
+               "theorem-library/partial-b24-finite-dim-traces" "theorem-library/partial-b25-equal-characters"
+               "theorem-library/partial-b25-separating-characters" "theorem-library/partial-b30-class-function-operators"
+               "theorem-library/partial-b30-class-function-coefficients"
+               "theorem-library/partial-b32-haar-integral-of-product-groups"
+               "theorem-library/partial-b34-discrete-group-duality" "theorem-library/partial-b34-compact-group-characters"
+               "theorem-library/partial-b34-double-dual-naturality" "theorem-library/partial-b36-unitary-metric-group"
+               "theorem-library/power-of-coordinate-smooth"
+               "theorem-library/partial-b38-finite-dimensional-norm-continuity"
+               "theorem-library/partial-b38-separating-subspaces" "theorem-library/partial-b38-compact-group-embedding"))))
+        (reverse hits))))
+  '())
+;; the two fixtures of this block, removed by explicit path (INST-1224, 2026-12-24)
+(if (file-exists? "/tmp/vnb-casefold-collide.scm") (delete-file "/tmp/vnb-casefold-collide.scm"))
+(if (file-exists? "/tmp/vnb-casefold-clean.scm") (delete-file "/tmp/vnb-casefold-clean.scm"))
+
+;;; ---------------------------------------------------------------------------------------------------------
+;;; INST-1224 (2026-12-24): THE EXAM MARKER.  `vnb-band --build --exam --no-core-replay' set VNB_CERTIFIED=off
+;;; alone, so `vnb-exam-load?' (load.scm) was false in that exam and its fatal checks (the VNB_NO_RULE_CHECK
+;;; refusal of GUARD-1220, kernel-snapshot's release-hook check) were skipped.  vnb-band now exports
+;;; VNB_EXAM_LOAD=1 in every exam mode and vnb-exam-load? reads it.  The environment is set through
+;;; snapfix2--in-env (the four variables cleared, one set, all put back).  The checks marked CONTROL fail on the
+;;; tree before; the third pins the wiring in the script.
+(check "INST-1224 exam marker: with only VNB_EXAM_LOAD set vnb-exam-load? is true; with no exam variable it is false (CONTROL)"
+  (lambda ()
+    (list (snapfix2--in-env '("VNB_EXAM_LOAD" . "1") (lambda () (and (vnb-exam-load?) #t)))
+          (snapfix2--in-env #f (lambda () (and (vnb-exam-load?) #t)))))
+  '(#t #f))
+
+(check "INST-1224 exam marker: under the marker alone a file that leaves *definition-release-hook* set stops the load (CONTROL)"
+  (lambda ()
+    (snapfix2--in-env '("VNB_EXAM_LOAD" . "1")
+      (lambda () (snapfix2--with-hook snapfix2--file-form (lambda () (snapfix2--run snapfix2--after-file))))))
+  '(#t #t #t))
+
+(check "INST-1224 exam marker: vnb-band exports VNB_EXAM_LOAD=1 whenever --exam sets VNB_CERTIFIED=off"
+  (lambda ()
+    (let ((text (call-with-input-file (string-append *prover-dir* "vnb-band")
+                  (lambda (port) (read-string 1000000 port)))))
+      (list (and (string-search-forward "--exam) CERT=off;" text 0) #t)
+            (and (string-search-forward "[ \"$CERT\" = off ] && { ENVV=\"$ENVV VNB_EXAM_LOAD=1\";" text 0) #t))))
+  '(#t #t))
 
 (display "=== SUMMARY: ")
 (display *pass-count*) (display " passed, ")

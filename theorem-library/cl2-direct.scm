@@ -1,8 +1,9 @@
 ;;; cl2-direct.scm -- COMPLEX L^2 AS CLASSES OF COMPLEX-VALUED FUNCTIONS: the space, its inner product,
 ;;; the unitary bridge from the complexified model CL2-HILBERT, completeness and density by transport.
-;;; Agent CL2-DIRECT, 2026-11-30.  DESTINATION: theorem-library/cl2-direct.scm.  Library: compact-groups
-;;; (the bridge cites unitary-op-ip / -linear / -onto / -type, proven in cg-rep.scm, and the Haar part
-;;; cites cg-haar.scm).  Load window: after structure-library/cl2-direct-vocab and theorem-library/cg-haar
+;;; Agent CL2-DIRECT, 2026-11-30.  DESTINATION: theorem-library/cl2-direct.scm.  Library: operator-algebras
+;;; (REASSIGNED from compact-groups by E0, D-0, 2026-12-23: unitary-op-ip / -linear / -onto / -type are in
+;;; unitary-op-laws.scm since 2026-11-30, and the Haar part, which cites cg-haar.scm, is in haar-l2d.scm).
+;;; Load window: after structure-library/cl2-direct-vocab and theorem-library/cg-haar
 ;;; (the latest file cited); nothing in the tree cites this file.
 ;;;
 ;;; THE USER'S DECISION (2026-11-30): complex L^2 is not a pair of real L^2.  CL2-HILBERT, CL2-SPACE and
@@ -24,6 +25,11 @@
 ;;; Nothing is asserted.  Helper prefixes c2d- c2dm- c2dx- c2h- c2j- (c2dm-/c2dx- are the module and typing
 ;;; helpers of ca6-hurwitz.scm, copied by top-level form and renamed); binders c2d*_ c2h*_ cfz_ lx_ ex_.
 ;;;
+;;;
+;;; MOVED OUT 2026-12-23 by agent E0 (bundle D-0 of Operadores 10.2), cut, proofs unchanged, a marker line at each
+;;; site: unitary-op-dist to theorem-library/unitary-operators.scm (operator-algebras); haar-l2d-unfold,
+;;; haar-l2d-hilbert, haar-l2d-bridge-unitary, haar-l2d-cont-dense to theorem-library/haar-l2d.scm (compact-groups).
+;;; The helper defines stay here.
 
 (define c2dx-nfm '(NF-METRIC-SPACE CC-NORMED-FIELD))
 (define (c2dx-op? t op n) (and (pair? t) (eq? (car t) op) (= (length t) n)))
@@ -1442,39 +1448,7 @@
                 (if (not (c2d-done?)) (ass)))))))
     claim))
 
-;;; a unitary operator preserves distances
-(sp (make-wff '(FORALL hv_ (FORALL hw_ (FORALL hu_
-  (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE hv_) (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE hw_) (IMPLIES (IS-UNITARY-OP hv_ hw_ hu_)
-    (FORALL bix_ (IMPLIES (IN bix_ (VEC hv_)) (FORALL biz_ (IMPLIES (IN biz_ (VEC hv_))
-      (= ((DIST (IP-METRIC-SPACE hw_)) (hu_ bix_) (hu_ biz_)) ((DIST (IP-METRIC-SPACE hv_)) bix_ biz_))))))))))))))
-(dk-peel!)
-(dk-cite! 'unitary-op-linear 'hv_ 'hw_ 'hu_)
-(let ((x 'bix_) (z 'biz_))
-      (let* ((ux (list 'hu_ x)) (uz (list 'hu_ z))
-             (nz (list '(VNEG hv_) z)) (d (list '(VADD hv_) x nz)))
-        (dk-cite! 'unitary-op-type 'hv_ 'hw_ 'hu_ x) (dk-cite! 'unitary-op-type 'hv_ 'hw_ 'hu_ z)
-        (subst (dk-cite! 'ip-metric-space-dist 'hw_ ux uz))
-        (subst (dk-cite! 'ip-metric-space-dist 'hv_ x z))
-        ;; u(-z) = -u(z)
-        (dk-cite! 'cips-vneg-type 'hv_ z)
-        (let* ((e1 (dk-cite! 'cips-act-neg-one 'hv_ z)) (m1 (cadr (cadr e1)))
-               (e2 (dk-cite! 'cips-act-neg-one 'hw_ uz)))
-          (c2dx-cc! m1)
-          (dk-have! (list '= (list 'hu_ nz) (list '(VNEG hw_) uz))
-            (lambda ()
-              (subst (list '= (caddr e1) (cadr e1)))
-              (subst (c2h-lin-act! m1 z))
-              (subst (list '= (cadr e2) (caddr e2)))
-              (c2d-close!))))
-        (dk-cite! 'cips-vadd-type 'hv_ x nz)
-        (dk-cite! 'cips-vneg-type 'hw_ uz)
-        (let ((ud (list '(VADD hw_) ux (list '(VNEG hw_) uz))))
-          (dk-have! (list '= (list 'hu_ d) ud)
-            (lambda () (subst (c2h-lin-add! x nz)) (subst (list '= (list 'hu_ nz) (list '(VNEG hw_) uz))) (c2d-close!)))
-          (subst (list '= ud (list 'hu_ d)))
-          (subst (dk-cite! 'unitary-op-ip 'hv_ 'hw_ 'hu_ d d))
-          (c2d-close!))))
-(c2d-qed! 'unitary-op-dist)
+;;; ---- unitary-op-dist: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/unitary-operators.scm
 
 (sp (make-wff '(FORALL hv_ (FORALL hw_ (FORALL hu_
   (IMPLIES (IS-HILBERT-SPACE hv_) (IMPLIES (IS-COMPLEX-INNER-PRODUCT-SPACE hw_) (IMPLIES (IS-UNITARY-OP hv_ hw_ hu_)
@@ -1859,48 +1833,4 @@
   (c2d-close!))
 (c2d-qed! 'cl2d-cont-dense)
 
-;;; ---- the direct Haar L^2 ----------------------------------------------------------------------
-(define c2j-GM '(METRIC-GROUP-MS hg))
-(define c2j-GPT (list 'PTS c2j-GM))
-(define c2j-GBS (list 'BOREL-SETS c2j-GM))
-(define c2j-HM '(HAAR-MEASURE hg))
-(define c2j-LD '(HAAR-L2D hg))
-(define c2j-LDexp (list 'CL2D-HILBERT c2j-GPT c2j-GBS c2j-HM))
-(define (c2j-gst body)
-  (list 'FORALL 'hg (list 'IMPLIES '(IS-METRIC-GROUP hg) (list 'IMPLIES (list 'IS-COMPACT c2j-GM) body))))
-(define (c2j-gbase!)
-  (dk-cite! 'haar-measure-finite 'hg)
-  (dk-iff-parts! (dk-cite! 'is-finite-measure c2j-GPT c2j-GBS c2j-HM))
-  (dk-cite! 'haar-l2d-unfold 'hg))
-
-(sp (make-wff (list 'FORALL 'hg (list '== c2j-LD c2j-LDexp))))
-(dk-peel!)
-(mac 'HAAR-L2D)
-(qrfl)
-(c2d-qed! 'haar-l2d-unfold)
-
-(sp (make-wff (c2j-gst (list 'IS-HILBERT-SPACE c2j-LD))))
-(dk-peel!)
-(c2j-gbase!)
-(dk-cite! 'cl2d-hilbert-is-hilbert-space c2j-GPT c2j-GBS c2j-HM)
-(subst (list '== c2j-LD c2j-LDexp))
-(c2d-close!)
-(c2d-qed! 'haar-l2d-hilbert)
-
-(sp (make-wff (c2j-gst (list 'IS-UNITARY-OP '(HAAR-L2 hg) c2j-LD (list 'CL2-TO-CL2D c2j-GPT c2j-GBS c2j-HM)))))
-(dk-peel!)
-(c2j-gbase!)
-(dk-cite! 'haar-l2-unfold 'hg)
-(dk-cite! 'cl2d-bridge-unitary c2j-GPT c2j-GBS c2j-HM)
-(subst (list '== c2j-LD c2j-LDexp))
-(subst (list '== '(HAAR-L2 hg) (list 'CL2-HILBERT c2j-GPT c2j-GBS c2j-HM)))
-(c2d-close!)
-(c2d-qed! 'haar-l2d-bridge-unitary)
-
-(sp (make-wff (c2j-gst (list 'IS-DENSE (list 'IP-METRIC-SPACE c2j-LD) (c2j-BB c2j-GM c2j-GPT c2j-GBS c2j-HM)))))
-(dk-peel!)
-(c2j-gbase!)
-(dk-cite! 'cl2d-cont-dense c2j-GM c2j-HM)
-(subst (list '== c2j-LD c2j-LDexp))
-(c2d-close!)
-(c2d-qed! 'haar-l2d-cont-dense)
+;;; ---- haar-l2d-unfold haar-l2d-hilbert haar-l2d-bridge-unitary haar-l2d-cont-dense: MOVED (cut) by E0 (D-0), 2026-12-23, to theorem-library/haar-l2d.scm

@@ -1196,8 +1196,9 @@ reconciled by the library definitions
 (f\ a_1\ \ldots\ a_n)\ \mathrel{==}\ (f\ (\texttt{list}\ a_1\ \ldots\ a_n))
 \quad\text{for each arity }n
 \end{equation*}
-(definitions for $n=2,3$ in \texttt{theorem-library/axioms.scm};\index{apply-tupling@\texttt{apply-tupling-$n$}!none for $n=1$}
-add more arities by declaration as needed).  There is none for $n=1$:
+(notation lines for $2 \leq n \leq 5$ at the front of
+\texttt{library.scm}, Section~\ref{sec:def-notation}).\index{apply-tupling@\texttt{apply-tupling-$n$}!none for $n=1$}
+There is none for $n=1$:
 $(f\ a) \mathrel{==} (f\ (\texttt{list}\ a))$ would give $a=[a]$ for every set $a$
 (Section~\ref{sec:curried-tupled-apply}), so $[\,]$ would be a list of length one.  Quasi-equality
 $\mathrel{==}$, not partial $=$: the convention holds vacuously when

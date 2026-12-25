@@ -118,14 +118,11 @@
 ;;; literal that is an inexact rational is converted to the rational it names --
 ;;; the VNB reader produces exact literals, so this is a fallback for a wff built
 ;;; in Scheme source.
+;;; 2026-12-19 (F1): an inexact leaf is refused (#f), no longer converted to its binary value.
 (define (rco--exactify v)
   (cond ((not (number? v)) #f)
         ((exact? v) v)
-        ((and (real? v) (rational? v)) (inexact->exact v))
-        ((and (rational? (real-part v)) (rational? (imag-part v)))
-         (make-rectangular (inexact->exact (real-part v))
-                           (inexact->exact (imag-part v))))
-        (else #f)))                       ; inf / nan: no exact value
+        (else #f)))                       ; a flonum, inf, nan: no value
 
 ;;; ENV is an alist (variable . exact value); it is empty everywhere except
 ;;; under the existential of arith-forsome.  Returns an exact number or #f.

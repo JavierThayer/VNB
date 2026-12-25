@@ -736,13 +736,29 @@
                ;; (P) prints as `P', so it cannot be told from the head itself.
                (or (>= (length e) 2)
                    (error "make-wff: predicate application with no arguments" e))
+               ;; 2026-12-24: the accessor test of walk-term, here too.  An accessor used as a PREDICATE,
+               ;; (CARR x y) in wff position, was accepted.  The arguments are walked as terms below; a
+               ;; compound head is not walked, so its accessor applications are tested here.
+               (let accessor-test ((h e) (top #t))
+                 (if (pair? h)
+                     (begin
+                       (if (and (symbol? (car h)) (not (assq (car h) bound-env))
+                                (eq? (hash-table-ref/default *constant-registry* (car h) #f) 'accessor)
+                                (not (and (list? h) (= (length h) 2))))
+                           (error "make-wff: a structure accessor applied to other than one argument" h))
+                       (cond (top (accessor-test (car h) #f))
+                             ((list? h) (for-each (lambda (x) (accessor-test x #f)) h))))))
                (for-each (lambda (a) (walk-term a bound-env)) (cdr e)))))))
         (else
          (error "make-wff: unrecognized expression in wff position" e))))
 
     (define (walk-term e bound-env #!optional head-pos)
       (cond
-        ((number? e) #t)
+        ;; 2026-12-19 (F1): an inexact number is refused.  In Scheme source 0.1 is the double
+        ;; nearest 1/10, not 1/10; the parser reads the decimal 0.1 as the exact 1/10.
+        ((number? e)
+         (or (exact? e)
+             (error "make-wff: an inexact (floating) number; write it exactly, as 1/10 or in string syntax" e)))
         ((symbol? e)
          (cond
            ((or (eq? e 'TRUTH) (eq? e 'FALSITY))
@@ -769,6 +785,12 @@
         ((pair? e)
          (or (arith-shape-ok? e)
              (error "make-wff: an arithmetic operator with a number of arguments that nothing defines" e))
+         ;; 2026-12-19: a structure accessor takes exactly one argument, the structure.  (CARR x y) was
+         ;; accepted and read as the slot value applied to y; write it so, ((CARR x) y), if that is meant.
+         (if (and (symbol? (car e)) (not (assq (car e) bound-env))
+                  (eq? (hash-table-ref/default *constant-registry* (car e) #f) 'accessor)
+                  (not (and (list? e) (= (length e) 2))))
+             (error "make-wff: a structure accessor applied to other than one argument" e))
          (case (car e)
            ((UNION INTERSECTION)
             ;; n-ary (>= 2 args) per manual ch-expressions: union/intersection

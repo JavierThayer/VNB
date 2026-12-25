@@ -23,7 +23,8 @@
 ;;;   SCALE-NORM(om, ca, mu, w, s, f)     ||f||_s = the norm of [f]_s in H^s.
 ;;;   CL2D-MULT-OP(om, ca, rho, h)        the multiplication operator [f] |-> [h f] on CL2D-HILBERT(om, ca, rho)
 ;;;                                       (bounded when h is bounded); the representative is the CHOICE of the
-;;;                                       class, as in CL2D-COMP-OP.
+;;;                                       class, as in CL2D-COMP-OP.  MOVED 2026-12-23 (E0, D-0) with its notation!
+;;;                                       line to structure-library/cl2-direct-vocab.scm (operator-algebras).
 ;;;   SCALE-OP-BOUND(om1, ca1, mu1, w1, s0, s, om2, ca2, mu2, w2, t0, t, tt, c)
 ;;;                                       "tt maps H^s into H^t with bound c": tt is an operator on H^s0 (the
 ;;;                                       bottom of the scale) and for every f in H^s there is g in H^t with
@@ -75,11 +76,7 @@
 (notation! 'SCALE-NORM 'kind 'functoid 'arity 6
            'english "the H^$5 norm of $6" 'tex "\\|{$6}\\|_{$5}")
 
-(def-functoid 'CL2D-MULT-OP '(s2o_ s2a_ s2r_ s2h_)
-  '(VNB-LAMBDA s2z_ (VEC (CL2D-HILBERT s2o_ s2a_ s2r_))
-     (CL2D-CLASS s2o_ s2a_ s2r_ (VNB-LAMBDA s2x_ s2o_ (* (s2h_ s2x_) ((CHOICE s2z_) s2x_))))))
-(notation! 'CL2D-MULT-OP 'kind 'functoid 'arity 4
-           'english "the multiplication operator by $4 on the direct complex L^2 of $3" 'tex "M({$4})")
+;;; ---- CL2D-MULT-OP: MOVED (cut) by E0 (D-0), 2026-12-23, to structure-library/cl2-direct-vocab.scm (with its notation! line)
 
 (def-predicate 'SCALE-OP-BOUND '(s2o1_ s2a1_ s2m1_ s2w1_ s2s0_ s2s_ s2o2_ s2a2_ s2m2_ s2w2_ s2t0_ s2t_ s2tt_ s2c_)
   '(FORALL s2f_ (IMPLIES (IN s2f_ (SCALE-SET s2o1_ s2a1_ s2m1_ s2w1_ s2s_))

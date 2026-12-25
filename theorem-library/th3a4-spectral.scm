@@ -278,8 +278,8 @@
             (lambda () (subst (list '= (list 'CARR (list 'SCAL tqf-v)) 'CC)) (ass))))
 
 ;;; ---- from ba-bh.scm parts 2-5 (prefix tqf-) -----------------------------------------------
-(define tqf-w 'w)
-(define (tqf-n u) (list 'IP-NORM tqf-v u))
+(define tqf-wsym 'w)
+(define (tqf-ipnorm u) (list 'IP-NORM tqf-v u))
 (define (tqf-ipv a b) (list '(IP v) a b))
 (define (tqf-ipw a b) (list '(IP w) a b))
 (define (tqf-mul-in! u w2)

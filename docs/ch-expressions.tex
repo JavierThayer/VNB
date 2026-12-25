@@ -986,14 +986,17 @@ Likewise the typing axiom \texttt{fun-apply-type} is unary
 
 The kernel's primitive application is unary, so it gives the
 $n$-argument form no meaning by itself.  The library defines it, for
-$n = 2$ and $n = 3$, as the unary apply to the tuple:
+$2 \leq n \leq 5$, as the unary apply to the tuple:
 \begin{align*}
   \texttt{apply-tupling-2:}\quad & (f\ a\ b)\ \mathrel{==}\ (f\ (\textsc{list}\ a\ b))\\
-  \texttt{apply-tupling-3:}\quad & (f\ a\ b\ c)\ \mathrel{==}\ (f\ (\textsc{list}\ a\ b\ c))
+  \texttt{apply-tupling-3:}\quad & (f\ a\ b\ c)\ \mathrel{==}\ (f\ (\textsc{list}\ a\ b\ c))\\
+  & \ \ \vdots\\
+  \texttt{apply-tupling-5:}\quad & (f\ a\ b\ c\ d\ e)\ \mathrel{==}\ (f\ (\textsc{list}\ a\ b\ c\ d\ e))
 \end{align*}
-These are definitions in \texttt{theorem-library/axioms.scm}, not
-kernel rules.  No arity-4 definition exists yet; one is added by
-declaration when needed.
+These are notation lines (\texttt{def-notation},
+Section~\ref{sec:def-notation}), the first statements of the library
+in \texttt{library.scm}.  They are definitions, not kernel rules.  An
+application to more than five arguments has no notation line.
 
 There is none for $n = 1$, and there must not be one.  A\index{apply-tupling@\texttt{apply-tupling-$n$}!none for $n=1$}
 one-argument application \emph{is} the unary apply.  The equation
@@ -1029,6 +1032,71 @@ resulting definedness, then substitute — making the per-structure
 \texttt{ring-carrier-closed-add}, etc.) derivable rather than
 primitive.
 \end{remark}
+
+\subsection{Notation lines: \texttt{def-notation}}
+\label{sec:def-notation}\index{def-notation@\texttt{def-notation}}\index{notation line}
+
+A \emph{notation line} is the definition of a term form.  The kernel's
+application is unary, so the term \texttt{(f a b)}, which the parser
+reads from $f(a,b)$, has no meaning of its own.  The notation line
+\texttt{apply-tupling-2} gives it one:
+\[
+  f(a,b) \;:=\; f([a,b]).
+\]
+
+The definition is recorded as \texttt{def-predicate} records its
+definitions (Section~\ref{sec:def-predicate}): as a statement of the
+object language, installed under its name with provenance
+\texttt{definitional}.  The object language has no schematic letters,
+so the parameters $f$, $a$, $b$ of the definition are bound by
+$\forall$, as the parameters of a defining axiom are:
+\begin{VNBsnip}
+(def-notation 'apply-tupling-2
+  '(FORALL f (FORALL a (FORALL b (== (f a b) (f (LIST a b)))))))
+\end{VNBsnip}
+The statement is true by the meaning it gives the form.  It assumes
+nothing about objects that already had a meaning, and it adds nothing
+to a bill.
+
+The two terms stay distinct.  The parser does not rewrite
+\texttt{(f a b)} into \texttt{(f (LIST a b))}, and a proof that needs
+to pass from one to the other cites the line, instantiating its
+quantifiers: \texttt{theorem-library/ba-unitization.scm} cites it as
+\texttt{(dk-cite! 'apply-tupling-2 '(VMUL a) u v)}, with
+$f := \mathrm{vmul}(a)$, $a := u$, $b := v$.  That is why the line is
+a statement with quantifiers, and not an instruction to the parser.
+
+The statement has the shape $\forall v_1 \ldots v_k.\ F \mathrel{==} R$,
+where the form $F$ holds the quantified variables, each once, and
+nothing else.  $F$ and $R$ are one of the following.
+\begin{itemize}
+\item A variable applied to 2 to 5 variables; $R$ applies it to their
+  list, as in \texttt{apply-tupling-2}.
+\item \texttt{+} or \texttt{*} applied to 3 to 5 variables; $R$ nests
+  the binary operation to the left: $(+\ x\ y\ z) \mathrel{==} (+\ (+\ x\ y)\ z)$.
+\item \texttt{-} applied to 2 variables; $R$ is $(+\ a\ (-\ b))$.
+\item The definitions by cases of \texttt{abs}, \texttt{max} and
+  \texttt{min} on $\mathtt{rr}$.
+\end{itemize}
+The right side must be exactly the one listed: the checkers compute
+with that meaning, and \texttt{def-notation} refuses any other.
+
+\texttt{def-notation} refuses
+\begin{itemize}
+\item a form that already has a notation line (the same line given
+  again is accepted and changes nothing);
+\item a name that already names a statement;
+\item a form that an installed statement or a functoid body already
+  uses.  A notation line must precede every use of its form, which is
+  why the library's notation lines are its first statements.
+\end{itemize}
+
+The notation lines of the tree are \texttt{apply-tupling-2} to
+\texttt{apply-tupling-5}, \texttt{binary-minus-def},
+\texttt{plus-3-notation} to \texttt{plus-5-notation} and
+\texttt{times-3-notation} to \texttt{times-5-notation}
+(\texttt{library.scm}), and \texttt{rr-abs-def}, \texttt{rr-max-def}
+and \texttt{rr-min-def} (\texttt{number-systems.scm}).
 
 \texttt{fun}($A$, $B$) (with $A, B \in \mathtt{set}$) is a primitive set constructor: its members are
 the total functions from $A$ to $B$.  Since $A, B \in \mathtt{set}$,

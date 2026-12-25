@@ -45,10 +45,13 @@
 %% spellings), $-$ (13), \textendash (4), $\ast$ (3), $\checkmark$ (1) -- each
 %% carrying its own bracketed option block, plus two bare lists that fell back
 %% to the amsbook bullet.  Levels are now distinguished by INDENTATION, with a
-%% dash rather than a bullet at both: \textendash and not $-$, because $-$ is a
-%% math minus, set in math italic at math spacing.
-\setlist[itemize,1]{label=\textendash, leftmargin=0.85cm, itemsep=2mm}
-\setlist[itemize,2]{label=\textendash, leftmargin=0.85cm, itemsep=1mm,
+%% dash rather than a bullet at both: \VNBdash, a rule 0.6em long and 0.18ex
+%% thick (the user, 2026-12-24: the en and em dashes of the font are hairlines,
+%% barely visible; a bullet is not wanted), and not $-$, because $-$ is a math
+%% minus, set in math italic at math spacing.
+\newcommand{\VNBdash}{\rule[0.51ex]{0.6em}{0.18ex}}
+\setlist[itemize,1]{label=\VNBdash, leftmargin=0.85cm, itemsep=2mm}
+\setlist[itemize,2]{label=\VNBdash, leftmargin=0.85cm, itemsep=1mm,
                     topsep=1mm}
 \newtheorem{thm}{Theorem}[chapter]
 \newtheorem{prop}[thm]{Proposition}
@@ -87,8 +90,8 @@
     {xleftmargin=3mm,fontsize=\VNBkindlecode}
   \DefineVerbatimEnvironment{VNBsnip}{Verbatim}
     {xleftmargin=3mm,fontsize=\VNBkindlecode}
-  \setlist[itemize,1]{label=\textendash, leftmargin=5mm, itemsep=1mm}
-  \setlist[itemize,2]{label=\textendash, leftmargin=5mm, itemsep=0.5mm,
+  \setlist[itemize,1]{label=\VNBdash, leftmargin=5mm, itemsep=1mm}
+  \setlist[itemize,2]{label=\VNBdash, leftmargin=5mm, itemsep=0.5mm,
                       topsep=0.5mm}
   %% A 97 mm measure is narrower than any identifier this manual likes to name.
   %% `hyphenat[htt]' lets a long \texttt token break; the emergency stretch lets
@@ -154,6 +157,7 @@
 \makeatother
 
 \counterwithin{figure}{chapter}
+\counterwithin{table}{chapter}
 \begin{document}
 \maketitle
 \tableofcontents
