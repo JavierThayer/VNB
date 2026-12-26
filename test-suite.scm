@@ -13478,6 +13478,106 @@
 (hash-table-delete! *proof-citation-graph* 'xbt-citer)
 (xbt-safe (lambda () (quietly (lambda () (retract-theorem! 'xbt-cited)))))
 
+;;; -- MEMOFIX (KRATTACK10, 2026-12-25): a retraction forgets what is remembered about definitions ------
+;;; (def-constant 'LLK '(llk-def (= LLK EMPTY-SET))), one object query on LLK, (retract-theorem! 'llk-def):
+;;; the builder's *pi--object-def-memo* and the checker's *chk-objdef-index* still answered "object", and
+;;; (sp '(= LLK LLK)) (rfl) (qed ..) installed modulo 0 a statement a fresh image refuses to state.  The end
+;;; of `xb-retract-names!' now clears them (`xb-forget-definition-caches!').  Each control fails on the
+;;; extend-band.scm before the repair: the theorem installs, the instance lands, the checker answers #t.
+(define (mfx-try thunk)                   ; the value, or 'mfx-refused on an error or a <vnb-error>
+  (call-with-current-continuation
+    (lambda (k) (with-exception-handler (lambda (e) (k 'mfx-refused))
+                  (lambda () (let ((r (thunk))) (if (vnb-error? r) 'mfx-refused r)))))))
+(define (mfx-define! c def)               ; C defined as an object: (def-constant C (DEF (= C EMPTY-SET)))
+  (mfx-try (lambda () (quietly (lambda () (def-constant c (list def (list '= c 'EMPTY-SET))))))))
+(define (mfx-query c)                     ; the object query, (BUILDER-OBJECT? CHECKER-OBJECT?); fills both memos
+  (let* ((b (not (pi--head-only-symbol? c)))
+         (k (chk-object-term? c)))
+    (list b k)))
+(define (mfx-retract! name) (mfx-try (lambda () (quietly (lambda () (retract-theorem! name))))))
+(define (mfx-landed? f)                   ; F is an assumption of an open leaf
+  (and (proof-state? *ps*)
+       (any (lambda (n) (any (lambda (a) (alpha-equiv? (wff-formula a) f)) (sequent-node-assumptions n)))
+            (proof-leaves))
+       #t))
+;;; (sp (= C C)); rfl and qed NAME only when that sp was taken.  Returns (SP-REFUSED? NAME-INSTALLED?).
+(define (mfx-state-and-close! c name)
+  (let* ((s (mfx-try (lambda () (quietly (lambda () (sp (list '= c c)))))))
+         (taken? (and (not (eq? s 'mfx-refused)) (proof-state? *ps*) (equal? *current-goal* (list '= c c)))))
+    (if taken?
+        (begin (mfx-try (lambda () (quietly rfl)))
+               (mfx-try (lambda () (quietly (lambda () (qed name)))))))
+    (list (not taken?) (and (hash-table-ref/default *theorem-table* name #f) #t))))
+
+;;; 1 and 3: the KRATTACK10 sequence.  The checker and the builder are asked right after the retraction.
+(mfx-define! 'mfxa 'mfxa-def)
+(define mfx-a-before (mfx-query 'mfxa))
+(define mfx-a-retracted (not (eq? (mfx-retract! 'mfxa-def) 'mfx-refused)))
+(define mfx-a-after
+  (let* ((k (chk-object-term? 'mfxa))
+         (d (chk-objdef-of 'mfxa))
+         (h (pi--head-only-symbol? 'mfxa)))
+    (list k d h)))
+(check "MEMOFIX 1: def-constant, object query, retract-theorem! of the definition: sp of (= MFXA MFXA) is refused, nothing installs"
+  (lambda () (list mfx-a-before mfx-a-retracted (mfx-state-and-close! 'mfxa 'mfx-a)))
+  '((#t #t) #t (#t #f)))
+
+;;; 2: a forall-elim at the retracted symbol.
+(mfx-define! 'mfxb 'mfxb-def)
+(define mfx-b-before (mfx-query 'mfxb))
+(define mfx-b-retracted (not (eq? (mfx-retract! 'mfxb-def) 'mfx-refused)))
+(check "MEMOFIX 2: a forall-elim at the retracted symbol is refused (the instance does not land)"
+  (lambda ()
+    (let* ((s (mfx-try (lambda () (quietly (lambda () (sp '(IMPLIES (FORALL mfx_x (IN mfx_x SET)) (IN EMPTY-SET SET))))))))
+           (d (mfx-try (lambda () (quietly di))))
+           (u (mfx-landed? '(FORALL mfx_x (IN mfx_x SET))))
+           (i (mfx-try (lambda () (quietly (lambda () (inst '(FORALL mfx_x (IN mfx_x SET)) 'mfxb))))))
+           (l (mfx-landed? '(IN mfxb SET))))
+      (mfx-try (lambda () (quietly drop-proof)))
+      (list mfx-b-before mfx-b-retracted u l)))
+  '((#t #t) #t #t #f))
+
+(check "MEMOFIX 3: after the retraction the checker's object test answers #f (chk-object-term?, chk-objdef-of), the builder's head-only test #t"
+  (lambda () mfx-a-after)
+  '(#f #f #t))
+
+;;; 4: as 1, with the object query and the retraction made INSIDE an open proof (retract-theorem!'s branch
+;;; through xb-retraction-batch): the clear sits on the shared path.
+(mfx-define! 'mfxd 'mfxd-def)
+(mfx-try (lambda () (quietly (lambda () (sp '(= 0 0))))))
+(define mfx-d-before (mfx-query 'mfxd))
+(define mfx-d-in-proof (and (proof-state? *ps*) (not (hash-table-ref/default *ps-closed-names* *ps* #f)) #t))
+(define mfx-d-retracted (not (eq? (mfx-retract! 'mfxd-def) 'mfx-refused)))
+(check "MEMOFIX 4: the same with the query and the retraction inside an open proof: sp of (= MFXD MFXD) is refused, nothing installs"
+  (lambda () (list mfx-d-before mfx-d-in-proof mfx-d-retracted (mfx-state-and-close! 'mfxd 'mfx-d)))
+  '((#t #t) #t #t (#t #f)))
+
+;;; 5: the door of the extension and of the certificate loader's fallback, xb-retract-names! in reload mode.
+(mfx-define! 'mfxe 'mfxe-def)
+(define mfx-e-before (mfx-query 'mfxe))
+(define mfx-e-removed (mfx-try (lambda () (car (xb-retract-names! '(mfxe-def) 'reload)))))
+(check "MEMOFIX 5: xb-retract-names! in reload mode clears too: sp of (= MFXE MFXE) is refused, nothing installs"
+  (lambda () (list mfx-e-before (pair? mfx-e-removed) (mfx-state-and-close! 'mfxe 'mfx-e)))
+  '((#t #t) #t (#t #f)))
+
+;;; 6: the generation bump.  *dg-good-binders* keeps the formulas found well formed until the generation moves:
+;;; without the bump the `ass' below is accepted (the statement is refused only at the install).
+(mfx-define! 'mfxh 'mfxh-def)
+(define mfx-h-steps
+  (let* ((s (mfx-try (lambda () (quietly (lambda () (sp '(IMPLIES (= mfxh mfxh) (= mfxh mfxh))))))))
+         (d (mfx-try (lambda () (quietly di))))
+         (u (mfx-landed? '(= mfxh mfxh)))
+         (r (not (eq? (mfx-retract! 'mfxh-def) 'mfx-refused)))
+         (a (mfx-try (lambda () (quietly ass)))))
+    (list u r (and (proof-state? *ps*) (proof-done? *ps*) #t))))
+(mfx-try (lambda () (quietly drop-proof)))
+(check "MEMOFIX 6: an `ass' on a formula found well formed before the retraction is refused after it (the generation bump)"
+  (lambda () mfx-h-steps)
+  '(#t #t #f))
+
+;;; The five scratch constants leave every table of definitions (the extension's own door).
+(mfx-try (lambda () (quietly (lambda () (xb-forget-definitions! '(mfxa mfxb mfxd mfxe mfxh))))))
+
 ;;; -- the reload-set plan (synthetic input) -----------------------------------
 (define (xbt-plan retire strict . changed)
   (xbt-safe (lambda ()

@@ -344,11 +344,11 @@ below.
   (carrier PSET))
 \end{VNBcode}
   there are two components: the carrier \texttt{PSET}, declared by the second
-  clause, and the constant \texttt{BASEPT}, declared by the first, whose clause
+  clause, and the element \texttt{BASEPT}, declared by the first, whose clause
   says that it is an element of the carrier, $\mathtt{BASEPT}(s) \in
   \mathtt{PSET}(s)$.  The name \texttt{PSET} occurs in both clauses but denotes
   one component.  \texttt{BASEPT} is slot~1 and \texttt{PSET} is slot~2,
-  because the constant's clause is written first.  The accessor of the
+  because its clause is written first.  The accessor of the
   $k$-th component is the macete $\mathtt{ACC}(s) \to \mathtt{nth}(k, s)$.
   Hence $\mathtt{nth}(i, s)$ is the $i$-th carrier only when the carriers
   are declared before every other component.  The slot numbers matter only to
@@ -356,7 +356,7 @@ below.
   statement or proof refers to a component by its accessor
   (\texttt{PSET(s)}), never by $\mathtt{nth}(k, s)$.  In \texttt{FIELD}
   (\texttt{structure-library/field.scm}) the carrier \texttt{CARR} is slot~1,
-  the operations and constants occupy slots~2--6, and the derived carrier
+  the operations and the elements occupy slots~2--6, and the derived carrier
   \texttt{NON-ZERO} is slot~7.  Two structures may share an accessor name only
   when it occupies the same slot number in both, since the accessor macete is
   global.  A declaration that gives an existing accessor name another slot is
@@ -382,7 +382,12 @@ below.
   and $a,b \in \mathtt{carr}(s)$.
 
 \item \texttt{(constant \textit{name} \textit{set})}
-  Declares a constant-valued slot: $\textit{name}(s) \in \textit{set}(s)$.
+  Declares a component that is an element of a class:
+  $\textit{name}(s) \in \textit{set}(s)$.  A component that is a function is
+  declared with \texttt{op}.  The keyword \texttt{constant} only names the
+  clause.  Everywhere else in this manual a \emph{constant} is a symbol with
+  a fixed meaning, such as $\pi$, $7$ or $\sin$, and it may denote a
+  function.
 
 \item \texttt{(substructure NAME TYPE)}
   Declares a slot that holds a whole structure of kind \texttt{TYPE}
@@ -409,7 +414,7 @@ below.
   Declares a component that is a family of subsets of a carrier --- a
   $\sigma$-algebra, a topology.  Its typing conjunct is
   $\mathtt{NAME}(s) \in \mathtt{power}(\mathtt{power}(\mathtt{CARRIER}(s)))$.
-  What distinguishes it from a \texttt{constant} of that type is the generated
+  What distinguishes it from a \texttt{constant} clause of that type is the generated
   morphism: a homomorphism must pull members of the family back to members of the
   family (Section~\ref{sec:morphisms}).  \texttt{top-space} declares
   \texttt{(family opens pts)}.
@@ -453,7 +458,7 @@ the accessor; the load-time \texttt{accessor-type-audit} then refuses any
 library statement that applies an accessor to a variable guarded by a
 structure without that slot.
 
-Every slot name --- carrier, operation, constant, or substructure --- is
+Every slot name (of a carrier, an operation, an element or a substructure) is
 registered as a global \emph{accessor constant}\index{accessor constant} of that name.  The
 particular names are the declarer's to choose (\texttt{carr} for a ring's
 carrier, \texttt{pts} for a metric space's points, \texttt{opr} for a
@@ -565,12 +570,12 @@ typing condition per slot) and the \emph{properties}\index{properties (of a stru
   && \text{\small(shape: carriers)}\\
   &\land\; \mathit{op}_1(s) \in \mathtt{fun}(\mathtt{dom}_1, \mathit{rng}_1)
   \land \cdots
-  && \text{\small(shape: ops/constants)}\\
+  && \text{\small(shape: operations and elements)}\\
   &\land\; \mathtt{PRED}_1(\mathit{acc}(s), \ldots) \land \cdots
   && \text{\small(properties)}
 \end{align*}
 where $n = m + k$ is the total number of components ($m$ carriers and $k$
-operations/constants).  The length condition ties the predicate to the
+operations and elements).  The length condition ties the predicate to the
 instance side of the three-part picture: only a VNB list of exactly $n$
 elements can satisfy \texttt{is-\textit{name}}.  A declaration with no
 \texttt{property} clause has the property group empty --- \texttt{is-\textit{name}}
@@ -700,9 +705,9 @@ beside it.  An accessor name shared by several structures, such as
 A structure declaration says two separate things about an instance $s$.
 Its \textbf{shape}\index{shape} is the list of components and the role each plays: how long
 $s$ is, which slots are carriers, which are operations of which
-signature, which are constants or substructures.  Its \textbf{properties}\index{properties (of a structure)}
+signature, which are elements or substructures.  Its \textbf{properties}\index{properties (of a structure)}
 are the characteristic laws those components must obey: that the
-operation is associative, that the constant is a two-sided identity, that
+operation is associative, that the identity element is two-sided, that
 the distance function is a metric.  Shape is what \texttt{carriers},
 \texttt{op}, \texttt{constant}, and \texttt{substructure} contribute;
 properties are what \texttt{property} clauses contribute.  Both are

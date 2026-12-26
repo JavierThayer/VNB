@@ -453,11 +453,11 @@ base, beside the axioms of NBG one by one.
   \texttt{power-set-membership}, \texttt{union-set-closure}.
 \item Separation: \texttt{intersection-set-closure} (one factor a set),
   \texttt{complement-in-set-closure}.
-\item Replacement: \texttt{image-set}.  Here $\mathrm{IMAGE}(\varphi, S)$
-  is the class of sets $w$ with $\varphi(x)=w$ for some $x\in S$
+\item Replacement: \texttt{image-set}.  Here $\mathrm{IMAGE}(F, S)$
+  is the class of sets $w$ with $F(x)=w$ for some $x\in S$
   (\texttt{image-membership-iff}).  This is the range of the
-  single-valued part of $\varphi$ over $S$, a set when $S$ is one.
-  $\varphi$ ranges over classes: a bare functoid is never an instance
+  single-valued part of $F$ over $S$, a set when $S$ is one.
+  $F$ ranges over classes: a bare functoid is never an instance
   (\DS{33}).
 \item Infinity: \texttt{nn-is-set}.
 \item The well-ordering $W$: \texttt{choice-axiom}, by the reading of
@@ -753,8 +753,7 @@ sets, $\forall x\,(x\in\mathrm{SET}\to\ldots)$.  A VNB pair $[x,y]$ is
 a list of length~2, coded in the reading by G\"odel's pairs
 (Section~\ref{sec:meta-terms}); G\"odel's $\langle x,y\rangle$ occurs
 only in the reading.  A VNB function is a class of pairs $[x,v]$ with
-the argument first (\texttt{app-graph}).  As in
-Section~\ref{sec:meta-core}, $\mathrm{CART}$ is $\mathrm{CARTESIAN}$.
+the argument first (\texttt{app-graph}).
 
 VNB's formulation differs from G\"odel's in five respects.
 \begin{itemize}
@@ -792,8 +791,9 @@ VNB's formulation differs from G\"odel's in five respects.
 \subsection{From NBG to VNB}\label{sec:meta-nbg-to-vnb}
 
 Table~\ref{tab:meta-nbg-to-vnb} takes G\"odel's axioms in order, with
-M1 after group B and the axiom $W$ of version-X after E, and then three
-theorems of the presentation, and its logic, that VNB states directly.
+M1 after group B and the axiom $W$ of version-X after E.  It ends with
+the logic of the presentation and three of its theorems, which VNB
+states directly.
 The second column gives the content of each axiom, not G\"odel's
 formula; two contents count as the same when each follows from the
 other with the rest of groups A--C.  A small letter ranges over sets.
@@ -801,16 +801,26 @@ other with the rest of groups A--C.  A small letter ranges over sets.
 The third column names the axioms of the catalog
 (Section~\ref{sec:meta-axioms}), the core rules
 (Section~\ref{sec:meta-core}) and, where the name differs, the kernel
-rules (Section~\ref{sec:kernel-boundary}).  K2 proves each kernel rule
-that is not a core rule admissible over the core
-(Chapter~\ref{ch:meta-k2}), except in the open cases of
+rules (Section~\ref{sec:kernel-boundary}).  A core rule whose name ends
+in \textit{-mem} gives the members of a class; def-total, def-binder and
+def-comp say that a term denotes (Section~\ref{sec:meta-rules-def}).
+K2 proves each kernel rule that is not a core rule admissible over the
+core (Chapter~\ref{ch:meta-k2}), except in the open cases of
 Section~\ref{sec:meta-open}.
 
-VNB takes M1, not B1--B8.  Each of B1--B8 is an instance of
+VNB takes M1, not B1--B8: each of B1--B8 is an instance of
 comprehension.  The table gives the instance with VNB's pair $[x,y]$ in
-place of $\langle x,y\rangle$.  G\"odel's pair is the VNB term
-$\mathrm{PAIR}(\mathrm{PAIR}(x,x),\mathrm{PAIR}(x,y))$, and the same
-comprehension over that term gives each of B1--B8 as G\"odel states it.
+place of $\langle x,y\rangle$.  G\"odel's pair $\langle x,y\rangle$ is
+the VNB term $\mathrm{PAIR}(\mathrm{PAIR}(x,x),\mathrm{PAIR}(x,y))$.
+His triple $\langle x,y,z\rangle$ is $\langle x,\langle y,z\rangle\rangle$.
+The same comprehension over these terms gives each of B1--B8 as G\"odel
+states it.  For B1 it is the class
+\[
+  \mathrm{COMP}\,w.\,\exists x\,\exists y\,(x\in\mathrm{SET}\wedge
+  y\in\mathrm{SET}\wedge
+  w=\mathrm{PAIR}(\mathrm{PAIR}(x,x),\mathrm{PAIR}(x,y))\wedge x\in y),
+\]
+by the core rules comp-mem and def-comp.
 
 {\small
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.53\linewidth-4\tabcolsep\relax}@{}}
@@ -834,57 +844,55 @@ A2 & $X\in Y\to X$ is a set.
 $A\subseteq\mathrm{SET}$ for every class $A$.\\[4pt]
 A3 & $\forall u\,(u\in X\leftrightarrow u\in Y)\to X=Y$
 & \texttt{class-extensionality}; for sets, \texttt{extensionality}.
-$=$ is strict; an instance at a term owes $t=t$ (\DS{19}).\\[4pt]
+Equality is strict: an instance at a term owes $t=t$ (\DS{19}).\\[4pt]
 A4 & $\forall x\,\forall y\,\exists z\,\forall u\,(u\in z\leftrightarrow u=x\vee u=y)$
 & \texttt{pairing}, \texttt{pairing-membership}.  The set is the term
 $\mathrm{PAIR}(a,b)$; the axioms constrain it only at sets $a$,
 $b$.\\[4pt]
 B1 & $\exists A\,\forall x\,\forall y\,(\langle x,y\rangle\in A\leftrightarrow x\in y)$
-& No axiom.  The class
-$\mathrm{SEP}\,w{\in}\mathrm{CART}(\mathrm{SET},\mathrm{SET}).$
-$\mathrm{NTH}(1,w)\in\mathrm{NTH}(2,w)$,
-by the core rules sep-mem and def-binder.  Its condition has no
-quantifier.  Its members are VNB pairs, list codes.  G\"odel's own
-instance is the class $\mathrm{COMP}\,w.\,\exists x\,\exists y\,
-(x\in\mathrm{SET}\wedge y\in\mathrm{SET}\wedge
-w=\mathrm{PAIR}(\mathrm{PAIR}(x,x),\mathrm{PAIR}(x,y))\wedge x\in y)$,
-by comp-mem and def-comp.\\[4pt]
+& No axiom.  The pairs $[x,y]$ of sets with $x\in y$ form the class\newline
+\hspace*{1em}$\mathrm{SEP}\,w{\in}\mathrm{CARTESIAN}(\mathrm{SET},\mathrm{SET}).$\newline
+\hspace*{2em}$\mathrm{NTH}(1,w)\in\mathrm{NTH}(2,w)$,\newline
+by the core rules sep-mem and def-binder.  The condition has no
+quantifier, so it satisfies $\mathrm{NBG\text{-}OK}$.  The members are
+VNB pairs, lists of length~2, not G\"odel's pairs; his own instance is
+given before the table.\\[4pt]
 B2 & $\forall A\,\forall B\,\exists C\,\forall u\,(u\in C\leftrightarrow u\in A\wedge u\in B)$
-& The head $\mathrm{INTERSECTION}$: \texttt{intersection-membership},
-\texttt{intersection-decompose}; the core rules intersection-mem and
-def-total; the kernel rules intersection-intro and
-intersection-elim.\\[4pt]
+& The head $\mathrm{INTERSECTION}$, with the axioms
+\texttt{intersection-membership} and \texttt{intersection-decompose}
+and the core rules intersection-mem and def-total.  The kernel rules
+are intersection-intro and intersection-elim.\\[4pt]
 B3 & $\forall A\,\exists B\,\forall u\,(u\in B\leftrightarrow u\notin A)$
-& $\mathrm{COMPLEMENT\text{-}IN}(\mathrm{SET},A)$, by
-\texttt{complement-in-membership}; or $\mathrm{COMP}\,x.\,\neg\,x\in A$,
-by the core rules comp-mem and def-comp.  With B2 it gives
-$\mathrm{UNION}$: \texttt{union-membership}, \texttt{union-decompose};
-the core rule union-mem; the kernel rules union-intro and
-union-elim.\\[4pt]
+& The term $\mathrm{COMPLEMENT\text{-}IN}(\mathrm{SET},A)$, by the axiom
+\texttt{complement-in-membership}; or the class
+$\mathrm{COMP}\,x.\,\neg\,x\in A$, by the core rules comp-mem and
+def-comp.  With B2, B3 gives $\mathrm{UNION}$, with the axioms
+\texttt{union-membership} and \texttt{union-decompose} and the core
+rule union-mem.  The kernel rules are union-intro and union-elim.\\[4pt]
 B4 & $\forall A\,\exists B\,\forall x\,(x\in B\leftrightarrow\exists y\,\langle y,x\rangle\in A)$
 & No axiom.  The class
 $\mathrm{COMP}\,x.\,\exists y\,(y\in\mathrm{SET}\wedge[y,x]\in A)$, by
-comp-mem and def-comp.  The existential is confined to sets, as
-$\mathrm{NBG\text{-}OK}$ requires.  The head $\mathrm{DOM}$
-(\texttt{dom-membership}) is the domain, in VNB's order of entries, of
-the single-valued part of a class.\\[4pt]
-B5 & A product of $V$ with $A$: the pairs whose entry in one fixed
-place lies in $A$.
-& $\mathrm{CART}(\mathrm{SET},A)$, and $\mathrm{CART}(A,\mathrm{SET})$
-for the other place: the core rules cartesian-mem and def-total; the
-kernel rules cartesian-intro, cartesian-elim and
-cartesian-decompose.\\[4pt]
+the core rules comp-mem and def-comp.  Its existential is confined to
+sets, as $\mathrm{NBG\text{-}OK}$ requires.  Compare the head
+$\mathrm{DOM}$ (\texttt{dom-membership}): the domain, in VNB's order of
+entries, of the single-valued part of a class.\\[4pt]
+B5 & $\forall A\,\exists B\,\forall x\,\forall y\,(\langle y,x\rangle\in B\leftrightarrow x\in A)$:
+the product $V\times A$, with $V$ the class of all sets.
+& No axiom.  The term $\mathrm{CARTESIAN}(\mathrm{SET},A)$ is the class
+of the pairs $[y,x]$ with $y$ a set and $x\in A$, by the core rules
+cartesian-mem and def-total.  The kernel rules are cartesian-intro,
+cartesian-elim and cartesian-decompose.\\[4pt]
 B6 & $\forall A\,\exists B\,\forall x\,\forall y\,(\langle x,y\rangle\in B\leftrightarrow\langle y,x\rangle\in A)$
-& The class
-$\mathrm{SEP}\,w{\in}\mathrm{CART}(\mathrm{SET},\mathrm{SET}).$
-$[\mathrm{NTH}(2,w),\mathrm{NTH}(1,w)]\in A$,
-as for B1.\\[4pt]
-B7 & A cyclic permutation of the three entries of triples.  The two
-directions give the same classes, each being the other applied twice.
-& As for B6, over $\mathrm{CART}(\mathrm{SET},\mathrm{SET},\mathrm{SET})$.
+& No axiom.  As for B1, with the condition
+$[\mathrm{NTH}(2,w),\mathrm{NTH}(1,w)]\in A$.\\[4pt]
+B7 & $\forall A\,\exists B\,\forall x\,\forall y\,\forall z\,(\langle x,y,z\rangle\in B\leftrightarrow\langle y,z,x\rangle\in A)$
+& No axiom.  As for B1, with the domain
+$\mathrm{CARTESIAN}(\mathrm{SET},\mathrm{SET},\mathrm{SET})$ and the
+condition $[\mathrm{NTH}(2,w),\mathrm{NTH}(3,w),\mathrm{NTH}(1,w)]\in A$.
 A VNB triple is a list of length~3, not a nested pair.\\[4pt]
 B8 & $\forall A\,\exists B\,\forall x\,\forall y\,\forall z\,(\langle x,y,z\rangle\in B\leftrightarrow\langle x,z,y\rangle\in A)$
-& As for B7.\\[4pt]
+& No axiom.  As for B7, with the condition
+$[\mathrm{NTH}(1,w),\mathrm{NTH}(3,w),\mathrm{NTH}(2,w)]\in A$.\\[4pt]
 M1 & For $\varphi$ whose bound variables are set variables, with class
 parameters:
 $\exists A\,\forall x_1\ldots\forall x_n\,(\langle x_1,\ldots,x_n\rangle\in A\leftrightarrow\varphi)$.
@@ -910,11 +918,11 @@ is a set when $x$ is, its second hypothesis given by
 C3 & $\forall x\,\exists y\,\forall u\,(u\subseteq x\to u\in y)$
 & \texttt{power-set}, \texttt{power-set-membership}.\\[4pt]
 C4 & $\forall x\,\forall A\,(\mathrm{Un}(A)\to\exists y\,\forall u\,(u\in y\leftrightarrow\exists v\,(v\in x\wedge\langle u,v\rangle\in A)))$
-& \texttt{image-set}: $\mathrm{IMAGE}(\varphi,S)$ is the class of the
-values of the single-valued part of $\varphi$ over $S$
+& \texttt{image-set}: $\mathrm{IMAGE}(F,S)$ is the class of the
+values of the single-valued part of $F$ over $S$
 (\texttt{image-membership-iff}), and a set when $S$ is one.  It has no
-premise $\mathrm{Un}$: the single-valued part of $\varphi$ is a class
-by M1, and C4 applies to it.  $\varphi$ is a class, never a functoid
+premise $\mathrm{Un}$: the single-valued part of $F$ is a class
+by M1, and C4 applies to it.  $F$ is a class, never a functoid
 (\DS{33}).  The arguments for the core rules big-union-sethood and
 lambda-type use it.\\[4pt]
 D & $\forall A\,(A\neq\emptyset\to\exists u\,(u\in A\wedge u\cap A=\emptyset))$
@@ -1033,7 +1041,7 @@ axioms are facts about von Neumann ordinals.
 The two sethood axioms
 & \texttt{cartesian-set-iff}: replacement on the NBG product $A\times
 B$, a set.  \texttt{fun-set-iff}: $\mathrm{FUN}(A,B)$ is a subclass of
-$\mathrm{POWER}(\mathrm{CART}(A,B))$, a set.
+$\mathrm{POWER}(\mathrm{CARTESIAN}(A,B))$, a set.
 & C4 with A4, C2, C3, Sep (\texttt{cartesian-set-iff}); C3, Sep
 (\texttt{fun-set-iff}).\\[4pt]
 Consequences under the reading
@@ -1074,10 +1082,10 @@ VNB has the following, which are not axioms of NBG.
   version-X that uses neither D nor $W$.  The command refuses a
   recursive call at an argument not known to be smaller, and requires
   each step to be known to give a set or nothing.  Seven recursions of
-  the library are accepted without that requirement, by name and by the
-  text of their equations, and every load lists them; at a proper-class
-  parameter they may give a class; each is read by a separate argument
-  (Section~\ref{sec:meta-recx}).  The definitions are covered by their
+  the library are exempt from that requirement.  They are accepted by
+  name and by the text of their equations, and every load lists them.
+  At a proper-class parameter they may give a class, and each is read by
+  a separate argument (Section~\ref{sec:meta-recx}).  The definitions are covered by their
   general form, not one by one (Section~\ref{sec:meta-open}).  A
   notation line reads one form as another (Section~\ref{sec:def-notation}).
 \item \emph{Terms that denote nothing.}  NBG has no such term.  VNB
@@ -1108,11 +1116,11 @@ VNB has the following, which are not axioms of NBG.
   a functoid adds no class, and no axiom about all classes,
   \texttt{image-set} among them, is instantiated at one.
 \item \emph{Oracles.}\index{oracle}  The seven oracle rules
-  (Section~\ref{sec:oracles}) come from five decision procedures: the
-  arithmetic evaluator, which records arith-ground, arith-forsome and
-  arith-simplify, and ring-simplify, comm-ring-simplify, ineq and sos.
-  Each accepts a conclusion on the word of a computation, and none is
-  derived from an axiom.  Their correctness is assumed (\DS{5}): link~4
+  (Section~\ref{sec:oracles}) come from five decision procedures.  The
+  arithmetic evaluator records three of them, arith-ground,
+  arith-forsome and arith-simplify; ring-simplify, comm-ring-simplify,
+  ineq and sos record one each.  Each accepts a conclusion because a
+  computation reports it, and none is derived from an axiom.  Their correctness is assumed (\DS{5}): link~4
   of Section~\ref{sec:meta-chain} assumes that each oracle inference is
   admissible over the core.  The argument after
   Proposition~\ref{prop:meta-sound} assumes link~4 for a theorem proven

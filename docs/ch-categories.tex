@@ -16,7 +16,7 @@ Declaring a structure declares its morphisms too.  From the slot list alone,
 \texttt{declare-structure} generates a homomorphism predicate
 \texttt{is-hom-\textit{name}}$(a, b, f_1 \ldots f_k)$ --- one map $f_i$ per
 \emph{independent} carrier --- whose meaning is the obvious one: each map is
-typed between the corresponding carriers, and every operation and constant is
+typed between the corresponding carriers, and every operation and element is
 preserved.
 
 \begin{itemize}
@@ -24,7 +24,7 @@ preserved.
 \item \textbf{operation} \texttt{OP}: preservation ---
   \texttt{$f$(OP($a$)($x_1,\ldots$)) = OP($b$)($f(x_1),\ldots$)} for all
   arguments in their sorts (each argument mapped by its own carrier's map).
-\item \textbf{constant} \texttt{C}: \texttt{$f$(C($a$)) = C($b$)}.
+\item \textbf{element} (a \texttt{constant} clause) \texttt{C}: \texttt{$f$(C($a$)) = C($b$)}.
 \item \textbf{substructure} \texttt{K}: agreement, \texttt{K($a$) = K($b$)} ---
   morphisms are taken between structures over the \emph{same} base.
 \item \textbf{derived}\index{carrier!derived} carrier: nothing.  Its value is pinned by
@@ -43,7 +43,7 @@ provenance, so it costs no warrant.
 \label{sec:declare-hom}
 
 The generated clause for each slot kind is the standard one: preservation for
-an operation or a constant, the pullback condition for a \texttt{family} slot
+an operation or an element, the pullback condition for a \texttt{family} slot
 (the arrows of \texttt{top-space} are the continuous maps, those of
 \texttt{measurable-space} the measurable maps), transport for a
 \texttt{family-fun} slot, ``related points go to related points'' for a

@@ -400,6 +400,9 @@
                     (if (not (memq b *xb-dropped-binders*))
                         (set! *xb-dropped-binders* (cons b *xb-dropped-binders*))))
                   gone))
+      ;; A retraction can take away the statement that made a constant an OBJECT; the builder's and the checker's
+      ;; memos still answered "object", and (= LLK LLK) installed modulo 0 (KRATTACK10).  Every retraction forgets them.
+      (xb-forget-definition-caches!)
       (xb-reset-derived-caches!)
       (cons (reverse (map (lambda (e) (cons (car e) (reverse (cdr e)))) removed))
             citers))))
@@ -640,13 +643,19 @@
      d)
     (set-library-definitions! *library*
       (filter (lambda (e) (not (memq (car e) d))) (library-definitions *library*)))
-    ;; everything remembered about definitions
-    (set! *constant-generation* (+ *constant-generation* 1))
-    (for-each hash-table-clear! (list *pi--object-def-memo* *rkw--def-memo* *cert-def-memo* *cert-fhash-memo* *cert-hash-memo*))
-    (set! *chk-objdef-index* #f)
-    (set! *cert-libdefs-cache* (cons 'none #f))
-    (pi-note-definition-change!)
+    ;; everything remembered about definitions, once more: the tables of definitions changed after the retraction
+    (xb-forget-definition-caches!)
     (xb-reset-derived-caches!)))
+
+;;; Everything remembered about definitions, forgotten: the end of every retraction (`xb-retract-names!') and of
+;;; `xb-forget-definitions!'.  The generation is bumped because *dg-good-binders* (deduction-graphs.scm) keeps the
+;;; formulas found well formed, the head-only test included, until it changes.
+(define (xb-forget-definition-caches!)
+  (set! *constant-generation* (+ *constant-generation* 1))
+  (for-each hash-table-clear! (list *pi--object-def-memo* *rkw--def-memo* *cert-def-memo* *cert-fhash-memo* *cert-hash-memo*))
+  (set! *chk-objdef-index* #f)
+  (set! *cert-libdefs-cache* (cons 'none #f))
+  (pi-note-definition-change!))
 
 ;;; A band that was extended says so when it starts, and no certificate is written from it.
 (define *vnb-band-extended* #f)                 ; or the files that were loaded again

@@ -141,16 +141,16 @@
   \item $\mathrm{CHOICE}$
     \subitem accepted only through the context, \hyperpage{112}
   \item \texttt{ci} (tactic), \hyperpage{234}
-  \item circular proof, \hyperpage{20}
+  \item circular proof, \hyperpage{19}
     \subitem citation of a definition, \hyperpage{20}
     \subitem self-citation by induction, \hyperpage{20}
-  \item citation graph, \hyperpage{20}
+  \item citation graph, \hyperpage{19}
   \item class, \hyperpage{7}, \hyperpage{125}
     \subitem every class a subclass of \texttt{set}, \hyperpage{31}
   \item class comprehension, \hyperpage{31}
   \item class existence axioms, \hyperpage{168}
   \item classification of results, \hyperpage{17}
-    \subitem activation as a rewrite, \hyperpage{17}
+    \subitem rewrite rule, \hyperpage{17}
     \subitem what justifies the statement, \hyperpage{17}
   \item $\mathrm{CLF}$, $\mathrm{CLT}$, \hyperpage{130}
   \item closure axiom, \hyperpage{24}, \hyperpage{194}
@@ -235,7 +235,6 @@
   \item defining equation
     \subitem written with := not =, \hyperpage{24}
   \item definition, \hyperpage{17}
-    \subitem not a PSS member, yet fires, \hyperpage{18}
   \item definitional biconditional, \hyperpage{262}
   \item denote, \hyperpage{24}, \hyperpage{112}, \hyperpage{157}
   \item $\mathrm{DERIVABLE}(T)$, \hyperpage{133}
@@ -314,7 +313,6 @@
     \subitem matching, \hyperpage{49}
     \subitem weakening case, \hyperpage{50}
   \item finite set, \hyperpage{204}
-  \item firing, \hyperpage{17, 18}
   \item flat node, \hyperpage{194}
   \item \texttt{focus} (tactic), \hyperpage{253}
   \item Focus Workspace
@@ -411,7 +409,7 @@
   \item $\mathrm{HEAD\text{-}AR}$, \hyperpage{116}, \hyperpage{131}, 
 		\hyperpage{184}
   \item Homebrew, \hyperpage{217}
-  \item hypotheses (S1)--(S5), \hyperpage{174}
+  \item hypotheses (S1)--(S5), \hyperpage{175}
   \item $\mathrm{HYPS\text{-}IN}$, \hyperpage{139}
 
   \indexspace
@@ -740,6 +738,7 @@
   \item \texttt{replay-proof} (tactic), \hyperpage{233}
   \item reserved name, \hyperpage{87}
   \item restriction, \hyperpage{33}
+  \item rewrite rule, \hyperpage{18}
   \item rewrite tuple, \hyperpage{148}
   \item $\mathrm{REWRS}(J)$, \hyperpage{148}
   \item \texttt{rfl} (tactic), \hyperpage{243}
@@ -809,9 +808,9 @@
     \subitem versus consistency, \hyperpage{111}, \hyperpage{121}, 
 		\hyperpage{177}
   \item \texttt{sp} (tactic), \hyperpage{233}
-  \item species, \hyperpage{87}, \hyperpage{94}
+  \item species, \hyperpage{88}, \hyperpage{94}
     \subitem not a registered constant, \hyperpage{156}
-    \subitem shares the structure's name, \hyperpage{87}
+    \subitem shares the structure's name, \hyperpage{88}
   \item stamp
     \subitem definitional, \hyperpage{97}, \hyperpage{262}
   \item strand spaces (library area), \hyperpage{191}
@@ -960,7 +959,7 @@
 
   \item $W$-least member, \hyperpage{116}
   \item walk (of a rewriting checker), \hyperpage{146}
-  \item warrant, \hyperpage{19}, \hyperpage{73}
+  \item warrant, \hyperpage{18}, \hyperpage{73}
     \subitem attaching, \hyperpage{259}
   \item \texttt{wbc} (tactic), \hyperpage{250}
   \item \texttt  {weakening} (kernel operation), \hyperpage{46}

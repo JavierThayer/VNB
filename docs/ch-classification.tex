@@ -1,42 +1,42 @@
 \chapter{Classification of results}
 \label{ch:classification}
 
-Every named result carries a \emph{classification}\index{classification of results}.
-It answers two independent questions, and keeping them apart is the whole
-point of this chapter:
+Every named result has a \emph{classification}\index{classification of results},
+which answers two separate questions.
 
 \begin{itemize}
-\item \textbf{What justifies the statement?}\index{classification of results!what justifies the statement} --- is it a primitive
-  assumed as a base, a definition true by construction, a theorem with a
-  machine proof, or a result trusted on a stated warrant without proof?
-\item \textbf{May the proof engine activate it unbidden?}\index{classification of results!activation as a rewrite} --- whether the
-  prover is allowed to apply the result as a rewrite rule during a proof.
+\item \textbf{What justifies the statement?}\index{classification of results!what justifies the statement}
+  The result is an axiom (assumed), a definition (true by the meaning of
+  the symbol it introduces), a theorem (it has a machine proof), or a
+  member of the Proof Support Set (accepted on a written warrant, without
+  proof).
+\item \textbf{Is the result a rewrite rule?}\index{classification of results!rewrite rule}
+  If it is, the tactics \texttt{mac} and \texttt{mac-h} can use it, at a
+  step that names it, to rewrite a goal or a hypothesis.  If it is not, it
+  is used only as a statement: cited with \texttt{fact} or instantiated.
 \end{itemize}
 
 \noindent
-These two questions are \emph{orthogonal}.  The first sorts results into
-the four kinds below; the second is a separate matter, discussed in
-Section~\ref{sec:firing}.  A common confusion --- ``is this proved?'' ---
-conflates them, and most of what follows is aimed at pulling them apart.
+The answers are independent: a result of any of the four kinds may or may
+not be a rewrite rule (Section~\ref{sec:firing}).
 
 %% =========================================================
 \section{The four kinds}
 \label{sec:four-kinds}
 
 \begin{itemize}
-\item \textbf{Axiom.}\index{axiom} A primitive of VNB --- the base we build on.  The
-  axiom set is small and essentially fixed; see
-  Section~\ref{sec:primitives}.  The only reason to add one is the
-  discovery that the existing primitives do not capture the full power of
-  VNB.  An axiom is assumed, not proved.
+\item \textbf{Axiom.}\index{axiom} A primitive of VNB, assumed and not
+  proved.  The primitives are described in Section~\ref{sec:primitives}.
+  An axiom is added only by an explicit foundational decision, one fact
+  at a time (\hyperref[ds:15]{DS-15}).
 
-\item \textbf{Definition.}\index{definition} True \emph{by construction}: a defining
-  equation, or an unfolding of one.  A definition is \emph{not a theorem}
-  --- there is nothing to prove, since it holds by the meaning of the
-  symbol it introduces.  Consequently it is never submitted to the exam
-  and is \emph{not} a member of the Proof Support Set.  It does,
-  however, still \textbf{fire as a rewrite}\index{firing} (Section~\ref{sec:firing}):
-  the defining equation is exactly the rule that unfolds the symbol.
+\item \textbf{Definition.}\index{definition} A defining equation or
+  equivalence, or an unfolding of one.  It holds by the meaning of the
+  symbol it introduces, so there is nothing to prove: a definition is
+  not a theorem, is not run in the exam, and is not a member of the
+  Proof Support Set.  Unless it is withheld (Section~\ref{sec:firing}),
+  a definition is a rewrite rule: a \texttt{mac} or \texttt{mac-h} step
+  that names it unfolds the symbol.
 
 \item \textbf{Theorem.}\index{theorem} Carries a machine proof.  Its proof script runs
   end-to-end in the exam (Section~\ref{sec:vnb-test}), which records a
@@ -44,94 +44,84 @@ conflates them, and most of what follows is aimed at pulling them apart.
   certificate without running the script.  This is the only kind whose truth rests
   on a checked derivation inside the system.
 
-\item \textbf{Proof Support Set (PSS).}\index{Proof Support Set (PSS)} A theorem \emph{trusted on a
-  warrant, without a machine proof} --- and so \emph{excused} from the
-  exam.  Every PSS member carries credentials: a plain statement of what
-  it says plus a short justification of why it is accepted
-  (Section~\ref{sec:warrants}).  The PSS is the curated foundational
-  engine of obvious-but-tedious facts (finite-sum identities, ordinal and
-  set commonplaces) that are not in doubt and not worth the cost of
-  mechanising.  A second motive is reuse: a proof typically calls on many
-  small, well-established intermediate facts that recur across unrelated
-  developments, and collecting them in the PSS makes each available
-  everywhere at once rather than re-derived context after context.
+\item \textbf{Proof Support Set (PSS).}\index{Proof Support Set (PSS)} A
+  result accepted without a machine proof, and so not run in the exam.
+  A PSS member is meant to carry a warrant, a short justification of why
+  it is accepted (Section~\ref{sec:warrants}).  The PSS is for facts
+  that are not in doubt but are tedious to mechanise: finite-sum
+  identities, ordinal and set commonplaces, and other small facts that
+  recur across unrelated developments.
 \end{itemize}
 
 At present the PSS of the library is empty, and so is the class of
-asserted results: every result in the library is a definition, an axiom
-or a theorem with a proof.  Whether the
-library as distributed keeps an empty PSS will depend on how it is
-used.  A user is free to add members to the PSS, each with its warrant
-(Section~\ref{sec:warrants}).
+asserted results: every result in the library is an axiom, a definition
+or a theorem with a proof.  A user may add members to the PSS; each is
+meant to carry a warrant (Section~\ref{sec:warrants}).
 
 \begin{remark}
-The PSS exists for a practical reason.  Pushing into new
-mathematical territory, a proof constantly bumps into basic --- and
-genuinely important --- facts whose proofs are well known but tedious and
-time-consuming to mechanise.  Stopping to grind each one out would stall
-the advance.  The PSS is the mechanism for brushing them aside: assert the
-fact on a warrant, keep moving.
+The PSS lets a development cite a well-known fact before a mechanised
+proof of it exists, when that proof would be long and the fact is not in
+doubt.  The fact is asserted with a warrant, and the bill of every proof
+that rests on it names it (Section~\ref{sec:proof-debt}).
 \end{remark}
 
 \begin{remark}
-``Asserted'' is not a fifth kind.  A result installed without a proof is
-debt against the fixed axiom base: it is destined either to be discharged
-(promoted to a \emph{theorem} with a proof) or recognised as a genuine
-primitive gap (an \emph{axiom}), or --- if it is an obvious support fact
---- credentialed into the \emph{PSS}.  An asserted result carrying no
-warrant at all is a backlog item, not a stable category.
+An asserted result outside the PSS is not a fifth kind.  It is to be
+proved (it becomes a theorem), adopted as a primitive (an axiom), or, if
+it is a support fact, given a warrant and placed in the PSS.  An
+asserted result with no warrant gives the trust tier \texttt{none} to
+every bill that names it (Section~\ref{sec:proof-debt}).
 \end{remark}
 
 %% =========================================================
-\section{Activation versus justification}
-\label{sec:firing}\index{firing}
+\section{Rewrite rules and justification}
+\label{sec:firing}\index{rewrite rule}
 
-Whether the prover may apply a result as a rewrite rule is
-\emph{independent} of the four-way classification above.  Axioms,
-definitions, theorems, and PSS members can \emph{all} be rewrite rules,
-and any of them can equally be inert (cited only by name).  Activation is
-the business of the \emph{macete}\index{macete} mechanism, a separate registry described
-in Section~\ref{sec:macetes}: every installed result is also a macete,
-and fires unless it is withheld.  It is withheld either by
-\texttt{declare-named-only!}, which must precede the installation (a
-declaration made afterwards has no effect, and the load reports it), or
-because its rewrite form would be unsound, in which case an inert macete
-stands in its place (\texttt{display-inert-macetes} lists them).
-Withholding is a decision about \emph{use}, not about what justifies the
-statement.
+Rewriting is done by \emph{macetes}\index{macete}
+(Section~\ref{sec:macetes}).  Installing a result also installs a macete
+under its name, and the macete rewrites unless the result is
+\emph{withheld}.  The macete of a withheld result is inert: it rewrites
+nothing, and the result is used only as a statement.  A result is
+withheld in two cases:
+\begin{itemize}
+\item it was declared with \texttt{declare-named-only!} before it was
+  installed (a later declaration has no effect, and the load prints a
+  warning); \texttt{display-named-only-macetes} lists these;
+\item its rewrite form would be unsound; \texttt{display-inert-macetes}
+  lists these.
+\end{itemize}
+Withholding concerns use only: the result keeps its kind.
 
-The clearest case is the definition: it is not a PSS member, yet its\index{definition!not a PSS member, yet fires}
-defining equation is precisely the rewrite that unfolds the defined
-symbol.  Conversely, a fully proved theorem may be left inert if it is too
-specialised to be worth firing automatically.
+Most definitions are rewrite rules: the defining equation unfolds the
+defined symbol.  A result of any kind is withheld when its rewrite would
+match too much.  The axiom \texttt{app-graph} has a bare application
+$f(x)$ as its left side and would rewrite every application in a goal;
+the theorem \texttt{union-comm} would rewrite every union into its
+mirror image, and back.
 
 \begin{center}
 \begin{tabular}{@{}llll@{}}
 \toprule
-\textbf{Kind} & \textbf{Believed because} & \textbf{In the exam?} & \textbf{May fire?}\\
+\textbf{Kind} & \textbf{Justified by} & \textbf{In the exam?} & \textbf{Rewrite rule?}\\
 \midrule
-Axiom      & assumed (primitive)   & no  & yes\\
-Definition & true by construction  & no  & yes\\
-Theorem    & machine proof         & yes & yes\\
-PSS        & a stated warrant      & no (excused) & yes\\
+Axiom      & assumption (primitive)     & no  & unless withheld\\
+Definition & the meaning of the symbol  & no  & unless withheld\\
+Theorem    & a machine proof            & yes & unless withheld\\
+PSS        & a warrant                  & no  & unless withheld\\
 \bottomrule
 \end{tabular}
 \end{center}
-
-\noindent
-The last column is the same ``yes'' in every row: firing rights cut across
-the classification entirely.
 
 %% =========================================================
 \section{Warrants}
 \label{sec:warrants}
 
-A definition needs no warrant: it is true by construction, so there is
-nothing to justify.  A PSS member, by contrast, is an asserted theorem ---
-something that \emph{could} be false and is not being proved here --- and
-so it must carry credentials.  A \emph{warrant}\index{warrant} is that justification: a
-comprehensible statement of the fact together with at least a couple of
-lines saying why we accept it without a machine proof.
+A definition needs no warrant: it holds by the meaning of the symbol it
+introduces.  A PSS member is asserted: it could be false, and no proof
+of it is checked.  It is therefore meant to carry a
+\emph{warrant}\index{warrant}: a few lines saying why it is accepted
+without a machine proof.  A statement of the fact in words, where one
+helps, is recorded separately with \texttt{gloss!}.
 
 A warrant is attached with
 
@@ -144,28 +134,29 @@ where \texttt{kind} is one of the recognised grades of justification (the
 set \texttt{*warrant-kinds*}), weakest to strongest:
 
 \begin{itemize}
-\item \texttt{hand-wave} --- a heuristic or plausibility argument;
-  convincing, not rigorous.
+\item \texttt{hand-wave} --- a heuristic or plausibility argument, not a
+  proof.
 \item \texttt{well-known} --- a standard textbook fact, asserted without
   argument.
 \item \texttt{reference} --- cites a specific source, named in the text.
-\item \texttt{informal} --- a rigorous paper-proof exists (often sketched
-  in the file comment or the text), just not mechanised in VNB.
+\item \texttt{informal} --- a paper proof exists (often sketched in the
+  file comment or the text) but is not mechanised in VNB.
 \item \texttt{proof} --- a machine-checked VNB proof exists.
 \end{itemize}
 
 \begin{remark}
-A warrant is a promissory note, not a permanent verdict: any weaker kind
-may later be discharged into \texttt{proof}.  Nothing logical depends on
-it --- it is metadata for review and triage.  A result with no warrant at
-all ranks below even \texttt{hand-wave}.
+A warrant does not change what the kernel accepts.  It is recorded for
+review, and the trust tier of a bill is computed from the warrants of
+its leaves (Section~\ref{sec:proof-debt}).  A warrant of a weaker kind
+may later be replaced by \texttt{proof}.  A result with no warrant ranks
+below \texttt{hand-wave}.
 \end{remark}
 
 \begin{remark}
-Warrants propagate.  When a biconditional theorem is installed, its
-automatically generated \texttt{-rev} companion inherits the same warrant,
-so the reverse-direction rewrite is credentialed identically to the
-forward one.
+For a biconditional or an equation the system also installs a
+\texttt{-rev} companion, the same statement with its sides exchanged,
+whose macete rewrites from right to left.  The companion carries the
+warrant of the result it comes from.
 \end{remark}
 
 %% =========================================================
@@ -173,22 +164,22 @@ forward one.
 \label{sec:proof-debt}
 
 A machine proof is only as unconditional as the facts it cites.  When a
-proof reaches \texttt{QED} the system computes its \emph{bill}\index{bill}: the set of
-\emph{asserted}\index{asserted fact} facts it ultimately rests on.  The bill is transitive.  A
-cited \emph{proven} lemma contributes its own bill; a \emph{primitive}
-axiom or a \emph{definition} contributes nothing (it is trusted base); an
-\emph{asserted} fact --- a PSS member, or an as-yet-unwarranted assertion
---- contributes itself.  Each fact in the bill is a \emph{leaf}\index{bill!leaf}.
+proof reaches \texttt{qed} the system computes its \emph{bill}\index{bill}:
+the set of \emph{asserted}\index{asserted fact} facts it rests on.  The
+bill is transitive.  A cited \emph{proven} lemma contributes its own
+bill; a \emph{primitive} axiom or a \emph{definition} contributes nothing
+(it is trusted base); an \emph{asserted} fact (a PSS member, or any
+other assertion) contributes itself.  Each fact in the bill is a
+\emph{leaf}\index{bill!leaf}.
 
-The bill is printed inline at \texttt{QED} and collected in the ledger
+The bill is printed inline at \texttt{qed} and collected in the ledger
 \texttt{reference/PROOF-DEBT.md}:
 
 \begin{itemize}
 \item \texttt{proven modulo 0} --- the \emph{empty bill}\index{bill!empty}.  The proof rests\index{modulo 0@\texttt{modulo 0}|see{bill, empty}}
-  only on the trusted base: the fixed primitive axioms, the kernel
-  inference rules, and definitions.  Nothing asserted stands between the
-  theorem and the kernel.  This is the strongest report a proof can make,
-  and it carries \emph{no} trust tier.
+  only on the trusted base: the primitive axioms, the kernel inference
+  rules, and definitions.  This is the strongest report a proof can
+  make, and it carries no trust tier.
 \item \texttt{proven modulo \{a, b, \ldots\}} --- unconditional
   \emph{given} $a, b, \ldots$.  Discharging every leaf (proving it, or
   turning it into a definition) would collapse the bill to $0$.
@@ -206,27 +197,24 @@ fact, and so it is named beside the bill rather than in it.
 \noindent
 A non-empty bill is stamped with a \emph{trust tier}\index{trust tier}
 \texttt{[trust:\ \textit{K}]}, and $K$ is the warrant of the bill's
-\emph{weakest} leaf: a single shaky citation caps the whole proof, however
-solid the rest.  The tiers are the warrant kinds of
-Section~\ref{sec:warrants} with one addition below the weakest ---
-\texttt{none}, an asserted leaf carrying no warrant at all --- so, weakest
-to strongest:
+weakest leaf: one weak leaf sets the tier of the whole proof.  The tiers
+are the warrant kinds of Section~\ref{sec:warrants} with one more below
+them, \texttt{none}, for an asserted leaf with no warrant.  Weakest to
+strongest:
 \[
   \texttt{none} \;<\; \texttt{hand-wave} \;<\; \texttt{well-known}
   \;<\; \texttt{reference} \;<\; \texttt{informal} \;<\; \texttt{proof}.
 \]
-Thus \texttt{[trust:\ none]} is the \emph{weakest} thing a proof can
-report --- some leaf justifies nothing --- and \texttt{modulo 0}, which
-prints no tier at all, is the strongest.  The two are opposite ends of the
-same scale, and are easily misread for one another; the ledger's header
-carries this same legend for exactly that reason.
+So \texttt{[trust:\ none]} is the weakest report a proof can make (some
+leaf has no warrant), and \texttt{modulo 0}, which prints no tier, is
+the strongest.  The two are easily confused, and the header of the
+ledger repeats this scale.
 
 \begin{remark}
-The tier is a moving target by design.  Discharging a \texttt{none} or
-\texttt{hand-wave} leaf into a warranted or proven fact lifts the tier of
-every proof that cites it.  The ledger's reverse index ranks the asserted
-leaves by how many proofs each one caps, so the debts worth retiring
-first are read off the top.
+Proving a leaf, or giving it a stronger warrant, raises the tier of
+every proof whose bill names it.  The reverse index of the ledger lists
+the asserted leaves by the number of bills that name each, largest
+first.
 \end{remark}
 
 %% =========================================================
@@ -234,21 +222,24 @@ first are read off the top.
 \label{sec:proof-cycle}
 
 The bill of Section~\ref{sec:proof-debt} is computed from a \emph{citation
-graph}\index{citation graph}: at each \texttt{QED} the system records which named results the finished
-proof cited.  That graph carries a soundness obligation of its own, independent
-of the trust tiers: \textbf{no proven theorem may depend --- transitively,
-through its citations --- on itself.}\index{circular proof}
+graph}\index{citation graph}: at each \texttt{qed} the
+system records which named results the finished proof cited.  That graph
+carries a soundness obligation of its own, independent of the trust
+tiers: \textbf{no proven theorem may depend on itself, directly or
+through its citations.}\index{circular proof}
 
-The failure it guards against is a circle that no single step betrays.  Assert
-$X$; prove $Y$ citing $X$; then ``prove'' $X$ citing $Y$.  Each proof is locally
-valid, yet together they rest on nothing --- $X$ is believed because of $Y$, and
-$Y$ because of $X$.  A bill, a frozen snapshot taken at \texttt{QED}, cannot
-reveal such a loop, so the check walks the \emph{live} citation graph instead.
+The failure this excludes is a circle that no single step shows.
+Assert $X$; prove $Y$ citing $X$; then ``prove'' $X$ citing $Y$.  Each
+proof is valid on its own, but together they rest on nothing: $X$ is
+believed because of $Y$, and $Y$ because of $X$.  A bill is computed
+once, at \texttt{qed}, and does not show such a loop, so the check reads
+the citation graph as it stands when it runs.
 
-\texttt{(proof-cycle-check)} returns every dependency cycle among the proven\index{proof-cycle-check@\texttt{proof-cycle-check}}
-theorems --- the empty list when there are none.  \texttt{load.scm} runs it as a
-load-time gate and, on any surviving cycle, \textbf{aborts the load} rather than
-merely warn: a genuine circular proof is a soundness bug and is treated as one.
+\texttt{(proof-cycle-check)}\index{proof-cycle-check@\texttt{proof-cycle-check}}
+returns every dependency cycle among the proven theorems, and the empty
+list when there is none.  \texttt{load.scm} runs it at the end of every
+load and stops the load with an error when it finds a cycle: a circular
+proof is a soundness bug.
 
 Two kinds of citation edge are deliberately \emph{not} dependencies, and are
 excluded when the graph is recorded.  Without the exclusion an ordinary
@@ -256,9 +247,9 @@ well-founded induction would read as a cycle:
 
 \begin{itemize}
 \item \textbf{A proof's citation of its own name.}\index{circular proof!self-citation by induction}  A proof by induction applies
-  its induction hypothesis --- the theorem's own statement at a smaller
-  instance --- as a rewrite; likewise a structure predicate is unfolded by a
-  macete bearing the very name the finished theorem will carry.  Neither is a
+  its induction hypothesis (the theorem's own statement at a smaller
+  instance) as a rewrite; a structure predicate is likewise unfolded by a
+  macete with the name the finished theorem will carry.  Neither is a
   dependence of the theorem on itself.
 \item \textbf{A citation that is a definition when it is recorded.}\index{circular proof!citation of a definition}  Unfolding a
   definition adds no debt (Section~\ref{sec:proof-debt}) and no dependency; a
@@ -267,7 +258,7 @@ well-founded induction would read as a cycle:
 \end{itemize}
 
 \noindent
-Excluding these leaves every genuine circular dependency intact --- such a loop
-runs through \emph{proven} citations, which are always kept --- so the gate
-neither cries wolf on sound induction nor lets a real circle through.
+The exclusions remove no real cycle: a circular dependency runs through
+proven citations, and these are always kept.  So the gate accepts a
+proof by induction and rejects every circle through proven theorems.
 

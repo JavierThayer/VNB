@@ -109,7 +109,11 @@
                            (and (> sl 7) (string-ci=? (substring s 0 3) "is-")
                                 (string-ci=? (substring s (- sl 4) sl) "-def")
                                 (eq? (provenance-of n) 'definitional)
-                                (let* ((base (string->symbol (string-upcase (substring s 3 (- sl 4))))))
+                                ;; DOWNCASE (SLINK round 2, 2026-12-24, the user: "2. yes"): the
+                                ;; tables are keyed by the reader's folded (lowercase) symbols, and
+                                ;; string-upcase made |COMMUTATIVE-RING|, which no table holds: the
+                                ;; 16 refinements never printed as structure blocks.
+                                (let* ((base (string->symbol (string-downcase (substring s 3 (- sl 4))))))
                                   (and (lookup-definitional-structure base)
                                        (begin (consume! n)
                                               (list 'structure base
@@ -335,6 +339,17 @@
 ;;; theorem of a structure-library/ file (the generated laws: functorials, is-X-is-set,
 ;;; projections) is grouped with its file; the kernel encoded (library `meta') by file.
 ;;; A head group of fewer than three theorems joins the part's "Other results".
+;;;
+;;; STRUCTURE LINKS (the user, 2026-12-24: "struct links yes").  A row of the table whose
+;;; notes definition is a declared structure says so in a hand-kept field
+;;; `(structures NAME ...)'; nothing is guessed at print time.  Under such a row, after the
+;;; notes' text, the book prints each structure's definition block (components, then the
+;;; characteristic law: the block of its library part) and a pointer, a hyperref, to the
+;;; copy in the library part.  The library parts are written first, into a string, so the
+;;; pointer is printed exactly when that copy exists; the copy carries the one anchor
+;;; (`lbs:NAME'), the row's block none, so a structure listed under two rows makes no
+;;; duplicate label.  A name that is no declared structure is announced on the log and
+;;; skipped.
 ;;; ===================================================================================
 
 (define lbn--generic-heads
@@ -411,6 +426,7 @@
 ;;; one entry as a vector:
 ;;;  0 index  1 doc  2 ref  3 kind  4 title  5 home names  6 elsewhere  7 definitions+companions
 ;;;  8 status  9 chapter  10 section key  11 has-section?  12 notes statement  13 all names
+;;;  14 structures (the row's `structures' field: declared structures its notes definition is)
 (define (lbn--entry-vector i e book?)
   (let* ((names (mt--list e 'names))
          (else-names (mt--list e 'home-elsewhere))
@@ -425,7 +441,7 @@
     (vector i (mt--string e 'doc "unknown") ref (mt--one e 'kind 'theorem) (mt--string e 'title "")
             home else-names (append (mt--list e 'definitions) (mt--list e 'companions))
             (mt--one e 'status (mt--status-of-names names)) chap (or sec chap) (and sec #t)
-            (mt--string e 'notes-statement "") names)))
+            (mt--string e 'notes-statement "") names (mt--list e 'structures))))
 
 (define (lbn--e-index v) (vector-ref v 0))
 (define (lbn--e-doc v) (vector-ref v 1))
@@ -440,6 +456,7 @@
 (define (lbn--e-sec v) (vector-ref v 10))
 (define (lbn--e-notes v) (vector-ref v 12))
 (define (lbn--e-names v) (vector-ref v 13))
+(define (lbn--e-structures v) (vector-ref v 14))
 
 (define (lbn--uniq xs)
   (let loop ((xs xs) (acc '()))
@@ -722,12 +739,75 @@
    "\\providecommand{\\vnbuses}[1]{{\\small\\noindent\\textit{Uses:} #1\\par}}\n"
    "\\providecommand{\\vnbstub}[1]{{\\noindent\\textit{#1}\\par}}\n"
    "\\providecommand{\\vnbblock}[1]{\\par\\smallskip{\\small\\noindent\\textit{#1}\\par}\\nopagebreak}\n"
-   "\\providecommand{\\vnbgroup}[1]{\\section*{#1}}\n"))
+   "\\providecommand{\\vnbgroup}[1]{\\section*{#1}}\n"
+   ;; STRUCTURE LINKS: the library part's block with its anchor (#1 the label), and the
+   ;; block under a notes row (#3 the pointer to the library part's copy)
+   "\\providecommand{\\vnbstructdefl}[3]{\\par\\medskip\\noindent\\phantomsection\\label{#1}\\textbf{Structure definition} (\\texttt{#2}).\\par\\nopagebreak{\\raggedright #3\\par}}\n"
+   "\\providecommand{\\vnbstructat}[3]{\\par\\medskip\\noindent\\textbf{Structure definition} (\\texttt{#1}).\\par\\nopagebreak{\\raggedright #2\\par}\\nopagebreak{\\small\\noindent #3\\par}}\n"))
 
 (define (lbn--kind-word k)
   (mt--capitalize (mt--as-string k)))
 
 (define (lbn--label v) (string-append "nb:" (number->string (lbn--e-index v))))
+
+;;; --- structure links (2026-12-24) ------------------------------------------------------
+
+;;; name (a lowercase string) -> (LIB . REL) of the library part's copy of a structure's
+;;; block, filled while the library parts are written; #f outside `lbn--write-by-notes!'.
+(define lbn--struct-anchors #f)
+;;; what the rows' blocks did, for the log: ((linked|unlinked|unknown) NAME DOC REF) ...
+(define lbn--struct-report '())
+
+(define (lbn--struct-key name) (string-downcase (mt--as-string name)))
+(define (lbn--struct-label name) (mt--sanitize-label (string-append "lbs:" (lbn--struct-key name))))
+
+;;; The body of NAME's definition block, as the library part prints it (`lb--file-entries'):
+;;; a shape structure (`declare-structure' with components), or a refinement
+;;; (`same-shape-as': a definitional structure whose is-X-def law is definitional; the
+;;; constant-tuple instances registered beside them have none).  #f for any other name.
+(define (lbn--structure-body name)
+  (let* ((s (string->symbol (lbn--struct-key name)))
+         (def (symbol-append 'is- s '-def)))
+    (cond ((hash-table-ref/default *structure-table* s #f)
+           (string-append (proof-reader--structure-tex s 'shape)
+                          (proof-reader--comments-tex (list s))))
+          ((and (lookup-definitional-structure s) (eq? (provenance-of def) 'definitional))
+           (string-append (proof-reader--structure-tex s 'definitional)
+                          (proof-reader--comments-tex (list s def))))
+          (#t #f))))
+
+;;; The library part's text of entry E of file REL in library LIB: the first copy of a
+;;; structure's block carries its anchor and is recorded for the rows that list it.
+(define (lbn--anchored-entry-tex e lib rel)
+  (let ((tex (caddr e)) (pre "\\vnbstructdef{"))
+    (if (and (eq? (car e) 'structure) lbn--struct-anchors
+             (not (hash-table-ref/default lbn--struct-anchors (lbn--struct-key (cadr e)) #f))
+             (string-prefix? pre tex))
+        (begin (hash-table-set! lbn--struct-anchors (lbn--struct-key (cadr e)) (cons lib rel))
+               (string-append "\\vnbstructdefl{" (lbn--struct-label (cadr e)) "}{"
+                              (substring tex (string-length pre) (string-length tex))))
+        tex)))
+
+;;; The block printed under row V for the structure NAME, with the pointer to the library
+;;; part's copy; #f for a name that is no declared structure.  Recorded for the log.
+(define (lbn--structure-at-row name v)
+  (let ((body (lbn--structure-body name))
+        (home (and lbn--struct-anchors
+                   (hash-table-ref/default lbn--struct-anchors (lbn--struct-key name) #f)))
+        (note! (lambda (what)
+                 (set! lbn--struct-report
+                       (cons (list what (lbn--struct-key name) (lbn--e-doc v) (lbn--e-ref v)) lbn--struct-report)))))
+    (cond ((not body) (note! 'unknown) #f)
+          (#t
+           (note! (if home 'linked 'unlinked))
+           (string-append
+            "\\vnbstructat{" (mt--escape-tt (lbn--struct-key name)) "}{" body "}{"
+            (if home
+                (string-append "Also in the part \\emph{" (mt--escape-tex (library-title (car home)))
+                               "}, file \\texttt{" (mt--escape-tt (cdr home)) "} (\\hyperref["
+                               (lbn--struct-label name) "]{page~\\pageref*{" (lbn--struct-label name) "}}).")
+                "Not printed as a structure definition in a library part.")
+            "}\n")))))
 
 ;;; A lemma at DEPTH is set 18 pt per level to the right (\vnbpropat's \leftmargin), so its
 ;;; rows get about 4 glyphs fewer per level (BOOK-BREAK, 2026-12-09; ~4.9 pt a glyph).
@@ -782,6 +862,9 @@
     (display "}{") (display (lbn--label v)) (display "}\n")
     (if (not (string=? (lbn--e-notes v) ""))
         (begin (display "\\vnbnotesays{") (display (mt--escape-tex (lbn--e-notes v))) (display "}\n")))
+    ;; STRUCTURE LINKS: the structures the row's notes definition is, each with its block
+    (for-each (lambda (s) (let ((tex (lbn--structure-at-row s v))) (if tex (display tex))))
+              (lbn--e-structures v))
     (cond
      ((pair? home)
       (if (pair? uses)
@@ -957,7 +1040,7 @@
                                (lb--file-entries rel names (eq? lib (library-of-file rel))))))
          (when (pair? entries)
            (display "\\vnbbookfile{") (display (mt--escape-tt rel)) (display "}{") (display rel) (display "}\n")
-           (for-each (lambda (e) (display (caddr e))) entries)
+           (for-each (lambda (e) (display (lbn--anchored-entry-tex e lib rel))) entries)
            (display "\n"))))
      files)
     ;; the theorems the outline does not place
@@ -1050,17 +1133,37 @@
                    (docs (lbn--uniq (map lbn--e-doc (lbn--plan-ref plan 'entries))))
                    (place (lbn--plan-ref plan 'place))
                    (count (lambda (pred) (let ((k 0)) (hash-table-walk place (lambda (n p) (if (pred n p) (set! k (+ k 1))))) k))))
-              (with-output-to-file (mt--abs-path out-path)
-                (lambda ()
-                  (display "% library-book.tex -- GENERATED by (write-library-book-tex! ...) at load.  Do not hand-edit.\n")
-                  (display "% The theorems and definitions of the tree, no proofs, in the outline of the notes\n")
-                  (display "% (docs/major-theorems-table.sexp), then one part per library.\n")
-                  (display mt--macro-block)
-                  (display lb--macro-block)
-                  (display lbn--macro-block)
-                  (display "\\tableofcontents\n\n")
-                  (for-each (lambda (d) (lbn--write-document d plan by-place titles)) docs)
-                  (for-each (lambda (lib) (lbn--write-library lib plan by-place by-group)) (library-names))))
+              ;; STRUCTURE LINKS: the library parts are written FIRST, into a string, so the
+              ;; anchors of their structure blocks are known when the rows are printed; the
+              ;; file is in the same order as before (documents, then libraries)
+              (fluid-let ((lbn--struct-anchors (make-equal-hash-table))
+                          (lbn--struct-report '()))
+                (let ((library-parts
+                       (with-output-to-string
+                         (lambda ()
+                           (for-each (lambda (lib) (lbn--write-library lib plan by-place by-group)) (library-names))))))
+                  (with-output-to-file (mt--abs-path out-path)
+                    (lambda ()
+                      (display "% library-book.tex -- GENERATED by (write-library-book-tex! ...) at load.  Do not hand-edit.\n")
+                      (display "% The theorems and definitions of the tree, no proofs, in the outline of the notes\n")
+                      (display "% (docs/major-theorems-table.sexp), then one part per library.\n")
+                      (display mt--macro-block)
+                      (display lb--macro-block)
+                      (display lbn--macro-block)
+                      (display "\\tableofcontents\n\n")
+                      (for-each (lambda (d) (lbn--write-document d plan by-place titles)) docs)
+                      (display library-parts))))
+                (let ((rep (reverse lbn--struct-report))
+                      (k (lambda (what) (length (filter (lambda (r) (eq? (car r) what)) lbn--struct-report)))))
+                  (display ";; library-book: structure links: ") (display (k 'linked))
+                  (display " block(s) under notes rows with a link, ")
+                  (display (k 'unlinked)) (display " without a library copy, ") (display (k 'unknown))
+                  (display " unknown name(s); ") (display (length (hash-table-keys lbn--struct-anchors)))
+                  (display " structure(s) anchored in the library parts") (newline)
+                  (for-each (lambda (r)
+                              (if (not (eq? (car r) 'linked))
+                                  (begin (display ";;   structures: ") (write r) (newline))))
+                            rep)))
               (display ";; library-book: ") (display (length names)) (display " theorems, ")
               (display (length docs)) (display " documents, ") (display (length (library-names)))
               (display " libraries -> ") (display out-path) (newline)

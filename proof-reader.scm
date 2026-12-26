@@ -2420,7 +2420,8 @@
                (tm (lambda (e) (string-trim-left (proof-reader--inline-item (expr->tex-top e) e))))
                (pnoun (noun-of parent)))
            (string-append
-            article noun " " (tm v) " is a " pnoun " (a refinement: the same components, see the "
+            article noun " " (tm v) " is " (proof-reader--a-an pnoun) " " pnoun
+            " (a refinement: the same components, see the "
             "definition of \\texttt{" (proof-tex--escape-tt (string-downcase (symbol->string parent))) "})"
             (if (pair? extra)
                 (string-append
@@ -2436,6 +2437,20 @@
 ;; `any' of sequents.scm returns #t, not the value; this one is only a test.
 (define (proof-reader--any pred l) (and (pair? l) (or (pred (car l)) (proof-reader--any pred (cdr l)))))
 
+;; "a" or "an" before NOUN (lowercase): by the first letter, except the words that begin with a
+;; vowel letter and a consonant sound -- "a Euclidean ring", "a unital Banach algebra", "a one-point
+;; set" (SLINK round 2, 2026-12-24: the refinement blocks printed "An euclidean ring ... is a integral
+;; domain"; the parent's article was a constant "a").
+(define *proof-reader-consonant-sound-prefixes* '("eu" "uni" "us" "one"))
+(define (proof-reader--a-an noun)
+  (let ((w (string-downcase noun)))
+    (if (and (> (string-length w) 0)
+             (memv (string-ref w 0) '(#\a #\e #\i #\o #\u))
+             (not (proof-reader--any (lambda (p) (string-prefix? p w))
+                                     *proof-reader-consonant-sound-prefixes*)))
+        "an"
+        "a")))
+
 (define (proof-reader--structure-tex name kind)
   (let* ((sd (if (eq? kind 'shape) (lookup-structure name)
                  (let ((dsd (lookup-definitional-structure name)))
@@ -2445,7 +2460,7 @@
                     (list->string (map (lambda (c) (if (char=? c #\-) #\space c))
                                        (string->list (string-downcase (symbol->string sym)))))))
          (noun (noun-of name))
-         (article (if (memv (string-ref noun 0) '(#\a #\e #\i #\o #\u)) "An " "A ")))
+         (article (if (string=? (proof-reader--a-an noun) "an") "An " "A ")))
     (or
      (and (eq? kind 'shape) sd law (proof-reader--structure-items sd law noun article))
      (and (not (eq? kind 'shape)) law
@@ -2455,8 +2470,9 @@
      (string-append
      (if (eq? kind 'shape)
          (string-append article noun " $s$ is a structure with components ")
-         (string-append article noun " is a "
-                        (noun-of (definitional-structure-parent (lookup-definitional-structure name)))
+         (string-append article noun " is "
+                        (let ((pn (noun-of (definitional-structure-parent (lookup-definitional-structure name)))))
+                          (string-append (proof-reader--a-an pn) " " pn))
                         " (a refinement; the components are those of the parent): "))
      (if sd (proof-tex--join (map proof-reader--slot-tex (structure-def-slots sd)) "; ") "")
      ;; the accessors ARE projections (the user's question, 2026-10-08): each slot name is a

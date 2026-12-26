@@ -330,12 +330,17 @@
 ;;; ==================================================================================================
 ;;; Notation -- read by wff->english / the proof reader (operators.scm).
 (notation! 'IS-MEASURABLE-HILBERT-BUNDLE 'noun "measurable Hilbert bundle" 'article "a")
-(notation! 'FIBRE 'kind 'accessor 'arity 1 'english "the family of fibres of $1" 'tex "$1")
+;; FIBRE (2026-12-24, the user: "fibre(s)"): no tex template, so the family prints as an accessor,
+;; fibre(s), and the fibre at a point as the plain application fibre(s)(x).  (The template was "$1",
+;; which printed the bare s for the family.)
+(notation! 'FIBRE 'kind 'accessor 'arity 1 'english "the family of fibres of $1")
 (notation! 'MSECT 'kind 'accessor 'arity 1 'english "the measurable sections of $1"
            'tex "\\Gamma($1)")
 (notation! 'MHB-BASE 'kind 'functoid 'arity 1 'english "the base of the bundle $1")
-(notation! 'FAMILY-SECTIONS 'kind 'functoid 'arity 2 'english "the sections of the family $2 over $1"
-           'tex "\\prod {$2}")
+;; no tex template: FAMILY-SECTIONS(m, h) prints \prod_{x \in m} h(x), with a bound letter that
+;; occurs nowhere in m or h -- a binder, which a template cannot write (special in tex-output.scm,
+;; 2026-12-24; the template was "\prod {$2}", which dropped the base m)
+(notation! 'FAMILY-SECTIONS 'kind 'functoid 'arity 2 'english "the sections of the family $2 over $1")
 (notation! 'SECT-IP 'kind 'functoid 'arity 4 'english "the pointwise inner product of $3 and $4 in $2"
            'tex "\\langle {$3} \\mid {$4} \\rangle_{$2}")
 (notation! 'SECT-ZERO 'kind 'functoid 'arity 2 'english "the zero section of $2")

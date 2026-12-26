@@ -899,6 +899,34 @@
                             (tex--app-arg->tex (cadr a)) "}"))
             (else (tex--default-app 'carr args))))))
 
+;;; --- THE PRODUCT OF A FAMILY (FAMILY-SECTIONS, 2026-12-24; the user: "fibre(s)") -------------
+;;; FAMILY-SECTIONS(m, h), the sections of the family h over m (mhb-vocab.scm: the functions z on m
+;;; with z(x) in h(x)), is the product of the h(x), x in m, and prints so: \prod_{x \in m} h(x).
+;;; The base m stays on the page (the template "\prod {$2}" dropped it).  The bound letter is the
+;;; first of x y z t u v w that no symbol of m or h is named or printed as, so it captures nothing
+;;; in the product.  FAMILY-SECTIONS(pts(s), FIBRE(s)) reads \prod_{x \in pts(s)} fibre(s)(x): FIBRE
+;;; has no template (mhb-vocab.scm), so fibre(s)(x) is the plain application.
+(define (tex--fresh-letter terms)
+  (let* ((syms (let walk ((e terms) (acc '()))
+                 (cond ((symbol? e) (cons e acc))
+                       ((pair? e) (walk (cdr e) (walk (car e) acc)))
+                       (else acc))))
+         (shown (map tex--symbol->string syms)))
+    (let loop ((pool '(x y z t u v w)))
+      (cond ((null? pool) (generate-uninterned-symbol))
+            ((or (memq (car pool) syms)
+                 (assq (car pool) *tex-variable-names*)
+                 (member (symbol->string (car pool)) shown))
+             (loop (cdr pool)))
+            (else (car pool))))))
+(tex--register-special! 'family-sections
+  (lambda (args)
+    (if (not (= (length args) 2))
+        (tex--default-app 'family-sections args)
+        (let* ((m (car args)) (h (cadr args)) (x (tex--fresh-letter args)))
+          (string-append "\\prod_{" (expr->tex x) " \\in " (tex--set->tex m) "} "
+                         (expr->tex (list h x)))))))
+
 ;;; --- MATRICES (MATNOT, the user, 2026-12-10) ------------------------------
 ;;; MAT(m, n, S) is \mathrm{Mat}_{m \times n}(S).  MAT-RING(A, n), the ring 6-tuple, is
 ;;; \mathbb{M}_n(A); its carrier, MAT(n, n, CARR(A)) -- exactly that shape: the two
